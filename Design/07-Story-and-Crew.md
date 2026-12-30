@@ -1,6 +1,6 @@
 # Story and crew
 
-Status: 30 December 2026. **Decided by Stefan:** Farshield, the lost outpost, the evil Raiders, an old race the player does not know exists, the unknown device found after several assignments, the jump to a completely different part of the galaxy, and the old race's fate staying a mystery. Everything marked *proposed* is an addition. All names are provisional. **This document contains the whole plot.**
+Status: 30 December 2026. **Decided by Stefan:** Farshield, the lost outpost, the evil Raiders, an old race the player does not know exists, the unknown device found after several assignments, the jump to a completely different part of the galaxy where you are stranded for a while, Halden as a prisoner who kept the device's secret, a length of 10 to 15 hours, and the old race's fate staying a mystery. Everything marked *proposed* is an addition. All names are provisional. **This document contains the whole plot.**
 
 ## The story in short
 
@@ -33,7 +33,7 @@ Nobody knows what they called themselves. The name comes from Suri, in the first
 
 *Proposed:* this is also how the player finds them. Everything else in the game is discovered by a signal, **the Quiet by the absence of one**: a small patch on the scanner where even the background noise is missing. Such patches were there from the first hour, and everyone flew past them, because an empty spot looks like nothing. After the device the player knows what they were, and old, familiar regions are suddenly full of places to explore.
 
-That fulfils the second rule of the mystery without giving anything away early. It must be subtle but honest: the patch is always visible in part 1, and nobody mentions it.
+That fulfils the second rule of the mystery without giving anything away early. It must be subtle but honest: the patch is always visible in part 1, and nobody mentions it. A player who points the scanner at one before the device gets a true and dull answer: *no reading*. It can be marked on the chart like anything else. Jamming looks like the opposite, a scanner full of noise, so the two cannot be confused. After the device each patch holds one useful find.
 
 ## Part 1: the outpost *(assignments proposed)*
 
@@ -53,11 +53,15 @@ This answers the question from the first minute, why anyone would raid this plac
 
 You bring it home, and the outpost lab gets the strangest assignment of the game. There is no quest text, only three things you can try, in any order:
 
-- **Put power on it.** All stars on your scanner shift for one second.
+The laboratory connects the power first, so each of the three works in any order:
+
+- **Raise the power.** All stars on your scanner shift for one second.
 - **Compare its markings.** Suri recognises a star chart, but none of the stars is on any map.
-- **Send a probe through.** It is gone for three seconds. When it returns, its clock says eleven days, and its only photo shows a sky nobody knows.
+- **Send a probe through.** It is gone for three seconds. When it returns it is warm, as if a sun had shone on it, and its only photo shows a sky nobody knows.
 
 The crew argues. Ines wants to bury it. Renn wants to use it as a weapon. You decide who comes along, what you take in the hold and who commands the outpost while you are gone. Then you fly in, and **you do not know whether there is a way back**.
+
+*How it works, for the makers only:* a device connects to the last place it was set to and stays open for a few seconds. Something small comes back before it closes. A ship uses up all its power, so it closes behind you and must be charged and set again on the far side. The player learns this in assignment 10 by doing it, and can then see that the probe had already shown it.
 
 This is the best moment in the game, so nothing may give it away: not the trailer, not the map screen, not an empty slot in the menu.
 
@@ -70,6 +74,12 @@ This is the best moment in the game, so nothing may give it away: not the traile
 | 8 | **Somebody lives here.** Another people, neither old nor hostile, who use the old devices without understanding them | Trade, a language of light signals, and their own story about the Quiet |
 | 9 | **The voice.** A second device turns out to carry sound: you hear your own outpost, live | They are under attack. Communication faster than light, and the reason to hurry |
 | 10 | **The way home.** You learn how a device chooses its destination | Travel between both sides from now on, and Raider ships on *this* side as well |
+
+**The arrival.** Your ship is damaged but flies. Whatever you took along is there, and the pod, the reactor and the basic scanner always are. If the ship is lost before there is a camp, you fly the pod back to the wreck and patch it, see [11-Rules.md](11-Rules.md). Stations of crew members who stayed at home keep doing their basic job. Whoever has almost nothing left can therefore still go on.
+
+**The people of assignment 8** exchange, they do not trade: one thing you have for one thing they know. There are no prices and no shop.
+
+**The attack on your outpost** does not run on a clock. It starts when you hear it in assignment 9 and is decided when you return in 11, by what you built and whom you left in command.
 
 ## Part 3: the front *(proposed)*
 

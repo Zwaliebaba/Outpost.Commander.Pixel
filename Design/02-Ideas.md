@@ -10,32 +10,34 @@ The game takes place in open space (decided, Q3), at one level. In flight you se
 |---|---|
 | ![In flight](Images/study-space-flight.png) | ![Command pause](Images/study-space-pause.png) |
 
-You fly as a pilot and think as a commander, without space disappearing. The lines show only what the scanner covers. Beacons you place extend that coverage permanently, and a jammed scanner means pausing without information.
+You fly as a pilot and think as a commander, without space disappearing. The scanner decides which other ships you see. Beacons you place extend its reach for as long as they work, and what you have charted stays on the chart. A jammed scanner hides the others, never your own ship.
 
-## 2. Light and shade is a rule, not decoration
+## 2. Heat gives you away, rocks give cover
 
-Every region has one sun. Large bodies such as asteroids, stations and wrecks cast a zone of shade. A ship that enters it goes dark.
+Light and shade are only for the looks (decided). Hulls still go dark behind a large body, because it is beautiful, but it changes nothing in play. Tactics need another source, and this is the proposal: **everything you do makes heat, and heat is what scanners see.**
 
-| In sunlight | In shade |
+| Hot | Cold |
 |---|---|
-| Solar panels recharge energy | Energy only drains |
-| You are visible at long range | You are hard to detect |
-| Hull heats up, weapons cool slowly | Weapons cool fast, systems can freeze |
+| Weapons, engines and shields at full power | Drifting, systems switched off |
+| Seen from far away | Seen only from close by |
+| You are fast and strong | You are slow and vulnerable |
 
-Raiders wait behind asteroids, and a freighter can shelter a damaged fighter. Every encounter area needs at least one large body that gives shade. Empty space is for travelling, not for fighting.
+Large bodies such as asteroids, stations and wrecks **block shots and scanners**. Whoever is behind one cannot be seen or hit, and cannot see either.
 
-The weak point is that without a shadow on the ground, the edge of the shade is invisible until you cross it. Two things make up for that: ships and small objects go dark as soon as they enter it, and light always comes from the same side of the screen, so the shade always lies on the same side of a rock. If players still find it unclear in a test, the rule is dropped and light becomes atmosphere only.
+Those two rules carry ambushes, escapes and sneaking, and they are easy to read. Cover is visible as a rock, and heat is visible as a glow on the ship itself: the engines and weapons go from blue to orange. Nothing invisible has to be explained.
+
+The weak point is that hiding can become waiting. So a ship that is cold must be able to do something useful, such as listening, drifting closer or laying mines, and it never takes more than a few seconds to cool down.
 
 ## 2b. The world: regions, each with its own rule
 
 | Region | What changes | Part |
 |---|---|---|
-| **Outpost Orbit** | Nothing. A bright sun, a planet below, clear shade | 1 |
-| **The Belt** | Shade everywhere, and it moves | 1 |
+| **Outpost Orbit** | Nothing. A bright sun, a planet below, plenty of room | 1 |
+| **The Belt** | Cover everywhere, and it moves | 1 |
 | **The Graveyard** | Farshield wrecks from the fall of the outpost; some are bait | 1 |
 | **Raider Reach** | They own the scanner coverage here, you are the intruder | 1 |
 | **The Wrong Stars** | Another sun, another colour of light, nothing on the map, no home to return to | 2 |
-| **The Veil** | A nebula without sun, so no solar power, and old machines that still work | 2 |
+| **The Veil** | A warm nebula that hides heat, yours and theirs, and old machines that still work | 2 |
 
 The part 2 regions must never be visible or announced before the jump.
 
@@ -59,9 +61,11 @@ You control only the ship (decided, Q1), so the crew has to carry the Fantasy. E
 
 ## 4. Core loop
 
-**Seconds:** fly, read light and shadow, scan, fight or slip away.
+**Seconds:** fly, look for cover, watch your heat, scan, fight or slip away.
 
-**An expedition, 15 to 25 minutes:** choose a signal at the outpost, fit the ship for what you expect, travel, find out you were partly wrong, and decide whether to go on. Cargo has mass, so every find makes the way home slower and more dangerous. This is where the tension lives.
+**An expedition, 15 to 25 minutes:** choose a signal at the outpost, fit the ship for what you expect, travel, find out you were partly wrong, and decide whether to go on. Cargo has mass, so every find makes the way home slower and more dangerous. This is where the tension lives. The steps are worked out in [11-Rules.md](11-Rules.md).
+
+**In between:** nothing presses at the outpost. Refitting, painting a ship, talking to the crew and studying the chart are there for evenings when you do not want to fight, and the game can be stopped at any moment.
 
 **The campaign:** finds become ships and outpost modules, which open the next region.
 
@@ -71,7 +75,7 @@ The scanner shows a signal's traits, such as *metallic, warm, pulsing*, and neve
 
 Later in the game the *absence* of a signal becomes a find as well, see the Quiet in [07-Story-and-Crew.md](07-Story-and-Crew.md).
 
-Blueprints come from **dismantling** wrecks at the outpost. Taking an item apart teaches you how to build it but destroys it, so every rare find asks whether you use it now or understand it forever.
+Blueprints come from **dismantling** finds at the outpost. Taking an item apart teaches you how to build it but destroys it, so every rare find asks whether you use it now or understand it forever.
 
 ## 6. Building ships
 
@@ -79,7 +83,7 @@ Fixed hulls with equipment slots (decided, Q5). A hull is built from found bluep
 
 ## 7. Combat
 
-Real time with a command pause (decided, Q2). Challenge comes from position, light, heat and firing arcs. See [04-Combat.md](04-Combat.md).
+Real time with a command pause (decided, Q2). Challenge comes from position, cover, heat and firing arcs. See [04-Combat.md](04-Combat.md).
 
 ## 8. Losing
 

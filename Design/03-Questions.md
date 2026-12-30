@@ -4,7 +4,7 @@ Status: 30 December 2026
 
 ## Decide next
 
-**Q8. How long is the game?** *Recommendation: 10 to 15 hours, hand-made map, varied contents.*
+No questions from the design are open at the moment. What is marked *proposed* in the other documents can still be changed.
 
 ## Decision log
 
@@ -29,3 +29,9 @@ Status: 30 December 2026
 | 30-12-2026 | **Q12.** The reference is a book series, Vaughn Heppner's The Lost Starship and its sequels, not a game | Stefan's choice |
 | 30-12-2026 | **Q15.** The old race is called the Quiet. Rejected: the Wayrights; the Lamplighters | Stefan's choice. The Raider jammer Hush is renamed Static to avoid confusion |
 | 30-12-2026 | **Q16.** StarWatch is now called Farshield. Older entries in this log keep the old name. Rejected: StarShield (SpaceX's military network); Outer Watch | Stefan's choice. No trademark check done yet |
+| 30-12-2026 | **Halden** was a prisoner of the Raiders and kept the device's secret. Rejected: died in the raid; fate unknown | Stefan's choice |
+| 30-12-2026 | **After the first jump** you are stranded for a while. Rejected: travelling back and forth at once | Stefan's choice; trying the device is a real risk |
+| 30-12-2026 | **Q8.** The game is 10 to 15 hours long. Rejected: 5 to 6 hours; 25 hours or more | Stefan's choice |
+| 30-12-2026 | **Light and shade** are only for the looks. Rejected: a rule of play | Stefan's choice. Heat and cover are proposed as the new source of tactics, see [02-Ideas.md](02-Ideas.md) |
+| 30-12-2026 | **The repository** stays public, story included | Stefan's choice |
+| 30-12-2026 | **Q17.** No experience points or levels. Rejected: levels for the commander; levels for the crew only | Stefan's choice; growth through ships, equipment, crew and knowledge |

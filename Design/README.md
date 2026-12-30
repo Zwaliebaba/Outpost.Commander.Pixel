@@ -12,7 +12,13 @@
 | [08-First-Hour.md](08-First-Hour.md) | The first hour of play, minute by minute |
 | [09-Loss-and-Progress.md](09-Loss-and-Progress.md) | Losing a ship, getting stronger, materials, outpost growth |
 | [10-Part-1.md](10-Part-1.md) | Assignments 1 to 5 in full: finds, enemies, choices, equipment (full spoilers) |
+| [11-Rules.md](11-Rules.md) | The working rules: time, energy, heat, orders, damage, scanner, losing a ship |
+| [12-Quest-State.md](12-Quest-State.md) | What the game remembers, so every route leads on (full spoilers) |
+| [13-First-Test.md](13-First-Test.md) | What the first playable version contains and has to prove |
+| [14-Review-Response.md](14-Review-Response.md) | The design review of 30 December: what was taken over and what was not |
+
+Where two documents disagree, the decision log comes first, then 11 and 12, then 08, then the rest.
 
 Everything is **proposed** until it appears in the decision log in 03-Questions.md. Technology and code are out of scope here.
 
-Images: [reference mock-up](Images/reference-mockup.png) (Stefan), [in flight](Images/study-space-flight.png) and [command pause](Images/study-space-pause.png) (current direction), [starting ship](Images/wren-sheet.png), rejected: [grid with ground shadows](Images/study-grid.png), [ring](Images/study-ring.png), [void](Images/study-void.png) (native 640×360, view at 200% or more without smoothing).
+Images: [reference mock-up](Images/reference-mockup.png) (Stefan), [in flight](Images/study-space-flight.png) and [command pause](Images/study-space-pause.png) (current direction), [starting ship](Images/wren-sheet.png) (current, before touch-up, still with the dropped ground shadow), rejected: [grid with ground shadows](Images/study-grid.png), [ring](Images/study-ring.png), [void](Images/study-void.png) (native 640×360, view at 200% or more without smoothing).
