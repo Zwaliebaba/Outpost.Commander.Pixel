@@ -12,7 +12,7 @@
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>18.0</VCProjectVersion>
-    <ProjectGuid>{04E5A3A9-7FA1-5F2E-A99C-DE6C6C3076DF}</ProjectGuid>
+    <ProjectGuid>{E8888576-3D9D-2D63-B488-9B00DA12CC76}</ProjectGuid>
     <RootNamespace>GameCommon</RootNamespace>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
   </PropertyGroup>
@@ -86,7 +86,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\NeuronCore\NeuronCore.vcxproj">
-      <Project>{C315C6CE-C935-5BCF-8904-C9AB240B10D2}</Project>
+      <Project>{A48FEAB2-C77C-7BE2-CC94-836D21284783}</Project>
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

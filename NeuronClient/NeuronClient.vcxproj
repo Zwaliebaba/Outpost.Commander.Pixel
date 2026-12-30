@@ -12,7 +12,7 @@
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>18.0</VCProjectVersion>
-    <ProjectGuid>{BC546CFA-2415-58CE-AAE5-C11AB2A94026}</ProjectGuid>
+    <ProjectGuid>{EA829A4F-5783-32B4-51D4-219B03330A97}</ProjectGuid>
     <RootNamespace>NeuronClient</RootNamespace>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
   </PropertyGroup>
@@ -56,7 +56,8 @@
       <EntryPointName>main</EntryPointName>
       <VariableName>g_%(Filename)</VariableName>
       <HeaderFileOutput>$(ProjectDir)CompiledShader\%(Filename).h</HeaderFileOutput>
-      <ObjectFileOutput></ObjectFileOutput>
+      <ObjectFileOutput>
+      </ObjectFileOutput>
       <TreatWarningAsError>true</TreatWarningAsError>
     </FXCompile>
   </ItemDefinitionGroup>
@@ -83,7 +84,8 @@
       <EntryPointName>main</EntryPointName>
       <VariableName>g_%(Filename)</VariableName>
       <HeaderFileOutput>$(ProjectDir)CompiledShader\%(Filename).h</HeaderFileOutput>
-      <ObjectFileOutput></ObjectFileOutput>
+      <ObjectFileOutput>
+      </ObjectFileOutput>
       <TreatWarningAsError>true</TreatWarningAsError>
     </FXCompile>
   </ItemDefinitionGroup>
@@ -126,7 +128,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\NeuronCore\NeuronCore.vcxproj">
-      <Project>{C315C6CE-C935-5BCF-8904-C9AB240B10D2}</Project>
+      <Project>{A48FEAB2-C77C-7BE2-CC94-836D21284783}</Project>
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

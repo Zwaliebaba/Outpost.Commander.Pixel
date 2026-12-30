@@ -12,7 +12,7 @@
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>18.0</VCProjectVersion>
-    <ProjectGuid>{F663AB33-936D-5C54-9005-CBA094EF9281}</ProjectGuid>
+    <ProjectGuid>{9651061D-7360-3436-CECB-6D2FD2C81775}</ProjectGuid>
     <RootNamespace>GameLogic</RootNamespace>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
   </PropertyGroup>
@@ -87,13 +87,13 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\NeuronCore\NeuronCore.vcxproj">
-      <Project>{C315C6CE-C935-5BCF-8904-C9AB240B10D2}</Project>
+      <Project>{A48FEAB2-C77C-7BE2-CC94-836D21284783}</Project>
     </ProjectReference>
     <ProjectReference Include="..\NeuronServer\NeuronServer.vcxproj">
-      <Project>{6D363574-C5CD-500C-838B-84B0E1CCBE80}</Project>
+      <Project>{F87D6328-5EE7-2AC0-8F2C-A782976E4BAD}</Project>
     </ProjectReference>
     <ProjectReference Include="..\GameCommon\GameCommon.vcxproj">
-      <Project>{04E5A3A9-7FA1-5F2E-A99C-DE6C6C3076DF}</Project>
+      <Project>{E8888576-3D9D-2D63-B488-9B00DA12CC76}</Project>
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

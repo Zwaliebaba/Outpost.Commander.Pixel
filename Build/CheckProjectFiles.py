@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """The rules clang-tidy cannot see (AGENTS.md §1 to §3): project registration, build settings, file and type names, spelling."""
+import hashlib
 import re
 import sys
+import uuid
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -111,6 +113,14 @@ def check_registration(project: Path) -> None:
             problems.append(f"{filters_path.name}: {name} needs a filter named for what it does, not '{group}'.")
 
 
+def check_guid(project: Path) -> None:
+    # Visual Studio derives the GUID of a project in an .slnx from its path, and rewrites the project file when it finds another.
+    path = project.relative_to(ROOT).as_posix().upper()
+    wanted = f"{{{uuid.UUID(bytes_le=hashlib.sha256(path.encode()).digest()[:16])}}}".upper()
+    if settings(project, "Debug").get("ProjectGuid", "").upper() != wanted:
+        problems.append(f"{project.name}: ProjectGuid must be {wanted}, or Visual Studio changes the file on opening.")
+
+
 def check_edges(project: Path) -> None:
     is_test = project.parent.parent.name == "Tests"
     library = project.stem.removesuffix("Tests") if is_test else project.stem
@@ -176,6 +186,7 @@ def main() -> int:
             problems.append(f".clang-tidy: HeaderFilterRegex does not name {project.stem}, so nothing checks its headers.")
         check_registration(project)
         check_edges(project)
+        check_guid(project)
         check_settings(project)
         for path in sorted(project.parent.glob("*")):
             if path.suffix in (".cpp", ".h"):
