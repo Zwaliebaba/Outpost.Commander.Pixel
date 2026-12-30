@@ -94,6 +94,42 @@ What to look for while playing:
 2. Does the other ship move smoothly?
 3. Is fighting side by side more fun than alone, or only busier?
 
+**Step 4 is built: the wreck, the two finds and the way home.** This is the first test of whether the game is fun beyond a fight. It is what the game starts with now.
+
+![The wreck with the two finds. The Wren has room for one](Images/salvage-test.png)
+
+You fly to a signal between the rocks, take one of two finds, carry it home while a Ram comes to look, and Ines fits it. You see it on the hull. Then two Lurkers arrive as well, and you hunt all three. What the finds do is in [08-First-Hour.md](08-First-Hour.md).
+
+| Key | What it does |
+|---|---|
+| F, held | The ship brakes. The crew takes the find in reach (2.5 seconds), or fits it at home (2 seconds). A hit makes it start over |
+| Q | Drops what is on board, at once. It floats there until somebody fetches it |
+| R | After losing the ship: a new Wren at home. What the old one carried or had fitted floats where it fell |
+| F1 | Starts over |
+| F4 | Only the fight, as it was before |
+
+![The way home: loaded, and in the path of a Ram](Images/salvage-ram.png)
+
+**The rules behind it.** Loaded, the Wren flies at 70% of its speed and gets there half as fast, which leaves it just faster than a Ram. The burst stays as strong, or no marked attack could be left. No Raider is there until you take something. Lying still at home without shooting hides you and repairs the hull. The finds go in different places, so with a second trip you can have both.
+
+The automatic pilot played it 24 times with each find, once reacting after a quarter of a second and once after half a second. It won all 96 and never lost a ship. Out took about 15 seconds, home 20 and the hunt 35 to 48. A person who reads and hesitates will need a few minutes. In the fight alone, which it also played 24 times with each fit:
+
+| Fitted | Average length of the fight | Overheated |
+|---|---|---|
+| Nothing | 41 seconds | 18% of the time |
+| Scanner | 33 | 27% |
+| Radiator | 34 | 2% |
+| Both | 30 | 0% |
+
+So both finds are worth about the same and neither is a trap. **Two weak points.** The pilot was not hit once on the way home, so the trip may be too safe for whoever always runs. And the price of the radiator hardly shows in these numbers, because the pilot looks for the fight anyway.
+
+What to look for while playing:
+
+1. Did you doubt which one to take, and do you know why you chose?
+2. Was the way home exciting, or only slow?
+3. Did the ship feel different after fitting, before you read what had changed?
+4. Did you go back for the other one?
+
 ## The starting Wren
 
 | Part | At the start |
@@ -113,7 +149,7 @@ The two finds lead to two different ships:
 | Good at | Finding the Lurker before it attacks | Staying in the fight |
 | Weak at | Attacking head-on | Being seen from further away |
 
-Dismantling the find instead must also work: the standard Wren can finish the hour, with more trouble.
+Later, dismantling the find instead must also work: the standard Wren can finish the hour, with more trouble.
 
 The **Lantern** follows later: nose, two spine slots, belly, stern, no flanks, a hold of 3 and twice the scanner range.
 

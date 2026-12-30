@@ -12,6 +12,8 @@ namespace Game
 {
 
 inline constexpr std::int32_t FACING_COUNT = 16; // Of every ship.
+inline constexpr std::int32_t FLAME_COUNT = 3;   // Of the Wren: engines off, a small flame and a full one.
+inline constexpr std::int32_t FIT_COUNT = 4;     // Of the Wren: as built, with the scanner, with the radiator, and with both.
 
 /// Each is one DDS file of the same name in Assets/Textures. Tools/RenderSprites.py makes the objects, Tools/BakeSprites.py the rest.
 enum class TextureId : std::uint8_t
@@ -21,9 +23,12 @@ enum class TextureId : std::uint8_t
   Wren,
   Ram,
   Lurker,
-  Rock
+  Rock,
+  Outpost,
+  Wreck,
+  Finds
 };
-inline constexpr std::size_t TEXTURE_COUNT = 6;
+inline constexpr std::size_t TEXTURE_COUNT = 9;
 
 /// Everything the renderer needs, with the textures in the order of TextureId.
 struct GameTextures

@@ -10,7 +10,7 @@
 Session::Session()
   : m_clock(Game::TICKS_PER_SECOND)
 {
-  PlayAlone();
+  PlayAlone(m_scenario);
 }
 
 void Session::Start(Place _place, std::unique_ptr<Neuron::Link> _link)
@@ -23,11 +23,12 @@ void Session::Start(Place _place, std::unique_ptr<Neuron::Link> _link)
   ApplyTrouble();
 }
 
-void Session::PlayAlone()
+void Session::PlayAlone(Game::Scenario _scenario)
 {
+  m_scenario = _scenario;
   m_listener.reset();
   auto [clientEnd, serverEnd] = Neuron::LocalLink::CreatePair();
-  m_server = std::make_unique<Game::BattleServer>();
+  m_server = std::make_unique<Game::BattleServer>(_scenario);
   m_server->Add(std::move(serverEnd));
   Start(Place::Alone, std::move(clientEnd));
 }
@@ -38,7 +39,7 @@ void Session::BeServer()
   {
     return;
   }
-  PlayAlone();
+  PlayAlone(m_scenario);
   try
   {
     m_listener = std::make_unique<Neuron::QuicListener>(PORT);

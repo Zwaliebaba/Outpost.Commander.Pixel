@@ -17,10 +17,16 @@ constexpr std::size_t SPARE_COMMANDS = 3;         // Kept for the packet that co
 void ForgetPresses(BattleCommand& _command) noexcept
 {
   _command.burst = false;
+  _command.drop = false;
   _command.restart = false;
 }
 
 } // namespace
+
+BattleServer::BattleServer(Scenario _scenario)
+  : m_battle(_scenario)
+{
+}
 
 void BattleServer::Add(std::unique_ptr<Neuron::Link> _link)
 {
@@ -83,6 +89,7 @@ void BattleServer::ShortenQueue(Seat& _seat)
     _seat.waiting.erase(_seat.waiting.begin());
     BattleCommand& next = _seat.waiting.front();
     next.burst = next.burst || skipped.burst;
+    next.drop = next.drop || skipped.drop;
     next.restart = next.restart || skipped.restart;
     next.useSlot = next.useSlot || skipped.useSlot;
     next.fire = next.fire || skipped.fire;

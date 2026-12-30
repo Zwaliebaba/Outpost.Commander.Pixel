@@ -13,6 +13,8 @@
     "AttackWarning": { "file": "Audio/AttackWarning.wav", "maxVoices": 3, "volume": 0.4, "nearUnits": 150, "farUnits": 900 },
     "ShipHit": { "file": "Audio/ShipHit.wav", "maxVoices": 3, "volume": 0.8, "pitchVariation": 0.05, "nearUnits": 60, "farUnits": 500 },
     "Impact": { "file": "Audio/Impact.wav", "maxVoices": 8, "volume": 0.35, "pitchVariation": 0.1, "nearUnits": 60, "farUnits": 600 },
-    "Explosion": { "file": "Audio/Explosion.wav", "maxVoices": 4, "volume": 0.9, "pitchVariation": 0.08, "nearUnits": 120, "farUnits": 1200 }
+    "Explosion": { "file": "Audio/Explosion.wav", "maxVoices": 4, "volume": 0.9, "pitchVariation": 0.08, "nearUnits": 120, "farUnits": 1200 },
+    "Taken": { "file": "Audio/Taken.wav", "maxVoices": 1, "volume": 0.5, "nearUnits": 60, "farUnits": 500 },
+    "Fitted": { "file": "Audio/Fitted.wav", "maxVoices": 1, "volume": 0.6, "nearUnits": 60, "farUnits": 500 }
   }
 }

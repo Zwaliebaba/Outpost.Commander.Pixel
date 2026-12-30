@@ -27,7 +27,13 @@
     <ClInclude Include="RockField.h">
       <Filter>Flight</Filter>
     </ClInclude>
+    <ClInclude Include="Salvage.h">
+      <Filter>Flight</Filter>
+    </ClInclude>
     <ClCompile Include="RockField.cpp">
+      <Filter>Flight</Filter>
+    </ClCompile>
+    <ClCompile Include="Salvage.cpp">
       <Filter>Flight</Filter>
     </ClCompile>
     <ClInclude Include="BattleMessages.h">

@@ -79,14 +79,14 @@ A signal is **detected** (one trait), then **focused** (four seconds for each fu
 
 | Action | How | Can you stop halfway? |
 |---|---|---|
-| Salvage or mine | Stop close by, order for Cargo, 5 to 10 seconds | Yes, you keep what is already on board |
+| Salvage or mine | Lie still close by and hold F, 2.5 seconds in the test | Yes, you keep what is already on board |
 | Load | Equipment takes two spaces, a crate of material one | — |
 | Drop cargo | At once. It floats and can be picked up again | — |
 | Tow | Tow cable. You turn half as fast and your engines run hot | Yes, let go |
 | Fly home | See below | — |
 | Dock | Fly into the hangar slowly | Yes |
 
-**Weight.** Each occupied space makes the ship accelerate and turn a little more slowly. The hangar screen shows the difference before you leave.
+**Weight.** Each occupied space makes the ship slower. In the test a piece of equipment takes 30% of the speed and almost half of the thrust, but nothing of the burst: a marked attack must always be avoidable. Later the hangar screen shows the difference before you leave.
 
 **The way home.** Through regions covered by your beacons, with nobody following you, you can skip the flight. Everywhere else you fly it yourself. That keeps the return exciting where it is dangerous and short where it is not, and it makes beacons worth placing.
 

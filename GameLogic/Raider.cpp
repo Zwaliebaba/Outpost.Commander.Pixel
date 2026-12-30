@@ -118,6 +118,12 @@ void Raider::Hurt(float _damage, const XMFLOAT2& _shooter) noexcept
   m_hasMemory = true;
 }
 
+void Raider::Hear(const XMFLOAT2& _place) noexcept
+{
+  m_memory = _place;
+  m_hasMemory = true;
+}
+
 void Raider::Daze(float _seconds) noexcept
 {
   m_mode = Mode::Dazed;

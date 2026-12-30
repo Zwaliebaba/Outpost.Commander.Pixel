@@ -16,7 +16,7 @@ namespace
 {
 
 // A change in anything below needs a new version. Two versions do not understand each other, and say so by staying silent.
-constexpr std::uint8_t VERSION = 1;
+constexpr std::uint8_t VERSION = 2;
 
 enum class MessageKind : std::uint8_t
 {
@@ -81,9 +81,10 @@ float ReadAge(ByteReader& _reader) noexcept
 
 void WriteCommand(ByteWriter& _writer, const BattleCommand& _command)
 {
-  const std::array<bool, 9> keys{_command.input.thrust, _command.input.brake, _command.input.slideLeft, _command.input.slideRight,
-                                 _command.fire,         _command.chargeLance, _command.burst,           _command.useSlot,
-                                 _command.restart};
+  const std::array<bool, 11> keys{
+    _command.input.thrust, _command.input.brake, _command.input.slideLeft, _command.input.slideRight, _command.fire,
+    _command.chargeLance,  _command.burst,       _command.useSlot,         _command.restart,          _command.work,
+    _command.drop};
   std::uint32_t bits = 0;
   for (std::size_t i = 0; i < keys.size(); ++i)
   {
@@ -107,6 +108,8 @@ BattleCommand ReadCommand(ByteReader& _reader) noexcept
   command.burst = isSet(6);
   command.useSlot = isSet(7);
   command.restart = isSet(8);
+  command.work = isSet(9);
+  command.drop = isSet(10);
   command.aimPosition = ReadPair(_reader);
   return command;
 }
@@ -125,6 +128,9 @@ void WriteShip(ByteWriter& _writer, const CombatShip& _ship)
   }
   _writer.Write(_ship.flight.isThrusting);
   _writer.Write(_ship.isOverheated);
+  _writer.Write(_ship.isLoaded);
+  _writer.Write(_ship.hasScanner);
+  _writer.Write(_ship.hasRadiator);
 }
 
 CombatShip ReadShip(ByteReader& _reader) noexcept
@@ -141,6 +147,9 @@ CombatShip ReadShip(ByteReader& _reader) noexcept
   }
   ship.flight.isThrusting = _reader.Read<bool>();
   ship.isOverheated = _reader.Read<bool>();
+  ship.isLoaded = _reader.Read<bool>();
+  ship.hasScanner = _reader.Read<bool>();
+  ship.hasRadiator = _reader.Read<bool>();
   return ship;
 }
 
@@ -179,6 +188,8 @@ void WriteFriend(ByteWriter& _writer, const Friend& _friend)
   _writer.Write(_friend.headingRadians);
   _writer.Write(_friend.hullFraction);
   _writer.Write(_friend.isThrusting);
+  _writer.Write(_friend.hasScanner);
+  _writer.Write(_friend.hasRadiator);
 }
 
 Friend ReadFriend(ByteReader& _reader) noexcept
@@ -189,6 +200,8 @@ Friend ReadFriend(ByteReader& _reader) noexcept
   other.headingRadians = _reader.Read<float>();
   other.hullFraction = _reader.Read<float>();
   other.isThrusting = _reader.Read<bool>();
+  other.hasScanner = _reader.Read<bool>();
+  other.hasRadiator = _reader.Read<bool>();
   return other;
 }
 
@@ -274,6 +287,7 @@ std::vector<std::byte> WriteSnapshot(const SnapshotPacket& _packet)
   WriteHeader(writer, MessageKind::Snapshot);
   writer.Write(_packet.tick);
   writer.Write(_packet.lastCommand);
+  writer.Write(snapshot.scenario);
   writer.Write(snapshot.outcome);
   writer.Write(snapshot.elapsedSeconds);
   writer.Write(snapshot.isSeen);
@@ -282,6 +296,12 @@ std::vector<std::byte> WriteSnapshot(const SnapshotPacket& _packet)
   {
     WriteContact(writer, contact);
   }
+  for (const Find& find : snapshot.finds)
+  {
+    writer.Write(find.state);
+    WritePair(writer, find.position);
+  }
+  writer.Write(snapshot.workFraction);
   writer.Write(static_cast<std::uint8_t>(snapshot.friends.size()));
   for (const Friend& other : snapshot.friends)
   {
@@ -327,6 +347,7 @@ bool ReadSnapshot(std::span<const std::byte> _bytes, SnapshotPacket& _packet)
   _packet.lastCommand = reader.Read<std::uint32_t>();
   BattleSnapshot& snapshot = _packet.snapshot;
   snapshot = {};
+  snapshot.scenario = reader.ReadUpTo(Scenario::FightOnly);
   snapshot.outcome = reader.ReadUpTo(Outcome::Lost);
   snapshot.elapsedSeconds = reader.Read<float>();
   snapshot.isSeen = reader.Read<bool>();
@@ -336,6 +357,12 @@ bool ReadSnapshot(std::span<const std::byte> _bytes, SnapshotPacket& _packet)
   {
     contact = ReadContact(reader);
   }
+  for (Find& find : snapshot.finds)
+  {
+    find.state = reader.ReadUpTo(FindState::Fitted);
+    find.position = ReadPair(reader);
+  }
+  snapshot.workFraction = reader.Read<float>();
   for (std::size_t count = reader.Read<std::uint8_t>(); count > 0 && !reader.IsBroken(); --count)
   {
     snapshot.friends.push_back(ReadFriend(reader));

@@ -56,6 +56,21 @@ Game::BattleSnapshot QuietFight()
 TEST_CLASS(BattleSoundsTests)
 {
 public:
+  TEST_METHOD(TakingAndFittingAFindAreHeardOnce)
+  {
+    Game::BattleSounds sounds;
+    Game::BattleSnapshot state = QuietFight();
+    static_cast<void>(sounds.Listen(state, FRAME_SECONDS));
+    state.finds[1].state = Game::FindState::Carried;
+    LetTimePass(state);
+    Assert::AreEqual(std::size_t{1}, CountOf(sounds.Listen(state, FRAME_SECONDS), SoundId::Taken));
+    LetTimePass(state);
+    Assert::AreEqual(std::size_t{0}, CountOf(sounds.Listen(state, FRAME_SECONDS), SoundId::Taken));
+    state.finds[1].state = Game::FindState::Fitted;
+    LetTimePass(state);
+    Assert::AreEqual(std::size_t{1}, CountOf(sounds.Listen(state, FRAME_SECONDS), SoundId::Fitted));
+  }
+
   TEST_METHOD(TheSoundsOfTheGameLoad)
   {
     std::vector<wchar_t> modulePath(32768);
@@ -64,7 +79,7 @@ public:
     const Neuron::SoundBank bank = Game::LoadGameSounds(directory / L"Assets" / L"Audio.json");
     Assert::AreEqual(Game::SOUND_COUNT, bank.sounds.size());
     Assert::AreEqual(std::string("SpaceBackground"), bank.sounds.front().name);
-    Assert::AreEqual(std::string("Explosion"), bank.sounds.back().name);
+    Assert::AreEqual(std::string("Fitted"), bank.sounds.back().name);
   }
 
   TEST_METHOD(TheBackgroundIsAlwaysThere)

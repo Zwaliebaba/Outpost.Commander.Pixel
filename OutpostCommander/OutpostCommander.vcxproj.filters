@@ -68,6 +68,21 @@
       <Link>Assets\Textures\Rock.dds</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <Content Include="Assets\Textures\Finds.dds">
+      <Filter>Assets\Textures</Filter>
+      <Link>Assets\Textures\Finds.dds</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Textures\Wreck.dds">
+      <Filter>Assets\Textures</Filter>
+      <Link>Assets\Textures\Wreck.dds</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Textures\Outpost.dds">
+      <Filter>Assets\Textures</Filter>
+      <Link>Assets\Textures\Outpost.dds</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <Content Include="Assets\Textures\Wren.dds">
       <Filter>Assets\Textures</Filter>
       <Link>Assets\Textures\Wren.dds</Link>
@@ -91,6 +106,16 @@
     <Content Include="Assets\Audio\Dodge.wav">
       <Filter>Assets\Audio</Filter>
       <Link>Assets\Audio\Dodge.wav</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Audio\Fitted.wav">
+      <Filter>Assets\Audio</Filter>
+      <Link>Assets\Audio\Fitted.wav</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Audio\Taken.wav">
+      <Filter>Assets\Audio</Filter>
+      <Link>Assets\Audio\Taken.wav</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <Content Include="Assets\Audio\Engine.wav">

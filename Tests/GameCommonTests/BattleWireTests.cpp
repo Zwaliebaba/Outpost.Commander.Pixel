@@ -21,6 +21,11 @@ Game::SnapshotPacket FullPacket()
   state.ship.flight.position = {-5000.0F, 1234.5F}; // Far out, where nobody goes. It must work there too.
   state.ship.heat = 33.0F;
   state.ship.isOverheated = true;
+  state.ship.isLoaded = true;
+  state.ship.hasRadiator = true;
+  state.finds[0] = {.state = Game::FindState::Floating, .position = {1100.0F, -950.0F}};
+  state.finds[1] = {.state = Game::FindState::Carried, .position = {}};
+  state.workFraction = 0.25F;
   state.contacts[1].kind = Game::RaiderKind::Lurker;
   state.contacts[1].state = Game::ContactState::Seen;
   state.contacts[1].position = {-4900.0F, 1200.0F};
@@ -46,11 +51,14 @@ public:
     packet.commands[1].burst = true;
     packet.commands[2].aimPosition = {12.5F, -3.25F};
     packet.commands[2].restart = true;
+    packet.commands[2].work = true;
+    packet.commands[0].drop = true;
     Game::CommandPacket read;
     Assert::IsTrue(Game::ReadCommands(Game::WriteCommands(packet), read));
     Assert::IsTrue(read.firstNumber == 77 && read.commands.size() == 3);
     Assert::IsTrue(read.commands[1].input.slideRight && read.commands[1].burst && !read.commands[1].fire);
     Assert::IsTrue(read.commands[2].restart && !read.commands[2].burst);
+    Assert::IsTrue(read.commands[2].work && !read.commands[2].drop && read.commands[0].drop && !read.commands[0].work);
     Assert::AreEqual(-3.25F, read.commands[2].aimPosition.y, 0.0F);
   }
 
@@ -64,6 +72,11 @@ public:
     Assert::IsTrue(state.outcome == Game::Outcome::Fighting && state.isSeen && state.ship.isOverheated);
     Assert::AreEqual(1234.5F, state.ship.flight.position.y, 0.0F);
     Assert::AreEqual(33.0F, state.ship.heat, 0.0F);
+    Assert::IsTrue(state.scenario == Game::Scenario::Salvage);
+    Assert::IsTrue(state.ship.isLoaded && state.ship.hasRadiator && !state.ship.hasScanner);
+    Assert::IsTrue(state.finds[0].state == Game::FindState::Floating && state.finds[1].state == Game::FindState::Carried);
+    Assert::AreEqual(-950.0F, state.finds[0].position.y, 0.0F);
+    Assert::AreEqual(0.25F, state.workFraction, 0.0F);
     Assert::IsTrue(state.contacts[1].kind == Game::RaiderKind::Lurker);
     Assert::IsTrue(state.friends.size() == 1 && state.friends[0].isThrusting);
     Assert::AreEqual(0.6F, state.marks.at(0).progress, 0.0F);
