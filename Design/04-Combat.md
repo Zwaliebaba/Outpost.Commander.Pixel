@@ -54,7 +54,7 @@ Numbers never decided this fight. Noticing the glow, taking the angle and choosi
 | **Ram** armoured in front | Can you get beside it? | Let it charge, then turn |
 | **Magpie** takes cargo and flees | What do you value? | Drop cheap cargo as bait |
 | **Moth**, an old machine, only after the jump, follows heat | Can you stay cool? | Hide in shadow, or lead it to another enemy |
-| **Hush** jams the scanner | Can you fight without the pause information? | Watch the hulls themselves |
+| **Static** jams the scanner | Can you fight without the pause information? | Watch the hulls themselves |
 
 The Raiders are an alien race preparing an invasion of Earth, and they are the enemy without a twist (decided, Q13 revised). Each type has a military role, so a sharp player can read what they are planning:
 
@@ -63,7 +63,7 @@ The Raiders are an alien race preparing an invasion of Earth, and they are the e
 | **Lurker** | Cuts off supply routes | A supply ship is expected |
 | **Ram** | Breaks beacons and outposts | An attack is coming |
 | **Magpie** | Carries off odd, seemingly worthless parts | They are looking for something |
-| **Hush** | Covers a larger force | Something is hiding behind it |
+| **Static** | Covers a larger force | Something is hiding behind it |
 | **Moth** | None, it is not a Raider | An old device is nearby |
 
 **Disabling** a ship instead of destroying it is harder and pays in information: orders, routes, the weak spot of their outpost.
@@ -74,7 +74,7 @@ The Raiders are an alien race preparing an invasion of Earth, and they are the e
 
 It can be attacked as soon as you find it, and a frontal attack will fail. Its weaknesses can be discovered: the supply route, the shield generator, the shaded approach, the hour its fighters are away. Two weaknesses used well make it hard but possible; four make it a triumph. Your own outpost has the same kinds of weak spots, and the Raiders look for them too.
 
-A new enemy is first met alone, then combined. Lurker with Hush is a very different fight from either one alone.
+A new enemy is first met alone, then combined. Lurker with Static is a very different fight from either one alone.
 
 ## Controls
 

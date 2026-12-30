@@ -6,8 +6,6 @@ Status: 30 December 2026
 
 **Q8. How long is the game?** *Recommendation: 10 to 15 hours, hand-made map, varied contents.*
 
-**Q15. What is the old race called?** Not the Builders, as in the books. The name should be one the crew comes up with, because nobody knows what they called themselves. *Recommendation: the Wayrights, makers of ways, like a shipwright makes ships.*
-
 **Q16. What do we call StarWatch?** The hero of The Lost Starship belongs to Star Watch. *Recommendation: a name of our own, for example Outer Watch.*
 
 ## Decision log
@@ -31,3 +29,4 @@ Status: 30 December 2026
 | 30-12-2026 | **Look.** The in-flight picture is the reference: black space, stars, at most a faint grid near the ship. Rejected: a full-screen grid, and lines around stations or shade | Stefan confirmed this with the picture |
 | 30-12-2026 | **Old race.** The player does not know they exist until a device is found after several assignments. Trying it leads to a completely different part of the galaxy. Their fate stays a mystery | Stefan's storyline; replaces the proposal that the Raiders wiped them out |
 | 30-12-2026 | **Q12.** The reference is a book series, Vaughn Heppner's The Lost Starship and its sequels, not a game | Stefan's choice |
+| 30-12-2026 | **Q15.** The old race is called the Quiet. Rejected: the Wayrights; the Lamplighters | Stefan's choice. The Raider jammer Hush is renamed Static to avoid confusion |

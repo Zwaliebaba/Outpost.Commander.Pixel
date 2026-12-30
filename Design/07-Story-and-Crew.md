@@ -15,7 +15,7 @@ The touchstone is Vaughn Heppner's series that starts with [The Lost Starship](h
 Three things are too close to the books to keep as they are:
 
 - **StarWatch.** The main character of the books belongs to [Star Watch Intelligence](https://www.audible.com/pd/B00PJDU9FY). Our organisation needs its own name before anything is published (Q16).
-- **The old race.** They are the Builders in the books, and Stefan has already said ours needs another name (Q15).
+- **The old race.** They are the Builders in the books. Ours are **the Quiet** (decided, Q15).
 - **Destroying a gate before the enemy reaches Earth through it.** That is the heart of [The Lost Star Gate](https://www.fantasticfiction.com/h/vaughn-heppner/lost-star-gate.htm). Our ending is therefore about the outpost and the people on both sides, not about a suicide mission.
 
 What is ours: you do not only have a ship, you have a **home** that you built yourself, and you leave it behind when you jump.
@@ -26,6 +26,14 @@ What is ours: you do not only have a ship, you have a **home** that you built yo
 2. **Nothing before it is a lie.** On a second playthrough a few things look different, such as what exactly the Raiders carried away from the outpost.
 3. **Their fate stays open.** Each find supports at least two explanations, and the crew disagrees about them. The game never confirms who is right.
 4. **What the devices do is learned by using them.** No text explains it.
+
+## The Quiet
+
+Nobody knows what they called themselves. The name comes from Suri, in the first minutes after the device is powered up. Space is never silent, there is always noise on the scanner. Around the device there is none at all. *"It isn't off. It's... quiet."* From then on the crew calls them that.
+
+*Proposed:* this is also how the player finds them. Everything else in the game is discovered by a signal, **the Quiet by the absence of one**: a small patch on the scanner where even the background noise is missing. Such patches were there from the first hour, and everyone flew past them, because an empty spot looks like nothing. After the device the player knows what they were, and old, familiar regions are suddenly full of places to explore.
+
+That fulfils the second rule of the mystery without giving anything away early. It must be subtle but honest: the patch is always visible in part 1, and nobody mentions it.
 
 ## Part 1: the outpost *(assignments proposed)*
 
@@ -57,7 +65,7 @@ This is the best moment in the game, so nothing may give it away: not the traile
 |---|---|---|
 | 6 | **Where are we?** No outpost, no beacons, no supplies beyond your own hold | Discovery from zero, with all the skill you have gained |
 | 7 | **Make a camp.** A drifting wreck becomes your second, tiny outpost | The feeling of the first hour again, but more dangerous |
-| 8 | **Somebody lives here.** Another people, neither old nor hostile, who use the old devices without understanding them | Trade, a language of light signals, and their own story about the old race |
+| 8 | **Somebody lives here.** Another people, neither old nor hostile, who use the old devices without understanding them | Trade, a language of light signals, and their own story about the Quiet |
 | 9 | **The voice.** A second device turns out to carry sound: you hear your own outpost, live | They are under attack. Communication faster than light, and the reason to hurry |
 | 10 | **The way home.** You learn how a device chooses its destination | Travel between both sides from now on, and Raider ships on *this* side as well |
 
@@ -89,15 +97,15 @@ This is the best moment in the game, so nothing may give it away: not the traile
 
 ## Tone
 
-Hopeful frontier: people looking after each other, very far from home. StarWatch is simply good (decided, Q14) and does not know what happened, because messages travel by ship and Halden's courier never arrived. The dark side is the old race, of whom everything remains except themselves.
+Hopeful frontier: people looking after each other, very far from home. StarWatch is simply good (decided, Q14) and does not know what happened, because messages travel by ship and Halden's courier never arrived. The dark side is the Quiet, of whom everything remains except themselves.
 
 The Raiders are enemies without excuses, but not mindless. They plan and adapt, and one of their commanders returns and remembers you.
 
 ## Crew *(proposed)*
 
-You control only the ship, so these five carry the Fantasy. Each runs a station, wants something, is sometimes wrong, and has their own explanation for the old race.
+You control only the ship, so these five carry the Fantasy. Each runs a station, wants something, is sometimes wrong, and has their own explanation for the Quiet.
 
-| Who | Station | Wants | Is wrong about | Thinks the old race |
+| Who | Station | Wants | Is wrong about | Thinks the Quiet |
 |---|---|---|---|---|
 | **Ines Okafor**, engineer | Repair | To keep this outpost from falling again | Calls everything too dangerous | Broke something they could not repair |
 | **Tobias Renn**, gunner | Weapons | Revenge on the Raiders | That striking first always works | Lost a war |

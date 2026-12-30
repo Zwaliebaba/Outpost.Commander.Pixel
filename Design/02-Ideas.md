@@ -69,6 +69,8 @@ You control only the ship (decided, Q1), so the crew has to carry the Fantasy. E
 
 The scanner shows a signal's traits, such as *metallic, warm, pulsing*, and never its identity. The player learns to read them. "Warm and pulsing" is a reactor worth salvaging, or a raider with its engine idling. After ten hours the player is better at this, not the character.
 
+Later in the game the *absence* of a signal becomes a find as well, see the Quiet in [07-Story-and-Crew.md](07-Story-and-Crew.md).
+
 Blueprints come from **dismantling** wrecks at the outpost. Taking an item apart teaches you how to build it but destroys it, so every rare find asks whether you use it now or understand it forever.
 
 ## 6. Building ships
