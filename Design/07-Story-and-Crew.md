@@ -37,7 +37,7 @@ This also makes the two inventions of the vanished race change how the game is p
 
 **4. Cross.** The Gate opens. You decide what happens to it: **destroy** it and Earth is safe but the galaxy closed, **hold** it as a permanent front, or **redirect** it so the Raider fleet arrives somewhere else, for those who have learned to read the ancient technology.
 
-The vanished race is never met. What happened to them is hinted at on the far side of the Gate and stays open.
+The vanished race is never met. What happened to them becomes clear on the far side of the Gate.
 
 ## Weak points in the storyline, and proposed answers
 
@@ -49,11 +49,15 @@ The vanished race is never met. What happened to them is hinted at on the far si
 
 **Evil needs a face.** The Raiders are enemies without excuses, but they must not be mindless. They plan, learn and adapt: what works twice, they expect the third time. One Raider commander returns in several acts and remembers you.
 
-## The dark secret *(proposed, Q14)*
+## The dark secret
 
-The chosen tone was a hopeful frontier with a dark secret, and the earlier secret has been dropped. The proposal: **StarWatch knew.** "Nobody knows why" is what you were told. Halden's last message did reach Earth, and command kept it quiet, because they want the Gate too. Your order to recover the outpost was never only about defence.
+StarWatch is simply good (decided, Q14). It truly does not know why the outpost was lost: Halden did send a warning, but messages travel by ship and the courier never arrived. Its wreck can be found.
 
-The Raiders remain the enemy. The secret gives the final choice weight, because your own side also wants something from it.
+The secret therefore lies with the vanished race *(proposed)*. They did not fade away. **The Raiders wiped them out, by coming through their own Gates.** What the player admires as wonderful technology is also how its makers died, and the same thing is now being prepared for Earth.
+
+This makes the Raiders more frightening without softening them, and it gives the last choice its weight: the Gate offers the whole galaxy, and it is the most dangerous thing humanity could own.
+
+The clues build up: ancient places are damaged from the inside, Raider ships contain parts far older than the Raiders themselves, and every Gate found was locked from the other side.
 
 ## Crew *(proposed)*
 
@@ -65,7 +69,7 @@ You control only the ship, so these five carry the Fantasy. Each runs a station,
 | **Tobias Renn**, gunner | Weapons | Revenge on the Raiders | That striking first always works |
 | **Suri Halvard**, scanner operator | Scanner | To hear what others miss | Hears patterns that are not there, except once |
 | **Old Marrow**, quartermaster | Cargo | To be left in peace | Says he has never been here before |
-| **Pim**, cadet, arrives later | Escorts | To fly | Thinks StarWatch always knows best |
+| **Pim**, cadet, arrives later | Escorts | To fly | Thinks courage is enough |
 
 Marrow served here under Halden. He recognises places before the scanner does, and an attentive player notices long before he admits it.
 

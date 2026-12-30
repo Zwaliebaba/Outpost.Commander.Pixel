@@ -4,8 +4,6 @@ Status: 30 December 2026
 
 ## Decide next
 
-**Q14. Did StarWatch know why the outpost was lost?** The proposed dark secret in [07-Story-and-Crew.md](07-Story-and-Crew.md). *Recommendation: yes.*
-
 **Q8. How long is the game?** *Recommendation: 10 to 15 hours, hand-made map, varied contents.*
 
 **Q12. Three games you would like this to stand next to, and one it must not resemble?**
@@ -27,3 +25,4 @@ Status: 30 December 2026
 | 30-12-2026 | **Q13 revised.** The Raiders are evil aliens preparing an attack on Earth. The twist that they were hiding you is dropped | Stefan's choice, replaces the earlier Q13 |
 | 30-12-2026 | **Q4.** The setting is StarWatch, with a lost outpost, the Raiders and a vanished advanced race with faster-than-light communication and wormholes | Stefan's storyline, see [07-Story-and-Crew.md](07-Story-and-Crew.md) |
 | 30-12-2026 | **Q3 revised.** No shadows on a ground plane. Shade falls only on ships and objects | Stefan: with a ground shadow it no longer looks like space |
+| 30-12-2026 | **Q14.** StarWatch is simply good and did not know why the outpost was lost. Rejected: StarWatch kept it quiet; one officer knew | Stefan's choice; the secret moves to the vanished race |
