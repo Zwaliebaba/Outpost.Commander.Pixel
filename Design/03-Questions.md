@@ -45,3 +45,7 @@ No questions from the design are open at the moment. What is marked *proposed* i
 | 30-12-2026 | **Language.** English first, with room in the panels for longer words. Rejected: English and Dutch from the start; English only | Stefan's choice |
 | 30-12-2026 | **An earlier world.** The game stands alone and matches no earlier Outpost:Commander game or story | Confirmed by Stefan |
 | 30-12-2026 | **The first test** starts now, with flying only: the Wren, rocks and both ways of steering. Fighting and the pause follow if flying is fun. Rejected: the whole first test at once; designing further first | Stefan's choice. See [13-First-Test.md](13-First-Test.md) |
+| 30-12-2026 | **Steering.** A and D turn the ship, W is thrust and S brakes. Rejected: keys that give a direction on the screen | Stefan's choice after flying both |
+| 30-12-2026 | **Drift** is right in principle, but a little less of it | Stefan, after flying. Sideways drift dies out a third faster now |
+| 30-12-2026 | **Full screen.** The game starts in borderless full screen | Stefan's choice |
+| 30-12-2026 | **Client and server.** The game becomes a client and a server later. The code is split into six libraries for that now, in one executable for the time being | Stefan's choice. See [ADR-004](ADR/ADR-004-client-server-libraries.md) |

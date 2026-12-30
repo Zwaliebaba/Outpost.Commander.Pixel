@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Precompiled header">
+      <UniqueIdentifier>{FA3CA53F-E926-5678-9A2D-66B946946F83}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Rendering">
+      <UniqueIdentifier>{64B85791-FEFF-5597-AB77-4B8F11B14348}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Images">
+      <UniqueIdentifier>{8C2ED7A6-AE73-57E2-A7B0-62B15C93C169}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Window and input">
+      <UniqueIdentifier>{75C91307-1B18-5767-9D63-F595047B5DB5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Shader">
+      <UniqueIdentifier>{613916AA-A18D-5294-8D6F-3E1118566925}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="pch.h">
+      <Filter>Precompiled header</Filter>
+    </ClInclude>
+    <ClCompile Include="pch.cpp">
+      <Filter>Precompiled header</Filter>
+    </ClCompile>
+    <ClInclude Include="GraphicsDevice.h">
+      <Filter>Rendering</Filter>
+    </ClInclude>
+    <ClCompile Include="GraphicsDevice.cpp">
+      <Filter>Rendering</Filter>
+    </ClCompile>
+    <ClInclude Include="GraphicsHelpers.h">
+      <Filter>Rendering</Filter>
+    </ClInclude>
+    <ClCompile Include="GraphicsHelpers.cpp">
+      <Filter>Rendering</Filter>
+    </ClCompile>
+    <ClInclude Include="SceneTarget.h">
+      <Filter>Rendering</Filter>
+    </ClInclude>
+    <ClCompile Include="SceneTarget.cpp">
+      <Filter>Rendering</Filter>
+    </ClCompile>
+    <ClInclude Include="Sprite.h">
+      <Filter>Rendering</Filter>
+    </ClInclude>
+    <ClInclude Include="SpriteRenderer.h">
+      <Filter>Rendering</Filter>
+    </ClInclude>
+    <ClCompile Include="SpriteRenderer.cpp">
+      <Filter>Rendering</Filter>
+    </ClCompile>
+    <ClInclude Include="Presenter.h">
+      <Filter>Rendering</Filter>
+    </ClInclude>
+    <ClCompile Include="Presenter.cpp">
+      <Filter>Rendering</Filter>
+    </ClCompile>
+    <ClInclude Include="Image.h">
+      <Filter>Images</Filter>
+    </ClInclude>
+    <ClCompile Include="Image.cpp">
+      <Filter>Images</Filter>
+    </ClCompile>
+    <ClInclude Include="Window.h">
+      <Filter>Window and input</Filter>
+    </ClInclude>
+    <ClCompile Include="Window.cpp">
+      <Filter>Window and input</Filter>
+    </ClCompile>
+    <FXCompile Include="Shader\SpriteVS.hlsl">
+      <Filter>Shader</Filter>
+    </FXCompile>
+    <FXCompile Include="Shader\SpritePS.hlsl">
+      <Filter>Shader</Filter>
+    </FXCompile>
+    <FXCompile Include="Shader\PresentVS.hlsl">
+      <Filter>Shader</Filter>
+    </FXCompile>
+    <FXCompile Include="Shader\PresentPS.hlsl">
+      <Filter>Shader</Filter>
+    </FXCompile>
+  </ItemGroup>
+</Project>

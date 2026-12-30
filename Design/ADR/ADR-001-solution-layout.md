@@ -1,6 +1,6 @@
 # ADR-001: Solution layout
 
-30 December 2026. Accepted with the flying test.
+30 December 2026. Accepted with the flying test. **Superseded the same day by [ADR-004](ADR-004-client-server-libraries.md)**, which keeps only the last sentence about `Art` and `Tools`.
 
 ## Context
 

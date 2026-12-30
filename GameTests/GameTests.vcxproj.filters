@@ -7,6 +7,9 @@
     <Filter Include="Flight">
       <UniqueIdentifier>{C1160571-3A18-5D39-80DC-F5839280EECB}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Time">
+      <UniqueIdentifier>{BABCBD7F-2F23-5D39-A63F-9E77A111A841}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Rendering">
       <UniqueIdentifier>{C292E7E2-07D5-5028-9656-67A60CDC5B95}</UniqueIdentifier>
     </Filter>
@@ -26,6 +29,9 @@
     </ClCompile>
     <ClCompile Include="FlightCourseTests.cpp">
       <Filter>Flight</Filter>
+    </ClCompile>
+    <ClCompile Include="TickClockTests.cpp">
+      <Filter>Time</Filter>
     </ClCompile>
     <ClCompile Include="SceneRenderTests.cpp">
       <Filter>Rendering</Filter>

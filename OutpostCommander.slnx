@@ -3,7 +3,11 @@
     <Platform Name="x64" />
   </Configurations>
   <Project Path="OutpostCommander/OutpostCommander.vcxproj" />
-  <Project Path="Engine/Engine.vcxproj" />
-  <Project Path="Game/Game.vcxproj" />
+  <Project Path="NeuronCore/NeuronCore.vcxproj" />
+  <Project Path="NeuronServer/NeuronServer.vcxproj" />
+  <Project Path="NeuronClient/NeuronClient.vcxproj" />
+  <Project Path="GameCommon/GameCommon.vcxproj" />
+  <Project Path="GameLogic/GameLogic.vcxproj" />
+  <Project Path="GameApp/GameApp.vcxproj" />
   <Project Path="GameTests/GameTests.vcxproj" />
 </Solution>

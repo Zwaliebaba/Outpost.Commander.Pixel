@@ -8,22 +8,13 @@ One map: the outpost, the wreck, and the edge of the Belt beside it. The Wren, t
 
 ## Order of building
 
-Decided: **flying first.** Step 1 is only the Wren, rocks and both ways of steering, and answers question 1 below. Fighting, heat and the pause follow if flying is fun.
+Decided: **flying first.** Step 1 was only the Wren, rocks and both ways of steering, and answers question 1 below. Fighting, heat and the pause follow if flying is fun.
 
-**Step 1 is built.** Open `OutpostCommander.slnx` in Visual Studio and press F5. You fly past eight beacons between the rocks, and keep the nose on each one for a second to scan it. Four of them move. Tab switches the way of steering and starts again, and the game remembers the best time for each.
+**Step 1 is built and played.** Stefan's verdict on 30 December 2026: turning the ship (A and D) is the better way of steering, and the drift was fine but perhaps a little too much. The other way, flying to a side of the screen, is gone. Sideways drift now dies out a third faster.
 
-| | Steering 1: turn the ship | Steering 2: fly to a side of the screen |
-|---|---|---|
-| W, S | Thrust, brake | Up, down |
-| A, D | Turn left, turn right | Left, right |
-| Shift | | Turn without thrust |
+To play it, open `OutpostCommander.slnx` in Visual Studio and press F5. You fly past eight beacons between the rocks, and keep the nose on each one for a second to scan it. Four of them move. W is thrust, S brakes, A and D turn, R starts again, F11 switches between full screen and a window. All numbers for the feel of flying are together in `GameCommon/FlightModel.h`.
 
-Look for these things while playing:
-
-- Does steering 1 feel reversed when you fly towards the bottom of the screen?
-- Can you aim well enough with steering 2? It knows only eight directions, and in this view they lie up to 63 degrees apart. The scanning arc is 32 degrees to either side because of that, and a narrower weapon would not work with it.
-- Does the ship drift too much, or too little? All numbers for this are together in `Game/FlightModel.h`.
-- Does turning in sixteen steps look smooth enough?
+Still to be answered while playing: does turning in sixteen steps look smooth enough?
 
 ## The starting Wren
 
@@ -50,7 +41,7 @@ The **Lantern** follows later: nose, two spine slots, belly, stern, no flanks, a
 
 ## Questions, in order of risk
 
-1. **Is flying and turning towards a target fun?** Try both steering methods with the same task.
+1. **Is flying and turning towards a target fun?** The steering is chosen: turn the ship.
 2. **Do players understand heat and cover without explanation?** Can they say why they were seen?
 3. **Do timed orders make the pause interesting?** Count pauses, but only to understand them. Somebody who likes to pause often is not playing it wrong.
 4. **Can everything be read at 640×360?** Direction, friend or enemy, damaged slot, running order.
