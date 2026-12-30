@@ -29,7 +29,7 @@ An object behind a large body uses the same sprite with a darker, bluer palette.
 
 ## Interface
 
-Proposed. The interface stays small in flight and grows only during the pause. Both pictures show the same moment, at the real size of 640×360 and with the ship in the middle, where the camera keeps it in the game.
+Decided by Stefan: these two pictures are the reference. The interface stays small in flight and grows only during the pause. Both pictures show the same moment, at the real size of 640×360 and with the ship in the middle, where the camera keeps it in the game.
 
 ![The interface in flight](Images/study-interface-flight.png)
 
@@ -48,7 +48,7 @@ Proposed. The interface stays small in flight and grows only during the pause. B
 
 ### What the study shows
 
-- **It is readable.** Capitals are seven pixels high, which is 21 on a full HD screen. That leaves room for about four words per line in a panel, so orders and names must be short.
+- **It is readable.** Capitals are seven pixels high, which is 21 on a full HD screen. That leaves room for about four words per line in a panel, so orders and names must be short. English comes first, but another language can need a third more room, so no English text may fill its line.
 - **Shape has to carry the meaning.** In a simulation of the most common colour blindness, the green of friends and the red of Raiders become nearly the same yellow. The signs above still tell them apart; the colours on the hulls do not.
 - **The outpost needs a camera rule.** With the ship in the middle, the outpost only fits in part. The camera should shift towards it when you come close.
 - **The pause covers the bottom of the picture.** The freighter partly disappears behind the stations here. Looking around during the pause is therefore a necessity, not an extra.

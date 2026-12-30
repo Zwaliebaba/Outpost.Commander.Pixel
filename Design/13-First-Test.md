@@ -6,6 +6,10 @@ Status: proposed, 30 December 2026. What the first playable version has to conta
 
 One map: the outpost, the wreck, and the edge of the Belt beside it. The Wren, the freighter, a Ram, a Lurker and one unarmed scout. Four pieces of equipment. One loss and one recovery. Nothing else.
 
+## Order of building
+
+Decided: **flying first.** Step 1 is only the Wren, rocks and both ways of steering, and answers question 1 below. Fighting, heat and the pause follow if flying is fun.
+
 ## The starting Wren
 
 | Part | At the start |
