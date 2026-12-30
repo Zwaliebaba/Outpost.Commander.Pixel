@@ -85,4 +85,7 @@
       <Filter>Shader</Filter>
     </FXCompile>
   </ItemGroup>
+  <ItemGroup>
+    <None Include="packages.config" />
+  </ItemGroup>
 </Project>
