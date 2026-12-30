@@ -4,19 +4,11 @@ Status: 30 December 2026
 
 ## Decide first
 
-These three shape everything else.
-
-**Q1. Who does the player control?**
-(a) Only the ship, with the outpost and crew as interactive screens. (b) The ship, plus a commander who walks around the outpost and inside wrecks. (c) Mostly the commander on foot.
-*Recommendation: (a).* Walking delivers the most traditional RPG feeling, but it adds a second game with its own animation, interiors and combat. The weak point of (a) is that the commander can become just a portrait, so crew and dialogue must carry the Fantasy.
+This one shapes the encounters, enemies and interface.
 
 **Q2. How does combat work?**
 (a) Real time with a command pause. (b) Pure real-time action. (c) Turn-based on a grid.
 *Recommendation: (a).* It fits "Commander" and rewards planning. (c) is a serious alternative: it suits isometric and traditional RPGs best, and is easier to balance, but it breaks the flow between flying and fighting.
-
-**Q3. Is the Ring the setting?**
-(a) The whole game above the ring. (b) Open space, with an artificial floor such as a tactical grid for shadows. (c) A mix, with surfaces only at some locations.
-*Recommendation: (a).* It gives up the classic black star field as the main backdrop, which is a real loss for the space fantasy. Gaps, the planet's night side and the map screen would have to bring it back.
 
 ## Decide next
 
@@ -32,7 +24,7 @@ These three shape everything else.
 
 **Q9. How much may the player lose?** *Recommendation: ship and cargo become a recoverable wreck; blueprints and crew are never lost.*
 
-**Q10. Which tone?** Lonely and mysterious, heroic adventure, or dry humour. The mock-up looks heroic; the Ring's mystery leans lonely. *Recommendation: hopeful frontier with an unsettling secret.*
+**Q10. Which tone?** Lonely and mysterious, heroic adventure, or dry humour. The mock-up looks heroic; the mystery in 02-Ideas.md leans lonely. *Recommendation: hopeful frontier with an unsettling secret.*
 
 **Q11. Keyboard and mouse, controller, or both?**
 
@@ -42,4 +34,5 @@ These three shape everything else.
 
 | Date | Decision | Reason |
 |---|---|---|
-| | None yet | |
+| 30-12-2026 | **Q3.** Open space with a tactical grid that carries the shadows. Rejected: the whole game above a planet's rings; a mix of both | Stefan's choice; keeps the look of the mock-up |
+| 30-12-2026 | **Q1.** The player controls only the ship. Outpost and crew are interactive screens. Rejected: walking around as the commander | Stefan's choice; effort goes to flying, building and exploring |

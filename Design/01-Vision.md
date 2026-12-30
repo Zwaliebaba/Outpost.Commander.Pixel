@@ -4,7 +4,7 @@ Status: proposed, 30 December 2026
 
 ## The game in one paragraph
 
-You command a small outpost in the rings of a shattered world. You fly out in a ship you designed yourself, into places nobody has charted, and decide each time how far to push before you turn back. What you bring home becomes the next ship, and the next ship reaches somewhere the last one could not.
+You command a small outpost at the edge of charted space. You fly out in a ship you designed yourself, into places nobody has charted, and decide each time how far to push before you turn back. What you bring home becomes the next ship, and the next ship reaches somewhere the last one could not.
 
 ## Fixed by the brief
 
@@ -36,7 +36,7 @@ Discovery leads because it is the one that connects the other two: finds feed th
 
 ![Reference mock-up](Images/reference-mockup.png)
 
-**It is not isometric yet.** The fighter is seen from above and behind, the hangars almost from the front, and the planet as a flat backdrop. In a true isometric view the camera looks down and there is no horizon, so a planet cannot sit beside the station. It has to lie *below* the action or appear in separate screens.
+**It is not isometric yet.** The fighter is seen from above and behind, the hangars almost from the front, and the planet as a flat backdrop. In a true isometric view the camera looks down and there is no horizon, so a planet cannot sit beside the station. It has to lie *below* the action as in the grid study below.
 
 **Its real resolution is lower than 640.** The image is 1672 pixels wide and its art pixels are roughly 4 image pixels, so the art is about 418 pixels wide. At 640×360 we can keep these sprite sizes and show about one and a half times as much space in each direction, or keep the framing and draw finer detail. More visible space suits Discovery, so that is the proposal.
 
@@ -48,12 +48,12 @@ Discovery leads because it is the one that connects the other two: finds feed th
 
 Shadows need a surface to fall on, and open space has none. In isometric this matters for play as well as for looks, because the shadow is what tells the player how high something is and where it stands.
 
-The same objects without and with a surface below them, at 640×360:
+The answer is a tactical grid that the ship projects below the action. The same objects without and with it, at 640×360:
 
 ![Open space](Images/study-void.png)
-![Above the ring](Images/study-ring.png)
+![Tactical grid](Images/study-grid.png)
 
-In the first image you cannot tell whether the fighter is beside the freighter or far above it. The second image answers that at a glance. The setting in 02-Ideas.md is built around this.
+In the first image you cannot tell whether the fighter is beside the freighter or far above it. The second image answers that at a glance. Since a shadow cannot be darker than black space, the lit part of the grid carries a faint tint and shadows are cut out of it. A planet fits this view as long as it lies below the grid. How the grid works as part of the game is described in [02-Ideas.md](02-Ideas.md).
 
 ## What the game is not
 

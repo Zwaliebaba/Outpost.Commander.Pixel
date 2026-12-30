@@ -8,4 +8,4 @@
 
 Everything is **proposed** until it appears in the decision log in 03-Questions.md. Technology and code are out of scope here.
 
-Images: [reference mock-up](Images/reference-mockup.png) (Stefan), [ring study](Images/study-ring.png) and [void study](Images/study-void.png) (native 640×360, view at 200% or more without smoothing).
+Images: [reference mock-up](Images/reference-mockup.png) (Stefan), [grid study](Images/study-grid.png) (current direction), [void study](Images/study-void.png) and [ring study](Images/study-ring.png) (rejected) (native 640×360, view at 200% or more without smoothing).
