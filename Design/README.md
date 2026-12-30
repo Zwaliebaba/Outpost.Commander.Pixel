@@ -14,4 +14,4 @@
 
 Everything is **proposed** until it appears in the decision log in 03-Questions.md. Technology and code are out of scope here.
 
-Images: [reference mock-up](Images/reference-mockup.png) (Stefan), [grid study](Images/study-grid.png) (current direction), [starting ship](Images/wren-sheet.png), [void study](Images/study-void.png) and [ring study](Images/study-ring.png) (rejected) (native 640×360, view at 200% or more without smoothing).
+Images: [reference mock-up](Images/reference-mockup.png) (Stefan), [in flight](Images/study-space-flight.png) and [command pause](Images/study-space-pause.png) (current direction), [starting ship](Images/wren-sheet.png), rejected: [grid with ground shadows](Images/study-grid.png), [ring](Images/study-ring.png), [void](Images/study-void.png) (native 640×360, view at 200% or more without smoothing).

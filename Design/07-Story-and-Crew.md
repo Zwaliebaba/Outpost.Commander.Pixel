@@ -1,63 +1,78 @@
 # Story and crew
 
-Status: the tone (Q10: hopeful frontier with a dark secret) and the role of the raiders (Q13: survivors who were hiding you) are decided. Everything else is proposed, 30 December 2026. Names are provisional until Q4 (existing world) is answered. **This document contains the whole plot.**
+Status: the premise, StarWatch, the evil Raiders and the vanished advanced race come from Stefan (30 December 2026) and are decided. Sections marked *proposed* are additions. Names of people and places are provisional. **This document contains the whole plot.**
 
 ## Premise
 
-Commander Vale takes over Outpost Seven, a half-dark station at the edge of charted space. The assignment is simple and hopeful: switch the lights back on, place beacons, make the region safe for the settlers who will follow. Nobody mentions what happened to Outpost Six.
+StarWatch is the military organisation that protects Earth from alien attack. Its outposts lie far from home and form the first line of defence. Commander Vale is ordered to recover an old outpost that was abandoned long ago. Nobody really knows why.
 
-## The secret
+The outpost turns out to have been raided by the **Raiders**, an alien race preparing an attack on Earth. The commander rebuilds it, holds off the attacks and takes the fight to them. Along the way the traces appear of a second race, long gone and far more advanced, which could communicate faster than light and travel through wormholes to other sides of the galaxy.
 
-**The grid can be seen from both sides.**
+## What makes the three strands one story *(proposed)*
 
-Every beacon that shows you the surroundings also shows the surroundings where you are. Something far away travels towards lit space. Outpost Six discovered this, switched off every light it had and vanished on purpose. The raiders who attack your beacons are its survivors. They are not after your cargo. They are trying to keep you hidden.
+As three separate elements, invaders, ancient aliens and wormholes are familiar from many other games. They become this game's own story if one question connects them: **why would the Raiders bother with a forgotten outpost?**
 
-This makes the player's own favourite activity, exploring and extending the grid, the cause of the danger. The story is not told next to the game, it is in the main mechanic.
+Because Earth is too far away for them. An invasion fleet would need generations. The outpost was built, without anyone realising, next to a dormant wormhole left by the vanished race. Whoever opens it has a door to Earth.
 
-| What the player sees early | What it turns out to mean |
-|---|---|
-| Raiders go for beacons before ships | They are putting out lights |
-| The Hush jams your grid at odd moments | It hides you from something passing by |
-| Old beacons are found switched off, undamaged | Someone did it with care |
-| A shadow on the grid that belongs to nothing | The first sign of what is coming |
-| Outpost Six's beacons are on again | Somebody there wants to be found |
+That explains why the outpost was attacked, why Earth has not been attacked yet, and why this one place matters. It also makes the ancient technology a race between you and the Raiders, instead of a separate storyline.
 
-Every clue must be fair: visible from the first hours, and explainable afterwards.
+## Distance is the reason you are alone *(proposed)*
 
-## Three acts
+If StarWatch could simply send a fleet, there would be no game. So ships travel slowly, and a message goes no faster than the ship that carries it. A supply ship brings goods, people **and all the news from home**, which gives the escort quest from the mock-up real weight.
 
-**Light.** Restore the outpost, open the Belt, take on settlers. The windows go on one by one. Everything the player does is rewarded with warmth.
+This also makes the two inventions of the vanished race change how the game is played:
 
-**Doubt.** In the Graveyard you find wrecks with the same emblem as yours. A raider pilot, disabled instead of destroyed, talks. From here on each beacon is a choice, since every light helps and exposes the people at home.
+| Discovery | Before | After |
+|---|---|---|
+| **The Relay**, communication faster than light | News arrives with the supply ship, months old | You speak to Earth directly, coordinate other outposts, and overhear the Raiders |
+| **The Gate**, travel through wormholes | You fly to the regions around the outpost | New regions on other sides of the galaxy, and a way in for whoever holds it |
 
-**Choice.** The other grid touches yours. You decide what the outpost will be: **dark**, safe and alone; **lit**, a beacon that will be found and must be defended; or, for those who have discovered enough, **a decoy**, one bright light far from anyone, which somebody has to carry there.
+## Four acts
 
-The tone stays hopeful because the answer to the secret is always about people looking after each other. The survivors of Six did that too.
+**1. Recover.** The outpost is dark and damaged. You restore it, explore the surroundings, and now and then a small group of Raiders shows up. The damage does not look like an accident.
 
-### Weak points
+**2. Hold.** You find out who did this. Attacks become more serious, and you discover the first Raider outpost. It can be attacked from the moment you find it.
 
-If the player feels punished for exploring, Discovery is broken. The threat should therefore move with the story, never with the number of beacons placed. And a twist in which the enemies were right only works if the player could have chosen to spare them, so disabling ships must be a real option from the first fight.
+**3. Understand.** Strange finds turn out to be neither human nor Raider. You repair the Relay, and the first thing you hear is Raider traffic about a door to Earth.
 
-## Crew
+**4. Cross.** The Gate opens. You decide what happens to it: **destroy** it and Earth is safe but the galaxy closed, **hold** it as a permanent front, or **redirect** it so the Raider fleet arrives somewhere else, for those who have learned to read the ancient technology.
+
+The vanished race is never met. What happened to them is hinted at on the far side of the Gate and stays open.
+
+## Weak points in the storyline, and proposed answers
+
+**The mystery is solved too early.** If "it was the Raiders" is the answer, nobody is curious after act 1. So the question has three layers: *who* did it (act 1), *what were they after* (act 3), and *who left the door closed*. The last commander, Halden, shut down the Gate and gave up the outpost to keep it out of Raider hands. Halden's logs are among the best finds in the game.
+
+**Defending works against Discovery.** A game in which you wait at home for attacks becomes tower defence. So attacks are never on a timer. They are announced by things you can find, such as a scout, a signal or a gathering fleet, and a player who explores can prevent or weaken them.
+
+**"When you are strong enough" leads to grinding.** If the Raider outpost is only a matter of high enough numbers, the best strategy is to collect until it is easy. So it is always open to attack, too hard head-on, and full of weaknesses to discover: its supply route, its shield generator, the shaded side, the hour its fighters are away.
+
+**Evil needs a face.** The Raiders are enemies without excuses, but they must not be mindless. They plan, learn and adapt: what works twice, they expect the third time. One Raider commander returns in several acts and remembers you.
+
+## The dark secret *(proposed, Q14)*
+
+The chosen tone was a hopeful frontier with a dark secret, and the earlier secret has been dropped. The proposal: **StarWatch knew.** "Nobody knows why" is what you were told. Halden's last message did reach Earth, and command kept it quiet, because they want the Gate too. Your order to recover the outpost was never only about defence.
+
+The Raiders remain the enemy. The secret gives the final choice weight, because your own side also wants something from it.
+
+## Crew *(proposed)*
 
 You control only the ship, so these five carry the Fantasy. Each runs a station, wants something, and is sometimes wrong.
 
 | Who | Station | Wants | Is wrong about |
 |---|---|---|---|
-| **Ines Okafor**, engineer | Repair | To keep this outpost from failing like her last one | Calls everything too dangerous |
-| **Tobias Renn**, gunner | Weapons | Revenge on the raiders | The raiders |
+| **Ines Okafor**, engineer | Repair | To keep this outpost from falling again | Calls everything too dangerous |
+| **Tobias Renn**, gunner | Weapons | Revenge on the Raiders | That striking first always works |
 | **Suri Halvard**, scanner operator | Scanner | To hear what others miss | Hears patterns that are not there, except once |
 | **Old Marrow**, quartermaster | Cargo | To be left in peace | Says he has never been here before |
-| **Pim**, youngest settler, joins later | Escorts | To fly | Thinks the commander always knows best |
+| **Pim**, cadet, arrives later | Escorts | To fly | Thinks StarWatch always knows best |
 
-Marrow served on Outpost Six. He recognises places before the scanner does, and an attentive player notices this long before he admits it.
+Marrow served here under Halden. He recognises places before the scanner does, and an attentive player notices long before he admits it.
 
-**How they speak.** One or two lines at a time, during flight, and never while the player has to react within a second. They comment on what the player really did: the wreck you left behind, the fight you avoided. Two people can disagree about a signal, and the player finds out who was right.
-
-**No hidden loyalty points.** The crew responds to visible deeds. If Renn leaves because you keep sparing raiders, he told you beforehand that he would.
+**How they speak.** One or two lines at a time, during flight, never while the player has to react within a second. They comment on what the player really did. Two people can disagree about a signal, and the player finds out who was right.
 
 ## Quests
 
-Every quest is something a person asks, with a reason, and has more than one good solution. Three rules: no quantities to collect, no quest marker for something the player could find with the scanner, and the outcome is visible at the outpost.
+Every quest is something a person asks, with a reason, and has more than one good solution. No quantities to collect, no marker for something the scanner could find, and the result is visible at the outpost.
 
-*Example, "Escort the supply ship" from the mock-up:* the freighter has settlers on board and is flying straight through sunlight. You can guard it in the open, lead it through the shadow of the asteroids where Lurkers wait, or let it wait and clear the route first. The settlers who arrive move in behind the windows you have lit.
+*Example, "Escort the supply ship":* it carries people, parts and six months of news. You can guard it in the open, lead it behind the asteroids where Raiders may wait, or clear the route first.

@@ -15,13 +15,13 @@ Status: losing your ship leaves a recoverable wreck (decided, Q9). The details b
 
 The hull can be towed home and repaired. Leave it, and you build it again from the blueprint.
 
-**Who brought the pod back?** Nobody at the outpost did. The crew assumes it was luck. It was the raiders, and the third time it happens Suri finds a tow cable that is not yours. Even failure is then a clue to the secret.
+**Who brought the pod back?** Nobody at the outpost did. The crew assumes it was luck. The third time it happens, Suri finds a trace on the pod that matches the strange parts from the wrecks: an ancient machine is still doing its rescue work. Even failure is then a clue to the vanished race. *(Proposed.)*
 
 ## Weak points of this rule
 
 **The downward spiral.** You lost with your best ship and must now go back in a worse one. So the wreck lies in reach of a route around the danger, enemies there return to their posts, and recovery is a quest of sneaking and towing. It never requires winning the same fight with less.
 
-**A second loss.** If you lose again on the way, both wrecks stay. No more than three exist at a time; after that the oldest is picked clean, and its equipment turns up with the raiders, where you can get it back.
+**A second loss.** If you lose again on the way, both wrecks stay. No more than three exist at a time; after that the oldest is picked clean, and its equipment turns up with the Raiders, where you can get it back.
 
 **Reloading to avoid it.** The game saves continuously in one slot per campaign. An option in the settings allows manual saves for those who prefer that, without comment or penalty.
 
@@ -33,7 +33,7 @@ There are no experience points. Progress has four forms, and only the first is a
 
 1. **Reach:** a larger grid, more beacons, further regions.
 2. **Options:** more hulls, more equipment, more escorts.
-3. **People:** crew and settlers, each opening something at the outpost.
+3. **People:** crew and StarWatch personnel, each opening something at the outpost.
 4. **Understanding:** reading signals, shadows and enemies. This belongs to the player and is worth the most.
 
 ## Materials
@@ -51,4 +51,4 @@ Metal, ice and cells are never the goal of a quest. They limit how many things y
 
 ## The outpost grows
 
-Each expansion changes the picture and gives a new possibility, never just a percentage: the hangar builds a second hull, the workshop dismantles, the greenhouse brings settlers, the tower extends the grid, the sickbay brings back disabled raiders who may talk.
+Each expansion changes the picture and gives a new possibility, never just a percentage: the hangar builds a second hull, the workshop dismantles, the living quarters bring new people, the tower extends the grid, the brig holds captured Raiders who may give up their plans, and the laboratory reads ancient technology.

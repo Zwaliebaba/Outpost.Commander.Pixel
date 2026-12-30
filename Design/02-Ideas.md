@@ -2,53 +2,42 @@
 
 Status: proposed, 30 December 2026
 
-## 1. The tactical grid is an instrument
+## 1. Space first, the grid second
 
-The game takes place in open space (decided, Q3). The grid below the action must not feel like a drawing aid, so it is something the ship makes: **the grid is your scanner coverage.**
+The game takes place in open space (decided, Q3), at one level. In flight you see stars, planets and ships, with at most a very faint grid close to your own ship. **The full grid belongs to the command pause.** Then the picture dims, the grid lights up and shows distances, weapon arcs, routes and shade.
 
-![Grid study](Images/study-grid.png)
+| In flight | In the command pause |
+|---|---|
+| ![In flight](Images/study-space-flight.png) | ![Command pause](Images/study-space-pause.png) |
 
-Inside the grid the commander sees shadows, heights and distances. Outside it there is only what the eye can see: a hull against the stars, with no shadow and no certainty about where it is. In the study, the raider at the top right is outside coverage.
+This gives the pause a look and a purpose of its own: you fly as a pilot and think as a commander. The grid shows only what the scanner covers. Beacons you place extend that coverage permanently, and a jammed scanner means pausing without information.
 
-This makes one interface element serve all three kinds of fun:
+## 2. Light and shade is a rule, not decoration
 
-- **Discovery:** the edge of the grid is the edge of what you know. Beacons you place extend it permanently, so the map grows as lit territory you have earned.
-- **Challenge:** scanner size, power and position become choices. A wide grid costs energy and gives you away.
-- **Fantasy:** this is a commander's display, and it can be upgraded, damaged and jammed.
+Every region has one sun. Large bodies such as asteroids, stations and wrecks cast a zone of shade. A ship that enters it goes dark.
 
-When something jams the scanner, the grid flickers and goes out, and with it the shadows. The player loses a tool they have relied on for hours, which is frightening without a single extra enemy.
-
-The weak point is visual noise. A grid that is always on can make space look like a spreadsheet, so its lines should stay faint and brighten only around the ship, a target or a planned route.
-
-## 2. Shadow is a rule, not decoration
-
-Every region has one sun and one light direction. What is in shadow behaves differently, and the grid shows exactly where that is.
-
-| In sunlight | In shadow |
+| In sunlight | In shade |
 |---|---|
 | Solar panels recharge energy | Energy only drains |
 | You are visible at long range | You are hard to detect |
 | Hull heats up, weapons cool slowly | Weapons cool fast, systems can freeze |
 
-A big ship throws a big shadow and is seen from afar. Raiders wait behind asteroids, and a sharp player notices a shadow on the grid that belongs to nothing visible. A freighter can shelter a damaged fighter.
+Raiders wait behind asteroids, and a freighter can shelter a damaged fighter. Every encounter area needs at least one large body that gives shade. Empty space is for travelling, not for fighting.
 
-Open space has less cover than a debris-filled ring would have. Every encounter area therefore needs at least one large body that casts a shadow, such as an asteroid, a station or a wreck. Empty space is for travelling, not for fighting.
-
-Shadow edges must be crisp and the player's own state unmistakable, or this turns from tactics into irritation.
+The weak point is that without a shadow on the ground, the edge of the shade is invisible until you cross it. Three things make up for that: small objects drifting through it go dark, the pause shows the exact zone, and light always comes from the same side of the screen, so the shade always lies on the same side of a rock. If players still find it unclear in a test, the rule is dropped and light becomes atmosphere only.
 
 ## 2b. The world: regions, each with its own rule
 
-Without a single setting to hold it together, open space risks becoming a series of similar black screens. Each region therefore changes one rule the player relies on.
+| Region | What changes | Act |
+|---|---|---|
+| **Outpost Orbit** | Nothing. A bright sun, a planet below, clear shade | 1 |
+| **The Belt** | Shade everywhere, and it moves | 1 |
+| **The Graveyard** | StarWatch wrecks from the fall of the outpost; some are bait | 2 |
+| **Raider Reach** | They own the scanner coverage here, you are the intruder | 2 |
+| **The Veil** | A nebula without sun, so no solar power, and old machines that still work | 3 |
+| **Beyond the Gate** | Rules you learned earlier are combined or reversed | 4 |
 
-| Region | What changes |
-|---|---|
-| **Home Orbit** | Nothing. A bright sun, a blue planet below, clear shadows |
-| **The Belt** | Shadows everywhere, and they move |
-| **The Graveyard** | Wrecks of an old battle; some shadows are not from wrecks |
-| **The Veil** | A nebula with no sun, so no shadows and no solar power |
-| **The Lens** | Two suns, two shadows per object, only the overlap is truly dark |
-
-**The mystery:** somebody was here before you with the same type of outpost. As you extend your grid, it begins to connect to one that is not yours. The full plot is in [07-Story-and-Crew.md](07-Story-and-Crew.md).
+The full plot is in [07-Story-and-Crew.md](07-Story-and-Crew.md).
 
 ## 3. The RPG, translated
 

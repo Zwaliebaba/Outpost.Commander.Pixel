@@ -4,7 +4,7 @@ Status: 30 December 2026
 
 ## Decide next
 
-**Q4. Is Outpost:Commander an existing world?** The name suggests there may be earlier work. If there is lore, a faction or a game to stay consistent with, it changes the setting.
+**Q14. Did StarWatch know why the outpost was lost?** The proposed dark secret in [07-Story-and-Crew.md](07-Story-and-Crew.md). *Recommendation: yes.*
 
 **Q8. How long is the game?** *Recommendation: 10 to 15 hours, hand-made map, varied contents.*
 
@@ -24,3 +24,6 @@ Status: 30 December 2026
 | 30-12-2026 | **Q10.** Hopeful frontier with a dark secret. Rejected: heroic adventure; lonely and mysterious; dry humour | Stefan's choice. Worked out in [07-Story-and-Crew.md](07-Story-and-Crew.md) |
 | 30-12-2026 | **Q13.** The raiders are survivors of Outpost Six and were hiding you. Rejected: plain enemies; only one group of them | Stefan's choice; the secret sits in the main mechanic. See [07-Story-and-Crew.md](07-Story-and-Crew.md) and the enemy table in [04-Combat.md](04-Combat.md) |
 | 30-12-2026 | **Q9.** A destroyed ship becomes a recoverable wreck; blueprints and crew are never lost. Rejected: return to last save; permanent loss | Stefan's choice; failure creates the next quest. Worked out in [09-Loss-and-Progress.md](09-Loss-and-Progress.md) |
+| 30-12-2026 | **Q13 revised.** The Raiders are evil aliens preparing an attack on Earth. The twist that they were hiding you is dropped | Stefan's choice, replaces the earlier Q13 |
+| 30-12-2026 | **Q4.** The setting is StarWatch, with a lost outpost, the Raiders and a vanished advanced race with faster-than-light communication and wormholes | Stefan's storyline, see [07-Story-and-Crew.md](07-Story-and-Crew.md) |
+| 30-12-2026 | **Q3 revised.** No shadows on a ground plane. Shade falls only on ships and objects | Stefan: with a ground shadow it no longer looks like space |
