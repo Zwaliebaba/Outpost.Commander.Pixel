@@ -1,0 +1,14 @@
+[
+  {"name": "Outline", "glow": true, "colors": ["#080714", "#080714", "#080714", "#080714", "#080714"]},
+  {"name": "Hull", "glow": false, "colors": ["#22203A", "#464668", "#787A9A", "#AEB2CA", "#E4E8F2"]},
+  {"name": "Green", "glow": false, "colors": ["#0A282C", "#124E42", "#227C54", "#4EB268", "#A0E08C"]},
+  {"name": "Dark", "glow": false, "colors": ["#141224", "#242236", "#383850", "#52526E", "#747692"]},
+  {"name": "Glass", "glow": false, "colors": ["#0E143C", "#1A2C6E", "#2C54AA", "#60A0E2", "#D6F0FF"]},
+  {"name": "Rock", "glow": false, "colors": ["#1E1A26", "#423A48", "#6C6068", "#968888", "#C8BAB2"]},
+  {"name": "Iron", "glow": false, "colors": ["#1A1624", "#302C3E", "#4E4A5E", "#706C80", "#9894A4"]},
+  {"name": "Red", "glow": false, "colors": ["#3C0C1A", "#6C1624", "#A6262C", "#DE463C", "#FF886C"]},
+  {"name": "Engine", "glow": true, "colors": ["#82CDFF", "#82CDFF", "#82CDFF", "#82CDFF", "#82CDFF"]},
+  {"name": "Lamp", "glow": true, "colors": ["#FFCE54", "#FFCE54", "#FFCE54", "#FFCE54", "#FFCE54"]},
+  {"name": "FlameCore", "glow": true, "colors": ["#EBFAFF", "#EBFAFF", "#EBFAFF", "#EBFAFF", "#EBFAFF"]},
+  {"name": "FlameEdge", "glow": true, "colors": ["#3282F0", "#3282F0", "#3282F0", "#3282F0", "#3282F0"]}
+]
