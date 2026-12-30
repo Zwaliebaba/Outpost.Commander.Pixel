@@ -10,6 +10,9 @@
     <Filter Include="Project Files">
       <UniqueIdentifier>{5C7B3E76-6554-55B0-9E4F-21CBF5F47F58}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Client">
+      <UniqueIdentifier>{7625604B-07F9-5CE1-8EE9-770A0A895036}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="pch.h">
@@ -32,5 +35,13 @@
     <None Include="packages.config">
       <Filter>Project Files</Filter>
     </None>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="BattleClient.h">
+      <Filter>Client</Filter>
+    </ClInclude>
+    <ClCompile Include="BattleClient.cpp">
+      <Filter>Client</Filter>
+    </ClCompile>
   </ItemGroup>
 </Project>

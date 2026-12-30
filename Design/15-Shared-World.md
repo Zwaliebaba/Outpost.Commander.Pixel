@@ -1,10 +1,12 @@
 # Many players in one world
 
-Status: the three points below are decided (Stefan, 30 December 2026). Everything else here is proposed.
+Status: the points below are decided (Stefan, 30 December 2026). Everything else here is proposed.
 
 - **One world with many players.** This is what the client and the server are for.
 - **Shared space, own story.** Everyone flies the same regions and can meet. Your outpost and your assignments are your own. There is no pause in shared space.
-- **On day one, players do little together and never attack each other.** You see other commanders, and that is all the first version needs. More ways to do things together come later, and perhaps separate regions where players can fight each other.
+- **On day one, players leave traces and can fight side by side, and never attack each other.** You find the beacons and wrecks of other commanders and can help in a fight, and everyone gets their own find. More comes later, and perhaps separate regions where players can fight each other.
+- **No fight has a pause**, also not in your own assignments.
+- **After the story comes a frontier that shifts.** Raiders take and lose regions, signals move, and all commanders push the front together.
 
 This decision came after most of the design. The rest was made for one player, so this document says what still holds, what breaks, and what to choose first. Until the other documents are rewritten, they describe the one-player version.
 
@@ -20,7 +22,7 @@ The Wren and its steering, the look, the interface in flight, equipment slots on
 | **You save the outpost, you find the device** | A thousand commanders cannot all be the only one | The story is your own, in places only you and your group enter |
 | **Stranded after the jump** | You also lose sight of your friends for hours | The far side is a shared region too, and everyone there is stranded as well |
 | **The Raider attack is always stopped, then you decide who gets the devices** | One world cannot have everybody's ending | The choice changes your own story, not the world |
-| **10 to 15 hours** | A shared world needs a reason to come back after the story | Still open, and the most expensive question here |
+| **10 to 15 hours** | A shared world needs a reason to come back after the story | A frontier that shifts (decided). It is the most expensive part here |
 | **The clock counts your expeditions** | The world goes on while you are away | Your outpost is safe while you are offline. World events run on real time |
 | **One difficulty with personal aids** | An aid that slows time or softens hits cannot work in a shared fight | Only aids for seeing, hearing and controls there |
 | **At most three wrecks, three expeditions** | Counted per world today | Counted per player |
@@ -35,10 +37,9 @@ The Wren and its steering, the look, the interface in flight, equipment slots on
 
 ## Still to choose
 
-- **What makes the first version better than a game for one player?** It carries all the cost of a shared world and little of the gain. Something small may be enough: a wreck another commander left, a beacon they placed, a chart they shared.
+- **How does a fight grow with the number of commanders?** In the network test it gets easier with each friend. More Raiders, or stronger ones, or a Raider that takes on two at once?
 - **How do we stop players from harming each other in other ways?** Taking the salvage somebody fought for, leading Raiders to them, blocking a dock. The proposal is that everyone who took part gets their own find, that shots pass through other commanders, and that ships do not collide with each other near a base.
-- **Does the pause stay in your own assignments?** The fighting test is built without it, to find out. It could, when you are alone there. But then every fight and every enemy must work in two ways, and a player who learned to fight with the pause meets shared space without it. The proposal is one way of fighting everywhere, without the pause.
-- **What keeps people playing after the story?**
+- **What does the frontier do when few people play?** A front that needs a hundred commanders falls on a quiet evening. The proposal is that it moves with what each commander does, compared with how many are there.
 
 ## What it costs besides design
 
@@ -48,14 +49,14 @@ The Wren and its steering, the look, the interface in flight, equipment slots on
 
 ## What it asks of the code
 
-The split into libraries was right for this. Two things in it are not ready, and one is:
+The split into libraries was right for this. All three are built, small ([ADR-007](ADR/ADR-007-two-ships-over-a-network.md)):
 
-1. **The simulation knows one ship and one command.** It must become many ships, each with its own command.
+1. **Many ships, each with its own command.** This is built, for up to four.
 2. **A client may receive only what its commander can see.** This is built: the server leaves out what the commander cannot see. Otherwise a modified client would show every Raider behind every rock and every find in the region. On day one it only spoils Discovery for everyone else; in a region where players fight, it would decide every fight. That is why it is built in from the start.
-3. **The client must predict its own ship** and correct it when the server disagrees. Without that, steering is only pleasant close to the server.
+3. **The client predicts its own ship** and corrects it when the server disagrees. Without that, steering is only pleasant close to the server.
 
 ## Proposed order
 
 1. Finish the first test for one player, but **without building the pause first**. That is built, and simpler than planned: the nose follows the mouse, and you dodge and fire.
-2. Then the riskiest technical piece, small: two ships on two computers, flying around the same rocks with a realistic delay. If that does not feel good, nothing after it matters.
+2. Then the riskiest technical piece, small: two ships on two computers, flying around the same rocks with a realistic delay. If that does not feel good, nothing after it matters. **This is built and waits to be played.**
 3. Only then accounts, storage and a world that remains.

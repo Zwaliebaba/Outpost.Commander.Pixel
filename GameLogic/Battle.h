@@ -1,7 +1,7 @@
 #pragma once
 
 #include "BattleMessages.h"
-#include "FlightModel.h"
+#include "CombatShip.h"
 #include "Raider.h"
 #include "RockField.h"
 
@@ -9,27 +9,30 @@
 
 #include <array>
 #include <cstddef>
-#include <cstdint>
+#include <optional>
+#include <span>
 #include <vector>
 
 namespace Game
 {
 
-/// The fight of the first test: one commander and three Raiders between the rocks.
+/// The fight of the first test: up to four commanders and three Raiders between the rocks.
 class Battle
 {
 public:
-  static constexpr float SHIP_RADIUS_UNITS = 13.0F;
-
   Battle();
 
-  /// Plays one tick.
-  void Step(const BattleCommand& _command);
+  /// Gives a new commander a ship. Returns their place in the list of commands, or nothing when the fight is full.
+  [[nodiscard]] std::optional<std::size_t> Join();
+  void Leave(std::size_t _index) noexcept;
+
+  /// Plays one tick. The command of a place where nobody sits is ignored.
+  void Step(std::span<const BattleCommand, MAX_COMMANDERS> _commands);
   /// What this commander may know. A Raider that is hidden is not in it.
-  [[nodiscard]] BattleSnapshot Snapshot() const;
+  [[nodiscard]] BattleSnapshot Snapshot(std::size_t _index) const;
 
 private:
-  /// What the commander remembers of one Raider.
+  /// What a commander remembers of one Raider.
   struct Track
   {
     ContactState state = ContactState::Unknown;
@@ -38,60 +41,57 @@ private:
     bool hasPosition = false;
   };
 
+  struct Commander
+  {
+    CombatShip ship;
+    std::array<Track, RAIDER_COUNT> tracks{};
+    bool isPresent = false; // Somebody sits here.
+    bool isLost = false;
+    bool isSeen = false; // By a Raider.
+  };
+
   /// A shot and what only the server knows about it.
   struct LiveShot
   {
     Shot shot;
     float damage = 0.0F;
     std::size_t targetIndex = RAIDER_COUNT; // For a missile. RAIDER_COUNT when it follows nothing.
+    std::size_t commanderIndex = 0;         // Who fired it, unless a Raider did.
   };
 
   void Restart();
-  void FlyShip(const BattleCommand& _command);
-  void StartBurst(const FlightInput& _input) noexcept;
-  void StepGuns(const BattleCommand& _command);
-  void AddHeat(float _heat) noexcept;
-  void XM_CALLCONV Fire(ShotKind _kind, DirectX::FXMVECTOR _direction, float _damage);
-  /// The nose, or the Raider that is almost in front of it.
-  [[nodiscard]] DirectX::XMVECTOR AimAlongNose(float _unitsPerSecond) const noexcept;
-  void LaunchMissile(const DirectX::XMFLOAT2& _aimPosition);
+  void AnswerRestart(std::size_t _index);
+  void GiveNewShip(std::size_t _index);
+  void EndIfOver();
+  void StepGuns(std::size_t _index, const BattleCommand& _command);
+  /// The Raider in sight that is nearest to a place, or RAIDER_COUNT.
+  [[nodiscard]] std::size_t NearestSeen(const Commander& _commander, const DirectX::XMFLOAT2& _place) const noexcept;
   void StepRaider(Raider& _raider);
-  void UpdateTracks();
+  void Collide(Raider& _raider, CombatShip& _ship);
+  void UpdateTracks(Commander& _commander) const noexcept;
   void StepShots();
   void GuideMissile(LiveShot& _missile) const noexcept;
   [[nodiscard]] bool Hit(const LiveShot& _live);
-  void HurtRaider(Raider& _raider, float _damage);
-  void HurtShip(float _damage) noexcept;
+  void HurtRaider(Raider& _raider, float _damage, const DirectX::XMFLOAT2& _shooter);
+  static void HurtShip(CombatShip& _ship, float _damage) noexcept;
   void StepBursts();
-  [[nodiscard]] RaiderSenses SensesOf(const Raider& _raider) const noexcept;
-  [[nodiscard]] HeatState Heat() const noexcept;
-  [[nodiscard]] bool IsSeen(std::size_t _index) const noexcept
+  [[nodiscard]] bool Sees(const Raider& _raider, const CombatShip& _ship) const noexcept;
+  /// What a Raider notices. Whoever it sees is told so.
+  [[nodiscard]] RaiderSenses LookAround(const Raider& _raider) noexcept;
+  [[nodiscard]] bool XM_CALLCONV IsNearAnybody(DirectX::FXMVECTOR _place) const noexcept;
+  [[nodiscard]] bool IsFlying(std::size_t _index) const noexcept
   {
-    return m_tracks[_index].state == ContactState::Seen;
+    return m_commanders[_index].isPresent && !m_commanders[_index].isLost;
   }
 
   std::vector<Rock> m_rocks;
   std::vector<Raider> m_raiders;
-  std::array<Track, RAIDER_COUNT> m_tracks{};
+  std::array<Commander, MAX_COMMANDERS> m_commanders{};
   std::vector<LiveShot> m_shots;
   std::vector<Burst> m_bursts;
 
   Outcome m_outcome = Outcome::Waiting;
   float m_elapsedSeconds = 0.0F;
-  ShipState m_ship;
-  float m_hull = 0.0F;
-  float m_shield = 0.0F;
-  float m_heat = 0.0F;
-  float m_sinceHurtSeconds = 0.0F;
-  bool m_isSeen = false;
-  bool m_isOverheated = false;
-  float m_cannonSeconds = 0.0F; // Until the next shot.
-  float m_sinceShotSeconds = 0.0F;
-  float m_lanceSeconds = 0.0F; // How long the lance has been charging.
-  float m_slotSeconds = 0.0F;  // Until the special slot is ready.
-  float m_burstSeconds = 0.0F; // How long the burst still lasts.
-  float m_sinceBurstSeconds = 0.0F;
-  DirectX::XMFLOAT2 m_burstVelocity{};
   float m_sinceAttackSeconds = 0.0F; // Since a Raider last began one.
 };
 

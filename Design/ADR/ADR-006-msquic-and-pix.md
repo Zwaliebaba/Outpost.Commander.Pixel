@@ -13,7 +13,7 @@ The client and the server will become two programs ([ADR-004](ADR-004-client-ser
 | `Microsoft.Native.Quic.MsQuic.Schannel` 2.6.5 | `NeuronCore`, `NeuronCoreTests`, the executable | QUIC over UDP: encrypted, with reliable streams for what must arrive and unreliable datagrams for what is old a moment later, such as the position of a ship |
 | `WinPixEventRuntime` 1.0.240308001 | `NeuronClient`, `GameApp`, `NeuronClientTests`, the executable | Named events in a capture made with PIX |
 
-Both come from Microsoft, so R14 allows them. **No code uses either of them yet.** How messages are written and sent is a decision of its own.
+Both come from Microsoft, so R14 allows them. MsQuic is used since [ADR-007](ADR-007-two-ships-over-a-network.md), which also says how messages are written and sent. **No code uses PIX yet.**
 
 ## Consequences
 

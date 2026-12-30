@@ -1,0 +1,367 @@
+#include "pch.h"
+
+#include "BattleWire.h"
+
+#include "ByteStream.h"
+#include "Link.h"
+
+namespace Game
+{
+
+using DirectX::XMFLOAT2;
+using Neuron::ByteReader;
+using Neuron::ByteWriter;
+
+namespace
+{
+
+// A change in anything below needs a new version. Two versions do not understand each other, and say so by staying silent.
+constexpr std::uint8_t VERSION = 1;
+
+enum class MessageKind : std::uint8_t
+{
+  None,
+  Commands,
+  Snapshot
+};
+
+constexpr float STEPS_PER_UNIT = 32.0F; // For what is only drawn: a thirty-second of a pixel.
+constexpr float STEPS_PER_SECOND = 50.0F;
+constexpr std::size_t SHOT_BYTES = 10;
+constexpr std::size_t FLASH_BYTES = 6;
+
+void WritePair(ByteWriter& _writer, const XMFLOAT2& _pair)
+{
+  _writer.Write(_pair.x);
+  _writer.Write(_pair.y);
+}
+
+XMFLOAT2 ReadPair(ByteReader& _reader) noexcept
+{
+  const auto x = _reader.Read<float>();
+  const auto y = _reader.Read<float>();
+  return {x, y};
+}
+
+void WriteSmall(ByteWriter& _writer, float _value)
+{
+  constexpr float LIMIT = std::numeric_limits<std::int16_t>::max();
+  _writer.Write(static_cast<std::int16_t>(std::lround(std::clamp(_value * STEPS_PER_UNIT, -LIMIT, LIMIT))));
+}
+
+float ReadSmall(ByteReader& _reader) noexcept
+{
+  return static_cast<float>(_reader.Read<std::int16_t>()) / STEPS_PER_UNIT;
+}
+
+/// A place near the ship takes half the room.
+void WriteNear(ByteWriter& _writer, const XMFLOAT2& _place, const XMFLOAT2& _ship)
+{
+  WriteSmall(_writer, _place.x - _ship.x);
+  WriteSmall(_writer, _place.y - _ship.y);
+}
+
+XMFLOAT2 ReadNear(ByteReader& _reader, const XMFLOAT2& _ship) noexcept
+{
+  const float x = ReadSmall(_reader);
+  const float y = ReadSmall(_reader);
+  return {_ship.x + x, _ship.y + y};
+}
+
+void WriteAge(ByteWriter& _writer, float _seconds)
+{
+  constexpr float LIMIT = std::numeric_limits<std::uint8_t>::max();
+  _writer.Write(static_cast<std::uint8_t>(std::lround(std::clamp(_seconds * STEPS_PER_SECOND, 0.0F, LIMIT))));
+}
+
+float ReadAge(ByteReader& _reader) noexcept
+{
+  return static_cast<float>(_reader.Read<std::uint8_t>()) / STEPS_PER_SECOND;
+}
+
+void WriteCommand(ByteWriter& _writer, const BattleCommand& _command)
+{
+  const std::array<bool, 9> keys{_command.input.thrust, _command.input.brake, _command.input.slideLeft, _command.input.slideRight,
+                                 _command.fire,         _command.chargeLance, _command.burst,           _command.useSlot,
+                                 _command.restart};
+  std::uint32_t bits = 0;
+  for (std::size_t i = 0; i < keys.size(); ++i)
+  {
+    bits |= (keys[i] ? 1U : 0U) << i;
+  }
+  _writer.Write(static_cast<std::uint16_t>(bits));
+  WritePair(_writer, _command.aimPosition);
+}
+
+BattleCommand ReadCommand(ByteReader& _reader) noexcept
+{
+  const std::uint32_t bits = _reader.Read<std::uint16_t>();
+  const auto isSet = [bits](std::uint32_t _index) { return ((bits >> _index) & 1U) != 0; };
+  BattleCommand command;
+  command.input.thrust = isSet(0);
+  command.input.brake = isSet(1);
+  command.input.slideLeft = isSet(2);
+  command.input.slideRight = isSet(3);
+  command.fire = isSet(4);
+  command.chargeLance = isSet(5);
+  command.burst = isSet(6);
+  command.useSlot = isSet(7);
+  command.restart = isSet(8);
+  command.aimPosition = ReadPair(_reader);
+  return command;
+}
+
+void WriteShip(ByteWriter& _writer, const CombatShip& _ship)
+{
+  // In full, because the client goes on calculating with it.
+  WritePair(_writer, _ship.flight.position);
+  WritePair(_writer, _ship.flight.velocity);
+  WritePair(_writer, _ship.burstVelocity);
+  for (const float value :
+       {_ship.flight.headingRadians, _ship.flight.turnRateRadiansPerSecond, _ship.hull, _ship.shield, _ship.heat, _ship.cannonSeconds,
+        _ship.sinceShotSeconds, _ship.lanceSeconds, _ship.slotSeconds, _ship.burstSeconds, _ship.sinceBurstSeconds, _ship.sinceHurtSeconds})
+  {
+    _writer.Write(value);
+  }
+  _writer.Write(_ship.flight.isThrusting);
+  _writer.Write(_ship.isOverheated);
+}
+
+CombatShip ReadShip(ByteReader& _reader) noexcept
+{
+  CombatShip ship;
+  ship.flight.position = ReadPair(_reader);
+  ship.flight.velocity = ReadPair(_reader);
+  ship.burstVelocity = ReadPair(_reader);
+  for (float* value :
+       {&ship.flight.headingRadians, &ship.flight.turnRateRadiansPerSecond, &ship.hull, &ship.shield, &ship.heat, &ship.cannonSeconds,
+        &ship.sinceShotSeconds, &ship.lanceSeconds, &ship.slotSeconds, &ship.burstSeconds, &ship.sinceBurstSeconds, &ship.sinceHurtSeconds})
+  {
+    *value = _reader.Read<float>();
+  }
+  ship.flight.isThrusting = _reader.Read<bool>();
+  ship.isOverheated = _reader.Read<bool>();
+  return ship;
+}
+
+void WriteContact(ByteWriter& _writer, const Contact& _contact)
+{
+  _writer.Write(_contact.kind);
+  _writer.Write(_contact.state);
+  WritePair(_writer, _contact.position);
+  WritePair(_writer, _contact.velocity);
+  _writer.Write(_contact.headingRadians);
+  _writer.Write(_contact.hullFraction);
+  _writer.Write(_contact.sinceHitSeconds);
+  _writer.Write(_contact.isThrusting);
+  _writer.Write(_contact.isOpen);
+}
+
+Contact ReadContact(ByteReader& _reader) noexcept
+{
+  Contact contact;
+  contact.kind = _reader.ReadUpTo(RaiderKind::Lurker);
+  contact.state = _reader.ReadUpTo(ContactState::Destroyed);
+  contact.position = ReadPair(_reader);
+  contact.velocity = ReadPair(_reader);
+  contact.headingRadians = _reader.Read<float>();
+  contact.hullFraction = _reader.Read<float>();
+  contact.sinceHitSeconds = _reader.Read<float>();
+  contact.isThrusting = _reader.Read<bool>();
+  contact.isOpen = _reader.Read<bool>();
+  return contact;
+}
+
+void WriteFriend(ByteWriter& _writer, const Friend& _friend)
+{
+  WritePair(_writer, _friend.position);
+  WritePair(_writer, _friend.velocity);
+  _writer.Write(_friend.headingRadians);
+  _writer.Write(_friend.hullFraction);
+  _writer.Write(_friend.isThrusting);
+}
+
+Friend ReadFriend(ByteReader& _reader) noexcept
+{
+  Friend other;
+  other.position = ReadPair(_reader);
+  other.velocity = ReadPair(_reader);
+  other.headingRadians = _reader.Read<float>();
+  other.hullFraction = _reader.Read<float>();
+  other.isThrusting = _reader.Read<bool>();
+  return other;
+}
+
+void WriteMark(ByteWriter& _writer, const DangerMark& _mark)
+{
+  WritePair(_writer, _mark.from);
+  _writer.Write(_mark.headingRadians);
+  _writer.Write(_mark.lengthUnits);
+  _writer.Write(_mark.halfWidthUnits);
+  _writer.Write(_mark.progress);
+}
+
+DangerMark ReadMark(ByteReader& _reader) noexcept
+{
+  DangerMark mark;
+  mark.from = ReadPair(_reader);
+  mark.headingRadians = _reader.Read<float>();
+  mark.lengthUnits = _reader.Read<float>();
+  mark.halfWidthUnits = _reader.Read<float>();
+  mark.progress = _reader.Read<float>();
+  return mark;
+}
+
+/// How many things of one size still fit, when some room is kept for what follows.
+std::size_t CountThatFits(const ByteWriter& _writer, std::size_t _count, std::size_t _bytesEach, std::size_t _keptBytes) noexcept
+{
+  const std::size_t used = _writer.Bytes().size() + _keptBytes;
+  const std::size_t room = used < Neuron::Link::MAX_MESSAGE_BYTES ? Neuron::Link::MAX_MESSAGE_BYTES - used : 0;
+  constexpr std::size_t LIMIT = std::numeric_limits<std::uint8_t>::max();
+  return std::min({_count, room / _bytesEach, LIMIT});
+}
+
+void WriteHeader(ByteWriter& _writer, MessageKind _kind)
+{
+  _writer.Write(VERSION);
+  _writer.Write(_kind);
+}
+
+bool ReadHeader(ByteReader& _reader, MessageKind _kind) noexcept
+{
+  const auto version = _reader.Read<std::uint8_t>();
+  return version == VERSION && _reader.Read<MessageKind>() == _kind;
+}
+
+} // namespace
+
+std::vector<std::byte> WriteCommands(const CommandPacket& _packet)
+{
+  ByteWriter writer;
+  WriteHeader(writer, MessageKind::Commands);
+  writer.Write(_packet.firstNumber);
+  const std::size_t count = std::min(_packet.commands.size(), MAX_COMMANDS_PER_PACKET);
+  writer.Write(static_cast<std::uint8_t>(count));
+  for (std::size_t i = 0; i < count; ++i)
+  {
+    WriteCommand(writer, _packet.commands[i]);
+  }
+  return {writer.Bytes().begin(), writer.Bytes().end()};
+}
+
+bool ReadCommands(std::span<const std::byte> _bytes, CommandPacket& _packet)
+{
+  ByteReader reader(_bytes);
+  if (!ReadHeader(reader, MessageKind::Commands))
+  {
+    return false;
+  }
+  _packet.firstNumber = reader.Read<std::uint32_t>();
+  const std::size_t count = reader.Read<std::uint8_t>();
+  _packet.commands.clear();
+  for (std::size_t i = 0; i < count && !reader.IsBroken(); ++i)
+  {
+    _packet.commands.push_back(ReadCommand(reader));
+  }
+  return count <= MAX_COMMANDS_PER_PACKET && reader.IsComplete();
+}
+
+std::vector<std::byte> WriteSnapshot(const SnapshotPacket& _packet)
+{
+  const BattleSnapshot& snapshot = _packet.snapshot;
+  const XMFLOAT2& ship = snapshot.ship.flight.position;
+  ByteWriter writer;
+  WriteHeader(writer, MessageKind::Snapshot);
+  writer.Write(_packet.tick);
+  writer.Write(_packet.lastCommand);
+  writer.Write(snapshot.outcome);
+  writer.Write(snapshot.elapsedSeconds);
+  writer.Write(snapshot.isSeen);
+  WriteShip(writer, snapshot.ship);
+  for (const Contact& contact : snapshot.contacts)
+  {
+    WriteContact(writer, contact);
+  }
+  writer.Write(static_cast<std::uint8_t>(snapshot.friends.size()));
+  for (const Friend& other : snapshot.friends)
+  {
+    WriteFriend(writer, other);
+  }
+  writer.Write(static_cast<std::uint8_t>(snapshot.marks.size()));
+  for (const DangerMark& mark : snapshot.marks)
+  {
+    WriteMark(writer, mark);
+  }
+
+  std::vector<Shot> shots = snapshot.shots;
+  std::ranges::stable_partition(shots, [](const Shot& _shot) { return _shot.kind == ShotKind::Raider; });
+  constexpr std::size_t COUNT_BYTES = 2; // Of the shots and of the flashes.
+  const std::size_t shotCount = CountThatFits(writer, shots.size(), SHOT_BYTES, COUNT_BYTES);
+  writer.Write(static_cast<std::uint8_t>(shotCount));
+  for (std::size_t i = 0; i < shotCount; ++i)
+  {
+    writer.Write(shots[i].kind);
+    WriteNear(writer, shots[i].position, ship);
+    WriteNear(writer, shots[i].velocity, {});
+    WriteAge(writer, shots[i].ageSeconds);
+  }
+  const std::size_t burstCount = CountThatFits(writer, snapshot.bursts.size(), FLASH_BYTES, 1);
+  writer.Write(static_cast<std::uint8_t>(burstCount));
+  for (const Burst& burst : std::span(snapshot.bursts).last(burstCount))
+  {
+    WriteNear(writer, burst.position, ship);
+    writer.Write(static_cast<std::uint8_t>(std::lround(burst.radiusUnits)));
+    WriteAge(writer, burst.ageSeconds);
+  }
+  return {writer.Bytes().begin(), writer.Bytes().end()};
+}
+
+bool ReadSnapshot(std::span<const std::byte> _bytes, SnapshotPacket& _packet)
+{
+  ByteReader reader(_bytes);
+  if (!ReadHeader(reader, MessageKind::Snapshot))
+  {
+    return false;
+  }
+  _packet.tick = reader.Read<std::uint32_t>();
+  _packet.lastCommand = reader.Read<std::uint32_t>();
+  BattleSnapshot& snapshot = _packet.snapshot;
+  snapshot = {};
+  snapshot.outcome = reader.ReadUpTo(Outcome::Lost);
+  snapshot.elapsedSeconds = reader.Read<float>();
+  snapshot.isSeen = reader.Read<bool>();
+  snapshot.ship = ReadShip(reader);
+  const XMFLOAT2 ship = snapshot.ship.flight.position;
+  for (Contact& contact : snapshot.contacts)
+  {
+    contact = ReadContact(reader);
+  }
+  for (std::size_t count = reader.Read<std::uint8_t>(); count > 0 && !reader.IsBroken(); --count)
+  {
+    snapshot.friends.push_back(ReadFriend(reader));
+  }
+  for (std::size_t count = reader.Read<std::uint8_t>(); count > 0 && !reader.IsBroken(); --count)
+  {
+    snapshot.marks.push_back(ReadMark(reader));
+  }
+  for (std::size_t count = reader.Read<std::uint8_t>(); count > 0 && !reader.IsBroken(); --count)
+  {
+    Shot shot;
+    shot.kind = reader.ReadUpTo(ShotKind::Raider);
+    shot.position = ReadNear(reader, ship);
+    shot.velocity = ReadNear(reader, {});
+    shot.ageSeconds = ReadAge(reader);
+    snapshot.shots.push_back(shot);
+  }
+  for (std::size_t count = reader.Read<std::uint8_t>(); count > 0 && !reader.IsBroken(); --count)
+  {
+    Burst burst;
+    burst.position = ReadNear(reader, ship);
+    burst.radiusUnits = static_cast<float>(reader.Read<std::uint8_t>());
+    burst.ageSeconds = ReadAge(reader);
+    snapshot.bursts.push_back(burst);
+  }
+  return reader.IsComplete();
+}
+
+} // namespace Game

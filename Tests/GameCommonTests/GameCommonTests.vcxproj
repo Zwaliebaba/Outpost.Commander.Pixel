@@ -92,6 +92,7 @@
     </ClCompile>
     <ClCompile Include="FlightModelTests.cpp" />
     <ClCompile Include="RockFieldTests.cpp" />
+    <ClCompile Include="BattleWireTests.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="pch.h" />

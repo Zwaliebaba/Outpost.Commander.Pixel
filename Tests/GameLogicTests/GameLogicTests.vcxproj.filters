@@ -19,4 +19,9 @@
       <Filter>Battle</Filter>
     </ClCompile>
   </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="BattleServerTests.cpp">
+      <Filter>Battle</Filter>
+    </ClCompile>
+  </ItemGroup>
 </Project>

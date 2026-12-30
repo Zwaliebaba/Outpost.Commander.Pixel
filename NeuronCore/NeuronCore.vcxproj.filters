@@ -10,6 +10,9 @@
     <Filter Include="Project Files">
       <UniqueIdentifier>{F77800B8-18C8-5856-A1D6-0005C2D4A9F2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Network">
+      <UniqueIdentifier>{D2A662EA-AFF6-59B8-89B5-3692AD43AE40}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="pch.h">
@@ -32,5 +35,31 @@
     <None Include="packages.config">
       <Filter>Project Files</Filter>
     </None>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="ByteStream.h">
+      <Filter>Network</Filter>
+    </ClInclude>
+    <ClInclude Include="Link.h">
+      <Filter>Network</Filter>
+    </ClInclude>
+    <ClInclude Include="LocalLink.h">
+      <Filter>Network</Filter>
+    </ClInclude>
+    <ClCompile Include="LocalLink.cpp">
+      <Filter>Network</Filter>
+    </ClCompile>
+    <ClInclude Include="DelayedLink.h">
+      <Filter>Network</Filter>
+    </ClInclude>
+    <ClCompile Include="DelayedLink.cpp">
+      <Filter>Network</Filter>
+    </ClCompile>
+    <ClInclude Include="QuicLink.h">
+      <Filter>Network</Filter>
+    </ClInclude>
+    <ClCompile Include="QuicLink.cpp">
+      <Filter>Network</Filter>
+    </ClCompile>
   </ItemGroup>
 </Project>

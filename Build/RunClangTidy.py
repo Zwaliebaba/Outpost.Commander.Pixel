@@ -24,6 +24,8 @@ def main() -> int:
     includes = [f"/I{p.parent}" for p in projects]
     unit_test = Path(os.environ.get("VCINSTALLDIR", "")) / "Auxiliary" / "VS" / "UnitTest" / "include"
     includes.append(f"/I{unit_test}")
+    # The headers of the NuGet packages (AGENTS.md R14) are not ours to correct.
+    includes += [f"/imsvc{path}" for path in sorted((ROOT / "packages").glob("*/build/native/include"))]
     units = [p.parent / node.attrib["Include"] for p in projects for node in ET.parse(p).iterfind(".//m:ClCompile[@Include]", NAMESPACE)]
     if not units:
         print("No translation units found.")

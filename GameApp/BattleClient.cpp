@@ -1,0 +1,123 @@
+#include "pch.h"
+
+#include "BattleClient.h"
+
+#include "BattleWire.h"
+#include "Prediction.h"
+
+namespace Game
+{
+
+using DirectX::XMFLOAT2;
+using DirectX::XMLoadFloat2;
+using DirectX::XMStoreFloat2;
+using DirectX::XMVECTOR;
+using DirectX::XMVector2Length;
+using DirectX::XMVectorAdd;
+using DirectX::XMVectorGetX;
+using DirectX::XMVectorScale;
+using DirectX::XMVectorSubtract;
+using DirectX::XMVectorZero;
+
+BattleClient::BattleClient()
+  : m_rocks(BuildRockField())
+{
+}
+
+void BattleClient::Step(const BattleCommand& _command, Neuron::Link& _link)
+{
+  constexpr std::size_t MAX_UNHEARD = std::size_t{2} * TICKS_PER_SECOND; // The server is gone, or as good as gone.
+  if (!HasPicture())
+  {
+    return; // Nobody listens yet. What was sent now would only stand in the way later.
+  }
+  ++m_lastNumber;
+  m_unheard.push_back(_command);
+  if (m_unheard.size() > MAX_UNHEARD)
+  {
+    m_unheard.erase(m_unheard.begin());
+  }
+  if (m_lastNumber % TICKS_PER_COMMAND_PACKET == 0)
+  {
+    const std::size_t count = std::min(m_unheard.size(), MAX_COMMANDS_PER_PACKET);
+    CommandPacket packet;
+    packet.firstNumber = m_lastNumber - static_cast<std::uint32_t>(count) + 1;
+    packet.commands.assign(m_unheard.end() - static_cast<std::ptrdiff_t>(count), m_unheard.end());
+    _link.Send(WriteCommands(packet));
+  }
+}
+
+void BattleClient::Listen(Neuron::Link& _link)
+{
+  std::vector<std::byte> message;
+  SnapshotPacket packet;
+  while (_link.Receive(message))
+  {
+    if (!ReadSnapshot(message, packet) || packet.tick <= m_tick || packet.lastCommand > m_lastNumber)
+    {
+      continue;
+    }
+    const std::array<XMFLOAT2, MOVER_COUNT> before = PlacesOf(Predict());
+    const BattleSnapshot old = std::exchange(m_latest, std::move(packet.snapshot));
+    const bool isFirst = std::exchange(m_tick, packet.tick) == 0;
+    const std::size_t unheardCount = std::min<std::size_t>(m_lastNumber - packet.lastCommand, m_unheard.size());
+    m_unheard.erase(m_unheard.begin(), m_unheard.end() - static_cast<std::ptrdiff_t>(unheardCount));
+
+    // The server knows better. What is drawn slides to the right place instead of jumping there, unless it is something new.
+    constexpr float JUMP_UNITS = 60.0F;
+    const std::array<XMFLOAT2, MOVER_COUNT> after = PlacesOf(Predict());
+    for (std::size_t i = 0; i < MOVER_COUNT; ++i)
+    {
+      const XMVECTOR error = XMVectorSubtract(XMLoadFloat2(&before[i]), XMLoadFloat2(&after[i]));
+      const XMVECTOR offset = XMVectorAdd(XMLoadFloat2(&m_offsets[i]), error);
+      const bool isNew = isFirst || (i > 0 && old.contacts[i - 1].state != m_latest.contacts[i - 1].state);
+      const bool isFar = XMVectorGetX(XMVector2Length(offset)) > JUMP_UNITS;
+      XMStoreFloat2(&m_offsets[i], isNew || isFar ? XMVectorZero() : offset);
+    }
+  }
+}
+
+std::array<XMFLOAT2, BattleClient::MOVER_COUNT> BattleClient::PlacesOf(const BattleSnapshot& _state) noexcept
+{
+  std::array<XMFLOAT2, MOVER_COUNT> places{_state.ship.flight.position};
+  std::ranges::transform(_state.contacts, places.begin() + 1, &Contact::position);
+  return places;
+}
+
+BattleSnapshot BattleClient::Predict() const
+{
+  BattleSnapshot state = m_latest;
+  if (m_isPredicting)
+  {
+    PlayOn(state, m_unheard, m_rocks);
+  }
+  return state;
+}
+
+BattleSnapshot BattleClient::Picture(float _frameSeconds)
+{
+  constexpr float FADE_PER_SECOND = 12.0F;
+  const float kept = std::exp(-FADE_PER_SECOND * _frameSeconds);
+  BattleSnapshot state = Predict();
+  for (std::size_t i = 0; i < MOVER_COUNT; ++i)
+  {
+    const XMVECTOR offset = XMVectorScale(XMLoadFloat2(&m_offsets[i]), kept);
+    XMStoreFloat2(&m_offsets[i], offset);
+    XMFLOAT2& place = i == 0 ? state.ship.flight.position : state.contacts[i - 1].position;
+    XMStoreFloat2(&place, XMVectorAdd(XMLoadFloat2(&place), offset));
+  }
+  return state;
+}
+
+float BattleClient::AnswerSeconds() const noexcept
+{
+  return static_cast<float>(m_unheard.size()) * TICK_SECONDS;
+}
+
+void BattleClient::SetPrediction(bool _isOn) noexcept
+{
+  m_isPredicting = _isOn;
+  m_offsets = {};
+}
+
+} // namespace Game

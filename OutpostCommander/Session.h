@@ -1,0 +1,58 @@
+#pragma once
+
+#include "BattleClient.h"
+#include "BattleServer.h"
+#include "DelayedLink.h"
+#include "QuicLink.h"
+#include "TickClock.h"
+
+#include <cstdint>
+#include <memory>
+#include <string>
+#include <vector>
+
+/// One player and the server they play on: in this program, or on another computer.
+class Session
+{
+public:
+  static constexpr std::uint16_t PORT = 50437;
+
+  Session();
+
+  void PlayAlone();
+  /// Goes on alone, but others can join. Says why in the notes when that is impossible.
+  void BeServer();
+  void Join(const std::string& _address);
+
+  void ChangeDelay(int _steps) noexcept;
+  void ChangeLoss() noexcept;
+  void SwitchPrediction() noexcept;
+
+  /// Lets time pass, for the server as well. What was pressed is taken out of the command once a tick has heard it.
+  void Advance(float _frameSeconds, Game::BattleCommand& _command, const Game::BattleCommand& _held);
+  [[nodiscard]] Game::BattleSnapshot Picture(float _frameSeconds);
+  /// What there is to tell about the connection. Empty when playing alone with nothing changed.
+  [[nodiscard]] std::vector<std::string> Notes() const;
+
+private:
+  enum class Place : std::uint8_t
+  {
+    Alone,
+    Server,
+    Guest
+  };
+
+  void Start(Place _place, std::unique_ptr<Neuron::Link> _link);
+  void ApplyTrouble() noexcept;
+
+  Place m_place = Place::Alone;
+  Neuron::TickClock m_clock;
+  Neuron::LinkTrouble m_trouble;
+  bool m_isPredicting = true;
+  std::string m_problem;
+  // In this order, because whoever listens has to stop before the server that is told about it.
+  std::unique_ptr<Game::BattleServer> m_server; // Null for a guest.
+  std::unique_ptr<Neuron::QuicListener> m_listener;
+  std::unique_ptr<Neuron::DelayedLink> m_link;
+  std::unique_ptr<Game::BattleClient> m_client;
+};

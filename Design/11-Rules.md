@@ -6,7 +6,7 @@ Status: proposed, 30 December 2026. That heat and cover drive the tactics is dec
 
 | Clock | Runs | Stands still |
 |---|---|---|
-| **Local** | While you fly: ships, orders, weapons, rotating rocks | During the command pause, completely |
+| **Local** | While you fly: ships, orders, weapons, rotating rocks | Never. There is no pause in any fight (decided) |
 | **Expeditions** | One step each time you return to a base | While you wait, build or talk at the base |
 | **Story** | Only through events you cause or are told about | Always, otherwise |
 
