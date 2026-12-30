@@ -70,7 +70,7 @@ public:
     Assert::IsTrue(end.IsFinished());
     Assert::AreEqual(end.elapsedSeconds, end.bestSeconds);
 
-    course.Step({.restart = true});
+    course.Step({.input = {}, .restart = true});
     Assert::AreEqual(0U, course.Snapshot().scannedCount);
     Assert::AreEqual(end.bestSeconds, course.Snapshot().bestSeconds);
   }
