@@ -1,0 +1,159 @@
+#!/usr/bin/env python3
+"""The rules clang-tidy cannot see (AGENTS.md §1 to §3): project registration, build settings, file and type names, spelling."""
+import re
+import sys
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+MSBUILD = "{http://schemas.microsoft.com/developer/msbuild/2003}"
+SUBDIRECTORIES = {"Shader", "CompiledShader"}
+SOURCE_SUFFIXES = {".cpp", ".h", ".hlsl", ".rc"}
+BANNED_SUFFIXES = {".hpp", ".cc", ".cxx", ".inl"}
+BANNED_FILTERS = {"Source Files", "Header Files", "Resource Files"}
+FREE_NAMES = {"pch.h", "pch.cpp", "framework.h", "targetver.h", "Resource.h"}
+
+# What may differ between Debug and Release (AGENTS.md §3). PreprocessorDefinitions is compared after _DEBUG and NDEBUG are dropped.
+MAY_DIFFER = {
+    "Optimization", "FunctionLevelLinking", "IntrinsicFunctions", "UseDebugLibraries", "RuntimeLibrary", "LinkIncremental",
+    "WholeProgramOptimization", "EnableCOMDATFolding", "OptimizeReferences",
+}
+REQUIRED = {
+    "PlatformToolset": "v145", "CharacterSet": "Unicode", "LanguageStandard": "stdcpplatest", "ConformanceMode": "true",
+    "WarningLevel": "Level4", "TreatWarningAsError": "true", "FloatingPointModel": "Precise",
+    "EnableEnhancedInstructionSet": "AdvancedVectorExtensions2",
+}
+SPELLINGS = re.compile(
+    r"colour|behaviour|neighbour|flavour|harbour|centre(?!d)|grey|cancelled|"
+    r"(?:initial|serial|normal|quant|synchron|optim)is(?:e|ing|ation)", re.IGNORECASE)
+TYPE = re.compile(r"\b(?:class|struct|enum(?:\s+class)?|concept|union)\s+([A-Za-z_]\w*)\s*(?:final\s*)?[:{=]|\busing\s+([A-Za-z_]\w*)\s*=")
+BAD_TYPE = re.compile(r"^[CSEI][A-Z][a-z]|(?:Base|Abstract|Impl|_t)$")
+COMMENT_OR_STRING = re.compile(r'//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\\n])*"', re.DOTALL)
+
+problems: list[str] = []
+
+
+def local(node: ET.Element) -> str:
+    return node.tag.removeprefix(MSBUILD)
+
+
+def registered(path: Path) -> dict[str, str]:
+    """Every file an .vcxproj or .filters names, with its filter."""
+    files = {}
+    for group in ET.parse(path).getroot().iter(MSBUILD + "ItemGroup"):
+        for item in group:
+            if "Include" in item.attrib and local(item) not in ("ProjectConfiguration", "ProjectReference", "Filter"):
+                name = item.attrib["Include"]
+                if name in files:
+                    problems.append(f"{path.name}: {name} is listed twice.")
+                files[name] = (item.findtext(MSBUILD + "Filter") or "").strip()
+    return files
+
+
+def settings(path: Path, configuration: str) -> dict[str, str]:
+    """The settings of one configuration, flattened to 'Group/Name'."""
+    found = {}
+    for group in ET.parse(path).getroot():
+        condition = group.attrib.get("Condition", "")
+        if local(group) not in ("PropertyGroup", "ItemDefinitionGroup") or (condition and f"'{configuration}|x64'" not in condition):
+            continue
+        for node in group:
+            for leaf in list(node) or [node]:
+                name = local(leaf) if leaf is node else f"{local(node)}/{local(leaf)}"
+                found[name] = (leaf.text or "").strip()
+    return found
+
+
+def check_registration(project: Path) -> None:
+    directory = project.parent
+    listed = registered(project)
+    filters_path = project.with_name(project.name + ".filters")
+    if not filters_path.exists():
+        problems.append(f"{project.name}: no .filters file.")
+        return
+    filtered = registered(filters_path)
+    on_disk = set()
+    for path in directory.rglob("*"):
+        parts = path.relative_to(directory).parts
+        if path.is_dir():
+            if len(parts) > 1 or parts[0] not in SUBDIRECTORIES:
+                problems.append(f"{path.relative_to(ROOT)}: project directories are flat (AGENTS.md §2).")
+        elif parts[0] == "CompiledShader":
+            continue
+        elif path.suffix in BANNED_SUFFIXES:
+            problems.append(f"{path.relative_to(ROOT)}: use .h or .cpp (R7).")
+        elif path.suffix in SOURCE_SUFFIXES:
+            on_disk.add("\\".join(parts))
+            if (path.suffix == ".hlsl") != (parts[0] == "Shader"):
+                problems.append(f"{path.relative_to(ROOT)}: HLSL lives in Shader, and only HLSL does.")
+            if path.suffix == ".hlsl" and not path.stem.endswith(("VS", "PS")):
+                problems.append(f"{path.relative_to(ROOT)}: a shader is named for its stage, VS or PS.")
+            if path.name not in FREE_NAMES and not re.fullmatch(r"[A-Z][A-Za-z0-9]*", path.stem):
+                problems.append(f"{path.relative_to(ROOT)}: file names are PascalCase (R7).")
+    for name in sorted(on_disk - listed.keys()):
+        problems.append(f"{project.name}: {name} exists but is not in the project.")
+    for name in sorted(listed.keys() - on_disk):
+        problems.append(f"{project.name}: {name} is in the project but does not exist.")
+    for name in sorted(listed.keys() ^ filtered.keys()):
+        problems.append(f"{filters_path.name}: {name} is not in both the project and its filters.")
+    for name, group in filtered.items():
+        if not group or group in BANNED_FILTERS:
+            problems.append(f"{filters_path.name}: {name} needs a filter named for what it does, not '{group}'.")
+
+
+def check_settings(project: Path) -> None:
+    debug, release = settings(project, "Debug"), settings(project, "Release")
+    for name in sorted(debug.keys() | release.keys()):
+        if name.rpartition("/")[2] in MAY_DIFFER:
+            continue
+        values = [re.sub(r"\b(?:_DEBUG|NDEBUG);", "", s.get(name, "(absent)")) for s in (debug, release)]
+        if values[0] != values[1]:
+            problems.append(f"{project.name}: {name} is '{values[0]}' in Debug and '{values[1]}' in Release.")
+    for name, wanted in REQUIRED.items():
+        actual = [value for key, value in debug.items() if key.rpartition("/")[2] == name and not key.startswith("FXCompile")]
+        if not actual or any(value != wanted for value in actual):
+            problems.append(f"{project.name}: {name} must be {wanted}, found {actual or 'nothing'}.")
+    if "Win32" in project.read_text(encoding="utf-8").replace("Win32Proj", ""):
+        problems.append(f"{project.name}: x64 is the only platform.")
+
+
+def check_names(path: Path) -> None:
+    code = COMMENT_OR_STRING.sub(" ", path.read_text(encoding="utf-8"))
+    where = path.relative_to(ROOT)
+    for match in TYPE.finditer(code):
+        name = match.group(1) or match.group(2)
+        if BAD_TYPE.search(name):
+            problems.append(f"{where}: type {name} carries a prefix or affix (R2).")
+    for word in sorted({w for w in re.findall(r"[A-Za-z_]\w*", code) if SPELLINGS.search(w)}):
+        problems.append(f"{where}: {word} is not the SDK's spelling (R11).")
+
+
+def main() -> int:
+    projects = sorted(ROOT.glob("*/*.vcxproj"))
+    solutions = list(ROOT.glob("*.slnx"))
+    if not projects or len(solutions) != 1:
+        print("Expected one solution and at least one project.")
+        return 1
+    solution = {p.attrib["Path"].replace("\\", "/") for p in ET.parse(solutions[0]).iter("Project")}
+    for name in sorted(solution ^ {p.relative_to(ROOT).as_posix() for p in projects}):
+        problems.append(f"{solutions[0].name}: {name} is not both on disk and in the solution.")
+
+    line = re.search(r"^HeaderFilterRegex:\s*'(.*)'", (ROOT / ".clang-tidy").read_text(encoding="utf-8"), re.MULTILINE)
+    header_filter = re.compile(line.group(1))
+    for project in projects:
+        if not header_filter.search(f"{project.parent.name}/Any.h"):
+            problems.append(f".clang-tidy: HeaderFilterRegex does not name {project.stem}, so nothing checks its headers.")
+        check_registration(project)
+        check_settings(project)
+        for path in sorted(project.parent.glob("*")):
+            if path.suffix in (".cpp", ".h"):
+                check_names(path)
+
+    for problem in problems:
+        print(problem)
+    print(f"{len(projects)} projects, {len(problems)} problems.")
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -27,6 +27,10 @@ The hull can be towed home and repaired. Leave it, and you build it again from t
 
 **Losing on purpose.** Being destroyed must never be the quickest way home, so the ship and its cargo stay behind and you still have to fetch them.
 
+## Difficulty
+
+There is one level (decided). Whoever needs help switches on separate aids, at any moment and without a remark from the game. Proposed are slower fights, less damage, a wreck that never loses its cargo, and a clearer marker on quiet patches.
+
 ## How the player gets stronger
 
 There are no experience points or levels (decided, Q17). Progress has four forms, and only the first is a number:

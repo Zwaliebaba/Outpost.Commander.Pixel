@@ -31,7 +31,7 @@ What is ours: you do not only have a ship, you have a **home** that you built yo
 
 Nobody knows what they called themselves. The name comes from Suri, in the first minutes after the device is powered up. Space is never silent, there is always noise on the scanner. Around the device there is none at all. *"It isn't off. It's... quiet."* From then on the crew calls them that.
 
-*Proposed:* this is also how the player finds them. Everything else in the game is discovered by a signal, **the Quiet by the absence of one**: a small patch on the scanner where even the background noise is missing. Such patches were there from the first hour, and everyone flew past them, because an empty spot looks like nothing. After the device the player knows what they were, and old, familiar regions are suddenly full of places to explore.
+This is also how the player finds them (decided). Everything else in the game is discovered by a signal, **the Quiet by the absence of one**: a small patch on the scanner where even the background noise is missing. Such patches were there from the first hour, and everyone flew past them, because an empty spot looks like nothing. After the device the player knows what they were, and old, familiar regions are suddenly full of places to explore.
 
 That fulfils the second rule of the mystery without giving anything away early. It must be subtle but honest: the patch is always visible in part 1, and nobody mentions it. A player who points the scanner at one before the device gets a true and dull answer: *no reading*. It can be marked on the chart like anything else. Jamming looks like the opposite, a scanner full of noise, so the two cannot be confused. After the device each patch holds one useful find.
 
@@ -77,7 +77,7 @@ This is the best moment in the game, so nothing may give it away: not the traile
 
 **The arrival.** Your ship is damaged but flies. Whatever you took along is there, and the pod, the reactor and the basic scanner always are. If the ship is lost before there is a camp, you fly the pod back to the wreck and patch it, see [11-Rules.md](11-Rules.md). Stations of crew members who stayed at home keep doing their basic job. Whoever has almost nothing left can therefore still go on.
 
-**The people of assignment 8** exchange, they do not trade: one thing you have for one thing they know. There are no prices and no shop.
+**The people of assignment 8** are friendly (decided). They exchange, they do not trade: one thing you have for one thing they know. There are no prices and no shop.
 
 **The attack on your outpost** does not run on a clock. It starts when you hear it in assignment 9 and is decided when you return in 11, by what you built and whom you left in command.
 
@@ -89,7 +89,9 @@ This is the best moment in the game, so nothing may give it away: not the traile
 | 12 | **Earth calling.** Through the voice device Farshield hears, for the first time, what is coming | You now lead the defence, with outposts on two sides |
 | 13 | **The attack.** The Raider fleet gathers. You choose where to stop it | The final battle, prepared by everything you discovered |
 
-**The last choice** is about the devices: hand them to Earth, leave them with the people on the other side, or keep them at the outpost under your own watch. No option is wrong, and each has someone in the crew who disagrees.
+**The attack on Earth is always stopped** (decided). How you prepared decides where it is stopped and what it costs, never whether.
+
+**The last choice** is about the devices, and changes the closing scenes: hand them to Earth, leave them with the people on the other side, or keep them at the outpost under your own watch. No option is wrong, and each has someone in the crew who disagrees.
 
 **The last image:** the first device lights up. Nobody touched it.
 
@@ -114,6 +116,8 @@ Hopeful frontier: people looking after each other, very far from home. Farshield
 The Raiders are enemies without excuses, but not mindless. They plan and adapt, and one of their commanders returns and remembers you.
 
 ## Crew *(proposed)*
+
+**You** choose your own name and portrait. The crew does the talking and you answer with short choices (decided), so your character shows in what you decide.
 
 You control only the ship, so these five carry the Fantasy. Each runs a station, wants something, is sometimes wrong, and has their own explanation for the Quiet.
 

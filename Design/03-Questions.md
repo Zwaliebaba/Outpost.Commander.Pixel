@@ -36,3 +36,12 @@ No questions from the design are open at the moment. What is marked *proposed* i
 | 30-12-2026 | **The repository** stays public, story included | Stefan's choice |
 | 30-12-2026 | **Q17.** No experience points or levels. Rejected: levels for the commander; levels for the crew only | Stefan's choice; growth through ships, equipment, crew and knowledge |
 | 30-12-2026 | **Heat and cover** are the source of tactics: heat gives you away, and large bodies block shots and scanners. The exact rules and numbers in [11-Rules.md](11-Rules.md) stay proposed until the first test | Proposed after light and shade became looks only; accepted when Stefan merged it |
+| 30-12-2026 | **Interface.** The two pictures in [06-Art-Direction.md](06-Art-Direction.md) are the reference, in flight and during the pause. Rejected: a pause where only the selected station opens; less in flight | Stefan's choice |
+| 30-12-2026 | **Commander.** You choose a name and a portrait. The crew does the talking and you answer with short choices. Rejected: a fixed character; never seen or named | Stefan's choice |
+| 30-12-2026 | **Finding the Quiet.** By missing noise on the scanner. The patches are visible from the first hour and mean something only after the device is found. Rejected: only through the devices | Stefan's choice. The patches must be larger than in the first drawing |
+| 30-12-2026 | **After the jump** you meet a friendly living people who use the old devices without understanding them. Rejected: alone there; a people you can't trust | Stefan's choice |
+| 30-12-2026 | **The ending.** The Raider attack is always stopped. Then you decide who gets the devices, which changes the closing scenes. Rejected: one fixed ending; a war you can lose | Stefan's choice |
+| 30-12-2026 | **Difficulty.** One level, with separate aids the player can switch on. Rejected: easy, normal and hard; no options | Stefan's choice |
+| 30-12-2026 | **Language.** English first, with room in the panels for longer words. Rejected: English and Dutch from the start; English only | Stefan's choice |
+| 30-12-2026 | **An earlier world.** The game stands alone and matches no earlier Outpost:Commander game or story | Confirmed by Stefan |
+| 30-12-2026 | **The first test** starts now, with flying only: the Wren, rocks and both ways of steering. Fighting and the pause follow if flying is fun. Rejected: the whole first test at once; designing further first | Stefan's choice. See [13-First-Test.md](13-First-Test.md) |
