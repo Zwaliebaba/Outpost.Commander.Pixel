@@ -27,9 +27,12 @@
     <ClCompile Include="BattleView.cpp">
       <Filter>View</Filter>
     </ClCompile>
-    <ClInclude Include="SpriteSheet.h">
+    <ClInclude Include="GameTextures.h">
       <Filter>View</Filter>
     </ClInclude>
+    <ClCompile Include="GameTextures.cpp">
+      <Filter>View</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config">

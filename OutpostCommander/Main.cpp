@@ -1,6 +1,6 @@
 #include "pch.h"
 
-#include "DdsFile.h"
+#include "GameTextures.h"
 #include "Session.h"
 
 #include <filesystem>
@@ -137,11 +137,11 @@ void Play(HINSTANCE _instance)
   Neuron::GraphicsDevice graphics(Neuron::AdapterKind::Hardware);
   Neuron::SceneTarget scene(graphics.Device());
   Neuron::Presenter presenter(graphics, window.Handle(), scene);
-  const std::filesystem::path spriteSheetPath = ModuleDirectory(_instance) / L"Assets" / L"Textures" / L"Sprites.dds";
-  Neuron::SpriteRenderer sprites(graphics, Neuron::ReadDdsFile(spriteSheetPath));
+  const Game::GameTextures textures = Game::LoadGameTextures(ModuleDirectory(_instance) / L"Assets" / L"Textures");
+  Neuron::SpriteRenderer sprites(graphics, textures.images, textures.palette);
 
   Session session;
-  Game::BattleView view;
+  Game::BattleView view(textures);
   Game::BattleCommand command;
   std::string address = "127.0.0.1"; // This computer, for two copies on one desk.
   bool isTyping = false;

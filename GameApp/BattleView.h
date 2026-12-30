@@ -1,6 +1,7 @@
 #pragma once
 
 #include "BattleMessages.h"
+#include "GameTextures.h"
 #include "RockField.h"
 #include "Sprite.h"
 
@@ -21,7 +22,7 @@ namespace Game
 class BattleView
 {
 public:
-  BattleView();
+  explicit BattleView(const GameTextures& _textures);
 
   /// Moves the camera. Call once per frame, before Build.
   void Follow(const BattleSnapshot& _state, const DirectX::XMINT2& _mousePixel, float _frameSeconds);
@@ -33,6 +34,9 @@ public:
 
 private:
   [[nodiscard]] DirectX::XMINT2 OnScreen(const DirectX::XMFLOAT2& _world) const noexcept;
+  /// One picture of a texture other than the interface.
+  void AddPicture(TextureId _texture, std::uint32_t _slice, const DirectX::XMINT2& _topLeft, Neuron::Tint _tint = {});
+  /// A part of the interface texture.
   void Add(const Neuron::SpriteRect& _source, const DirectX::XMINT2& _topLeft, Neuron::Tint _tint = {});
   void AddCentered(const Neuron::SpriteRect& _source, const DirectX::XMINT2& _center, Neuron::Tint _tint = {});
   void AddBar(const DirectX::XMINT2& _topLeft, std::int32_t _width, std::int32_t _height, Neuron::Tint _tint);
@@ -59,6 +63,7 @@ private:
   void AddMessage(const BattleSnapshot& _state);
 
   std::vector<Neuron::Sprite> m_sprites;
+  std::array<DirectX::XMINT2, TEXTURE_COUNT> m_pictureSizes{}; // In pixels, for every TextureId.
   std::vector<Rock> m_rocks;
   DirectX::XMINT2 m_camera{}; // The world pixel in the middle of the screen.
   DirectX::XMFLOAT2 m_lead{}; // How far the camera looks from the ship towards the mouse, in pixels.

@@ -2,9 +2,9 @@
 
 #include "BattleView.h"
 
+#include "GameTextures.h"
 #include "RandomSequence.h"
 #include "SceneTarget.h"
-#include "SpriteSheet.h"
 
 #include <format>
 
@@ -91,13 +91,11 @@ std::int32_t TextWidth(std::string_view _text) noexcept
   return static_cast<std::int32_t>(_text.size()) * GLYPH_FIRST.width;
 }
 
-/// The sprite of a ship that points along a heading.
-SpriteRect Facing(SpriteRect _first, float _headingRadians, std::int32_t _row) noexcept
+/// The picture of a ship that points along a heading. Every row has all facings.
+std::uint32_t FacingSlice(float _headingRadians, std::int32_t _row) noexcept
 {
   constexpr float FACINGS_PER_RADIAN = static_cast<float>(FACING_COUNT) / DirectX::XM_2PI;
-  _first.x += Wrap(WholePixel(_headingRadians * FACINGS_PER_RADIAN), FACING_COUNT) * _first.width;
-  _first.y += _row * _first.height;
-  return _first;
+  return static_cast<std::uint32_t>(_row * FACING_COUNT + Wrap(WholePixel(_headingRadians * FACINGS_PER_RADIAN), FACING_COUNT));
 }
 
 /// Changes a few times per second, for flames and warnings.
@@ -157,9 +155,14 @@ std::string_view CalloutFor(const BattleSnapshot& _state) noexcept
 
 } // namespace
 
-BattleView::BattleView()
+BattleView::BattleView(const GameTextures& _textures)
   : m_rocks(BuildRockField())
 {
+  for (std::size_t i = 0; i < TEXTURE_COUNT; ++i)
+  {
+    const Neuron::Image& image = _textures.images[i];
+    m_pictureSizes[i] = {static_cast<std::int32_t>(image.widthPixels), static_cast<std::int32_t>(image.heightPixels)};
+  }
 }
 
 void BattleView::Follow(const BattleSnapshot& _state, const XMINT2& _mousePixel, float _frameSeconds)
@@ -228,6 +231,20 @@ XMINT2 BattleView::OnScreen(const XMFLOAT2& _world) const noexcept
   return {screen.x - m_camera.x + CENTER_X + m_shake.x, screen.y - m_camera.y + CENTER_Y + m_shake.y};
 }
 
+void BattleView::AddPicture(TextureId _texture, std::uint32_t _slice, const XMINT2& _topLeft, Tint _tint)
+{
+  const XMINT2& size = m_pictureSizes[static_cast<std::size_t>(_texture)];
+  const std::size_t before = m_sprites.size();
+  Add({0, 0, size.x, size.y}, _topLeft, _tint);
+  if (m_sprites.size() > before)
+  {
+    Neuron::Sprite& sprite = m_sprites.back();
+    sprite.textureIndex = static_cast<std::uint32_t>(_texture);
+    sprite.slice = _slice;
+    sprite.isSurface = _texture == TextureId::Planet ? 0 : 1; // The planet has more colors than the palette.
+  }
+}
+
 void BattleView::Add(const SpriteRect& _source, const XMINT2& _topLeft, Tint _tint)
 {
   const bool isVisible =
@@ -292,7 +309,7 @@ void BattleView::AddBackground()
 
   constexpr std::int32_t PLANET_SLOWNESS = 20;
   constexpr XMINT2 PLANET_AT_START{-190, 200};
-  Add(PLANET, {PLANET_AT_START.x - m_camera.x / PLANET_SLOWNESS, PLANET_AT_START.y - m_camera.y / PLANET_SLOWNESS});
+  AddPicture(TextureId::Planet, 0, {PLANET_AT_START.x - m_camera.x / PLANET_SLOWNESS, PLANET_AT_START.y - m_camera.y / PLANET_SLOWNESS});
 }
 
 void BattleView::AddGrid(const XMFLOAT2& _around)
@@ -326,44 +343,46 @@ void BattleView::AddObjects(const BattleSnapshot& _state)
   struct Object
   {
     XMFLOAT2 position;
-    SpriteRect source;
+    TextureId texture;
+    std::uint32_t slice;
     Tint tint{};
   };
   std::vector<Object> objects;
   objects.reserve(m_rocks.size() + RAIDER_COUNT + 1);
   for (const Rock& rock : m_rocks)
   {
-    SpriteRect source = ROCK_FIRST;
-    source.x += static_cast<std::int32_t>(rock.shapeIndex) * source.width;
-    objects.push_back({rock.position, source});
+    objects.push_back({rock.position, TextureId::Rock, rock.shapeIndex});
   }
   for (const Contact& contact : _state.contacts)
   {
     if (contact.state == ContactState::Seen)
     {
-      const SpriteRect& first = contact.kind == RaiderKind::Ram ? RAM_FIRST : LURKER_FIRST;
+      const TextureId texture = contact.kind == RaiderKind::Ram ? TextureId::Ram : TextureId::Lurker;
       const bool isHit = contact.sinceHitSeconds < HIT_FLASH_SECONDS;
-      objects.push_back({contact.position, Facing(first, contact.headingRadians, contact.isThrusting ? 1 : 0), isHit ? HOT_COLOR : Tint{}});
+      objects.push_back(
+        {contact.position, texture, FacingSlice(contact.headingRadians, contact.isThrusting ? 1 : 0), isHit ? HOT_COLOR : Tint{}});
     }
   }
   for (const Friend& other : _state.friends)
   {
     // The same ship in another light, so that nobody takes it for their own.
-    objects.push_back({other.position, Facing(WREN_FIRST, other.headingRadians, other.isThrusting ? 1 : 0), FRIEND_COLOR});
+    objects.push_back({other.position, TextureId::Wren, FacingSlice(other.headingRadians, other.isThrusting ? 1 : 0), FRIEND_COLOR});
   }
   if (_state.outcome != Outcome::Lost)
   {
     // The full flame flickers, which costs one sprite and keeps the engine alive.
     const std::int32_t flame = IsBlinkOn(_state.elapsedSeconds, 12.0F) ? 2 : 1;
-    objects.push_back(
-      {_state.ship.flight.position, Facing(WREN_FIRST, _state.ship.flight.headingRadians, _state.ship.flight.isThrusting ? flame : 0)});
+    objects.push_back({_state.ship.flight.position, TextureId::Wren,
+                       FacingSlice(_state.ship.flight.headingRadians, _state.ship.flight.isThrusting ? flame : 0)});
   }
 
   // What is nearer to the viewer is drawn later.
   std::ranges::sort(objects, {}, [](const Object& _object) { return _object.position.x + _object.position.y; });
   for (const Object& object : objects)
   {
-    AddCentered(object.source, OnScreen(object.position), object.tint);
+    const XMINT2& size = m_pictureSizes[static_cast<std::size_t>(object.texture)];
+    const XMINT2 center = OnScreen(object.position);
+    AddPicture(object.texture, object.slice, {center.x - size.x / 2, center.y - size.y / 2}, object.tint);
   }
 }
 

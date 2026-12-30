@@ -58,19 +58,20 @@ Image ReadDds(std::span<const std::byte> _file)
   }
   const bool hasDx10Header = (header.formatFlags & FOUR_CC_FLAG) != 0 && header.fourCc == DX10_FOUR_CC;
   if (!hasDx10Header || header.dxgiFormat != DXGI_FORMAT_R8G8B8A8_UNORM || header.dimension != D3D12_RESOURCE_DIMENSION_TEXTURE2D ||
-      header.arrayCount != 1 || header.mipCount > 1)
+      header.mipCount > 1)
   {
-    throw std::runtime_error("The texture must be one uncompressed R8G8B8A8_UNORM image without mipmaps.");
+    throw std::runtime_error("The texture must be an uncompressed R8G8B8A8_UNORM image without mipmaps.");
   }
   const bool hasGoodSize = header.widthPixels > 0 && header.widthPixels <= D3D12_REQ_TEXTURE2D_U_OR_V_DIMENSION &&
                            header.heightPixels > 0 && header.heightPixels <= D3D12_REQ_TEXTURE2D_U_OR_V_DIMENSION;
-  const std::size_t pixelBytes = std::size_t{header.widthPixels} * header.heightPixels * PIXEL_BYTES;
-  if (!hasGoodSize || _file.size() - sizeof(header) != pixelBytes)
+  const bool hasGoodCount = header.arrayCount > 0 && header.arrayCount <= D3D12_REQ_TEXTURE2D_ARRAY_AXIS_DIMENSION;
+  const std::size_t pixelBytes = std::size_t{header.widthPixels} * header.heightPixels * header.arrayCount * PIXEL_BYTES;
+  if (!hasGoodSize || !hasGoodCount || _file.size() - sizeof(header) != pixelBytes)
   {
     throw std::runtime_error("The size of the texture does not match its header.");
   }
   const std::span<const std::byte> pixels = _file.subspan(sizeof(header));
-  return {header.widthPixels, header.heightPixels, {pixels.begin(), pixels.end()}};
+  return {header.widthPixels, header.heightPixels, header.arrayCount, {pixels.begin(), pixels.end()}};
 }
 
 Image ReadDdsFile(const std::filesystem::path& _filePath)

@@ -6,15 +6,17 @@
 Reads Art/<Object>.blend, Art/Palette.json and, when it exists, Art/<Object>.touch.png. Writes:
 
     OutpostCommander/Assets/Textures/<Object>.dds   the data the game loads, one array slice per picture
+    OutpostCommander/Assets/Textures/Palette.dds    the colors, one row per material
     Art/Preview/<Object>.png                        the same pictures in color, to look at and to touch up
 
 Needs Blender 5.2 LTS and nothing else. `pip install bpy==5.2.*` works as well, with the model as the argument.
 
 In the model: the nose points along +X, up is +Z and one unit is one pixel of the X axis on screen. The name of a
 material is a name in Palette.json. A collection called "Frame ..." is one row of pictures, in order of name;
-everything else is in every row. What is hidden from renders is left out.
+everything else is in every row. What is hidden from renders is left out. An object that never turns, such as a rock, has
+a custom property "facings" on the scene with the value 1.
 
-The four channels of a texel (Design/17-Art-Pipeline.md): material, light from the left, and the normal to the right and up.
+The four channels of a texel (Design/ADR/ADR-008): material, light from the left, and the normal to the right and up.
 """
 import json
 import sys
@@ -27,7 +29,7 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 ROOT = Path(__file__).resolve().parent.parent
-FACINGS, SAMPLES, LEVELS = 16, 3, 5  # Samples along each side of a pixel.
+FACINGS, SAMPLES, LEVELS = 16, 3, 5  # Unless the scene says otherwise; samples along each side of a pixel.
 COVERED = 4  # Of the nine samples. Less than half, so that a thin wing does not fall apart.
 OUTLINE = 1
 
@@ -47,7 +49,7 @@ def read_palette():
 
 
 def frame_names():
-    names = sorted(c.name for c in bpy.data.collections if c.name.startswith("Frame "))
+    names = sorted((c.name for c in bpy.data.collections if c.name.startswith("Frame ")), key=lambda n: (len(n.split()[1]), n))
     return names or [None]
 
 
@@ -103,10 +105,10 @@ def smooth_normals(corners, normals, points):
     return blended / np.maximum(np.linalg.norm(blended, axis=1), 1e-9)[:, None]
 
 
-def render(model, facing, width, height, glows):
+def render(model, facing, facings, width, height, glows):
     """One picture: material, light and normal of every pixel."""
     tree, corners, normals, materials = model
-    angle = facing * 2 * np.pi / FACINGS
+    angle = facing * 2 * np.pi / facings
     turn = np.array([[np.cos(angle), -np.sin(angle), 0], [np.sin(angle), np.cos(angle), 0], [0, 0, 1]])
     # The rays turn, not the model. A row vector times `turn` goes from the screen's axes to the model's.
     right, up, viewer, light = RIGHT @ turn, UP @ turn, VIEWER @ turn, LIGHT @ turn
@@ -229,19 +231,23 @@ def main():
     name = Path(bpy.data.filepath).stem
     scene = bpy.context.scene
     width, height = scene.render.resolution_x, scene.render.resolution_y
+    facings = int(scene.get("facings", FACINGS))
     material_index, glows, palette = read_palette()
 
     rows = []
     for frame in frame_names():
         model = read_model(frame, material_index)
-        rows.append([render(model, facing, width, height, glows) for facing in range(FACINGS)])
+        rows.append([render(model, facing, facings, width, height, glows) for facing in range(facings)])
         print(f"{name}: {frame or 'one frame'}, {len(model[3])} triangles")
     sheet = np.concatenate([np.concatenate(row, axis=1) for row in rows], axis=0)
     touched = ROOT / "Art" / f"{name}.touch.png"
     if touched.exists():
         touch_up(sheet, touched, palette)
-    slices = sheet.reshape(len(rows), height, FACINGS, width, 4).swapaxes(1, 2).reshape(-1, height, width, 4)
-    write_dds(ROOT / "OutpostCommander" / "Assets" / "Textures" / f"{name}.dds", slices)
+    slices = sheet.reshape(len(rows), height, facings, width, 4).swapaxes(1, 2).reshape(-1, height, width, 4)
+    textures = ROOT / "OutpostCommander" / "Assets" / "Textures"
+    write_dds(textures / f"{name}.dds", slices)
+    opaque = np.arange(len(palette)) > 0  # The empty material is the transparent one.
+    write_dds(textures / "Palette.dds", np.dstack([palette, np.repeat(opaque[:, None] * 255, LEVELS, 1).astype(np.uint8)])[None])
     write_png(ROOT / "Art" / "Preview" / f"{name}.png", colorize(sheet, palette))
 
 

@@ -1,6 +1,6 @@
 # ADR-003: Sprites come from one DDS
 
-30 December 2026. Accepted with the flying test, and changed the same day from PNG to DDS (Stefan's choice).
+30 December 2026. Accepted with the flying test, and changed the same day from PNG to DDS (Stefan's choice). **The fixed sheet is replaced by [ADR-008](ADR-008-surface-sprites.md)**; the rule for the DDS format still holds.
 
 ## Context
 

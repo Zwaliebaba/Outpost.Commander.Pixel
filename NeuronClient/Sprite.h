@@ -5,7 +5,7 @@
 namespace Neuron
 {
 
-/// A rectangle in the sprite sheet, in pixels.
+/// A rectangle in a texture, in pixels.
 struct SpriteRect
 {
   std::int32_t x = 0;
@@ -32,7 +32,10 @@ struct Sprite
   std::int32_t height = 0;
   SpriteRect source;
   Tint tint;
+  std::uint32_t textureIndex = 0;
+  std::uint32_t slice = 0;
+  std::uint32_t isSurface = 0; // 1: the texture holds material and light, and the palette has the color (ADR-008).
 };
-static_assert(sizeof(Sprite) == 36);
+static_assert(sizeof(Sprite) == 48);
 
 } // namespace Neuron
