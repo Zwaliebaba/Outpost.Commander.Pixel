@@ -58,8 +58,8 @@ Without a single setting to hold it together, open space risks becoming a series
 | Overworld | The regions and the routes between them |
 | Dungeon | A derelict or hollow asteroid, entered with the ship |
 | Party | Crew, each running one ship station, met through screens and dialogue |
-| Equipment | Ship modules, visible on the hull |
-| Character class | The ship you built |
+| Equipment | Items in slots, with a position on the hull |
+| Character class | The hull you fly |
 | Experience points | None. You advance through blueprints, crew and charted territory |
 
 Leaving out experience points is deliberate. If fighting raises your level, the best strategy is to grind, and Challenge is lost.
@@ -78,21 +78,11 @@ You control only the ship (decided, Q1), so the crew has to carry the Fantasy. E
 
 The scanner shows a signal's traits, such as *metallic, warm, pulsing*, and never its identity. The player learns to read them. "Warm and pulsing" is a reactor worth salvaging, or a raider with its engine idling. After ten hours the player is better at this, not the character.
 
-Blueprints come from **dismantling** wrecks at the outpost. Taking a module apart teaches you how to build it but destroys it, so every rare find asks whether you use it now or understand it forever.
+Blueprints come from **dismantling** wrecks at the outpost. Taking an item apart teaches you how to build it but destroys it, so every rare find asks whether you use it now or understand it forever.
 
 ## 6. Building ships
 
-Ships are built from modules on a small grid, seen from the same isometric angle as the game. Placement has consequences a player can see:
-
-- A gun covers only the arc its position allows.
-- Solar panels do nothing in the shadow of your own superstructure.
-- Heat spreads to neighbouring modules.
-- A module that is shot off is really gone, and leaves its side exposed.
-- A larger outline throws a larger shadow and is detected earlier.
-
-Every build is therefore a trade-off, and no design is best everywhere. The commander assigns old ships as freighters, scouts or guards, so earlier designs stay in the world.
-
-The art cost is serious. Forty modules in sixteen facings is 640 sprites before damage states. A small grid, a fixed camera and fewer facings are likely compromises, and this must be settled before the module list grows.
+Fixed hulls with equipment slots (decided, Q5). A hull is built from found blueprints, and the position of a slot decides what the equipment in it can do. See [05-Ships.md](05-Ships.md).
 
 ## 7. Combat
 
@@ -100,14 +90,14 @@ Real time with a command pause (decided, Q2). Challenge comes from position, lig
 
 ## 8. Losing
 
-Your ship becomes a wreck where it fell, with its cargo and its modules, and it stays on the map. You wake at the outpost with an older ship and can go back for it. Others may get there first. Failure then creates the next quest instead of a reload.
+Your ship becomes a wreck where it fell, with its cargo and its equipment, and it stays on the map. You wake at the outpost with an older ship and can go back for it. Others may get there first. Failure then creates the next quest instead of a reload.
 
 ## 9. First hour, as a check on all of this
 
 1. Your outpost is dark. A scan finds one weak signal at the edge of the grid.
 2. You fly a bare hull with one engine, following a shadow on the grid to a wreck.
-3. You can carry one of two modules home. Either choice changes your next trip.
+3. You can carry one of two items home. Either choice changes your next trip.
 4. On the way back, a shadow moves that belongs to nothing.
-5. You build your first own ship and light the first window of the outpost.
+5. You build the first equipment of your own and light the first window of the outpost.
 
-If this hour is not fun with three modules and one enemy, more content will not save it. It is also the natural first slice to build later.
+If this hour is not fun with three items and one enemy, more content will not save it. It is also the natural first slice to build later.

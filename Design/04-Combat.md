@@ -22,8 +22,8 @@ These follow the buttons in the mock-up.
 
 | Key | Station | Typical orders | Cost |
 |---|---|---|---|
-| 1 | Repair | Restore a module, seal a fire, cool a system | The module is off during repair |
-| 2 | Weapons | Fire at a target, or at one module of it | Heat, ammunition |
+| 1 | Repair | Restore a slot, seal a fire, cool a system | The equipment is off during repair |
+| 2 | Weapons | Fire at a target, or at one slot of it | Heat, ammunition |
 | 3 | Cargo | Drop cargo as bait, cover or to become lighter | You lose what you drop |
 | 4 | Scanner | Widen the grid, focus on a target, go silent | Energy, or your sight |
 | 5 | Crew | Move a person to another station | Both stations are empty meanwhile |
@@ -33,7 +33,7 @@ The mock-up shows a planet on button 6, which suggests the map. The map is not n
 
 ## Three resources that pull against each other
 
-**Energy** feeds shields, scanner and engines, and comes from sunlight. **Heat** comes from weapons and engines, and leaves in shadow. **Hull** is made of modules that are lost one by one. Sunlight refills what shadow drains and shadow cools what sunlight heats, so the right place to be keeps changing. That is what should keep the player moving.
+**Energy** feeds shields, scanner and engines, and comes from sunlight. **Heat** comes from weapons and engines, and leaves in shadow. **Hull** protects the slots, which are lost one by one on the side that is hit. Sunlight refills what shadow drains and shadow cools what sunlight heats, so the right place to be keeps changing. That is what should keep the player moving.
 
 ## Example: ambush at the asteroid
 

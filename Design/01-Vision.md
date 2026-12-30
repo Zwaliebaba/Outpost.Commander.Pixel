@@ -4,7 +4,7 @@ Status: proposed, 30 December 2026
 
 ## The game in one paragraph
 
-You command a small outpost at the edge of charted space. You fly out in a ship you designed yourself, into places nobody has charted, and decide each time how far to push before you turn back. What you bring home becomes the next ship, and the next ship reaches somewhere the last one could not.
+You command a small outpost at the edge of charted space. You fly out in a ship you built and equipped yourself, into places nobody has charted, and decide each time how far to push before you turn back. What you bring home becomes the next ship, and the next ship reaches somewhere the last one could not.
 
 ## Fixed by the brief
 
@@ -24,13 +24,13 @@ Discovery leads because it is the one that connects the other two: finds feed th
 
 ### Where this choice is weak
 
-**A fourth kind of fun is already in the brief.** Building your own ships is Expression. If it stays unnamed, ship building will shrink to picking the best part from a list. Either give it real weight as the fourth pillar, or accept fixed ship classes with equipment slots, which is far cheaper.
+**A fourth kind of fun is in the brief, and it stays secondary.** Building your own ships is Expression. With fixed hulls and equipment slots it is not a pillar, so ship building must earn its place through Discovery and Challenge. The danger is that it shrinks to picking the best part from a list; [05-Ships.md](05-Ships.md) has three rules against that.
 
 **Collecting materials pulls towards Submission**, the "pastime" kind of fun. It is the default in this genre and it works against Challenge. The proposed rule is that no quest or recipe ever asks for a quantity that requires repeating an activity the player has already mastered.
 
 **Discovery is the most expensive fun to make.** A secret is used up once found, and hand-made secrets do not scale for a small team. It needs systems that produce discoveries (see scanning and dismantling in [02-Ideas.md](02-Ideas.md)) with a small number of hand-made places on top.
 
-**Escort missions are a known sore point.** The mock-up's example quest is "Escort the supply ship", where the player's success depends on a slow companion they do not control. It becomes a strength if the player commands the freighter and designed it.
+**Escort missions are a known sore point.** The mock-up's example quest is "Escort the supply ship", where the player's success depends on a slow companion they do not control. It becomes a strength if the player commands the freighter and equipped it.
 
 ## What the mock-up tells us
 
