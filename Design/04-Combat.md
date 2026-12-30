@@ -1,0 +1,98 @@
+# Combat
+
+Status: the form is decided (Q2: real time with a command pause). The details below are proposed, 30 December 2026.
+
+## What the player does
+
+You steer the ship yourself in real time. At any moment you can pause, look around the grid, and give orders to crew stations and escorts. Flying is about position; the pause is about intent.
+
+## The known weakness of this form
+
+Games with a tactical pause often collapse into pausing every second, which removes both the pace and the tension. Limiting the number of pauses feels like punishment. The proposed solution is that **pausing is free but orders take time**:
+
+- Each crew station holds one order at a time.
+- An order takes a few seconds to carry out, and the player sees a bar filling at that station.
+- Replacing an order loses the progress made.
+
+Pausing again right away then gains nothing, because everybody is busy. The skill is in predicting where the fight will be in four seconds.
+
+## The six stations
+
+These follow the buttons in the mock-up.
+
+| Key | Station | Typical orders | Cost |
+|---|---|---|---|
+| 1 | Repair | Restore a slot, seal a fire, cool a system | The equipment is off during repair |
+| 2 | Weapons | Fire at a target, or at one slot of it | Heat, ammunition |
+| 3 | Cargo | Drop cargo as bait, cover or to become lighter | You lose what you drop |
+| 4 | Scanner | Widen the grid, focus on a target, go silent | Energy, or your sight |
+| 5 | Crew | Move a person to another station | Both stations are empty meanwhile |
+| 6 | Escorts | Hold, screen, flank, retreat | They leave their current task |
+
+The mock-up shows a planet on button 6, which suggests the map. The map is not needed in a fight, so escorts take that place during combat.
+
+## Three resources that pull against each other
+
+**Energy** feeds shields, scanner and engines, and comes from sunlight. **Heat** comes from weapons and engines, and leaves in shadow. **Hull** protects the slots, which are lost one by one on the side that is hit. Sunlight refills what shadow drains and shadow cools what sunlight heats, so the right place to be keeps changing. That is what should keep the player moving.
+
+## Example: ambush at the asteroid
+
+1. Your freighter enters the shade of a large asteroid and goes dark. A small rock ahead drifts through the same shade and lights up too early. Something is glowing there.
+2. You pause. The scanner focuses on that spot (four seconds), and the freighter gets the order to hold.
+3. A Raider breaks cover before the scan finishes. It is armoured in front, so shooting head-on only makes heat.
+4. You fly through the shade to cool down and come out on its flank. Energy drops while you do.
+5. You pause and target its engine. It survives, but it can no longer flee.
+6. Choice: destroy it safely, or board it for a blueprint and its orders while a second signal approaches.
+
+Numbers never decided this fight. Noticing the glow, taking the angle and choosing when to stop did.
+
+## Enemies as questions
+
+| Enemy | The question it asks | Answer to discover |
+|---|---|---|
+| **Lurker** hides in shadow | Did you look at the shade? | Focused scan, or light from another angle |
+| **Ram** armoured in front | Can you get beside it? | Let it charge, then turn |
+| **Magpie** takes cargo and flees | What do you value? | Drop cheap cargo as bait |
+| **Moth**, an old machine, only after the jump, follows heat | Can you stay cool? | Hide in shadow, or lead it to another enemy |
+| **Static** jams the scanner | Can you fight without the pause information? | Watch the hulls themselves |
+
+The Raiders are an alien race preparing an invasion of Earth, and they are the enemy without a twist (decided, Q13 revised). Each type has a military role, so a sharp player can read what they are planning:
+
+| Enemy | Its task | What its presence tells you |
+|---|---|---|
+| **Lurker** | Cuts off supply routes | A supply ship is expected |
+| **Ram** | Breaks beacons and outposts | An attack is coming |
+| **Magpie** | Carries off odd, seemingly worthless parts | They are looking for something |
+| **Static** | Covers a larger force | Something is hiding behind it |
+| **Moth** | None, it is not a Raider | An old device is nearby |
+
+**Disabling** a ship instead of destroying it is harder and pays in information: orders, routes, the weak spot of their outpost.
+
+**Raiders adapt.** A trick that worked twice, they expect the third time. This is always announced by a visible change in their ships or formation, so it never feels like cheating.
+
+## Attacking a Raider outpost
+
+It can be attacked as soon as you find it, and a frontal attack will fail. Its weaknesses can be discovered: the supply route, the shield generator, the shaded approach, the hour its fighters are away. Two weaknesses used well make it hard but possible; four make it a triumph. Your own outpost has the same kinds of weak spots, and the Raiders look for them too.
+
+A new enemy is first met alone, then combined. Lurker with Static is a very different fight from either one alone.
+
+## Controls
+
+Keyboard and mouse first (decided, Q11). The layout is proposed.
+
+| Input | Action |
+|---|---|
+| W / S | Thrust and brake |
+| A / D | Turn the ship |
+| Left mouse button | Mark a target, or a slot on that target |
+| Right mouse button | Order for the selected station: move, guard, scan here |
+| 1 to 6 | Select a station |
+| Space | Pause and resume |
+
+You do not aim by hand. Weapons fire at the marked target while it is inside the arc of their slot, so aiming means flying the ship into the right position. That keeps the skill in positioning, and leaves the mouse free for command.
+
+The weak point is turning with A and D. When the ship flies towards the bottom of the screen, left and right feel reversed to some players. The alternative is that the keys give a direction on the screen and the ship turns towards it by itself, which is easier to learn but makes it harder to keep a flank pointed at an enemy. Both should be tried.
+
+## To be tested first
+
+How long an order should take, whether players recognise the edge of the shade while moving, and which of the two steering methods works best with weapon arcs.
