@@ -1,6 +1,6 @@
 # From Blender to the game
 
-Status: proposed, 30 December 2026. The tool exists and is tested on the Wren. The game does not load its output yet.
+Status: what a sprite file contains (section 3) is decided by Stefan, 30 December 2026. The rest is proposed. The tool exists and is tested on the Wren. The game does not load its output yet.
 
 Stefan asked three things: one DDS per object instead of one for everything, a tool that turns a Blender model into pixel art, and a start on normal maps. The short answers: yes, with all pictures of an object in that one file; yes, and it works; and yes, but a normal map beside a finished color picture is the wrong form for pixel art.
 
@@ -44,7 +44,7 @@ Rows one and three are today's sprites, rows two and four come from the Blender 
 
 ![What is in the file, and what it makes possible](Images/study-art-pipeline.png)
 
-So the proposal is to store no color at all. The four channels of a pixel are:
+So a sprite file stores no color at all (decided). The four channels of a pixel are:
 
 | Channel | Holds |
 |---|---|
@@ -69,7 +69,7 @@ On the Wren, on a cloud machine with Blender 5.2.6 LTS as a Python module:
 
 **Not tested yet:** the command above in the Blender application on Windows, and all of this in the game. The explosion is a calculation of what the shader would do, not a picture from the game.
 
-## Next steps, if this is accepted
+## Next steps
 
 1. The game loads one file per object and picks colors in the shader. Record it as an ADR that replaces ADR-003.
 2. Ram, Lurker, rocks and mine become Blender models, and `BakeSprites.py` keeps only the planet and the signs.
