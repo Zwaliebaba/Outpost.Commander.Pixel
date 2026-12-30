@@ -53,7 +53,7 @@ Numbers never decided this fight. Noticing the glow, taking the angle and choosi
 | **Lurker** hides in shadow | Did you look at the shade? | Focused scan, or light from another angle |
 | **Ram** armoured in front | Can you get beside it? | Let it charge, then turn |
 | **Magpie** takes cargo and flees | What do you value? | Drop cheap cargo as bait |
-| **Moth**, an ancient machine, follows heat | Can you stay cool? | Hide in shadow, or lead it to another enemy |
+| **Moth**, an old machine, only after the jump, follows heat | Can you stay cool? | Hide in shadow, or lead it to another enemy |
 | **Hush** jams the scanner | Can you fight without the pause information? | Watch the hulls themselves |
 
 The Raiders are an alien race preparing an invasion of Earth, and they are the enemy without a twist (decided, Q13 revised). Each type has a military role, so a sharp player can read what they are planning:
@@ -62,9 +62,9 @@ The Raiders are an alien race preparing an invasion of Earth, and they are the e
 |---|---|---|
 | **Lurker** | Cuts off supply routes | A supply ship is expected |
 | **Ram** | Breaks beacons and outposts | An attack is coming |
-| **Magpie** | Steals ancient parts | There is a relic nearby |
+| **Magpie** | Carries off odd, seemingly worthless parts | They are looking for something |
 | **Hush** | Covers a larger force | Something is hiding behind it |
-| **Moth** | None, it is not a Raider | The vanished race was here |
+| **Moth** | None, it is not a Raider | An old device is nearby |
 
 **Disabling** a ship instead of destroying it is harder and pays in information: orders, routes, the weak spot of their outpost.
 

@@ -1,82 +1,114 @@
 # Story and crew
 
-Status: the premise, StarWatch, the evil Raiders and the vanished advanced race come from Stefan (30 December 2026) and are decided. Sections marked *proposed* are additions. Names of people and places are provisional. **This document contains the whole plot.**
+Status: 30 December 2026. **Decided by Stefan:** StarWatch, the lost outpost, the evil Raiders, an old race the player does not know exists, the unknown device found after several assignments, the jump to a completely different part of the galaxy, and the old race's fate staying a mystery. Everything marked *proposed* is an addition. All names are provisional. **This document contains the whole plot.**
 
-## Premise
+## The story in short
 
-StarWatch is the military organisation that protects Earth from alien attack. Its outposts lie far from home and form the first line of defence. Commander Vale is ordered to recover an old outpost that was abandoned long ago. Nobody really knows why.
+You command for StarWatch, the military organisation that protects Earth. Your order is to recover an outpost that was abandoned long ago, for reasons nobody knows. It turns out the Raiders raided it, and they are preparing an attack on Earth. You rebuild the outpost, assignment by assignment, and take the fight to them.
 
-The outpost turns out to have been raided by the **Raiders**, an alien race preparing an attack on Earth. The commander rebuilds it, holds off the attacks and takes the fight to them. Along the way the traces appear of a second race, long gone and far more advanced, which could communicate faster than light and travel through wormholes to other sides of the galaxy.
+Then you find a device nobody recognises. It looks as if you could travel with it, but you are not sure. You try it, and the stars around you are the wrong stars.
 
-## What makes the three strands one story *(proposed)*
+## Inspiration, and keeping our distance
 
-As three separate elements, invaders, ancient aliens and wormholes are familiar from many other games. They become this game's own story if one question connects them: **why would the Raiders bother with a forgotten outpost?**
+The touchstone is Vaughn Heppner's series that starts with [The Lost Starship](https://www.audible.com/pd/B00PJDU9FY), in which a small crew follows an ancient legend to a ship nobody else believes in. What we take from it is the *feeling*: a handful of people far from help, one mission leading to the next, and technology that is older and bigger than they are.
 
-Because Earth is too far away for them. An invasion fleet would need generations. The outpost was built, without anyone realising, next to a dormant wormhole left by the vanished race. Whoever opens it has a door to Earth.
+Three things are too close to the books to keep as they are:
 
-That explains why the outpost was attacked, why Earth has not been attacked yet, and why this one place matters. It also makes the ancient technology a race between you and the Raiders, instead of a separate storyline.
+- **StarWatch.** The main character of the books belongs to [Star Watch Intelligence](https://www.audible.com/pd/B00PJDU9FY). Our organisation needs its own name before anything is published (Q16).
+- **The old race.** They are the Builders in the books, and Stefan has already said ours needs another name (Q15).
+- **Destroying a gate before the enemy reaches Earth through it.** That is the heart of [The Lost Star Gate](https://www.fantasticfiction.com/h/vaughn-heppner/lost-star-gate.htm). Our ending is therefore about the outpost and the people on both sides, not about a suicide mission.
 
-## Distance is the reason you are alone *(proposed)*
+What is ours: you do not only have a ship, you have a **home** that you built yourself, and you leave it behind when you jump.
 
-If StarWatch could simply send a fleet, there would be no game. So ships travel slowly, and a message goes no faster than the ship that carries it. A supply ship brings goods, people **and all the news from home**, which gives the escort quest from the mock-up real weight.
+## Rules for the mystery
 
-This also makes the two inventions of the vanished race change how the game is played:
+1. **The player does not know there is anything to look for.** Before the device there is not a single mention of an old race: no legend, no strange ruins, no hints from the crew.
+2. **Nothing before it is a lie.** On a second playthrough a few things look different, such as what exactly the Raiders carried away from the outpost.
+3. **Their fate stays open.** Each find supports at least two explanations, and the crew disagrees about them. The game never confirms who is right.
+4. **What the devices do is learned by using them.** No text explains it.
 
-| Discovery | Before | After |
+## Part 1: the outpost *(assignments proposed)*
+
+| # | Assignment | What it brings |
 |---|---|---|
-| **The Relay**, communication faster than light | News arrives with the supply ship, months old | You speak to Earth directly, coordinate other outposts, and overhear the Raiders |
-| **The Gate**, travel through wormholes | You fly to the regions around the outpost | New regions on other sides of the galaxy, and a way in for whoever holds it |
+| 1 | **Recover the outpost.** Dark, damaged, no survivors | A home. Burn marks on the *inside* of the hangar |
+| 2 | **Escort the supply ship** | People, parts and months-old news from Earth |
+| 3 | **Find the missing courier.** The last commander, Halden, sent a warning that never arrived | Proof that it was the Raiders, and the start of the hunt for them |
+| 4 | **Break the blockade.** The Raiders cut off your supply route | The first large battle, and a captured Raider chart |
+| 5 | **The Raider outpost.** Open to attack since you found it, and won by knowing its weaknesses | Their plans for Earth. And in the deepest hold, under guard, the device they took from your outpost |
 
-## Four acts
+This answers the question from the first minute, why anyone would raid this place, with a new and better question. The Raiders never managed to make it work.
 
-**1. Recover.** The outpost is dark and damaged. You restore it, explore the surroundings, and now and then a small group of Raiders shows up. The damage does not look like an accident.
+## The turning point: the device *(steps proposed)*
 
-**2. Hold.** You find out who did this. Attacks become more serious, and you discover the first Raider outpost. It can be attacked from the moment you find it.
+You bring it home, and the outpost lab gets the strangest assignment of the game. There is no quest text, only three things you can try, in any order:
 
-**3. Understand.** Strange finds turn out to be neither human nor Raider. You repair the Relay, and the first thing you hear is Raider traffic about a door to Earth.
+- **Put power on it.** All stars on your scanner shift for one second.
+- **Compare its markings.** Suri recognises a star chart, but none of the stars is on any map.
+- **Send a probe through.** It is gone for three seconds. When it returns, its clock says eleven days, and its only photo shows a sky nobody knows.
 
-**4. Cross.** The Gate opens. You decide what happens to it: **destroy** it and Earth is safe but the galaxy closed, **hold** it as a permanent front, or **redirect** it so the Raider fleet arrives somewhere else, for those who have learned to read the ancient technology.
+The crew argues. Ines wants to bury it. Renn wants to use it as a weapon. You decide who comes along, what you take in the hold and who commands the outpost while you are gone. Then you fly in, and **you do not know whether there is a way back**.
 
-The vanished race is never met. What happened to them becomes clear on the far side of the Gate.
+This is the best moment in the game, so nothing may give it away: not the trailer, not the map screen, not an empty slot in the menu.
 
-## Weak points in the storyline, and proposed answers
+## Part 2: the wrong stars *(proposed)*
 
-**The mystery is solved too early.** If "it was the Raiders" is the answer, nobody is curious after act 1. So the question has three layers: *who* did it (act 1), *what were they after* (act 3), and *who left the door closed*. The last commander, Halden, shut down the Gate and gave up the outpost to keep it out of Raider hands. Halden's logs are among the best finds in the game.
+| # | Assignment | What it brings |
+|---|---|---|
+| 6 | **Where are we?** No outpost, no beacons, no supplies beyond your own hold | Discovery from zero, with all the skill you have gained |
+| 7 | **Make a camp.** A drifting wreck becomes your second, tiny outpost | The feeling of the first hour again, but more dangerous |
+| 8 | **Somebody lives here.** Another people, neither old nor hostile, who use the old devices without understanding them | Trade, a language of light signals, and their own story about the old race |
+| 9 | **The voice.** A second device turns out to carry sound: you hear your own outpost, live | They are under attack. Communication faster than light, and the reason to hurry |
+| 10 | **The way home.** You learn how a device chooses its destination | Travel between both sides from now on, and Raider ships on *this* side as well |
 
-**Defending works against Discovery.** A game in which you wait at home for attacks becomes tower defence. So attacks are never on a timer. They are announced by things you can find, such as a scout, a signal or a gathering fleet, and a player who explores can prevent or weaken them.
+## Part 3: the front *(proposed)*
 
-**"When you are strong enough" leads to grinding.** If the Raider outpost is only a matter of high enough numbers, the best strategy is to collect until it is easy. So it is always open to attack, too hard head-on, and full of weaknesses to discover: its supply route, its shield generator, the shaded side, the hour its fighters are away.
+| # | Assignment | What it brings |
+|---|---|---|
+| 11 | **Relief.** You return to an outpost that held out with what you built and whom you left in command | Your earlier choices become visible |
+| 12 | **Earth calling.** Through the voice device StarWatch hears, for the first time, what is coming | You now lead the defence, with outposts on two sides |
+| 13 | **The attack.** The Raider fleet gathers. You choose where to stop it | The final battle, prepared by everything you discovered |
 
-**Evil needs a face.** The Raiders are enemies without excuses, but they must not be mindless. They plan, learn and adapt: what works twice, they expect the third time. One Raider commander returns in several acts and remembers you.
+**The last choice** is about the devices: hand them to Earth, leave them with the people on the other side, or keep them at the outpost under your own watch. No option is wrong, and each has someone in the crew who disagrees.
 
-## The dark secret
+**The last image:** the first device lights up. Nobody touched it.
 
-StarWatch is simply good (decided, Q14). It truly does not know why the outpost was lost: Halden did send a warning, but messages travel by ship and the courier never arrived. Its wreck can be found.
+## Weak points and proposed answers
 
-The secret therefore lies with the vanished race *(proposed)*. They did not fade away. **The Raiders wiped them out, by coming through their own Gates.** What the player admires as wonderful technology is also how its makers died, and the same thing is now being prepared for Earth.
+**After the jump everything you built is gone.** That is exciting for an hour and frustrating after five. So part 2 is shorter than part 1, your ship and equipment come along, and from assignment 9 there is contact with home.
 
-This makes the Raiders more frightening without softening them, and it gives the last choice its weight: the Gate offers the whole galaxy, and it is the most dangerous thing humanity could own.
+**The turning point comes late.** Players who stop after three hours never see it. Aim for the jump at about 40% of the story, around hour four or five, and keep part 1 good enough to stand on its own.
 
-The clues build up: ancient places are damaged from the inside, Raider ships contain parts far older than the Raiders themselves, and every Gate found was locked from the other side.
+**The Raiders could disappear in part 2.** Assignment 10 brings them back, and shows that the attack on Earth is larger than it seemed.
+
+**An unsolved mystery can feel like a broken promise.** So the game does answer every question about *what the devices do*, and only leaves open *who made them and where they went*. That also leaves room for a sequel.
+
+**Defending works against Discovery.** Attacks are never on a timer. They are announced by things you can find, and a player who explores can prevent or weaken them.
+
+**"When you are strong enough" leads to grinding.** The Raider outpost is always open to attack, too hard head-on, and full of weaknesses to discover.
+
+## Tone
+
+Hopeful frontier: people looking after each other, very far from home. StarWatch is simply good (decided, Q14) and does not know what happened, because messages travel by ship and Halden's courier never arrived. The dark side is the old race, of whom everything remains except themselves.
+
+The Raiders are enemies without excuses, but not mindless. They plan and adapt, and one of their commanders returns and remembers you.
 
 ## Crew *(proposed)*
 
-You control only the ship, so these five carry the Fantasy. Each runs a station, wants something, and is sometimes wrong.
+You control only the ship, so these five carry the Fantasy. Each runs a station, wants something, is sometimes wrong, and has their own explanation for the old race.
 
-| Who | Station | Wants | Is wrong about |
-|---|---|---|---|
-| **Ines Okafor**, engineer | Repair | To keep this outpost from falling again | Calls everything too dangerous |
-| **Tobias Renn**, gunner | Weapons | Revenge on the Raiders | That striking first always works |
-| **Suri Halvard**, scanner operator | Scanner | To hear what others miss | Hears patterns that are not there, except once |
-| **Old Marrow**, quartermaster | Cargo | To be left in peace | Says he has never been here before |
-| **Pim**, cadet, arrives later | Escorts | To fly | Thinks courage is enough |
+| Who | Station | Wants | Is wrong about | Thinks the old race |
+|---|---|---|---|---|
+| **Ines Okafor**, engineer | Repair | To keep this outpost from falling again | Calls everything too dangerous | Broke something they could not repair |
+| **Tobias Renn**, gunner | Weapons | Revenge on the Raiders | That striking first always works | Lost a war |
+| **Suri Halvard**, scanner operator | Scanner | To hear what others miss | Hears patterns that are not there, except once | Never left, and is listening |
+| **Old Marrow**, quartermaster | Cargo | To be left in peace | Says he has never been here before | Is none of our business |
+| **Pim**, cadet, arrives with the supply ship | Escorts | To fly | Thinks courage is enough | Went somewhere better |
 
-Marrow served here under Halden. He recognises places before the scanner does, and an attentive player notices long before he admits it.
+Marrow served here under Halden. An attentive player notices long before he admits it.
 
-**How they speak.** One or two lines at a time, during flight, never while the player has to react within a second. They comment on what the player really did. Two people can disagree about a signal, and the player finds out who was right.
+**How they speak.** One or two lines at a time, during flight, never while the player has to react within a second. They comment on what the player really did, and they can disagree about a signal so the player finds out who was right.
 
 ## Quests
 
 Every quest is something a person asks, with a reason, and has more than one good solution. No quantities to collect, no marker for something the scanner could find, and the result is visible at the outpost.
-
-*Example, "Escort the supply ship":* it carries people, parts and six months of news. You can guard it in the open, lead it behind the asteroids where Raiders may wait, or clear the route first.

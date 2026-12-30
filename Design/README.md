@@ -8,7 +8,7 @@
 | [04-Combat.md](04-Combat.md) | How a fight works, crew orders, enemies, a worked example |
 | [05-Ships.md](05-Ships.md) | Hulls, slot positions, equipment and blueprints |
 | [06-Art-Direction.md](06-Art-Direction.md) | Camera, light, colour and the route from 3D model to sprite |
-| [07-Story-and-Crew.md](07-Story-and-Crew.md) | Premise, the secret, three acts, crew, quest rules (full spoilers) |
+| [07-Story-and-Crew.md](07-Story-and-Crew.md) | The whole storyline in thirteen assignments, the device, the crew (full spoilers) |
 | [08-First-Hour.md](08-First-Hour.md) | The first hour of play, minute by minute |
 | [09-Loss-and-Progress.md](09-Loss-and-Progress.md) | Losing a ship, getting stronger, materials, outpost growth |
 

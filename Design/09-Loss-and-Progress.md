@@ -15,7 +15,7 @@ Status: losing your ship leaves a recoverable wreck (decided, Q9). The details b
 
 The hull can be towed home and repaired. Leave it, and you build it again from the blueprint.
 
-**Who brought the pod back?** Nobody at the outpost did. The crew assumes it was luck. The third time it happens, Suri finds a trace on the pod that matches the strange parts from the wrecks: an ancient machine is still doing its rescue work. Even failure is then a clue to the vanished race. *(Proposed.)*
+**Who brings the pod back?** In part 1 the outpost's rescue drone does. After the jump there is no outpost, and the pod still comes back to your camp. Nobody saw by whom. *(Proposed.)*
 
 ## Weak points of this rule
 
@@ -51,4 +51,4 @@ Metal, ice and cells are never the goal of a quest. They limit how many things y
 
 ## The outpost grows
 
-Each expansion changes the picture and gives a new possibility, never just a percentage: the hangar builds a second hull, the workshop dismantles, the living quarters bring new people, the tower extends the grid, the brig holds captured Raiders who may give up their plans, and the laboratory reads ancient technology.
+Each expansion changes the picture and gives a new possibility, never just a percentage: the hangar builds a second hull, the workshop dismantles, the living quarters bring new people, the tower extends the grid, the brig holds captured Raiders who may give up their plans, and the laboratory examines strange finds.

@@ -44,7 +44,7 @@ The touch-up decides whether it looks like pixel art or like a small 3D picture.
 | Red | Raiders |
 | Yellow | Quest or something to pick up |
 | Warm orange light | People, safety, home |
-| Violet | The vanished race |
+| Violet | The old race. Never used before the device is found, so the player has not seen this colour until then |
 
 Meaning never depends on colour alone; markers also differ in shape, as they do in the mock-up.
 

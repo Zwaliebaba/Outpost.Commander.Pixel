@@ -13,7 +13,7 @@ This hour has to prove the whole game with one hull, four items, two enemies and
 | 27–35 | Back home: install the find, or dismantle it for its blueprint. The hangar shows the result. | Finds become equipment |
 | 35–45 | The scout returns with a Ram. The first real fight. | Pause, orders, attacking from the side |
 | 45–55 | "Escort the supply ship". Three possible routes, and a Lurker on the shaded one. | Planning. Your own solution |
-| 55–60 | People arrive and a row of windows lights up. In the Lurker's wreck lies a part that is neither human nor Raider, and it is still warm. | A reason to go on |
+| 55–60 | People arrive and a row of windows lights up. In the Lurker's wreck lies a StarWatch access card, from this outpost, issued to its last commander. | A reason to go on |
 
 ## The two items at minute 12
 
@@ -24,4 +24,4 @@ This hour has to prove the whole game with one hull, four items, two enemies and
 - The player follows or chases the scout without being told to.
 - Two players tell different stories about the escort.
 - Nobody pauses more than about once every five seconds in the Ram fight.
-- At minute 60 the player asks what that warm part is.
+- At minute 60 the player asks what happened to that commander.

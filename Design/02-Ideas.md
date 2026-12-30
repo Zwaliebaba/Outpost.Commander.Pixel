@@ -28,14 +28,16 @@ The weak point is that without a shadow on the ground, the edge of the shade is 
 
 ## 2b. The world: regions, each with its own rule
 
-| Region | What changes | Act |
+| Region | What changes | Part |
 |---|---|---|
 | **Outpost Orbit** | Nothing. A bright sun, a planet below, clear shade | 1 |
 | **The Belt** | Shade everywhere, and it moves | 1 |
-| **The Graveyard** | StarWatch wrecks from the fall of the outpost; some are bait | 2 |
-| **Raider Reach** | They own the scanner coverage here, you are the intruder | 2 |
-| **The Veil** | A nebula without sun, so no solar power, and old machines that still work | 3 |
-| **Beyond the Gate** | Rules you learned earlier are combined or reversed | 4 |
+| **The Graveyard** | StarWatch wrecks from the fall of the outpost; some are bait | 1 |
+| **Raider Reach** | They own the scanner coverage here, you are the intruder | 1 |
+| **The Wrong Stars** | Another sun, another colour of light, nothing on the map, no home to return to | 2 |
+| **The Veil** | A nebula without sun, so no solar power, and old machines that still work | 2 |
+
+The part 2 regions must never be visible or announced before the jump.
 
 The full plot is in [07-Story-and-Crew.md](07-Story-and-Crew.md).
 
