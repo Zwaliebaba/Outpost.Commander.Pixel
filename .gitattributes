@@ -103,5 +103,6 @@
 *.rc            -text
 *.rc2           -text
 
-# Textures.
+# Textures and sounds.
 *.dds           binary
+*.wav           binary

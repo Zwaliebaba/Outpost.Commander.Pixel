@@ -73,6 +73,76 @@
       <Link>Assets\Textures\Wren.dds</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <Content Include="Assets\Audio.json">
+      <Filter>Assets</Filter>
+      <Link>Assets\Audio.json</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Audio\AttackWarning.wav">
+      <Filter>Assets\Audio</Filter>
+      <Link>Assets\Audio\AttackWarning.wav</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Audio\CannonShot.wav">
+      <Filter>Assets\Audio</Filter>
+      <Link>Assets\Audio\CannonShot.wav</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Audio\Dodge.wav">
+      <Filter>Assets\Audio</Filter>
+      <Link>Assets\Audio\Dodge.wav</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Audio\Engine.wav">
+      <Filter>Assets\Audio</Filter>
+      <Link>Assets\Audio\Engine.wav</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Audio\Explosion.wav">
+      <Filter>Assets\Audio</Filter>
+      <Link>Assets\Audio\Explosion.wav</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Audio\Impact.wav">
+      <Filter>Assets\Audio</Filter>
+      <Link>Assets\Audio\Impact.wav</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Audio\LanceCharge.wav">
+      <Filter>Assets\Audio</Filter>
+      <Link>Assets\Audio\LanceCharge.wav</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Audio\LanceShot.wav">
+      <Filter>Assets\Audio</Filter>
+      <Link>Assets\Audio\LanceShot.wav</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Audio\MissileLaunch.wav">
+      <Filter>Assets\Audio</Filter>
+      <Link>Assets\Audio\MissileLaunch.wav</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Audio\Overheated.wav">
+      <Filter>Assets\Audio</Filter>
+      <Link>Assets\Audio\Overheated.wav</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Audio\RaiderShot.wav">
+      <Filter>Assets\Audio</Filter>
+      <Link>Assets\Audio\RaiderShot.wav</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Audio\ShipHit.wav">
+      <Filter>Assets\Audio</Filter>
+      <Link>Assets\Audio\ShipHit.wav</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Audio\SpaceBackground.wav">
+      <Filter>Assets\Audio</Filter>
+      <Link>Assets\Audio\SpaceBackground.wav</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
   <ItemGroup>
     <Filter Include="App">
@@ -83,6 +153,9 @@
     </Filter>
     <Filter Include="Project Files">
       <UniqueIdentifier>{f0330f7c-8a4c-45d1-b397-08f94618a8b1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Assets\Audio">
+      <UniqueIdentifier>{1c752185-7e55-5c38-a970-1463689f7a81}</UniqueIdentifier>
     </Filter>
     <Filter Include="Assets\Textures">
       <UniqueIdentifier>{5276b9ed-634d-4cef-a6f2-26a6a1e80cbd}</UniqueIdentifier>

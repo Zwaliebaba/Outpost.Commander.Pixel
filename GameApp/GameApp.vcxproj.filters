@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
+    <Filter Include="Audio">
+      <UniqueIdentifier>{36E30098-3BD4-534A-A797-42DE8939D102}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Precompiled header">
       <UniqueIdentifier>{356B0CB4-164C-53C1-A922-E36CFA5F64CC}</UniqueIdentifier>
     </Filter>
@@ -45,6 +48,20 @@
     </ClInclude>
     <ClCompile Include="BattleClient.cpp">
       <Filter>Client</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="GameSounds.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="BattleSounds.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClCompile Include="GameSounds.cpp">
+      <Filter>Audio</Filter>
+    </ClCompile>
+    <ClCompile Include="BattleSounds.cpp">
+      <Filter>Audio</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

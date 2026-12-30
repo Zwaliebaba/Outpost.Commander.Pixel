@@ -77,6 +77,8 @@
     <ClCompile Include="LocalLink.cpp" />
     <ClCompile Include="DelayedLink.cpp" />
     <ClCompile Include="QuicLink.cpp" />
+    <ClCompile Include="BinaryFile.cpp" />
+    <ClCompile Include="Json.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="pch.h" />
@@ -87,6 +89,8 @@
     <ClInclude Include="LocalLink.h" />
     <ClInclude Include="DelayedLink.h" />
     <ClInclude Include="QuicLink.h" />
+    <ClInclude Include="BinaryFile.h" />
+    <ClInclude Include="Json.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />

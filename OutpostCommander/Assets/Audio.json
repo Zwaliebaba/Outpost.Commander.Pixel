@@ -1,0 +1,18 @@
+{
+  "masterVolume": 0.8,
+  "sounds": {
+    "SpaceBackground": { "file": "Audio/SpaceBackground.wav", "loop": true, "fadeSeconds": 2.0, "positional": false, "maxVoices": 1, "volume": 0.12 },
+    "Engine": { "file": "Audio/Engine.wav", "loop": true, "fadeSeconds": 0.15, "maxVoices": 7, "volume": 0.2, "nearUnits": 60, "farUnits": 500 },
+    "LanceCharge": { "file": "Audio/LanceCharge.wav", "loop": true, "fadeSeconds": 0.05, "maxVoices": 1, "volume": 0.15, "nearUnits": 60, "farUnits": 500 },
+    "CannonShot": { "file": "Audio/CannonShot.wav", "maxVoices": 8, "volume": 0.22, "pitchVariation": 0.06, "nearUnits": 60, "farUnits": 600 },
+    "LanceShot": { "file": "Audio/LanceShot.wav", "maxVoices": 4, "volume": 0.5, "pitchVariation": 0.03, "nearUnits": 80, "farUnits": 800 },
+    "MissileLaunch": { "file": "Audio/MissileLaunch.wav", "maxVoices": 4, "volume": 0.4, "pitchVariation": 0.03, "nearUnits": 80, "farUnits": 600 },
+    "RaiderShot": { "file": "Audio/RaiderShot.wav", "maxVoices": 6, "volume": 0.45, "pitchVariation": 0.06, "nearUnits": 80, "farUnits": 600 },
+    "Dodge": { "file": "Audio/Dodge.wav", "maxVoices": 2, "volume": 0.35, "pitchVariation": 0.05, "nearUnits": 60, "farUnits": 500 },
+    "Overheated": { "file": "Audio/Overheated.wav", "maxVoices": 1, "volume": 0.35, "nearUnits": 60, "farUnits": 500 },
+    "AttackWarning": { "file": "Audio/AttackWarning.wav", "maxVoices": 3, "volume": 0.4, "nearUnits": 150, "farUnits": 900 },
+    "ShipHit": { "file": "Audio/ShipHit.wav", "maxVoices": 3, "volume": 0.8, "pitchVariation": 0.05, "nearUnits": 60, "farUnits": 500 },
+    "Impact": { "file": "Audio/Impact.wav", "maxVoices": 8, "volume": 0.35, "pitchVariation": 0.1, "nearUnits": 60, "farUnits": 600 },
+    "Explosion": { "file": "Audio/Explosion.wav", "maxVoices": 4, "volume": 0.9, "pitchVariation": 0.08, "nearUnits": 120, "farUnits": 1200 }
+  }
+}

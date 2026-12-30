@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
+    <Filter Include="Audio">
+      <UniqueIdentifier>{864DACFA-A5A9-52A6-918D-1BF92BD7543D}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Precompiled header">
       <UniqueIdentifier>{CC2855F4-2498-5C04-96A2-6A002E351859}</UniqueIdentifier>
     </Filter>
@@ -56,5 +59,80 @@
       <Link>Assets\Textures\Wren.dds</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <Content Include="..\..\OutpostCommander\Assets\Audio.json">
+      <Filter>Assets</Filter>
+      <Link>Assets\Audio.json</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\OutpostCommander\Assets\Audio\AttackWarning.wav">
+      <Filter>Assets</Filter>
+      <Link>Assets\Audio\AttackWarning.wav</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\OutpostCommander\Assets\Audio\CannonShot.wav">
+      <Filter>Assets</Filter>
+      <Link>Assets\Audio\CannonShot.wav</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\OutpostCommander\Assets\Audio\Dodge.wav">
+      <Filter>Assets</Filter>
+      <Link>Assets\Audio\Dodge.wav</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\OutpostCommander\Assets\Audio\Engine.wav">
+      <Filter>Assets</Filter>
+      <Link>Assets\Audio\Engine.wav</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\OutpostCommander\Assets\Audio\Explosion.wav">
+      <Filter>Assets</Filter>
+      <Link>Assets\Audio\Explosion.wav</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\OutpostCommander\Assets\Audio\Impact.wav">
+      <Filter>Assets</Filter>
+      <Link>Assets\Audio\Impact.wav</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\OutpostCommander\Assets\Audio\LanceCharge.wav">
+      <Filter>Assets</Filter>
+      <Link>Assets\Audio\LanceCharge.wav</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\OutpostCommander\Assets\Audio\LanceShot.wav">
+      <Filter>Assets</Filter>
+      <Link>Assets\Audio\LanceShot.wav</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\OutpostCommander\Assets\Audio\MissileLaunch.wav">
+      <Filter>Assets</Filter>
+      <Link>Assets\Audio\MissileLaunch.wav</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\OutpostCommander\Assets\Audio\Overheated.wav">
+      <Filter>Assets</Filter>
+      <Link>Assets\Audio\Overheated.wav</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\OutpostCommander\Assets\Audio\RaiderShot.wav">
+      <Filter>Assets</Filter>
+      <Link>Assets\Audio\RaiderShot.wav</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\OutpostCommander\Assets\Audio\ShipHit.wav">
+      <Filter>Assets</Filter>
+      <Link>Assets\Audio\ShipHit.wav</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\OutpostCommander\Assets\Audio\SpaceBackground.wav">
+      <Filter>Assets</Filter>
+      <Link>Assets\Audio\SpaceBackground.wav</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="BattleSoundsTests.cpp">
+      <Filter>Audio</Filter>
+    </ClCompile>
   </ItemGroup>
 </Project>

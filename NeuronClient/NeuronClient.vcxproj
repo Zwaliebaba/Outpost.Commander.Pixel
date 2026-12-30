@@ -100,6 +100,10 @@
     <ClCompile Include="Presenter.cpp" />
     <ClCompile Include="Image.cpp" />
     <ClCompile Include="Window.cpp" />
+    <ClCompile Include="Wave.cpp" />
+    <ClCompile Include="SoundBank.cpp" />
+    <ClCompile Include="SoundSpace.cpp" />
+    <ClCompile Include="SoundEngine.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="pch.h" />
@@ -113,6 +117,10 @@
     <ClInclude Include="Image.h" />
     <ClInclude Include="DdsFile.h" />
     <ClInclude Include="Window.h" />
+    <ClInclude Include="Wave.h" />
+    <ClInclude Include="SoundBank.h" />
+    <ClInclude Include="SoundSpace.h" />
+    <ClInclude Include="SoundEngine.h" />
   </ItemGroup>
   <ItemGroup>
     <FXCompile Include="Shader\SpriteVS.hlsl">

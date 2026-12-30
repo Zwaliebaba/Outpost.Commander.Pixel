@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
+    <Filter Include="Files">
+      <UniqueIdentifier>{8B321247-C5F8-54BE-9211-5EA3A5701088}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Precompiled header">
       <UniqueIdentifier>{975EB747-FED8-5492-8003-BDEA6AD5CA99}</UniqueIdentifier>
     </Filter>
@@ -36,6 +39,11 @@
     </ClCompile>
     <ClCompile Include="LinkTests.cpp">
       <Filter>Network</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="JsonTests.cpp">
+      <Filter>Files</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>
