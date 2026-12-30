@@ -24,8 +24,8 @@ namespace
 {
 
 constexpr float TICK_SECONDS = 1.0F / static_cast<float>(TICKS_PER_SECOND);
-constexpr float RAM_HULL = 96.0F;
-constexpr float LURKER_HULL = 56.0F;
+constexpr float RAM_HULL = 300.0F;
+constexpr float LURKER_HULL = 180.0F;
 constexpr float WARM_AFTER_THRUST_SECONDS = 2.0F;
 constexpr float WARM_AFTER_SHOT_SECONDS = 4.0F;
 constexpr float ARRIVED_UNITS = 40.0F;
@@ -105,12 +105,7 @@ bool XM_CALLCONV Raider::IsArmoredAgainst(FXMVECTOR _from) const noexcept
 void Raider::Hurt(float _damage, const XMFLOAT2& _shooter) noexcept
 {
   m_hull -= _damage;
-  Hear(_shooter);
-}
-
-void Raider::Hear(const XMFLOAT2& _source) noexcept
-{
-  m_memory = _source;
+  m_memory = _shooter;
   m_hasMemory = true;
 }
 

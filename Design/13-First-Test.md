@@ -12,31 +12,49 @@ Decided: **flying first.** Step 1 was only the Wren, rocks and both ways of stee
 
 **Step 1 is built and played.** Stefan's verdict on 30 December 2026: turning the ship (A and D) is the better way of steering, and the drift was fine but perhaps a little too much. The other way, flying to a side of the screen, is gone. Sideways drift now dies out a third faster.
 
-**Step 2 is built: fighting without the pause.** A Ram and a Lurker between the rocks, and four crew orders that run while the fight goes on. It replaces the flight between beacons. Open `OutpostCommander.slnx` in Visual Studio and press F5.
+**Step 2 is built, for the second time: lock a target and fire at it.** One Ram and two Lurkers between the rocks. Open `OutpostCommander.slnx` in Visual Studio and press F5.
 
-| Key | What it does | What it costs |
+The first version had a cannon that fired by itself and four crew orders on the keys 1 to 4. Stefan's verdict: too complex, and the cannon did not fire all the time. That was true. It stayed silent when the nose pointed elsewhere, when a rock was in between and when the weapon was too hot, and it never said why.
+
+![The fighting test: a Lurker is locked, the ship flies another way](Images/fighting-test.png)
+
+| Key | What it does | Again after |
 |---|---|---|
-| W, S, A, D | Fly | Thrust makes you warm |
-| Tab, F | Next target; hold fire | |
-| 1 Repair | 6 seconds. Brings back a slot that is off, half working. With no slot off: 20 hull | Nothing else is repaired meanwhile |
-| 2 Heavy shot | 3 seconds. The next shot does more than three times the damage. It waits for a side without armor | The cannon is silent meanwhile, and the shot is hot |
-| 3 Decoy | 1.5 seconds. Both Raiders go for it instead of you | You have two |
-| 4 Focus | 3 seconds. Then you see through rocks for 6 seconds | You get warmer, and every Raider nearby hears it |
+| W, S, A, D | Fly | |
+| Tab, or a mouse click | Lock a Raider that is in sight | |
+| 1 Cannon | Light damage. Most of it glances off the front of a Ram | 0.35 seconds |
+| 2 Lance | Heavy damage, and armor does not stop it | 3 seconds |
+| 3 Missile | Flies around rocks, and breaks off the charge of a Ram | 6 seconds |
+| 4 Mine | Stays behind for whoever is chasing you. Needs no target | 8 seconds |
 
-Pressing a key again cancels its order.
+A key that is held fires again as soon as its gun is ready. The guns turn by themselves, so you can fly one way and shoot another.
 
-**Heat and cover work the same for both sides.** Cold, a ship is seen from 110 units, warm from 240 and hot from 420, and never through a rock. A warm Raider behind a rock leaves a trace on it. The words THEY SEE YOU and UNSEEN are always on the screen.
+**One rule stands above the others: a gun that is ready and has a Raider in sight always fires.** With nothing locked, or with the locked one out of sight, it takes the nearest Raider it can see. A gun is yellow when its key will do something now. When a rock is in between, the picture says so. A test guards this rule.
 
-**Not in this step:** energy to divide, moving crew, escorts, disabling and boarding, wrecks and salvage. A lost ship means starting again.
+**The crew works by itself.** It patches the hull when nobody has hit you for six seconds, and the shield comes back after four.
 
-All numbers stand at the top of `GameLogic/Battle.cpp` and `GameLogic/Raider.cpp`. They are tuned with an automatic pilot that reacts after 0.2 seconds and makes small mistakes. It won 11 of 14 fights with the scanner and repair orders, and 8 of 13 without any order. A won fight took between 13 seconds and two minutes, and one was still undecided after 150 seconds. **That says the fight can be won and that orders help. It says nothing about fun.**
+**Heat and cover work the same for both sides.** Cold, a ship is seen from 110 units, warm from 240 and hot from 420, and never through a rock. A warm Raider shows roughly from far away, or as a trace on the rock it is behind. The words THEY SEE YOU and UNSEEN are always on the screen.
+
+**Not in this step:** crew orders, damaged slots, energy to divide, escorts, disabling and boarding, wrecks and salvage. A lost ship means starting again.
+
+All numbers stand at the top of `GameLogic/Battle.cpp` and `GameLogic/Raider.cpp`. An automatic pilot that reacts after a quarter of a second and makes small mistakes played 14 fights in each way:
+
+| How it plays | Won |
+|---|---|
+| Dodges, and uses all four guns | 13 of 14, in 19 to 30 seconds |
+| Dodges, with only the cannon | 10 |
+| Does not dodge | 10 |
+| Dodges, with only the lance | 6 |
+| Stands still and holds all four keys | 3 |
+
+**So flying and choosing guns both matter. It says nothing about fun**, and a person will need more time than this pilot.
 
 What to look for while playing:
 
-1. Is there time to give an order while you fly? If not, the pause was doing more than giving calm.
-2. Do you know why they saw you?
-3. Does going behind a rock to cool down feel like a choice, or like waiting?
-4. Do sixteen steps of turning look smooth enough?
+1. Does every key do what you expect, every time?
+2. Do you choose between the guns, or do you just press whatever is ready? The second would mean that the guns are too alike.
+3. Is there enough to do while flying, now that the guns aim by themselves?
+4. Do you know why they saw you?
 
 ## The starting Wren
 
@@ -65,7 +83,7 @@ The **Lantern** follows later: nose, two spine slots, belly, stern, no flanks, a
 
 1. **Is flying and turning towards a target fun?** The steering is chosen: turn the ship.
 2. **Do players understand heat and cover without explanation?** Can they say why they were seen?
-3. **Can you give orders while the fight goes on?** Count the orders per fight. If players stop giving them, the crew is decoration.
+3. **Can you fly, watch and choose a gun at the same time?** Crew orders on top of that were too much. What the crew still does for you in a fight is open.
 4. **Can everything be read at 640×360?** Direction, friend or enemy, damaged slot, running order.
 5. **Does carrying something heavy home feel exciting or slow?**
 6. **Does losing the ship lead to a plan or to frustration?**

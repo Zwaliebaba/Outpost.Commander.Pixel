@@ -36,8 +36,6 @@ public:
 
   /// Takes damage and remembers where it came from.
   void Hurt(float _damage, const DirectX::XMFLOAT2& _shooter) noexcept;
-  /// Tells it where a noise came from.
-  void Hear(const DirectX::XMFLOAT2& _source) noexcept;
   /// A Ram that hit something needs a moment. That is when to shoot it.
   void EndCharge(float _dazedSeconds) noexcept;
 

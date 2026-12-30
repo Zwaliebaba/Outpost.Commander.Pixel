@@ -23,7 +23,9 @@ public:
 
   /// Moves the camera. Call once per frame, before Build.
   void Follow(const ShipState& _ship, float _frameSeconds) noexcept;
-  [[nodiscard]] std::span<const Neuron::Sprite> Build(const BattleSnapshot& _state);
+  [[nodiscard]] std::span<const Neuron::Sprite> Build(const BattleSnapshot& _state, const DirectX::XMINT2& _mousePixel);
+  /// The place in the world below a pixel of the scene. Call after Follow.
+  [[nodiscard]] DirectX::XMFLOAT2 WorldBelow(const DirectX::XMINT2& _scenePixel) const noexcept;
 
 private:
   [[nodiscard]] DirectX::XMINT2 OnScreen(const DirectX::XMFLOAT2& _world) const noexcept;
@@ -37,8 +39,11 @@ private:
   void AddObjects(const BattleSnapshot& _state);
   void AddShots(const BattleSnapshot& _state);
   void AddContact(const BattleSnapshot& _state, std::size_t _index);
+  /// Four corners around the locked Raider.
+  void AddLock(const DirectX::XMINT2& _center, std::int32_t _halfSize, Neuron::Tint _tint);
   void AddShipPanel(const BattleSnapshot& _state);
-  void AddStations(const BattleSnapshot& _state);
+  void AddGuns(const BattleSnapshot& _state);
+  void AddPointer(const DirectX::XMINT2& _pixel);
   void AddQuest(const BattleSnapshot& _state);
   void AddMessage(const BattleSnapshot& _state);
 

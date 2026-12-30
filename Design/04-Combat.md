@@ -2,6 +2,10 @@
 
 Status: real time with a command pause (Q2) and heat and cover as the source of tactics are decided. The details below are proposed, 30 December 2026. The exact rules are in [11-Rules.md](11-Rules.md).
 
+> **Changed by the first test (decided, Stefan, 30 December 2026).** You lock a target, and the keys 1 to 4 each fire a gun at it, with a time to wait before it can fire again. The guns turn by themselves. This replaces weapons that fire by themselves, and in the fighting test it also replaces the orders to six stations, which were too much to do while flying. The stations below are the older proposal, and which of them come back is open. What is built is described in [13-First-Test.md](13-First-Test.md).
+>
+> **The price:** the ship's direction no longer decides what you can shoot, so position counts only through armor, rocks and dodging. And the crew has nothing to do in a fight that the player sees, which weakens the feeling of being in command. A station that adds one strong ability to those four keys, instead of a menu of orders, may bring that back.
+
 ## What the player does
 
 You steer the ship yourself in real time. At any moment you can pause, look around the grid, and give orders to crew stations and escorts. Flying is about position; the pause is about intent.
@@ -16,7 +20,7 @@ Games with a tactical pause often collapse into pausing every second, which remo
 
 Pausing again right away then gains nothing, because everybody is busy. The skill is in predicting where the fight will be in four seconds.
 
-## The six stations
+## The six stations (older proposal)
 
 These follow the buttons in the mock-up.
 
@@ -80,20 +84,18 @@ A new enemy is first met alone, then combined. Lurker with Static is a very diff
 
 ## Controls
 
-Keyboard and mouse first (decided, Q11). The layout is proposed.
+Keyboard and mouse first (decided, Q11). Flying, locking and firing are decided; the rest of the layout is proposed.
 
 | Input | Action |
 |---|---|
 | W / S | Thrust and brake |
 | A / D | Turn the ship |
-| Left mouse button | Mark a target, or a slot on that target |
-| Right mouse button | Order for the selected station: move, guard, scan here |
-| Tab | Next target, or next slot during the pause |
-| F | Hold fire, or release it |
-| 1 to 6 | Select a station |
-| Space | Pause and resume |
+| Left mouse button | Lock the target nearest to the click |
+| Tab | Lock the next target |
+| 1 to 4 | Fire that gun at the locked target; hold to repeat |
+| Space | Pause and resume, where a pause exists. Not in the fighting test |
 
-You do not aim by hand. Weapons fire at the marked target while it is inside the arc of their slot, so aiming means flying the ship into the right position. That keeps the skill in positioning, and leaves the mouse free for command.
+You do not aim by hand (decided): the guns turn to the locked target by themselves. Rejected: aiming with the mouse, and guns that only point forward. The skill is in dodging, in finding a line without a rock in it, and in choosing the gun that fits the enemy.
 
 Turning with A and D is decided (Stefan, after flying both). The alternative, keys that give a direction on the screen, knows only eight directions and could not aim as precisely. The known weak point remains: when the ship flies towards the bottom of the screen, left and right feel reversed to some players. All keys can be changed.
 

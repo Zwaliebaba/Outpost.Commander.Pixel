@@ -4,6 +4,8 @@
 
 #include "SceneTarget.h"
 
+#include <windowsx.h>
+
 #include <bit>
 
 namespace Neuron
@@ -59,6 +61,7 @@ Window::~Window()
 bool Window::ProcessMessages()
 {
   m_keysPressed.fill(false);
+  m_wasMousePressed = false;
   MSG message{};
   while (PeekMessageW(&message, nullptr, 0, 0, PM_REMOVE) != FALSE)
   {
@@ -135,6 +138,19 @@ LRESULT CALLBACK Window::HandleMessage(HWND _window, UINT _message, WPARAM _wide
   case WM_KILLFOCUS:
     self->m_keysDown.fill(false); // The key-up goes to somebody else.
     return 0;
+  case WM_MOUSEMOVE:
+    self->m_mousePosition = {GET_X_LPARAM(_long), GET_Y_LPARAM(_long)};
+    return 0;
+  case WM_LBUTTONDOWN:
+    self->m_wasMousePressed = true;
+    return 0;
+  case WM_SETCURSOR:
+    if (LOWORD(_long) != HTCLIENT)
+    {
+      return DefWindowProcW(_window, _message, _wide, _long);
+    }
+    SetCursor(nullptr); // The game draws its own crosshair.
+    return TRUE;
   case WM_CLOSE:
     self->Close();
     return 0;

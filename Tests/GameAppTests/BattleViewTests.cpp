@@ -42,10 +42,9 @@ public:
                          .hullFraction = 0.5F,
                          .isThrusting = true,
                          .isCharging = true};
-    state.markedIndex = 0;
     Game::BattleView view;
     view.Follow(state.ship, 0.0F);
-    const std::vector<std::uint32_t> pixels = NeuronClientTests::RenderFrame(graphics, scene, sprites, view.Build(state));
+    const std::vector<std::uint32_t> pixels = NeuronClientTests::RenderFrame(graphics, scene, sprites, view.Build(state, {}));
 
     // Planet, rocks, ship and text together use far more colors than a frame in which one of them is missing its texture.
     const std::set<std::uint32_t> colors(pixels.begin(), pixels.end());
@@ -60,7 +59,7 @@ public:
     Game::BattleSnapshot state;
     Game::BattleView view;
     view.Follow(state.ship, 0.0F);
-    const std::size_t emptyCount = view.Build(state).size();
+    const std::size_t emptyCount = view.Build(state, {}).size();
     state.contacts[1] = {.kind = Game::RaiderKind::Lurker,
                          .state = Game::ContactState::Seen,
                          .position = {40.0F, 40.0F},
@@ -68,9 +67,25 @@ public:
                          .hullFraction = 1.0F,
                          .isThrusting = false,
                          .isCharging = false};
-    Assert::IsTrue(view.Build(state).size() > emptyCount);
+    Assert::IsTrue(view.Build(state, {}).size() > emptyCount);
     state.contacts[1].state = Game::ContactState::Unknown;
-    Assert::AreEqual(emptyCount, view.Build(state).size());
+    Assert::AreEqual(emptyCount, view.Build(state, {}).size());
+  }
+
+  TEST_METHOD(TheMousePointsAtTheWorldBelowIt)
+  {
+    // The camera stands on the ship, so the middle of the screen is where the ship is.
+    Game::ShipState ship;
+    ship.position = {120.0F, -40.0F};
+    Game::BattleView view;
+    view.Follow(ship, 0.0F);
+    const DirectX::XMFLOAT2 middle = view.WorldBelow({320, 180});
+    Assert::AreEqual(120.0F, middle.x, 1.0F);
+    Assert::AreEqual(-40.0F, middle.y, 1.0F);
+    // Straight to the right on the screen is +X and -Y in the world.
+    const DirectX::XMFLOAT2 right = view.WorldBelow({420, 180});
+    Assert::AreEqual(50.0F, right.x - middle.x, 0.01F);
+    Assert::AreEqual(-50.0F, right.y - middle.y, 0.01F);
   }
 };
 

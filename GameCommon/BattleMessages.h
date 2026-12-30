@@ -13,41 +13,34 @@ namespace Game
 {
 
 inline constexpr std::uint32_t TICKS_PER_SECOND = 120;
-inline constexpr std::size_t RAIDER_COUNT = 2;
+inline constexpr std::size_t RAIDER_COUNT = 3;
 
-/// The crew stations of this test. Each carries out one order at a time.
-enum class Station : std::uint8_t
+/// The guns, in the order of the keys 1 to 4. They turn by themselves, so the ship can fly one way and shoot another.
+enum class Weapon : std::uint8_t
 {
-  Repair,
-  Weapons,
-  Cargo,
-  Scanner
+  Cannon,  // Ready again at once. Glances off armor.
+  Lance,   // Strong, and armor does not stop it.
+  Missile, // Flies around rocks, and breaks off a charge.
+  Mine     // Stays behind, for whoever is chasing you. Needs no target.
 };
-inline constexpr std::size_t STATION_COUNT = 4;
+inline constexpr std::size_t WEAPON_COUNT = 4;
 
 /// Everything the client tells the server.
 struct BattleCommand
 {
   FlightInput input;
-  std::array<bool, STATION_COUNT> orders{}; // Starts the order of that station, or cancels it when it is running.
-  bool nextTarget = false;
-  bool toggleFire = false;
+  std::array<bool, WEAPON_COUNT> fire{}; // A key that is held fires again as soon as its gun is ready.
+  bool lockNext = false;
+  bool lockNearest = false; // To this place in the world.
+  DirectX::XMFLOAT2 lockPosition{};
   bool restart = false;
-};
-
-enum class SlotState : std::uint8_t
-{
-  Working,
-  Damaged, // Half effect.
-  Off
 };
 
 enum class HeatState : std::uint8_t
 {
   Cold,
   Warm,
-  Hot,
-  Overheated
+  Hot // Seen from far away.
 };
 
 enum class RaiderKind : std::uint8_t
@@ -61,7 +54,7 @@ enum class RaiderKind : std::uint8_t
 enum class ContactState : std::uint8_t
 {
   Unknown,
-  Trace,     // Something warm is behind the rock at this position.
+  Trace,     // Something warm is about here, or behind the rock that is here.
   LastKnown, // It was here when it was last seen.
   Seen,
   Destroyed
@@ -79,26 +72,35 @@ struct Contact
   bool isCharging = false; // A Ram that is about to charge or doing so.
 };
 
-/// Why the cannon does or does not fire at the marked target.
-enum class AimState : std::uint8_t
+/// Whether a gun can hit the locked Raider now.
+enum class LockState : std::uint8_t
 {
-  NoTarget,
+  None,
   NotSeen,
-  OutOfRange,
-  OutOfArc,
-  Blocked,
-  Armored, // It fires, and does nothing.
-  OnTarget,
-  HoldingFire,
-  CannonOff
+  RockInTheWay,
+  Clear
 };
 
-struct Bolt
+enum class ShotKind : std::uint8_t
 {
+  Cannon,
+  Lance,
+  Missile,
+  Raider
+};
+
+struct Shot
+{
+  ShotKind kind = ShotKind::Cannon;
   DirectX::XMFLOAT2 position{};
   DirectX::XMFLOAT2 velocity{};
-  bool isHostile = false;
-  bool isHeavy = false;
+  float ageSeconds = 0.0F;
+};
+
+struct Mine
+{
+  DirectX::XMFLOAT2 position{};
+  float ageSeconds = 0.0F;
 };
 
 /// A flash where something was hit or blew up.
@@ -128,22 +130,16 @@ struct BattleSnapshot
   float shieldFraction = 1.0F;
   float heatFraction = 0.0F;
   HeatState heatState = HeatState::Cold;
-  SlotState cannon = SlotState::Working;
-  SlotState engine = SlotState::Working;
   bool isSeen = false; // A Raider sees the ship right now.
 
   std::array<Contact, RAIDER_COUNT> contacts{};
-  std::size_t markedIndex = RAIDER_COUNT; // RAIDER_COUNT when nothing is marked.
-  AimState aim = AimState::NoTarget;
-  bool isHeavyShotReady = false;
 
-  std::array<float, STATION_COUNT> orderFractions{}; // Zero for a station without an order.
-  float focusSeconds = 0.0F;                         // How long the scanner still sees through rocks.
-  std::uint32_t decoyCount = 0;
-  bool isDecoyOut = false;
-  DirectX::XMFLOAT2 decoyPosition{};
+  std::size_t lockedIndex = RAIDER_COUNT; // RAIDER_COUNT when nothing is locked.
+  LockState lock = LockState::None;
+  std::array<float, WEAPON_COUNT> cooldownFractions{}; // One right after a shot, zero when ready.
 
-  std::vector<Bolt> bolts;
+  std::vector<Shot> shots;
+  std::vector<Mine> mines;
   std::vector<Burst> bursts;
 };
 

@@ -23,11 +23,6 @@ float DistanceBetween(const XMFLOAT2& _a, const XMFLOAT2& _b)
   return DirectX::XMVectorGetX(DirectX::XMVector2Length(DirectX::XMVectorSubtract(XMLoadFloat2(&_a), XMLoadFloat2(&_b))));
 }
 
-constexpr std::size_t IndexOf(Game::Station _station)
-{
-  return static_cast<std::size_t>(_station);
-}
-
 /// A plain commander who sees only the snapshot. If it can win, the fight can be won, and by what a client is told.
 class Pilot
 {
@@ -35,46 +30,37 @@ public:
   Game::BattleCommand Decide(const Game::BattleSnapshot& _state, std::span<const Game::Rock> _rocks)
   {
     Game::BattleCommand command;
-    const auto isIdle = [&](Game::Station _station) { return _state.orderFractions[IndexOf(_station)] <= 0.0F; };
     const XMVECTOR here = XMLoadFloat2(&_state.ship.position);
-    const bool seesAny = std::ranges::any_of(_state.contacts, [](const Game::Contact& _c) { return _c.state == Game::ContactState::Seen; });
-    command.orders[IndexOf(Game::Station::Scanner)] = !seesAny && _state.focusSeconds <= 0.0F && isIdle(Game::Station::Scanner);
-    command.orders[IndexOf(Game::Station::Repair)] = _state.hullFraction < 0.8F && isIdle(Game::Station::Repair);
-
+    const Game::Contact* target = nullptr;
     for (const Game::Contact& contact : _state.contacts)
     {
-      if (contact.isCharging && DistanceBetween(contact.position, _state.ship.position) < 260.0F)
-      {
-        // Step aside, to the side the nose already points to.
-        const XMVECTOR lane = Game::DirectionOf(contact.headingRadians);
-        XMVECTOR aside = DirectX::XMVector2Orthogonal(lane);
-        const float along = DirectX::XMVectorGetX(DirectX::XMVector2Dot(aside, Game::DirectionOf(_state.ship.headingRadians)));
-        aside = along < 0.0F ? DirectX::XMVectorNegate(aside) : aside;
-        command.input =
-          Game::SteerTowards(_state.ship, DirectX::XMVectorMultiplyAdd(aside, DirectX::XMVectorReplicate(100.0F), here), _rocks);
-        return command;
-      }
+      const bool isKnown = contact.state != Game::ContactState::Unknown && contact.state != Game::ContactState::Destroyed;
+      const bool isBetter = target == nullptr || (contact.state == Game::ContactState::Seen && target->state != Game::ContactState::Seen);
+      target = isKnown && isBetter ? &contact : target;
     }
-
-    if (_state.markedIndex >= Game::RAIDER_COUNT)
+    if (target == nullptr)
     {
       constexpr std::array<XMFLOAT2, 4> ROUTE{{{300.0F, -200.0F}, {300.0F, 300.0F}, {-200.0F, 300.0F}, {-250.0F, -150.0F}}};
       m_routeIndex = DistanceBetween(ROUTE[m_routeIndex], _state.ship.position) < 60.0F ? (m_routeIndex + 1) % ROUTE.size() : m_routeIndex;
       command.input = Game::SteerTowards(_state.ship, XMLoadFloat2(&ROUTE[m_routeIndex]), _rocks);
       return command;
     }
-    const Game::Contact& target = _state.contacts[_state.markedIndex];
-    XMVECTOR goal = XMLoadFloat2(&target.position);
-    const float distance = DistanceBetween(target.position, _state.ship.position);
-    if (_state.aim == Game::AimState::Armored)
+
+    const float distance = DistanceBetween(target->position, _state.ship.position);
+    command.fire = {true, true, target->kind == Game::RaiderKind::Lurker || target->isCharging, distance < 60.0F};
+    command.input = Game::SteerTowards(_state.ship, XMLoadFloat2(&target->position), _rocks);
+    if (target->isCharging && distance < 260.0F)
     {
-      goal = DirectX::XMVectorSubtract(goal, DirectX::XMVectorScale(Game::DirectionOf(target.headingRadians), 90.0F));
+      // Step aside, to the side the nose already points to.
+      XMVECTOR aside = DirectX::XMVector2Orthogonal(Game::DirectionOf(target->headingRadians));
+      const float along = DirectX::XMVectorGetX(DirectX::XMVector2Dot(aside, Game::DirectionOf(_state.ship.headingRadians)));
+      aside = along < 0.0F ? DirectX::XMVectorNegate(aside) : aside;
+      command.input =
+        Game::SteerTowards(_state.ship, DirectX::XMVectorMultiplyAdd(aside, DirectX::XMVectorReplicate(100.0F), here), _rocks);
     }
-    command.input = Game::SteerTowards(_state.ship, goal, _rocks);
-    if (_state.aim == Game::AimState::OnTarget && distance < 110.0F)
+    else if (distance < 140.0F && target->state == Game::ContactState::Seen)
     {
       command.input.thrust = false;
-      command.input.brake = true;
     }
     return command;
   }
@@ -97,13 +83,6 @@ template <typename Fn> bool PlayUntil(Game::Battle& _battle, const Game::BattleC
   return false;
 }
 
-Game::BattleCommand Order(Game::Station _station)
-{
-  Game::BattleCommand command;
-  command.orders[IndexOf(_station)] = true;
-  return command;
-}
-
 } // namespace
 
 TEST_CLASS(BattleTests)
@@ -119,6 +98,8 @@ public:
       battle.Step(pilot.Decide(battle.Snapshot(), rocks));
     }
     Assert::IsTrue(battle.Snapshot().outcome == Game::Outcome::Won);
+    const Game::BattleSnapshot end = battle.Snapshot();
+    Assert::IsTrue(std::ranges::all_of(end.contacts, [](const Game::Contact& _c) { return _c.state == Game::ContactState::Destroyed; }));
   }
 
   TEST_METHOD(NothingMovesBeforeTheFirstKey)
@@ -128,7 +109,7 @@ public:
     Assert::AreEqual(0.0F, battle.Snapshot().elapsedSeconds);
   }
 
-  TEST_METHOD(AnUnknownRaiderIsNotInTheSnapshot)
+  TEST_METHOD(AHiddenRaiderIsNotInTheSnapshot)
   {
     // A client that is changed to show everything must have nothing to show.
     Game::Battle battle;
@@ -143,31 +124,44 @@ public:
     }
   }
 
-  TEST_METHOD(AnOrderTakesTimeAndASecondPressCancelsIt)
+  TEST_METHOD(AHeldKeyAlwaysFiresWhileARaiderIsInSight)
   {
-    const auto isIdle = [](const Game::BattleSnapshot& _s) { return _s.orderFractions[IndexOf(Game::Station::Weapons)] <= 0.0F; };
+    // The complaint about the first fight was a cannon that stayed silent. So: whatever the ship does and whatever is locked, no
+    // second passes without a shot while any Raider can be seen.
+    const std::vector<Game::Rock> rocks = Game::BuildRockField();
     Game::Battle battle;
-    battle.Step(Order(Game::Station::Weapons));
-    Assert::IsFalse(isIdle(battle.Snapshot()));
-    battle.Step(Order(Game::Station::Weapons));
-    Assert::IsTrue(isIdle(battle.Snapshot()));
-    Assert::IsFalse(battle.Snapshot().isHeavyShotReady);
-
-    battle.Step(Order(Game::Station::Weapons));
-    Assert::IsTrue(PlayUntil(battle, {}, 4, [](const Game::BattleSnapshot& _s) { return _s.isHeavyShotReady; }));
-    Assert::AreEqual(3.0F, battle.Snapshot().elapsedSeconds, 0.1F);
+    Pilot pilot;
+    Neuron::RandomSequence random(3);
+    std::uint32_t silentTicks = 0;
+    std::uint32_t seenTicks = 0;
+    for (std::uint32_t tick = 0; tick < 60 * SECOND && battle.Snapshot().outcome <= Game::Outcome::Fighting; ++tick)
+    {
+      const Game::BattleSnapshot before = battle.Snapshot();
+      Game::BattleCommand command = pilot.Decide(before, rocks);
+      command.fire = {true, false, false, false};
+      command.lockNext = random.Below(200) == 0;
+      battle.Step(command);
+      const Game::BattleSnapshot after = battle.Snapshot();
+      const bool hasFired = after.cooldownFractions[0] > before.cooldownFractions[0];
+      const bool isInSight = std::ranges::contains(after.contacts, Game::ContactState::Seen, &Game::Contact::state);
+      silentTicks = hasFired || !isInSight ? 0 : silentTicks + 1;
+      seenTicks += isInSight ? 1 : 0;
+      Assert::IsTrue(silentTicks < SECOND);
+    }
+    Assert::IsTrue(seenTicks > 5 * SECOND, L"Nothing was in sight, so this proved nothing.");
   }
 
-  TEST_METHOD(DecoysRunOut)
+  TEST_METHOD(AMineNeedsNoTargetAndAGunDoes)
   {
     Game::Battle battle;
-    for (std::uint32_t left = battle.Snapshot().decoyCount; left > 0; --left)
-    {
-      battle.Step(Order(Game::Station::Cargo));
-      Assert::IsTrue(PlayUntil(battle, {}, 2, [&](const Game::BattleSnapshot& _s) { return _s.decoyCount == left - 1; }));
-    }
-    battle.Step(Order(Game::Station::Cargo));
-    Assert::AreEqual(0.0F, battle.Snapshot().orderFractions[IndexOf(Game::Station::Cargo)]);
+    Game::BattleCommand command;
+    command.fire = {true, true, true, true};
+    battle.Step(command);
+    const Game::BattleSnapshot state = battle.Snapshot();
+    Assert::IsTrue(state.shots.empty());
+    Assert::AreEqual(std::size_t{1}, state.mines.size());
+    Assert::IsTrue(state.cooldownFractions[3] > 0.9F);
+    Assert::AreEqual(0.0F, state.cooldownFractions[0]);
   }
 
   TEST_METHOD(ThrustWarmsAndRestCools)
