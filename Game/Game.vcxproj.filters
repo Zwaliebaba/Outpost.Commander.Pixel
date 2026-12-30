@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Precompiled header">
+      <UniqueIdentifier>{52BD34DD-7FD2-5C5C-878F-F2CA67E01D7F}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Flight">
+      <UniqueIdentifier>{7276BE3B-D43B-5886-9567-F29127D056F6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="View">
+      <UniqueIdentifier>{77CDC6C5-36F4-5824-B867-C52F28E64F5F}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="pch.h">
+      <Filter>Precompiled header</Filter>
+    </ClInclude>
+    <ClCompile Include="pch.cpp">
+      <Filter>Precompiled header</Filter>
+    </ClCompile>
+    <ClInclude Include="Vector2.h">
+      <Filter>Flight</Filter>
+    </ClInclude>
+    <ClInclude Include="FlightModel.h">
+      <Filter>Flight</Filter>
+    </ClInclude>
+    <ClCompile Include="FlightModel.cpp">
+      <Filter>Flight</Filter>
+    </ClCompile>
+    <ClInclude Include="FlightCourse.h">
+      <Filter>Flight</Filter>
+    </ClInclude>
+    <ClCompile Include="FlightCourse.cpp">
+      <Filter>Flight</Filter>
+    </ClCompile>
+    <ClInclude Include="FlightView.h">
+      <Filter>View</Filter>
+    </ClInclude>
+    <ClCompile Include="FlightView.cpp">
+      <Filter>View</Filter>
+    </ClCompile>
+    <ClInclude Include="SpriteSheet.h">
+      <Filter>View</Filter>
+    </ClInclude>
+  </ItemGroup>
+</Project>
