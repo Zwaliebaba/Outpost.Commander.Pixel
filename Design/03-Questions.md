@@ -49,3 +49,4 @@ No questions from the design are open at the moment. What is marked *proposed* i
 | 30-12-2026 | **Drift** is right in principle, but a little less of it | Stefan, after flying. Sideways drift dies out a third faster now |
 | 30-12-2026 | **Full screen.** The game starts in borderless full screen | Stefan's choice |
 | 30-12-2026 | **Client and server.** The game becomes a client and a server later. The code is split into six libraries for that now, in one executable for the time being | Stefan's choice. See [ADR-004](ADR/ADR-004-client-server-libraries.md) |
+| 30-12-2026 | **Many players in one world.** This is what the client and the server are for. Rejected: one player with a clean split; a few friends together | Stefan's choice. Reverses "not multiplayer" in the vision. The effects are in [15-Shared-World.md](15-Shared-World.md) |

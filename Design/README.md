@@ -16,9 +16,12 @@
 | [12-Quest-State.md](12-Quest-State.md) | What the game remembers, so every route leads on (full spoilers) |
 | [13-First-Test.md](13-First-Test.md) | What the first playable version contains and has to prove |
 | [14-Review-Response.md](14-Review-Response.md) | The design review of 30 December: what was taken over and what was not |
+| [15-Shared-World.md](15-Shared-World.md) | Many players in one world: what holds, what breaks, what to choose first |
 | [ADR/](ADR/) | Engineering decisions, one file each |
 
 Where two documents disagree, the decision log comes first, then 11 and 12, then 08, then the rest.
+
+Documents 01 to 14 were written for one player. Where 15 says that something breaks, 15 is right.
 
 Everything is **proposed** until it appears in the decision log in 03-Questions.md. Technology and code are out of scope here.
 

@@ -20,4 +20,6 @@ Six static libraries, as in the table of AGENTS.md §2: `NeuronCore`, `NeuronSer
 - How the messages travel, and what they look like as bytes. A structure in memory is not a wire format: it has padding and no version.
 - **The delay.** Turning the ship directly feels right because the answer comes within a frame. With a server elsewhere the client must predict its own ship and correct it. That is the hardest part of the split, and nothing of it exists yet.
 - **Equal results.** Prediction and the shared rocks assume that client and server calculate the same. Two builds with different compiler settings may not (R16). Before the split, either both are built the same way or the server sends the rocks.
-- **The command pause.** It freezes everything, which is simple for one player. With several players on one server it needs a new design.
+- **Many ships.** The goal is many players in one world (decision log). `GameLogic` now plays one ship with one command.
+- **What a client may know.** The snapshot holds everything. In a shared world it may hold only what that player can see, or a modified client sees through cover.
+- **The command pause.** It cannot exist in shared space. See [15-Shared-World.md](../15-Shared-World.md).
