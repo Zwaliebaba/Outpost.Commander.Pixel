@@ -2,6 +2,7 @@
 
 #include "BattleMessages.h"
 #include "GameTextures.h"
+#include "Light.h"
 #include "RockField.h"
 #include "Sprite.h"
 
@@ -27,6 +28,11 @@ public:
   /// Moves the camera. Call once per frame, before Build.
   void Follow(const BattleSnapshot& _state, const DirectX::XMINT2& _mousePixel, float _frameSeconds);
   [[nodiscard]] std::span<const Neuron::Sprite> Build(const BattleSnapshot& _state, const DirectX::XMINT2& _mousePixel);
+  /// What shines on the ships and rocks of the frame that Build made last.
+  [[nodiscard]] std::span<const Neuron::Light> Lights() const noexcept
+  {
+    return m_lights;
+  }
   /// Lines about the connection, in the upper right corner.
   void SetNotes(std::vector<std::string> _notes) noexcept;
   /// The place in the world below a pixel of the scene. Call after Follow.
@@ -49,6 +55,8 @@ private:
   void AddMarks(const BattleSnapshot& _state);
   void AddQuad(const std::array<DirectX::XMINT2, 4>& _corners, Neuron::Tint _fill, Neuron::Tint _edge);
   void AddShots(const BattleSnapshot& _state);
+  void AddLights(const BattleSnapshot& _state);
+  void AddLight(const DirectX::XMFLOAT2& _place, float _reachPixels, float _strength, Neuron::Tint _color);
   /// Points at a place outside the picture, with its name. Returns true, and draws nothing, when the place is inside.
   bool AddEdgeArrow(const DirectX::XMINT2& _place, std::string_view _name, Neuron::Tint _tint);
   void AddContact(const BattleSnapshot& _state, std::size_t _index);
@@ -63,6 +71,7 @@ private:
   void AddMessage(const BattleSnapshot& _state);
 
   std::vector<Neuron::Sprite> m_sprites;
+  std::vector<Neuron::Light> m_lights;
   std::array<DirectX::XMINT2, TEXTURE_COUNT> m_pictureSizes{}; // In pixels, for every TextureId.
   std::vector<Rock> m_rocks;
   DirectX::XMINT2 m_camera{}; // The world pixel in the middle of the screen.

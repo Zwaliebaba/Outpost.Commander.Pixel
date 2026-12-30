@@ -48,6 +48,9 @@
     <ClInclude Include="Sprite.h">
       <Filter>Rendering</Filter>
     </ClInclude>
+    <ClInclude Include="Light.h">
+      <Filter>Rendering</Filter>
+    </ClInclude>
     <ClInclude Include="SpriteRenderer.h">
       <Filter>Rendering</Filter>
     </ClInclude>

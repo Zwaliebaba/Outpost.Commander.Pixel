@@ -197,7 +197,8 @@ void Play(HINSTANCE _instance)
     const std::uint32_t slot = graphics.FrameSlot();
     ID3D12GraphicsCommandList* commands = graphics.BeginFrame();
     scene.Begin(commands);
-    sprites.Draw(commands, slot, view.Build(snapshot, mousePixel));
+    const std::span<const Neuron::Sprite> frame = view.Build(snapshot, mousePixel);
+    sprites.Draw(commands, slot, frame, view.Lights());
     scene.End(commands);
     presenter.Draw(commands);
     graphics.EndFrame();

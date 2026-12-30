@@ -108,6 +108,29 @@ public:
     Assert::AreEqual(emptyCount, view.Build(state, {}).size());
   }
 
+  TEST_METHOD(AnExplosionGivesLightUntilItIsOver)
+  {
+    Game::BattleSnapshot state;
+    Game::BattleView view(LoadTextures());
+    view.Follow(state, {320, 180}, 0.0F);
+    static_cast<void>(view.Build(state, {}));
+    Assert::AreEqual(std::size_t{0}, view.Lights().size());
+
+    state.bursts.push_back({.position = {}, .radiusUnits = 20.0F, .ageSeconds = 0.0F});
+    static_cast<void>(view.Build(state, {}));
+    Assert::AreEqual(std::size_t{1}, view.Lights().size());
+    const float atFirst = view.Lights()[0].strength;
+    Assert::AreEqual(320.0F, view.Lights()[0].position.x, 1.0F);
+
+    state.bursts[0].ageSeconds = 0.4F;
+    static_cast<void>(view.Build(state, {}));
+    Assert::IsTrue(view.Lights()[0].strength < atFirst);
+
+    state.bursts[0] = {.position = {5000.0F, 0.0F}, .radiusUnits = 20.0F, .ageSeconds = 0.0F};
+    static_cast<void>(view.Build(state, {}));
+    Assert::AreEqual(std::size_t{0}, view.Lights().size()); // Too far away to matter.
+  }
+
   TEST_METHOD(TheMousePointsAtTheWorldBelowIt)
   {
     // The camera stands on the ship, so the middle of the screen is where the ship is.

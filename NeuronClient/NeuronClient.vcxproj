@@ -108,6 +108,7 @@
     <ClInclude Include="SceneTarget.h" />
     <ClInclude Include="Sprite.h" />
     <ClInclude Include="SpriteRenderer.h" />
+    <ClInclude Include="Light.h" />
     <ClInclude Include="Presenter.h" />
     <ClInclude Include="Image.h" />
     <ClInclude Include="DdsFile.h" />

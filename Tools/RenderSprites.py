@@ -246,8 +246,9 @@ def main():
     slices = sheet.reshape(len(rows), height, facings, width, 4).swapaxes(1, 2).reshape(-1, height, width, 4)
     textures = ROOT / "OutpostCommander" / "Assets" / "Textures"
     write_dds(textures / f"{name}.dds", slices)
-    opaque = np.arange(len(palette)) > 0  # The empty material is the transparent one.
-    write_dds(textures / "Palette.dds", np.dstack([palette, np.repeat(opaque[:, None] * 255, LEVELS, 1).astype(np.uint8)])[None])
+    alpha = np.where(glows, 128, 255)  # What glows takes no light from explosions.
+    alpha[0] = 0  # The empty material is the transparent one.
+    write_dds(textures / "Palette.dds", np.dstack([palette, np.repeat(alpha[:, None], LEVELS, 1).astype(np.uint8)])[None])
     write_png(ROOT / "Art" / "Preview" / f"{name}.png", colorize(sheet, palette))
 
 

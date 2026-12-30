@@ -25,7 +25,8 @@ inline HINSTANCE ThisLibrary()
 
 /// Draws one frame on the software adapter and copies it back to memory.
 inline std::vector<std::uint32_t> RenderFrame(Neuron::GraphicsDevice& _graphics, Neuron::SceneTarget& _scene,
-                                              Neuron::SpriteRenderer& _sprites, std::span<const Neuron::Sprite> _frame)
+                                              Neuron::SpriteRenderer& _sprites, std::span<const Neuron::Sprite> _frame,
+                                              std::span<const Neuron::Light> _lights = {})
 {
   constexpr std::uint32_t ROW_BYTES = Neuron::SCENE_WIDTH_PIXELS * 4; // 2560, a multiple of the 256 the copy asks for.
   const D3D12_HEAP_PROPERTIES heap = Neuron::HeapOf(D3D12_HEAP_TYPE_READBACK);
@@ -38,7 +39,7 @@ inline std::vector<std::uint32_t> RenderFrame(Neuron::GraphicsDevice& _graphics,
   const std::uint32_t slot = _graphics.FrameSlot();
   ID3D12GraphicsCommandList* commands = _graphics.BeginFrame();
   _scene.Begin(commands);
-  _sprites.Draw(commands, slot, _frame);
+  _sprites.Draw(commands, slot, _frame, _lights);
   _scene.End(commands);
   Neuron::Transition(commands, _scene.Texture(), D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_COPY_SOURCE);
   D3D12_TEXTURE_COPY_LOCATION source{};

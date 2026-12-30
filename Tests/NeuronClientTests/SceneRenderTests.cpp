@@ -69,6 +69,37 @@ public:
     Assert::AreEqual(0xFFFFFFFFU, at(10, 40));
   }
 
+  TEST_METHOD(ALightReachesOnlyWhatFacesItAndNeverWhatGlows)
+  {
+    // Three pixels in the dark: one faces right, one faces left, one glows. Alpha 128 marks what glows.
+    Neuron::Image surface{3, 1, 1, std::vector<std::byte>(12, std::byte{0})};
+    const std::array<int, 12> texels{1, 0, 255, 128, 1, 0, 1, 128, 2, 0, 255, 128};
+    std::ranges::transform(texels, surface.bytes.begin(), [](int _value) { return static_cast<std::byte>(_value); });
+    Neuron::Image palette{5, 3, 1, std::vector<std::byte>(60)};
+    for (std::size_t step = 0; step < 5; ++step)
+    {
+      palette.bytes[(5 + step) * 4 + 1] = static_cast<std::byte>(40 * step); // Material 1 gets greener.
+      palette.bytes[(5 + step) * 4 + 3] = std::byte{255};
+      palette.bytes[(10 + step) * 4] = std::byte{200}; // Material 2 is always red.
+      palette.bytes[(10 + step) * 4 + 3] = std::byte{128};
+    }
+    Neuron::GraphicsDevice graphics(Neuron::AdapterKind::Software);
+    Neuron::SceneTarget scene(graphics.Device());
+    Neuron::SpriteRenderer sprites(graphics, {&surface, 1}, palette);
+    const std::array<Neuron::Sprite, 1> frame{{{100, 100, 3, 1, {0, 0, 3, 1}, {}, 0, 0, 1}}};
+    const std::array<Neuron::Light, 1> lights{
+      {{.position = {140.0F, 100.5F}, .reachPixels = 200.0F, .strength = 1.0F, .color = {1.0F, 1.0F, 1.0F}}}};
+    const std::vector<std::uint32_t> dark = RenderFrame(graphics, scene, sprites, frame);
+    const std::vector<std::uint32_t> lit = RenderFrame(graphics, scene, sprites, frame, lights);
+
+    constexpr std::size_t FIRST = std::size_t{100} * Neuron::SCENE_WIDTH_PIXELS + 100;
+    Assert::AreEqual(0xFF000000U, dark[FIRST]);
+    Assert::AreNotEqual(dark[FIRST], lit[FIRST]);
+    Assert::AreEqual(dark[FIRST + 1], lit[FIRST + 1]);
+    Assert::AreEqual(0xFF0000C8U, dark[FIRST + 2]);
+    Assert::AreEqual(dark[FIRST + 2], lit[FIRST + 2]);
+  }
+
   TEST_METHOD(AWindowShowsFramesAndSurvivesAResize)
   {
     Neuron::Window window(ThisLibrary(), L"Test");

@@ -1,6 +1,6 @@
 # From Blender to the game
 
-Status: in the game since 30 December 2026, except light from shots and explosions. What a sprite file contains is decided by Stefan. How it is built is in [ADR-008](ADR/ADR-008-surface-sprites.md).
+Status: in the game since 30 December 2026, light from shots and explosions included. What a sprite file contains is decided by Stefan. How it is built is in [ADR-008](ADR/ADR-008-surface-sprites.md).
 
 Stefan asked three things: one DDS per object instead of one for everything, a tool that turns a Blender model into pixel art, and a start on normal maps. The short answers: yes, with all pictures of an object in that one file; yes, and it works; and yes, but a normal map beside a finished color picture is the wrong form for pixel art.
 
@@ -67,7 +67,7 @@ On the Wren, on a cloud machine with Blender 5.2.6 LTS as a Python module:
 - 48 pictures of 112 by 80: 4.1 seconds, 1.72 MB, 165 KB compressed by gzip. Two runs give identical files.
 - `Wren.blend` is about 0.1 MB. Git cannot merge a `.blend`, so only one person at a time works on a ship.
 
-**Not tested yet:** the command above in the Blender application on Windows. The explosion is a calculation of what the shader would do, not a picture from the game.
+**Not tested yet:** the command above in the Blender application on Windows. The explosion in the study picture of section 3 is a calculation, the ones below come from the game.
 
 ## In the game
 
@@ -75,6 +75,8 @@ On the Wren, on a cloud machine with Blender 5.2.6 LTS as a Python module:
 
 The same two moments drawn by the game, above with the old sheet and below with the new files. The Wren, the Ram, the Lurker, the mine and the nine rocks are Blender models now. The rocks kept their shapes, at most three pixels smaller, so what you see still fits what you collide with. The mine has a model but no DDS, because nothing in the game shows it.
 
-## Next step
+## Light in the game
 
-Shots and explosions give light. The files hold what that needs.
+![An explosion below the Wren, a hit on a rock, and a heavy shot that reaches the Ram](Images/study-explosion-light.png)
+
+Drawn by the game at twice the size. The hit on the rock lights the hull of the Lurker as well, and the heavy shot turns the side of the Ram blue. How strong and how far each light reaches is a first guess, in `BattleView::AddLights`.

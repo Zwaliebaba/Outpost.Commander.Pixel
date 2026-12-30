@@ -2,6 +2,7 @@
 
 #include "GraphicsDevice.h"
 #include "Image.h"
+#include "Light.h"
 #include "Sprite.h"
 
 #include <array>
@@ -18,12 +19,15 @@ class SpriteRenderer
 public:
   static constexpr std::uint32_t MAX_SPRITES = 8192;
   static constexpr std::uint32_t MAX_TEXTURES = 64; // SpritePS.hlsl has the same number.
+  static constexpr std::uint32_t MAX_LIGHTS = 32;   // This one as well.
 
   /// A sprite names a texture by its place in _textures. The palette has one row per material and one column per step of light.
   SpriteRenderer(GraphicsDevice& _graphics, std::span<const Image> _textures, const Image& _palette);
 
-  /// Records the sprites into the open command list. Anything past MAX_SPRITES is dropped.
-  void Draw(ID3D12GraphicsCommandList* _commands, std::uint32_t _frameSlot, std::span<const Sprite> _sprites);
+  /// Records the sprites into the open command list. Anything past MAX_SPRITES or MAX_LIGHTS is dropped. Only sprites with
+  /// isSurface take light.
+  void Draw(ID3D12GraphicsCommandList* _commands, std::uint32_t _frameSlot, std::span<const Sprite> _sprites,
+            std::span<const Light> _lights = {});
 
 private:
   void CreatePipeline(ID3D12Device* _device);

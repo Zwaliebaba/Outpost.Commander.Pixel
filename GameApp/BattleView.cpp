@@ -7,6 +7,7 @@
 #include "SceneTarget.h"
 
 #include <format>
+#include <functional>
 
 namespace Game
 {
@@ -58,6 +59,8 @@ constexpr Tint FRIEND_COLOR{140, 190, 255, 255};
 constexpr Tint COLD_COLOR{92, 140, 255, 255};
 constexpr Tint WARM_COLOR{255, 206, 84, 255};
 constexpr Tint HOT_COLOR{255, 112, 48, 255};
+
+constexpr float BURST_SECONDS = 0.5F; // How long an explosion is seen.
 
 /// The smallest whole number not below zero with the same remainder.
 constexpr std::int32_t Wrap(std::int32_t _value, std::int32_t _size) noexcept
@@ -204,6 +207,7 @@ std::span<const Neuron::Sprite> BattleView::Build(const BattleSnapshot& _state, 
   AddMarks(_state);
   AddObjects(_state);
   AddShots(_state);
+  AddLights(_state);
   AddFriendBars(_state);
   AddShipBars(_state);
   for (std::size_t i = 0; i < RAIDER_COUNT; ++i)
@@ -474,7 +478,6 @@ void BattleView::AddShots(const BattleSnapshot& _state)
   }
 
   // Sparks that fly apart and fade. Their number and spread say how bad it was.
-  constexpr float BURST_SECONDS = 0.5F;
   constexpr float SPARKS_PER_UNIT = 1.4F;
   for (const Burst& burst : _state.bursts)
   {
@@ -491,6 +494,54 @@ void BattleView::AddShots(const BattleSnapshot& _state)
       const Tint tint = i % 2 == 0 ? Tint{255, 236, 180, alpha} : Tint{255, 128, 56, alpha};
       AddBar({center.x + WholePixel(std::cos(angle) * reach), center.y + WholePixel(std::sin(angle) * reach)}, size, size, tint);
     }
+  }
+}
+
+void BattleView::AddLight(const XMFLOAT2& _place, float _reachPixels, float _strength, Tint _color)
+{
+  constexpr float FULL = 255.0F;
+  const XMINT2 pixel = OnScreen(_place);
+  const auto reach = static_cast<std::int32_t>(_reachPixels);
+  if (pixel.x > -reach && pixel.x < SCREEN_WIDTH + reach && pixel.y > -reach && pixel.y < SCREEN_HEIGHT + reach)
+  {
+    m_lights.push_back(
+      {.position = {static_cast<float>(pixel.x), static_cast<float>(pixel.y)},
+       .reachPixels = _reachPixels,
+       .strength = _strength,
+       .color = {static_cast<float>(_color.red) / FULL, static_cast<float>(_color.green) / FULL, static_cast<float>(_color.blue) / FULL}});
+  }
+}
+
+void BattleView::AddLights(const BattleSnapshot& _state)
+{
+  // The renderer drops what is too much, so the biggest come first: explosions, and then the shots.
+  constexpr Tint FIRE_COLOR{255, 190, 96, 255};
+  constexpr float REACH_AT_LEAST = 34.0F;
+  constexpr float REACH_PER_UNIT = 4.0F;
+  m_lights.clear();
+  for (const Burst& burst : _state.bursts)
+  {
+    const float left = 1.0F - std::min(burst.ageSeconds / BURST_SECONDS, 1.0F);
+    AddLight(burst.position, REACH_AT_LEAST + burst.radiusUnits * REACH_PER_UNIT, 1.3F * left, FIRE_COLOR);
+  }
+  std::ranges::sort(m_lights, std::greater{}, &Neuron::Light::reachPixels);
+
+  struct Look
+  {
+    Tint color;
+    float reachPixels;
+    float strength;
+  };
+  constexpr std::array<Look, 4> LOOKS{{
+    {QUEST_COLOR, 36.0F, 0.6F},
+    {SCANNER_COLOR, 80.0F, 1.0F},
+    {HOT_COLOR, 60.0F, 0.9F},
+    {ENEMY_COLOR, 40.0F, 0.7F},
+  }};
+  for (const Shot& shot : _state.shots)
+  {
+    const Look& look = LOOKS[static_cast<std::size_t>(shot.kind)];
+    AddLight(shot.position, look.reachPixels, look.strength, look.color);
   }
 }
 
