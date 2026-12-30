@@ -48,7 +48,7 @@ Without a single setting to hold it together, open space risks becoming a series
 | **The Veil** | A nebula with no sun, so no shadows and no solar power |
 | **The Lens** | Two suns, two shadows per object, only the overlap is truly dark |
 
-**The mystery:** somebody was here before you with the same type of outpost, and their beacons are still switched on. As you extend your grid, it begins to connect to a grid that is not yours.
+**The mystery:** somebody was here before you with the same type of outpost. As you extend your grid, it begins to connect to one that is not yours. The full plot is in [07-Story-and-Crew.md](07-Story-and-Crew.md).
 
 ## 3. The RPG, translated
 
@@ -92,12 +92,6 @@ Real time with a command pause (decided, Q2). Challenge comes from position, lig
 
 Your ship becomes a wreck where it fell, with its cargo and its equipment, and it stays on the map. You wake at the outpost with an older ship and can go back for it. Others may get there first. Failure then creates the next quest instead of a reload.
 
-## 9. First hour, as a check on all of this
+## 9. First hour
 
-1. Your outpost is dark. A scan finds one weak signal at the edge of the grid.
-2. You fly a bare hull with one engine, following a shadow on the grid to a wreck.
-3. You can carry one of two items home. Either choice changes your next trip.
-4. On the way back, a shadow moves that belongs to nothing.
-5. You build the first equipment of your own and light the first window of the outpost.
-
-If this hour is not fun with three items and one enemy, more content will not save it. It is also the natural first slice to build later.
+Worked out minute by minute in [08-First-Hour.md](08-First-Hour.md).

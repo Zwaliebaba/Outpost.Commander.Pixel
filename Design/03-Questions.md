@@ -10,7 +10,7 @@ Status: 30 December 2026
 
 **Q9. How much may the player lose?** *Recommendation: ship and cargo become a recoverable wreck; blueprints and crew are never lost.*
 
-**Q10. Which tone?** Lonely and mysterious, heroic adventure, or dry humour. The mock-up looks heroic; the mystery in 02-Ideas.md leans lonely. *Recommendation: hopeful frontier with an unsettling secret.*
+**Q13. Are the raiders the survivors who were right?** This is the core of the plot in [07-Story-and-Crew.md](07-Story-and-Crew.md). *Recommendation: yes.*
 
 **Q12. Three games you would like this to stand next to, and one it must not resemble?**
 
@@ -25,3 +25,4 @@ Status: 30 December 2026
 | 30-12-2026 | **Q6.** Expression is not a fourth pillar | Follows from Q5; reopen if ship building gets more depth |
 | 30-12-2026 | **Q7.** Render sprites from 3D models, then touch up. Rejected: everything by hand; an artist or bought assets | Stefan's choice; shadows and facings come from one model. Worked out in [06-Art-Direction.md](06-Art-Direction.md) |
 | 30-12-2026 | **Q11.** Keyboard and mouse first. Rejected: controller first; both equal | Stefan's choice; pointing during the pause is fastest with a mouse. Worked out in [04-Combat.md](04-Combat.md) |
+| 30-12-2026 | **Q10.** Hopeful frontier with a dark secret. Rejected: heroic adventure; lonely and mysterious; dry humour | Stefan's choice. Worked out in [07-Story-and-Crew.md](07-Story-and-Crew.md) |
