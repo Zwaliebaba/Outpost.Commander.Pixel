@@ -234,7 +234,9 @@ public:
   TEST_METHOD(TheEngineRunsWithAndWithoutADevice)
   {
     // The computers that test this have no sound device, and then it must be silent and nothing else. Where there is one, it counts.
-    Assert::IsTrue(SUCCEEDED(CoInitializeEx(nullptr, COINIT_MULTITHREADED)));
+    // The test runner may have started COM on this thread already, in its own way. That is as good.
+    const HRESULT com = CoInitializeEx(nullptr, COINIT_MULTITHREADED);
+    Assert::IsTrue(SUCCEEDED(com) || com == RPC_E_CHANGED_MODE);
     {
       const SoundDirectory directory("Engine");
       Neuron::SoundEngine engine(directory.Load(R"({"masterVolume": 0, "sounds": {
@@ -254,7 +256,10 @@ public:
       engine.Play({}, {}, 0.05F);
       Assert::AreEqual(count(2), engine.VoiceCount());
     }
-    CoUninitialize();
+    if (SUCCEEDED(com))
+    {
+      CoUninitialize();
+    }
   }
 };
 
