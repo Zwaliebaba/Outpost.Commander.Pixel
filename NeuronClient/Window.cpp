@@ -61,7 +61,6 @@ Window::~Window()
 bool Window::ProcessMessages()
 {
   m_keysPressed.fill(false);
-  m_wasMousePressed = false;
   MSG message{};
   while (PeekMessageW(&message, nullptr, 0, 0, PM_REMOVE) != FALSE)
   {
@@ -94,6 +93,21 @@ void Window::ToggleFullScreen() noexcept
   const RECT& area = monitor.rcMonitor;
   SetWindowLongPtrW(m_window, GWL_STYLE, static_cast<LONG_PTR>(WS_POPUP | WS_VISIBLE));
   SetWindowPos(m_window, HWND_TOP, area.left, area.top, area.right - area.left, area.bottom - area.top, SWP_FRAMECHANGED);
+}
+
+void Window::SetMouseButton(std::uint8_t _virtualKey, bool _isDown) noexcept
+{
+  m_keysPressed[_virtualKey] = m_keysPressed[_virtualKey] || _isDown;
+  m_keysDown[_virtualKey] = _isDown;
+  // As long as a button is down, the mouse belongs to this window. Otherwise letting go outside it would never arrive here.
+  if (m_keysDown[VK_LBUTTON] || m_keysDown[VK_RBUTTON])
+  {
+    SetCapture(m_window);
+  }
+  else
+  {
+    ReleaseCapture();
+  }
 }
 
 LRESULT CALLBACK Window::HandleMessage(HWND _window, UINT _message, WPARAM _wide, LPARAM _long) noexcept
@@ -142,7 +156,12 @@ LRESULT CALLBACK Window::HandleMessage(HWND _window, UINT _message, WPARAM _wide
     self->m_mousePosition = {GET_X_LPARAM(_long), GET_Y_LPARAM(_long)};
     return 0;
   case WM_LBUTTONDOWN:
-    self->m_wasMousePressed = true;
+  case WM_LBUTTONUP:
+    self->SetMouseButton(VK_LBUTTON, _message == WM_LBUTTONDOWN);
+    return 0;
+  case WM_RBUTTONDOWN:
+  case WM_RBUTTONUP:
+    self->SetMouseButton(VK_RBUTTON, _message == WM_RBUTTONDOWN);
     return 0;
   case WM_SETCURSOR:
     if (LOWORD(_long) != HTCLIENT)

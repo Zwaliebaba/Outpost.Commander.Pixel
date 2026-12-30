@@ -48,8 +48,16 @@ public:
   TEST_METHOD(TurningRightTurnsFromXTowardsY)
   {
     // On the screen X runs to the lower right and Y to the lower left, so this is clockwise.
-    const Game::ShipState ship = Fly({}, {.turnRight = true}, 0.3F);
+    const Game::ShipState ship = Fly({}, {.turn = 1.0F}, 0.2F);
     Assert::IsTrue(ship.headingRadians > 0.1F && ship.headingRadians < DirectX::XM_PIDIV2);
+  }
+
+  TEST_METHOD(SlidingRightKeepsTheNoseAndGoesTowardsY)
+  {
+    const Game::ShipState ship = Fly({}, {.slideRight = true}, 0.5F);
+    Assert::AreEqual(0.0F, ship.headingRadians);
+    Assert::IsTrue(ship.position.y > 30.0F);
+    Assert::AreEqual(0.0F, ship.position.x, 0.01F);
   }
 
   TEST_METHOD(SidewaysDriftDiesOutAndForwardSpeedMostlyStays)

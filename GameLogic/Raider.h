@@ -8,6 +8,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <span>
 
 namespace Game
@@ -21,23 +22,26 @@ struct RaiderSenses
   DirectX::XMFLOAT2 targetVelocity{};
 };
 
-/// One enemy. A Ram looks for you and charges; a Lurker waits cold behind a rock, shoots a few times and hides again.
+/// One enemy. A Ram looks for you and charges; a Lurker waits cold behind a rock and fires a volley.
+/// Both show first where the attack will be, and cannot do anything for a while after it.
 class Raider
 {
 public:
   static constexpr float RADIUS_UNITS = 14.0F;
   static constexpr float ARMOR_HALF_ARC_RADIANS = 1.05F; // 60 degrees to either side of the nose of a Ram.
-  static constexpr float BOLT_UNITS_PER_SECOND = 260.0F;
+  static constexpr float BOLT_UNITS_PER_SECOND = 300.0F;
 
   Raider(RaiderKind _kind, const DirectX::XMFLOAT2& _position);
 
-  /// Plays one tick. Returns true when it fires a bolt along its nose.
-  [[nodiscard]] bool Step(const RaiderSenses& _senses, std::span<const Rock> _rocks);
+  /// Plays one tick. Returns true when it fires a bolt along its nose. It begins an attack only when it may.
+  [[nodiscard]] bool Step(const RaiderSenses& _senses, std::span<const Rock> _rocks, bool _mayAttack);
 
   /// Takes damage and remembers where it came from.
   void Hurt(float _damage, const DirectX::XMFLOAT2& _shooter) noexcept;
-  /// A Ram that hit something needs a moment. That is when to shoot it.
-  void EndCharge(float _dazedSeconds) noexcept;
+  /// Whatever it was doing, it is open now.
+  void Daze(float _seconds) noexcept;
+  /// A heavy hit moves it, unless it is attacking: a mark must stay true.
+  void XM_CALLCONV Push(DirectX::FXMVECTOR _velocity) noexcept;
 
   [[nodiscard]] RaiderKind Kind() const noexcept
   {
@@ -56,10 +60,20 @@ public:
   {
     return m_warmSeconds <= 0.0F;
   }
-  [[nodiscard]] bool IsWindingUp() const noexcept
+  [[nodiscard]] bool IsAttacking() const noexcept
   {
-    return m_mode == Mode::WindUp;
+    return m_mode == Mode::WindUp || m_mode == Mode::Charge || m_mode == Mode::Volley;
   }
+  [[nodiscard]] bool IsOpen() const noexcept
+  {
+    return m_mode == Mode::Dazed;
+  }
+  [[nodiscard]] float SinceHitSeconds() const noexcept
+  {
+    return m_sinceHitSeconds;
+  }
+  /// Where its attack is going to be. Nothing as long as it still aims.
+  [[nodiscard]] std::optional<DangerMark> Danger(std::span<const Rock> _rocks) const noexcept;
   [[nodiscard]] bool IsCharging() const noexcept
   {
     return m_mode == Mode::Charge;
@@ -73,14 +87,16 @@ private:
     Search, // Ram: fly the patrol, or to where the target was. Lurker: wait behind the rock.
     Attack,
     WindUp,
-    Charge,
+    Charge, // Of a Ram.
+    Volley, // Of a Lurker.
     Dazed,
     Hide
   };
 
   void Enter(Mode _mode) noexcept;
-  [[nodiscard]] FlightInput StepRam(const RaiderSenses& _senses, std::span<const Rock> _rocks) noexcept;
-  [[nodiscard]] FlightInput StepLurker(const RaiderSenses& _senses, std::span<const Rock> _rocks, bool& _fires) noexcept;
+  [[nodiscard]] FlightInput StepRam(const RaiderSenses& _senses, std::span<const Rock> _rocks, bool _mayAttack) noexcept;
+  [[nodiscard]] FlightInput StepLurker(const RaiderSenses& _senses, std::span<const Rock> _rocks, bool _mayAttack, bool& _fires) noexcept;
+  [[nodiscard]] FlightInput StepWindUp(const RaiderSenses& _senses) noexcept;
   [[nodiscard]] FlightInput StepBehindRock(std::span<const Rock> _rocks) const noexcept;
   void ChooseRock(std::span<const Rock> _rocks) noexcept;
 
@@ -93,6 +109,8 @@ private:
   float m_warmSeconds = 0.0F; // How long it can still be seen from far away.
   float m_shotSeconds = 0.0F;
   int m_shotsLeft = 0;
+  int m_volleysLeft = 0;
+  float m_sinceHitSeconds = 1000.0F;
   bool m_hasMemory = false;
   DirectX::XMFLOAT2 m_memory{}; // Where it last knew the target to be.
   std::size_t m_patrolIndex = 0;

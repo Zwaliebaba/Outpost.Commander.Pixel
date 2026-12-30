@@ -10,51 +10,54 @@ One map: the outpost, the wreck, and the edge of the Belt beside it. The Wren, t
 
 Decided: **flying first.** Step 1 was only the Wren, rocks and both ways of steering, and answers question 1 below. Fighting and heat came next, without the pause ([15-Shared-World.md](15-Shared-World.md)).
 
-**Step 1 is built and played.** Stefan's verdict on 30 December 2026: turning the ship (A and D) is the better way of steering, and the drift was fine but perhaps a little too much. The other way, flying to a side of the screen, is gone. Sideways drift now dies out a third faster.
+**Step 1 is built and played.** Stefan's verdict on 30 December 2026: turning the ship (then with A and D) is the better way of steering, and the drift was fine but perhaps a little too much. The other way, flying to a side of the screen, is gone. Sideways drift now dies out a third faster.
 
-**Step 2 is built, for the second time: lock a target and fire at it.** One Ram and two Lurkers between the rocks. Open `OutpostCommander.slnx` in Visual Studio and press F5.
+**Step 2 is built, for the third time: the nose follows the mouse.** One Ram and two Lurkers between the rocks. Open `OutpostCommander.slnx` in Visual Studio and press F5.
 
-The first version had a cannon that fired by itself and four crew orders on the keys 1 to 4. Stefan's verdict: too complex, and the cannon did not fire all the time. That was true. It stayed silent when the nose pointed elsewhere, when a rock was in between and when the weapon was too hot, and it never said why.
+The first version had a cannon that fired by itself and four crew orders. Stefan's verdict: too complex, and the cannon did not fire all the time. The second had a locked target and four guns on the keys 1 to 4, and was still not satisfying. [16-Fight-Controls.md](16-Fight-Controls.md) explains why, and Stefan chose the first of its three ways to steer.
 
-![The fighting test: a Lurker is locked, the ship flies another way](Images/fighting-test.png)
+![The fighting test: a Lurker marks the line of its shots, and the Wren slides out of it](Images/fighting-test.png)
 
-| Key | What it does | Again after |
+| Input | What it does | Costs |
 |---|---|---|
-| W, S, A, D | Fly | |
-| Tab, or a mouse click | Lock a Raider that is in sight | |
-| 1 Cannon | Light damage. Most of it glances off the front of a Ram | 0.35 seconds |
-| 2 Lance | Heavy damage, and armor does not stop it | 3 seconds |
-| 3 Missile | Flies around rocks, and breaks off the charge of a Ram | 6 seconds |
-| 4 Mine | Stays behind for whoever is chasing you. Needs no target | 8 seconds |
+| Mouse | The nose turns towards it | |
+| W, S | Fly forward, brake | |
+| A, D | Slide sideways, while the nose stays on the target | |
+| Space | A short burst out of the way, in the direction of the keys you hold, or backward when you hold none | 16 heat |
+| Left button, held | Cannon. Most of it glances off the front of a Ram | 3.6 heat a shot |
+| Right button, hold and let go | Heavy shot, stronger the longer you hold, up to 0.9 seconds. Armor does not stop it. The ship turns half as fast while it charges | 30 heat |
+| E | Missile. It follows a Raider and breaks off its attack | 7 seconds |
 
-A key that is held fires again as soon as its gun is ready. The guns turn by themselves, so you can fly one way and shoot another.
+**The rhythm is read, dodge, punish.** A Ram marks the path of its charge in red and a Lurker the line of its shots, 0.7 seconds before it comes, and from then on the mark does not change. Whoever is outside it is safe, and a test guards that promise. After an attack a Raider is OPEN for about two seconds: its armor does not count and every hit does 1.6 times the damage. Never more than two attack at once, and never start together.
 
-**One rule stands above the others: a gun that is ready and has a Raider in sight always fires.** With nothing locked, or with the locked one out of sight, it takes the nearest Raider it can see. A gun is yellow when its key will do something now. When a rock is in between, the picture says so. A test guards this rule.
+**Heat is the one limit.** At 100 the ship overheats, and until it has cooled to 25 the cannon only stutters. It never falls silent, because a held button that does nothing feels broken. The ring around the mouse shows the heat, and the two lines below the ship show shield and hull.
 
-**The crew works by itself.** It patches the hull when nobody has hit you for six seconds, and the shield comes back after four.
+**The crew talks.** Suri warns for an attack from behind and says when a Raider is open, and the engine room says when it is too hot. It patches the hull when nobody has hit you for six seconds, and the shield comes back after four.
 
 **Heat and cover work the same for both sides.** Cold, a ship is seen from 110 units, warm from 240 and hot from 420, and never through a rock. A warm Raider shows roughly from far away, or as a trace on the rock it is behind. The words THEY SEE YOU and UNSEEN are always on the screen.
 
 **Not in this step:** crew orders, damaged slots, energy to divide, escorts, disabling and boarding, wrecks and salvage. A lost ship means starting again.
 
-All numbers stand at the top of `GameLogic/Battle.cpp` and `GameLogic/Raider.cpp`. An automatic pilot that reacts after a quarter of a second and makes small mistakes played 14 fights in each way:
+All numbers stand at the top of `GameLogic/Battle.cpp` and `GameLogic/Raider.cpp`. An automatic pilot that reacts after a quarter of a second and makes small mistakes played 24 fights in each way:
 
-| How it plays | Won |
-|---|---|
-| Dodges, and uses all four guns | 13 of 14, in 19 to 30 seconds |
-| Dodges, with only the cannon | 10 |
-| Does not dodge | 10 |
-| Dodges, with only the lance | 6 |
-| Stands still and holds all four keys | 3 |
+| How it plays | Won | Average length | Times hit |
+|---|---|---|---|
+| Dodges, rests its guns, uses everything | 24 of 24 | 39 seconds | 0.3 |
+| The same, but reacts after 0.45 seconds | 24 | 45 | 0.8 |
+| The same, without the burst | 24 | 43 | 2.5 |
+| Dodges, and never lets go of the cannon | 24 | 48 | 0.2 |
+| Misses four in ten marks | 20 | 33 | 6.2 |
+| Stands still | 9 | 23 | 8.7 |
+| Does not dodge | 1 | 19 | 7.1 |
 
-**So flying matters. Choosing guns does not:** dodging while holding all four keys was measured later, and it wins as often as choosing. See [16-Fight-Controls.md](16-Fight-Controls.md). It says nothing about fun either, and a person will need more time than this pilot.
+**So dodging decides the fight, and that is the point of this version.** The burst is for whoever reacts late. Two things are weaker than hoped. Holding the cannon all the time does not lose, it only takes a quarter longer. And whoever sees every mark is almost never hit, so a practiced player may find this fight too easy. Both are left as they are until a person has played it: the last two versions failed on being too much, not too easy.
 
 What to look for while playing:
 
-1. Does every key do what you expect, every time?
-2. Do you choose between the guns, or do you just press whatever is ready? The second would mean that the guns are too alike.
-3. Is there enough to do while flying, now that the guns aim by themselves?
-4. Do you know why they saw you?
+1. When you were hit, did you know why, and what you should have done?
+2. Does the ship point where you want it, or are you fighting the ship?
+3. Did you look at the ship or at the edge of the screen?
+4. Do you want to press R again?
 
 ## The starting Wren
 
@@ -81,9 +84,9 @@ The **Lantern** follows later: nose, two spine slots, belly, stern, no flanks, a
 
 ## Questions, in order of risk
 
-1. **Is flying and turning towards a target fun?** The steering is chosen: turn the ship.
+1. **Is flying and turning towards a target fun?** In a fight the nose follows the mouse.
 2. **Do players understand heat and cover without explanation?** Can they say why they were seen?
-3. **Can you fly, watch and choose a gun at the same time?** Crew orders on top of that were too much. What the crew still does for you in a fight is open.
+3. **Can you fly, watch and shoot at the same time?** Crew orders were too much, and so were four guns. Whether a crew that only talks is enough is open.
 4. **Can everything be read at 640×360?** Direction, friend or enemy, damaged slot, running order.
 5. **Does carrying something heavy home feel exciting or slow?**
 6. **Does losing the ship lead to a plan or to frustration?**

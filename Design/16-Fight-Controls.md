@@ -1,6 +1,6 @@
 # Steering a fight
 
-Status: analysis and proposal, 30 December 2026. Nothing here is decided. It was written after two versions of the fight that Stefan did not enjoy, and it replaces nothing until one of the options below has been played and chosen.
+Status: analysis of 30 December 2026. **Stefan chose option A, and only that one**, so the three were not built side by side. It is built with everything under "What has to change in every option", except the short stop of the picture and the pieces that fly off. How it plays is in [13-First-Test.md](13-First-Test.md). The rest of this document is the analysis as it was before the choice.
 
 ## The short answer
 
@@ -77,3 +77,5 @@ One fight, three ways to steer, F1 to F3 to switch, and R to start again. The sa
 What would prove the proposal wrong: if A feels like fighting the ship instead of the Raiders, because turning takes time and the mouse does not.
 
 The automatic pilot can check three things beforehand: that a marked attack can always be dodged by somebody who reacts within a quarter of a second, that holding the button all the time loses, and that standing still loses.
+
+**Checked for option A:** a mark can be dodged at a quarter of a second, and also at 0.45. Standing still loses 15 of 24 fights. Holding the button does **not** lose, it only takes longer.

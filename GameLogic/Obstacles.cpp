@@ -44,6 +44,24 @@ const Rock* XM_CALLCONV FindRockBetween(FXMVECTOR _from, FXMVECTOR _to, std::spa
   return nearest;
 }
 
+float XM_CALLCONV ReachUntilRock(FXMVECTOR _from, FXMVECTOR _direction, float _radiusUnits, float _reachUnits,
+                                 std::span<const Rock> _rocks) noexcept
+{
+  float reach = _reachUnits;
+  for (const Rock& rock : _rocks)
+  {
+    const XMVECTOR offset = XMVectorSubtract(XMLoadFloat2(&rock.position), _from);
+    const float along = XMVectorGetX(XMVector2Dot(offset, _direction));
+    const float asideSq = XMVectorGetX(XMVector2LengthSq(offset)) - along * along;
+    const float touch = rock.radiusUnits + _radiusUnits;
+    if (along > 0.0F && asideSq < touch * touch)
+    {
+      reach = std::min(reach, std::max(0.0F, along - std::sqrt(touch * touch - asideSq)));
+    }
+  }
+  return reach;
+}
+
 bool PushOutOfRocks(ShipState& _ship, float _radiusUnits, std::span<const Rock> _rocks) noexcept
 {
   constexpr float BOUNCE = 0.4F;
@@ -104,13 +122,13 @@ XMVECTOR XM_CALLCONV DirectionAround(FXMVECTOR _here, FXMVECTOR _goal, float _ra
 FlightInput XM_CALLCONV SteerTowards(const ShipState& _ship, FXMVECTOR _goal, std::span<const Rock> _rocks) noexcept
 {
   constexpr float SHIP_UNITS = 13.0F;
-  constexpr float DEAD_ZONE_RADIANS = 0.06F;
   constexpr float THRUST_ARC_RADIANS = 0.8F;
   const XMVECTOR wanted = DirectionAround(XMLoadFloat2(&_ship.position), _goal, SHIP_UNITS, _rocks);
   const float turn = TurnTowards(_ship.headingRadians, wanted);
-  return {.thrust = std::abs(turn) < THRUST_ARC_RADIANS,
-          .brake = false,
-          .turnLeft = turn<-DEAD_ZONE_RADIANS, .turnRight = turn> DEAD_ZONE_RADIANS};
+  FlightInput input;
+  input.thrust = std::abs(turn) < THRUST_ARC_RADIANS;
+  input.turn = TurnFor(turn);
+  return input;
 }
 
 } // namespace Game

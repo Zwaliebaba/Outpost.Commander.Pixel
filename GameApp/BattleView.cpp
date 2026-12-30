@@ -17,7 +17,10 @@ using DirectX::XMINT2;
 using DirectX::XMLoadFloat2;
 using DirectX::XMStoreFloat2;
 using DirectX::XMVECTOR;
+using DirectX::XMVector2Dot;
 using DirectX::XMVector2Length;
+using DirectX::XMVector2Orthogonal;
+using DirectX::XMVectorAdd;
 using DirectX::XMVECTORF32;
 using DirectX::XMVectorGetX;
 using DirectX::XMVectorLerp;
@@ -121,6 +124,36 @@ std::string_view NameOf(RaiderKind _kind) noexcept
   return NAMES[static_cast<std::size_t>(_kind)];
 }
 
+/// What somebody on the bridge would shout now. Empty when there is nothing to say.
+std::string_view CalloutFor(const BattleSnapshot& _state) noexcept
+{
+  constexpr float LOW_HULL = 0.3F;
+  constexpr float STILL_HOT = 0.8F; // Said once, when it happens. After that the ring at the mouse tells the rest.
+  if (_state.outcome != Outcome::Fighting)
+  {
+    return {};
+  }
+  const XMVECTOR ship = XMLoadFloat2(&_state.ship.position);
+  for (const DangerMark& mark : _state.marks)
+  {
+    // Only for what the commander does not look at.
+    const XMVECTOR there = XMVectorSubtract(XMLoadFloat2(&mark.from), ship);
+    if (XMVectorGetX(XMVector2Dot(there, DirectionOf(_state.ship.headingRadians))) < 0.0F)
+    {
+      return "SURI: BEHIND US!";
+    }
+  }
+  if (_state.isOverheated && _state.heatFraction > STILL_HOT)
+  {
+    return "ENGINE ROOM: TOO HOT! LET THE GUNS REST";
+  }
+  if (std::ranges::any_of(_state.contacts, &Contact::isOpen))
+  {
+    return "SURI: IT IS OPEN. HIT IT NOW!";
+  }
+  return _state.hullFraction < LOW_HULL ? "ENGINE ROOM: THE HULL WILL NOT TAKE MUCH MORE" : std::string_view{};
+}
+
 } // namespace
 
 BattleView::BattleView()
@@ -128,18 +161,34 @@ BattleView::BattleView()
 {
 }
 
-void BattleView::Follow(const ShipState& _ship, float _frameSeconds) noexcept
+void BattleView::Follow(const BattleSnapshot& _state, const XMINT2& _mousePixel, float _frameSeconds)
 {
-  // Look ahead in the direction of flight, but slowly, or every turn throws the picture around.
-  constexpr float LEAD_SECONDS = 0.35F;
-  constexpr float EASE_PER_SECOND = 2.0F;
-  const XMVECTOR wanted = XMVectorScale(WorldToScreen(XMLoadFloat2(&_ship.velocity)), LEAD_SECONDS);
+  // Look towards the mouse, because that is where the fight is. Only in part, or the ship would leave the picture.
+  constexpr float LEAD = 0.3F;
+  constexpr float EASE_PER_SECOND = 6.0F;
+  const XMFLOAT2 fromMiddle{static_cast<float>(_mousePixel.x - CENTER_X), static_cast<float>(_mousePixel.y - CENTER_Y)};
+  const XMVECTOR wanted = XMVectorScale(XMLoadFloat2(&fromMiddle), LEAD);
   XMStoreFloat2(&m_lead, XMVectorLerp(XMLoadFloat2(&m_lead), wanted, 1.0F - std::exp(-EASE_PER_SECOND * _frameSeconds)));
 
   // Ship and lead are rounded apart. Rounded together, the ship would shiver by a pixel while it flies.
-  const XMINT2 ship = WholePixels(WorldToScreen(XMLoadFloat2(&_ship.position)));
+  const XMINT2 ship = WholePixels(WorldToScreen(XMLoadFloat2(&_state.ship.position)));
   const XMINT2 lead = WholePixels(XMLoadFloat2(&m_lead));
   m_camera = {ship.x + lead.x, ship.y + lead.y};
+
+  constexpr float SHAKE_SECONDS = 0.25F;
+  constexpr float SHAKE_PIXELS = 5.0F;
+  const float shake = std::max(0.0F, 1.0F - _state.sinceHurtSeconds / SHAKE_SECONDS) * SHAKE_PIXELS;
+  m_shake = {WholePixel(std::sin(_state.sinceHurtSeconds * 95.0F) * shake), WholePixel(std::cos(_state.sinceHurtSeconds * 70.0F) * shake)};
+
+  // Whatever is said stays long enough to be read.
+  constexpr float CALLOUT_SECONDS = 1.4F;
+  m_calloutSeconds -= _frameSeconds;
+  const std::string_view callout = CalloutFor(_state);
+  if (callout != m_callout && (m_calloutSeconds <= 0.0F || _state.outcome != Outcome::Fighting))
+  {
+    m_callout = callout;
+    m_calloutSeconds = CALLOUT_SECONDS;
+  }
 }
 
 std::span<const Neuron::Sprite> BattleView::Build(const BattleSnapshot& _state, const XMINT2& _mousePixel)
@@ -147,17 +196,18 @@ std::span<const Neuron::Sprite> BattleView::Build(const BattleSnapshot& _state, 
   m_sprites.clear();
   AddBackground();
   AddGrid(_state.ship.position);
+  AddMarks(_state);
   AddObjects(_state);
   AddShots(_state);
+  AddShipBars(_state);
   for (std::size_t i = 0; i < RAIDER_COUNT; ++i)
   {
     AddContact(_state, i);
   }
-  AddShipPanel(_state);
-  AddGuns(_state);
   AddQuest(_state);
+  AddCrew();
   AddMessage(_state);
-  AddPointer(_mousePixel);
+  AddPointer(_state, _mousePixel);
   return m_sprites;
 }
 
@@ -171,7 +221,7 @@ XMFLOAT2 BattleView::WorldBelow(const XMINT2& _scenePixel) const noexcept
 XMINT2 BattleView::OnScreen(const XMFLOAT2& _world) const noexcept
 {
   const XMINT2 screen = WholePixels(WorldToScreen(XMLoadFloat2(&_world)));
-  return {screen.x - m_camera.x + CENTER_X, screen.y - m_camera.y + CENTER_Y};
+  return {screen.x - m_camera.x + CENTER_X + m_shake.x, screen.y - m_camera.y + CENTER_Y + m_shake.y};
 }
 
 void BattleView::Add(const SpriteRect& _source, const XMINT2& _topLeft, Tint _tint)
@@ -268,13 +318,15 @@ void BattleView::AddGrid(const XMFLOAT2& _around)
 
 void BattleView::AddObjects(const BattleSnapshot& _state)
 {
+  constexpr float HIT_FLASH_SECONDS = 0.06F;
   struct Object
   {
     XMFLOAT2 position;
     SpriteRect source;
+    Tint tint{};
   };
   std::vector<Object> objects;
-  objects.reserve(m_rocks.size() + _state.mines.size() + RAIDER_COUNT + 1);
+  objects.reserve(m_rocks.size() + RAIDER_COUNT + 1);
   for (const Rock& rock : m_rocks)
   {
     SpriteRect source = ROCK_FIRST;
@@ -286,12 +338,9 @@ void BattleView::AddObjects(const BattleSnapshot& _state)
     if (contact.state == ContactState::Seen)
     {
       const SpriteRect& first = contact.kind == RaiderKind::Ram ? RAM_FIRST : LURKER_FIRST;
-      objects.push_back({contact.position, Facing(first, contact.headingRadians, contact.isThrusting ? 1 : 0)});
+      const bool isHit = contact.sinceHitSeconds < HIT_FLASH_SECONDS;
+      objects.push_back({contact.position, Facing(first, contact.headingRadians, contact.isThrusting ? 1 : 0), isHit ? HOT_COLOR : Tint{}});
     }
-  }
-  for (const Mine& mine : _state.mines)
-  {
-    objects.push_back({mine.position, MINE});
   }
   if (_state.outcome != Outcome::Lost)
   {
@@ -304,7 +353,66 @@ void BattleView::AddObjects(const BattleSnapshot& _state)
   std::ranges::sort(objects, {}, [](const Object& _object) { return _object.position.x + _object.position.y; });
   for (const Object& object : objects)
   {
-    AddCentered(object.source, OnScreen(object.position));
+    AddCentered(object.source, OnScreen(object.position), object.tint);
+  }
+}
+
+void BattleView::AddQuad(const std::array<XMINT2, 4>& _corners, Tint _fill, Tint _edge)
+{
+  // Row by row, because everything on the screen is a rectangle. The corners go around, and the shape has no dents.
+  const auto [highest, lowest] = std::ranges::minmax(_corners, {}, &XMINT2::y);
+  for (std::int32_t y = std::max(highest.y, 0); y <= std::min(lowest.y, SCREEN_HEIGHT - 1); ++y)
+  {
+    std::int32_t left = SCREEN_WIDTH;
+    std::int32_t right = -1;
+    for (std::size_t i = 0; i < _corners.size(); ++i)
+    {
+      const XMINT2& a = _corners[i];
+      const XMINT2& b = _corners[(i + 1) % _corners.size()];
+      if (y < std::min(a.y, b.y) || y > std::max(a.y, b.y))
+      {
+        continue;
+      }
+      const std::int32_t x = a.y == b.y ? a.x : a.x + (b.x - a.x) * (y - a.y) / (b.y - a.y);
+      left = std::min({left, x, a.y == b.y ? b.x : x});
+      right = std::max({right, x, a.y == b.y ? b.x : x});
+    }
+    left = std::max(left, 0);
+    right = std::min(right, SCREEN_WIDTH - 1);
+    if (left <= right)
+    {
+      AddBar({left, y}, right - left + 1, 1, _fill);
+      AddBar({left, y}, 1, 1, _edge);
+      AddBar({right, y}, 1, 1, _edge);
+    }
+  }
+}
+
+void BattleView::AddMarks(const BattleSnapshot& _state)
+{
+  constexpr Tint FILL{240, 78, 66, 60};
+  constexpr Tint FULL{240, 78, 66, 90};
+  for (const DangerMark& mark : _state.marks)
+  {
+    const XMVECTOR from = XMLoadFloat2(&mark.from);
+    const XMVECTOR along = DirectionOf(mark.headingRadians);
+    const XMVECTOR aside = XMVectorScale(XMVector2Orthogonal(along), mark.halfWidthUnits);
+    const auto cornersUpTo = [&](float _lengthUnits)
+    {
+      const XMVECTOR end = XMVectorMultiplyAdd(along, XMVectorReplicate(_lengthUnits), from);
+      const std::array<XMVECTOR, 4> places{XMVectorAdd(from, aside), XMVectorAdd(end, aside), XMVectorSubtract(end, aside),
+                                           XMVectorSubtract(from, aside)};
+      std::array<XMINT2, 4> corners{};
+      for (std::size_t i = 0; i < corners.size(); ++i)
+      {
+        XMFLOAT2 place;
+        XMStoreFloat2(&place, places[i]);
+        corners[i] = OnScreen(place);
+      }
+      return corners;
+    };
+    AddQuad(cornersUpTo(mark.lengthUnits), FILL, ENEMY_COLOR);
+    AddQuad(cornersUpTo(mark.lengthUnits * mark.progress), FULL, ENEMY_COLOR); // It fills up. Full means now.
   }
 }
 
@@ -367,12 +475,10 @@ void BattleView::AddContact(const BattleSnapshot& _state, std::size_t _index)
   const bool isSeen = contact.state == ContactState::Seen;
   const Tint tint = isSeen ? ENEMY_COLOR : WARM_COLOR;
   const XMINT2 place = OnScreen(contact.position);
-  const bool isLocked = _index == _state.lockedIndex;
-  const Tint lockTint = _state.lock == LockState::Clear ? QUEST_COLOR : QUIET_TEXT_COLOR;
 
   constexpr std::int32_t MARGIN = 14;
   constexpr std::int32_t TOP_MARGIN = 38;    // Below the task.
-  constexpr std::int32_t BOTTOM_MARGIN = 58; // Above the panels.
+  constexpr std::int32_t BOTTOM_MARGIN = 40; // Above what the crew says.
   constexpr std::int32_t MIDDLE_Y = (SCREEN_HEIGHT - BOTTOM_MARGIN + TOP_MARGIN) / 2;
   const bool isInside =
     place.x >= MARGIN && place.x < SCREEN_WIDTH - MARGIN && place.y >= TOP_MARGIN && place.y < SCREEN_HEIGHT - BOTTOM_MARGIN;
@@ -392,10 +498,6 @@ void BattleView::AddContact(const BattleSnapshot& _state, std::size_t _index)
     const std::string_view name = NameOf(contact.kind);
     const std::int32_t nameX = edge.x > CENTER_X ? edge.x - 10 - TextWidth(name) : edge.x + 10;
     AddText(name, {nameX, edge.y - 4}, tint);
-    if (isLocked)
-    {
-      AddLock(edge, 9, lockTint);
-    }
     return;
   }
   if (!isSeen)
@@ -415,88 +517,42 @@ void BattleView::AddContact(const BattleSnapshot& _state, std::size_t _index)
   constexpr std::int32_t HALF = 24;
   constexpr std::int32_t BAR_WIDTH = 2 * HALF + 1;
   const std::int32_t top = place.y - HALF - 8;
-  AddText(NameOf(contact.kind), {place.x - HALF, top - 9}, TEXT_COLOR);
+  // While it is open, that word blinks in place of the name. Beside each other they do not fit.
+  const bool showsOpen = contact.isOpen && IsBlinkOn(_state.elapsedSeconds, 5.0F);
+  AddText(showsOpen ? "OPEN" : NameOf(contact.kind), {place.x - HALF, top - 9}, showsOpen ? QUEST_COLOR : TEXT_COLOR);
   AddBar({place.x - HALF, top}, BAR_WIDTH, 3, EMPTY_BAR_COLOR);
   AddBar({place.x - HALF, top}, WholePixel(contact.hullFraction * static_cast<float>(BAR_WIDTH)), 3, ENEMY_COLOR);
-  if (contact.isCharging && IsBlinkOn(_state.elapsedSeconds, 6.0F))
-  {
-    constexpr std::string_view WARNING = "CHARGE!";
-    AddText(WARNING, {place.x - TextWidth(WARNING) / 2, top - 20}, HOT_COLOR);
-  }
-  if (!isLocked)
+}
+
+void BattleView::AddShipBars(const BattleSnapshot& _state)
+{
+  if (_state.outcome == Outcome::Lost)
   {
     return;
   }
-  AddLock(place, HALF, lockTint);
-  // Why a shot would not arrive.
-  if (_state.lock == LockState::RockInTheWay)
+  constexpr std::int32_t WIDTH = 40;
+  constexpr std::int32_t BELOW = 30;
+  const XMINT2 ship = OnScreen(_state.ship.position);
+  const XMINT2 shield{ship.x - WIDTH / 2, ship.y + BELOW};
+  const XMINT2 hull{shield.x, shield.y + 4};
+  AddBar(shield, WIDTH, 3, EMPTY_BAR_COLOR);
+  AddBar(shield, WholePixel(_state.shieldFraction * static_cast<float>(WIDTH)), 3, SHIELD_COLOR);
+  AddBar(hull, WIDTH, 3, EMPTY_BAR_COLOR);
+  AddBar(hull, WholePixel(_state.hullFraction * static_cast<float>(WIDTH)), 3, HULL_COLOR);
+}
+
+void BattleView::AddRing(const XMINT2& _center, float _radiusPixels, float _fraction, Tint _tint)
+{
+  constexpr std::int32_t DOT_COUNT = 40;
+  const std::int32_t lit = WholePixel(std::clamp(_fraction, 0.0F, 1.0F) * static_cast<float>(DOT_COUNT));
+  for (std::int32_t i = 0; i < lit; ++i)
   {
-    constexpr std::string_view REASON = "ROCK IN THE WAY";
-    AddText(REASON, {place.x - TextWidth(REASON) / 2, place.y + HALF + 5}, lockTint);
+    const float angle = DirectX::XM_2PI * static_cast<float>(i) / static_cast<float>(DOT_COUNT) - DirectX::XM_PIDIV2;
+    AddBar({_center.x + WholePixel(std::cos(angle) * _radiusPixels), _center.y + WholePixel(std::sin(angle) * _radiusPixels)}, 2, 2, _tint);
   }
 }
 
-void BattleView::AddLock(const XMINT2& _center, std::int32_t _halfSize, Tint _tint)
-{
-  const std::int32_t arm = _halfSize / 3;
-  for (const std::int32_t side : {-1, 1})
-  {
-    for (const std::int32_t end : {-1, 1})
-    {
-      const XMINT2 corner{_center.x + side * _halfSize, _center.y + end * _halfSize};
-      AddBar({side < 0 ? corner.x : corner.x - arm + 1, corner.y}, arm, 1, _tint);
-      AddBar({corner.x, end < 0 ? corner.y : corner.y - arm + 1}, 1, arm, _tint);
-    }
-  }
-}
-
-void BattleView::AddShipPanel(const BattleSnapshot& _state)
-{
-  constexpr std::int32_t WIDTH = 194;
-  constexpr std::int32_t HEIGHT = 44;
-  constexpr std::int32_t TOP = SCREEN_HEIGHT - HEIGHT;
-  constexpr std::int32_t BAR_X = 48;
-  constexpr std::int32_t BAR_WIDTH = 50;
-  constexpr std::int32_t NOTE_X = BAR_X + BAR_WIDTH + 6;
-  AddBar({0, TOP}, WIDTH, HEIGHT, PANEL_COLOR);
-  const auto addRow = [&](std::int32_t _row, std::string_view _name, float _fraction, Tint _tint)
-  {
-    const std::int32_t y = TOP + 6 + _row * 12;
-    AddText(_name, {6, y}, QUIET_TEXT_COLOR);
-    AddBar({BAR_X, y + 1}, BAR_WIDTH, 5, EMPTY_BAR_COLOR);
-    AddBar({BAR_X, y + 1}, WholePixel(std::clamp(_fraction, 0.0F, 1.0F) * static_cast<float>(BAR_WIDTH)), 5, _tint);
-  };
-  addRow(0, "SHIELD", _state.shieldFraction, SHIELD_COLOR);
-  addRow(1, "HULL", _state.hullFraction, HULL_COLOR);
-  addRow(2, "HEAT", _state.heatFraction, ColorOf(_state.heatState));
-  constexpr std::array<std::string_view, 3> HEAT_NAMES{"COLD", "WARM", "HOT"};
-  AddText(HEAT_NAMES[static_cast<std::size_t>(_state.heatState)], {NOTE_X, TOP + 30}, ColorOf(_state.heatState));
-}
-
-void BattleView::AddGuns(const BattleSnapshot& _state)
-{
-  constexpr std::int32_t WIDTH = 108;
-  constexpr std::int32_t STEP = WIDTH + 3;
-  constexpr std::int32_t LEFT = SCREEN_WIDTH - static_cast<std::int32_t>(WEAPON_COUNT) * STEP + 3;
-  constexpr std::int32_t HEIGHT = 20;
-  constexpr std::int32_t TOP = SCREEN_HEIGHT - HEIGHT;
-  constexpr std::array<std::string_view, WEAPON_COUNT> NAMES{"1 CANNON", "2 LANCE", "3 MISSILE", "4 MINE"};
-  // Any Raider in sight will do, because a gun key locks one by itself.
-  const bool hasTarget = std::ranges::contains(_state.contacts, ContactState::Seen, &Contact::state);
-  for (std::size_t i = 0; i < WEAPON_COUNT; ++i)
-  {
-    // Yellow means: press it now and it fires.
-    const std::int32_t x = LEFT + static_cast<std::int32_t>(i) * STEP;
-    const float readiness = 1.0F - _state.cooldownFractions[i];
-    const bool canFire = readiness >= 1.0F && (hasTarget || i == static_cast<std::size_t>(Weapon::Mine));
-    AddBar({x, TOP}, WIDTH, HEIGHT, PANEL_COLOR);
-    AddText(NAMES[i], {x + 5, TOP + 4}, canFire ? QUEST_COLOR : QUIET_TEXT_COLOR);
-    AddBar({x + 5, TOP + 14}, WIDTH - 10, 3, EMPTY_BAR_COLOR);
-    AddBar({x + 5, TOP + 14}, WholePixel(readiness * static_cast<float>(WIDTH - 10)), 3, canFire ? QUEST_COLOR : SCANNER_COLOR);
-  }
-}
-
-void BattleView::AddPointer(const XMINT2& _pixel)
+void BattleView::AddPointer(const BattleSnapshot& _state, const XMINT2& _pixel)
 {
   constexpr std::int32_t GAP = 3;
   constexpr std::int32_t ARM = 4;
@@ -504,6 +560,35 @@ void BattleView::AddPointer(const XMINT2& _pixel)
   AddBar({_pixel.x + GAP, _pixel.y}, ARM, 1, TEXT_COLOR);
   AddBar({_pixel.x, _pixel.y - GAP - ARM + 1}, 1, ARM, TEXT_COLOR);
   AddBar({_pixel.x, _pixel.y + GAP}, 1, ARM, TEXT_COLOR);
+
+  constexpr float HEAT_RADIUS = 14.0F;
+  constexpr float LANCE_RADIUS = 19.0F;
+  AddRing(_pixel, HEAT_RADIUS, 1.0F, EMPTY_BAR_COLOR);
+  if (!_state.isOverheated || IsBlinkOn(_state.elapsedSeconds, 5.0F))
+  {
+    AddRing(_pixel, HEAT_RADIUS, _state.heatFraction, _state.isOverheated ? ENEMY_COLOR : ColorOf(_state.heatState));
+  }
+  AddRing(_pixel, LANCE_RADIUS, _state.lanceFraction, _state.lanceFraction >= 1.0F ? TEXT_COLOR : SCANNER_COLOR);
+
+  // The special slot, with its key. Yellow means: press it now and it works.
+  const bool isReady = _state.slotFraction >= 1.0F;
+  const XMINT2 slot{_pixel.x + 25, _pixel.y - 4};
+  AddText("E", slot, isReady ? QUEST_COLOR : QUIET_TEXT_COLOR);
+  constexpr std::int32_t SLOT_WIDTH = 12;
+  AddBar({slot.x - 3, slot.y + 10}, SLOT_WIDTH, 2, EMPTY_BAR_COLOR);
+  AddBar({slot.x - 3, slot.y + 10}, WholePixel(_state.slotFraction * static_cast<float>(SLOT_WIDTH)), 2,
+         isReady ? QUEST_COLOR : SCANNER_COLOR);
+}
+
+void BattleView::AddCrew()
+{
+  if (!m_callout.empty())
+  {
+    constexpr std::int32_t TOP = SCREEN_HEIGHT - 30;
+    const std::int32_t width = TextWidth(m_callout) + 16;
+    AddBar({(SCREEN_WIDTH - width) / 2, TOP}, width, 18, PANEL_COLOR);
+    AddTextCentered(m_callout, TOP + 5, TEXT_COLOR);
+  }
 }
 
 void BattleView::AddQuest(const BattleSnapshot& _state)
@@ -531,10 +616,10 @@ void BattleView::AddMessage(const BattleSnapshot& _state)
   {
     lines = {
       {"THREE RAIDERS ARE BETWEEN THESE ROCKS", QUEST_COLOR},
-      {"W THRUST   S BRAKE   A D TURN", TEXT_COLOR},
-      {"TAB OR A CLICK LOCKS A RAIDER", TEXT_COLOR},
-      {"1 TO 4 FIRE AT IT, WHICHEVER WAY YOU FLY. HOLD TO REPEAT", TEXT_COLOR},
-      {"WHEN THE RAM SAYS CHARGE!, DODGE IT OR HIT IT WITH A MISSILE", TEXT_COLOR},
+      {"THE NOSE FOLLOWS THE MOUSE   W FORWARD   S BRAKE   A D SLIDE", TEXT_COLOR},
+      {"LEFT BUTTON: FIRE   HOLD RIGHT, LET GO: HEAVY SHOT   E: MISSILE", TEXT_COLOR},
+      {"SPACE: BURST OUT OF THE WAY OF WHAT IS MARKED RED", TEXT_COLOR},
+      {"WHOEVER HAS JUST ATTACKED IS OPEN. THAT IS YOUR MOMENT", TEXT_COLOR},
       {"R RESTART   F11 WINDOW   ESC QUIT   FLY OR FIRE TO START", QUIET_TEXT_COLOR},
     };
   }
@@ -548,7 +633,7 @@ void BattleView::AddMessage(const BattleSnapshot& _state)
     };
   }
   constexpr std::int32_t LINE_HEIGHT = 13;
-  constexpr std::int32_t WIDTH = 400;
+  constexpr std::int32_t WIDTH = 420;
   constexpr std::int32_t TOP = 44;
   AddBar({(SCREEN_WIDTH - WIDTH) / 2, TOP}, WIDTH, static_cast<std::int32_t>(lines.size()) * LINE_HEIGHT + 10, PANEL_COLOR);
   std::int32_t y = TOP + 7;

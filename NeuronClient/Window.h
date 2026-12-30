@@ -45,6 +45,7 @@ public:
     return m_widthPixels == 0 || m_heightPixels == 0;
   }
 
+  /// The buttons of the mouse count as keys: VK_LBUTTON and VK_RBUTTON.
   [[nodiscard]] bool IsKeyDown(std::uint8_t _virtualKey) const noexcept
   {
     return m_keysDown[_virtualKey];
@@ -60,15 +61,11 @@ public:
   {
     return m_mousePosition;
   }
-  /// True only in the frame in which the left button went down.
-  [[nodiscard]] bool WasMousePressed() const noexcept
-  {
-    return m_wasMousePressed;
-  }
 
 private:
   static LRESULT CALLBACK HandleMessage(HWND _window, UINT _message, WPARAM _wide, LPARAM _long) noexcept;
   void ToggleFullScreen() noexcept;
+  void SetMouseButton(std::uint8_t _virtualKey, bool _isDown) noexcept;
 
   HWND m_window = nullptr;
   std::uint32_t m_widthPixels = 0;
@@ -77,7 +74,6 @@ private:
   bool m_fullScreen = false;
   WINDOWPLACEMENT m_windowedPlacement{}; // Where the framed window goes back to.
   DirectX::XMINT2 m_mousePosition{};
-  bool m_wasMousePressed = false;
   std::array<bool, KEY_COUNT> m_keysDown{};
   std::array<bool, KEY_COUNT> m_keysPressed{};
 };

@@ -56,9 +56,12 @@ public:
                          .headingRadians = 2.0F,
                          .hullFraction = 0.5F,
                          .isThrusting = true,
-                         .isCharging = true};
+                         .isOpen = true,
+                         .sinceHitSeconds = 1.0F};
+    state.marks.push_back(
+      {.from = {80.0F, -60.0F}, .headingRadians = 2.0F, .lengthUnits = 200.0F, .halfWidthUnits = 14.0F, .progress = 0.5F});
     Game::BattleView view;
-    view.Follow(state.ship, 0.0F);
+    view.Follow(state, {320, 180}, 0.0F);
     const std::vector<std::uint32_t> pixels = NeuronClientTests::RenderFrame(graphics, scene, sprites, view.Build(state, {}));
 
     // Planet, rocks, ship and text together use far more colors than a frame in which one of them is missing its texture.
@@ -73,7 +76,7 @@ public:
   {
     Game::BattleSnapshot state;
     Game::BattleView view;
-    view.Follow(state.ship, 0.0F);
+    view.Follow(state, {320, 180}, 0.0F);
     const std::size_t emptyCount = view.Build(state, {}).size();
     state.contacts[1] = {.kind = Game::RaiderKind::Lurker,
                          .state = Game::ContactState::Seen,
@@ -81,7 +84,8 @@ public:
                          .headingRadians = 0.0F,
                          .hullFraction = 1.0F,
                          .isThrusting = false,
-                         .isCharging = false};
+                         .isOpen = false,
+                         .sinceHitSeconds = 1.0F};
     Assert::IsTrue(view.Build(state, {}).size() > emptyCount);
     state.contacts[1].state = Game::ContactState::Unknown;
     Assert::AreEqual(emptyCount, view.Build(state, {}).size());
@@ -90,10 +94,10 @@ public:
   TEST_METHOD(TheMousePointsAtTheWorldBelowIt)
   {
     // The camera stands on the ship, so the middle of the screen is where the ship is.
-    Game::ShipState ship;
-    ship.position = {120.0F, -40.0F};
+    Game::BattleSnapshot state;
+    state.ship.position = {120.0F, -40.0F};
     Game::BattleView view;
-    view.Follow(ship, 0.0F);
+    view.Follow(state, {320, 180}, 0.0F);
     const DirectX::XMFLOAT2 middle = view.WorldBelow({320, 180});
     Assert::AreEqual(120.0F, middle.x, 1.0F);
     Assert::AreEqual(-40.0F, middle.y, 1.0F);
