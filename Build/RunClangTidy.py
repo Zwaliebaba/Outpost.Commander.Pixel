@@ -20,7 +20,7 @@ def main() -> int:
     if "INCLUDE" not in os.environ:
         print("INCLUDE is not set. Run this from a Developer PowerShell.")
         return 1
-    projects = sorted(ROOT.glob("*/*.vcxproj"))
+    projects = sorted([*ROOT.glob("*/*.vcxproj"), *ROOT.glob("Tests/*/*.vcxproj")])
     includes = [f"/I{p.parent}" for p in projects]
     unit_test = Path(os.environ.get("VCINSTALLDIR", "")) / "Auxiliary" / "VS" / "UnitTest" / "include"
     includes.append(f"/I{unit_test}")

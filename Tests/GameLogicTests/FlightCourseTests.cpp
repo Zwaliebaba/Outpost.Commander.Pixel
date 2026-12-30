@@ -5,7 +5,7 @@
 
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
 
-namespace GameTests
+namespace GameLogicTests
 {
 
 namespace
@@ -109,16 +109,6 @@ public:
     }
     Assert::IsTrue(course.Snapshot().hitCount > 0, L"The flight met no rock, so it proved nothing.");
   }
-
-  TEST_METHOD(ClientAndServerBuildTheSameRocks)
-  {
-    const std::vector<Game::Rock> first = Game::BuildRockField();
-    const std::vector<Game::Rock> second = Game::BuildRockField();
-    Assert::IsTrue(first.size() > 60);
-    Assert::AreEqual(first.size(), second.size());
-    Assert::AreEqual(first.back().position.x, second.back().position.x);
-    Assert::AreEqual(first.back().position.y, second.back().position.y);
-  }
 };
 
-} // namespace GameTests
+} // namespace GameLogicTests

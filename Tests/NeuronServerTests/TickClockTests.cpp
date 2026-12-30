@@ -4,7 +4,7 @@
 
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
 
-namespace GameTests
+namespace NeuronServerTests
 {
 
 TEST_CLASS(TickClockTests)
@@ -29,4 +29,4 @@ public:
   }
 };
 
-} // namespace GameTests
+} // namespace NeuronServerTests

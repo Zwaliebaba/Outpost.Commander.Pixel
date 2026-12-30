@@ -10,6 +10,7 @@ The game will become a client and a server. For now both are combined in `Outpos
 
 Six static libraries, as in the table of AGENTS.md §2: `NeuronCore`, `NeuronServer` and `NeuronClient` for the engine, `GameCommon`, `GameLogic` and `GameApp` for the game. What a library may build on is enforced by `Build/CheckProjectFiles.py`, so a client library that reaches for server code fails the build.
 
+- **Tests follow the libraries.** Each library has its own test DLL in `Tests/<Library>Tests` (Stefan). It may use what its library may use, and the project check refuses more. So the drawing of `GameApp` is tested with a snapshot made by hand, which proves that a client needs nothing else.
 - **The server decides.** `GameLogic` plays the simulation in ticks of 1/120 second. `GameApp` draws and decides nothing.
 - **Two messages.** A `FlightCommand` goes to the server and a `FlightSnapshot` comes back. Both are plain structures in `GameCommon`. Today they are passed by a function call.
 - **What never changes is not sent.** Client and server each build the rocks from the same seed.

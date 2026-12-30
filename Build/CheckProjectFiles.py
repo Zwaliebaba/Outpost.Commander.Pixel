@@ -23,8 +23,8 @@ REQUIRED = {
     "WarningLevel": "Level4", "TreatWarningAsError": "true", "FloatingPointModel": "Precise",
     "EnableEnhancedInstructionSet": "AdvancedVectorExtensions2",
 }
-# Who may build on whom (ADR-004). The client side and the server side meet only in the executable and in the tests, so that the
-# two can become separate programs later.
+# Who may build on whom (ADR-004). The client side and the server side meet only in the executable, so that the two can become
+# separate programs later. The tests of a library may use that library and what it may build on.
 LIBRARIES = {
     "NeuronCore": set(),
     "NeuronServer": {"NeuronCore"},
@@ -112,14 +112,19 @@ def check_registration(project: Path) -> None:
 
 
 def check_edges(project: Path) -> None:
-    if project.stem not in LIBRARIES:
-        if project.stem != "OutpostCommander" and not project.stem.endswith("Tests"):
-            problems.append(f"{project.name}: add this library to LIBRARIES in CheckProjectFiles.py, with what it may build on.")
+    is_test = project.parent.parent.name == "Tests"
+    library = project.stem.removesuffix("Tests") if is_test else project.stem
+    if library not in LIBRARIES:
+        if is_test or project.stem != "OutpostCommander":
+            problems.append(f"{project.name}: {library} is not in LIBRARIES in CheckProjectFiles.py, with what it may build on.")
         return
+    if is_test != project.stem.endswith("Tests"):
+        problems.append(f"{project.name}: only test libraries end in Tests, and they live in Tests/<Library>Tests.")
+    allowed = LIBRARIES[library] | ({library, "Tests"} if is_test else set())
     references = {Path(node.attrib["Include"].replace("\\", "/")).stem for node in ET.parse(project).iter(MSBUILD + "ProjectReference")}
     includes = settings(project, "Debug").get("ClCompile/AdditionalIncludeDirectories", "")
     references |= set(re.findall(r"\$\(SolutionDir\)(\w+)", includes))
-    for name in sorted(references - LIBRARIES[project.stem]):
+    for name in sorted(references - allowed):
         problems.append(f"{project.name}: must not build on {name} (ADR-004).")
 
 
@@ -151,7 +156,7 @@ def check_names(path: Path) -> None:
 
 
 def main() -> int:
-    projects = sorted(ROOT.glob("*/*.vcxproj"))
+    projects = sorted([*ROOT.glob("*/*.vcxproj"), *ROOT.glob("Tests/*/*.vcxproj")])
     solutions = list(ROOT.glob("*.slnx"))
     if not projects or len(solutions) != 1:
         print("Expected one solution and at least one project.")
@@ -159,6 +164,10 @@ def main() -> int:
     solution = {p.attrib["Path"].replace("\\", "/") for p in ET.parse(solutions[0]).iter("Project")}
     for name in sorted(solution ^ {p.relative_to(ROOT).as_posix() for p in projects}):
         problems.append(f"{solutions[0].name}: {name} is not both on disk and in the solution.")
+
+    names = {project.stem for project in projects}
+    for name in sorted(LIBRARIES.keys() - {n.removesuffix("Tests") for n in names if n.endswith("Tests")}):
+        problems.append(f"{name}: no test library in Tests/{name}Tests.")
 
     line = re.search(r"^HeaderFilterRegex:\s*'(.*)'", (ROOT / ".clang-tidy").read_text(encoding="utf-8"), re.MULTILINE)
     header_filter = re.compile(line.group(1))

@@ -1,3 +1,0 @@
-#include "Resource.h"
-
-IDR_SPRITES RCDATA "../Art/Sprites.png"
