@@ -33,17 +33,19 @@ Going from hot to cold takes about six seconds. Large bodies block both shots an
 
 ## Orders and stations
 
+In the fighting test the crew takes no orders; see the note in [04-Combat.md](04-Combat.md). The first three rules below wait for that answer.
+
 - Each crewed station carries out **one order at a time**. An order is waiting, running, done or cancelled.
 - Replacing a running order loses its progress. So does losing the equipment it needs.
 - A station **without crew** keeps doing its basic job but takes no orders. That way no choice of crew can block the game.
-- Weapons fire by themselves at the marked target when it is inside their arc. One key holds all fire.
-- Guns cost heat, not ammunition. Only mines, decoys and beacons are counted.
+- Weapons fire when their key is pressed, at the locked target, in every direction. After a shot they need time before the next. A gun that is ready and has an enemy in sight always fires.
+- Guns cost heat, not ammunition.
 
 ## Damage
 
 1. The side that is hit is the side facing the shot.
 2. The shield takes it first, as one pool around the ship.
-3. Armour, where a ship has it, stops light weapons from that side completely.
+3. Armour, where a ship has it, takes three quarters of the damage of light weapons from that side.
 4. What is left damages the hull and the slot on that side. A slot is **working**, **damaged** (half effect) or **off**.
 5. Hull at zero: the ship is lost, and becomes a wreck.
 

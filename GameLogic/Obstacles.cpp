@@ -81,20 +81,16 @@ float XM_CALLCONV TurnTowards(float _headingRadians, FXMVECTOR _direction) noexc
   return XMScalarModAngle(std::atan2(direction.y, direction.x) - _headingRadians);
 }
 
-FlightInput XM_CALLCONV SteerTowards(const ShipState& _ship, FXMVECTOR _goal, std::span<const Rock> _rocks) noexcept
+XMVECTOR XM_CALLCONV DirectionAround(FXMVECTOR _here, FXMVECTOR _goal, float _radiusUnits, std::span<const Rock> _rocks) noexcept
 {
-  constexpr float SHIP_UNITS = 13.0F;
   constexpr float CLOSE_UNITS = 45.0F;
   constexpr float PUSH = 0.9F;
   constexpr float SIDESTEP = 0.6F; // Or it stops head-on in front of a rock.
-  constexpr float DEAD_ZONE_RADIANS = 0.06F;
-  constexpr float THRUST_ARC_RADIANS = 0.8F;
-  const XMVECTOR here = XMLoadFloat2(&_ship.position);
-  XMVECTOR wanted = XMVector2Normalize(XMVectorSubtract(_goal, here));
+  XMVECTOR wanted = XMVector2Normalize(XMVectorSubtract(_goal, _here));
   for (const Rock& rock : _rocks)
   {
-    const XMVECTOR offset = XMVectorSubtract(here, XMLoadFloat2(&rock.position));
-    const float gap = XMVectorGetX(XMVector2Length(offset)) - rock.radiusUnits - SHIP_UNITS;
+    const XMVECTOR offset = XMVectorSubtract(_here, XMLoadFloat2(&rock.position));
+    const float gap = XMVectorGetX(XMVector2Length(offset)) - rock.radiusUnits - _radiusUnits;
     if (gap < CLOSE_UNITS)
     {
       const XMVECTOR away = XMVector2Normalize(offset);
@@ -102,6 +98,15 @@ FlightInput XM_CALLCONV SteerTowards(const ShipState& _ship, FXMVECTOR _goal, st
       wanted = XMVectorAdd(wanted, XMVectorScale(push, PUSH * (1.0F - std::max(gap, 0.0F) / CLOSE_UNITS)));
     }
   }
+  return wanted;
+}
+
+FlightInput XM_CALLCONV SteerTowards(const ShipState& _ship, FXMVECTOR _goal, std::span<const Rock> _rocks) noexcept
+{
+  constexpr float SHIP_UNITS = 13.0F;
+  constexpr float DEAD_ZONE_RADIANS = 0.06F;
+  constexpr float THRUST_ARC_RADIANS = 0.8F;
+  const XMVECTOR wanted = DirectionAround(XMLoadFloat2(&_ship.position), _goal, SHIP_UNITS, _rocks);
   const float turn = TurnTowards(_ship.headingRadians, wanted);
   return {.thrust = std::abs(turn) < THRUST_ARC_RADIANS,
           .brake = false,

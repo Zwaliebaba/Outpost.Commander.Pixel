@@ -12,6 +12,10 @@
 #include "TickClock.h"
 #include "Window.h"
 
+#include <DirectXMath.h>
+
+#include <algorithm>
+#include <array>
 #include <chrono>
 #include <cstddef>
 #include <cstdint>
@@ -45,17 +49,25 @@ Game::FlightInput ReadInput(const Neuron::Window& _window) noexcept
   return input;
 }
 
-/// Adds the keys of this frame. What was pressed stays in the command until a tick has heard it.
-void ReadCommand(const Neuron::Window& _window, Game::BattleCommand& _command) noexcept
+/// The pixel of the scene below the mouse.
+DirectX::XMINT2 ScenePixelBelowMouse(const Neuron::Window& _window) noexcept
 {
-  _command.input = ReadInput(_window);
-  for (std::size_t i = 0; i < Game::STATION_COUNT; ++i)
+  const Neuron::ScenePlacement placement = Neuron::PlaceScene(_window.WidthPixels(), _window.HeightPixels());
+  const DirectX::XMINT2& mouse = _window.MousePosition();
+  const auto width = static_cast<std::int32_t>(Neuron::SCENE_WIDTH_PIXELS);
+  const auto height = static_cast<std::int32_t>(Neuron::SCENE_HEIGHT_PIXELS);
+  return {std::clamp((mouse.x - placement.x) / placement.scale, 0, width - 1),
+          std::clamp((mouse.y - placement.y) / placement.scale, 0, height - 1)};
+}
+
+std::array<bool, Game::WEAPON_COUNT> HeldGuns(const Neuron::Window& _window) noexcept
+{
+  std::array<bool, Game::WEAPON_COUNT> held{};
+  for (std::size_t i = 0; i < held.size(); ++i)
   {
-    _command.orders[i] = _command.orders[i] || _window.WasKeyPressed(static_cast<std::uint8_t>('1' + i));
+    held[i] = _window.IsKeyDown(static_cast<std::uint8_t>('1' + i));
   }
-  _command.nextTarget = _command.nextTarget || _window.WasKeyPressed(VK_TAB);
-  _command.toggleFire = _command.toggleFire || _window.WasKeyPressed('F');
-  _command.restart = _command.restart || _window.WasKeyPressed('R');
+  return held;
 }
 
 void Play(HINSTANCE _instance)
@@ -87,11 +99,27 @@ void Play(HINSTANCE _instance)
     {
       window.Close();
     }
-    ReadCommand(window, command);
+    const DirectX::XMINT2 mousePixel = ScenePixelBelowMouse(window);
+    command.input = ReadInput(window);
+    for (std::size_t i = 0; i < Game::WEAPON_COUNT; ++i)
+    {
+      const auto key = static_cast<std::uint8_t>('1' + i);
+      command.fire[i] = command.fire[i] || window.IsKeyDown(key) || window.WasKeyPressed(key);
+    }
+    if (window.WasMousePressed())
+    {
+      command.lockNearest = true;
+      command.lockPosition = view.WorldBelow(mousePixel);
+    }
+    command.lockNext = command.lockNext || window.WasKeyPressed(VK_TAB);
+    command.restart = command.restart || window.WasKeyPressed('R');
     for (std::uint32_t ticks = serverClock.Advance(frameSeconds); ticks > 0; --ticks)
     {
       server.Step(command);
-      command = {.input = command.input}; // Only now, because a short frame may have no tick to hear a key.
+      // What was pressed is forgotten only now, because a short frame may have no tick to hear it. What is held stays.
+      command = {};
+      command.input = ReadInput(window);
+      command.fire = HeldGuns(window);
     }
     const Game::BattleSnapshot snapshot = server.Snapshot();
 
@@ -100,7 +128,7 @@ void Play(HINSTANCE _instance)
     const std::uint32_t slot = graphics.FrameSlot();
     ID3D12GraphicsCommandList* commands = graphics.BeginFrame();
     scene.Begin(commands);
-    sprites.Draw(commands, slot, view.Build(snapshot));
+    sprites.Draw(commands, slot, view.Build(snapshot, mousePixel));
     scene.End(commands);
     presenter.Draw(commands);
     graphics.EndFrame();

@@ -20,7 +20,7 @@ ROCK_CELL, ROCK_TOP = 96, 240
 ROCK_SIZES = (32, 21, 12)
 ROCK_VARIANTS = 3
 GRID_X, GRID_Y = 960, 240
-BEACON_X, BEACON_Y, BEACON_WIDTH, BEACON_HEIGHT = 1024, 240, 32, 40
+MINE_X, MINE_Y, MINE_WIDTH, MINE_HEIGHT = 1024, 240, 32, 40
 ARROW_X, ARROW_Y, ARROW_CELL = 960, 288, 12
 FONT_X, FONT_Y = 0, 336
 PLANET_X, PLANET_Y, PLANET_SIZE = 0, 352, 440
@@ -105,14 +105,15 @@ def rock(size, seed):
     return np.where(x**2 + (y * 1.15) ** 2 + (z * 1.3) ** 2 < limit, ROCK, 0).astype(np.uint8)
 
 
-def beacon():
+def mine():
+    """A small ball with spikes and a lamp on top."""
     x, y, z = np.meshgrid(*[np.arange(-14, 14) + 0.5] * 3, indexing="ij")
-    r = np.hypot(x, y)
+    r = np.sqrt(x**2 + y**2 + z**2)
     a = np.zeros(x.shape, np.uint8)
-    a[(r < 5) & (abs(z + 4) < 3)] = HULL
-    a[(r < 7) & (abs(z + 4) < 0.8)] = DARK
-    a[(r < 1.2) & (z > -2) & (z < 8)] = DARK
-    a[(r**2 + (z - 9) ** 2) < 7] = LAMP
+    a[(r < 9) & ((abs(x) < 1.2) & (abs(y) < 1.2) | (abs(x) < 1.2) & (abs(z) < 1.2) | (abs(y) < 1.2) & (abs(z) < 1.2))] = GREEN
+    a[r < 6] = DARK
+    a[(r < 6.6) & (abs(z) < 1)] = GREEN
+    a[x**2 + y**2 + (z - 7) ** 2 < 6] = LAMP
     return a
 
 
@@ -271,7 +272,7 @@ def main():
         for variant in range(ROCK_VARIANTS):
             cell = draw(rock(size, 3 + i * ROCK_VARIANTS + variant), ROCK_CELL, ROCK_CELL)
             place(cell, (i * ROCK_VARIANTS + variant) * ROCK_CELL, ROCK_TOP)
-    place(draw(beacon(), BEACON_WIDTH, BEACON_HEIGHT), BEACON_X, BEACON_Y)
+    place(draw(mine(), MINE_WIDTH, MINE_HEIGHT), MINE_X, MINE_Y)
 
     # One grid cell: only its two upper edges, so that neighbouring cells never draw a line twice.
     for i in range(32):

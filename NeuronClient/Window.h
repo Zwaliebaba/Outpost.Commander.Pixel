@@ -2,13 +2,15 @@
 
 #include "framework.h"
 
+#include <DirectXMath.h>
+
 #include <array>
 #include <cstdint>
 
 namespace Neuron
 {
 
-/// One window and its keyboard. It opens as a borderless window over the whole display; F11 switches to a window with a frame and back.
+/// One window, its keyboard and its mouse. It opens as a borderless window over the whole display; F11 switches to a window with a frame and back.
 class Window
 {
 public:
@@ -53,6 +55,17 @@ public:
     return m_keysPressed[_virtualKey];
   }
 
+  /// Where the mouse is, in pixels of the window.
+  [[nodiscard]] const DirectX::XMINT2& MousePosition() const noexcept
+  {
+    return m_mousePosition;
+  }
+  /// True only in the frame in which the left button went down.
+  [[nodiscard]] bool WasMousePressed() const noexcept
+  {
+    return m_wasMousePressed;
+  }
+
 private:
   static LRESULT CALLBACK HandleMessage(HWND _window, UINT _message, WPARAM _wide, LPARAM _long) noexcept;
   void ToggleFullScreen() noexcept;
@@ -63,6 +76,8 @@ private:
   bool m_open = true;
   bool m_fullScreen = false;
   WINDOWPLACEMENT m_windowedPlacement{}; // Where the framed window goes back to.
+  DirectX::XMINT2 m_mousePosition{};
+  bool m_wasMousePressed = false;
   std::array<bool, KEY_COUNT> m_keysDown{};
   std::array<bool, KEY_COUNT> m_keysPressed{};
 };

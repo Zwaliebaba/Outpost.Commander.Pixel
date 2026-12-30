@@ -4,7 +4,7 @@ Status: 30 December 2026
 
 ## Decide next
 
-No questions from the design are open at the moment. What is marked *proposed* in the other documents can still be changed.
+One question is open: what the crew does during a fight, now that it takes no orders ([04-Combat.md](04-Combat.md)). What is marked *proposed* in the other documents can still be changed.
 
 ## Decision log
 
@@ -56,3 +56,4 @@ No questions from the design are open at the moment. What is marked *proposed* i
 | 30-12-2026 | **The next step** of the first test is fighting without the pause: two Raiders, heat, cover, and orders that run while the fight goes on. Rejected for now: two ships over a network; rewriting the design first | Stefan's choice |
 | 30-12-2026 | **Textures** are DDS files, and rendering is Direct3D 12 | Stefan's choice. Uncompressed, because block compression damages pixel art. See [ADR-003](ADR/ADR-003-sprite-sheet.md) |
 | 30-12-2026 | **Tests.** Every library has its own test DLL, `<Library>Tests`, in the folder `Tests` | Stefan's choice |
+| 30-12-2026 | **How you shoot.** Tab or a click locks a target, and 1 to 4 each fire a gun at it, with a time to wait. The guns turn by themselves. Replaces the cannon that fired by itself and the four crew orders. Rejected: aiming with the mouse; guns that point forward | Stefan's choice after playing: the first version was too complex, and the cannon did not fire all the time. What the crew does in a fight is open again. See [04-Combat.md](04-Combat.md) |

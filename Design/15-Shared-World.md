@@ -10,13 +10,13 @@ This decision came after most of the design. The rest was made for one player, s
 
 ## What holds
 
-The Wren and its steering, the look, the interface in flight, equipment slots on fixed hulls, heat and cover, the crew stations, no experience points, Farshield, the Raiders and the Quiet. Heat and cover gain something new: one commander can run hot to draw the Raiders while another comes in cold. Losing a ship as a wreck also fits, provided that nobody else can empty it.
+The Wren and its steering, the look, the interface in flight, equipment slots on fixed hulls, heat and cover, no experience points, Farshield, the Raiders and the Quiet. Heat and cover gain something new: one commander can run hot to draw the Raiders while another comes in cold. Losing a ship as a wreck also fits, provided that nobody else can empty it.
 
 ## What breaks
 
 | Decision so far | Problem with many players | Proposal |
 |---|---|---|
-| **Command pause** | Nobody can stop the world for the others | Shared space has no pause. You give orders while the fight goes on. Orders already take seconds, so the skill of looking ahead stays; the calm to think does not |
+| **Command pause** | Nobody can stop the world for the others | Shared space has no pause. Giving crew orders while the fight goes on was tried and was too much; you now lock a target and fire four guns at it |
 | **You save the outpost, you find the device** | A thousand commanders cannot all be the only one | The story is your own, in places only you and your group enter |
 | **Stranded after the jump** | You also lose sight of your friends for hours | The far side is a shared region too, and everyone there is stranded as well |
 | **The Raider attack is always stopped, then you decide who gets the devices** | One world cannot have everybody's ending | The choice changes your own story, not the world |
@@ -56,6 +56,6 @@ The split into libraries was right for this. Two things in it are not ready, and
 
 ## Proposed order
 
-1. Finish the first test for one player, but **without building the pause first**. Test the fight with orders that run on, because that is what a shared world needs.
+1. Finish the first test for one player, but **without building the pause first**. That is built, and simpler than planned: lock a target and fire.
 2. Then the riskiest technical piece, small: two ships on two computers, flying around the same rocks with a realistic delay. If that does not feel good, nothing after it matters.
 3. Only then accounts, storage and a world that remains.
