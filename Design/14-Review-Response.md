@@ -20,7 +20,7 @@
 | **D14** Fair weaknesses and adapting enemies | Right | Duration and effect of each weakness; enemies adapt to one habit. [10](10-Part-1.md), [04](04-Combat.md) |
 | **D15** Parts 2 and 3 as full missions | Partly, on purpose | How the device works and the arrival are fixed. The missions follow after the first test, the order the review itself recommends |
 | **D16** Finding the Quiet too early | Right | Neutral answer before the device, and jamming looks different. [07](07-Story-and-Crew.md) |
-| **D17** Interface at 640×360 | Right | A list of what must be readable. A drawn study is still to be made. [06](06-Art-Direction.md) |
+| **D17** Interface at 640×360 | Right | Drawn in flight and during the pause, with what it shows. [06](06-Art-Direction.md) |
 | **D18** Keep the length provisional | Not taken over | Stefan decided on 10 to 15 hours. The cost is measured in the first test. [13](13-First-Test.md) |
 | **D19** Clocks and saving | Right | Three clocks, none hidden. [11](11-Rules.md) |
 | **D20** Sound and response | Right | A short table. [06](06-Art-Direction.md) |
