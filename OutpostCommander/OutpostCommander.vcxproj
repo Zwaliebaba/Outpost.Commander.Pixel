@@ -130,6 +130,7 @@
     <Image Include="Assets\Square44x44Logo.targetsize-24_altform-unplated.png" />
     <Image Include="Assets\Square44x44Logo.targetsize-48_altform-lightunplated.png" />
     <Image Include="Assets\StoreLogo.png" />
+    <Image Include="Assets\Textures\Wren.dds" />
     <Image Include="Assets\Wide310x150Logo.scale-200.png" />
     <Content Include="Assets\Textures\Sprites.dds">
       <Link>Assets\Textures\Sprites.dds</Link>
