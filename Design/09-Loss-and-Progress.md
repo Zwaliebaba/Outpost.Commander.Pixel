@@ -29,7 +29,7 @@ The hull can be towed home and repaired. Leave it, and you build it again from t
 
 ## How the player gets stronger
 
-There are no experience points. Progress has four forms, and only the first is a number:
+There are no experience points or levels (decided, Q17). Progress has four forms, and only the first is a number:
 
 1. **Reach:** a larger grid, more beacons, further regions.
 2. **Options:** more hulls, more equipment, more escorts.

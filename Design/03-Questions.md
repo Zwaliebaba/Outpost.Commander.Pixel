@@ -4,7 +4,7 @@ Status: 30 December 2026
 
 ## Decide next
 
-**Q17. No experience points or levels?** *Recommendation: none; growth through ships, equipment, crew and knowledge.*
+No questions from the design are open at the moment. What is marked *proposed* in the other documents can still be changed.
 
 ## Decision log
 
@@ -34,3 +34,4 @@ Status: 30 December 2026
 | 30-12-2026 | **Q8.** The game is 10 to 15 hours long. Rejected: 5 to 6 hours; 25 hours or more | Stefan's choice |
 | 30-12-2026 | **Light and shade** are only for the looks. Rejected: a rule of play | Stefan's choice. Heat and cover are proposed as the new source of tactics, see [02-Ideas.md](02-Ideas.md) |
 | 30-12-2026 | **The repository** stays public, story included | Stefan's choice |
+| 30-12-2026 | **Q17.** No experience points or levels. Rejected: levels for the commander; levels for the crew only | Stefan's choice; growth through ships, equipment, crew and knowledge |
