@@ -176,7 +176,7 @@ The game will become a client and a server. Today both live in one executable; t
 
 **Filters are functional.** A `.filters` file groups a project by what the code *does* — `Rendering`, `Audio`, `Input`, `Shader` — never by what kind of file it is. The Visual Studio defaults `Source Files`, `Header Files` and `Resource Files` are deleted when a project is created and never come back, and a `.h` sits in the same filter as its `.cpp`.
 
-**There are no vendored SDKs.** The build depends on the Windows SDK, the MSVC standard library and NuGet packages from Microsoft, and on nothing else. See R14. `OutpostCommander/packages.config` names the packages, and Visual Studio or `nuget restore` puts them in `packages/`, which is never committed.
+**There are no vendored SDKs.** The build depends on the Windows SDK, the MSVC standard library and NuGet packages from Microsoft, and on nothing else. See R14. The `packages.config` beside a project names the packages it uses, and Visual Studio or `nuget restore` puts them in `packages/`, which is never committed.
 
 **Build and IDE output is never committed** — `x64/`, `.vs/`, `*.user`, and anything a build step generates.
 
@@ -246,7 +246,7 @@ How the renderer gets there — passes, render targets, scaling and filtering, w
 
 **R13 — Math is DirectXMath, used directly.** No vector, matrix or angle types of our own, and no wrapper around `XMVECTOR`: not a class, not an alias, not overloaded operators. Store `XMFLOAT2`, `XMFLOAT3`, `XMINT2` and the like in structures and members; load into `XMVECTOR` to compute, and store the result. A function that takes vectors uses `XM_CALLCONV` with `FXMVECTOR` parameters. Free functions that compute something about the game, such as the isometric view, are fine. In a `.cpp`, name what you use with `using DirectX::XMVECTOR;` rather than opening the whole namespace (R10).
 
-**R14 — Nothing from third parties.** The Windows SDK, the MSVC standard library, and NuGet packages published by Microsoft ([ADR-005](Design/ADR/ADR-005-msix-and-microsoft-packages.md)). If you believe something is unavoidable, propose it in your report with what it buys and what it costs — do not add it. This is a closed list, not a high bar.
+**R14 — Nothing from third parties.** The Windows SDK, the MSVC standard library, and NuGet packages published by Microsoft ([ADR-005](Design/ADR/ADR-005-msix-and-microsoft-packages.md), [ADR-006](Design/ADR/ADR-006-msquic-and-pix.md)). If you believe something is unavoidable, propose it in your report with what it buys and what it costs — do not add it. This is a closed list, not a high bar.
 
 **It binds what the executable is built from, not what a development tool needs.** Scripts under `Build/` and `Tools/` never ship and never link, so a baker that needs Pillow does not reopen this rule. **Third-party *content* is a different question and it is the owner's**: art, fonts and sound are allowed, and anything under a licence needs the owner's approval before it lands, with the licence text travelling with the bytes.
 

@@ -8,7 +8,7 @@
 
 ## Decision
 
-**NuGet packages published by Microsoft are allowed. Nothing else is.** Every new one gets an ADR that says what it buys. Today there are three, all of them build tools that the game does not call:
+**NuGet packages published by Microsoft are allowed. Nothing else is.** Every new one gets an ADR that says what it buys. The first three are build tools that the game does not call. [ADR-006](ADR-006-msquic-and-pix.md) adds two that it will:
 
 | Package | What it is for |
 |---|---|

@@ -16,6 +16,9 @@
     <Filter Include="Shader">
       <UniqueIdentifier>{613916AA-A18D-5294-8D6F-3E1118566925}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Project Files">
+      <UniqueIdentifier>{37BCA75F-F827-58D6-9D84-37C155586A40}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="pch.h">
@@ -86,6 +89,8 @@
     </FXCompile>
   </ItemGroup>
   <ItemGroup>
-    <None Include="packages.config" />
+    <None Include="packages.config">
+      <Filter>Project Files</Filter>
+    </None>
   </ItemGroup>
 </Project>
