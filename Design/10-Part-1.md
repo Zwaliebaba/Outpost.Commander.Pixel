@@ -6,13 +6,13 @@ Status: proposed, 30 December 2026. Works out assignments 1 to 5 of [07-Story-an
 
 | # | Assignment | Time | New for the player | New enemy | Outpost after it |
 |---|---|---|---|---|---|
-| 1 | Recover the outpost | 35 min | Flying, sunlight and shade, scanning, choosing cargo | Ram | Generator, hangar, first window |
-| 2 | Escort the supply ship | 25 min | Command pause, planning a route | Lurker | Living quarters, workshop |
+| 1 | Recover the outpost | 45 min | Flying, sunlight and shade, scanning, choosing cargo | Ram | Generator, hangar, first window |
+| 2 | Escort the supply ship | 20 min | Command pause, planning a route | Lurker | Living quarters, workshop |
 | 3 | The missing courier | 60 min | Beacons, reading signals, a second hull | Magpie | Tower, second berth |
 | 4 | Break the blockade | 60 min | Escorts, disabling ships | Static | Brig |
 | 5 | The Raider outpost | 75 min | Everything together | Their commander | Laboratory |
 
-That is a good four hours, plus roughly forty minutes of free exploring. It puts the jump between hour four and five, as intended.
+That is 4 hours and 20 minutes, plus roughly forty minutes of free exploring. It puts the jump around hour five, about 40% of a game of twelve hours.
 
 Between assignments the player is free. There is always at least one signal that has nothing to do with the story, and no assignment waits with a clock running.
 
@@ -32,7 +32,7 @@ Why was this place raided? Each assignment answers it and makes the answer less 
 
 ## 1. Recover the outpost
 
-*Outpost Orbit. Minutes 0 to 35, worked out in [08-First-Hour.md](08-First-Hour.md).*
+*Outpost Orbit. Minutes 0 to 45, worked out in [08-First-Hour.md](08-First-Hour.md).*
 
 **Order.** Farshield has a list of lost outposts and too few people. This one gets one small ship, five people and a supply ship in a few days. Thirty years ago the messages from here simply stopped.
 
@@ -46,7 +46,7 @@ Why was this place raided? Each assignment answers it and makes the answer less 
 
 ## 2. Escort the supply ship
 
-*The Belt. Minutes 35 to 60 and a little beyond.*
+*The Belt. Minutes 45 to 65.*
 
 **What you do.** Bring the freighter in along one of three routes. In the open you are seen and have energy. Behind the asteroids you are hidden and a Lurker is waiting. If you clear the route first, the freighter arrives later and a second scout has time to call for help.
 
@@ -97,7 +97,7 @@ It has been on the map since the player first saw it, possibly as early as assig
 | **Shaded approach** | Watch how their rock turns: every hour the hangar side is dark | You arrive unseen |
 | **Empty hangar** | Attack a beacon of theirs, and see how many come | Half of the fighters are gone |
 
-One makes it nearly impossible, two hard, four a triumph. **None of them is required.**
+One makes it nearly impossible, two hard, four a triumph. Without any it fails. **No particular one is required**, so every player has their own way in.
 
 **The fight.** Three phases, each with a pause to think: approach, breaking through, and the commander, who has watched you during the previous assignments. Whatever you did most, they have an answer to. If you always came through the shade, there is light there now.
 
@@ -140,7 +140,7 @@ There is one in every area of part 1, and nobody mentions them: beside the first
 
 - *The access card in a Lurker after thirty years* was strange. It now has a reason: the Raiders still use it, because nobody ever changed the codes.
 - *The brig needs a prisoner*, so it is only built if you take one. An outpost that looks different for each player suits the game better than one that is always complete.
-- *Five hulls in part 1 are too many.* There are two, Wren and Lantern, and Shrike as a blueprint for those who explore. The others follow in parts 2 and 3.
+- *Five hulls in part 1 are too many.* There are two, Wren and Lantern, and Shrike as a blueprint in the Graveyard for those who explore off the courier's route. The others follow in parts 2 and 3.
 
 **Three risks remain.**
 

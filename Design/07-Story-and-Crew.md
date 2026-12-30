@@ -87,7 +87,7 @@ This is the best moment in the game, so nothing may give it away: not the traile
 
 **After the jump everything you built is gone.** That is exciting for an hour and frustrating after five. So part 2 is shorter than part 1, your ship and equipment come along, and from assignment 9 there is contact with home.
 
-**The turning point comes late.** Players who stop after three hours never see it. Aim for the jump at about 40% of the story, around hour four or five, and keep part 1 good enough to stand on its own.
+**The turning point comes late.** Players who stop after three hours never see it. Aim for the jump at about 40% of the story, around hour five, and keep part 1 good enough to stand on its own.
 
 **The Raiders could disappear in part 2.** Assignment 10 brings them back, and shows that the attack on Earth is larger than it seemed.
 
