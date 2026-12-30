@@ -27,18 +27,35 @@ An object behind a large body uses the same sprite with a darker, bluer palette.
 
 **Heat, on the other hand, must be readable.** Engines and weapons glow from blue through white to orange as they get hotter, on every ship and in the same steps. Orange for heat must stay clearly different from the red of the Raiders.
 
-## What must be readable in flight
+## Interface
 
-The studies show no interface yet, and the outpost alone fills more than half the width. So the interface stays small and grows only during the pause.
+Proposed. The interface stays small in flight and grows only during the pause. Both pictures show the same moment, at the real size of 640×360 and with the ship in the middle, where the camera keeps it in the game.
 
-| In flight | Added during the pause |
+![The interface in flight](Images/study-interface-flight.png)
+
+**In flight** it takes about 7% of the screen. Bottom left is your ship with its six slots, shield, hull and heat. Bottom right is the scanner, drawn as an ellipse so directions match the picture. Running orders appear at the bottom only while they run. An arrow at the edge points to anything important outside the picture.
+
+![The interface during the command pause](Images/study-interface-pause.png)
+
+**During the pause** it takes about 25%. Energy and all six stations appear, and the target gets the same outline as your own ship, so you can pick a slot. In this example the Ram is armoured in front. Renn has the order to fire at the stern, and the dotted route shows how you get there. The diamond marks where you will be in four seconds, when the order is ready.
+
+| Sign | Meaning |
 |---|---|
-| A small outline of your ship with the state of each slot | The same outline of the target, to pick a slot |
-| Shield, hull, and heat as one colour scale | The four energy units and where they go |
-| Running orders as bars | All six stations and their orders |
-| Arrows at the edge for targets outside the picture | Weapon arc and route |
+| Corner angles | Enemy |
+| Chevron below the ship | Friend |
+| Question mark | Unknown signal |
+| Filled, half, crossed out, hollow slot | Working, damaged, off, empty |
 
-Friend and enemy differ in shape of the marker, not only in colour. The nose of your ship must be recognisable in every facing, also behind a rock.
+### What the study shows
+
+- **It is readable.** Capitals are seven pixels high, which is 21 on a full HD screen. That leaves room for about four words per line in a panel, so orders and names must be short.
+- **Shape has to carry the meaning.** In a simulation of the most common colour blindness, the green of friends and the red of Raiders become nearly the same yellow. The signs above still tell them apart; the colours on the hulls do not.
+- **The outpost needs a camera rule.** With the ship in the middle, the outpost only fits in part. The camera should shift towards it when you come close.
+- **The pause covers the bottom of the picture.** The freighter partly disappears behind the stations here. Looking around during the pause is therefore a necessity, not an extra.
+- **A quiet patch is too hard to see.** There is one in the scanner in the first picture, left of the middle, and it is nearly invisible. Moving noise will help, but the patch must be larger or the noise denser, because the first clue to the Quiet depends on it.
+- **Text needs a dark backing** wherever it can lie over a planet or the outpost.
+
+**What it does not answer.** A still picture cannot show whether you can follow all this while flying. The Ram also still uses the general Raider model, so its armour cannot be read from the ship itself yet.
 
 ## Sound and response
 

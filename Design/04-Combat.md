@@ -1,6 +1,6 @@
 # Combat
 
-Status: the form is decided (Q2: real time with a command pause). The exact rules are in [11-Rules.md](11-Rules.md). The details below are proposed, 30 December 2026.
+Status: real time with a command pause (Q2) and heat and cover as the source of tactics are decided. The details below are proposed, 30 December 2026. The exact rules are in [11-Rules.md](11-Rules.md).
 
 ## What the player does
 
