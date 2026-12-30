@@ -28,6 +28,8 @@ The first version had a cannon that fired by itself and four crew orders. Stefan
 | Right button, hold and let go | Heavy shot, stronger the longer you hold, up to 0.9 seconds. Armor does not stop it. The ship turns half as fast while it charges | 30 heat |
 | E | Missile. It follows a Raider and breaks off its attack | 7 seconds |
 
+**Stefan's verdict on 30 December 2026: much better, and the difficulty is about right.** This way of fighting stays.
+
 **The rhythm is read, dodge, punish.** A Ram marks the path of its charge in red and a Lurker the line of its shots, 0.7 seconds before it comes, and from then on the mark does not change. Whoever is outside it is safe, and a test guards that promise. After an attack a Raider is OPEN for about two seconds: its armor does not count and every hit does 1.6 times the damage. Never more than two attack at once, and never start together.
 
 **Heat is the one limit.** At 100 the ship overheats, and until it has cooled to 25 the cannon only stutters. It never falls silent, because a held button that does nothing feels broken. The ring around the mouse shows the heat, and the two lines below the ship show shield and hull.
@@ -38,7 +40,7 @@ The first version had a cannon that fired by itself and four crew orders. Stefan
 
 **Not in this step:** crew orders, damaged slots, energy to divide, escorts, disabling and boarding, wrecks and salvage. A lost ship means starting again.
 
-All numbers stand at the top of `GameLogic/Battle.cpp` and `GameLogic/Raider.cpp`. An automatic pilot that reacts after a quarter of a second and makes small mistakes played 24 fights in each way:
+The numbers of the ship and its guns stand at the top of `GameCommon/CombatShip.cpp`, those of the fight in `GameLogic/Battle.cpp` and those of the Raiders in `GameLogic/Raider.cpp`. An automatic pilot that reacts after a quarter of a second and makes small mistakes played 24 fights in each way:
 
 | How it plays | Won | Average length | Times hit |
 |---|---|---|---|
@@ -50,7 +52,7 @@ All numbers stand at the top of `GameLogic/Battle.cpp` and `GameLogic/Raider.cpp
 | Stands still | 9 | 23 | 8.7 |
 | Does not dodge | 1 | 19 | 7.1 |
 
-**So dodging decides the fight, and that is the point of this version.** The burst is for whoever reacts late. Two things are weaker than hoped. Holding the cannon all the time does not lose, it only takes a quarter longer. And whoever sees every mark is almost never hit, so a practiced player may find this fight too easy. Both are left as they are until a person has played it: the last two versions failed on being too much, not too easy.
+**So dodging decides the fight, and that is the point of this version.** The burst is for whoever reacts late. Two things are weaker than hoped. Holding the cannon all the time does not lose, it only takes a quarter longer. And whoever sees every mark is almost never hit, so a practiced player may find this fight too easy. Both stay as they are, because Stefan found the difficulty about right.
 
 What to look for while playing:
 
@@ -58,6 +60,39 @@ What to look for while playing:
 2. Does the ship point where you want it, or are you fighting the ship?
 3. Did you look at the ship or at the edge of the screen?
 4. Do you want to press R again?
+
+**Step 3 is built: two ships over a network.** Up to four copies of the game fly around the same rocks and fight the same Raiders. How it works is in [ADR-007](ADR/ADR-007-two-ships-over-a-network.md).
+
+![Two ships in one fight: the other commander is blue](Images/network-test.png)
+
+| Key | What it does |
+|---|---|
+| F1 | Play alone |
+| F2 | Be the server. You also play yourself |
+| F3 | Join a server: type its address and press Enter. 127.0.0.1 is this computer |
+| F5, F6 | 50 ms less or more delay, up to 500. Also works alone |
+| F7 | Lose 0, 5 or 10 of every 100 messages |
+| F8 | Prediction off and on, to feel what it does |
+
+The upper right corner shows how long an answer takes. Shots pass through friends. Whoever loses their ship gets a new one with R while the others fight on.
+
+The automatic pilot played 12 fights at each delay and won them all, also with 5 to 10 of every 100 messages lost:
+
+| Added delay, there and back | Time until the server answers |
+|---|---|
+| 0 ms | 25 ms |
+| 50 | 79 |
+| 100 | 129 |
+| 200 | 237 |
+| 300 | 345 |
+
+At 200 ms it was hit 0.3 times per fight with prediction and 1.8 times without. **Two things to know.** Two commanders win in about 25 seconds and four in 17, so the fight does not grow with the number of players yet. And after a hit by a Ram at 200 ms the ship can jump visibly once, because the client cannot know about the hit.
+
+What to look for while playing:
+
+1. At which delay does it stop feeling good, and what goes wrong first: steering, dodging or aiming?
+2. Does the other ship move smoothly?
+3. Is fighting side by side more fun than alone, or only busier?
 
 ## The starting Wren
 
@@ -86,7 +121,7 @@ The **Lantern** follows later: nose, two spine slots, belly, stern, no flanks, a
 
 1. **Is flying and turning towards a target fun?** In a fight the nose follows the mouse.
 2. **Do players understand heat and cover without explanation?** Can they say why they were seen?
-3. **Can you fly, watch and shoot at the same time?** Crew orders were too much, and so were four guns. Whether a crew that only talks is enough is open.
+3. **Can you fly, watch and shoot at the same time?** Crew orders were too much, and so were four guns. The crew talks, and the officer on duty decides what E does (decided, not built).
 4. **Can everything be read at 640×360?** Direction, friend or enemy, damaged slot, running order.
 5. **Does carrying something heavy home feel exciting or slow?**
 6. **Does losing the ship lead to a plan or to frustration?**

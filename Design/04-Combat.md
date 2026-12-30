@@ -1,10 +1,12 @@
 # Combat
 
-Status: real time with a command pause (Q2) and heat and cover as the source of tactics are decided. The details below are proposed, 30 December 2026. The exact rules are in [11-Rules.md](11-Rules.md).
+Status: heat and cover as the source of tactics are decided, and so is that **no fight has a pause**. The details below are proposed, 30 December 2026. The exact rules are in [11-Rules.md](11-Rules.md).
 
-> **Changed by the first test (decided, Stefan, 30 December 2026).** The nose follows the mouse, the guns fire forward, and attacks are marked in space before they come. In the fighting test there are no orders to six stations: they were too much to do while flying. The stations below are the older proposal, and which of them come back is open. What is built is described in [13-First-Test.md](13-First-Test.md), and the reasons in [16-Fight-Controls.md](16-Fight-Controls.md).
+> **Changed by the first test (decided, Stefan, 30 December 2026).** The nose follows the mouse, the guns fire forward, and attacks are marked in space before they come. In the fighting test there are no orders to six stations: they were too much to do while flying. The pause and the stations below are the older proposal, and they do not come back. What is built is described in [13-First-Test.md](13-First-Test.md), and the reasons in [16-Fight-Controls.md](16-Fight-Controls.md).
 >
-> **What this brings back:** the ship's direction decides again what you can shoot. **What stays thin:** the crew only talks in a fight, which is less than the feeling of command that this document describes.
+> **What this brings back:** the ship's direction decides again what you can shoot. **What the crew does (decided):** they talk, and the officer on duty decides what E does and what is called out. You choose that officer before the fight, so there is no extra key. Command moves to before the fight: whom you put on duty is your plan.
+>
+> A proposal for the choice: Suri on the scanner shows every Raider for a few seconds, also behind rocks. The engine room throws out all heat at once. The gunner fires the missile, as in the test. Each also calls out something the others do not. **The risk** is that one of the three is always the best. It only works when the assignment asks for a different one now and then.
 
 ## What the player does
 
@@ -98,7 +100,7 @@ Keyboard and mouse first (decided, Q11). Steering and shooting are decided; the 
 
 The guns point forward, and a shot that nearly hits is helped. The skill is in reading the marks, in getting out of them, and in striking while a Raider is open.
 
-This replaces turning with A and D, which Stefan had chosen before there was a fight, and the locked target. The known weak point is that flying away means not shooting. The pause needs another key where it exists, because Space is taken. All keys can be changed.
+This replaces turning with A and D, which Stefan had chosen before there was a fight, and the locked target. The known weak point is that flying away means not shooting. All keys can be changed.
 
 ## To be tested first
 

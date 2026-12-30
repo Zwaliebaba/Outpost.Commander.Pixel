@@ -4,7 +4,7 @@ Status: 30 December 2026
 
 ## Decide next
 
-One question is open: what the crew does during a fight, now that it takes no orders ([04-Combat.md](04-Combat.md)). What is marked *proposed* in the other documents can still be changed.
+No question is open. The next one comes from playing: **at which delay does flying and fighting stop feeling good?** ([13-First-Test.md](13-First-Test.md)). What is marked *proposed* in the other documents can still be changed.
 
 ## Decision log
 
@@ -59,3 +59,10 @@ One question is open: what the crew does during a fight, now that it takes no or
 | 30-12-2026 | **How you shoot.** Tab or a click locks a target, and 1 to 4 each fire a gun at it, with a time to wait. The guns turn by themselves. Replaces the cannon that fired by itself and the four crew orders. Rejected: aiming with the mouse; guns that point forward | Stefan's choice after playing: the first version was too complex, and the cannon did not fire all the time. What the crew does in a fight is open again. See [04-Combat.md](04-Combat.md) |
 | 30-12-2026 | **How you steer a fight.** The nose follows the mouse, W flies there, A and D slide, Space is a burst out of the way. The left button fires forward, the right button charges a heavy shot, E uses the one special slot. Attacks are marked in space, and leave the Raider open. Heat is the one limit. Replaces turning with A and D, and the locked target with guns on 1 to 4. Rejected: flying one way and shooting another; commanding the helm; playing all three side by side | Stefan's choice from [16-Fight-Controls.md](16-Fight-Controls.md), after playing two versions that did not satisfy |
 | 30-12-2026 | **Packages.** NuGet packages from Microsoft are allowed, and the game is packaged as MSIX | Stefan's choice. See [ADR-005](ADR/ADR-005-msix-and-microsoft-packages.md) |
+| 30-12-2026 | **The fight with the mouse stays**, and its difficulty is about right | Stefan, after playing: "much better" |
+| 30-12-2026 | **The next step** is two ships over a network, over msQUIC, with an adjustable delay | Stefan's choice. See [ADR-007](ADR/ADR-007-two-ships-over-a-network.md) |
+| 30-12-2026 | **No pause in any fight**, also not in your own assignments. Ends Q2, the command pause | Stefan's choice; one way of fighting everywhere |
+| 30-12-2026 | **The crew in a fight.** They talk, and the officer on duty decides what E does and what is called out. You choose that officer before the fight, so there is no extra key | Stefan's choice. See [04-Combat.md](04-Combat.md) |
+| 30-12-2026 | **Windows 11 and Windows Server 2022 or newer**, for the game and for the server. No Windows 10, no Linux | Stefan's choice; that is what msQUIC with Windows' own encryption needs |
+| 30-12-2026 | **What sharing the world gives on day one.** Traces of others, such as beacons and wrecks, and fighting side by side. Everyone gets their own find | Stefan's choice. Refines "not on day one" above. See [15-Shared-World.md](15-Shared-World.md) |
+| 30-12-2026 | **After the story: a frontier that shifts.** Raiders take and lose regions, signals move, and all commanders push the front together | Stefan's choice |
