@@ -1,11 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <ClCompile Include="pch.cpp" />
-    <ClCompile Include="Main.cpp" />
+    <ClCompile Include="pch.cpp">
+      <Filter>App</Filter>
+    </ClCompile>
+    <ClCompile Include="Main.cpp">
+      <Filter>App</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="pch.h" />
+    <ClInclude Include="pch.h">
+      <Filter>App</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Image Include="Assets\Wide310x150Logo.scale-200.png">
@@ -29,7 +35,9 @@
     <Image Include="Assets\LockScreenLogo.scale-200.png">
       <Filter>Assets</Filter>
     </Image>
-    <Image Include="Assets\Square44x44Logo.targetsize-48_altform-lightunplated.png" />
+    <Image Include="Assets\Square44x44Logo.targetsize-48_altform-lightunplated.png">
+      <Filter>Assets</Filter>
+    </Image>
     <Content Include="Assets\Textures\Sprites.dds">
       <Filter>Assets\Textures</Filter>
       <Link>Assets\Textures\Sprites.dds</Link>
@@ -37,6 +45,9 @@
     </Content>
   </ItemGroup>
   <ItemGroup>
+    <Filter Include="App">
+      <UniqueIdentifier>{0d5e0f5c-5d0a-4a4e-9c53-7a1b6c2f9e10}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Assets">
       <UniqueIdentifier>{4806ec71-7174-463a-9109-8cce7a0cd98d}</UniqueIdentifier>
     </Filter>
@@ -46,14 +57,6 @@
     <Filter Include="Assets\Textures">
       <UniqueIdentifier>{5276b9ed-634d-4cef-a6f2-26a6a1e80cbd}</UniqueIdentifier>
     </Filter>
-  </ItemGroup>
-  <ItemGroup>
-    <Natvis Include="$(MSBuildThisFileDirectory)..\..\natvis\wil.natvis">
-      <Filter>Project Files</Filter>
-    </Natvis>
-    <Natvis Include="$(MSBuildThisFileDirectory)..\..\natvis\wil.natstepfilter">
-      <Filter>Project Files</Filter>
-    </Natvis>
   </ItemGroup>
   <ItemGroup>
     <Manifest Include="app.manifest">

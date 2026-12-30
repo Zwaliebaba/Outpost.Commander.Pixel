@@ -7,6 +7,9 @@
     <Filter Include="Random numbers">
       <UniqueIdentifier>{04F2E62C-22D3-563A-A793-D04A97EEC717}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Project Files">
+      <UniqueIdentifier>{DFBA1C84-7EE8-529B-A30D-AABCDEE30D9E}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="pch.h">
@@ -20,6 +23,8 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <None Include="packages.config" />
+    <None Include="packages.config">
+      <Filter>Project Files</Filter>
+    </None>
   </ItemGroup>
 </Project>

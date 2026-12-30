@@ -2,9 +2,9 @@
 
 Status: real time with a command pause (Q2) and heat and cover as the source of tactics are decided. The details below are proposed, 30 December 2026. The exact rules are in [11-Rules.md](11-Rules.md).
 
-> **Changed by the first test (decided, Stefan, 30 December 2026).** You lock a target, and the keys 1 to 4 each fire a gun at it, with a time to wait before it can fire again. The guns turn by themselves. This replaces weapons that fire by themselves, and in the fighting test it also replaces the orders to six stations, which were too much to do while flying. The stations below are the older proposal, and which of them come back is open. What is built is described in [13-First-Test.md](13-First-Test.md).
+> **Changed by the first test (decided, Stefan, 30 December 2026).** The nose follows the mouse, the guns fire forward, and attacks are marked in space before they come. In the fighting test there are no orders to six stations: they were too much to do while flying. The stations below are the older proposal, and which of them come back is open. What is built is described in [13-First-Test.md](13-First-Test.md), and the reasons in [16-Fight-Controls.md](16-Fight-Controls.md).
 >
-> **The price:** the ship's direction no longer decides what you can shoot, so position counts only through armor, rocks and dodging. And the crew has nothing to do in a fight that the player sees, which weakens the feeling of being in command. A station that adds one strong ability to those four keys, instead of a menu of orders, may bring that back.
+> **What this brings back:** the ship's direction decides again what you can shoot. **What stays thin:** the crew only talks in a fight, which is less than the feeling of command that this document describes.
 
 ## What the player does
 
@@ -84,20 +84,21 @@ A new enemy is first met alone, then combined. Lurker with Static is a very diff
 
 ## Controls
 
-Keyboard and mouse first (decided, Q11). Flying, locking and firing are decided; the rest of the layout is proposed.
+Keyboard and mouse first (decided, Q11). Steering and shooting are decided; the rest of the layout is proposed.
 
 | Input | Action |
 |---|---|
+| Mouse | The nose turns towards it |
 | W / S | Thrust and brake |
-| A / D | Turn the ship |
-| Left mouse button | Lock the target nearest to the click |
-| Tab | Lock the next target |
-| 1 to 4 | Fire that gun at the locked target; hold to repeat |
-| Space | Pause and resume, where a pause exists. Not in the fighting test |
+| A / D | Slide sideways |
+| Space | A short burst out of the way |
+| Left mouse button | Fire; hold to repeat |
+| Right mouse button | Hold to charge a heavy shot, let go to fire it |
+| E | Use the special slot. In the test that is a missile |
 
-You do not aim by hand (decided): the guns turn to the locked target by themselves. Rejected: aiming with the mouse, and guns that only point forward. The skill is in dodging, in finding a line without a rock in it, and in choosing the gun that fits the enemy.
+The guns point forward, and a shot that nearly hits is helped. The skill is in reading the marks, in getting out of them, and in striking while a Raider is open.
 
-Turning with A and D is decided (Stefan, after flying both). The alternative, keys that give a direction on the screen, knows only eight directions and could not aim as precisely. The known weak point remains: when the ship flies towards the bottom of the screen, left and right feel reversed to some players. All keys can be changed.
+This replaces turning with A and D, which Stefan had chosen before there was a fight, and the locked target. The known weak point is that flying away means not shooting. The pause needs another key where it exists, because Space is taken. All keys can be changed.
 
 ## To be tested first
 

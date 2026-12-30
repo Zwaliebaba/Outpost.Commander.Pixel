@@ -23,6 +23,19 @@ float DistanceBetween(const XMFLOAT2& _a, const XMFLOAT2& _b)
   return DirectX::XMVectorGetX(DirectX::XMVector2Length(DirectX::XMVectorSubtract(XMLoadFloat2(&_a), XMLoadFloat2(&_b))));
 }
 
+/// How far a place is from the middle line of a mark, to the right of it. Nothing when it is before or past the mark.
+std::optional<float> AsideOf(const Game::DangerMark& _mark, const XMFLOAT2& _place, float _marginUnits)
+{
+  const XMVECTOR offset = DirectX::XMVectorSubtract(XMLoadFloat2(&_place), XMLoadFloat2(&_mark.from));
+  const XMVECTOR nose = Game::DirectionOf(_mark.headingRadians);
+  const float along = DirectX::XMVectorGetX(DirectX::XMVector2Dot(offset, nose));
+  if (along < -_marginUnits || along > _mark.lengthUnits + _marginUnits)
+  {
+    return std::nullopt;
+  }
+  return DirectX::XMVectorGetX(DirectX::XMVector2Dot(offset, DirectX::XMVector2Orthogonal(nose)));
+}
+
 /// A plain commander who sees only the snapshot. If it can win, the fight can be won, and by what a client is told.
 class Pilot
 {
@@ -30,43 +43,95 @@ public:
   Game::BattleCommand Decide(const Game::BattleSnapshot& _state, std::span<const Game::Rock> _rocks)
   {
     Game::BattleCommand command;
-    const XMVECTOR here = XMLoadFloat2(&_state.ship.position);
     const Game::Contact* target = nullptr;
+    float bestScore = std::numeric_limits<float>::max();
     for (const Game::Contact& contact : _state.contacts)
     {
       const bool isKnown = contact.state != Game::ContactState::Unknown && contact.state != Game::ContactState::Destroyed;
-      const bool isBetter = target == nullptr || (contact.state == Game::ContactState::Seen && target->state != Game::ContactState::Seen);
-      target = isKnown && isBetter ? &contact : target;
+      const float score = DistanceBetween(contact.position, _state.ship.position) +
+                          (contact.state == Game::ContactState::Seen ? 0.0F : 1000.0F) - (contact.isOpen ? 200.0F : 0.0F);
+      if (isKnown && score < bestScore)
+      {
+        target = &contact;
+        bestScore = score;
+      }
     }
     if (target == nullptr)
     {
       constexpr std::array<XMFLOAT2, 4> ROUTE{{{300.0F, -200.0F}, {300.0F, 300.0F}, {-200.0F, 300.0F}, {-250.0F, -150.0F}}};
       m_routeIndex = DistanceBetween(ROUTE[m_routeIndex], _state.ship.position) < 60.0F ? (m_routeIndex + 1) % ROUTE.size() : m_routeIndex;
-      command.input = Game::SteerTowards(_state.ship, XMLoadFloat2(&ROUTE[m_routeIndex]), _rocks);
-      return command;
+      Go(command, _state, XMLoadFloat2(&ROUTE[m_routeIndex]), _rocks);
     }
-
-    const float distance = DistanceBetween(target->position, _state.ship.position);
-    command.fire = {true, true, target->kind == Game::RaiderKind::Lurker || target->isCharging, distance < 60.0F};
-    command.input = Game::SteerTowards(_state.ship, XMLoadFloat2(&target->position), _rocks);
-    if (target->isCharging && distance < 260.0F)
+    else if (target->state != Game::ContactState::Seen)
     {
-      // Step aside, to the side the nose already points to.
-      XMVECTOR aside = DirectX::XMVector2Orthogonal(Game::DirectionOf(target->headingRadians));
-      const float along = DirectX::XMVectorGetX(DirectX::XMVector2Dot(aside, Game::DirectionOf(_state.ship.headingRadians)));
-      aside = along < 0.0F ? DirectX::XMVectorNegate(aside) : aside;
-      command.input =
-        Game::SteerTowards(_state.ship, DirectX::XMVectorMultiplyAdd(aside, DirectX::XMVectorReplicate(100.0F), here), _rocks);
+      Go(command, _state, XMLoadFloat2(&target->position), _rocks);
     }
-    else if (distance < 140.0F && target->state == Game::ContactState::Seen)
+    else
     {
-      command.input.thrust = false;
+      Fight(command, _state, *target, _rocks);
     }
+    Dodge(command, _state);
     return command;
   }
 
 private:
+  static void Go(Game::BattleCommand& _command, const Game::BattleSnapshot& _state, DirectX::FXMVECTOR _goal,
+                 std::span<const Game::Rock> _rocks)
+  {
+    const XMVECTOR here = XMLoadFloat2(&_state.ship.position);
+    const XMVECTOR way = Game::DirectionAround(here, _goal, 13.0F, _rocks);
+    DirectX::XMStoreFloat2(&_command.aimPosition, DirectX::XMVectorMultiplyAdd(way, DirectX::XMVectorReplicate(100.0F), here));
+    _command.input.thrust = true;
+  }
+
+  void Fight(Game::BattleCommand& _command, const Game::BattleSnapshot& _state, const Game::Contact& _target,
+             std::span<const Game::Rock> _rocks)
+  {
+    const XMVECTOR here = XMLoadFloat2(&_state.ship.position);
+    const XMVECTOR there = XMLoadFloat2(&_target.position);
+    const float distance = DistanceBetween(_target.position, _state.ship.position);
+    if (Game::FindRockBetween(here, there, _rocks) != nullptr || distance > 260.0F)
+    {
+      Go(_command, _state, there, _rocks);
+      return;
+    }
+    // Fire until it gets hot, then let it cool.
+    m_isResting = _state.heatFraction > (m_isResting ? 0.35F : 0.85F);
+    _command.aimPosition = _target.position;
+    _command.input.thrust = distance > 150.0F;
+    _command.input.brake = distance < 90.0F;
+    _command.useSlot = !_state.marks.empty();
+    _command.chargeLance = _target.isOpen && _state.lanceFraction < 1.0F;
+    _command.fire = !m_isResting;
+  }
+
+  static void Dodge(Game::BattleCommand& _command, const Game::BattleSnapshot& _state)
+  {
+    constexpr float SAFE_UNITS = 13.0F + 5.0F;
+    for (const Game::DangerMark& mark : _state.marks)
+    {
+      const std::optional<float> aside = AsideOf(mark, _state.ship.position, SAFE_UNITS);
+      if (!aside.has_value() || std::abs(*aside) > mark.halfWidthUnits + SAFE_UNITS)
+      {
+        continue;
+      }
+      // Out on the nearest side, with the slide that goes there, and with a burst when there is little time.
+      XMVECTOR out = DirectX::XMVector2Orthogonal(Game::DirectionOf(mark.headingRadians));
+      out = *aside < 0.0F ? DirectX::XMVectorNegate(out) : out;
+      const XMVECTOR nose = Game::DirectionOf(_state.ship.headingRadians);
+      const float right = DirectX::XMVectorGetX(DirectX::XMVector2Dot(out, DirectX::XMVector2Orthogonal(nose)));
+      const float forward = DirectX::XMVectorGetX(DirectX::XMVector2Dot(out, nose));
+      _command.input.slideRight = right > 0.3F;
+      _command.input.slideLeft = right < -0.3F;
+      _command.input.thrust = forward > 0.3F;
+      _command.input.brake = forward < -0.3F;
+      _command.burst = mark.progress > 0.3F;
+      return;
+    }
+  }
+
   std::size_t m_routeIndex = 0;
+  bool m_isResting = false;
 };
 
 /// Plays with the same command until something is true, or until time is up.
@@ -124,53 +189,125 @@ public:
     }
   }
 
-  TEST_METHOD(AHeldKeyAlwaysFiresWhileARaiderIsInSight)
+  TEST_METHOD(AHeldButtonAlwaysFires)
   {
-    // The complaint about the first fight was a cannon that stayed silent. So: whatever the ship does and whatever is locked, no
-    // second passes without a shot while any Raider can be seen.
-    const std::vector<Game::Rock> rocks = Game::BuildRockField();
+    // The complaint about the first fight was a cannon that stayed silent. So: whatever the mouse, the heat and the Raiders do, no
+    // second passes without a shot.
     Game::Battle battle;
-    Pilot pilot;
     Neuron::RandomSequence random(3);
     std::uint32_t silentTicks = 0;
-    std::uint32_t seenTicks = 0;
-    for (std::uint32_t tick = 0; tick < 60 * SECOND && battle.Snapshot().outcome <= Game::Outcome::Fighting; ++tick)
+    std::size_t shotCount = 0;
+    Game::BattleCommand command;
+    command.fire = true;
+    for (std::uint32_t tick = 0; tick < 20 * SECOND && battle.Snapshot().outcome <= Game::Outcome::Fighting; ++tick)
     {
-      const Game::BattleSnapshot before = battle.Snapshot();
-      Game::BattleCommand command = pilot.Decide(before, rocks);
-      command.fire = {true, false, false, false};
-      command.lockNext = random.Below(200) == 0;
+      if (random.Below(60) == 0)
+      {
+        command.aimPosition = {random.Between(-300.0F, 300.0F), random.Between(-300.0F, 300.0F)};
+      }
       battle.Step(command);
-      const Game::BattleSnapshot after = battle.Snapshot();
-      const bool hasFired = after.cooldownFractions[0] > before.cooldownFractions[0];
-      const bool isInSight = std::ranges::contains(after.contacts, Game::ContactState::Seen, &Game::Contact::state);
-      silentTicks = hasFired || !isInSight ? 0 : silentTicks + 1;
-      seenTicks += isInSight ? 1 : 0;
+      const Game::BattleSnapshot state = battle.Snapshot();
+      const auto isNew = [](const Game::Shot& _s) { return _s.kind == Game::ShotKind::Cannon && _s.ageSeconds < 1.5F / SECOND; };
+      const bool hasFired = std::ranges::any_of(state.shots, isNew);
+      shotCount += hasFired ? 1 : 0;
+      silentTicks = hasFired ? 0 : silentTicks + 1;
       Assert::IsTrue(silentTicks < SECOND);
     }
-    Assert::IsTrue(seenTicks > 5 * SECOND, L"Nothing was in sight, so this proved nothing.");
+    Assert::IsTrue(shotCount > 20);
   }
 
-  TEST_METHOD(AMineNeedsNoTargetAndAGunDoes)
+  TEST_METHOD(TheNoseFollowsTheMouseAndStaysThere)
   {
     Game::Battle battle;
     Game::BattleCommand command;
-    command.fire = {true, true, true, true};
-    battle.Step(command);
-    const Game::BattleSnapshot state = battle.Snapshot();
-    Assert::IsTrue(state.shots.empty());
-    Assert::AreEqual(std::size_t{1}, state.mines.size());
-    Assert::IsTrue(state.cooldownFractions[3] > 0.9F);
-    Assert::AreEqual(0.0F, state.cooldownFractions[0]);
+    command.aimPosition = {-200.0F, 200.0F};
+    command.input.brake = true;
+    for (std::uint32_t i = 0; i < SECOND; ++i)
+    {
+      battle.Step(command);
+    }
+    const Game::ShipState ship = battle.Snapshot().ship;
+    Assert::AreEqual(0.75F * DirectX::XM_PI, ship.headingRadians, 0.03F);
+    Assert::AreEqual(0.0F, ship.turnRateRadiansPerSecond, 0.1F);
   }
 
-  TEST_METHOD(ThrustWarmsAndRestCools)
+  TEST_METHOD(ALanceThatChargedHitsHarderAndArmorDoesNotStopIt)
   {
     Game::Battle battle;
-    const auto isWarm = [](const Game::BattleSnapshot& _s) { return _s.heatState == Game::HeatState::Warm; };
-    const auto isCold = [](const Game::BattleSnapshot& _s) { return _s.heatState == Game::HeatState::Cold; };
-    Assert::IsTrue(PlayUntil(battle, {.input = {.thrust = true, .turnRight = true}}, 8, isWarm));
-    Assert::IsTrue(PlayUntil(battle, {.input = {.brake = true}}, 8, isCold));
+    Game::BattleCommand command;
+    command.chargeLance = true;
+    Assert::IsTrue(PlayUntil(battle, command, 2, [](const Game::BattleSnapshot& _s) { return _s.lanceFraction >= 1.0F; }));
+    Assert::IsTrue(battle.Snapshot().shots.empty());
+    battle.Step({});
+    const Game::BattleSnapshot state = battle.Snapshot();
+    Assert::AreEqual(std::size_t{1}, state.shots.size());
+    Assert::IsTrue(state.shots[0].kind == Game::ShotKind::Lance);
+    Assert::IsTrue(state.heatFraction > 0.2F);
+  }
+
+  TEST_METHOD(ABurstGoesAsideAndCostsHeat)
+  {
+    Game::Battle battle;
+    Game::BattleCommand command;
+    command.aimPosition = {200.0F, -200.0F}; // Where the nose points already.
+    command.input.slideRight = true;
+    command.burst = true;
+    battle.Step(command);
+    Assert::IsTrue(battle.Snapshot().heatFraction > 0.1F);
+    command.burst = false;
+    for (std::uint32_t i = 0; i < SECOND / 4; ++i)
+    {
+      battle.Step(command);
+    }
+    const Game::ShipState ship = battle.Snapshot().ship;
+    Assert::IsTrue(DistanceBetween(ship.position, {0.0F, 0.0F}) > 70.0F);
+    Assert::AreEqual(ship.position.x, ship.position.y, 1.0F); // To the right of a nose along +X and -Y.
+  }
+
+  TEST_METHOD(WhoeverIsHitTouchedAMark)
+  {
+    // The promise of this fight. A commander who looks for trouble and answers to no mark gets hit often, and never by surprise.
+    const std::vector<Game::Rock> rocks = Game::BuildRockField();
+    Game::Battle battle;
+    Pilot pilot;
+    std::uint32_t hitCount = 0;
+    std::array<std::vector<Game::DangerMark>, 2> recent; // The marks of this and the last second and a half.
+    for (std::uint32_t tick = 0; tick < 60 * SECOND; ++tick)
+    {
+      if (tick % (3 * SECOND / 2) == 0)
+      {
+        recent[1] = std::exchange(recent[0], {});
+      }
+      Game::BattleSnapshot seen = battle.Snapshot();
+      seen.marks.clear();
+      Game::BattleCommand command = pilot.Decide(seen, rocks);
+      command.restart = seen.outcome > Game::Outcome::Fighting;
+      battle.Step(command);
+      const Game::BattleSnapshot state = battle.Snapshot();
+      recent[0].insert(recent[0].end(), state.marks.begin(), state.marks.end());
+      if (state.outcome == Game::Outcome::Fighting && state.elapsedSeconds > 1.0F && state.sinceHurtSeconds < 0.5F / SECOND)
+      {
+        ++hitCount;
+        const auto isTouched = [&](const Game::DangerMark& _mark)
+        {
+          constexpr float TOUCH_UNITS = Game::Battle::SHIP_RADIUS_UNITS + 4.0F; // It moves a little in the tick of the hit.
+          const std::optional<float> aside = AsideOf(_mark, state.ship.position, TOUCH_UNITS);
+          return aside.has_value() && std::abs(*aside) < _mark.halfWidthUnits + TOUCH_UNITS;
+        };
+        Assert::IsTrue(std::ranges::any_of(recent[0], isTouched) || std::ranges::any_of(recent[1], isTouched));
+      }
+    }
+    Assert::IsTrue(hitCount > 5, L"Nobody was hit, so this proved nothing.");
+  }
+
+  TEST_METHOD(ShootingWarmsAndRestCools)
+  {
+    Game::Battle battle;
+    Game::BattleCommand fire;
+    fire.fire = true;
+    Assert::IsTrue(PlayUntil(battle, fire, 10, [](const Game::BattleSnapshot& _s) { return _s.isOverheated; }));
+    const auto isCold = [](const Game::BattleSnapshot& _s) { return _s.heatState == Game::HeatState::Cold && !_s.isOverheated; };
+    Assert::IsTrue(PlayUntil(battle, {}, 5, isCold));
   }
 };
 
@@ -196,16 +333,17 @@ public:
     std::uint32_t warningTicks = 0;
     for (std::uint32_t i = 0; i < 4 * SECOND && !ram.IsCharging(); ++i)
     {
-      Assert::IsFalse(ram.Step(senses, rocks));
-      warningTicks += ram.IsWindingUp() ? 1 : 0;
+      Assert::IsFalse(ram.Step(senses, rocks, true));
+      warningTicks += ram.Danger(rocks).has_value() ? 1 : 0;
     }
     Assert::IsTrue(ram.IsCharging());
-    Assert::IsTrue(warningTicks > SECOND * 8 / 10);
+    Assert::IsTrue(warningTicks > SECOND * 6 / 10);
     for (std::uint32_t i = 0; i < SECOND && ram.IsCharging(); ++i)
     {
-      Assert::IsFalse(ram.Step(senses, rocks));
+      Assert::IsFalse(ram.Step(senses, rocks, true));
     }
     Assert::IsFalse(ram.IsCharging());
+    Assert::IsTrue(ram.IsOpen());
     Assert::IsTrue(ram.HullFraction() < 1.0F);
   }
 
@@ -216,7 +354,7 @@ public:
     std::uint32_t coldTicks = 0;
     for (std::uint32_t i = 0; i < 10 * SECOND; ++i)
     {
-      Assert::IsFalse(lurker.Step({}, rocks));
+      Assert::IsFalse(lurker.Step({}, rocks, true));
       coldTicks += lurker.IsCold() ? 1 : 0;
     }
     Assert::IsTrue(coldTicks > 5 * SECOND);

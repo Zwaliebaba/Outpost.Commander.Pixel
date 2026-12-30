@@ -155,6 +155,17 @@ jobs:
         shell: pwsh
         run: python Build\CheckProjectFiles.py
 
+      # Every project that uses packages has its own packages.config (AGENTS.md R14). All of them import from the one
+      # folder packages at the root.
+      - name: Restore the NuGet packages
+        if: hashFiles('**/packages.config') != ''
+        shell: pwsh
+        run: |
+          foreach ($config in git ls-files '*packages.config') {
+            nuget restore $config -PackagesDirectory packages -NonInteractive
+            if ($LASTEXITCODE -ne 0) { throw "Restoring $config failed." }
+          }
+
       # /warnaserror covers MSBuild's own warnings; /WX for the compiler is set in the projects.
       - name: Build
         if: steps.solution.outputs.path != ''

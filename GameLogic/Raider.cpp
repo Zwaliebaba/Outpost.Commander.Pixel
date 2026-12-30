@@ -14,6 +14,7 @@ using DirectX::XMStoreFloat2;
 using DirectX::XMVECTOR;
 using DirectX::XMVector2Length;
 using DirectX::XMVector2Normalize;
+using DirectX::XMVectorAdd;
 using DirectX::XMVectorGetX;
 using DirectX::XMVectorMultiplyAdd;
 using DirectX::XMVectorReplicate;
@@ -24,8 +25,8 @@ namespace
 {
 
 constexpr float TICK_SECONDS = 1.0F / static_cast<float>(TICKS_PER_SECOND);
-constexpr float RAM_HULL = 300.0F;
-constexpr float LURKER_HULL = 180.0F;
+constexpr float RAM_HULL = 320.0F;
+constexpr float LURKER_HULL = 200.0F;
 constexpr float WARM_AFTER_THRUST_SECONDS = 2.0F;
 constexpr float WARM_AFTER_SHOT_SECONDS = 4.0F;
 constexpr float ARRIVED_UNITS = 40.0F;
@@ -33,21 +34,28 @@ constexpr float ARRIVED_UNITS = 40.0F;
 constexpr float CHARGE_RANGE_UNITS = 230.0F;
 constexpr float CHARGE_ARC_RADIANS = 0.3F;
 constexpr float CHARGE_UNITS_PER_SECOND = 330.0F;
-constexpr float WIND_UP_SECONDS = 1.0F; // The warning. Shorter than this, nobody can answer it.
 constexpr float CHARGE_SECONDS = 1.1F;
-constexpr float DAZED_AFTER_CHARGE_SECONDS = 2.0F;
-constexpr float DAZED_AFTER_ROCK_SECONDS = 2.8F;
+constexpr float DAZED_AFTER_CHARGE_SECONDS = 2.2F;
+constexpr float DAZED_AFTER_ROCK_SECONDS = 3.0F;
 constexpr float ROCK_DAMAGE = 16.0F;
 constexpr std::array<XMFLOAT2, 4> PATROL{{{360.0F, -240.0F}, {470.0F, 230.0F}, {-60.0F, 430.0F}, {-330.0F, -120.0F}}};
 
-constexpr float LURKER_RANGE_UNITS = 170.0F;
-constexpr float LURKER_ARC_RADIANS = 0.12F;
+// It aims, then the aim stands still and the mark appears. From that moment on nothing about the attack changes.
+constexpr float AIM_SECONDS = 0.4F;
+constexpr float MARKED_SECONDS = 0.7F; // The warning. Shorter than this, nobody can answer it.
+
+constexpr float LURKER_RANGE_UNITS = 200.0F;
+constexpr float LURKER_ARC_RADIANS = 0.3F;
 constexpr float REST_SECONDS = 2.5F;
 constexpr float MOVE_ON_SECONDS = 12.0F;
 constexpr float GIVE_UP_SECONDS = 6.0F;
 constexpr float HIDE_LIMIT_SECONDS = 7.0F;
-constexpr float SHOT_INTERVAL_SECONDS = 0.28F;
-constexpr int SHOTS_PER_ATTACK = 5;
+constexpr float SHOT_INTERVAL_SECONDS = 0.09F;
+constexpr int SHOTS_PER_VOLLEY = 5;
+constexpr int VOLLEYS_PER_ATTACK = 2;
+constexpr float BOLT_REACH_UNITS = 380.0F;
+constexpr float BOLT_HALF_WIDTH_UNITS = 2.0F;
+constexpr float DAZED_AFTER_VOLLEY_SECONDS = 1.8F;
 constexpr float HIDING_ROCK_RADIUS_UNITS = 15.0F; // Smaller ones hide nothing.
 constexpr float HIDING_GAP_UNITS = 20.0F;
 
@@ -67,8 +75,10 @@ float XM_CALLCONV DistanceBetween(FXMVECTOR _a, FXMVECTOR _b) noexcept
 
 FlightInput TurnOnly(float _turnRadians) noexcept
 {
-  constexpr float DEAD_ZONE_RADIANS = 0.04F;
-  return {.thrust = false, .brake = true, .turnLeft = _turnRadians<-DEAD_ZONE_RADIANS, .turnRight = _turnRadians> DEAD_ZONE_RADIANS};
+  FlightInput input;
+  input.brake = true;
+  input.turn = TurnFor(_turnRadians);
+  return input;
 }
 
 /// Where to aim so that a bolt or a charge meets the target.
@@ -99,21 +109,51 @@ float Raider::HullFraction() const noexcept
 bool XM_CALLCONV Raider::IsArmoredAgainst(FXMVECTOR _from) const noexcept
 {
   const XMVECTOR toShooter = XMVectorSubtract(_from, XMLoadFloat2(&m_ship.position));
-  return m_kind == RaiderKind::Ram && std::abs(TurnTowards(m_ship.headingRadians, toShooter)) < ARMOR_HALF_ARC_RADIANS;
+  return m_kind == RaiderKind::Ram && !IsOpen() && std::abs(TurnTowards(m_ship.headingRadians, toShooter)) < ARMOR_HALF_ARC_RADIANS;
 }
 
 void Raider::Hurt(float _damage, const XMFLOAT2& _shooter) noexcept
 {
   m_hull -= _damage;
+  m_sinceHitSeconds = 0.0F;
   m_memory = _shooter;
   m_hasMemory = true;
 }
 
-void Raider::EndCharge(float _dazedSeconds) noexcept
+void Raider::Daze(float _seconds) noexcept
 {
   m_mode = Mode::Dazed;
-  m_modeSeconds = _dazedSeconds;
+  m_modeSeconds = _seconds;
   XMStoreFloat2(&m_ship.velocity, XMVectorScale(XMLoadFloat2(&m_ship.velocity), 0.2F));
+}
+
+void XM_CALLCONV Raider::Push(FXMVECTOR _velocity) noexcept
+{
+  if (!IsAttacking())
+  {
+    XMStoreFloat2(&m_ship.velocity, XMVectorAdd(XMLoadFloat2(&m_ship.velocity), _velocity));
+  }
+}
+
+std::optional<DangerMark> Raider::Danger(std::span<const Rock> _rocks) const noexcept
+{
+  const bool isMarked = m_mode == Mode::WindUp && m_modeSeconds >= AIM_SECONDS;
+  if (!isMarked && m_mode != Mode::Charge && m_mode != Mode::Volley)
+  {
+    return std::nullopt;
+  }
+  const bool isRam = m_kind == RaiderKind::Ram;
+  const XMVECTOR here = XMLoadFloat2(&m_ship.position);
+  const XMVECTOR nose = DirectionOf(m_ship.headingRadians);
+  DangerMark mark;
+  mark.from = m_ship.position;
+  mark.headingRadians = m_ship.headingRadians;
+  mark.halfWidthUnits = isRam ? RADIUS_UNITS : BOLT_HALF_WIDTH_UNITS;
+  mark.progress = isMarked ? std::min((m_modeSeconds - AIM_SECONDS) / MARKED_SECONDS, 1.0F) : 1.0F;
+  const float chargeSeconds = m_mode == Mode::Charge ? CHARGE_SECONDS - m_modeSeconds : CHARGE_SECONDS;
+  const float reach = isRam ? chargeSeconds * CHARGE_UNITS_PER_SECOND : BOLT_REACH_UNITS;
+  mark.lengthUnits = ReachUntilRock(here, nose, isRam ? RADIUS_UNITS : 0.0F, reach, _rocks) + (isRam ? RADIUS_UNITS : 0.0F);
+  return mark;
 }
 
 void Raider::Enter(Mode _mode) noexcept
@@ -122,7 +162,7 @@ void Raider::Enter(Mode _mode) noexcept
   m_modeSeconds = 0.0F;
 }
 
-bool Raider::Step(const RaiderSenses& _senses, std::span<const Rock> _rocks)
+bool Raider::Step(const RaiderSenses& _senses, std::span<const Rock> _rocks, bool _mayAttack)
 {
   if (_senses.isTargetSeen)
   {
@@ -130,9 +170,26 @@ bool Raider::Step(const RaiderSenses& _senses, std::span<const Rock> _rocks)
     m_hasMemory = true;
   }
   m_warmSeconds = std::max(0.0F, m_warmSeconds - TICK_SECONDS);
+  m_sinceHitSeconds += TICK_SECONDS;
 
   bool fires = false;
-  const FlightInput input = m_kind == RaiderKind::Ram ? StepRam(_senses, _rocks) : StepLurker(_senses, _rocks, fires);
+  FlightInput input;
+  if (m_mode == Mode::Dazed)
+  {
+    m_modeSeconds -= TICK_SECONDS;
+    if (m_modeSeconds <= 0.0F)
+    {
+      Enter(m_kind == RaiderKind::Ram ? Mode::Search : Mode::Attack);
+    }
+  }
+  else if (m_mode == Mode::WindUp)
+  {
+    input = StepWindUp(_senses);
+  }
+  else
+  {
+    input = m_kind == RaiderKind::Ram ? StepRam(_senses, _rocks, _mayAttack) : StepLurker(_senses, _rocks, _mayAttack, fires);
+  }
   if (m_mode == Mode::Charge)
   {
     // A charge is a straight line. Whoever steps aside is safe, and the rocks are not.
@@ -140,6 +197,12 @@ bool Raider::Step(const RaiderSenses& _senses, std::span<const Rock> _rocks)
     XMStoreFloat2(&m_ship.velocity, velocity);
     XMStoreFloat2(&m_ship.position, XMVectorMultiplyAdd(velocity, XMVectorReplicate(TICK_SECONDS), XMLoadFloat2(&m_ship.position)));
     m_ship.isThrusting = true;
+  }
+  else if (m_mode == Mode::Volley || (m_mode == Mode::WindUp && m_modeSeconds >= AIM_SECONDS))
+  {
+    m_ship.velocity = {};
+    m_ship.turnRateRadiansPerSecond = 0.0F;
+    m_ship.isThrusting = false;
   }
   else
   {
@@ -149,7 +212,7 @@ bool Raider::Step(const RaiderSenses& _senses, std::span<const Rock> _rocks)
   if (hasTouchedRock && m_mode == Mode::Charge)
   {
     m_hull -= ROCK_DAMAGE;
-    EndCharge(DAZED_AFTER_ROCK_SECONDS);
+    Daze(DAZED_AFTER_ROCK_SECONDS);
   }
 
   if (m_ship.isThrusting)
@@ -163,40 +226,36 @@ bool Raider::Step(const RaiderSenses& _senses, std::span<const Rock> _rocks)
   return fires;
 }
 
-FlightInput Raider::StepRam(const RaiderSenses& _senses, std::span<const Rock> _rocks) noexcept
+FlightInput Raider::StepWindUp(const RaiderSenses& _senses) noexcept
+{
+  const bool isRam = m_kind == RaiderKind::Ram;
+  m_modeSeconds += TICK_SECONDS;
+  if (m_modeSeconds >= AIM_SECONDS + MARKED_SECONDS)
+  {
+    m_shotsLeft = SHOTS_PER_VOLLEY;
+    m_shotSeconds = 0.0F;
+    Enter(isRam ? Mode::Charge : Mode::Volley);
+    return {};
+  }
+  if (m_modeSeconds >= AIM_SECONDS || !_senses.isTargetSeen)
+  {
+    return TurnOnly(0.0F);
+  }
+  const float speed = isRam ? CHARGE_UNITS_PER_SECOND : BOLT_UNITS_PER_SECOND;
+  return TurnOnly(TurnTowards(m_ship.headingRadians, LeadOf(m_ship, _senses, speed)));
+}
+
+FlightInput Raider::StepRam(const RaiderSenses& _senses, std::span<const Rock> _rocks, bool _mayAttack) noexcept
 {
   const XMVECTOR here = XMLoadFloat2(&m_ship.position);
-  switch (m_mode)
+  if (m_mode == Mode::Charge)
   {
-  case Mode::WindUp:
-  {
-    m_modeSeconds += TICK_SECONDS;
-    if (m_modeSeconds >= WIND_UP_SECONDS)
-    {
-      Enter(Mode::Charge);
-      return {};
-    }
-    // It follows you while it winds up, but stops a moment before the charge. That moment is yours.
-    constexpr float LOCKED_SECONDS = 0.45F;
-    const bool isLocked = !_senses.isTargetSeen || m_modeSeconds > WIND_UP_SECONDS - LOCKED_SECONDS;
-    return TurnOnly(isLocked ? 0.0F : TurnTowards(m_ship.headingRadians, LeadOf(m_ship, _senses, CHARGE_UNITS_PER_SECOND)));
-  }
-  case Mode::Charge:
     m_modeSeconds += TICK_SECONDS;
     if (m_modeSeconds >= CHARGE_SECONDS)
     {
-      EndCharge(DAZED_AFTER_CHARGE_SECONDS);
+      Daze(DAZED_AFTER_CHARGE_SECONDS);
     }
     return {};
-  case Mode::Dazed:
-    m_modeSeconds -= TICK_SECONDS;
-    if (m_modeSeconds <= 0.0F)
-    {
-      Enter(Mode::Search);
-    }
-    return {.thrust = false, .brake = true, .turnLeft = false, .turnRight = false};
-  default:
-    break;
   }
 
   if (_senses.isTargetSeen)
@@ -205,8 +264,11 @@ FlightInput Raider::StepRam(const RaiderSenses& _senses, std::span<const Rock> _
     const float turn = TurnTowards(m_ship.headingRadians, XMVectorSubtract(target, here));
     if (DistanceBetween(here, target) < CHARGE_RANGE_UNITS && std::abs(turn) < CHARGE_ARC_RADIANS)
     {
-      Enter(Mode::WindUp);
-      return TurnOnly(0.0F);
+      if (_mayAttack)
+      {
+        Enter(Mode::WindUp);
+      }
+      return TurnOnly(turn);
     }
     return SteerTowards(m_ship, target, _rocks);
   }
@@ -264,7 +326,7 @@ FlightInput Raider::StepBehindRock(std::span<const Rock> _rocks) const noexcept
   return SteerTowards(m_ship, spot, _rocks);
 }
 
-FlightInput Raider::StepLurker(const RaiderSenses& _senses, std::span<const Rock> _rocks, bool& _fires) noexcept
+FlightInput Raider::StepLurker(const RaiderSenses& _senses, std::span<const Rock> _rocks, bool _mayAttack, bool& _fires) noexcept
 {
   const XMVECTOR here = XMLoadFloat2(&m_ship.position);
   m_modeSeconds += TICK_SECONDS;
@@ -274,6 +336,22 @@ FlightInput Raider::StepLurker(const RaiderSenses& _senses, std::span<const Rock
     ChooseRock(_rocks);
   }
 
+  if (m_mode == Mode::Volley)
+  {
+    if (m_shotSeconds <= 0.0F)
+    {
+      _fires = true;
+      m_shotSeconds = SHOT_INTERVAL_SECONDS;
+      --m_shotsLeft;
+    }
+    if (m_shotsLeft == 0)
+    {
+      --m_volleysLeft;
+      Daze(DAZED_AFTER_VOLLEY_SECONDS);
+    }
+    return {};
+  }
+
   if (m_mode == Mode::Hide)
   {
     // The rest starts when it has cooled down, so a commander who follows its heat keeps it from resting.
@@ -281,7 +359,7 @@ FlightInput Raider::StepLurker(const RaiderSenses& _senses, std::span<const Rock
     if (isRested || m_modeSeconds > HIDE_LIMIT_SECONDS)
     {
       Enter(m_hasMemory ? Mode::Attack : Mode::Search);
-      m_shotsLeft = SHOTS_PER_ATTACK;
+      m_volleysLeft = VOLLEYS_PER_ATTACK;
     }
     return StepBehindRock(_rocks);
   }
@@ -291,7 +369,7 @@ FlightInput Raider::StepLurker(const RaiderSenses& _senses, std::span<const Rock
     if (_senses.isTargetSeen || m_hasMemory)
     {
       Enter(Mode::Attack);
-      m_shotsLeft = SHOTS_PER_ATTACK;
+      m_volleysLeft = VOLLEYS_PER_ATTACK;
     }
     else if (m_modeSeconds > MOVE_ON_SECONDS)
     {
@@ -303,9 +381,9 @@ FlightInput Raider::StepLurker(const RaiderSenses& _senses, std::span<const Rock
     return StepBehindRock(_rocks);
   }
 
-  if (m_shotsLeft == 0 || m_modeSeconds > GIVE_UP_SECONDS)
+  if (m_volleysLeft == 0 || m_modeSeconds > GIVE_UP_SECONDS)
   {
-    m_hasMemory = m_hasMemory && (_senses.isTargetSeen || m_shotsLeft == 0);
+    m_hasMemory = m_hasMemory && (_senses.isTargetSeen || m_volleysLeft == 0);
     ChooseRock(_rocks);
     Enter(Mode::Hide);
     return StepBehindRock(_rocks);
@@ -315,11 +393,9 @@ FlightInput Raider::StepLurker(const RaiderSenses& _senses, std::span<const Rock
     return SteerTowards(m_ship, XMLoadFloat2(&m_memory), _rocks);
   }
   const float turn = TurnTowards(m_ship.headingRadians, LeadOf(m_ship, _senses, BOLT_UNITS_PER_SECOND));
-  if (std::abs(turn) < LURKER_ARC_RADIANS && m_shotSeconds <= 0.0F)
+  if (std::abs(turn) < LURKER_ARC_RADIANS && _mayAttack)
   {
-    _fires = true;
-    m_shotSeconds = SHOT_INTERVAL_SECONDS;
-    --m_shotsLeft;
+    Enter(Mode::WindUp);
   }
   return TurnOnly(turn);
 }

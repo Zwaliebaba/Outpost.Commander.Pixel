@@ -15,24 +15,15 @@ namespace Game
 inline constexpr std::uint32_t TICKS_PER_SECOND = 120;
 inline constexpr std::size_t RAIDER_COUNT = 3;
 
-/// The guns, in the order of the keys 1 to 4. They turn by themselves, so the ship can fly one way and shoot another.
-enum class Weapon : std::uint8_t
-{
-  Cannon,  // Ready again at once. Glances off armor.
-  Lance,   // Strong, and armor does not stop it.
-  Missile, // Flies around rocks, and breaks off a charge.
-  Mine     // Stays behind, for whoever is chasing you. Needs no target.
-};
-inline constexpr std::size_t WEAPON_COUNT = 4;
-
-/// Everything the client tells the server.
+/// Everything the client tells the server. The nose follows the mouse, so there is no key to turn.
 struct BattleCommand
 {
-  FlightInput input;
-  std::array<bool, WEAPON_COUNT> fire{}; // A key that is held fires again as soon as its gun is ready.
-  bool lockNext = false;
-  bool lockNearest = false; // To this place in the world.
-  DirectX::XMFLOAT2 lockPosition{};
+  FlightInput input;               // The server works out the turn from the place of the mouse.
+  DirectX::XMFLOAT2 aimPosition{}; // The place in the world below the mouse.
+  bool fire = false;               // The cannon, for as long as it is held.
+  bool chargeLance = false;        // Held: the lance charges. Let go: it fires.
+  bool burst = false;              // Out of the way, to the side the ship is told to go.
+  bool useSlot = false;            // What is built into the special slot. In this test a missile.
   bool restart = false;
 };
 
@@ -69,16 +60,18 @@ struct Contact
   float headingRadians = 0.0F;
   float hullFraction = 0.0F;
   bool isThrusting = false;
-  bool isCharging = false; // A Ram that is about to charge or doing so.
+  bool isOpen = false; // It has just attacked and cannot do anything. Every hit counts for more.
+  float sinceHitSeconds = 1000.0F;
 };
 
-/// Whether a gun can hit the locked Raider now.
-enum class LockState : std::uint8_t
+/// Where an attack is going to be, before it comes. A ship that does not touch the mark is safe.
+struct DangerMark
 {
-  None,
-  NotSeen,
-  RockInTheWay,
-  Clear
+  DirectX::XMFLOAT2 from{};
+  float headingRadians = 0.0F;
+  float lengthUnits = 0.0F;
+  float halfWidthUnits = 0.0F;
+  float progress = 0.0F; // One when the attack comes.
 };
 
 enum class ShotKind : std::uint8_t
@@ -94,12 +87,6 @@ struct Shot
   ShotKind kind = ShotKind::Cannon;
   DirectX::XMFLOAT2 position{};
   DirectX::XMFLOAT2 velocity{};
-  float ageSeconds = 0.0F;
-};
-
-struct Mine
-{
-  DirectX::XMFLOAT2 position{};
   float ageSeconds = 0.0F;
 };
 
@@ -130,16 +117,16 @@ struct BattleSnapshot
   float shieldFraction = 1.0F;
   float heatFraction = 0.0F;
   HeatState heatState = HeatState::Cold;
+  bool isOverheated = false;  // The cannon stutters until the ship has cooled down.
+  float lanceFraction = 0.0F; // How far the lance is charged.
+  float slotFraction = 1.0F;  // One when the special slot is ready.
+  float sinceHurtSeconds = 1000.0F;
   bool isSeen = false; // A Raider sees the ship right now.
 
   std::array<Contact, RAIDER_COUNT> contacts{};
 
-  std::size_t lockedIndex = RAIDER_COUNT; // RAIDER_COUNT when nothing is locked.
-  LockState lock = LockState::None;
-  std::array<float, WEAPON_COUNT> cooldownFractions{}; // One right after a shot, zero when ready.
-
+  std::vector<DangerMark> marks;
   std::vector<Shot> shots;
-  std::vector<Mine> mines;
   std::vector<Burst> bursts;
 };
 

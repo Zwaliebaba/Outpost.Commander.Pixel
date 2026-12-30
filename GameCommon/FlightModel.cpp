@@ -37,9 +37,16 @@ XMVECTOR DirectionOf(float _headingRadians) noexcept
   return XMVectorSet(cosine, sine, 0.0F, 0.0F);
 }
 
+float TurnFor(float _radians) noexcept
+{
+  constexpr float SLOW_DOWN_RADIANS = 0.5F; // From here on it turns slower, or it would swing past.
+  return std::clamp(_radians / SLOW_DOWN_RADIANS, -1.0F, 1.0F);
+}
+
 void StepFlight(ShipState& _ship, const FlightInput& _input, const FlightTuning& _tuning, float _stepSeconds) noexcept
 {
-  const float turn = (_input.turnRight ? 1.0F : 0.0F) - (_input.turnLeft ? 1.0F : 0.0F);
+  const float turn = std::clamp(_input.turn, -1.0F, 1.0F);
+  const float slide = (_input.slideRight ? 1.0F : 0.0F) - (_input.slideLeft ? 1.0F : 0.0F);
   _ship.turnRateRadiansPerSecond = MoveTowards(_ship.turnRateRadiansPerSecond, turn * _tuning.turnRadiansPerSecond,
                                                _tuning.turnAccelerationRadiansPerSecondSquared * _stepSeconds);
   _ship.headingRadians = XMScalarModAngle(_ship.headingRadians + _ship.turnRateRadiansPerSecond * _stepSeconds);
@@ -50,7 +57,15 @@ void StepFlight(ShipState& _ship, const FlightInput& _input, const FlightTuning&
   const XMVECTOR side = XMVector2Orthogonal(nose);
   const XMVECTOR before = XMLoadFloat2(&_ship.velocity);
   float forward = XMVectorGetX(XMVector2Dot(before, nose));
-  float sideways = XMVectorGetX(XMVector2Dot(before, side)) * std::exp(-_tuning.gripPerSecond * _stepSeconds);
+  float sideways = XMVectorGetX(XMVector2Dot(before, side));
+  if (slide != 0.0F)
+  {
+    sideways = MoveTowards(sideways, slide * _tuning.slideUnitsPerSecond, _tuning.slideUnitsPerSecondSquared * _stepSeconds);
+  }
+  else
+  {
+    sideways *= std::exp(-_tuning.gripPerSecond * _stepSeconds);
+  }
   if (_ship.isThrusting)
   {
     forward = std::max(forward, std::min(forward + _tuning.thrustUnitsPerSecondSquared * _stepSeconds, _tuning.maxSpeedUnitsPerSecond));

@@ -17,6 +17,10 @@ namespace Game
 /// Moves a ship out of any rock it is in and lets it bounce. Returns true when it touched one.
 bool PushOutOfRocks(ShipState& _ship, float _radiusUnits, std::span<const Rock> _rocks) noexcept;
 
+/// How far a round thing gets along a direction of length one before it touches a rock.
+[[nodiscard]] float XM_CALLCONV ReachUntilRock(DirectX::FXMVECTOR _from, DirectX::FXMVECTOR _direction, float _radiusUnits,
+                                               float _reachUnits, std::span<const Rock> _rocks) noexcept;
+
 /// The direction to a place, bent away from the rocks that are close to a round thing of this size. Not of length one.
 [[nodiscard]] DirectX::XMVECTOR XM_CALLCONV DirectionAround(DirectX::FXMVECTOR _here, DirectX::FXMVECTOR _goal, float _radiusUnits,
                                                             std::span<const Rock> _rocks) noexcept;

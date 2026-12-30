@@ -7,6 +7,9 @@
     <Filter Include="View">
       <UniqueIdentifier>{1DB32158-3A71-5C4C-A5F2-9748FB5B145B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Project Files">
+      <UniqueIdentifier>{5C7B3E76-6554-55B0-9E4F-21CBF5F47F58}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="pch.h">
@@ -26,6 +29,8 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <None Include="packages.config" />
+    <None Include="packages.config">
+      <Filter>Project Files</Filter>
+    </None>
   </ItemGroup>
 </Project>

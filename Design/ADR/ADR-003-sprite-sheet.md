@@ -1,10 +1,10 @@
-# ADR-003: Sprites come from one DDS inside the executable
+# ADR-003: Sprites come from one DDS
 
 30 December 2026. Accepted with the flying test, and changed the same day from PNG to DDS (Stefan's choice).
 
 ## Context
 
-Sprites are rendered from 3D models and then touched up by hand (Q7). The game may only depend on the Windows SDK (R14).
+Sprites are rendered from 3D models and then touched up by hand (Q7). The game may only depend on the Windows SDK and on packages from Microsoft (R14).
 
 ## Decision
 

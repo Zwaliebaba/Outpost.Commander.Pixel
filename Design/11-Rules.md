@@ -27,7 +27,7 @@ The reactor gives **4 units**, all the time. You divide them over shields, engin
 | **Cold** | Seen only from close by. Weapons have not fired for a few seconds and engines are at 0 or 1 |
 | **Warm** | Normal |
 | **Hot** | Seen from far away |
-| **Overheated** | The hottest system switches off for five seconds, then restarts by itself |
+| **Overheated** | In the fighting test: the guns only stutter until the ship has cooled down. Later, perhaps, the hottest system switches off |
 
 Going from hot to cold takes about six seconds. Large bodies block both shots and scanners. A ship behind one leaves a heat trace at the edge for a few seconds.
 
@@ -38,8 +38,9 @@ In the fighting test the crew takes no orders; see the note in [04-Combat.md](04
 - Each crewed station carries out **one order at a time**. An order is waiting, running, done or cancelled.
 - Replacing a running order loses its progress. So does losing the equipment it needs.
 - A station **without crew** keeps doing its basic job but takes no orders. That way no choice of crew can block the game.
-- Weapons fire when their key is pressed, at the locked target, in every direction. After a shot they need time before the next. A gun that is ready and has an enemy in sight always fires.
-- Guns cost heat, not ammunition.
+- Weapons fire forward while their button is held. One heavy shot is charged and let go, and one special slot has its own key. A held fire button always fires something, however hot the ship is.
+- Guns cost heat, not ammunition. The burst out of the way costs heat too.
+- An attack of a Raider is marked in space before it comes, and the mark is exact: outside it nothing of that attack hits you. After it, the Raider is open for a moment.
 
 ## Damage
 
