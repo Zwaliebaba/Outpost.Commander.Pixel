@@ -90,7 +90,7 @@ Real time with a command pause (decided, Q2). Challenge comes from position, lig
 
 ## 8. Losing
 
-Your ship becomes a wreck where it fell, with its cargo and its equipment, and it stays on the map. You wake at the outpost with an older ship and can go back for it. Others may get there first. Failure then creates the next quest instead of a reload.
+Your ship becomes a wreck you can recover (decided, Q9). See [09-Loss-and-Progress.md](09-Loss-and-Progress.md).
 
 ## 9. First hour
 

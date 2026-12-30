@@ -10,6 +10,7 @@
 | [06-Art-Direction.md](06-Art-Direction.md) | Camera, light, colour and the route from 3D model to sprite |
 | [07-Story-and-Crew.md](07-Story-and-Crew.md) | Premise, the secret, three acts, crew, quest rules (full spoilers) |
 | [08-First-Hour.md](08-First-Hour.md) | The first hour of play, minute by minute |
+| [09-Loss-and-Progress.md](09-Loss-and-Progress.md) | Losing a ship, getting stronger, materials, outpost growth |
 
 Everything is **proposed** until it appears in the decision log in 03-Questions.md. Technology and code are out of scope here.
 
