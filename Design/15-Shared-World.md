@@ -1,15 +1,16 @@
 # Many players in one world
 
-Status: the two points below are decided (Stefan, 30 December 2026). Everything else here is proposed.
+Status: the three points below are decided (Stefan, 30 December 2026). Everything else here is proposed.
 
 - **One world with many players.** This is what the client and the server are for.
 - **Shared space, own story.** Everyone flies the same regions and can meet. Your outpost and your assignments are your own. There is no pause in shared space.
+- **Players never attack each other.** Every commander is an ally against the Raiders.
 
 This decision came after most of the design. The rest was made for one player, so this document says what still holds, what breaks, and what to choose first. Until the other documents are rewritten, they describe the one-player version.
 
 ## What holds
 
-The Wren and its steering, the look, the interface in flight, equipment slots on fixed hulls, heat and cover, the crew stations, no experience points, Farshield, the Raiders and the Quiet. Heat and cover even gain from it: hiding from a person is more exciting than hiding from a program. Losing a ship as a wreck also fits, provided that nobody else can empty it.
+The Wren and its steering, the look, the interface in flight, equipment slots on fixed hulls, heat and cover, the crew stations, no experience points, Farshield, the Raiders and the Quiet. Heat and cover gain something new: one commander can run hot to draw the Raiders while another comes in cold. Losing a ship as a wreck also fits, provided that nobody else can empty it.
 
 ## What breaks
 
@@ -34,7 +35,8 @@ The Wren and its steering, the look, the interface in flight, equipment slots on
 
 ## Still to choose
 
-- **May players attack each other?** It decides what a stranger on your scanner means.
+- **What do players do together, and why would they need each other?** Without fighting between players, this is all that makes a shared world better than a game for one.
+- **How do we stop players from harming each other in other ways?** Taking the salvage somebody fought for, leading Raiders to them, blocking a dock. The proposal is that everyone who took part gets their own find, that shots pass through other commanders, and that ships do not collide with each other near a base.
 - **Does the pause stay in your own assignments?** It could, when you are alone there. But then every fight and every enemy must work in two ways, and a player who learned to fight with the pause meets shared space without it. The proposal is one way of fighting everywhere, without the pause.
 - **What keeps people playing after the story?**
 
@@ -49,7 +51,7 @@ The Wren and its steering, the look, the interface in flight, equipment slots on
 The split into libraries was right for this. Three things in it are not ready:
 
 1. **The simulation knows one ship and one command.** It must become many ships, each with its own command.
-2. **A client may receive only what its commander can see.** Today the snapshot holds everything. In a shared world, a modified client would then show every cold ship behind every rock, and heat and cover would be worth nothing. What the scanner knows must therefore be decided on the server.
+2. **A client may receive only what its commander can see.** Today the snapshot holds everything. In a shared world, a modified client would then show every Raider behind every rock and every find in the region. Nobody is attacked with it, but it spoils Discovery for everyone else. What the scanner knows must therefore be decided on the server.
 3. **The client must predict its own ship** and correct it when the server disagrees. Without that, steering is only pleasant close to the server.
 
 ## Proposed order
