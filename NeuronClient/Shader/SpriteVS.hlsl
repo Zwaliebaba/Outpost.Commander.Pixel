@@ -10,6 +10,7 @@ struct Output
   float2 texturePixel : TEXTUREPIXEL;
   float4 tint : TINT;
   nointerpolation uint3 picture : PICTURE; // Which texture, which slice, and whether it needs the palette.
+  nointerpolation float middleY : MIDDLEY; // Of the sprite, in pixels of the scene.
 };
 
 Output main(int4 target : TARGET, int4 source : SOURCE, float4 tint : TINT, uint3 picture : PICTURE, uint vertex : SV_VertexID)
@@ -22,5 +23,6 @@ Output main(int4 target : TARGET, int4 source : SOURCE, float4 tint : TINT, uint
   output.texturePixel = float2(source.xy) + corner * float2(source.zw);
   output.tint = tint;
   output.picture = picture;
+  output.middleY = target.y + target.w * 0.5;
   return output;
 }

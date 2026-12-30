@@ -17,6 +17,17 @@ namespace Neuron
 namespace
 {
 
+/// The lights of one frame. They stand behind the sprites in the same buffer.
+struct LightBlock
+{
+  std::uint32_t lightCount;
+  std::array<std::uint32_t, 3> padding;
+  std::array<Light, SpriteRenderer::MAX_LIGHTS> lights;
+};
+constexpr std::size_t LIGHTS_OFFSET_BYTES = sizeof(Sprite) * SpriteRenderer::MAX_SPRITES;
+static_assert(LIGHTS_OFFSET_BYTES % D3D12_CONSTANT_BUFFER_DATA_PLACEMENT_ALIGNMENT == 0);
+constexpr std::size_t FRAME_BYTES = LIGHTS_OFFSET_BYTES + sizeof(LightBlock);
+
 /// Records the copy of one image into a new texture. The buffer it is copied from joins _uploads and must outlive the copy.
 Microsoft::WRL::ComPtr<ID3D12Resource> UploadTexture(ID3D12Device* _device, ID3D12GraphicsCommandList* _commands, const Image& _image,
                                                      std::vector<Microsoft::WRL::ComPtr<ID3D12Resource>>& _uploads)
@@ -81,7 +92,7 @@ SpriteRenderer::SpriteRenderer(GraphicsDevice& _graphics, std::span<const Image>
   UploadTextures(_graphics, _textures, _palette);
 
   const D3D12_HEAP_PROPERTIES heap = HeapOf(D3D12_HEAP_TYPE_UPLOAD);
-  const D3D12_RESOURCE_DESC desc = BufferDesc(sizeof(Sprite) * std::uint64_t{MAX_SPRITES});
+  const D3D12_RESOURCE_DESC desc = BufferDesc(FRAME_BYTES);
   for (std::uint32_t slot = 0; slot < FRAME_COUNT; ++slot)
   {
     ThrowIfFailed(device->CreateCommittedResource(&heap, D3D12_HEAP_FLAG_NONE, &desc, D3D12_RESOURCE_STATE_GENERIC_READ, nullptr,
@@ -102,13 +113,16 @@ void SpriteRenderer::CreatePipeline(ID3D12Device* _device)
   ranges[1].RegisterSpace = 1;
   ranges[1].OffsetInDescriptorsFromTableStart = MAX_TEXTURES;
 
-  std::array<D3D12_ROOT_PARAMETER, 2> parameters{};
+  std::array<D3D12_ROOT_PARAMETER, 3> parameters{};
   parameters[0].ParameterType = D3D12_ROOT_PARAMETER_TYPE_32BIT_CONSTANTS;
   parameters[0].Constants.Num32BitValues = 2;
   parameters[0].ShaderVisibility = D3D12_SHADER_VISIBILITY_VERTEX;
   parameters[1].ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE;
   parameters[1].DescriptorTable = {static_cast<UINT>(ranges.size()), ranges.data()};
   parameters[1].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
+  parameters[2].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV; // The lights.
+  parameters[2].Descriptor.ShaderRegister = 1;
+  parameters[2].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
 
   D3D12_ROOT_SIGNATURE_DESC signatureDesc{};
   signatureDesc.NumParameters = static_cast<UINT>(parameters.size());
@@ -183,7 +197,8 @@ void SpriteRenderer::UploadTextures(GraphicsDevice& _graphics, std::span<const I
   _graphics.WaitUntilIdle(); // The upload buffers die with this function.
 }
 
-void SpriteRenderer::Draw(ID3D12GraphicsCommandList* _commands, std::uint32_t _frameSlot, std::span<const Sprite> _sprites)
+void SpriteRenderer::Draw(ID3D12GraphicsCommandList* _commands, std::uint32_t _frameSlot, std::span<const Sprite> _sprites,
+                          std::span<const Light> _lights)
 {
   const std::span<const Sprite> drawn = _sprites.first(std::min<std::size_t>(_sprites.size(), MAX_SPRITES));
   if (drawn.empty())
@@ -191,6 +206,10 @@ void SpriteRenderer::Draw(ID3D12GraphicsCommandList* _commands, std::uint32_t _f
     return;
   }
   std::memcpy(m_mappedInstances[_frameSlot], drawn.data(), drawn.size_bytes());
+  LightBlock block{};
+  block.lightCount = static_cast<std::uint32_t>(std::min<std::size_t>(_lights.size(), MAX_LIGHTS));
+  std::ranges::copy(_lights.first(block.lightCount), block.lights.begin());
+  std::memcpy(static_cast<std::byte*>(m_mappedInstances[_frameSlot]) + LIGHTS_OFFSET_BYTES, &block, sizeof(block));
 
   const std::array<float, 2> sceneSize{static_cast<float>(SCENE_WIDTH_PIXELS), static_cast<float>(SCENE_HEIGHT_PIXELS)};
   const D3D12_VERTEX_BUFFER_VIEW view{m_instances[_frameSlot]->GetGPUVirtualAddress(), static_cast<UINT>(drawn.size_bytes()),
@@ -200,6 +219,7 @@ void SpriteRenderer::Draw(ID3D12GraphicsCommandList* _commands, std::uint32_t _f
   _commands->SetGraphicsRootSignature(m_rootSignature.Get());
   _commands->SetGraphicsRoot32BitConstants(0, static_cast<UINT>(sceneSize.size()), sceneSize.data(), 0);
   _commands->SetGraphicsRootDescriptorTable(1, m_viewHeap->GetGPUDescriptorHandleForHeapStart());
+  _commands->SetGraphicsRootConstantBufferView(2, m_instances[_frameSlot]->GetGPUVirtualAddress() + LIGHTS_OFFSET_BYTES);
   _commands->SetPipelineState(m_pipeline.Get());
   _commands->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP);
   _commands->IASetVertexBuffers(0, 1, &view);
