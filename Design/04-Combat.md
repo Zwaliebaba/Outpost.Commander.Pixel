@@ -1,0 +1,63 @@
+# Combat
+
+Status: the form is decided (Q2: real time with a command pause). The details below are proposed, 30 December 2026.
+
+## What the player does
+
+You steer the ship yourself in real time. At any moment you can pause, look around the grid, and give orders to crew stations and escorts. Flying is about position; the pause is about intent.
+
+## The known weakness of this form
+
+Games with a tactical pause often collapse into pausing every second, which removes both the pace and the tension. Limiting the number of pauses feels like punishment. The proposed solution is that **pausing is free but orders take time**:
+
+- Each crew station holds one order at a time.
+- An order takes a few seconds to carry out, and the player sees a bar filling at that station.
+- Replacing an order loses the progress made.
+
+Pausing again right away then gains nothing, because everybody is busy. The skill is in predicting where the fight will be in four seconds.
+
+## The six stations
+
+These follow the buttons in the mock-up.
+
+| Key | Station | Typical orders | Cost |
+|---|---|---|---|
+| 1 | Repair | Restore a module, seal a fire, cool a system | The module is off during repair |
+| 2 | Weapons | Fire at a target, or at one module of it | Heat, ammunition |
+| 3 | Cargo | Drop cargo as bait, cover or to become lighter | You lose what you drop |
+| 4 | Scanner | Widen the grid, focus on a target, go silent | Energy, or your sight |
+| 5 | Crew | Move a person to another station | Both stations are empty meanwhile |
+| 6 | Escorts | Hold, screen, flank, retreat | They leave their current task |
+
+The mock-up shows a planet on button 6, which suggests the map. The map is not needed in a fight, so escorts take that place during combat.
+
+## Three resources that pull against each other
+
+**Energy** feeds shields, scanner and engines, and comes from sunlight. **Heat** comes from weapons and engines, and leaves in shadow. **Hull** is made of modules that are lost one by one. Sunlight refills what shadow drains and shadow cools what sunlight heats, so the right place to be keeps changing. That is what should keep the player moving.
+
+## Example: ambush at the asteroid
+
+1. Your freighter enters the shadow of a large asteroid. The grid shows two shadows beside it, but you see only one rock.
+2. You pause. The scanner focuses on the second shadow (four seconds), the freighter gets the order to hold.
+3. A raider breaks cover before the scan finishes. It is armoured in front, so shooting head-on only makes heat.
+4. You fly through the asteroid's shadow to cool down and come out on its flank. Energy drops while you do.
+5. You pause and target its engine. It survives, but it can no longer flee.
+6. Choice: destroy it safely, or board it for a blueprint while a second signal appears at the edge of the grid.
+
+The numbers never decided this fight. Reading the shadow, taking the angle and choosing when to stop did.
+
+## Enemies as questions
+
+| Enemy | The question it asks | Answer to discover |
+|---|---|---|
+| **Lurker** hides in shadow | Did you look at the grid? | Focused scan, or light from another angle |
+| **Ram** armoured in front | Can you get beside it? | Let it charge, then turn |
+| **Magpie** takes cargo and flees | What do you value? | Drop cheap cargo as bait |
+| **Moth** follows heat | Can you stay cool? | Hide in shadow, or lead it to another enemy |
+| **Hush** jams the scanner | Can you fight without the grid? | Watch the hulls themselves |
+
+A new enemy is first met alone, then combined. Lurker with Hush is a very different fight from either one alone.
+
+## To be tested first
+
+How long an order should take, whether players can judge height from the shadow while moving, and whether steering and giving orders at the same time is too much on a controller.

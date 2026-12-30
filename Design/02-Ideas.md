@@ -96,9 +96,7 @@ The art cost is serious. Forty modules in sixteen facings is 640 sprites before 
 
 ## 7. Combat
 
-Challenge should come from position, light, heat and firing arcs. Proposed form: real-time flight with a **command pause**, in which you give orders to crew stations and escorts. The six buttons in the mock-up map well onto it: repair, missiles, cargo, scanner, crew, map.
-
-Enemies are designed as questions. One hides in shadow, one is armoured in front, one steals cargo and flees, one only follows your heat.
+Real time with a command pause (decided, Q2). Challenge comes from position, light, heat and firing arcs. See [04-Combat.md](04-Combat.md).
 
 ## 8. Losing
 
