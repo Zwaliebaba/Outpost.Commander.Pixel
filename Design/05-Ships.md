@@ -28,7 +28,7 @@ Damage hits the slot on the side that was struck. Equipment there fails first, s
 
 ## Hulls
 
-Six hulls, each with one trait no other hull has. The hull plays the part of the character class.
+Six hulls across the whole game, two of them in part 1 (Wren and Lantern, with the Shrike as an optional find). Each has one trait no other hull has. The hull plays the part of the character class.
 
 | Hull | Trait | Asks the player to |
 |---|---|---|

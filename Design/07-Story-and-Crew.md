@@ -37,6 +37,8 @@ That fulfils the second rule of the mystery without giving anything away early. 
 
 ## Part 1: the outpost *(assignments proposed)*
 
+Worked out in full in [10-Part-1.md](10-Part-1.md).
+
 | # | Assignment | What it brings |
 |---|---|---|
 | 1 | **Recover the outpost.** Dark, damaged, no survivors | A home. Burn marks on the *inside* of the hangar |

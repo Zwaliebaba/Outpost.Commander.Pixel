@@ -11,6 +11,7 @@
 | [07-Story-and-Crew.md](07-Story-and-Crew.md) | The whole storyline in thirteen assignments, the device, the crew (full spoilers) |
 | [08-First-Hour.md](08-First-Hour.md) | The first hour of play, minute by minute |
 | [09-Loss-and-Progress.md](09-Loss-and-Progress.md) | Losing a ship, getting stronger, materials, outpost growth |
+| [10-Part-1.md](10-Part-1.md) | Assignments 1 to 5 in full: finds, enemies, choices, equipment (full spoilers) |
 
 Everything is **proposed** until it appears in the decision log in 03-Questions.md. Technology and code are out of scope here.
 
