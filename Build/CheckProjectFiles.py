@@ -10,6 +10,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 MSBUILD = "{http://schemas.microsoft.com/developer/msbuild/2003}"
 SUBDIRECTORIES = {"Shader", "CompiledShader"}
+# Only the executable has these: what goes into its package, and never source.
+ASSET_DIRECTORIES = {"OutpostCommander": {("Assets",), ("Assets", "Textures")}}
 SOURCE_SUFFIXES = {".cpp", ".h", ".hlsl", ".rc"}
 BANNED_SUFFIXES = {".hpp", ".cc", ".cxx", ".inl"}
 BANNED_FILTERS = {"Source Files", "Header Files", "Resource Files"}
@@ -54,7 +56,7 @@ def registered(path: Path) -> dict[str, str]:
     files = {}
     for group in ET.parse(path).getroot().iter(MSBUILD + "ItemGroup"):
         for item in group:
-            if "Include" in item.attrib and local(item) not in ("ProjectConfiguration", "ProjectReference", "Filter"):
+            if "Include" in item.attrib and local(item) not in ("ProjectConfiguration", "ProjectReference", "ProjectCapability", "Filter"):
                 name = item.attrib["Include"]
                 if name in files:
                     problems.append(f"{path.name}: {name} is listed twice.")
@@ -84,18 +86,23 @@ def check_registration(project: Path) -> None:
         problems.append(f"{project.name}: no .filters file.")
         return
     filtered = registered(filters_path)
+    assets = ASSET_DIRECTORIES.get(project.stem, set())
     on_disk = set()
     for path in directory.rglob("*"):
         parts = path.relative_to(directory).parts
         if path.is_dir():
-            if len(parts) > 1 or parts[0] not in SUBDIRECTORIES:
+            if parts not in assets and (len(parts) > 1 or parts[0] not in SUBDIRECTORIES):
                 problems.append(f"{path.relative_to(ROOT)}: project directories are flat (AGENTS.md §2).")
         elif parts[0] == "CompiledShader":
             continue
         elif path.suffix in BANNED_SUFFIXES:
             problems.append(f"{path.relative_to(ROOT)}: use .h or .cpp (R7).")
-        elif path.suffix in SOURCE_SUFFIXES:
+        elif parts[:-1] in assets and path.suffix in SOURCE_SUFFIXES:
+            problems.append(f"{path.relative_to(ROOT)}: assets are not source.")
+        elif path.suffix in SOURCE_SUFFIXES or parts[:-1] in assets:
             on_disk.add("\\".join(parts))
+            if parts[:-1] in assets:
+                continue
             if (path.suffix == ".hlsl") != (parts[0] == "Shader"):
                 problems.append(f"{path.relative_to(ROOT)}: HLSL lives in Shader, and only HLSL does.")
             if path.suffix == ".hlsl" and not path.stem.endswith(("VS", "PS")):
@@ -104,7 +111,7 @@ def check_registration(project: Path) -> None:
                 problems.append(f"{path.relative_to(ROOT)}: file names are PascalCase (R7).")
     for name in sorted(on_disk - listed.keys()):
         problems.append(f"{project.name}: {name} exists but is not in the project.")
-    for name in sorted(listed.keys() - on_disk):
+    for name in sorted(n for n in listed.keys() - on_disk if not (directory / n.replace("\\", "/")).is_file()):
         problems.append(f"{project.name}: {name} is in the project but does not exist.")
     for name in sorted(listed.keys() ^ filtered.keys()):
         problems.append(f"{filters_path.name}: {name} is not in both the project and its filters.")
@@ -113,10 +120,12 @@ def check_registration(project: Path) -> None:
             problems.append(f"{filters_path.name}: {name} needs a filter named for what it does, not '{group}'.")
 
 
-def check_guid(project: Path) -> None:
+def check_guid(project: Path, solution_id: str) -> None:
     # Visual Studio derives the GUID of a project in an .slnx from its path, and rewrites the project file when it finds another.
+    # An Id in the solution replaces that rule. Visual Studio writes one when it creates a project itself.
     path = project.relative_to(ROOT).as_posix().upper()
     wanted = f"{{{uuid.UUID(bytes_le=hashlib.sha256(path.encode()).digest()[:16])}}}".upper()
+    wanted = f"{{{solution_id}}}".upper() if solution_id else wanted
     if settings(project, "Debug").get("ProjectGuid", "").upper() != wanted:
         problems.append(f"{project.name}: ProjectGuid must be {wanted}, or Visual Studio changes the file on opening.")
 
@@ -171,8 +180,8 @@ def main() -> int:
     if not projects or len(solutions) != 1:
         print("Expected one solution and at least one project.")
         return 1
-    solution = {p.attrib["Path"].replace("\\", "/") for p in ET.parse(solutions[0]).iter("Project")}
-    for name in sorted(solution ^ {p.relative_to(ROOT).as_posix() for p in projects}):
+    solution = {p.attrib["Path"].replace("\\", "/"): p.attrib.get("Id", "") for p in ET.parse(solutions[0]).iter("Project")}
+    for name in sorted(solution.keys() ^ {p.relative_to(ROOT).as_posix() for p in projects}):
         problems.append(f"{solutions[0].name}: {name} is not both on disk and in the solution.")
 
     names = {project.stem for project in projects}
@@ -186,7 +195,7 @@ def main() -> int:
             problems.append(f".clang-tidy: HeaderFilterRegex does not name {project.stem}, so nothing checks its headers.")
         check_registration(project)
         check_edges(project)
-        check_guid(project)
+        check_guid(project, solution.get(project.relative_to(ROOT).as_posix(), ""))
         check_settings(project)
         for path in sorted(project.parent.glob("*")):
             if path.suffix in (".cpp", ".h"):

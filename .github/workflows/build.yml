@@ -155,6 +155,12 @@ jobs:
         shell: pwsh
         run: python Build\CheckProjectFiles.py
 
+      # The packages of the executable (AGENTS.md R14). The project imports them from the folder packages at the root.
+      - name: Restore the NuGet packages
+        if: hashFiles('OutpostCommander/packages.config') != ''
+        shell: pwsh
+        run: nuget restore OutpostCommander\packages.config -PackagesDirectory packages -NonInteractive
+
       # /warnaserror covers MSBuild's own warnings; /WX for the compiler is set in the projects.
       - name: Build
         if: steps.solution.outputs.path != ''
