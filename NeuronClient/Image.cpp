@@ -2,6 +2,8 @@
 
 #include "Image.h"
 
+#include <fstream>
+
 namespace Neuron
 {
 
@@ -69,6 +71,31 @@ Image ReadDds(std::span<const std::byte> _file)
   }
   const std::span<const std::byte> pixels = _file.subspan(sizeof(header));
   return {header.widthPixels, header.heightPixels, {pixels.begin(), pixels.end()}};
+}
+
+Image ReadDdsFile(const std::filesystem::path& _filePath)
+{
+  std::ifstream file(_filePath, std::ios::binary | std::ios::ate);
+  if (!file)
+  {
+    throw std::runtime_error("Unable to open the DDS file.");
+  }
+  const std::streamoff fileSize = file.tellg();
+  if (fileSize < 0)
+  {
+    throw std::runtime_error("Unable to determine the DDS file size.");
+  }
+  if (fileSize == 0)
+  {
+    throw std::runtime_error("The DDS file is empty.");
+  }
+  std::vector<std::byte> bytes(static_cast<std::size_t>(fileSize));
+  file.seekg(0);
+  if (!file.read(reinterpret_cast<char*>(bytes.data()), static_cast<std::streamsize>(bytes.size())))
+  {
+    throw std::runtime_error("Unable to read the DDS file.");
+  }
+  return ReadDds(bytes);
 }
 
 } // namespace Neuron

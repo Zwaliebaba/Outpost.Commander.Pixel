@@ -21,11 +21,10 @@
     <ClCompile Include="BattleViewTests.cpp">
       <Filter>View</Filter>
     </ClCompile>
-    <ClInclude Include="Resource.h">
+    <Content Include="..\..\OutpostCommander\Assets\Textures\Sprites.dds">
       <Filter>Assets</Filter>
-    </ClInclude>
-    <ResourceCompile Include="GameAppTests.rc">
-      <Filter>Assets</Filter>
-    </ResourceCompile>
+      <Link>Assets\Textures\Sprites.dds</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
 </Project>

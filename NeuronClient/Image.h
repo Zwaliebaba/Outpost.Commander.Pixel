@@ -1,7 +1,7 @@
 #pragma once
 
 #include <cstddef>
-#include <cstdint>
+#include <filesystem>
 #include <span>
 #include <vector>
 
@@ -19,5 +19,6 @@ struct Image
 /// Reads a DDS file with one uncompressed R8G8B8A8_UNORM texture and a DX10 header (ADR-003). Throws std::runtime_error on
 /// anything else: block compression would smear pixel art, so it is refused rather than supported.
 [[nodiscard]] Image ReadDds(std::span<const std::byte> _file);
+[[nodiscard]] Image ReadDdsFile(const std::filesystem::path& _filePath);
 
 } // namespace Neuron

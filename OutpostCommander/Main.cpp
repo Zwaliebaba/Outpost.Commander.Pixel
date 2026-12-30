@@ -1,42 +1,28 @@
-#include "framework.h"
+#include "pch.h"
 
-#include "Battle.h"
-#include "BattleMessages.h"
-#include "BattleView.h"
-#include "GraphicsDevice.h"
-#include "Image.h"
-#include "Presenter.h"
-#include "Resource.h"
-#include "SceneTarget.h"
-#include "SpriteRenderer.h"
-#include "TickClock.h"
-#include "Window.h"
-
-#include <DirectXMath.h>
-
-#include <algorithm>
-#include <array>
-#include <chrono>
-#include <cstddef>
-#include <cstdint>
-#include <exception>
-#include <span>
-#include <stdexcept>
+#include <filesystem>
+#include <string>
+#include <vector>
 
 namespace
 {
 
-/// The bytes of a file inside the executable. They stay valid as long as the program runs.
-std::span<const std::byte> LoadEmbeddedFile(HINSTANCE _instance, int _id)
+std::filesystem::path ModuleDirectory(HMODULE _module)
 {
-  HRSRC found = FindResourceW(_instance, MAKEINTRESOURCEW(_id), RT_RCDATA);
-  HGLOBAL loaded = found != nullptr ? LoadResource(_instance, found) : nullptr;
-  const void* bytes = loaded != nullptr ? LockResource(loaded) : nullptr;
-  if (bytes == nullptr)
+  std::vector<wchar_t> modulePath(MAX_PATH);
+  while (true)
   {
-    throw std::runtime_error("The sprite sheet is missing from the executable.");
+    const DWORD length = GetModuleFileNameW(_module, modulePath.data(), static_cast<DWORD>(modulePath.size()));
+    if (length == 0)
+    {
+      throw std::runtime_error("Unable to locate the game executable.");
+    }
+    if (length < static_cast<DWORD>(modulePath.size()))
+    {
+      return std::filesystem::path(std::wstring(modulePath.data(), length)).parent_path();
+    }
+    modulePath.resize(modulePath.size() * 2);
   }
-  return {static_cast<const std::byte*>(bytes), SizeofResource(_instance, found)};
 }
 
 Game::FlightInput ReadInput(const Neuron::Window& _window) noexcept
@@ -76,7 +62,8 @@ void Play(HINSTANCE _instance)
   Neuron::GraphicsDevice graphics(Neuron::AdapterKind::Hardware);
   Neuron::SceneTarget scene(graphics.Device());
   Neuron::Presenter presenter(graphics, window.Handle(), scene);
-  Neuron::SpriteRenderer sprites(graphics, Neuron::ReadDds(LoadEmbeddedFile(_instance, IDR_SPRITES)));
+  const std::filesystem::path spriteSheetPath = ModuleDirectory(_instance) / L"Assets" / L"Textures" / L"Sprites.dds";
+  Neuron::SpriteRenderer sprites(graphics, Neuron::ReadDdsFile(spriteSheetPath));
 
   // Client and server still share this executable. All that passes between them is a command one way and a snapshot the other.
   Neuron::TickClock serverClock(Game::TICKS_PER_SECOND);

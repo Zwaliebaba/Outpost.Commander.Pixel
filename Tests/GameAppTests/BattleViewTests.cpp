@@ -3,9 +3,11 @@
 #include "BattleView.h"
 #include "FrameCapture.h"
 #include "Image.h"
-#include "Resource.h"
 
+#include <filesystem>
 #include <set>
+#include <string>
+#include <vector>
 
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
 
@@ -15,13 +17,26 @@ namespace GameAppTests
 namespace
 {
 
+std::filesystem::path ModuleDirectory(HMODULE _module)
+{
+  std::vector<wchar_t> modulePath(MAX_PATH);
+  while (true)
+  {
+    const DWORD length = GetModuleFileNameW(_module, modulePath.data(), static_cast<DWORD>(modulePath.size()));
+    Assert::IsTrue(length > 0);
+    if (length < static_cast<DWORD>(modulePath.size()))
+    {
+      return std::filesystem::path(std::wstring(modulePath.data(), length)).parent_path();
+    }
+    modulePath.resize(modulePath.size() * 2);
+  }
+}
+
 Neuron::Image LoadSheet()
 {
-  HINSTANCE module = NeuronClientTests::ThisLibrary();
-  HRSRC found = FindResourceW(module, MAKEINTRESOURCEW(IDR_SPRITES), RT_RCDATA);
-  Assert::IsNotNull(found);
-  const void* bytes = LockResource(LoadResource(module, found));
-  return Neuron::ReadDds({static_cast<const std::byte*>(bytes), SizeofResource(module, found)});
+  const std::filesystem::path spriteSheetPath =
+    ModuleDirectory(NeuronClientTests::ThisLibrary()) / L"Assets" / L"Textures" / L"Sprites.dds";
+  return Neuron::ReadDdsFile(spriteSheetPath);
 }
 
 } // namespace

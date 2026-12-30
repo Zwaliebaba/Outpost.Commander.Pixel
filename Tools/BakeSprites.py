@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bakes Art/Sprites.dds, the one sprite sheet of the first test.
+"""Bakes OutpostCommander/Assets/Textures/Sprites.dds, the first test's sprite sheet.
 
 Every ship and rock is a small voxel model, rendered at 2:1 isometric with the light from the left
 (Design/06-Art-Direction.md). Needs numpy and scipy; neither of them ships with the game.
@@ -297,8 +297,8 @@ def main():
     sheet[FONT_Y : FONT_Y + 8, FONT_X : FONT_X + 6] = 255
 
     place(planet(), PLANET_X, PLANET_Y)
-    target = Path(__file__).resolve().parent.parent / "Art" / "Sprites.dds"
-    target.parent.mkdir(exist_ok=True)
+    target = Path(__file__).resolve().parent.parent / "OutpostCommander" / "Assets" / "Textures" / "Sprites.dds"
+    target.parent.mkdir(parents=True, exist_ok=True)
     write_dds(target, sheet.clip(0, 255).astype(np.uint8))
     for i in range(len(ROCK_SIZES) * ROCK_VARIANTS):
         alpha = sheet[ROCK_TOP : ROCK_TOP + ROCK_CELL, i * ROCK_CELL : (i + 1) * ROCK_CELL, 3] > 0

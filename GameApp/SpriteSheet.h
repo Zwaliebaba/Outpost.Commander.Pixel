@@ -7,7 +7,7 @@
 namespace Game
 {
 
-// The layout of Art/Sprites.dds. Tools/BakeSprites.py repeats it: change one, change the other.
+// The layout of OutpostCommander/Assets/Textures/Sprites.dds. Tools/BakeSprites.py repeats it: change one, change the other.
 inline constexpr std::int32_t FACING_COUNT = 16;                // Of every ship.
 inline constexpr Neuron::SpriteRect WREN_FIRST{0, 0, 96, 80};   // Facings run to the right; below are a small and a full flame.
 inline constexpr Neuron::SpriteRect ROCK_FIRST{0, 240, 96, 96}; // One cell per rock shape, to the right.
