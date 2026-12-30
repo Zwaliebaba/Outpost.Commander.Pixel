@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
+    <Filter Include="Files">
+      <UniqueIdentifier>{87248FD2-D430-56E4-A021-BFAE1459F169}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Precompiled header">
       <UniqueIdentifier>{4CD668A4-204F-55DE-ABA1-9B71C61342A1}</UniqueIdentifier>
     </Filter>
@@ -60,6 +63,20 @@
     </ClInclude>
     <ClCompile Include="QuicLink.cpp">
       <Filter>Network</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="BinaryFile.h">
+      <Filter>Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Json.h">
+      <Filter>Files</Filter>
+    </ClInclude>
+    <ClCompile Include="BinaryFile.cpp">
+      <Filter>Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Json.cpp">
+      <Filter>Files</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

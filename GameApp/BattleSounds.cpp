@@ -1,0 +1,246 @@
+#include "pch.h"
+
+#include "BattleSounds.h"
+
+namespace Game
+{
+
+using DirectX::XMFLOAT2;
+using DirectX::XMFLOAT3;
+using DirectX::XMLoadFloat2;
+using DirectX::XMStoreFloat2;
+using DirectX::XMVECTOR;
+using DirectX::XMVector2Length;
+using DirectX::XMVector2Normalize;
+using DirectX::XMVectorGetX;
+using DirectX::XMVectorMultiplyAdd;
+using DirectX::XMVectorReplicate;
+using DirectX::XMVectorSubtract;
+
+namespace
+{
+
+// Ages arrive in steps, and a correction from the server moves them a little. Within this, two ages are of the same thing.
+constexpr float SAME_AGE_SECONDS = 0.07F;
+
+// Each ship has its own engine sound.
+constexpr std::uint32_t OWN_ENGINE_KEY = 0;
+constexpr std::uint32_t FIRST_RAIDER_KEY = 1;
+constexpr std::uint32_t FIRST_FRIEND_KEY = 100;
+
+/// Everything flies at one level. The world grows to the lower right and to the lower left of the screen, seen from above, and that is
+/// the mirror image of the axes that the ears use.
+constexpr XMFLOAT3 InSpace(const XMFLOAT2& _place) noexcept
+{
+  return {_place.x, 0.0F, -_place.y};
+}
+
+float DistanceBetween(const XMFLOAT2& _a, const XMFLOAT2& _b) noexcept
+{
+  return XMVectorGetX(XMVector2Length(XMVectorSubtract(XMLoadFloat2(&_a), XMLoadFloat2(&_b))));
+}
+
+/// Whether something happened again, by the time since it last did. That time grows, unless it started over.
+bool HasStartedOver(float _before, float _now, float _frameSeconds) noexcept
+{
+  constexpr float SLACK_SECONDS = 0.05F; // A correction from the server can turn the time back by a few ticks.
+  return _now < _before + std::min(_frameSeconds, SLACK_SECONDS) - SLACK_SECONDS;
+}
+
+/// Where a shot left the gun, if it flew straight.
+XMFLOAT2 OriginOf(const Shot& _shot) noexcept
+{
+  XMFLOAT2 origin;
+  XMStoreFloat2(&origin,
+                XMVectorMultiplyAdd(XMLoadFloat2(&_shot.velocity), XMVectorReplicate(-_shot.ageSeconds), XMLoadFloat2(&_shot.position)));
+  return origin;
+}
+
+SoundId SoundOf(ShotKind _kind) noexcept
+{
+  constexpr std::array<SoundId, 4> SOUNDS{SoundId::CannonShot, SoundId::LanceShot, SoundId::MissileLaunch, SoundId::RaiderShot};
+  return SOUNDS[static_cast<std::size_t>(_kind)];
+}
+
+} // namespace
+
+std::span<const Neuron::SoundCue> BattleSounds::Listen(const BattleSnapshot& _state, float _frameSeconds)
+{
+  m_cues.clear();
+  AddLoops(_state);
+  if (m_before.has_value())
+  {
+    AddOwnShip(_state, *m_before, _frameSeconds);
+    AddShotsOfOthers(_state, *m_before, _frameSeconds);
+    AddMarks(_state, *m_before);
+    AddBursts(_state, *m_before, _frameSeconds);
+  }
+  m_before = _state;
+  return m_cues;
+}
+
+Neuron::SoundListener BattleSounds::ListenerOf(const BattleSnapshot& _state) noexcept
+{
+  constexpr float DIAGONAL = 0.70710678F; // Up the screen is as much -X as -Y in the world.
+  Neuron::SoundListener listener;
+  listener.position = InSpace(_state.ship.flight.position);
+  listener.front = InSpace({-DIAGONAL, -DIAGONAL});
+  return listener;
+}
+
+void BattleSounds::Add(SoundId _sound, const XMFLOAT2& _place, float _volume, float _pitch, std::uint32_t _sourceKey)
+{
+  m_cues.push_back({.soundIndex = static_cast<std::uint32_t>(_sound),
+                    .position = InSpace(_place),
+                    .volume = _volume,
+                    .pitch = _pitch,
+                    .sourceKey = _sourceKey});
+}
+
+void BattleSounds::AddLoops(const BattleSnapshot& _state)
+{
+  constexpr float LANCE_RISE = 0.8F; // How much higher a full lance sounds than an empty one.
+  constexpr float RAM_PITCH = 0.7F;
+  constexpr float LURKER_PITCH = 1.35F;
+  const CombatShip& ship = _state.ship;
+  Add(SoundId::SpaceBackground, ship.flight.position);
+  if (_state.outcome != Outcome::Lost)
+  {
+    if (ship.flight.isThrusting)
+    {
+      Add(SoundId::Engine, ship.flight.position, 1.0F, 1.0F, OWN_ENGINE_KEY);
+    }
+    if (ship.lanceSeconds > 0.0F)
+    {
+      Add(SoundId::LanceCharge, ship.flight.position, 1.0F, 1.0F + LANCE_RISE * ship.LanceFraction());
+    }
+  }
+  for (std::uint32_t i = 0; i < RAIDER_COUNT; ++i)
+  {
+    // Only what can be seen can be heard, or the ears would find what the scanner cannot.
+    const Contact& contact = _state.contacts[i];
+    if (contact.state == ContactState::Seen && contact.isThrusting)
+    {
+      Add(SoundId::Engine, contact.position, 1.0F, contact.kind == RaiderKind::Ram ? RAM_PITCH : LURKER_PITCH, FIRST_RAIDER_KEY + i);
+    }
+  }
+  for (std::uint32_t i = 0; i < _state.friends.size(); ++i)
+  {
+    if (_state.friends[i].isThrusting)
+    {
+      Add(SoundId::Engine, _state.friends[i].position, 1.0F, 1.0F, FIRST_FRIEND_KEY + i);
+    }
+  }
+}
+
+void BattleSounds::AddOwnShip(const BattleSnapshot& _state, const BattleSnapshot& _before, float _frameSeconds)
+{
+  // The ship itself says what it did, at once, because the client plays it on without waiting for the server.
+  const CombatShip& ship = _state.ship;
+  const CombatShip& before = _before.ship;
+  const XMFLOAT2& here = ship.flight.position;
+  if (HasStartedOver(before.sinceShotSeconds, ship.sinceShotSeconds, _frameSeconds))
+  {
+    Add(before.lanceSeconds > 0.0F ? SoundId::LanceShot : SoundId::CannonShot, here);
+  }
+  constexpr float RELOADED_SECONDS = 1.0F; // A correction does not add this much.
+  if (ship.slotSeconds > before.slotSeconds + RELOADED_SECONDS)
+  {
+    Add(SoundId::MissileLaunch, here);
+  }
+  if (HasStartedOver(before.sinceBurstSeconds, ship.sinceBurstSeconds, _frameSeconds))
+  {
+    Add(SoundId::Dodge, here);
+  }
+  if (ship.isOverheated && !before.isOverheated)
+  {
+    Add(SoundId::Overheated, here);
+  }
+  if (HasStartedOver(before.sinceHurtSeconds, ship.sinceHurtSeconds, _frameSeconds))
+  {
+    // From the side that was hit, which the flash shows. It is moved away from the ship, or nobody could hear the side.
+    constexpr float FLASH_REACH_UNITS = 40.0F;
+    constexpr float AWAY_UNITS = 60.0F;
+    XMFLOAT2 place = here;
+    float youngest = std::numeric_limits<float>::max();
+    for (const Burst& burst : _state.bursts)
+    {
+      const float distance = DistanceBetween(burst.position, here);
+      if (distance > 1.0F && distance < FLASH_REACH_UNITS && burst.ageSeconds < youngest)
+      {
+        youngest = burst.ageSeconds;
+        const XMVECTOR side = XMVector2Normalize(XMVectorSubtract(XMLoadFloat2(&burst.position), XMLoadFloat2(&here)));
+        XMStoreFloat2(&place, XMVectorMultiplyAdd(side, XMVectorReplicate(AWAY_UNITS), XMLoadFloat2(&here)));
+      }
+    }
+    Add(SoundId::ShipHit, place);
+  }
+}
+
+void BattleSounds::AddShotsOfOthers(const BattleSnapshot& _state, const BattleSnapshot& _before, float _frameSeconds)
+{
+  constexpr float SAME_ORIGIN_UNITS = 25.0F;
+  constexpr float TOO_OLD_SECONDS = 0.6F; // It was fired far away and only now comes near.
+  for (const Shot& shot : _state.shots)
+  {
+    const XMFLOAT2 origin = OriginOf(shot);
+    const bool isOld = std::ranges::any_of(_before.shots,
+                                           [&](const Shot& _old)
+                                           {
+                                             const float age = _old.ageSeconds + _frameSeconds;
+                                             return _old.kind == shot.kind && std::abs(age - shot.ageSeconds) < SAME_AGE_SECONDS &&
+                                                    (shot.kind == ShotKind::Missile || // It turns, so its origin is not known.
+                                                     DistanceBetween(OriginOf(_old), origin) < SAME_ORIGIN_UNITS);
+                                           });
+    if (isOld || shot.ageSeconds > TOO_OLD_SECONDS)
+    {
+      continue;
+    }
+    // The own shots were heard already. A shot belongs to whichever ship is nearest to where it came from.
+    const float ownDistance = DistanceBetween(origin, _state.ship.flight.position);
+    const bool isOfFriend =
+      std::ranges::any_of(_state.friends, [&](const Friend& _friend) { return DistanceBetween(origin, _friend.position) < ownDistance; });
+    if (shot.kind == ShotKind::Raider || isOfFriend)
+    {
+      Add(SoundOf(shot.kind), origin);
+    }
+  }
+}
+
+void BattleSounds::AddMarks(const BattleSnapshot& _state, const BattleSnapshot& _before)
+{
+  constexpr float SAME_PLACE_UNITS = 40.0F;
+  for (const DangerMark& mark : _state.marks)
+  {
+    const bool isOld =
+      std::ranges::any_of(_before.marks, [&](const DangerMark& _old) { return DistanceBetween(_old.from, mark.from) < SAME_PLACE_UNITS; });
+    if (!isOld)
+    {
+      Add(SoundId::AttackWarning, mark.from);
+    }
+  }
+}
+
+void BattleSounds::AddBursts(const BattleSnapshot& _state, const BattleSnapshot& _before, float _frameSeconds)
+{
+  constexpr float SAME_PLACE_UNITS = 2.0F; // They do not move, but arrive in steps.
+  constexpr float EXPLOSION_FROM_UNITS = 25.0F;
+  constexpr float LOUDEST_IMPACT_UNITS = 18.0F;
+  for (const Burst& burst : _state.bursts)
+  {
+    const bool isOld = std::ranges::any_of(_before.bursts,
+                                           [&](const Burst& _old)
+                                           {
+                                             return DistanceBetween(_old.position, burst.position) < SAME_PLACE_UNITS &&
+                                                    std::abs(_old.ageSeconds + _frameSeconds - burst.ageSeconds) < SAME_AGE_SECONDS;
+                                           });
+    if (!isOld)
+    {
+      const bool isExplosion = burst.radiusUnits >= EXPLOSION_FROM_UNITS;
+      const float volume = isExplosion ? 1.0F : std::min(burst.radiusUnits / LOUDEST_IMPACT_UNITS, 1.0F);
+      Add(isExplosion ? SoundId::Explosion : SoundId::Impact, burst.position, volume);
+    }
+  }
+}
+
+} // namespace Game

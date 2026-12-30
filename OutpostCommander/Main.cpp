@@ -1,7 +1,11 @@
 #include "pch.h"
 
+#include "BattleSounds.h"
+#include "GameSounds.h"
 #include "GameTextures.h"
+#include "GraphicsHelpers.h"
 #include "Session.h"
+#include "SoundEngine.h"
 
 #include <filesystem>
 #include <format>
@@ -137,11 +141,14 @@ void Play(HINSTANCE _instance)
   Neuron::GraphicsDevice graphics(Neuron::AdapterKind::Hardware);
   Neuron::SceneTarget scene(graphics.Device());
   Neuron::Presenter presenter(graphics, window.Handle(), scene);
-  const Game::GameTextures textures = Game::LoadGameTextures(ModuleDirectory(_instance) / L"Assets" / L"Textures");
+  const std::filesystem::path assets = ModuleDirectory(_instance) / L"Assets";
+  const Game::GameTextures textures = Game::LoadGameTextures(assets / L"Textures");
   Neuron::SpriteRenderer sprites(graphics, textures.images, textures.palette);
+  Neuron::SoundEngine soundEngine(Game::LoadGameSounds(assets / L"Audio.json"));
 
   Session session;
   Game::BattleView view(textures);
+  Game::BattleSounds sounds;
   Game::BattleCommand command;
   std::string address = "127.0.0.1"; // This computer, for two copies on one desk.
   bool isTyping = false;
@@ -157,6 +164,7 @@ void Play(HINSTANCE _instance)
       const Game::BattleCommand nothing;
       command = nothing;
       session.Advance(frameSeconds, command, nothing);
+      soundEngine.Suspend();
       Sleep(5);
       continue;
     }
@@ -192,6 +200,7 @@ void Play(HINSTANCE _instance)
     std::ranges::move(session.Notes(), std::back_inserter(notes));
     view.SetNotes(std::move(notes));
 
+    soundEngine.Play(sounds.Listen(snapshot, frameSeconds), Game::BattleSounds::ListenerOf(snapshot), frameSeconds);
     presenter.Resize(window.WidthPixels(), window.HeightPixels());
     view.Follow(snapshot, mousePixel, frameSeconds);
     const std::uint32_t slot = graphics.FrameSlot();
@@ -214,6 +223,8 @@ int WINAPI wWinMain(_In_ HINSTANCE _instance, _In_opt_ HINSTANCE /*_previous*/, 
   try
   {
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+    // For XAudio2. It is never undone, because the thread ends together with the program.
+    Neuron::ThrowIfFailed(CoInitializeEx(nullptr, COINIT_MULTITHREADED), "Starting COM");
     Play(_instance);
     return 0;
   }

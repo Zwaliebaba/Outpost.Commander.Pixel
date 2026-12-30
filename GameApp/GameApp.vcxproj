@@ -78,12 +78,16 @@
     <ClCompile Include="BattleView.cpp" />
     <ClCompile Include="GameTextures.cpp" />
     <ClCompile Include="BattleClient.cpp" />
+    <ClCompile Include="GameSounds.cpp" />
+    <ClCompile Include="BattleSounds.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="pch.h" />
     <ClInclude Include="BattleView.h" />
     <ClInclude Include="GameTextures.h" />
     <ClInclude Include="BattleClient.h" />
+    <ClInclude Include="GameSounds.h" />
+    <ClInclude Include="BattleSounds.h" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\NeuronCore\NeuronCore.vcxproj">

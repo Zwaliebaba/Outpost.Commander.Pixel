@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
+    <Filter Include="Audio">
+      <UniqueIdentifier>{FB5B496F-E674-59A4-9928-3DBF3FCB72DB}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Precompiled header">
       <UniqueIdentifier>{FA3CA53F-E926-5678-9A2D-66B946946F83}</UniqueIdentifier>
     </Filter>
@@ -95,5 +98,31 @@
     <None Include="packages.config">
       <Filter>Project Files</Filter>
     </None>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Wave.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="SoundBank.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="SoundSpace.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClInclude Include="SoundEngine.h">
+      <Filter>Audio</Filter>
+    </ClInclude>
+    <ClCompile Include="Wave.cpp">
+      <Filter>Audio</Filter>
+    </ClCompile>
+    <ClCompile Include="SoundBank.cpp">
+      <Filter>Audio</Filter>
+    </ClCompile>
+    <ClCompile Include="SoundSpace.cpp">
+      <Filter>Audio</Filter>
+    </ClCompile>
+    <ClCompile Include="SoundEngine.cpp">
+      <Filter>Audio</Filter>
+    </ClCompile>
   </ItemGroup>
 </Project>
