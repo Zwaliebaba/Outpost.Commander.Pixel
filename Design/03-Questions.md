@@ -12,8 +12,6 @@ Status: 30 December 2026
 
 **Q10. Which tone?** Lonely and mysterious, heroic adventure, or dry humour. The mock-up looks heroic; the mystery in 02-Ideas.md leans lonely. *Recommendation: hopeful frontier with an unsettling secret.*
 
-**Q11. Keyboard and mouse, controller, or both?**
-
 **Q12. Three games you would like this to stand next to, and one it must not resemble?**
 
 ## Decision log
@@ -26,3 +24,4 @@ Status: 30 December 2026
 | 30-12-2026 | **Q5.** Equipment slots on fixed hulls. Rejected: modules on a small grid; free-form | Stefan's choice; far less art and easier to balance. Worked out in [05-Ships.md](05-Ships.md) |
 | 30-12-2026 | **Q6.** Expression is not a fourth pillar | Follows from Q5; reopen if ship building gets more depth |
 | 30-12-2026 | **Q7.** Render sprites from 3D models, then touch up. Rejected: everything by hand; an artist or bought assets | Stefan's choice; shadows and facings come from one model. Worked out in [06-Art-Direction.md](06-Art-Direction.md) |
+| 30-12-2026 | **Q11.** Keyboard and mouse first. Rejected: controller first; both equal | Stefan's choice; pointing during the pause is fastest with a mouse. Worked out in [04-Combat.md](04-Combat.md) |

@@ -58,6 +58,23 @@ The numbers never decided this fight. Reading the shadow, taking the angle and c
 
 A new enemy is first met alone, then combined. Lurker with Hush is a very different fight from either one alone.
 
+## Controls
+
+Keyboard and mouse first (decided, Q11). The layout is proposed.
+
+| Input | Action |
+|---|---|
+| W / S | Thrust and brake |
+| A / D | Turn the ship |
+| Left mouse button | Mark a target, or a slot on that target |
+| Right mouse button | Order for the selected station: move, guard, scan here |
+| 1 to 6 | Select a station |
+| Space | Pause and resume |
+
+You do not aim by hand. Weapons fire at the marked target while it is inside the arc of their slot, so aiming means flying the ship into the right position. That keeps the skill in positioning, and leaves the mouse free for command.
+
+The weak point is turning with A and D. When the ship flies towards the bottom of the screen, left and right feel reversed to some players. The alternative is that the keys give a direction on the screen and the ship turns towards it by itself, which is easier to learn but makes it harder to keep a flank pointed at an enemy. Both should be tried.
+
 ## To be tested first
 
-How long an order should take, whether players can judge height from the shadow while moving, and whether steering and giving orders at the same time is too much on a controller.
+How long an order should take, whether players can judge height from the shadow while moving, and which of the two steering methods works best with weapon arcs.
