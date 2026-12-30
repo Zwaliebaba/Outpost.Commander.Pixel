@@ -82,7 +82,7 @@
     <ClInclude Include="pch.h" />
     <ClInclude Include="FlightModel.h" />
     <ClInclude Include="RockField.h" />
-    <ClInclude Include="FlightMessages.h" />
+    <ClInclude Include="BattleMessages.h" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\NeuronCore\NeuronCore.vcxproj">

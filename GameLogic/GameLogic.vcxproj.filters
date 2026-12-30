@@ -4,8 +4,8 @@
     <Filter Include="Precompiled header">
       <UniqueIdentifier>{DA1FA8E0-4245-5625-A33D-1C31CF0CFBD3}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Flight">
-      <UniqueIdentifier>{2A71EE40-FFE7-5CF7-9F6C-FD74F5815AE5}</UniqueIdentifier>
+    <Filter Include="Battle">
+      <UniqueIdentifier>{7BBBF170-622D-5FC0-9041-F06FEBA9B59B}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -15,11 +15,23 @@
     <ClCompile Include="pch.cpp">
       <Filter>Precompiled header</Filter>
     </ClCompile>
-    <ClInclude Include="FlightCourse.h">
-      <Filter>Flight</Filter>
+    <ClInclude Include="Battle.h">
+      <Filter>Battle</Filter>
     </ClInclude>
-    <ClCompile Include="FlightCourse.cpp">
-      <Filter>Flight</Filter>
+    <ClCompile Include="Battle.cpp">
+      <Filter>Battle</Filter>
+    </ClCompile>
+    <ClInclude Include="Raider.h">
+      <Filter>Battle</Filter>
+    </ClInclude>
+    <ClCompile Include="Raider.cpp">
+      <Filter>Battle</Filter>
+    </ClCompile>
+    <ClInclude Include="Obstacles.h">
+      <Filter>Battle</Filter>
+    </ClInclude>
+    <ClCompile Include="Obstacles.cpp">
+      <Filter>Battle</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

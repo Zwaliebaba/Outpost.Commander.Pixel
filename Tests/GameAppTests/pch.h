@@ -4,7 +4,6 @@
 
 #include <d3d12.h>
 #include <DirectXMath.h>
-#include <wincodec.h>
 #include <wrl/client.h>
 
 #include <CppUnitTest.h>

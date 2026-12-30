@@ -54,3 +54,5 @@ No questions from the design are open at the moment. What is marked *proposed* i
 | 30-12-2026 | **Players never attack each other.** Rejected: only in marked regions; everywhere | Stefan's choice; everyone serves in Farshield |
 | 30-12-2026 | **Players and each other, refined.** Not on day one. Later they interact more, and there may be regions where you can move to and fight other players | Stefan. Softens the entry above |
 | 30-12-2026 | **The next step** of the first test is fighting without the pause: two Raiders, heat, cover, and orders that run while the fight goes on. Rejected for now: two ships over a network; rewriting the design first | Stefan's choice |
+| 30-12-2026 | **Textures** are DDS files, and rendering is Direct3D 12 | Stefan's choice. Uncompressed, because block compression damages pixel art. See [ADR-003](ADR/ADR-003-sprite-sheet.md) |
+| 30-12-2026 | **Tests.** Every library has its own test DLL, `<Library>Tests`, in the folder `Tests` | Stefan's choice |

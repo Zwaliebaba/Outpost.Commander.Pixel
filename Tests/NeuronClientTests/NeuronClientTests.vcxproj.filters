@@ -7,6 +7,9 @@
     <Filter Include="Rendering">
       <UniqueIdentifier>{1CB5925A-C746-5B78-A711-3F58D52BF39B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Images">
+      <UniqueIdentifier>{D029AD7A-826F-51CD-8953-156F965F63D4}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="pch.h">
@@ -21,5 +24,8 @@
     <ClInclude Include="FrameCapture.h">
       <Filter>Rendering</Filter>
     </ClInclude>
+    <ClCompile Include="ImageTests.cpp">
+      <Filter>Images</Filter>
+    </ClCompile>
   </ItemGroup>
 </Project>

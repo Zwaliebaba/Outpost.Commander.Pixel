@@ -1,10 +1,8 @@
 #include "framework.h"
 
-#include <objbase.h>
-
-#include "FlightCourse.h"
-#include "FlightMessages.h"
-#include "FlightView.h"
+#include "Battle.h"
+#include "BattleMessages.h"
+#include "BattleView.h"
 #include "GraphicsDevice.h"
 #include "Image.h"
 #include "Presenter.h"
@@ -47,19 +45,32 @@ Game::FlightInput ReadInput(const Neuron::Window& _window) noexcept
   return input;
 }
 
+/// Adds the keys of this frame. What was pressed stays in the command until a tick has heard it.
+void ReadCommand(const Neuron::Window& _window, Game::BattleCommand& _command) noexcept
+{
+  _command.input = ReadInput(_window);
+  for (std::size_t i = 0; i < Game::STATION_COUNT; ++i)
+  {
+    _command.orders[i] = _command.orders[i] || _window.WasKeyPressed(static_cast<std::uint8_t>('1' + i));
+  }
+  _command.nextTarget = _command.nextTarget || _window.WasKeyPressed(VK_TAB);
+  _command.toggleFire = _command.toggleFire || _window.WasKeyPressed('F');
+  _command.restart = _command.restart || _window.WasKeyPressed('R');
+}
+
 void Play(HINSTANCE _instance)
 {
-  Neuron::Window window(_instance, L"Outpost:Commander - flying test");
+  Neuron::Window window(_instance, L"Outpost:Commander - fighting test");
   Neuron::GraphicsDevice graphics(Neuron::AdapterKind::Hardware);
   Neuron::SceneTarget scene(graphics.Device());
   Neuron::Presenter presenter(graphics, window.Handle(), scene);
-  Neuron::SpriteRenderer sprites(graphics, Neuron::DecodePng(LoadEmbeddedFile(_instance, IDR_SPRITES)));
+  Neuron::SpriteRenderer sprites(graphics, Neuron::ReadDds(LoadEmbeddedFile(_instance, IDR_SPRITES)));
 
   // Client and server still share this executable. All that passes between them is a command one way and a snapshot the other.
   Neuron::TickClock serverClock(Game::TICKS_PER_SECOND);
-  Game::FlightCourse server;
-  Game::FlightView view;
-  Game::FlightCommand command;
+  Game::Battle server;
+  Game::BattleView view;
+  Game::BattleCommand command;
   auto previous = std::chrono::steady_clock::now();
   while (window.ProcessMessages())
   {
@@ -76,14 +87,13 @@ void Play(HINSTANCE _instance)
     {
       window.Close();
     }
-    command.input = ReadInput(window);
-    command.restart = command.restart || window.WasKeyPressed('R');
+    ReadCommand(window, command);
     for (std::uint32_t ticks = serverClock.Advance(frameSeconds); ticks > 0; --ticks)
     {
       server.Step(command);
-      command.restart = false; // Only now, because a short frame may have no tick to hear it.
+      command = {.input = command.input}; // Only now, because a short frame may have no tick to hear a key.
     }
-    const Game::FlightSnapshot snapshot = server.Snapshot();
+    const Game::BattleSnapshot snapshot = server.Snapshot();
 
     presenter.Resize(window.WidthPixels(), window.HeightPixels());
     view.Follow(snapshot.ship, frameSeconds);
@@ -106,12 +116,7 @@ int WINAPI wWinMain(_In_ HINSTANCE _instance, _In_opt_ HINSTANCE /*_previous*/, 
   try
   {
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
-    if (FAILED(CoInitializeEx(nullptr, COINIT_MULTITHREADED)))
-    {
-      throw std::runtime_error("Initializing COM failed.");
-    }
     Play(_instance);
-    CoUninitialize();
     return 0;
   }
   catch (const std::exception& error)

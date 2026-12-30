@@ -18,7 +18,7 @@
     <ClCompile Include="pch.cpp">
       <Filter>Precompiled header</Filter>
     </ClCompile>
-    <ClCompile Include="FlightViewTests.cpp">
+    <ClCompile Include="BattleViewTests.cpp">
       <Filter>View</Filter>
     </ClCompile>
     <ClInclude Include="Resource.h">

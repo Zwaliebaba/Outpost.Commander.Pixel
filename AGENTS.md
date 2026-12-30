@@ -15,7 +15,7 @@ This repository is a greenfield C++23 game and a hobby project with one develope
 
 The colon belongs to the title only: it is legal in neither a Windows file name nor a C++ identifier, so files, projects and namespaces are spelled without it.
 
-**The code is young.** The first of it is the flying test ([`Design/13-First-Test.md`](Design/13-First-Test.md)). Nothing below is a target to migrate towards; it describes the code as it must be written from the first line. There is no legacy here and nothing is grandfathered, so a whole-tree run of any checker comes back clean.
+**The code is young.** The first of it is the first test ([`Design/13-First-Test.md`](Design/13-First-Test.md)). Nothing below is a target to migrate towards; it describes the code as it must be written from the first line. There is no legacy here and nothing is grandfathered, so a whole-tree run of any checker comes back clean.
 
 **Where these rules come from.** They are carried over from two sibling repositories: `Outpost.Warzone`, where the formatter and linter settings were measured against roughly 223,000 lines, and `Nomad-Commander`. That lineage is why `.clang-format` and `.clang-tidy` are what they are, and it is why code can move between the trees without a rename or a reflow pass. **What did not come across is the other trees' design, their decisions or their plan.** A decision taken there binds nothing here.
 
@@ -240,7 +240,7 @@ python Build\RunClangTidy.py          # needs a Developer PowerShell (INCLUDE mu
 
 **R12 — Graphics is Direct3D 12.** COM lifetimes are RAII from the first line — a raw `AddRef`/`Release` pair in new code is a defect, not a style. **The game is drawn at 640×360 and the art is pixel art**; those two are settled, and changing either is the owner's call. 640×360 divides the common 16:9 displays exactly — ×2 is 1280×720, ×3 is 1920×1080, ×4 is 2560×1440, ×6 is 3840×2160.
 
-How the renderer gets there — passes, render targets, scaling and filtering, what happens on a display that is not a whole multiple, window style — is in [ADR-002](Design/ADR/ADR-002-rendering-and-scaling.md). Text is not settled yet.
+How the renderer gets there — passes, render targets, scaling and filtering, what happens on a display that is not a whole multiple, window style — is in [ADR-002](Design/ADR/ADR-002-rendering-and-scaling.md). Text is not settled yet. **Textures are DDS files**, uncompressed ([ADR-003](Design/ADR/ADR-003-sprite-sheet.md)).
 
 **R13 — Math is DirectXMath, used directly.** No vector, matrix or angle types of our own, and no wrapper around `XMVECTOR`: not a class, not an alias, not overloaded operators. Store `XMFLOAT2`, `XMFLOAT3`, `XMINT2` and the like in structures and members; load into `XMVECTOR` to compute, and store the result. A function that takes vectors uses `XM_CALLCONV` with `FXMVECTOR` parameters. Free functions that compute something about the game, such as the isometric view, are fine. In a `.cpp`, name what you use with `using DirectX::XMVECTOR;` rather than opening the whole namespace (R10).
 

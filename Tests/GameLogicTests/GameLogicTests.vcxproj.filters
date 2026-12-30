@@ -4,8 +4,8 @@
     <Filter Include="Precompiled header">
       <UniqueIdentifier>{91FC329E-3CFB-5E82-BF67-516E2E7A72A2}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Flight">
-      <UniqueIdentifier>{BABD5F40-AF4E-5EF2-9166-0D09A8D1373B}</UniqueIdentifier>
+    <Filter Include="Battle">
+      <UniqueIdentifier>{90A28FE1-AB16-59DB-853E-85860002591D}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -15,8 +15,8 @@
     <ClCompile Include="pch.cpp">
       <Filter>Precompiled header</Filter>
     </ClCompile>
-    <ClCompile Include="FlightCourseTests.cpp">
-      <Filter>Flight</Filter>
+    <ClCompile Include="BattleTests.cpp">
+      <Filter>Battle</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

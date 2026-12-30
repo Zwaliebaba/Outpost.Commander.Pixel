@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Bakes Art/Sprites.png, the one sprite sheet of the flying test.
+"""Bakes Art/Sprites.dds, the one sprite sheet of the first test.
 
 Every ship and rock is a small voxel model, rendered at 2:1 isometric with the light from the left
-(Design/06-Art-Direction.md). Needs numpy, scipy and Pillow; none of them ships with the game.
+(Design/06-Art-Direction.md). Needs numpy and scipy; neither of them ships with the game.
 
 The layout is fixed and GameApp/SpriteSheet.h repeats it. Change one, change the other.
 
@@ -11,11 +11,11 @@ The layout is fixed and GameApp/SpriteSheet.h repeats it. Change one, change the
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
 from scipy.ndimage import gaussian_filter, uniform_filter
 
-SHEET_WIDTH, SHEET_HEIGHT = 1536, 800
+SHEET_WIDTH, SHEET_HEIGHT = 1536, 1120
 WREN_WIDTH, WREN_HEIGHT, FACINGS = 96, 80, 16
+RAM_Y, LURKER_Y = 800, 960  # Two rows each: engines off and on.
 ROCK_CELL, ROCK_TOP = 96, 240
 ROCK_SIZES = (32, 21, 12)
 ROCK_VARIANTS = 3
@@ -27,7 +27,7 @@ PLANET_X, PLANET_Y, PLANET_SIZE = 0, 352, 440
 
 LIGHT = np.array([1, -0.45, -0.75])
 OUTLINE = (8, 7, 20)
-HULL, GREEN, DARK, GLASS, ENGINE, ROCK, LAMP = range(1, 8)
+HULL, GREEN, DARK, GLASS, ENGINE, ROCK, LAMP, IRON, RED = range(1, 10)
 RAMPS = {
     HULL: [(34, 32, 58), (70, 70, 104), (120, 122, 154), (174, 178, 202), (228, 232, 242)],
     GREEN: [(10, 40, 44), (18, 78, 66), (34, 124, 84), (78, 178, 104), (160, 224, 140)],
@@ -36,6 +36,8 @@ RAMPS = {
     ENGINE: [(70, 150, 255)] * 2 + [(130, 205, 255)] * 2 + [(235, 250, 255)],
     ROCK: [(30, 26, 38), (66, 58, 72), (108, 96, 104), (150, 136, 136), (200, 186, 178)],
     LAMP: [(255, 206, 84)] * 5,
+    IRON: [(26, 22, 36), (48, 44, 62), (78, 74, 94), (112, 108, 128), (152, 148, 164)],
+    RED: [(60, 12, 26), (108, 22, 36), (166, 38, 44), (222, 70, 60), (255, 136, 108)],
 }
 EMISSIVE = (ENGINE, LAMP)
 FLAME = [(235, 250, 255), (120, 200, 255), (50, 130, 240), (30, 60, 160)]
@@ -64,6 +66,34 @@ def wren(x, y_signed, z):
     return a
 
 
+def ram(x, y_signed, z):
+    """The Ram: a broad armored wedge in front of two heavy engines."""
+    y = abs(y_signed)
+    a = np.zeros(x.shape, np.uint8)
+    a[(x > -18) & (x < 8) & (y < 9) & (abs(z) < 5.5 - 0.2 * y)] = IRON
+    a[(x > -20) & (x < -2) & (np.hypot(y - 11, z) < 4.6)] = IRON
+    a[(x > -22) & (x < -18) & (np.hypot(y - 11, z) < 3.2)] = ENGINE
+    front = 21 - 0.034 * y**2
+    a[(x < front) & (x > front - 6) & (y < 19) & (abs(z) < 6.6 - 0.1 * y)] = IRON
+    a[(x < front) & (x > front - 3) & (y < 19) & (abs(z) < 2.2)] = RED
+    a[(y < 2.2) & (x > -14) & (x < 4) & (z > 4) & (z < 7)] = RED
+    a[(abs(y - 11) < 1.5) & (x > -15) & (x < -6) & (z > 3.5) & (z < 6)] = RED
+    return a
+
+
+def lurker(x, y_signed, z):
+    """The Lurker: a thin body between two long blades that point forward."""
+    y = abs(y_signed)
+    a = np.zeros(x.shape, np.uint8)
+    a[((x + 3) / 13) ** 2 + (y / 5.2) ** 2 + (z / 4.2) ** 2 < 1] = IRON
+    a[(abs(y - 9 + 0.012 * (x + 4) ** 2) < 2.4) & (x > -14) & (x < 21) & (abs(z + 0.5) < 1.8)] = IRON
+    a[(abs(y - 9 + 0.012 * (x + 4) ** 2) < 1.2) & (x > 6) & (x < 21) & (abs(z - 1) < 1.3)] = RED
+    a[(y < 9) & (x > -11) & (x < -4) & (abs(z) < 1.4)] = IRON
+    a[((x - 3) / 4) ** 2 + (y / 2.4) ** 2 + ((z - 3) / 2.4) ** 2 < 1] = RED
+    a[(x < -14) & (x > -17.5) & (np.hypot(y, z) < 2.6)] = ENGINE
+    return a
+
+
 def rock(size, seed):
     rng = np.random.default_rng(seed)
     n = int(size * 2.6)
@@ -86,7 +116,7 @@ def beacon():
     return a
 
 
-def draw(volume, width, height, flame=0, degrees=0.0):
+def draw(volume, width, height, flame=0, degrees=0.0, engines=(-8, 8), stern=-21):
     """Renders one volume, centered in a transparent cell."""
     volume = np.pad(volume, 2)
     solid = (volume > 0).astype(float)
@@ -110,7 +140,7 @@ def draw(volume, width, height, flame=0, degrees=0.0):
     shade = np.where(hidden, 0.12 + 0.14 * up, 0.24 + 0.78 * diffuse) + 0.10 * up
     level = np.clip(np.floor(shade * 5), 0, 4).astype(int)
     level[np.isin(materials, EMISSIVE)] = 3
-    table = np.zeros((8, 5, 3))
+    table = np.zeros((10, 5, 3))
     for material, ramp in RAMPS.items():
         table[material] = ramp
     colors = table[materials, level]
@@ -140,8 +170,8 @@ def draw(volume, width, height, flame=0, degrees=0.0):
 
     angle = np.radians(degrees)
     for i in reversed(range(flame)):
-        for side in (-8, 8):
-            back = -21 - i
+        for side in engines:
+            back = stern - i
             wx = np.cos(angle) * back - np.sin(angle) * side
             wy = np.sin(angle) * back + np.cos(angle) * side
             x, y = int(width / 2 + wx - wy), int(height / 2 + (wx + wy) / 2 - 0.6)
@@ -199,10 +229,23 @@ GLYPHS = {
     "4": "10010 10010 10010 11111 00010 00010 00010", "5": "11111 10000 11110 00001 00001 00001 11110",
     "6": "01110 10000 10000 11110 10001 10001 01110", "7": "11111 00001 00010 00010 00100 00100 00100",
     "8": "01110 10001 10001 01110 10001 10001 01110", "9": "01110 10001 10001 01111 00001 00001 01110",
+    "?": "01110 10001 00001 00110 00100 00000 00100", "!": "00100 00100 00100 00100 00100 00000 00100",
     ".": "00000 00000 00000 00000 00000 00100 00100", ",": "00000 00000 00000 00000 00100 00100 01000",
     ":": "00000 00100 00100 00000 00100 00100 00000", "-": "00000 00000 00000 01110 00000 00000 00000",
     "/": "00001 00001 00010 00100 01000 10000 10000", "+": "00000 00100 00100 11111 00100 00100 00000",
 }
+
+
+def write_dds(path, pixels):
+    """One uncompressed R8G8B8A8_UNORM texture with a DX10 header, the only kind the game reads (ADR-003)."""
+    height, width = pixels.shape[:2]
+    words = np.zeros(37, "<u4")
+    words[0:6] = 0x20534444, 124, 0x100F, height, width, width * 4  # Magic, size, flags, height, width, pitch.
+    words[7] = 1  # One mip level.
+    words[19:22] = 32, 4, 0x30315844  # Pixel format: size, "look at the four letters", "DX10".
+    words[27] = 0x1000  # It is a texture.
+    words[32:36] = 28, 3, 0, 1  # DXGI_FORMAT_R8G8B8A8_UNORM, two dimensions, no flags, one texture.
+    path.write_bytes(words.tobytes() + pixels.tobytes())
 
 
 def main():
@@ -219,6 +262,11 @@ def main():
         volume = wren(x * np.cos(t) + y * np.sin(t), -x * np.sin(t) + y * np.cos(t), z)
         for row, flame in enumerate((0, 7, 14)):
             place(draw(volume, WREN_WIDTH, WREN_HEIGHT, flame, degrees), facing * WREN_WIDTH, row * WREN_HEIGHT)
+        for shape, top, engines, stern in ((ram, RAM_Y, (-11, 11), -22), (lurker, LURKER_Y, (0,), -17)):
+            volume = shape(x * np.cos(t) + y * np.sin(t), -x * np.sin(t) + y * np.cos(t), z)
+            for row, flame in enumerate((0, 10)):
+                cell = draw(volume, WREN_WIDTH, WREN_HEIGHT, flame, degrees, engines, stern)
+                place(cell, facing * WREN_WIDTH, top + row * WREN_HEIGHT)
     for i, size in enumerate(ROCK_SIZES):
         for variant in range(ROCK_VARIANTS):
             cell = draw(rock(size, 3 + i * ROCK_VARIANTS + variant), ROCK_CELL, ROCK_CELL)
@@ -248,9 +296,9 @@ def main():
     sheet[FONT_Y : FONT_Y + 8, FONT_X : FONT_X + 6] = 255
 
     place(planet(), PLANET_X, PLANET_Y)
-    target = Path(__file__).resolve().parent.parent / "Art" / "Sprites.png"
+    target = Path(__file__).resolve().parent.parent / "Art" / "Sprites.dds"
     target.parent.mkdir(exist_ok=True)
-    Image.fromarray(sheet.clip(0, 255).astype(np.uint8), "RGBA").save(target, optimize=True)
+    write_dds(target, sheet.clip(0, 255).astype(np.uint8))
     for i in range(len(ROCK_SIZES) * ROCK_VARIANTS):
         alpha = sheet[ROCK_TOP : ROCK_TOP + ROCK_CELL, i * ROCK_CELL : (i + 1) * ROCK_CELL, 3] > 0
         print("rock", i, "width", np.ptp(np.where(alpha)[1]) + 1, "height", np.ptp(np.where(alpha)[0]) + 1)

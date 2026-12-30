@@ -37,7 +37,7 @@ The Wren and its steering, the look, the interface in flight, equipment slots on
 
 - **What makes the first version better than a game for one player?** It carries all the cost of a shared world and little of the gain. Something small may be enough: a wreck another commander left, a beacon they placed, a chart they shared.
 - **How do we stop players from harming each other in other ways?** Taking the salvage somebody fought for, leading Raiders to them, blocking a dock. The proposal is that everyone who took part gets their own find, that shots pass through other commanders, and that ships do not collide with each other near a base.
-- **Does the pause stay in your own assignments?** It could, when you are alone there. But then every fight and every enemy must work in two ways, and a player who learned to fight with the pause meets shared space without it. The proposal is one way of fighting everywhere, without the pause.
+- **Does the pause stay in your own assignments?** The fighting test is built without it, to find out. It could, when you are alone there. But then every fight and every enemy must work in two ways, and a player who learned to fight with the pause meets shared space without it. The proposal is one way of fighting everywhere, without the pause.
 - **What keeps people playing after the story?**
 
 ## What it costs besides design
@@ -48,10 +48,10 @@ The Wren and its steering, the look, the interface in flight, equipment slots on
 
 ## What it asks of the code
 
-The split into libraries was right for this. Three things in it are not ready:
+The split into libraries was right for this. Two things in it are not ready, and one is:
 
 1. **The simulation knows one ship and one command.** It must become many ships, each with its own command.
-2. **A client may receive only what its commander can see.** Today the snapshot holds everything. In a shared world, a modified client would then show every Raider behind every rock and every find in the region. On day one it only spoils Discovery for everyone else; in a region where players fight, it would decide every fight. That is why it is built in from the start. What the scanner knows must therefore be decided on the server.
+2. **A client may receive only what its commander can see.** This is built: the server leaves out what the commander cannot see. Otherwise a modified client would show every Raider behind every rock and every find in the region. On day one it only spoils Discovery for everyone else; in a region where players fight, it would decide every fight. That is why it is built in from the start.
 3. **The client must predict its own ship** and correct it when the server disagrees. Without that, steering is only pleasant close to the server.
 
 ## Proposed order

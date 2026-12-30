@@ -30,7 +30,7 @@
     <ClCompile Include="RockField.cpp">
       <Filter>Flight</Filter>
     </ClCompile>
-    <ClInclude Include="FlightMessages.h">
+    <ClInclude Include="BattleMessages.h">
       <Filter>Messages</Filter>
     </ClInclude>
   </ItemGroup>

@@ -12,8 +12,9 @@ Six static libraries, as in the table of AGENTS.md §2: `NeuronCore`, `NeuronSer
 
 - **Tests follow the libraries.** Each library has its own test DLL in `Tests/<Library>Tests` (Stefan). It may use what its library may use, and the project check refuses more. So the drawing of `GameApp` is tested with a snapshot made by hand, which proves that a client needs nothing else.
 - **The server decides.** `GameLogic` plays the simulation in ticks of 1/120 second. `GameApp` draws and decides nothing.
-- **Two messages.** A `FlightCommand` goes to the server and a `FlightSnapshot` comes back. Both are plain structures in `GameCommon`. Today they are passed by a function call.
+- **Two messages.** A `BattleCommand` goes to the server and a `BattleSnapshot` comes back. Both are plain structures in `GameCommon`. Today they are passed by a function call.
 - **What never changes is not sent.** Client and server each build the rocks from the same seed.
+- **The snapshot holds only what the commander may know.** A Raider behind a rock is not in it, and an unidentified one has no name. The server decides that, so a changed client has nothing to reveal. A test guards it.
 - **Movement is shared.** `FlightModel` is in `GameCommon`, so that a client on a slow connection can predict its own ship.
 
 ## What this leaves open
@@ -22,5 +23,5 @@ Six static libraries, as in the table of AGENTS.md §2: `NeuronCore`, `NeuronSer
 - **The delay.** Turning the ship directly feels right because the answer comes within a frame. With a server elsewhere the client must predict its own ship and correct it. That is the hardest part of the split, and nothing of it exists yet.
 - **Equal results.** Prediction and the shared rocks assume that client and server calculate the same. Two builds with different compiler settings may not (R16). Before the split, either both are built the same way or the server sends the rocks.
 - **Many ships.** The goal is many players in one world (decision log). `GameLogic` now plays one ship with one command.
-- **What a client may know.** The snapshot holds everything. In a shared world it may hold only what that player can see, or a modified client sees through cover.
+- **Shots and flashes** are sent whole within 460 units, also from a Raider that is out of sight. That is on purpose for now: you see where a shot comes from.
 - **The command pause.** It cannot exist in shared space. See [15-Shared-World.md](../15-Shared-World.md).
