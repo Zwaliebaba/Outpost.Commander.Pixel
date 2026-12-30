@@ -10,7 +10,7 @@ Sprites are rendered from 3D models and then touched up by hand (Q7). The file f
 
 `Tools/BakeSprites.py` renders the models into `Art/Sprites.png`. The resource script embeds that file in the executable, and the Windows Imaging Component decodes it at the start.
 
-The layout of the sheet is fixed. `Game/SpriteSheet.h` and the script both state it.
+The layout of the sheet is fixed. `GameApp/SpriteSheet.h` and the script both state it.
 
 ## Consequences
 

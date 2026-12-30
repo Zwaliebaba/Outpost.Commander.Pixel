@@ -31,7 +31,7 @@ HINSTANCE ThisModule()
   return module;
 }
 
-Engine::Image LoadSheet()
+Neuron::Image LoadSheet()
 {
   // The test host may have done this already, in either mode; both are fine for decoding an image.
   const HRESULT result = CoInitializeEx(nullptr, COINIT_MULTITHREADED);
@@ -41,18 +41,18 @@ Engine::Image LoadSheet()
   HRSRC found = FindResourceW(module, MAKEINTRESOURCEW(IDR_SPRITES), RT_RCDATA);
   Assert::IsNotNull(found);
   const void* bytes = LockResource(LoadResource(module, found));
-  return Engine::DecodePng({static_cast<const std::byte*>(bytes), SizeofResource(module, found)});
+  return Neuron::DecodePng({static_cast<const std::byte*>(bytes), SizeofResource(module, found)});
 }
 
 /// Draws one frame on the software adapter and copies it back to memory.
-std::vector<std::uint32_t> RenderFrame(Engine::GraphicsDevice& _graphics, Engine::SceneTarget& _scene, Engine::SpriteRenderer& _sprites,
-                                       std::span<const Engine::Sprite> _frame)
+std::vector<std::uint32_t> RenderFrame(Neuron::GraphicsDevice& _graphics, Neuron::SceneTarget& _scene, Neuron::SpriteRenderer& _sprites,
+                                       std::span<const Neuron::Sprite> _frame)
 {
-  constexpr std::uint32_t ROW_BYTES = Engine::SCENE_WIDTH_PIXELS * 4; // 2560, a multiple of the 256 the copy asks for.
-  const D3D12_HEAP_PROPERTIES heap = Engine::HeapOf(D3D12_HEAP_TYPE_READBACK);
-  const D3D12_RESOURCE_DESC desc = Engine::BufferDesc(std::uint64_t{ROW_BYTES} * Engine::SCENE_HEIGHT_PIXELS);
+  constexpr std::uint32_t ROW_BYTES = Neuron::SCENE_WIDTH_PIXELS * 4; // 2560, a multiple of the 256 the copy asks for.
+  const D3D12_HEAP_PROPERTIES heap = Neuron::HeapOf(D3D12_HEAP_TYPE_READBACK);
+  const D3D12_RESOURCE_DESC desc = Neuron::BufferDesc(std::uint64_t{ROW_BYTES} * Neuron::SCENE_HEIGHT_PIXELS);
   Microsoft::WRL::ComPtr<ID3D12Resource> readback;
-  Engine::ThrowIfFailed(_graphics.Device()->CreateCommittedResource(&heap, D3D12_HEAP_FLAG_NONE, &desc, D3D12_RESOURCE_STATE_COPY_DEST,
+  Neuron::ThrowIfFailed(_graphics.Device()->CreateCommittedResource(&heap, D3D12_HEAP_FLAG_NONE, &desc, D3D12_RESOURCE_STATE_COPY_DEST,
                                                                     nullptr, IID_PPV_ARGS(&readback)),
                         "Creating the readback buffer");
 
@@ -61,22 +61,22 @@ std::vector<std::uint32_t> RenderFrame(Engine::GraphicsDevice& _graphics, Engine
   _scene.Begin(commands);
   _sprites.Draw(commands, slot, _frame);
   _scene.End(commands);
-  Engine::Transition(commands, _scene.Texture(), D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_COPY_SOURCE);
+  Neuron::Transition(commands, _scene.Texture(), D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_COPY_SOURCE);
   D3D12_TEXTURE_COPY_LOCATION source{};
   source.pResource = _scene.Texture();
   source.Type = D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX;
   D3D12_TEXTURE_COPY_LOCATION target{};
   target.pResource = readback.Get();
   target.Type = D3D12_TEXTURE_COPY_TYPE_PLACED_FOOTPRINT;
-  target.PlacedFootprint.Footprint = {DXGI_FORMAT_R8G8B8A8_UNORM, Engine::SCENE_WIDTH_PIXELS, Engine::SCENE_HEIGHT_PIXELS, 1, ROW_BYTES};
+  target.PlacedFootprint.Footprint = {DXGI_FORMAT_R8G8B8A8_UNORM, Neuron::SCENE_WIDTH_PIXELS, Neuron::SCENE_HEIGHT_PIXELS, 1, ROW_BYTES};
   commands->CopyTextureRegion(&target, 0, 0, 0, &source, nullptr);
-  Engine::Transition(commands, _scene.Texture(), D3D12_RESOURCE_STATE_COPY_SOURCE, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+  Neuron::Transition(commands, _scene.Texture(), D3D12_RESOURCE_STATE_COPY_SOURCE, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
   _graphics.EndFrame();
   _graphics.WaitUntilIdle();
 
-  std::vector<std::uint32_t> pixels(std::size_t{Engine::SCENE_WIDTH_PIXELS} * Engine::SCENE_HEIGHT_PIXELS);
+  std::vector<std::uint32_t> pixels(std::size_t{Neuron::SCENE_WIDTH_PIXELS} * Neuron::SCENE_HEIGHT_PIXELS);
   void* mapped = nullptr;
-  Engine::ThrowIfFailed(readback->Map(0, nullptr, &mapped), "Mapping the readback buffer");
+  Neuron::ThrowIfFailed(readback->Map(0, nullptr, &mapped), "Mapping the readback buffer");
   std::memcpy(pixels.data(), mapped, pixels.size() * sizeof(std::uint32_t));
   const D3D12_RANGE nothingWritten{};
   readback->Unmap(0, &nothingWritten);
@@ -90,15 +90,15 @@ TEST_CLASS(SceneRenderTests)
 public:
   TEST_METHOD(ASpriteLandsOnExactlyItsOwnPixels)
   {
-    Engine::Image sheet{2, 1, std::vector<std::byte>(8, std::byte{255})};
+    Neuron::Image sheet{2, 1, std::vector<std::byte>(8, std::byte{255})};
     sheet.bytes[4] = std::byte{0}; // The right pixel has no red.
-    Engine::GraphicsDevice graphics(Engine::AdapterKind::Software);
-    Engine::SceneTarget scene(graphics.Device());
-    Engine::SpriteRenderer sprites(graphics, sheet);
-    const std::array<Engine::Sprite, 1> frame{{{10, 20, 2, 1, {0, 0, 2, 1}, {}}}};
+    Neuron::GraphicsDevice graphics(Neuron::AdapterKind::Software);
+    Neuron::SceneTarget scene(graphics.Device());
+    Neuron::SpriteRenderer sprites(graphics, sheet);
+    const std::array<Neuron::Sprite, 1> frame{{{10, 20, 2, 1, {0, 0, 2, 1}, {}}}};
     const std::vector<std::uint32_t> pixels = RenderFrame(graphics, scene, sprites, frame);
 
-    const auto at = [&](std::size_t _x, std::size_t _y) { return pixels[_y * Engine::SCENE_WIDTH_PIXELS + _x]; };
+    const auto at = [&](std::size_t _x, std::size_t _y) { return pixels[_y * Neuron::SCENE_WIDTH_PIXELS + _x]; };
     const std::uint32_t background = at(0, 0);
     Assert::AreEqual(0xFFFFFFFFU, at(10, 20));
     Assert::AreEqual(0xFFFFFF00U, at(11, 20));
@@ -110,28 +110,28 @@ public:
 
   TEST_METHOD(TheFlyingTestDrawsAFullPicture)
   {
-    Engine::GraphicsDevice graphics(Engine::AdapterKind::Software);
-    Engine::SceneTarget scene(graphics.Device());
-    Engine::SpriteRenderer sprites(graphics, LoadSheet());
+    Neuron::GraphicsDevice graphics(Neuron::AdapterKind::Software);
+    Neuron::SceneTarget scene(graphics.Device());
+    Neuron::SpriteRenderer sprites(graphics, LoadSheet());
     const Game::FlightCourse course;
     Game::FlightView view;
-    view.Follow(course.Ship(), 0.0F);
-    const std::vector<std::uint32_t> pixels = RenderFrame(graphics, scene, sprites, view.Build(course));
+    view.Follow(course.Snapshot().ship, 0.0F);
+    const std::vector<std::uint32_t> pixels = RenderFrame(graphics, scene, sprites, view.Build(course.Snapshot()));
 
     // Planet, rocks, ship and text together use far more colors than a frame in which one of them is missing its texture.
     const std::set<std::uint32_t> colors(pixels.begin(), pixels.end());
     Assert::IsTrue(colors.size() > 60);
     // The Wren sits in the middle of the screen, so that is not empty space.
-    Assert::AreNotEqual(pixels[2 * Engine::SCENE_WIDTH_PIXELS + 400],
-                        pixels[Engine::SCENE_HEIGHT_PIXELS / 2 * Engine::SCENE_WIDTH_PIXELS + Engine::SCENE_WIDTH_PIXELS / 2]);
+    Assert::AreNotEqual(pixels[2 * Neuron::SCENE_WIDTH_PIXELS + 400],
+                        pixels[Neuron::SCENE_HEIGHT_PIXELS / 2 * Neuron::SCENE_WIDTH_PIXELS + Neuron::SCENE_WIDTH_PIXELS / 2]);
   }
 
   TEST_METHOD(AWindowShowsFramesAndSurvivesAResize)
   {
-    Engine::Window window(ThisModule(), L"Test");
-    Engine::GraphicsDevice graphics(Engine::AdapterKind::Software);
-    Engine::SceneTarget scene(graphics.Device());
-    Engine::Presenter presenter(graphics, window.Handle(), scene);
+    Neuron::Window window(ThisModule(), L"Test");
+    Neuron::GraphicsDevice graphics(Neuron::AdapterKind::Software);
+    Neuron::SceneTarget scene(graphics.Device());
+    Neuron::Presenter presenter(graphics, window.Handle(), scene);
     for (const std::uint32_t width : {1280U, 1280U, 900U, 640U})
     {
       Assert::IsTrue(window.ProcessMessages());
@@ -148,15 +148,15 @@ public:
 
   TEST_METHOD(TheSceneScalesByWholeNumbersOnly)
   {
-    const Engine::ScenePlacement fullHd = Engine::PlaceScene(1920, 1080);
+    const Neuron::ScenePlacement fullHd = Neuron::PlaceScene(1920, 1080);
     Assert::AreEqual(3, fullHd.scale);
     Assert::AreEqual(0, fullHd.x);
     Assert::AreEqual(0, fullHd.y);
-    const Engine::ScenePlacement uneven = Engine::PlaceScene(1500, 1000);
+    const Neuron::ScenePlacement uneven = Neuron::PlaceScene(1500, 1000);
     Assert::AreEqual(2, uneven.scale);
     Assert::AreEqual(110, uneven.x);
     Assert::AreEqual(140, uneven.y);
-    Assert::AreEqual(1, Engine::PlaceScene(300, 200).scale);
+    Assert::AreEqual(1, Neuron::PlaceScene(300, 200).scale);
   }
 };
 

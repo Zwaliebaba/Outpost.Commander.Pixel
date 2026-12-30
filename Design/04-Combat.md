@@ -95,7 +95,7 @@ Keyboard and mouse first (decided, Q11). The layout is proposed.
 
 You do not aim by hand. Weapons fire at the marked target while it is inside the arc of their slot, so aiming means flying the ship into the right position. That keeps the skill in positioning, and leaves the mouse free for command.
 
-The weak point is turning with A and D. When the ship flies towards the bottom of the screen, left and right feel reversed to some players. The alternative is that the keys give a direction on the screen and the ship turns towards it by itself, which is easier to learn but makes it harder to keep a flank pointed at an enemy. Both should be tried. All keys can be changed.
+Turning with A and D is decided (Stefan, after flying both). The alternative, keys that give a direction on the screen, knows only eight directions and could not aim as precisely. The known weak point remains: when the ship flies towards the bottom of the screen, left and right feel reversed to some players. All keys can be changed.
 
 ## To be tested first
 

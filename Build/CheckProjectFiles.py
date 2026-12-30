@@ -23,6 +23,16 @@ REQUIRED = {
     "WarningLevel": "Level4", "TreatWarningAsError": "true", "FloatingPointModel": "Precise",
     "EnableEnhancedInstructionSet": "AdvancedVectorExtensions2",
 }
+# Who may build on whom (ADR-004). The client side and the server side meet only in the executable and in the tests, so that the
+# two can become separate programs later.
+LIBRARIES = {
+    "NeuronCore": set(),
+    "NeuronServer": {"NeuronCore"},
+    "NeuronClient": {"NeuronCore"},
+    "GameCommon": {"NeuronCore"},
+    "GameLogic": {"NeuronCore", "NeuronServer", "GameCommon"},
+    "GameApp": {"NeuronCore", "NeuronClient", "GameCommon"},
+}
 SPELLINGS = re.compile(
     r"colour|behaviour|neighbour|flavour|harbour|centre(?!d)|grey|cancelled|"
     r"(?:initial|serial|normal|quant|synchron|optim)is(?:e|ing|ation)", re.IGNORECASE)
@@ -101,6 +111,18 @@ def check_registration(project: Path) -> None:
             problems.append(f"{filters_path.name}: {name} needs a filter named for what it does, not '{group}'.")
 
 
+def check_edges(project: Path) -> None:
+    if project.stem not in LIBRARIES:
+        if project.stem != "OutpostCommander" and not project.stem.endswith("Tests"):
+            problems.append(f"{project.name}: add this library to LIBRARIES in CheckProjectFiles.py, with what it may build on.")
+        return
+    references = {Path(node.attrib["Include"].replace("\\", "/")).stem for node in ET.parse(project).iter(MSBUILD + "ProjectReference")}
+    includes = settings(project, "Debug").get("ClCompile/AdditionalIncludeDirectories", "")
+    references |= set(re.findall(r"\$\(SolutionDir\)(\w+)", includes))
+    for name in sorted(references - LIBRARIES[project.stem]):
+        problems.append(f"{project.name}: must not build on {name} (ADR-004).")
+
+
 def check_settings(project: Path) -> None:
     debug, release = settings(project, "Debug"), settings(project, "Release")
     for name in sorted(debug.keys() | release.keys()):
@@ -144,6 +166,7 @@ def main() -> int:
         if not header_filter.search(f"{project.parent.name}/Any.h"):
             problems.append(f".clang-tidy: HeaderFilterRegex does not name {project.stem}, so nothing checks its headers.")
         check_registration(project)
+        check_edges(project)
         check_settings(project)
         for path in sorted(project.parent.glob("*")):
             if path.suffix in (".cpp", ".h"):

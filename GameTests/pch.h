@@ -3,6 +3,7 @@
 #include "framework.h"
 
 #include <d3d12.h>
+#include <DirectXMath.h>
 #include <wincodec.h>
 #include <wrl/client.h>
 
@@ -13,7 +14,6 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
-#include <numbers>
 #include <span>
 #include <stdexcept>
 #include <vector>

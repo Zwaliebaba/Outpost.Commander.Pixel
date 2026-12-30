@@ -4,7 +4,7 @@
 Every ship and rock is a small voxel model, rendered at 2:1 isometric with the light from the left
 (Design/06-Art-Direction.md). Needs numpy, scipy and Pillow; none of them ships with the game.
 
-The layout is fixed and Game/SpriteSheet.h repeats it. Change one, change the other.
+The layout is fixed and GameApp/SpriteSheet.h repeats it. Change one, change the other.
 
     python Tools/BakeSprites.py
 """

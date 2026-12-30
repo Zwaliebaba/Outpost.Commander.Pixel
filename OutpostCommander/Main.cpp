@@ -3,6 +3,7 @@
 #include <objbase.h>
 
 #include "FlightCourse.h"
+#include "FlightMessages.h"
 #include "FlightView.h"
 #include "GraphicsDevice.h"
 #include "Image.h"
@@ -10,21 +11,18 @@
 #include "Resource.h"
 #include "SceneTarget.h"
 #include "SpriteRenderer.h"
+#include "TickClock.h"
 #include "Window.h"
 
-#include <algorithm>
 #include <chrono>
 #include <cstddef>
+#include <cstdint>
 #include <exception>
 #include <span>
 #include <stdexcept>
 
 namespace
 {
-
-constexpr float STEP_SECONDS = 1.0F / 120.0F;
-/// After a hitch the game slows down instead of leaping ahead.
-constexpr float LONGEST_FRAME_SECONDS = 0.1F;
 
 /// The bytes of a file inside the executable. They stay valid as long as the program runs.
 std::span<const std::byte> LoadEmbeddedFile(HINSTANCE _instance, int _id)
@@ -39,33 +37,34 @@ std::span<const std::byte> LoadEmbeddedFile(HINSTANCE _instance, int _id)
   return {static_cast<const std::byte*>(bytes), SizeofResource(_instance, found)};
 }
 
-Game::FlightInput ReadInput(const Engine::Window& _window) noexcept
+Game::FlightInput ReadInput(const Neuron::Window& _window) noexcept
 {
   Game::FlightInput input;
-  input.up = _window.IsKeyDown('W') || _window.IsKeyDown(VK_UP);
-  input.down = _window.IsKeyDown('S') || _window.IsKeyDown(VK_DOWN);
-  input.left = _window.IsKeyDown('A') || _window.IsKeyDown(VK_LEFT);
-  input.right = _window.IsKeyDown('D') || _window.IsKeyDown(VK_RIGHT);
-  input.coast = _window.IsKeyDown(VK_SHIFT);
+  input.thrust = _window.IsKeyDown('W') || _window.IsKeyDown(VK_UP);
+  input.brake = _window.IsKeyDown('S') || _window.IsKeyDown(VK_DOWN);
+  input.turnLeft = _window.IsKeyDown('A') || _window.IsKeyDown(VK_LEFT);
+  input.turnRight = _window.IsKeyDown('D') || _window.IsKeyDown(VK_RIGHT);
   return input;
 }
 
 void Play(HINSTANCE _instance)
 {
-  Engine::Window window(_instance, L"Outpost:Commander - flying test");
-  Engine::GraphicsDevice graphics(Engine::AdapterKind::Hardware);
-  Engine::SceneTarget scene(graphics.Device());
-  Engine::Presenter presenter(graphics, window.Handle(), scene);
-  Engine::SpriteRenderer sprites(graphics, Engine::DecodePng(LoadEmbeddedFile(_instance, IDR_SPRITES)));
+  Neuron::Window window(_instance, L"Outpost:Commander - flying test");
+  Neuron::GraphicsDevice graphics(Neuron::AdapterKind::Hardware);
+  Neuron::SceneTarget scene(graphics.Device());
+  Neuron::Presenter presenter(graphics, window.Handle(), scene);
+  Neuron::SpriteRenderer sprites(graphics, Neuron::DecodePng(LoadEmbeddedFile(_instance, IDR_SPRITES)));
 
-  Game::FlightCourse course;
+  // Client and server still share this executable. All that passes between them is a command one way and a snapshot the other.
+  Neuron::TickClock serverClock(Game::TICKS_PER_SECOND);
+  Game::FlightCourse server;
   Game::FlightView view;
+  Game::FlightCommand command;
   auto previous = std::chrono::steady_clock::now();
-  float unplayedSeconds = 0.0F;
   while (window.ProcessMessages())
   {
     const auto now = std::chrono::steady_clock::now();
-    const float frameSeconds = std::min(std::chrono::duration<float>(now - previous).count(), LONGEST_FRAME_SECONDS);
+    const float frameSeconds = std::chrono::duration<float>(now - previous).count();
     previous = now;
     if (window.IsMinimized())
     {
@@ -77,29 +76,21 @@ void Play(HINSTANCE _instance)
     {
       window.Close();
     }
-    if (window.WasKeyPressed(VK_TAB))
+    command.input = ReadInput(window);
+    command.restart = command.restart || window.WasKeyPressed('R');
+    for (std::uint32_t ticks = serverClock.Advance(frameSeconds); ticks > 0; --ticks)
     {
-      course.SwitchSteering();
+      server.Step(command);
+      command.restart = false; // Only now, because a short frame may have no tick to hear it.
     }
-    if (window.WasKeyPressed('R'))
-    {
-      course.Restart();
-    }
-
-    unplayedSeconds += frameSeconds;
-    const Game::FlightInput input = ReadInput(window);
-    while (unplayedSeconds >= STEP_SECONDS)
-    {
-      course.Step(input, STEP_SECONDS);
-      unplayedSeconds -= STEP_SECONDS;
-    }
+    const Game::FlightSnapshot snapshot = server.Snapshot();
 
     presenter.Resize(window.WidthPixels(), window.HeightPixels());
-    view.Follow(course.Ship(), frameSeconds);
+    view.Follow(snapshot.ship, frameSeconds);
     const std::uint32_t slot = graphics.FrameSlot();
     ID3D12GraphicsCommandList* commands = graphics.BeginFrame();
     scene.Begin(commands);
-    sprites.Draw(commands, slot, view.Build(course));
+    sprites.Draw(commands, slot, view.Build(snapshot));
     scene.End(commands);
     presenter.Draw(commands);
     graphics.EndFrame();

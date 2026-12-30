@@ -45,7 +45,7 @@ If a rule here conflicts with a habit from another codebase, this file wins. If 
 | Compile-time constant | `UPPER_CASE` | `WIDTH_PIXELS`, `CELL_PIXELS` |
 | Enumerator | `PascalCase` | `DeviceLost`, `OutOfVideoMemory` |
 | Macro | `UPPER_CASE` | `ENGINE_ASSERT` |
-| Namespace | `PascalCase` | `Engine` |
+| Namespace | `PascalCase` | `Neuron` |
 | File | `PascalCase.cpp` / `.h` | `SwapChainTarget.cpp` |
 
 **Note the split that catches people out: a `constexpr` is `UPPER_CASE`, an enumerator is `PascalCase`.** They are both compile-time and they are spelled differently on purpose — an enumerator is a *value of a type* and reads as one at the use site (`PageFault::OutOfVideoMemory`), while a constant is a number with a name and is meant to look like one. [`.clang-tidy`](.clang-tidy) enforces both, and it is the single source of truth for the option values; this document states the rules in prose and does not repeat the settings, so there is nothing to drift.
@@ -87,12 +87,12 @@ clang-tidy can require an *absent* prefix but cannot see a *present* suffix, so 
 ### Worked example — this is the target style
 
 ```cpp
-// Engine/SceneTarget.h
+// NeuronClient/SceneTarget.h
 #pragma once
 
 #include <cstdint>
 
-namespace Engine
+namespace Neuron
 {
 
 // R3: constant → UPPER_CASE. R6: the unit is in the name.
@@ -131,7 +131,7 @@ private:
   bool m_deviceRemoved = false;
 };
 
-} // namespace Engine
+} // namespace Neuron
 ```
 
 ### Enforcement
@@ -148,7 +148,18 @@ Both checkers exist and run in CI (§6). A new project adds its name to `HeaderF
 
 ## 2. Repository shape
 
-The solution is `OutpostCommander.slnx`: `Engine` and `Game` are static libraries, `OutpostCommander` is the executable, `GameTests` is the test suite. `Game` builds on `Engine`; the executable and the tests build on both ([ADR-001](Design/ADR/ADR-001-solution-layout.md)). These are the standing constraints on that layout.
+The game will become a client and a server. Today both live in one executable; the libraries are already split so that they can part ([ADR-004](Design/ADR/ADR-004-client-server-libraries.md)). The solution is `OutpostCommander.slnx`:
+
+| Library | Kind | Used by | Builds on |
+|---|---|---|---|
+| `NeuronCore` | Game engine | Client and server | nothing |
+| `NeuronServer` | Game engine | Server | `NeuronCore` |
+| `NeuronClient` | Game engine | Client | `NeuronCore` |
+| `GameCommon` | Game logic | Client and server | `NeuronCore` |
+| `GameLogic` | Game logic | Server | `NeuronCore`, `NeuronServer`, `GameCommon` |
+| `GameApp` | Game logic | Client | `NeuronCore`, `NeuronClient`, `GameCommon` |
+
+`OutpostCommander` is the executable and `GameTests` the test suite; only these two may use both sides. The `Neuron` libraries share the namespace `Neuron`, the `Game` libraries the namespace `Game`. **The client decides nothing**: it sends a command and draws a snapshot, and both types live in `GameCommon`. `Build/CheckProjectFiles.py` enforces the last column. These are the standing constraints on the layout.
 
 **Project directories are flat, with exactly two sanctioned subdirectories.** C++ source — headers and `.cpp` alike — lives directly in its project's folder. **There is no `src/`, no `include/`**, and no other split of a project by file kind. This is not taste: `.clang-tidy`'s `HeaderFilterRegex` matches headers exactly one level in, so **a header in a subdirectory is silently unchecked** — no findings, no warning, and nobody notices for months. The two exceptions are the shader pipeline:
 
@@ -230,6 +241,8 @@ python Build\RunClangTidy.py          # needs a Developer PowerShell (INCLUDE mu
 **R12 — Graphics is Direct3D 12.** COM lifetimes are RAII from the first line — a raw `AddRef`/`Release` pair in new code is a defect, not a style. **The game is drawn at 640×360 and the art is pixel art**; those two are settled, and changing either is the owner's call. 640×360 divides the common 16:9 displays exactly — ×2 is 1280×720, ×3 is 1920×1080, ×4 is 2560×1440, ×6 is 3840×2160.
 
 How the renderer gets there — passes, render targets, scaling and filtering, what happens on a display that is not a whole multiple, window style — is in [ADR-002](Design/ADR/ADR-002-rendering-and-scaling.md). Text is not settled yet.
+
+**R13 — Math is DirectXMath, used directly.** No vector, matrix or angle types of our own, and no wrapper around `XMVECTOR`: not a class, not an alias, not overloaded operators. Store `XMFLOAT2`, `XMFLOAT3`, `XMINT2` and the like in structures and members; load into `XMVECTOR` to compute, and store the result. A function that takes vectors uses `XM_CALLCONV` with `FXMVECTOR` parameters. Free functions that compute something about the game, such as the isometric view, are fine. In a `.cpp`, name what you use with `using DirectX::XMVECTOR;` rather than opening the whole namespace (R10).
 
 **R14 — No third-party dependencies and no package manager.** The Windows SDK and the MSVC standard library, and nothing else. If you believe something is unavoidable, propose it in your report with what it buys and what it costs — do not add it. This is a closed list, not a high bar.
 
