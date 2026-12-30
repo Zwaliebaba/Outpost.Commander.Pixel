@@ -1,0 +1,11 @@
+# Outpost:Commander — design
+
+| Document | What it holds |
+|---|---|
+| [01-Vision.md](01-Vision.md) | What the game is, who it is for, the three kinds of fun and what they cost |
+| [02-Ideas.md](02-Ideas.md) | Proposed setting, core loop and systems |
+| [03-Questions.md](03-Questions.md) | Open decisions with a recommendation each, and the log of decisions taken |
+
+Everything is **proposed** until it appears in the decision log in 03-Questions.md. Technology and code are out of scope here.
+
+Images: [reference mock-up](Images/reference-mockup.png) (Stefan), [ring study](Images/study-ring.png) and [void study](Images/study-void.png) (native 640×360, view at 200% or more without smoothing).
