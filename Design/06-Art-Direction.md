@@ -46,8 +46,22 @@ The touch-up decides whether it looks like pixel art or like a small 3D picture.
 | Warm orange light | People, safety, home |
 | Violet | The unknown, and the other grid |
 
-Meaning never depends on colour alone; markers also differ in shape, as they do in the mock-up. In the study the player's ship has red wing tips, which clashes with red as the enemy colour. The final starting ship needs another accent.
+Meaning never depends on colour alone; markers also differ in shape, as they do in the mock-up.
 
-## First proof
+## First proof: the Wren
 
-Before more hulls are designed, one complete ship should go through all five steps: the Wren, sixteen facings, with shadow, in light and in shade, turning above the grid. That shows whether the look works and what a ship really costs in hours.
+Sixteen facings, in light with a shadow on the grid and in shade. Rendered from one model and **not yet touched up by hand**, so steps 1 to 4 are tested and step 5 is not.
+
+![Sixteen facings of the Wren](Images/wren-sheet.png)
+![The Wren turning](Images/wren-turn.gif)
+
+**What works.** The facings hold together as one ship while turning. Light and shade can be told apart at a glance, with the same sprite and only another palette. The shadow shows the direction as well as the height. Green accents replace the red ones from the first study, which solves the clash with the enemy colour.
+
+**What does not work yet.**
+
+- In shade the green almost disappears, and with it the sign that this is your ship. Proposal: small navigation lights that keep their colour in the dark, like the engines do.
+- The cockpit nearly vanishes when seen from behind, so nose and tail are told apart mainly by the engines. It needs to be larger or brighter in the touch-up.
+- The outline of the shadow is ragged at this size. It should be smoothed by hand or lose its bright edge.
+- With a shadow close to the hull, the dark wing tips run into it. They need a lighter upper edge.
+
+**What it does not answer.** How many hours the touch-up of sixteen facings takes. That decides whether six hulls are realistic, so it should be measured on this ship before a second one is designed.
