@@ -38,7 +38,7 @@ The mock-up shows a planet on button 6, which suggests the map. The map is not n
 ## Example: ambush at the asteroid
 
 1. Your freighter enters the shade of a large asteroid and goes dark. A small rock ahead drifts through the same shade and lights up too early. Something is glowing there.
-2. You pause. The grid shows the zone, the scanner focuses on that spot (four seconds), and the freighter gets the order to hold.
+2. You pause. The scanner focuses on that spot (four seconds), and the freighter gets the order to hold.
 3. A Raider breaks cover before the scan finishes. It is armoured in front, so shooting head-on only makes heat.
 4. You fly through the shade to cool down and come out on its flank. Energy drops while you do.
 5. You pause and target its engine. It survives, but it can no longer flee.

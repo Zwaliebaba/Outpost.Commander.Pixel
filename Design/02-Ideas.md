@@ -4,7 +4,7 @@ Status: proposed, 30 December 2026
 
 ## 1. Space first, the grid second
 
-The game takes place in open space (decided, Q3), at one level. In flight you see stars, planets and ships, with at most a very faint grid close to your own ship. The command pause keeps exactly the same picture and adds thin lines only where they help: the grid close to the selected ship, its weapon arc, routes and the edges of shade. A version with a full-screen grid was tried and rejected, because it covered space again.
+The game takes place in open space (decided, Q3), at one level. In flight you see stars, planets and ships, with at most a very faint grid close to your own ship. The command pause keeps exactly the same picture and adds lines only around the selected ship: its weapon arc and its route. Versions with a full-screen grid and with outlines around the shade were tried and rejected, because they covered space again.
 
 | In flight | In the command pause |
 |---|---|
@@ -24,7 +24,7 @@ Every region has one sun. Large bodies such as asteroids, stations and wrecks ca
 
 Raiders wait behind asteroids, and a freighter can shelter a damaged fighter. Every encounter area needs at least one large body that gives shade. Empty space is for travelling, not for fighting.
 
-The weak point is that without a shadow on the ground, the edge of the shade is invisible until you cross it. Three things make up for that: small objects drifting through it go dark, the pause shows the exact zone, and light always comes from the same side of the screen, so the shade always lies on the same side of a rock. If players still find it unclear in a test, the rule is dropped and light becomes atmosphere only.
+The weak point is that without a shadow on the ground, the edge of the shade is invisible until you cross it. Two things make up for that: ships and small objects go dark as soon as they enter it, and light always comes from the same side of the screen, so the shade always lies on the same side of a rock. If players still find it unclear in a test, the rule is dropped and light becomes atmosphere only.
 
 ## 2b. The world: regions, each with its own rule
 

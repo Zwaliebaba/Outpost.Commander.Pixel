@@ -4,7 +4,7 @@ Status: rendering from 3D models with touch-up is decided (Q7). The details belo
 
 ![In flight](Images/study-space-flight.png)
 
-**It must look like space.** Real black, visible stars, no coloured floor and no shadow below ships (decided). The in-flight picture above is the reference (Stefan's preference). A full-screen grid never appears; the command pause only adds thin lines around what is selected.
+**It must look like space.** Real black, visible stars, no coloured floor and no shadow below ships (decided). The in-flight picture above is the reference (Stefan's preference). A full-screen grid never appears; the command pause only adds lines around the selected ship, none around stations or shade.
 
 ## Frame and camera
 
@@ -44,7 +44,7 @@ The touch-up decides whether it looks like pixel art or like a small 3D picture.
 | Red | Raiders |
 | Yellow | Quest or something to pick up |
 | Warm orange light | People, safety, home |
-| Violet | The edge of shade in the command pause, and the vanished race |
+| Violet | The vanished race |
 
 Meaning never depends on colour alone; markers also differ in shape, as they do in the mock-up.
 
