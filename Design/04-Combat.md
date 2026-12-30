@@ -1,6 +1,6 @@
 # Combat
 
-Status: the form is decided (Q2: real time with a command pause). The details below are proposed, 30 December 2026.
+Status: the form is decided (Q2: real time with a command pause). The exact rules are in [11-Rules.md](11-Rules.md). The details below are proposed, 30 December 2026.
 
 ## What the player does
 
@@ -23,10 +23,10 @@ These follow the buttons in the mock-up.
 | Key | Station | Typical orders | Cost |
 |---|---|---|---|
 | 1 | Repair | Restore a slot, seal a fire, cool a system | The equipment is off during repair |
-| 2 | Weapons | Fire at a target, or at one slot of it | Heat, ammunition |
-| 3 | Cargo | Drop cargo as bait, cover or to become lighter | You lose what you drop |
-| 4 | Scanner | Widen the grid, focus on a target, go silent | Energy, or your sight |
-| 5 | Crew | Move a person to another station | Both stations are empty meanwhile |
+| 2 | Weapons | Fire at a target, or at one slot of it | Heat |
+| 3 | Cargo | Drop cargo as bait, cover or to become lighter; salvage; board a disabled ship | You lose what you drop, or stand still |
+| 4 | Scanner | Look further, focus on a target, go silent | Energy, or your sight |
+| 5 | Crew | Move a person to another station | Both stations take no orders meanwhile |
 | 6 | Escorts | Hold, screen, flank, retreat | They leave their current task |
 
 The mock-up shows a planet on button 6, which suggests the map. The map is not needed in a fight, so escorts take that place during combat.
@@ -56,7 +56,7 @@ Numbers never decided this fight. Noticing the trace, taking the angle and choos
 | **Ram** armoured in front | Can you get beside it? | Let it charge, then turn |
 | **Magpie** takes cargo and flees | What do you value? | Drop cheap cargo as bait |
 | **Moth**, an old machine, only after the jump, follows heat | Can you stay cool? | Drift cold, or lead it to another enemy |
-| **Static** jams the scanner | Can you fight without the pause information? | Watch the hulls themselves |
+| **Static** jams the scanner | Can you fight without seeing the others on your scanner? | Watch the hulls themselves |
 
 The Raiders are an alien race preparing an invasion of Earth, and they are the enemy without a twist (decided, Q13 revised). Each type has a military role, so a sharp player can read what they are planning:
 
@@ -70,7 +70,7 @@ The Raiders are an alien race preparing an invasion of Earth, and they are the e
 
 **Disabling** a ship instead of destroying it is harder and pays in information: orders, routes, the weak spot of their outpost.
 
-**Raiders adapt.** A trick that worked twice, they expect the third time. This is always announced by a visible change in their ships or formation, so it never feels like cheating.
+**Raiders adapt.** A trick that worked twice, they expect the third time. You see the change in their ships or formation before the fight starts, they adapt to one habit at a time, and they never undo a weakness you discovered yourself. In the first version they respond to one thing only: whether you usually come in hot or cold.
 
 ## Attacking a Raider outpost
 
@@ -88,13 +88,15 @@ Keyboard and mouse first (decided, Q11). The layout is proposed.
 | A / D | Turn the ship |
 | Left mouse button | Mark a target, or a slot on that target |
 | Right mouse button | Order for the selected station: move, guard, scan here |
+| Tab | Next target, or next slot during the pause |
+| F | Hold fire, or release it |
 | 1 to 6 | Select a station |
 | Space | Pause and resume |
 
 You do not aim by hand. Weapons fire at the marked target while it is inside the arc of their slot, so aiming means flying the ship into the right position. That keeps the skill in positioning, and leaves the mouse free for command.
 
-The weak point is turning with A and D. When the ship flies towards the bottom of the screen, left and right feel reversed to some players. The alternative is that the keys give a direction on the screen and the ship turns towards it by itself, which is easier to learn but makes it harder to keep a flank pointed at an enemy. Both should be tried.
+The weak point is turning with A and D. When the ship flies towards the bottom of the screen, left and right feel reversed to some players. The alternative is that the keys give a direction on the screen and the ship turns towards it by itself, which is easier to learn but makes it harder to keep a flank pointed at an enemy. Both should be tried. All keys can be changed.
 
 ## To be tested first
 
-How long an order should take, whether players read heat from the glow on a ship, and which of the two steering methods works best with weapon arcs.
+See [13-First-Test.md](13-First-Test.md).

@@ -27,6 +27,35 @@ An object behind a large body uses the same sprite with a darker, bluer palette.
 
 **Heat, on the other hand, must be readable.** Engines and weapons glow from blue through white to orange as they get hotter, on every ship and in the same steps. Orange for heat must stay clearly different from the red of the Raiders.
 
+## What must be readable in flight
+
+The studies show no interface yet, and the outpost alone fills more than half the width. So the interface stays small and grows only during the pause.
+
+| In flight | Added during the pause |
+|---|---|
+| A small outline of your ship with the state of each slot | The same outline of the target, to pick a slot |
+| Shield, hull, and heat as one colour scale | The four energy units and where they go |
+| Running orders as bars | All six stations and their orders |
+| Arrows at the edge for targets outside the picture | Weapon arc and route |
+
+Friend and enemy differ in shape of the marker, not only in colour. The nose of your ship must be recognisable in every facing, also behind a rock.
+
+## Sound and response
+
+Every action gets one clear answer in picture and in sound, and important messages also work with the sound off.
+
+| Event | Picture | Sound |
+|---|---|---|
+| Hit on you | Flash on the side that was hit, slot blinks in the outline | Dull, from that side |
+| Target outside the arc | Arc flickers once | Short dry click |
+| Hot, overheated | Glow to orange, then steam | Rising hum, then a hiss |
+| Order done | Bar closes | The crew member says one word |
+| Something found | Trait appears letter by letter | A tone for each kind of trait |
+| Jammed | Noise over the scanner | Loud static |
+| Docking | Hangar lights go on one by one | The engine fades and you hear the outpost |
+
+Space always has a soft background noise. That is mood at first, and later the reason the Quiet can be noticed.
+
 ## From model to sprite
 
 1. **Silhouette first.** A hull must be recognisable as a black shape at game size, in every facing.

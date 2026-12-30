@@ -10,7 +10,7 @@ The game takes place in open space (decided, Q3), at one level. In flight you se
 |---|---|
 | ![In flight](Images/study-space-flight.png) | ![Command pause](Images/study-space-pause.png) |
 
-You fly as a pilot and think as a commander, without space disappearing. The lines show only what the scanner covers. Beacons you place extend that coverage permanently, and a jammed scanner means pausing without information.
+You fly as a pilot and think as a commander, without space disappearing. The scanner decides which other ships you see. Beacons you place extend its reach for as long as they work, and what you have charted stays on the chart. A jammed scanner hides the others, never your own ship.
 
 ## 2. Heat gives you away, rocks give cover
 
@@ -63,7 +63,9 @@ You control only the ship (decided, Q1), so the crew has to carry the Fantasy. E
 
 **Seconds:** fly, look for cover, watch your heat, scan, fight or slip away.
 
-**An expedition, 15 to 25 minutes:** choose a signal at the outpost, fit the ship for what you expect, travel, find out you were partly wrong, and decide whether to go on. Cargo has mass, so every find makes the way home slower and more dangerous. This is where the tension lives.
+**An expedition, 15 to 25 minutes:** choose a signal at the outpost, fit the ship for what you expect, travel, find out you were partly wrong, and decide whether to go on. Cargo has mass, so every find makes the way home slower and more dangerous. This is where the tension lives. The steps are worked out in [11-Rules.md](11-Rules.md).
+
+**In between:** nothing presses at the outpost. Refitting, painting a ship, talking to the crew and studying the chart are there for evenings when you do not want to fight, and the game can be stopped at any moment.
 
 **The campaign:** finds become ships and outpost modules, which open the next region.
 
@@ -73,7 +75,7 @@ The scanner shows a signal's traits, such as *metallic, warm, pulsing*, and neve
 
 Later in the game the *absence* of a signal becomes a find as well, see the Quiet in [07-Story-and-Crew.md](07-Story-and-Crew.md).
 
-Blueprints come from **dismantling** wrecks at the outpost. Taking an item apart teaches you how to build it but destroys it, so every rare find asks whether you use it now or understand it forever.
+Blueprints come from **dismantling** finds at the outpost. Taking an item apart teaches you how to build it but destroys it, so every rare find asks whether you use it now or understand it forever.
 
 ## 6. Building ships
 
