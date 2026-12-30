@@ -2,9 +2,9 @@
 
 Operating instructions for every agent (and human) writing code for **Outpost:Commander**, a space RPG in pixel art. **Read this before generating a single line.**
 
-This repository is a greenfield C++23 game and a hobby project with one developer: a Direct3D 12 game built on Windows with MSVC. This file is about **how code is written here** — naming, layout, build settings and the standing rules of the codebase. It is not the design: beyond the facts below, what the game *is* belongs in a design document that does not exist yet.
+This repository is a greenfield C++23 game and a hobby project with one developer: a Direct3D 12 game built on Windows with MSVC. This file is about **how code is written here** — naming, layout, build settings and the standing rules of the codebase. It is not the design: beyond the facts below, what the game *is* belongs in the design documents, indexed in [`Design/README.md`](Design/README.md).
 
-**What is being built.** The owner has settled these, and nothing else about the game:
+**What is being built.** The owner has settled these; every other settled point about the game is in the decision log in [`Design/03-Questions.md`](Design/03-Questions.md):
 
 | | |
 |---|---|
@@ -15,7 +15,7 @@ This repository is a greenfield C++23 game and a hobby project with one develope
 
 The colon belongs to the title only: it is legal in neither a Windows file name nor a C++ identifier, so files, projects and namespaces are spelled without it.
 
-**The tree is empty.** This repository holds this file, the root configuration files, `.gitignore` and `.github/` — no solution, no projects, no source. Nothing below is a target to migrate towards; it describes the code as it must be written from the first line. There is no legacy here and nothing is grandfathered, so a whole-tree run of any checker comes back clean — trivially today, and by conformance from then on.
+**There is no code yet.** This repository holds this file, the design documents in `Design/`, the root configuration files, `.gitignore` and `.github/` — no solution, no projects, no source. Nothing below is a target to migrate towards; it describes the code as it must be written from the first line. There is no legacy here and nothing is grandfathered, so a whole-tree run of any checker comes back clean — trivially today, and by conformance from then on.
 
 **Where these rules come from.** They are carried over from two sibling repositories: `Outpost.Warzone`, where the formatter and linter settings were measured against roughly 223,000 lines, and `Nomad-Commander`. That lineage is why `.clang-format` and `.clang-tidy` are what they are, and it is why code can move between the trees without a rename or a reflow pass. **What did not come across is the other trees' design, their decisions or their plan.** A decision taken there binds nothing here.
 
@@ -25,7 +25,7 @@ The colon belongs to the title only: it is legal in neither a Windows file name 
 2. **`Design/ADR/`** — engineering decisions taken while building, one file per decision (§6). **There are none yet**; numbering starts at `ADR-001` in this repository and does not continue another's.
 3. **The surrounding code** — for anything neither of the above covers, match the file you are editing.
 
-A design document, when there is one, sits alongside rather than above: it says what is built and this file says how. Until it exists the table above is the only design authority, and a task that needs a design answer asks the owner and gets the answer written down before the code is.
+The design documents sit alongside rather than above: they say what is built and this file says how. **Only what is in the decision log in `Design/03-Questions.md` is settled; everything else in `Design/` is a proposal**, and a task that depends on a proposal, or needs a design answer that is not there, asks the owner and gets the answer into that log before the code is written.
 
 If a rule here conflicts with a habit from another codebase, this file wins. If you think a rule is wrong or your task cannot be done without deviating, **say so in your report — never deviate silently.**
 
