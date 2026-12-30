@@ -174,7 +174,32 @@ jobs:
           msbuild "${{ steps.solution.outputs.path }}" `
             /p:Configuration=$env:CONFIGURATION /p:Platform=$env:PLATFORM `
             /m /nologo /v:minimal /warnaserror `
+            /p:GenerateAppxPackageOnBuild=true /p:AppxPackageSigningEnabled=false /p:AppxBundle=Never `
+            /p:AppxPackageDir="$env:GITHUB_WORKSPACE\AppPackages\\" `
             /flp:LogFile=build.log`;Verbosity=normal
+
+      # A file that is missing from the MSIX package shows only on the computer where the game is installed. So the package is
+      # opened here. The recipe is what Visual Studio deploys from when you press F5, so it is checked as well.
+      - name: Check what is in the package
+        if: steps.solution.outputs.path != ''
+        shell: pwsh
+        run: |
+          $needed = 'OutpostCommander.exe', 'msquic.dll', 'Assets/Textures/Sprites.dds'
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $package = @(Get-ChildItem AppPackages -Recurse -Filter 'OutpostCommander*.msix')
+          if ($package.Count -ne 1) { throw "Expected one package, found $($package.Count)." }
+          $zip = [System.IO.Compression.ZipFile]::OpenRead($package[0].FullName)
+          $packed = @($zip.Entries.FullName)
+          $zip.Dispose()
+          $recipe = @(Get-ChildItem "x64\$env:CONFIGURATION" -Recurse -Filter 'OutpostCommander.build.appxrecipe')
+          if ($recipe.Count -ne 1) { throw "Expected one recipe, found $($recipe.Count)." }
+          [xml]$xml = Get-Content $recipe[0].FullName
+          $deployed = @($xml.SelectNodes("//*[local-name()='PackagePath']") | ForEach-Object { $_.InnerText.Replace('\', '/') })
+          Write-Output "--- in $($package[0].Name) ---" $packed "--- in $($recipe[0].Name) ---" $deployed
+          foreach ($file in $needed) {
+            if ($packed -notcontains $file) { throw "$file is not in the package." }
+            if ($deployed -notcontains $file) { throw "$file is not in what Visual Studio deploys." }
+          }
 
       # One suite per *Tests.vcxproj in the tree, and every one of them must have produced a DLL:
       # vstest reports "no tests found" as a pass, so a suite that did not build is not a suite

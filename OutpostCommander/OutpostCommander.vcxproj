@@ -136,8 +136,11 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>
-  <!-- The package copies msquic.dll beside the executable, but only what is listed here also gets into the MSIX package. -->
-  <ItemGroup Condition="Exists('..\packages\Microsoft.Native.Quic.MsQuic.Schannel.2.6.5\build\native\bin\x64\msquic.dll')">
+  <!--
+    The NuGet package copies msquic.dll beside the executable, but only what is listed here also gets into the MSIX package.
+    There is no Condition on purpose: a missing DLL has to stop the build, not disappear from the package.
+  -->
+  <ItemGroup>
     <Content Include="..\packages\Microsoft.Native.Quic.MsQuic.Schannel.2.6.5\build\native\bin\x64\msquic.dll">
       <Link>msquic.dll</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

@@ -26,7 +26,7 @@ Many players will share one world ([15-Shared-World.md](../15-Shared-World.md)).
 - The key of that certificate is stored in Windows for the current user, under the name `OutpostCommanderTestServer`, because Windows does the encryption in another process.
 - The server needs Windows 11 or Windows Server 2022, and so does the client (Stefan's choice). `msquic.dll` is loaded when somebody first plays over a network, so playing alone does not need it.
 - Anyone who can reach the port can join while a copy is the server. There is no password, and there are at most four commanders.
-- `msquic.dll` is listed as content of the executable, because the MSIX package does not pick it up otherwise. **After an update of the package, the version in that path changes too.**
+- `msquic.dll` is listed as content of the executable, because the MSIX package does not pick it up otherwise (Stefan wants it in the deployment for sure). The workflow opens the package on every build and fails when it is not in there. **After an update of the NuGet package, the version in that path changes too.** Forgetting it stops the build.
 - Client and server must be the same build. The protocol has a name, `outpost-battle-1`, that must change with the messages.
 
 ## What this does not solve
