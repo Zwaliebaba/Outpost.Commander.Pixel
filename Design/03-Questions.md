@@ -26,3 +26,4 @@ Status: 30 December 2026
 | 30-12-2026 | **Q4.** The setting is StarWatch, with a lost outpost, the Raiders and a vanished advanced race with faster-than-light communication and wormholes | Stefan's storyline, see [07-Story-and-Crew.md](07-Story-and-Crew.md) |
 | 30-12-2026 | **Q3 revised.** No shadows on a ground plane. Shade falls only on ships and objects | Stefan: with a ground shadow it no longer looks like space |
 | 30-12-2026 | **Q14.** StarWatch is simply good and did not know why the outpost was lost. Rejected: StarWatch kept it quiet; one officer knew | Stefan's choice; the secret moves to the vanished race |
+| 30-12-2026 | **Look.** The in-flight picture is the reference: black space, stars, at most a faint grid near the ship. Rejected: a full-screen grid during the pause | Stefan prefers the first picture |

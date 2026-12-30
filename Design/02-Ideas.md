@@ -4,13 +4,13 @@ Status: proposed, 30 December 2026
 
 ## 1. Space first, the grid second
 
-The game takes place in open space (decided, Q3), at one level. In flight you see stars, planets and ships, with at most a very faint grid close to your own ship. **The full grid belongs to the command pause.** Then the picture dims, the grid lights up and shows distances, weapon arcs, routes and shade.
+The game takes place in open space (decided, Q3), at one level. In flight you see stars, planets and ships, with at most a very faint grid close to your own ship. The command pause keeps exactly the same picture and adds thin lines only where they help: the grid close to the selected ship, its weapon arc, routes and the edges of shade. A version with a full-screen grid was tried and rejected, because it covered space again.
 
 | In flight | In the command pause |
 |---|---|
 | ![In flight](Images/study-space-flight.png) | ![Command pause](Images/study-space-pause.png) |
 
-This gives the pause a look and a purpose of its own: you fly as a pilot and think as a commander. The grid shows only what the scanner covers. Beacons you place extend that coverage permanently, and a jammed scanner means pausing without information.
+You fly as a pilot and think as a commander, without space disappearing. The lines show only what the scanner covers. Beacons you place extend that coverage permanently, and a jammed scanner means pausing without information.
 
 ## 2. Light and shade is a rule, not decoration
 

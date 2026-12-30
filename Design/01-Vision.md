@@ -52,7 +52,7 @@ The solution is to take away the need for it: **everything flies at one level.**
 
 ![In flight](Images/study-space-flight.png)
 
-In this picture the front of the freighter lies in the shadow of the outpost, while its engines are still in the sun. During the command pause the grid lights up and shows where the shade is:
+In this picture the front of the freighter lies in the shadow of the outpost, while its engines are still in the sun. This picture is the reference for the look of the whole game (Stefan's preference). The command pause keeps it and only adds thin lines, here a weapon arc and the edges of the shade:
 
 ![Command pause](Images/study-space-pause.png)
 
