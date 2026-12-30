@@ -17,6 +17,7 @@
 | [13-First-Test.md](13-First-Test.md) | What the first playable version contains and has to prove |
 | [14-Review-Response.md](14-Review-Response.md) | The design review of 30 December: what was taken over and what was not |
 | [15-Shared-World.md](15-Shared-World.md) | Many players in one world: what holds, what breaks, what to choose first |
+| [16-Fight-Controls.md](16-Fight-Controls.md) | Why the fight does not feel right yet, and three ways to steer it |
 | [ADR/](ADR/) | Engineering decisions, one file each |
 
 Where two documents disagree, the decision log comes first, then 11 and 12, then 08, then the rest.

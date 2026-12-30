@@ -47,7 +47,7 @@ All numbers stand at the top of `GameLogic/Battle.cpp` and `GameLogic/Raider.cpp
 | Dodges, with only the lance | 6 |
 | Stands still and holds all four keys | 3 |
 
-**So flying and choosing guns both matter. It says nothing about fun**, and a person will need more time than this pilot.
+**So flying matters. Choosing guns does not:** dodging while holding all four keys was measured later, and it wins as often as choosing. See [16-Fight-Controls.md](16-Fight-Controls.md). It says nothing about fun either, and a person will need more time than this pilot.
 
 What to look for while playing:
 
