@@ -60,6 +60,9 @@
     <ClInclude Include="Image.h">
       <Filter>Images</Filter>
     </ClInclude>
+    <ClInclude Include="DdsFile.h">
+      <Filter>Images</Filter>
+    </ClInclude>
     <ClCompile Include="Image.cpp">
       <Filter>Images</Filter>
     </ClCompile>

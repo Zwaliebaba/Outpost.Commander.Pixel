@@ -110,6 +110,7 @@
     <ClInclude Include="SpriteRenderer.h" />
     <ClInclude Include="Presenter.h" />
     <ClInclude Include="Image.h" />
+    <ClInclude Include="DdsFile.h" />
     <ClInclude Include="Window.h" />
   </ItemGroup>
   <ItemGroup>

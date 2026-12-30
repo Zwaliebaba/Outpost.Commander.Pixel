@@ -1,5 +1,7 @@
 #include "pch.h"
 
+#include "DdsFile.h"
+
 #include <filesystem>
 #include <string>
 #include <vector>

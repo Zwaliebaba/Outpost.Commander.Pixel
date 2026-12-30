@@ -1,6 +1,6 @@
 #include "pch.h"
 
-#include "Image.h"
+#include "DdsFile.h"
 
 #include <fstream>
 

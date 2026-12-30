@@ -1,8 +1,8 @@
 #include "pch.h"
 
 #include "BattleView.h"
+#include "DdsFile.h"
 #include "FrameCapture.h"
-#include "Image.h"
 
 #include <filesystem>
 #include <set>
