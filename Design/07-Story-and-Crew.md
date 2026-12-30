@@ -1,10 +1,10 @@
 # Story and crew
 
-Status: 30 December 2026. **Decided by Stefan:** StarWatch, the lost outpost, the evil Raiders, an old race the player does not know exists, the unknown device found after several assignments, the jump to a completely different part of the galaxy, and the old race's fate staying a mystery. Everything marked *proposed* is an addition. All names are provisional. **This document contains the whole plot.**
+Status: 30 December 2026. **Decided by Stefan:** Farshield, the lost outpost, the evil Raiders, an old race the player does not know exists, the unknown device found after several assignments, the jump to a completely different part of the galaxy, and the old race's fate staying a mystery. Everything marked *proposed* is an addition. All names are provisional. **This document contains the whole plot.**
 
 ## The story in short
 
-You command for StarWatch, the military organisation that protects Earth. Your order is to recover an outpost that was abandoned long ago, for reasons nobody knows. It turns out the Raiders raided it, and they are preparing an attack on Earth. You rebuild the outpost, assignment by assignment, and take the fight to them.
+You command for Farshield, the military organisation that protects Earth. Your order is to recover an outpost that was abandoned long ago, for reasons nobody knows. It turns out the Raiders raided it, and they are preparing an attack on Earth. You rebuild the outpost, assignment by assignment, and take the fight to them.
 
 Then you find a device nobody recognises. It looks as if you could travel with it, but you are not sure. You try it, and the stars around you are the wrong stars.
 
@@ -12,9 +12,9 @@ Then you find a device nobody recognises. It looks as if you could travel with i
 
 The touchstone is Vaughn Heppner's series that starts with [The Lost Starship](https://www.audible.com/pd/B00PJDU9FY), in which a small crew follows an ancient legend to a ship nobody else believes in. What we take from it is the *feeling*: a handful of people far from help, one mission leading to the next, and technology that is older and bigger than they are.
 
-Three things are too close to the books to keep as they are:
+Three things were too close to the books and have been changed:
 
-- **StarWatch.** The main character of the books belongs to [Star Watch Intelligence](https://www.audible.com/pd/B00PJDU9FY). Our organisation needs its own name before anything is published (Q16).
+- **The organisation.** The working title StarWatch was too close to [Star Watch Intelligence](https://www.audible.com/pd/B00PJDU9FY) in the books. Ours is **Farshield** (decided, Q16).
 - **The old race.** They are the Builders in the books. Ours are **the Quiet** (decided, Q15).
 - **Destroying a gate before the enemy reaches Earth through it.** That is the heart of [The Lost Star Gate](https://www.fantasticfiction.com/h/vaughn-heppner/lost-star-gate.htm). Our ending is therefore about the outpost and the people on both sides, not about a suicide mission.
 
@@ -74,7 +74,7 @@ This is the best moment in the game, so nothing may give it away: not the traile
 | # | Assignment | What it brings |
 |---|---|---|
 | 11 | **Relief.** You return to an outpost that held out with what you built and whom you left in command | Your earlier choices become visible |
-| 12 | **Earth calling.** Through the voice device StarWatch hears, for the first time, what is coming | You now lead the defence, with outposts on two sides |
+| 12 | **Earth calling.** Through the voice device Farshield hears, for the first time, what is coming | You now lead the defence, with outposts on two sides |
 | 13 | **The attack.** The Raider fleet gathers. You choose where to stop it | The final battle, prepared by everything you discovered |
 
 **The last choice** is about the devices: hand them to Earth, leave them with the people on the other side, or keep them at the outpost under your own watch. No option is wrong, and each has someone in the crew who disagrees.
@@ -97,7 +97,7 @@ This is the best moment in the game, so nothing may give it away: not the traile
 
 ## Tone
 
-Hopeful frontier: people looking after each other, very far from home. StarWatch is simply good (decided, Q14) and does not know what happened, because messages travel by ship and Halden's courier never arrived. The dark side is the Quiet, of whom everything remains except themselves.
+Hopeful frontier: people looking after each other, very far from home. Farshield is simply good (decided, Q14) and does not know what happened, because messages travel by ship and Halden's courier never arrived. The dark side is the Quiet, of whom everything remains except themselves.
 
 The Raiders are enemies without excuses, but not mindless. They plan and adapt, and one of their commanders returns and remembers you.
 

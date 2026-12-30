@@ -4,7 +4,7 @@ Status: proposed, 30 December 2026
 
 ## The game in one paragraph
 
-You are a StarWatch commander, sent far from Earth to recover an abandoned outpost and turn it back into the first line of defence against the Raiders. You fly out in a ship you built and equipped yourself, into places nobody has charted, and decide each time how far to push before you turn back. What you bring home becomes the next ship, and the next ship reaches somewhere the last one could not.
+You are a Farshield commander, sent far from Earth to recover an abandoned outpost and turn it back into the first line of defence against the Raiders. You fly out in a ship you built and equipped yourself, into places nobody has charted, and decide each time how far to push before you turn back. What you bring home becomes the next ship, and the next ship reaches somewhere the last one could not.
 
 ## Fixed by the brief
 

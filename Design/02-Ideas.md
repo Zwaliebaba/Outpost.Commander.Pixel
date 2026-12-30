@@ -32,7 +32,7 @@ The weak point is that without a shadow on the ground, the edge of the shade is 
 |---|---|---|
 | **Outpost Orbit** | Nothing. A bright sun, a planet below, clear shade | 1 |
 | **The Belt** | Shade everywhere, and it moves | 1 |
-| **The Graveyard** | StarWatch wrecks from the fall of the outpost; some are bait | 1 |
+| **The Graveyard** | Farshield wrecks from the fall of the outpost; some are bait | 1 |
 | **Raider Reach** | They own the scanner coverage here, you are the intruder | 1 |
 | **The Wrong Stars** | Another sun, another colour of light, nothing on the map, no home to return to | 2 |
 | **The Veil** | A nebula without sun, so no solar power, and old machines that still work | 2 |

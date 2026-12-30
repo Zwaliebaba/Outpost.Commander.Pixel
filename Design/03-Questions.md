@@ -6,8 +6,6 @@ Status: 30 December 2026
 
 **Q8. How long is the game?** *Recommendation: 10 to 15 hours, hand-made map, varied contents.*
 
-**Q16. What do we call StarWatch?** The hero of The Lost Starship belongs to Star Watch. *Recommendation: a name of our own, for example Outer Watch.*
-
 ## Decision log
 
 | Date | Decision | Reason |
@@ -30,3 +28,4 @@ Status: 30 December 2026
 | 30-12-2026 | **Old race.** The player does not know they exist until a device is found after several assignments. Trying it leads to a completely different part of the galaxy. Their fate stays a mystery | Stefan's storyline; replaces the proposal that the Raiders wiped them out |
 | 30-12-2026 | **Q12.** The reference is a book series, Vaughn Heppner's The Lost Starship and its sequels, not a game | Stefan's choice |
 | 30-12-2026 | **Q15.** The old race is called the Quiet. Rejected: the Wayrights; the Lamplighters | Stefan's choice. The Raider jammer Hush is renamed Static to avoid confusion |
+| 30-12-2026 | **Q16.** StarWatch is now called Farshield. Older entries in this log keep the old name. Rejected: StarShield (SpaceX's military network); Outer Watch | Stefan's choice. No trademark check done yet |

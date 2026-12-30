@@ -33,7 +33,7 @@ There are no experience points. Progress has four forms, and only the first is a
 
 1. **Reach:** a larger grid, more beacons, further regions.
 2. **Options:** more hulls, more equipment, more escorts.
-3. **People:** crew and StarWatch personnel, each opening something at the outpost.
+3. **People:** crew and Farshield personnel, each opening something at the outpost.
 4. **Understanding:** reading signals, shadows and enemies. This belongs to the player and is worth the most.
 
 ## Materials
