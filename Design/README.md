@@ -7,6 +7,7 @@
 | [03-Questions.md](03-Questions.md) | Open decisions with a recommendation each, and the log of decisions taken |
 | [04-Combat.md](04-Combat.md) | How a fight works, crew orders, enemies, a worked example |
 | [05-Ships.md](05-Ships.md) | Hulls, slot positions, equipment and blueprints |
+| [06-Art-Direction.md](06-Art-Direction.md) | Camera, light, colour and the route from 3D model to sprite |
 
 Everything is **proposed** until it appears in the decision log in 03-Questions.md. Technology and code are out of scope here.
 

@@ -6,8 +6,6 @@ Status: 30 December 2026
 
 **Q4. Is Outpost:Commander an existing world?** The name suggests there may be earlier work. If there is lore, a faction or a game to stay consistent with, it changes the setting.
 
-**Q7. Who makes the art, and how?** Hand-drawn, or rendered from 3D models and touched up. This limits the number of facings, hulls and weapons more than any design wish.
-
 **Q8. How long is the game?** *Recommendation: 10 to 15 hours, hand-made map, varied contents.*
 
 **Q9. How much may the player lose?** *Recommendation: ship and cargo become a recoverable wreck; blueprints and crew are never lost.*
@@ -27,3 +25,4 @@ Status: 30 December 2026
 | 30-12-2026 | **Q2.** Real time with a command pause. Rejected: pure action; turn-based on a grid | Stefan's choice; fits the commander role. Worked out in [04-Combat.md](04-Combat.md) |
 | 30-12-2026 | **Q5.** Equipment slots on fixed hulls. Rejected: modules on a small grid; free-form | Stefan's choice; far less art and easier to balance. Worked out in [05-Ships.md](05-Ships.md) |
 | 30-12-2026 | **Q6.** Expression is not a fourth pillar | Follows from Q5; reopen if ship building gets more depth |
+| 30-12-2026 | **Q7.** Render sprites from 3D models, then touch up. Rejected: everything by hand; an artist or bought assets | Stefan's choice; shadows and facings come from one model. Worked out in [06-Art-Direction.md](06-Art-Direction.md) |
