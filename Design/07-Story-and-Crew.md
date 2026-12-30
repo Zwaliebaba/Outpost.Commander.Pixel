@@ -1,6 +1,6 @@
 # Story and crew
 
-Status: the tone is decided (Q10: hopeful frontier with a dark secret). Everything else is proposed, 30 December 2026. Names are provisional until Q4 (existing world) is answered. **This document contains the whole plot.**
+Status: the tone (Q10: hopeful frontier with a dark secret) and the role of the raiders (Q13: survivors who were hiding you) are decided. Everything else is proposed, 30 December 2026. Names are provisional until Q4 (existing world) is answered. **This document contains the whole plot.**
 
 ## Premise
 

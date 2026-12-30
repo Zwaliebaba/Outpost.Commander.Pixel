@@ -56,6 +56,18 @@ The numbers never decided this fight. Reading the shadow, taking the angle and c
 | **Moth** follows heat | Can you stay cool? | Hide in shadow, or lead it to another enemy |
 | **Hush** jams the scanner | Can you fight without the grid? | Watch the hulls themselves |
 
+The raiders are survivors who are hiding you (decided, Q13), so their behaviour must hold up on a second playthrough:
+
+| Enemy | Looks like | Is really |
+|---|---|---|
+| **Lurker** | An ambush | A sentry guarding a dark route; it fires at engines, never at the cockpit |
+| **Ram** | An attack on your property | Breaking a beacon as fast as possible |
+| **Magpie** | Theft | Taking power cells and beacon parts, and leaving food and medicine |
+| **Hush** | Sabotage | Covering you while something passes |
+| **Moth** | A strange raider | Not a raider at all, but the first scout of what is coming |
+
+**Disabling** is therefore possible from the first fight: shoot out the engine slot and the ship drifts. That is harder than destroying it, and it pays in information instead of salvage. Raiders also break off when you switch your lights off, which nobody tells the player.
+
 A new enemy is first met alone, then combined. Lurker with Hush is a very different fight from either one alone.
 
 ## Controls
