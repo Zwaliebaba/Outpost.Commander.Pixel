@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Precompiled header">
+      <UniqueIdentifier>{91FC329E-3CFB-5E82-BF67-516E2E7A72A2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Battle">
+      <UniqueIdentifier>{90A28FE1-AB16-59DB-853E-85860002591D}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="pch.h">
+      <Filter>Precompiled header</Filter>
+    </ClInclude>
+    <ClCompile Include="pch.cpp">
+      <Filter>Precompiled header</Filter>
+    </ClCompile>
+    <ClCompile Include="BattleTests.cpp">
+      <Filter>Battle</Filter>
+    </ClCompile>
+  </ItemGroup>
+</Project>

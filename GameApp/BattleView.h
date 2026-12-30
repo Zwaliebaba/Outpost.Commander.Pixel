@@ -1,11 +1,12 @@
 #pragma once
 
-#include "FlightMessages.h"
+#include "BattleMessages.h"
 #include "RockField.h"
 #include "Sprite.h"
 
 #include <DirectXMath.h>
 
+#include <cstddef>
 #include <cstdint>
 #include <span>
 #include <string_view>
@@ -15,14 +16,14 @@ namespace Game
 {
 
 /// Turns what the server last told into the list of sprites of one frame.
-class FlightView
+class BattleView
 {
 public:
-  FlightView();
+  BattleView();
 
   /// Moves the camera. Call once per frame, before Build.
   void Follow(const ShipState& _ship, float _frameSeconds) noexcept;
-  [[nodiscard]] std::span<const Neuron::Sprite> Build(const FlightSnapshot& _state);
+  [[nodiscard]] std::span<const Neuron::Sprite> Build(const BattleSnapshot& _state);
 
 private:
   [[nodiscard]] DirectX::XMINT2 OnScreen(const DirectX::XMFLOAT2& _world) const noexcept;
@@ -33,9 +34,13 @@ private:
   void AddTextCentered(std::string_view _text, std::int32_t _y, Neuron::Tint _tint);
   void AddBackground();
   void AddGrid(const DirectX::XMFLOAT2& _around);
-  void AddObjects(const FlightSnapshot& _state);
-  void AddTarget(const FlightSnapshot& _state);
-  void AddReadout(const FlightSnapshot& _state);
+  void AddObjects(const BattleSnapshot& _state);
+  void AddShots(const BattleSnapshot& _state);
+  void AddContact(const BattleSnapshot& _state, std::size_t _index);
+  void AddShipPanel(const BattleSnapshot& _state);
+  void AddStations(const BattleSnapshot& _state);
+  void AddQuest(const BattleSnapshot& _state);
+  void AddMessage(const BattleSnapshot& _state);
 
   std::vector<Neuron::Sprite> m_sprites;
   std::vector<Rock> m_rocks;

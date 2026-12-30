@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Precompiled header">
+      <UniqueIdentifier>{503E0E59-2B9C-5629-BC81-48942E5BB51A}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Rendering">
+      <UniqueIdentifier>{1CB5925A-C746-5B78-A711-3F58D52BF39B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Images">
+      <UniqueIdentifier>{D029AD7A-826F-51CD-8953-156F965F63D4}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="pch.h">
+      <Filter>Precompiled header</Filter>
+    </ClInclude>
+    <ClCompile Include="pch.cpp">
+      <Filter>Precompiled header</Filter>
+    </ClCompile>
+    <ClCompile Include="SceneRenderTests.cpp">
+      <Filter>Rendering</Filter>
+    </ClCompile>
+    <ClInclude Include="FrameCapture.h">
+      <Filter>Rendering</Filter>
+    </ClInclude>
+    <ClCompile Include="ImageTests.cpp">
+      <Filter>Images</Filter>
+    </ClCompile>
+  </ItemGroup>
+</Project>

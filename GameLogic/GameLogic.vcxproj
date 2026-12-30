@@ -75,21 +75,25 @@
     <ClCompile Include="pch.cpp">
       <PrecompiledHeader>Create</PrecompiledHeader>
     </ClCompile>
-    <ClCompile Include="FlightCourse.cpp" />
+    <ClCompile Include="Battle.cpp" />
+    <ClCompile Include="Raider.cpp" />
+    <ClCompile Include="Obstacles.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="pch.h" />
-    <ClInclude Include="FlightCourse.h" />
+    <ClInclude Include="Battle.h" />
+    <ClInclude Include="Raider.h" />
+    <ClInclude Include="Obstacles.h" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\NeuronCore\NeuronCore.vcxproj">
-      <Project>{C315C6CE-C935-5BCF-8904-C9AB240B10D2}</Project>
+      <Project>{A48FEAB2-C77C-7BE2-CC94-836D21284783}</Project>
     </ProjectReference>
     <ProjectReference Include="..\NeuronServer\NeuronServer.vcxproj">
-      <Project>{6D363574-C5CD-500C-838B-84B0E1CCBE80}</Project>
+      <Project>{F87D6328-5EE7-2AC0-8F2C-A782976E4BAD}</Project>
     </ProjectReference>
     <ProjectReference Include="..\GameCommon\GameCommon.vcxproj">
-      <Project>{04E5A3A9-7FA1-5F2E-A99C-DE6C6C3076DF}</Project>
+      <Project>{E8888576-3D9D-2D63-B488-9B00DA12CC76}</Project>
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

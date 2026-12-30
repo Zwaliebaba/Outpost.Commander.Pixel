@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """The rules clang-tidy cannot see (AGENTS.md §1 to §3): project registration, build settings, file and type names, spelling."""
+import hashlib
 import re
 import sys
+import uuid
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -23,8 +25,8 @@ REQUIRED = {
     "WarningLevel": "Level4", "TreatWarningAsError": "true", "FloatingPointModel": "Precise",
     "EnableEnhancedInstructionSet": "AdvancedVectorExtensions2",
 }
-# Who may build on whom (ADR-004). The client side and the server side meet only in the executable and in the tests, so that the
-# two can become separate programs later.
+# Who may build on whom (ADR-004). The client side and the server side meet only in the executable, so that the two can become
+# separate programs later. The tests of a library may use that library and what it may build on.
 LIBRARIES = {
     "NeuronCore": set(),
     "NeuronServer": {"NeuronCore"},
@@ -111,15 +113,28 @@ def check_registration(project: Path) -> None:
             problems.append(f"{filters_path.name}: {name} needs a filter named for what it does, not '{group}'.")
 
 
+def check_guid(project: Path) -> None:
+    # Visual Studio derives the GUID of a project in an .slnx from its path, and rewrites the project file when it finds another.
+    path = project.relative_to(ROOT).as_posix().upper()
+    wanted = f"{{{uuid.UUID(bytes_le=hashlib.sha256(path.encode()).digest()[:16])}}}".upper()
+    if settings(project, "Debug").get("ProjectGuid", "").upper() != wanted:
+        problems.append(f"{project.name}: ProjectGuid must be {wanted}, or Visual Studio changes the file on opening.")
+
+
 def check_edges(project: Path) -> None:
-    if project.stem not in LIBRARIES:
-        if project.stem != "OutpostCommander" and not project.stem.endswith("Tests"):
-            problems.append(f"{project.name}: add this library to LIBRARIES in CheckProjectFiles.py, with what it may build on.")
+    is_test = project.parent.parent.name == "Tests"
+    library = project.stem.removesuffix("Tests") if is_test else project.stem
+    if library not in LIBRARIES:
+        if is_test or project.stem != "OutpostCommander":
+            problems.append(f"{project.name}: {library} is not in LIBRARIES in CheckProjectFiles.py, with what it may build on.")
         return
+    if is_test != project.stem.endswith("Tests"):
+        problems.append(f"{project.name}: only test libraries end in Tests, and they live in Tests/<Library>Tests.")
+    allowed = LIBRARIES[library] | ({library, "Tests"} if is_test else set())
     references = {Path(node.attrib["Include"].replace("\\", "/")).stem for node in ET.parse(project).iter(MSBUILD + "ProjectReference")}
     includes = settings(project, "Debug").get("ClCompile/AdditionalIncludeDirectories", "")
     references |= set(re.findall(r"\$\(SolutionDir\)(\w+)", includes))
-    for name in sorted(references - LIBRARIES[project.stem]):
+    for name in sorted(references - allowed):
         problems.append(f"{project.name}: must not build on {name} (ADR-004).")
 
 
@@ -151,7 +166,7 @@ def check_names(path: Path) -> None:
 
 
 def main() -> int:
-    projects = sorted(ROOT.glob("*/*.vcxproj"))
+    projects = sorted([*ROOT.glob("*/*.vcxproj"), *ROOT.glob("Tests/*/*.vcxproj")])
     solutions = list(ROOT.glob("*.slnx"))
     if not projects or len(solutions) != 1:
         print("Expected one solution and at least one project.")
@@ -160,6 +175,10 @@ def main() -> int:
     for name in sorted(solution ^ {p.relative_to(ROOT).as_posix() for p in projects}):
         problems.append(f"{solutions[0].name}: {name} is not both on disk and in the solution.")
 
+    names = {project.stem for project in projects}
+    for name in sorted(LIBRARIES.keys() - {n.removesuffix("Tests") for n in names if n.endswith("Tests")}):
+        problems.append(f"{name}: no test library in Tests/{name}Tests.")
+
     line = re.search(r"^HeaderFilterRegex:\s*'(.*)'", (ROOT / ".clang-tidy").read_text(encoding="utf-8"), re.MULTILINE)
     header_filter = re.compile(line.group(1))
     for project in projects:
@@ -167,6 +186,7 @@ def main() -> int:
             problems.append(f".clang-tidy: HeaderFilterRegex does not name {project.stem}, so nothing checks its headers.")
         check_registration(project)
         check_edges(project)
+        check_guid(project)
         check_settings(project)
         for path in sorted(project.parent.glob("*")):
             if path.suffix in (".cpp", ".h"):

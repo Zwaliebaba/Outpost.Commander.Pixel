@@ -58,4 +58,6 @@ In this picture the front of the freighter lies in the shadow of the outpost, wh
 
 ## What the game is not
 
-It is not a space simulator with real flight physics, not an economy or trading game, not an endless procedural galaxy, and not multiplayer.
+It is not a space simulator with real flight physics, not an economy or trading game, and not an endless procedural galaxy.
+
+This list used to end with "not multiplayer". That is reversed: the game becomes one world with many players (Stefan, 30 December 2026). What that does to the rest is in [15-Shared-World.md](15-Shared-World.md).

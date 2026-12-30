@@ -12,8 +12,8 @@
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>18.0</VCProjectVersion>
-    <ProjectGuid>{9B26EE13-B85F-2C3C-0F59-BC860C068BED}</ProjectGuid>
-    <RootNamespace>GameTests</RootNamespace>
+    <ProjectGuid>{751FA0BA-2B31-0B79-BBAD-782E911726DF}</ProjectGuid>
+    <RootNamespace>NeuronCoreTests</RootNamespace>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
     <ProjectSubType>NativeUnitTestProject</ProjectSubType>
   </PropertyGroup>
@@ -48,14 +48,14 @@
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <Optimization>Disabled</Optimization>
       <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <AdditionalIncludeDirectories>$(SolutionDir)NeuronCore;$(SolutionDir)NeuronServer;$(SolutionDir)NeuronClient;$(SolutionDir)GameCommon;$(SolutionDir)GameLogic;$(SolutionDir)GameApp;$(VCInstallDir)Auxiliary\VS\UnitTest\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)NeuronCore;$(VCInstallDir)Auxiliary\VS\UnitTest\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>d3d12.lib;dxgi.lib;dxguid.lib;windowscodecs.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>d3d12.lib;dxgi.lib;dxguid.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <AdditionalLibraryDirectories>$(VCInstallDir)Auxiliary\VS\UnitTest\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
   </ItemDefinitionGroup>
@@ -73,7 +73,7 @@
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <AdditionalIncludeDirectories>$(SolutionDir)NeuronCore;$(SolutionDir)NeuronServer;$(SolutionDir)NeuronClient;$(SolutionDir)GameCommon;$(SolutionDir)GameLogic;$(SolutionDir)GameApp;$(VCInstallDir)Auxiliary\VS\UnitTest\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)NeuronCore;$(VCInstallDir)Auxiliary\VS\UnitTest\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
     </ClCompile>
@@ -82,7 +82,7 @@
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
-      <AdditionalDependencies>d3d12.lib;dxgi.lib;dxguid.lib;windowscodecs.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>d3d12.lib;dxgi.lib;dxguid.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <AdditionalLibraryDirectories>$(VCInstallDir)Auxiliary\VS\UnitTest\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
   </ItemDefinitionGroup>
@@ -90,36 +90,14 @@
     <ClCompile Include="pch.cpp">
       <PrecompiledHeader>Create</PrecompiledHeader>
     </ClCompile>
-    <ClCompile Include="FlightModelTests.cpp" />
-    <ClCompile Include="FlightCourseTests.cpp" />
-    <ClCompile Include="TickClockTests.cpp" />
-    <ClCompile Include="SceneRenderTests.cpp" />
+    <ClCompile Include="RandomSequenceTests.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="pch.h" />
-    <ClInclude Include="Resource.h" />
   </ItemGroup>
   <ItemGroup>
-    <ResourceCompile Include="GameTests.rc" />
-  </ItemGroup>
-  <ItemGroup>
-    <ProjectReference Include="..\NeuronCore\NeuronCore.vcxproj">
-      <Project>{C315C6CE-C935-5BCF-8904-C9AB240B10D2}</Project>
-    </ProjectReference>
-    <ProjectReference Include="..\NeuronServer\NeuronServer.vcxproj">
-      <Project>{6D363574-C5CD-500C-838B-84B0E1CCBE80}</Project>
-    </ProjectReference>
-    <ProjectReference Include="..\NeuronClient\NeuronClient.vcxproj">
-      <Project>{BC546CFA-2415-58CE-AAE5-C11AB2A94026}</Project>
-    </ProjectReference>
-    <ProjectReference Include="..\GameCommon\GameCommon.vcxproj">
-      <Project>{04E5A3A9-7FA1-5F2E-A99C-DE6C6C3076DF}</Project>
-    </ProjectReference>
-    <ProjectReference Include="..\GameLogic\GameLogic.vcxproj">
-      <Project>{F663AB33-936D-5C54-9005-CBA094EF9281}</Project>
-    </ProjectReference>
-    <ProjectReference Include="..\GameApp\GameApp.vcxproj">
-      <Project>{54C3061C-0A7B-58D9-A17D-E8678681398E}</Project>
+    <ProjectReference Include="..\..\NeuronCore\NeuronCore.vcxproj">
+      <Project>{A48FEAB2-C77C-7BE2-CC94-836D21284783}</Project>
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

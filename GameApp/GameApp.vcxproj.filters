@@ -15,10 +15,10 @@
     <ClCompile Include="pch.cpp">
       <Filter>Precompiled header</Filter>
     </ClCompile>
-    <ClInclude Include="FlightView.h">
+    <ClInclude Include="BattleView.h">
       <Filter>View</Filter>
     </ClInclude>
-    <ClCompile Include="FlightView.cpp">
+    <ClCompile Include="BattleView.cpp">
       <Filter>View</Filter>
     </ClCompile>
     <ClInclude Include="SpriteSheet.h">

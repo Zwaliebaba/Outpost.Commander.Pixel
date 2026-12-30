@@ -16,7 +16,8 @@ struct Image
   std::vector<std::byte> bytes;
 };
 
-/// Decodes a PNG through the Windows Imaging Component. COM must be initialized on the calling thread.
-[[nodiscard]] Image DecodePng(std::span<const std::byte> _file);
+/// Reads a DDS file with one uncompressed R8G8B8A8_UNORM texture and a DX10 header (ADR-003). Throws std::runtime_error on
+/// anything else: block compression would smear pixel art, so it is refused rather than supported.
+[[nodiscard]] Image ReadDds(std::span<const std::byte> _file);
 
 } // namespace Neuron

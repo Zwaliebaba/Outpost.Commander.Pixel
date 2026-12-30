@@ -49,3 +49,10 @@ No questions from the design are open at the moment. What is marked *proposed* i
 | 30-12-2026 | **Drift** is right in principle, but a little less of it | Stefan, after flying. Sideways drift dies out a third faster now |
 | 30-12-2026 | **Full screen.** The game starts in borderless full screen | Stefan's choice |
 | 30-12-2026 | **Client and server.** The game becomes a client and a server later. The code is split into six libraries for that now, in one executable for the time being | Stefan's choice. See [ADR-004](ADR/ADR-004-client-server-libraries.md) |
+| 30-12-2026 | **Many players in one world.** This is what the client and the server are for. Rejected: one player with a clean split; a few friends together | Stefan's choice. Reverses "not multiplayer" in the vision. The effects are in [15-Shared-World.md](15-Shared-World.md) |
+| 30-12-2026 | **What players share.** Everyone flies the same regions and can meet; outpost and assignments are your own. No pause in shared space. Rejected: one war for everyone; own space with a shared base | Stefan's choice. Limits the command pause of Q2. See [15-Shared-World.md](15-Shared-World.md) |
+| 30-12-2026 | **Players never attack each other.** Rejected: only in marked regions; everywhere | Stefan's choice; everyone serves in Farshield |
+| 30-12-2026 | **Players and each other, refined.** Not on day one. Later they interact more, and there may be regions where you can move to and fight other players | Stefan. Softens the entry above |
+| 30-12-2026 | **The next step** of the first test is fighting without the pause: two Raiders, heat, cover, and orders that run while the fight goes on. Rejected for now: two ships over a network; rewriting the design first | Stefan's choice |
+| 30-12-2026 | **Textures** are DDS files, and rendering is Direct3D 12 | Stefan's choice. Uncompressed, because block compression damages pixel art. See [ADR-003](ADR/ADR-003-sprite-sheet.md) |
+| 30-12-2026 | **Tests.** Every library has its own test DLL, `<Library>Tests`, in the folder `Tests` | Stefan's choice |

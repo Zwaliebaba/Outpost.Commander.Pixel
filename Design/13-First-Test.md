@@ -8,13 +8,35 @@ One map: the outpost, the wreck, and the edge of the Belt beside it. The Wren, t
 
 ## Order of building
 
-Decided: **flying first.** Step 1 was only the Wren, rocks and both ways of steering, and answers question 1 below. Fighting, heat and the pause follow if flying is fun.
+Decided: **flying first.** Step 1 was only the Wren, rocks and both ways of steering, and answers question 1 below. Fighting and heat came next, without the pause ([15-Shared-World.md](15-Shared-World.md)).
 
 **Step 1 is built and played.** Stefan's verdict on 30 December 2026: turning the ship (A and D) is the better way of steering, and the drift was fine but perhaps a little too much. The other way, flying to a side of the screen, is gone. Sideways drift now dies out a third faster.
 
-To play it, open `OutpostCommander.slnx` in Visual Studio and press F5. You fly past eight beacons between the rocks, and keep the nose on each one for a second to scan it. Four of them move. W is thrust, S brakes, A and D turn, R starts again, F11 switches between full screen and a window. All numbers for the feel of flying are together in `GameCommon/FlightModel.h`.
+**Step 2 is built: fighting without the pause.** A Ram and a Lurker between the rocks, and four crew orders that run while the fight goes on. It replaces the flight between beacons. Open `OutpostCommander.slnx` in Visual Studio and press F5.
 
-Still to be answered while playing: does turning in sixteen steps look smooth enough?
+| Key | What it does | What it costs |
+|---|---|---|
+| W, S, A, D | Fly | Thrust makes you warm |
+| Tab, F | Next target; hold fire | |
+| 1 Repair | 6 seconds. Brings back a slot that is off, half working. With no slot off: 20 hull | Nothing else is repaired meanwhile |
+| 2 Heavy shot | 3 seconds. The next shot does more than three times the damage. It waits for a side without armor | The cannon is silent meanwhile, and the shot is hot |
+| 3 Decoy | 1.5 seconds. Both Raiders go for it instead of you | You have two |
+| 4 Focus | 3 seconds. Then you see through rocks for 6 seconds | You get warmer, and every Raider nearby hears it |
+
+Pressing a key again cancels its order.
+
+**Heat and cover work the same for both sides.** Cold, a ship is seen from 110 units, warm from 240 and hot from 420, and never through a rock. A warm Raider behind a rock leaves a trace on it. The words THEY SEE YOU and UNSEEN are always on the screen.
+
+**Not in this step:** energy to divide, moving crew, escorts, disabling and boarding, wrecks and salvage. A lost ship means starting again.
+
+All numbers stand at the top of `GameLogic/Battle.cpp` and `GameLogic/Raider.cpp`. They are tuned with an automatic pilot that reacts after 0.2 seconds and makes small mistakes. It won 11 of 14 fights with the scanner and repair orders, and 8 of 13 without any order. A won fight took between 13 seconds and two minutes, and one was still undecided after 150 seconds. **That says the fight can be won and that orders help. It says nothing about fun.**
+
+What to look for while playing:
+
+1. Is there time to give an order while you fly? If not, the pause was doing more than giving calm.
+2. Do you know why they saw you?
+3. Does going behind a rock to cool down feel like a choice, or like waiting?
+4. Do sixteen steps of turning look smooth enough?
 
 ## The starting Wren
 
@@ -43,7 +65,7 @@ The **Lantern** follows later: nose, two spine slots, belly, stern, no flanks, a
 
 1. **Is flying and turning towards a target fun?** The steering is chosen: turn the ship.
 2. **Do players understand heat and cover without explanation?** Can they say why they were seen?
-3. **Do timed orders make the pause interesting?** Count pauses, but only to understand them. Somebody who likes to pause often is not playing it wrong.
+3. **Can you give orders while the fight goes on?** Count the orders per fight. If players stop giving them, the crew is decoration.
 4. **Can everything be read at 640×360?** Direction, friend or enemy, damaged slot, running order.
 5. **Does carrying something heavy home feel exciting or slow?**
 6. **Does losing the ship lead to a plan or to frustration?**

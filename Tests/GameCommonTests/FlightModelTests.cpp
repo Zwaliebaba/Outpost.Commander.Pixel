@@ -4,7 +4,7 @@
 
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
 
-namespace GameTests
+namespace GameCommonTests
 {
 
 namespace
@@ -63,4 +63,4 @@ public:
   }
 };
 
-} // namespace GameTests
+} // namespace GameCommonTests
