@@ -76,11 +76,13 @@
       <PrecompiledHeader>Create</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="BattleView.cpp" />
+    <ClCompile Include="BattleClient.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="pch.h" />
     <ClInclude Include="BattleView.h" />
     <ClInclude Include="SpriteSheet.h" />
+    <ClInclude Include="BattleClient.h" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\NeuronCore\NeuronCore.vcxproj">

@@ -10,6 +10,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <span>
+#include <string>
 #include <string_view>
 #include <vector>
 
@@ -25,6 +26,8 @@ public:
   /// Moves the camera. Call once per frame, before Build.
   void Follow(const BattleSnapshot& _state, const DirectX::XMINT2& _mousePixel, float _frameSeconds);
   [[nodiscard]] std::span<const Neuron::Sprite> Build(const BattleSnapshot& _state, const DirectX::XMINT2& _mousePixel);
+  /// Lines about the connection, in the upper right corner.
+  void SetNotes(std::vector<std::string> _notes) noexcept;
   /// The place in the world below a pixel of the scene. Call after Follow.
   [[nodiscard]] DirectX::XMFLOAT2 WorldBelow(const DirectX::XMINT2& _scenePixel) const noexcept;
 
@@ -42,12 +45,16 @@ private:
   void AddMarks(const BattleSnapshot& _state);
   void AddQuad(const std::array<DirectX::XMINT2, 4>& _corners, Neuron::Tint _fill, Neuron::Tint _edge);
   void AddShots(const BattleSnapshot& _state);
+  /// Points at a place outside the picture, with its name. Returns true, and draws nothing, when the place is inside.
+  bool AddEdgeArrow(const DirectX::XMINT2& _place, std::string_view _name, Neuron::Tint _tint);
   void AddContact(const BattleSnapshot& _state, std::size_t _index);
   void AddShipBars(const BattleSnapshot& _state);
   /// The crosshair, and around it everything about the guns. The eyes are there already.
   void AddPointer(const BattleSnapshot& _state, const DirectX::XMINT2& _pixel);
   void AddRing(const DirectX::XMINT2& _center, float _radiusPixels, float _fraction, Neuron::Tint _tint);
   void AddCrew();
+  void AddFriendBars(const BattleSnapshot& _state);
+  void AddNotes();
   void AddQuest(const BattleSnapshot& _state);
   void AddMessage(const BattleSnapshot& _state);
 
@@ -56,6 +63,7 @@ private:
   DirectX::XMINT2 m_camera{}; // The world pixel in the middle of the screen.
   DirectX::XMFLOAT2 m_lead{}; // How far the camera looks from the ship towards the mouse, in pixels.
   DirectX::XMINT2 m_shake{};  // Moves the world for a moment after a hit, but not the aim.
+  std::vector<std::string> m_notes;
   std::string_view m_callout; // What the crew says.
   float m_calloutSeconds = 0.0F;
 };

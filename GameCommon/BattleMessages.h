@@ -1,5 +1,6 @@
 #pragma once
 
+#include "CombatShip.h"
 #include "FlightModel.h"
 
 #include <DirectXMath.h>
@@ -12,27 +13,8 @@
 namespace Game
 {
 
-inline constexpr std::uint32_t TICKS_PER_SECOND = 120;
 inline constexpr std::size_t RAIDER_COUNT = 3;
-
-/// Everything the client tells the server. The nose follows the mouse, so there is no key to turn.
-struct BattleCommand
-{
-  FlightInput input;               // The server works out the turn from the place of the mouse.
-  DirectX::XMFLOAT2 aimPosition{}; // The place in the world below the mouse.
-  bool fire = false;               // The cannon, for as long as it is held.
-  bool chargeLance = false;        // Held: the lance charges. Let go: it fires.
-  bool burst = false;              // Out of the way, to the side the ship is told to go.
-  bool useSlot = false;            // What is built into the special slot. In this test a missile.
-  bool restart = false;
-};
-
-enum class HeatState : std::uint8_t
-{
-  Cold,
-  Warm,
-  Hot // Seen from far away.
-};
+inline constexpr std::size_t MAX_COMMANDERS = 4;
 
 enum class RaiderKind : std::uint8_t
 {
@@ -57,12 +39,15 @@ struct Contact
   RaiderKind kind = RaiderKind::Unknown;
   ContactState state = ContactState::Unknown;
   DirectX::XMFLOAT2 position{};
+  DirectX::XMFLOAT2 velocity{};
   float headingRadians = 0.0F;
   float hullFraction = 0.0F;
   bool isThrusting = false;
   bool isOpen = false; // It has just attacked and cannot do anything. Every hit counts for more.
   float sinceHitSeconds = 1000.0F;
 };
+
+inline constexpr float MARKED_SECONDS = 0.7F; // The warning before an attack. Shorter than this, nobody can answer it.
 
 /// Where an attack is going to be, before it comes. A ship that does not touch the mark is safe.
 struct DangerMark
@@ -72,22 +57,6 @@ struct DangerMark
   float lengthUnits = 0.0F;
   float halfWidthUnits = 0.0F;
   float progress = 0.0F; // One when the attack comes.
-};
-
-enum class ShotKind : std::uint8_t
-{
-  Cannon,
-  Lance,
-  Missile,
-  Raider
-};
-
-struct Shot
-{
-  ShotKind kind = ShotKind::Cannon;
-  DirectX::XMFLOAT2 position{};
-  DirectX::XMFLOAT2 velocity{};
-  float ageSeconds = 0.0F;
 };
 
 /// A flash where something was hit or blew up.
@@ -106,24 +75,27 @@ enum class Outcome : std::uint8_t
   Lost
 };
 
+/// Another commander in the same fight. Friends always know where they are.
+struct Friend
+{
+  DirectX::XMFLOAT2 position{};
+  DirectX::XMFLOAT2 velocity{};
+  float headingRadians = 0.0F;
+  float hullFraction = 0.0F;
+  bool isThrusting = false;
+};
+
 /// Everything the server tells one commander about one moment. The client draws this and decides nothing.
 struct BattleSnapshot
 {
   Outcome outcome = Outcome::Waiting;
   float elapsedSeconds = 0.0F;
 
-  ShipState ship;
-  float hullFraction = 1.0F;
-  float shieldFraction = 1.0F;
-  float heatFraction = 0.0F;
-  HeatState heatState = HeatState::Cold;
-  bool isOverheated = false;  // The cannon stutters until the ship has cooled down.
-  float lanceFraction = 0.0F; // How far the lance is charged.
-  float slotFraction = 1.0F;  // One when the special slot is ready.
-  float sinceHurtSeconds = 1000.0F;
+  CombatShip ship;     // All of it, because the client plays it on until the server has heard the newest command.
   bool isSeen = false; // A Raider sees the ship right now.
 
   std::array<Contact, RAIDER_COUNT> contacts{};
+  std::vector<Friend> friends;
 
   std::vector<DangerMark> marks;
   std::vector<Shot> shots;

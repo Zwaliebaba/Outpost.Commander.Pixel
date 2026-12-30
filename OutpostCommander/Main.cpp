@@ -1,9 +1,13 @@
 #include "pch.h"
 
 #include "DdsFile.h"
+#include "Session.h"
 
 #include <filesystem>
+#include <format>
+#include <iterator>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace
@@ -48,17 +52,83 @@ DirectX::XMINT2 ScenePixelBelowMouse(const Neuron::Window& _window) noexcept
           std::clamp((mouse.y - placement.y) / placement.scale, 0, height - 1)};
 }
 
-/// What is held now, on top of what was pressed since the server last listened.
-void ReadCommand(const Neuron::Window& _window, const DirectX::XMFLOAT2& _aimPosition, Game::BattleCommand& _command) noexcept
+/// What is held down, without what was pressed only once.
+Game::BattleCommand ReadHeld(const Neuron::Window& _window, const DirectX::XMFLOAT2& _aimPosition) noexcept
 {
-  const auto isUsed = [&](std::uint8_t _key) { return _window.IsKeyDown(_key) || _window.WasKeyPressed(_key); };
-  _command.input = ReadInput(_window);
-  _command.aimPosition = _aimPosition;
-  _command.fire = _command.fire || isUsed(VK_LBUTTON);
-  _command.chargeLance = _command.chargeLance || isUsed(VK_RBUTTON);
-  _command.useSlot = _command.useSlot || isUsed('E');
+  Game::BattleCommand command;
+  command.input = ReadInput(_window);
+  command.aimPosition = _aimPosition;
+  command.fire = _window.IsKeyDown(VK_LBUTTON);
+  command.chargeLance = _window.IsKeyDown(VK_RBUTTON);
+  command.useSlot = _window.IsKeyDown('E');
+  return command;
+}
+
+/// What is held now, on top of what was pressed since the last tick.
+void AddPresses(const Neuron::Window& _window, const Game::BattleCommand& _held, Game::BattleCommand& _command) noexcept
+{
+  _command.input = _held.input;
+  _command.aimPosition = _held.aimPosition;
+  _command.fire = _command.fire || _held.fire || _window.WasKeyPressed(VK_LBUTTON);
+  _command.chargeLance = _command.chargeLance || _held.chargeLance || _window.WasKeyPressed(VK_RBUTTON);
+  _command.useSlot = _command.useSlot || _held.useSlot || _window.WasKeyPressed('E');
   _command.burst = _command.burst || _window.WasKeyPressed(VK_SPACE);
   _command.restart = _command.restart || _window.WasKeyPressed('R');
+}
+
+/// The keys that write an address, such as 192.168.1.20.
+void TypeAddress(const Neuron::Window& _window, std::string& _address)
+{
+  constexpr std::size_t MAX_CHARACTERS = 15;
+  constexpr std::uint8_t DIGIT_COUNT = 10;
+  if (_window.WasKeyPressed(VK_BACK) && !_address.empty())
+  {
+    _address.pop_back();
+  }
+  if (_address.size() >= MAX_CHARACTERS)
+  {
+    return;
+  }
+  for (std::uint8_t i = 0; i < DIGIT_COUNT; ++i)
+  {
+    if (_window.WasKeyPressed(static_cast<std::uint8_t>('0' + i)) || _window.WasKeyPressed(static_cast<std::uint8_t>(VK_NUMPAD0 + i)))
+    {
+      _address += static_cast<char>('0' + i);
+    }
+  }
+  if (_window.WasKeyPressed(VK_OEM_PERIOD) || _window.WasKeyPressed(VK_DECIMAL))
+  {
+    _address += '.';
+  }
+}
+
+/// The function keys: where to play, and how bad the connection is.
+void ChangeSession(const Neuron::Window& _window, Session& _session)
+{
+  if (_window.WasKeyPressed(VK_F1))
+  {
+    _session.PlayAlone();
+  }
+  if (_window.WasKeyPressed(VK_F2))
+  {
+    _session.BeServer();
+  }
+  if (_window.WasKeyPressed(VK_F5))
+  {
+    _session.ChangeDelay(-1);
+  }
+  if (_window.WasKeyPressed(VK_F6))
+  {
+    _session.ChangeDelay(1);
+  }
+  if (_window.WasKeyPressed(VK_F7))
+  {
+    _session.ChangeLoss();
+  }
+  if (_window.WasKeyPressed(VK_F8))
+  {
+    _session.SwitchPrediction();
+  }
 }
 
 void Play(HINSTANCE _instance)
@@ -70,11 +140,11 @@ void Play(HINSTANCE _instance)
   const std::filesystem::path spriteSheetPath = ModuleDirectory(_instance) / L"Assets" / L"Textures" / L"Sprites.dds";
   Neuron::SpriteRenderer sprites(graphics, Neuron::ReadDdsFile(spriteSheetPath));
 
-  // Client and server still share this executable. All that passes between them is a command one way and a snapshot the other.
-  Neuron::TickClock serverClock(Game::TICKS_PER_SECOND);
-  Game::Battle server;
+  Session session;
   Game::BattleView view;
   Game::BattleCommand command;
+  std::string address = "127.0.0.1"; // This computer, for two copies on one desk.
+  bool isTyping = false;
   auto previous = std::chrono::steady_clock::now();
   while (window.ProcessMessages())
   {
@@ -83,27 +153,44 @@ void Play(HINSTANCE _instance)
     previous = now;
     if (window.IsMinimized())
     {
-      Sleep(20);
+      // The others go on.
+      const Game::BattleCommand nothing;
+      command = nothing;
+      session.Advance(frameSeconds, command, nothing);
+      Sleep(5);
       continue;
     }
 
-    if (window.WasKeyPressed(VK_ESCAPE))
-    {
-      window.Close();
-    }
+    ChangeSession(window, session);
     const DirectX::XMINT2 mousePixel = ScenePixelBelowMouse(window);
-    ReadCommand(window, view.WorldBelow(mousePixel), command);
-    for (std::uint32_t ticks = serverClock.Advance(frameSeconds); ticks > 0; --ticks)
+    Game::BattleCommand held;
+    held.aimPosition = view.WorldBelow(mousePixel);
+    std::vector<std::string> notes;
+    if (isTyping)
     {
-      server.Step(command);
-      // What was pressed is forgotten only now, because a short frame may have no tick to hear it. What is held stays.
-      command.fire = window.IsKeyDown(VK_LBUTTON);
-      command.chargeLance = window.IsKeyDown(VK_RBUTTON);
-      command.useSlot = window.IsKeyDown('E');
-      command.burst = false;
-      command.restart = false;
+      TypeAddress(window, address);
+      command = held;
+      notes.push_back(std::format("JOIN {}_   ENTER, OR ESC", address));
+      if (window.WasKeyPressed(VK_RETURN))
+      {
+        session.Join(address);
+      }
+      isTyping = !window.WasKeyPressed(VK_RETURN) && !window.WasKeyPressed(VK_ESCAPE);
     }
-    const Game::BattleSnapshot snapshot = server.Snapshot();
+    else
+    {
+      held = ReadHeld(window, held.aimPosition);
+      AddPresses(window, held, command);
+      isTyping = window.WasKeyPressed(VK_F3);
+      if (window.WasKeyPressed(VK_ESCAPE))
+      {
+        window.Close();
+      }
+    }
+    session.Advance(frameSeconds, command, held);
+    const Game::BattleSnapshot snapshot = session.Picture(frameSeconds);
+    std::ranges::move(session.Notes(), std::back_inserter(notes));
+    view.SetNotes(std::move(notes));
 
     presenter.Resize(window.WidthPixels(), window.HeightPixels());
     view.Follow(snapshot, mousePixel, frameSeconds);

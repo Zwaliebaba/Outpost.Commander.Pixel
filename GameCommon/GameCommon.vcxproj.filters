@@ -34,4 +34,32 @@
       <Filter>Messages</Filter>
     </ClInclude>
   </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="BattleWire.h">
+      <Filter>Messages</Filter>
+    </ClInclude>
+    <ClCompile Include="BattleWire.cpp">
+      <Filter>Messages</Filter>
+    </ClCompile>
+    <ClInclude Include="Prediction.h">
+      <Filter>Messages</Filter>
+    </ClInclude>
+    <ClCompile Include="Prediction.cpp">
+      <Filter>Messages</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="CombatShip.h">
+      <Filter>Flight</Filter>
+    </ClInclude>
+    <ClCompile Include="CombatShip.cpp">
+      <Filter>Flight</Filter>
+    </ClCompile>
+    <ClInclude Include="Obstacles.h">
+      <Filter>Flight</Filter>
+    </ClInclude>
+    <ClCompile Include="Obstacles.cpp">
+      <Filter>Flight</Filter>
+    </ClCompile>
+  </ItemGroup>
 </Project>

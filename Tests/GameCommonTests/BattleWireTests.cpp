@@ -1,0 +1,132 @@
+#include "pch.h"
+
+#include "BattleWire.h"
+#include "Link.h"
+#include "Prediction.h"
+
+using namespace Microsoft::VisualStudio::CppUnitTestFramework;
+
+namespace GameCommonTests
+{
+
+namespace
+{
+
+Game::SnapshotPacket FullPacket()
+{
+  Game::SnapshotPacket packet{.tick = 900, .lastCommand = 800, .snapshot = {}};
+  Game::BattleSnapshot& state = packet.snapshot;
+  state.outcome = Game::Outcome::Fighting;
+  state.isSeen = true;
+  state.ship.flight.position = {-5000.0F, 1234.5F}; // Far out, where nobody goes. It must work there too.
+  state.ship.heat = 33.0F;
+  state.ship.isOverheated = true;
+  state.contacts[1].kind = Game::RaiderKind::Lurker;
+  state.contacts[1].state = Game::ContactState::Seen;
+  state.contacts[1].position = {-4900.0F, 1200.0F};
+  state.friends.push_back(
+    {.position = {-5010.0F, 1300.0F}, .velocity = {}, .headingRadians = 1.0F, .hullFraction = 0.5F, .isThrusting = true});
+  state.marks.push_back({.from = {1.0F, 2.0F}, .headingRadians = 3.0F, .lengthUnits = 4.0F, .halfWidthUnits = 5.0F, .progress = 0.6F});
+  state.shots.push_back({.kind = Game::ShotKind::Lance, .position = {-4700.0F, 1100.0F}, .velocity = {-800.0F, 12.0F}, .ageSeconds = 0.5F});
+  state.bursts.push_back({.position = {-5001.0F, 1230.0F}, .radiusUnits = 30.0F, .ageSeconds = 0.1F});
+  return packet;
+}
+
+} // namespace
+
+TEST_CLASS(BattleWireTests)
+{
+public:
+  TEST_METHOD(CommandsSurviveTheWay)
+  {
+    Game::CommandPacket packet;
+    packet.firstNumber = 77;
+    packet.commands.resize(3);
+    packet.commands[1].input.slideRight = true;
+    packet.commands[1].burst = true;
+    packet.commands[2].aimPosition = {12.5F, -3.25F};
+    packet.commands[2].restart = true;
+    Game::CommandPacket read;
+    Assert::IsTrue(Game::ReadCommands(Game::WriteCommands(packet), read));
+    Assert::IsTrue(read.firstNumber == 77 && read.commands.size() == 3);
+    Assert::IsTrue(read.commands[1].input.slideRight && read.commands[1].burst && !read.commands[1].fire);
+    Assert::IsTrue(read.commands[2].restart && !read.commands[2].burst);
+    Assert::AreEqual(-3.25F, read.commands[2].aimPosition.y, 0.0F);
+  }
+
+  TEST_METHOD(ASnapshotSurvivesTheWay)
+  {
+    const Game::SnapshotPacket packet = FullPacket();
+    Game::SnapshotPacket read;
+    Assert::IsTrue(Game::ReadSnapshot(Game::WriteSnapshot(packet), read));
+    Assert::IsTrue(read.tick == 900 && read.lastCommand == 800);
+    const Game::BattleSnapshot& state = read.snapshot;
+    Assert::IsTrue(state.outcome == Game::Outcome::Fighting && state.isSeen && state.ship.isOverheated);
+    Assert::AreEqual(1234.5F, state.ship.flight.position.y, 0.0F);
+    Assert::AreEqual(33.0F, state.ship.heat, 0.0F);
+    Assert::IsTrue(state.contacts[1].kind == Game::RaiderKind::Lurker);
+    Assert::IsTrue(state.friends.size() == 1 && state.friends[0].isThrusting);
+    Assert::AreEqual(0.6F, state.marks.at(0).progress, 0.0F);
+    Assert::AreEqual(-4700.0F, state.shots.at(0).position.x, 0.05F);
+    Assert::AreEqual(-800.0F, state.shots.at(0).velocity.x, 0.05F);
+    Assert::AreEqual(30.0F, state.bursts.at(0).radiusUnits, 0.0F);
+  }
+
+  TEST_METHOD(ABrokenMessageIsRefusedWhereverItBreaks)
+  {
+    const std::vector<std::byte> whole = Game::WriteSnapshot(FullPacket());
+    Game::SnapshotPacket read;
+    for (std::size_t length = 0; length < whole.size(); ++length)
+    {
+      Assert::IsFalse(Game::ReadSnapshot(std::span(whole).first(length), read));
+    }
+    std::vector<std::byte> tooLong = whole;
+    tooLong.push_back(std::byte{0});
+    Assert::IsFalse(Game::ReadSnapshot(tooLong, read));
+    std::vector<std::byte> otherVersion = whole;
+    otherVersion[0] = std::byte{99};
+    Assert::IsFalse(Game::ReadSnapshot(otherVersion, read));
+    Game::CommandPacket commands;
+    Assert::IsFalse(Game::ReadCommands(whole, commands));
+  }
+
+  TEST_METHOD(AFullFightFitsInOnePacketAndKeepsTheShotsOfRaiders)
+  {
+    Game::SnapshotPacket packet = FullPacket();
+    packet.snapshot.friends.resize(Game::MAX_COMMANDERS - 1);
+    packet.snapshot.marks.resize(Game::RAIDER_COUNT);
+    for (int i = 0; i < 200; ++i)
+    {
+      Game::Shot shot;
+      shot.kind = i >= 180 ? Game::ShotKind::Raider : Game::ShotKind::Cannon;
+      shot.position = packet.snapshot.ship.flight.position;
+      packet.snapshot.shots.push_back(shot);
+      packet.snapshot.bursts.push_back({});
+    }
+    const std::vector<std::byte> bytes = Game::WriteSnapshot(packet);
+    Assert::IsTrue(bytes.size() <= Neuron::Link::MAX_MESSAGE_BYTES);
+    Game::SnapshotPacket read;
+    Assert::IsTrue(Game::ReadSnapshot(bytes, read));
+    const auto raiderShotCount = std::ranges::count(read.snapshot.shots, Game::ShotKind::Raider, &Game::Shot::kind);
+    Assert::IsTrue(raiderShotCount == 20);
+  }
+
+  TEST_METHOD(AKeyWorksInThePictureBeforeTheServerHeardIt)
+  {
+    Game::BattleSnapshot state;
+    std::vector<Game::BattleCommand> commands(12);
+    for (Game::BattleCommand& command : commands)
+    {
+      command.aimPosition = {100.0F, 0.0F};
+      command.input.thrust = true;
+      command.fire = true;
+    }
+    Game::PlayOn(state, commands, {});
+    Assert::IsTrue(state.outcome == Game::Outcome::Fighting);
+    Assert::IsTrue(state.ship.flight.position.x > 0.5F);
+    Assert::IsTrue(state.shots.size() == 1);
+    Assert::IsTrue(state.ship.heat > 0.0F);
+  }
+};
+
+} // namespace GameCommonTests

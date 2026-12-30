@@ -7,6 +7,9 @@
     <Filter Include="Flight">
       <UniqueIdentifier>{FAA3E99A-2BC9-51E8-AD4C-8226DD67DFFC}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Messages">
+      <UniqueIdentifier>{432EAA53-2F58-585F-A4A3-0C1EEA950516}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="pch.h">
@@ -20,6 +23,11 @@
     </ClCompile>
     <ClCompile Include="RockFieldTests.cpp">
       <Filter>Flight</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="BattleWireTests.cpp">
+      <Filter>Messages</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

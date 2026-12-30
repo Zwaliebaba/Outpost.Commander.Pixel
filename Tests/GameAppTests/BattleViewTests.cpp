@@ -95,7 +95,7 @@ public:
   {
     // The camera stands on the ship, so the middle of the screen is where the ship is.
     Game::BattleSnapshot state;
-    state.ship.position = {120.0F, -40.0F};
+    state.ship.flight.position = {120.0F, -40.0F};
     Game::BattleView view;
     view.Follow(state, {320, 180}, 0.0F);
     const DirectX::XMFLOAT2 middle = view.WorldBelow({320, 180});

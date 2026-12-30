@@ -111,7 +111,10 @@ def check_registration(project: Path) -> None:
                 problems.append(f"{path.relative_to(ROOT)}: file names are PascalCase (R7).")
     for name in sorted(on_disk - listed.keys()):
         problems.append(f"{project.name}: {name} exists but is not in the project.")
-    for name in sorted(n for n in listed.keys() - on_disk if not (directory / n.replace("\\", "/")).is_file()):
+    for name in sorted(listed.keys() - on_disk):
+        target = (directory / name.replace("\\", "/")).resolve()
+        if target.is_file() or target.is_relative_to(ROOT / "packages"):  # NuGet restores those, and this check runs without them.
+            continue
         problems.append(f"{project.name}: {name} is in the project but does not exist.")
     for name in sorted(listed.keys() ^ filtered.keys()):
         problems.append(f"{filters_path.name}: {name} is not in both the project and its filters.")

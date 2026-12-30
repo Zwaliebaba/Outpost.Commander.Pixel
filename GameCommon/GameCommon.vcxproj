@@ -77,12 +77,20 @@
     </ClCompile>
     <ClCompile Include="FlightModel.cpp" />
     <ClCompile Include="RockField.cpp" />
+    <ClCompile Include="BattleWire.cpp" />
+    <ClCompile Include="Prediction.cpp" />
+    <ClCompile Include="CombatShip.cpp" />
+    <ClCompile Include="Obstacles.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="pch.h" />
     <ClInclude Include="FlightModel.h" />
     <ClInclude Include="RockField.h" />
     <ClInclude Include="BattleMessages.h" />
+    <ClInclude Include="BattleWire.h" />
+    <ClInclude Include="Prediction.h" />
+    <ClInclude Include="CombatShip.h" />
+    <ClInclude Include="Obstacles.h" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\NeuronCore\NeuronCore.vcxproj">

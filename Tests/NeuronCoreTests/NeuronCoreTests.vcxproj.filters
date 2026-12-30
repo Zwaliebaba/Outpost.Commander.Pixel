@@ -10,6 +10,9 @@
     <Filter Include="Project Files">
       <UniqueIdentifier>{DFBA1C84-7EE8-529B-A30D-AABCDEE30D9E}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Network">
+      <UniqueIdentifier>{F05C87B3-934B-5352-AAE4-01522A9A9C34}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="pch.h">
@@ -26,5 +29,13 @@
     <None Include="packages.config">
       <Filter>Project Files</Filter>
     </None>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="ByteStreamTests.cpp">
+      <Filter>Network</Filter>
+    </ClCompile>
+    <ClCompile Include="LinkTests.cpp">
+      <Filter>Network</Filter>
+    </ClCompile>
   </ItemGroup>
 </Project>

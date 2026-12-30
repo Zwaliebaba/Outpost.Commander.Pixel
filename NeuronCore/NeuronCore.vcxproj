@@ -74,11 +74,19 @@
       <PrecompiledHeader>Create</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="RandomSequence.cpp" />
+    <ClCompile Include="LocalLink.cpp" />
+    <ClCompile Include="DelayedLink.cpp" />
+    <ClCompile Include="QuicLink.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="pch.h" />
     <ClInclude Include="framework.h" />
     <ClInclude Include="RandomSequence.h" />
+    <ClInclude Include="ByteStream.h" />
+    <ClInclude Include="Link.h" />
+    <ClInclude Include="LocalLink.h" />
+    <ClInclude Include="DelayedLink.h" />
+    <ClInclude Include="QuicLink.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />

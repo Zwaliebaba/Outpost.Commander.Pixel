@@ -7,6 +7,9 @@
     <Filter Include="Battle">
       <UniqueIdentifier>{7BBBF170-622D-5FC0-9041-F06FEBA9B59B}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Server">
+      <UniqueIdentifier>{20395639-B8DD-557A-BD9B-2A7633146594}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="pch.h">
@@ -27,11 +30,13 @@
     <ClCompile Include="Raider.cpp">
       <Filter>Battle</Filter>
     </ClCompile>
-    <ClInclude Include="Obstacles.h">
-      <Filter>Battle</Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="BattleServer.h">
+      <Filter>Server</Filter>
     </ClInclude>
-    <ClCompile Include="Obstacles.cpp">
-      <Filter>Battle</Filter>
+    <ClCompile Include="BattleServer.cpp">
+      <Filter>Server</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

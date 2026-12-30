@@ -1,0 +1,62 @@
+#pragma once
+
+#include "Link.h"
+
+#include <cstdint>
+#include <memory>
+#include <string>
+
+namespace Neuron
+{
+
+/// A connection to another computer. Messages travel as QUIC datagrams: encrypted, and never sent again when they are lost, because a
+/// newer one is already on its way.
+class QuicLink : public Link
+{
+public:
+  struct State; // What MsQuic needs to know. Its callbacks come from its own threads.
+
+  explicit QuicLink(std::shared_ptr<State> _state) noexcept;
+  ~QuicLink() override;
+  QuicLink(const QuicLink&) = delete;
+  QuicLink& operator=(const QuicLink&) = delete;
+  QuicLink(QuicLink&&) = delete;
+  QuicLink& operator=(QuicLink&&) = delete;
+
+  /// Starts to connect and returns at once. IsOpen turns false when it fails. Throws when this computer has no QUIC.
+  ///
+  /// The client does NOT check who the server is, because a test server has only a certificate that it made itself. That is good enough
+  /// to test on your own network, and not for a server that knows anything about its players.
+  [[nodiscard]] static std::unique_ptr<QuicLink> Connect(const std::string& _address, std::uint16_t _port);
+
+  void Send(std::span<const std::byte> _message) override;
+  [[nodiscard]] bool Receive(std::vector<std::byte>& _message) override;
+  [[nodiscard]] bool IsOpen() const override;
+  /// True once the other side has answered.
+  [[nodiscard]] bool IsConnected() const;
+
+private:
+  std::shared_ptr<State> m_state;
+};
+
+/// Waits for others to connect to this computer.
+class QuicListener
+{
+public:
+  /// Throws when it cannot listen, for example because another copy of the game already does.
+  explicit QuicListener(std::uint16_t _port);
+  ~QuicListener();
+  QuicListener(const QuicListener&) = delete;
+  QuicListener& operator=(const QuicListener&) = delete;
+  QuicListener(QuicListener&&) = delete;
+  QuicListener& operator=(QuicListener&&) = delete;
+
+  /// The next one that connected, or null.
+  [[nodiscard]] std::unique_ptr<QuicLink> Accept();
+
+private:
+  struct State;
+  std::unique_ptr<State> m_state;
+};
+
+} // namespace Neuron

@@ -24,7 +24,6 @@ using DirectX::XMVectorSubtract;
 namespace
 {
 
-constexpr float TICK_SECONDS = 1.0F / static_cast<float>(TICKS_PER_SECOND);
 constexpr float RAM_HULL = 320.0F;
 constexpr float LURKER_HULL = 200.0F;
 constexpr float WARM_AFTER_THRUST_SECONDS = 2.0F;
@@ -42,7 +41,6 @@ constexpr std::array<XMFLOAT2, 4> PATROL{{{360.0F, -240.0F}, {470.0F, 230.0F}, {
 
 // It aims, then the aim stands still and the mark appears. From that moment on nothing about the attack changes.
 constexpr float AIM_SECONDS = 0.4F;
-constexpr float MARKED_SECONDS = 0.7F; // The warning. Shorter than this, nobody can answer it.
 
 constexpr float LURKER_RANGE_UNITS = 200.0F;
 constexpr float LURKER_ARC_RADIANS = 0.3F;

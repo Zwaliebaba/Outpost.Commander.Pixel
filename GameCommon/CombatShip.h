@@ -1,0 +1,107 @@
+#pragma once
+
+#include "FlightModel.h"
+#include "RockField.h"
+
+#include <DirectXMath.h>
+
+#include <cstdint>
+#include <span>
+#include <vector>
+
+namespace Game
+{
+
+inline constexpr std::uint32_t TICKS_PER_SECOND = 120;
+inline constexpr float TICK_SECONDS = 1.0F / static_cast<float>(TICKS_PER_SECOND);
+
+/// Everything the client tells the server. The nose follows the mouse, so there is no key to turn.
+struct BattleCommand
+{
+  FlightInput input;               // The server works out the turn from the place of the mouse.
+  DirectX::XMFLOAT2 aimPosition{}; // The place in the world below the mouse.
+  bool fire = false;               // The cannon, for as long as it is held.
+  bool chargeLance = false;        // Held: the lance charges. Let go: it fires.
+  bool burst = false;              // Out of the way, to the side the ship is told to go.
+  bool useSlot = false;            // What is built into the special slot. In this test a missile.
+  bool restart = false;
+};
+
+enum class HeatState : std::uint8_t
+{
+  Cold,
+  Warm,
+  Hot // Seen from far away.
+};
+
+enum class ShotKind : std::uint8_t
+{
+  Cannon,
+  Lance,
+  Missile,
+  Raider
+};
+
+struct Shot
+{
+  ShotKind kind = ShotKind::Cannon;
+  DirectX::XMFLOAT2 position{};
+  DirectX::XMFLOAT2 velocity{};
+  float ageSeconds = 0.0F;
+};
+
+/// A ship with everything in it that its own commander controls. The server plays it, and a client far away plays it on by the same
+/// rules, so that a key does something at once.
+struct CombatShip
+{
+  static constexpr float RADIUS_UNITS = 13.0F;
+  static constexpr float FULL_HULL = 100.0F;
+  static constexpr float FULL_SHIELD = 40.0F;
+  static constexpr float SHOT_REACH_UNITS = 460.0F; // Further away nobody sees a shot.
+
+  ShipState flight;
+  float hull = FULL_HULL;
+  float shield = FULL_SHIELD;
+  float heat = 0.0F;
+  bool isOverheated = false;  // The cannon stutters until the ship has cooled down.
+  float cannonSeconds = 0.0F; // Until the next shot.
+  float sinceShotSeconds = 1000.0F;
+  float lanceSeconds = 0.0F; // How long the lance has been charging.
+  float slotSeconds = 0.0F;  // Until the special slot is ready.
+  float burstSeconds = 0.0F; // How long the burst still lasts.
+  float sinceBurstSeconds = 1000.0F;
+  DirectX::XMFLOAT2 burstVelocity{};
+  float sinceHurtSeconds = 1000.0F;
+
+  [[nodiscard]] float HullFraction() const noexcept;
+  [[nodiscard]] float ShieldFraction() const noexcept;
+  [[nodiscard]] float HeatFraction() const noexcept;
+  [[nodiscard]] float LanceFraction() const noexcept; // How far the lance is charged.
+  [[nodiscard]] float SlotFraction() const noexcept;  // One when the special slot is ready.
+  [[nodiscard]] HeatState Heat() const noexcept;
+};
+
+/// True when the commander does anything at all. The first time, the fight begins.
+[[nodiscard]] bool HasAnyKey(const BattleCommand& _command) noexcept;
+
+/// Something the gunner may aim at.
+struct AimTarget
+{
+  DirectX::XMFLOAT2 position{};
+  DirectX::XMFLOAT2 velocity{};
+};
+
+/// A shot that left the ship, and what it will do.
+struct FiredShot
+{
+  Shot shot;
+  float damage = 0.0F;
+};
+
+/// Plays one tick of flying: the engines, the burst, the rocks, and the repairs of the crew.
+void StepShipFlight(CombatShip& _ship, const BattleCommand& _command, std::span<const Rock> _rocks) noexcept;
+
+/// Plays one tick of the guns and of the heat. What was fired is added to the list.
+void StepShipGuns(CombatShip& _ship, const BattleCommand& _command, std::span<const AimTarget> _targets, std::vector<FiredShot>& _fired);
+
+} // namespace Game
