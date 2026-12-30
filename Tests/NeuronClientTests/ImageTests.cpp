@@ -57,10 +57,26 @@ public:
     const Neuron::Image image = Neuron::ReadDds(SmallDds(DXGI_FORMAT_R8G8B8A8_UNORM));
     Assert::AreEqual(2U, image.widthPixels);
     Assert::AreEqual(1U, image.heightPixels);
+    Assert::AreEqual(1U, image.sliceCount);
     for (std::size_t i = 0; i < 8; ++i)
     {
       Assert::AreEqual(static_cast<int>(i) + 1, std::to_integer<int>(image.bytes[i]));
     }
+  }
+
+  TEST_METHOD(ADdsFileCanHoldSeveralPictures)
+  {
+    constexpr std::size_t COUNT_BYTE = 35 * sizeof(std::uint32_t);
+    std::vector<std::byte> file = SmallDds(DXGI_FORMAT_R8G8B8A8_UNORM);
+    file[COUNT_BYTE] = std::byte{2};
+    Assert::IsTrue(IsRefused(file)); // It promises two and holds one.
+    file.resize(file.size() + 8, std::byte{9});
+    const Neuron::Image image = Neuron::ReadDds(file);
+    Assert::AreEqual(2U, image.sliceCount);
+    Assert::AreEqual(std::size_t{16}, image.bytes.size());
+    Assert::AreEqual(9, std::to_integer<int>(image.bytes[8]));
+    file[COUNT_BYTE] = std::byte{0};
+    Assert::IsTrue(IsRefused(file));
   }
 
   TEST_METHOD(WhatIsNotThisKindOfDdsIsRefused)

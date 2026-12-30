@@ -21,9 +21,39 @@
     <ClCompile Include="BattleViewTests.cpp">
       <Filter>View</Filter>
     </ClCompile>
-    <Content Include="..\..\OutpostCommander\Assets\Textures\Sprites.dds">
+    <Content Include="..\..\OutpostCommander\Assets\Textures\Interface.dds">
       <Filter>Assets</Filter>
-      <Link>Assets\Textures\Sprites.dds</Link>
+      <Link>Assets\Textures\Interface.dds</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\OutpostCommander\Assets\Textures\Lurker.dds">
+      <Filter>Assets</Filter>
+      <Link>Assets\Textures\Lurker.dds</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\OutpostCommander\Assets\Textures\Palette.dds">
+      <Filter>Assets</Filter>
+      <Link>Assets\Textures\Palette.dds</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\OutpostCommander\Assets\Textures\Planet.dds">
+      <Filter>Assets</Filter>
+      <Link>Assets\Textures\Planet.dds</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\OutpostCommander\Assets\Textures\Ram.dds">
+      <Filter>Assets</Filter>
+      <Link>Assets\Textures\Ram.dds</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\OutpostCommander\Assets\Textures\Rock.dds">
+      <Filter>Assets</Filter>
+      <Link>Assets\Textures\Rock.dds</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\OutpostCommander\Assets\Textures\Wren.dds">
+      <Filter>Assets</Filter>
+      <Link>Assets\Textures\Wren.dds</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>

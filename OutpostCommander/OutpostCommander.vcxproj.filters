@@ -38,9 +38,39 @@
     <Image Include="Assets\Square44x44Logo.targetsize-48_altform-lightunplated.png">
       <Filter>Assets</Filter>
     </Image>
-    <Content Include="Assets\Textures\Sprites.dds">
+    <Content Include="Assets\Textures\Interface.dds">
       <Filter>Assets\Textures</Filter>
-      <Link>Assets\Textures\Sprites.dds</Link>
+      <Link>Assets\Textures\Interface.dds</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Textures\Lurker.dds">
+      <Filter>Assets\Textures</Filter>
+      <Link>Assets\Textures\Lurker.dds</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Textures\Palette.dds">
+      <Filter>Assets\Textures</Filter>
+      <Link>Assets\Textures\Palette.dds</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Textures\Planet.dds">
+      <Filter>Assets\Textures</Filter>
+      <Link>Assets\Textures\Planet.dds</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Textures\Ram.dds">
+      <Filter>Assets\Textures</Filter>
+      <Link>Assets\Textures\Ram.dds</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Textures\Rock.dds">
+      <Filter>Assets\Textures</Filter>
+      <Link>Assets\Textures\Rock.dds</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Textures\Wren.dds">
+      <Filter>Assets\Textures</Filter>
+      <Link>Assets\Textures\Wren.dds</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>

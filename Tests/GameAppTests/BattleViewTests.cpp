@@ -1,9 +1,11 @@
 #include "pch.h"
 
 #include "BattleView.h"
-#include "DdsFile.h"
 #include "FrameCapture.h"
+#include "GameTextures.h"
 
+#include <algorithm>
+#include <cstddef>
 #include <filesystem>
 #include <set>
 #include <string>
@@ -32,11 +34,9 @@ std::filesystem::path ModuleDirectory(HMODULE _module)
   }
 }
 
-Neuron::Image LoadSheet()
+Game::GameTextures LoadTextures()
 {
-  const std::filesystem::path spriteSheetPath =
-    ModuleDirectory(NeuronClientTests::ThisLibrary()) / L"Assets" / L"Textures" / L"Sprites.dds";
-  return Neuron::ReadDdsFile(spriteSheetPath);
+  return Game::LoadGameTextures(ModuleDirectory(NeuronClientTests::ThisLibrary()) / L"Assets" / L"Textures");
 }
 
 } // namespace
@@ -48,7 +48,8 @@ public:
   {
     Neuron::GraphicsDevice graphics(Neuron::AdapterKind::Software);
     Neuron::SceneTarget scene(graphics.Device());
-    Neuron::SpriteRenderer sprites(graphics, LoadSheet());
+    const Game::GameTextures textures = LoadTextures();
+    Neuron::SpriteRenderer sprites(graphics, textures.images, textures.palette);
     Game::BattleSnapshot state;
     state.contacts[0] = {.kind = Game::RaiderKind::Ram,
                          .state = Game::ContactState::Seen,
@@ -60,7 +61,7 @@ public:
                          .sinceHitSeconds = 1.0F};
     state.marks.push_back(
       {.from = {80.0F, -60.0F}, .headingRadians = 2.0F, .lengthUnits = 200.0F, .halfWidthUnits = 14.0F, .progress = 0.5F});
-    Game::BattleView view;
+    Game::BattleView view(textures);
     view.Follow(state, {320, 180}, 0.0F);
     const std::vector<std::uint32_t> pixels = NeuronClientTests::RenderFrame(graphics, scene, sprites, view.Build(state, {}));
 
@@ -72,10 +73,26 @@ public:
                         pixels[Neuron::SCENE_HEIGHT_PIXELS / 2 * Neuron::SCENE_WIDTH_PIXELS + Neuron::SCENE_WIDTH_PIXELS / 2]);
   }
 
+  TEST_METHOD(EveryMaterialOfAShipIsInThePalette)
+  {
+    const Game::GameTextures textures = LoadTextures();
+    for (std::size_t i = static_cast<std::size_t>(Game::TextureId::Wren); i < Game::TEXTURE_COUNT; ++i)
+    {
+      const std::vector<std::byte>& bytes = textures.images[i].bytes;
+      std::uint32_t highest = 0;
+      for (std::size_t texel = 0; texel < bytes.size(); texel += 4)
+      {
+        highest = std::max(highest, std::to_integer<std::uint32_t>(bytes[texel]));
+      }
+      Assert::IsTrue(highest > 0);
+      Assert::IsTrue(highest < textures.palette.heightPixels);
+    }
+  }
+
   TEST_METHOD(ADestroyedOrUnknownRaiderIsNotDrawn)
   {
     Game::BattleSnapshot state;
-    Game::BattleView view;
+    Game::BattleView view(LoadTextures());
     view.Follow(state, {320, 180}, 0.0F);
     const std::size_t emptyCount = view.Build(state, {}).size();
     state.contacts[1] = {.kind = Game::RaiderKind::Lurker,
@@ -96,7 +113,7 @@ public:
     // The camera stands on the ship, so the middle of the screen is where the ship is.
     Game::BattleSnapshot state;
     state.ship.flight.position = {120.0F, -40.0F};
-    Game::BattleView view;
+    Game::BattleView view(LoadTextures());
     view.Follow(state, {320, 180}, 0.0F);
     const DirectX::XMFLOAT2 middle = view.WorldBelow({320, 180});
     Assert::AreEqual(120.0F, middle.x, 1.0F);
