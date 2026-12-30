@@ -1,8 +1,11 @@
 # Many players in one world
 
-Status: that the game becomes this is decided (Stefan, 30 December 2026). Everything else here is proposed.
+Status: the two points below are decided (Stefan, 30 December 2026). Everything else here is proposed.
 
-This decision came after most of the design. The rest was made for one player, so this document says what still holds, what breaks, and what to choose first. Until those choices are made, the other documents describe the one-player version.
+- **One world with many players.** This is what the client and the server are for.
+- **Shared space, own story.** Everyone flies the same regions and can meet. Your outpost and your assignments are your own. There is no pause in shared space.
+
+This decision came after most of the design. The rest was made for one player, so this document says what still holds, what breaks, and what to choose first. Until the other documents are rewritten, they describe the one-player version.
 
 ## What holds
 
@@ -28,6 +31,12 @@ The Wren and its steering, the look, the interface in flight, equipment slots on
 **Challenge** gains, but only if a better decision keeps beating a bigger ship. A new Wren must be able to do something useful next to a commander of a hundred hours.
 
 **Fantasy** changes. "This is my command" is weaker when a hundred commanders are waiting at the same dock.
+
+## Still to choose
+
+- **May players attack each other?** It decides what a stranger on your scanner means.
+- **Does the pause stay in your own assignments?** It could, when you are alone there. But then every fight and every enemy must work in two ways, and a player who learned to fight with the pause meets shared space without it. The proposal is one way of fighting everywhere, without the pause.
+- **What keeps people playing after the story?**
 
 ## What it costs besides design
 
