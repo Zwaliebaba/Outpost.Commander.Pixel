@@ -1,12 +1,12 @@
 # Part 1: the outpost
 
-Status: proposed, 30 December 2026. Works out assignments 1 to 5 of [07-Story-and-Crew.md](07-Story-and-Crew.md). **Full spoilers.**
+Status: proposed, 30 December 2026. Decided: Halden was a prisoner of the Raiders and kept the device's secret. Works out assignments 1 to 5 of [07-Story-and-Crew.md](07-Story-and-Crew.md). **Full spoilers.**
 
 ## Overview
 
 | # | Assignment | Time | New for the player | New enemy | Outpost after it |
 |---|---|---|---|---|---|
-| 1 | Recover the outpost | 45 min | Flying, sunlight and shade, scanning, choosing cargo | Ram | Generator, hangar, first window |
+| 1 | Recover the outpost | 45 min | Flying, cover, scanning, choosing cargo | Ram | Generator, hangar, first window |
 | 2 | Escort the supply ship | 20 min | Command pause, planning a route | Lurker | Living quarters, workshop |
 | 3 | The missing courier | 60 min | Beacons, reading signals, a second hull | Magpie | Tower, second berth |
 | 4 | Break the blockade | 60 min | Escorts, disabling ships | Static | Brig |
@@ -48,7 +48,7 @@ Why was this place raided? Each assignment answers it and makes the answer less 
 
 *The Belt. Minutes 45 to 65.*
 
-**What you do.** Bring the freighter in along one of three routes. In the open you are seen and have energy. Behind the asteroids you are hidden and a Lurker is waiting. If you clear the route first, the freighter arrives later and a second scout has time to call for help.
+**What you do.** Bring the freighter in along one of three routes. In the open you are fast and seen from afar. Between the asteroids you are hidden and a Lurker is waiting. If you clear the route first, the freighter arrives later and a second scout has time to call for help.
 
 **What you find.** On board are Pim, parts for the workshop and news from Earth that is four months old. In the wreck of the Lurker lies the access card of Commander Halden.
 
@@ -74,9 +74,9 @@ Why was this place raided? Each assignment answers it and makes the answer less 
 
 *Between the Belt and Raider Reach.*
 
-**What you do.** The next supply ship does not come. The Raiders have closed the route with three groups that support each other: Lurkers in the shade, Rams in the open, and a Static that takes away your scanner. Together they cannot be beaten. Separated they can. You now command an escort for the first time, and Pim flies it.
+**What you do.** The next supply ship does not come. The Raiders have closed the route with three groups that support each other: Lurkers behind the rocks, Rams in the open, and a Static that takes away your scanner. Together they cannot be beaten. Separated they can. You now command an escort for the first time, and Pim flies it.
 
-**The way in is up to you:** lure the Rams away with a false convoy, attack the Static from the shaded side so the Lurkers lose their cover, or let the blockade stand and find a new route through the Graveyard, which takes longer but shows you where the Raiders get their own supplies.
+**The way in is up to you:** lure the Rams away with a false convoy, drift in cold and take out the Static first, so you can see the Lurkers, or let the blockade stand and find a new route through the Graveyard, which takes longer but shows you where the Raiders get their own supplies.
 
 **What you find.** A disabled Raider ship contains a chart. It shows their outpost, your outpost, and a line to Earth. Your outpost is marked with a sign that Suri finds nowhere else.
 
@@ -94,12 +94,12 @@ It has been on the map since the player first saw it, possibly as early as assig
 |---|---|---|
 | **Supply route** | Follow Magpies, or take the long way round in assignment 4 | Fewer ships, and those have less ammunition |
 | **Shield generator** | Scan from close by with the Lantern, or ask the prisoner | The shield fails for one minute |
-| **Shaded approach** | Watch how their rock turns: every hour the hangar side is dark | You arrive unseen |
+| **Blind side** | Watch how their rock turns: every hour it blocks their own scanners | You arrive unseen, if you come in cold |
 | **Empty hangar** | Attack a beacon of theirs, and see how many come | Half of the fighters are gone |
 
 One makes it nearly impossible, two hard, four a triumph. Without any it fails. **No particular one is required**, so every player has their own way in.
 
-**The fight.** Three phases, each with a pause to think: approach, breaking through, and the commander, who has watched you during the previous assignments. Whatever you did most, they have an answer to. If you always came through the shade, there is light there now.
+**The fight.** Three phases, each with a pause to think: approach, breaking through, and the commander, who has watched you during the previous assignments. Whatever you did most, they have an answer to. If you always came in cold, a patrol now flies close by to find you.
 
 **What you find.** The plans for the attack on Earth: real, large, and further away than you feared. And in the deepest hold, behind more guards than the armoury has, a thing the size of a cargo crate. It has no seams. The Raiders have been trying to open it for thirty years, and their notes end in the same sentence again and again.
 
@@ -119,20 +119,20 @@ Twelve items, no levels, each useful in a different way.
 |---|---|---|---|
 | Light cannon | Nose, flank | Start | Accurate, produces heat |
 | Small shield | Spine, belly | Start | Absorbs a few hits, uses energy |
-| Focused scanner | Nose | 1 | Shows what hides in shade |
-| Heat radiator | Spine, belly | 1 | Fight longer, or stay hidden |
-| Solar panel | Spine | 2 | More energy in the light |
+| Focused scanner | Nose | 1 | Shows heat traces behind cover |
+| Heat radiator | Spine, belly | 1 | Cool faster, or cool without being seen |
+| Spare cell | Belly, spine | 2 | One burst of extra energy, then recharge |
 | Tow cable | Stern | 2 | Tow wrecks, also as a weapon |
 | Beacon rack | Belly | 3 | Place three beacons |
 | Decoy | Stern | 3 | A false signal of your choice |
 | Flank gun | Flank | 4 | Strong, only sideways |
 | Ion lance | Nose | 4 | Disables, does not destroy |
 | Mines | Belly | 4 | Close off a route |
-| Silent engine | Stern | 5 | Slow and invisible in shade |
+| Silent engine | Stern | 5 | Slow, and almost no heat |
 
 ## The quiet patches
 
-There is one in every area of part 1, and nobody mentions them: beside the first wreck, between two asteroids on the shaded supply route, in the middle of the Graveyard, and right next to the outpost itself. After the device, that last one is the first the player will remember.
+There is one in every area of part 1, and nobody mentions them: beside the first wreck, between two asteroids on the hidden supply route, in the middle of the Graveyard, and right next to the outpost itself. After the device, that last one is the first the player will remember.
 
 ## What writing this out showed
 
@@ -145,5 +145,5 @@ There is one in every area of part 1, and nobody mentions them: beside the first
 **Three risks remain.**
 
 - **Assignment 4 asks for a lot at once:** escorts, disabling and a scanner that fails. If that is too much in a test, escorts move to assignment 3, with Pim flying along to the Graveyard.
-- **A commander who adapts to you** is the most difficult promise in this document. A simple version, one that only responds to light or shade, is enough to make the point.
+- **A commander who adapts to you** is the most difficult promise in this document. A simple version, one that only responds to whether you usually come in hot or cold, is enough to make the point.
 - **Taking the archive instead of the device** delays the turning point for players who choose it. The way back must be short, twenty minutes at most.

@@ -34,7 +34,7 @@ There are no experience points. Progress has four forms, and only the first is a
 1. **Reach:** a larger grid, more beacons, further regions.
 2. **Options:** more hulls, more equipment, more escorts.
 3. **People:** crew and Farshield personnel, each opening something at the outpost.
-4. **Understanding:** reading signals, shadows and enemies. This belongs to the player and is worth the most.
+4. **Understanding:** reading signals, heat and enemies. This belongs to the player and is worth the most.
 
 ## Materials
 
@@ -43,7 +43,7 @@ Four kinds are enough, and each comes from another activity, so collecting stays
 | Material | Comes from | Used for |
 |---|---|---|
 | **Metal** | Wrecks and asteroids | Frames and repairs |
-| **Ice** | The shaded side of asteroids | Air, fuel and cooling for the outpost |
+| **Ice** | Large asteroids | Air, fuel and cooling for the outpost |
 | **Cells** | Powered wrecks, disabled ships | Weapons, scanners and beacons |
 | **Relics** | Unique places, one of a kind | New hulls and the story |
 

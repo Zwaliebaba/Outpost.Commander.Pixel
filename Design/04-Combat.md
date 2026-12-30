@@ -33,27 +33,29 @@ The mock-up shows a planet on button 6, which suggests the map. The map is not n
 
 ## Three resources that pull against each other
 
-**Energy** feeds shields, scanner and engines, and comes from sunlight. **Heat** comes from weapons and engines, and leaves in shadow. **Hull** protects the slots, which are lost one by one on the side that is hit. Sunlight refills what shadow drains and shadow cools what sunlight heats, so the right place to be keeps changing. That is what should keep the player moving.
+**Energy** comes from the reactor at a steady rate, and is divided between shields, scanner and engines. More for one is less for the others. **Heat** comes from everything that works hard, gives you away on scanners, and shuts a system down if it rises too high. **Hull** protects the slots, which are lost one by one on the side that is hit.
+
+Attacking makes you hot and therefore visible, and cooling down makes you weak for a moment. That alternation gives a fight its rhythm, and rocks decide where you can take a breath.
 
 ## Example: ambush at the asteroid
 
-1. Your freighter enters the shade of a large asteroid and goes dark. A small rock ahead drifts through the same shade and lights up too early. Something is glowing there.
+1. Your freighter approaches a large asteroid. Suri reports a trace of heat along its edge: something was hot there a moment ago.
 2. You pause. The scanner focuses on that spot (four seconds), and the freighter gets the order to hold.
 3. A Raider breaks cover before the scan finishes. It is armoured in front, so shooting head-on only makes heat.
-4. You fly through the shade to cool down and come out on its flank. Energy drops while you do.
+4. You put the asteroid between you and it, cool down, and come out on its flank. For those seconds you cannot see it either.
 5. You pause and target its engine. It survives, but it can no longer flee.
 6. Choice: destroy it safely, or board it for a blueprint and its orders while a second signal approaches.
 
-Numbers never decided this fight. Noticing the glow, taking the angle and choosing when to stop did.
+Numbers never decided this fight. Noticing the trace, taking the angle and choosing when to stop did.
 
 ## Enemies as questions
 
 | Enemy | The question it asks | Answer to discover |
 |---|---|---|
-| **Lurker** hides in shadow | Did you look at the shade? | Focused scan, or light from another angle |
+| **Lurker** waits cold behind a rock | Did you look for traces of heat? | Focused scan, or approach from the other side |
 | **Ram** armoured in front | Can you get beside it? | Let it charge, then turn |
 | **Magpie** takes cargo and flees | What do you value? | Drop cheap cargo as bait |
-| **Moth**, an old machine, only after the jump, follows heat | Can you stay cool? | Hide in shadow, or lead it to another enemy |
+| **Moth**, an old machine, only after the jump, follows heat | Can you stay cool? | Drift cold, or lead it to another enemy |
 | **Static** jams the scanner | Can you fight without the pause information? | Watch the hulls themselves |
 
 The Raiders are an alien race preparing an invasion of Earth, and they are the enemy without a twist (decided, Q13 revised). Each type has a military role, so a sharp player can read what they are planning:
@@ -72,7 +74,7 @@ The Raiders are an alien race preparing an invasion of Earth, and they are the e
 
 ## Attacking a Raider outpost
 
-It can be attacked as soon as you find it, and a frontal attack will fail. Its weaknesses can be discovered: the supply route, the shield generator, the shaded approach, the hour its fighters are away. Two weaknesses used well make it hard but possible; four make it a triumph. Your own outpost has the same kinds of weak spots, and the Raiders look for them too.
+It can be attacked as soon as you find it, and a frontal attack will fail. Its weaknesses can be discovered: the supply route, the shield generator, the blind side, the hour its fighters are away. Two weaknesses used well make it hard but possible; four make it a triumph. Your own outpost has the same kinds of weak spots, and the Raiders look for them too.
 
 A new enemy is first met alone, then combined. Lurker with Static is a very different fight from either one alone.
 
@@ -95,4 +97,4 @@ The weak point is turning with A and D. When the ship flies towards the bottom o
 
 ## To be tested first
 
-How long an order should take, whether players recognise the edge of the shade while moving, and which of the two steering methods works best with weapon arcs.
+How long an order should take, whether players read heat from the glow on a ship, and which of the two steering methods works best with weapon arcs.

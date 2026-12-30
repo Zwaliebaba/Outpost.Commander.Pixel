@@ -1,6 +1,6 @@
 # Story and crew
 
-Status: 30 December 2026. **Decided by Stefan:** Farshield, the lost outpost, the evil Raiders, an old race the player does not know exists, the unknown device found after several assignments, the jump to a completely different part of the galaxy, and the old race's fate staying a mystery. Everything marked *proposed* is an addition. All names are provisional. **This document contains the whole plot.**
+Status: 30 December 2026. **Decided by Stefan:** Farshield, the lost outpost, the evil Raiders, an old race the player does not know exists, the unknown device found after several assignments, the jump to a completely different part of the galaxy where you are stranded for a while, Halden as a prisoner who kept the device's secret, a length of 10 to 15 hours, and the old race's fate staying a mystery. Everything marked *proposed* is an addition. All names are provisional. **This document contains the whole plot.**
 
 ## The story in short
 

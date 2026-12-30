@@ -18,7 +18,7 @@ In return the game becomes much easier to balance, each hull can have a strong s
 |---|---|---|
 | **Nose** | Strongest weapons and focused scanner | Only fires forward |
 | **Flank** (left and right) | Covers the side, good while circling | Blind on the other side |
-| **Spine** (top) | All-round turret, best solar yield | Raises the profile, seen from further away |
+| **Spine** (top) | All-round turret, best cooling | Raises the profile, seen from further away |
 | **Belly** | Cargo, mines, drones | Poor cooling |
 | **Stern** | Engines, decoys | First thing a pursuer hits |
 
@@ -32,12 +32,12 @@ Six hulls across the whole game, two of them in part 1 (Wren and Lantern, with t
 
 | Hull | Trait | Asks the player to |
 |---|---|---|
-| **Wren**, the starting ship | Restarts from a full shutdown at once | Hide by going dark |
+| **Wren**, the starting ship | Restarts from a full shutdown at once | Hide by going cold |
 | **Mule**, freighter | Its hold can be ejected as cover | Plan the way home |
 | **Lantern**, explorer | Twice the grid, almost no weapons | See everything, avoid fights |
 | **Shrike**, interceptor | Its nose weapon grows stronger with speed | Attack in passes |
 | **Bastion**, gunship | Four flank slots | Fight side-on |
-| **Umbra**, late find | Stores heat instead of radiating it | Stay in shadow, then release everything |
+| **Umbra**, late find | Stores heat instead of radiating it | Stay unseen, then release everything at once |
 
 Older ships stay useful as escorts and freighters under your command. The hull you outgrow becomes part of the fleet, which is where the "Commander" in the title comes from.
 
