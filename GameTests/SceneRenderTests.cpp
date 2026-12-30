@@ -33,6 +33,10 @@ HINSTANCE ThisModule()
 
 Engine::Image LoadSheet()
 {
+  // The test host may have done this already, in either mode; both are fine for decoding an image.
+  const HRESULT result = CoInitializeEx(nullptr, COINIT_MULTITHREADED);
+  Assert::IsTrue(SUCCEEDED(result) || result == RPC_E_CHANGED_MODE);
+
   HINSTANCE module = ThisModule();
   HRSRC found = FindResourceW(module, MAKEINTRESOURCEW(IDR_SPRITES), RT_RCDATA);
   Assert::IsNotNull(found);
@@ -84,13 +88,6 @@ std::vector<std::uint32_t> RenderFrame(Engine::GraphicsDevice& _graphics, Engine
 TEST_CLASS(SceneRenderTests)
 {
 public:
-  TEST_CLASS_INITIALIZE(StartCom)
-  {
-    // The test host may have done this already, in either mode; both are fine for decoding an image.
-    const HRESULT result = CoInitializeEx(nullptr, COINIT_MULTITHREADED);
-    Assert::IsTrue(SUCCEEDED(result) || result == RPC_E_CHANGED_MODE);
-  }
-
   TEST_METHOD(ASpriteLandsOnExactlyItsOwnPixels)
   {
     Engine::Image sheet{2, 1, std::vector<std::byte>(8, std::byte{255})};
