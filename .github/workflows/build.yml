@@ -184,7 +184,7 @@ jobs:
         if: steps.solution.outputs.path != ''
         shell: pwsh
         run: |
-          $needed = 'OutpostCommander.exe', 'msquic.dll', 'Assets/Textures/Sprites.dds'
+          $needed = @('OutpostCommander.exe', 'msquic.dll') + @(Get-ChildItem OutpostCommander/Assets/Textures -Filter *.dds | ForEach-Object { "Assets/Textures/$($_.Name)" })
           Add-Type -AssemblyName System.IO.Compression.FileSystem
           $package = @(Get-ChildItem AppPackages -Recurse -Filter 'OutpostCommander*.msix')
           if ($package.Count -ne 1) { throw "Expected one package, found $($package.Count)." }

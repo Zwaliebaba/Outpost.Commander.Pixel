@@ -1,15 +1,15 @@
 # From Blender to the game
 
-Status: what a sprite file contains (section 3) is decided by Stefan, 30 December 2026. The rest is proposed. The tool exists and is tested on the Wren. The game does not load its output yet.
+Status: in the game since 30 December 2026, except light from shots and explosions. What a sprite file contains is decided by Stefan. How it is built is in [ADR-008](ADR/ADR-008-surface-sprites.md).
 
 Stefan asked three things: one DDS per object instead of one for everything, a tool that turns a Blender model into pixel art, and a start on normal maps. The short answers: yes, with all pictures of an object in that one file; yes, and it works; and yes, but a normal map beside a finished color picture is the wrong form for pixel art.
 
 ## 1. One DDS per object
 
-Today `Tools/BakeSprites.py` and `GameApp/SpriteSheet.h` both state where every sprite lies in one sheet of 1536 by 1120. Every new object moves things in both, and two people cannot work on two ships at once. One file per object solves that.
+`Tools/BakeSprites.py` and `GameApp/SpriteSheet.h` both stated where every sprite lies in one sheet of 1536 by 1120. Every new object moves things in both, and two people cannot work on two ships at once. One file per object solves that.
 
 - **An object is a ship with all its facings and engine states**, not one picture. The Wren is one file with 48 pictures.
-- **The file is a texture array**, one slice per picture. The size and the number of pictures are then in the DDS header, so the table in `SpriteSheet.h` disappears for objects. The cell can differ per ship. That is needed: in today's 96 by 80 cell the full flame of the Wren runs into the edge in five of the sixteen facings, unnoticed until this tool refused to draw it.
+- **The file is a texture array**, one slice per picture. The size and the number of pictures are in the DDS header, so there is no table to keep up for objects. The cell can differ per ship. That is needed: in the old 96 by 80 cell the full flame of the Wren runs into the edge in five of the sixteen facings, unnoticed until this tool refused to draw it.
 - **What it costs is in the renderer.** All sprites are drawn in one call, in order of depth. With one texture bound at a time, every change of object would break that call. Direct3D 12 can bind all textures as one array, with a texture number per sprite, and then it remains one call. This is one change in `SpriteRenderer` and its shaders, which then need shader model 5.1.
 - Small things that belong together stay together: the font, the arrows and the other signs in one `Interface.dds`.
 
@@ -67,10 +67,14 @@ On the Wren, on a cloud machine with Blender 5.2.6 LTS as a Python module:
 - 48 pictures of 112 by 80: 4.1 seconds, 1.72 MB, 165 KB compressed by gzip. Two runs give identical files.
 - `Wren.blend` is about 0.1 MB. Git cannot merge a `.blend`, so only one person at a time works on a ship.
 
-**Not tested yet:** the command above in the Blender application on Windows, and all of this in the game. The explosion is a calculation of what the shader would do, not a picture from the game.
+**Not tested yet:** the command above in the Blender application on Windows. The explosion is a calculation of what the shader would do, not a picture from the game.
 
-## Next steps
+## In the game
 
-1. The game loads one file per object and picks colors in the shader. Record it as an ADR that replaces ADR-003.
-2. Ram, Lurker, rocks and mine become Blender models, and `BakeSprites.py` keeps only the planet and the signs.
-3. Shots and explosions give light.
+![Above the old sheet, below the new files](Images/study-sprites-in-game.png)
+
+The same two moments drawn by the game, above with the old sheet and below with the new files. The Wren, the Ram, the Lurker, the mine and the nine rocks are Blender models now. The rocks kept their shapes, at most three pixels smaller, so what you see still fits what you collide with. The mine has a model but no DDS, because nothing in the game shows it.
+
+## Next step
+
+Shots and explosions give light. The files hold what that needs.
