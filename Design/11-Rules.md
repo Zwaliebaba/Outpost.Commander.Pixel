@@ -1,6 +1,6 @@
 # Rules of play
 
-Status: proposed, 30 December 2026. Written in answer to the design review. This is the one place where the working rules are stated; the other documents explain why. Numbers are starting values for a first test.
+Status: proposed, 30 December 2026. That heat and cover drive the tactics is decided, the details are not. Written in answer to the design review. This is the one place where the working rules are stated; the other documents explain why. Numbers are starting values for a first test.
 
 ## Time
 

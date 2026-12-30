@@ -32,6 +32,7 @@ No questions from the design are open at the moment. What is marked *proposed* i
 | 30-12-2026 | **Halden** was a prisoner of the Raiders and kept the device's secret. Rejected: died in the raid; fate unknown | Stefan's choice |
 | 30-12-2026 | **After the first jump** you are stranded for a while. Rejected: travelling back and forth at once | Stefan's choice; trying the device is a real risk |
 | 30-12-2026 | **Q8.** The game is 10 to 15 hours long. Rejected: 5 to 6 hours; 25 hours or more | Stefan's choice |
-| 30-12-2026 | **Light and shade** are only for the looks. Rejected: a rule of play | Stefan's choice. Heat and cover are proposed as the new source of tactics, see [02-Ideas.md](02-Ideas.md) |
+| 30-12-2026 | **Light and shade** are only for the looks. Rejected: a rule of play | Stefan's choice. Replaced by heat and cover, see below |
 | 30-12-2026 | **The repository** stays public, story included | Stefan's choice |
 | 30-12-2026 | **Q17.** No experience points or levels. Rejected: levels for the commander; levels for the crew only | Stefan's choice; growth through ships, equipment, crew and knowledge |
+| 30-12-2026 | **Heat and cover** are the source of tactics: heat gives you away, and large bodies block shots and scanners. The exact rules and numbers in [11-Rules.md](11-Rules.md) stay proposed until the first test | Proposed after light and shade became looks only; accepted when Stefan merged it |
