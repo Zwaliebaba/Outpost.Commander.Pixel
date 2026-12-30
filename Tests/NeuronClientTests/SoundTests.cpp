@@ -83,8 +83,14 @@ public:
   }
   ~SoundDirectory()
   {
-    std::error_code ignored;
-    std::filesystem::remove_all(m_path, ignored);
+    try
+    {
+      std::filesystem::remove_all(m_path);
+    }
+    catch (...)
+    {
+      OutputDebugStringA("A directory of the sound tests stays behind.\n"); // No reason for a test to fail.
+    }
   }
   SoundDirectory(const SoundDirectory&) = delete;
   SoundDirectory& operator=(const SoundDirectory&) = delete;
