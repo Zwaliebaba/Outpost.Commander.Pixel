@@ -134,7 +134,7 @@ public:
     SoloSalvage game;
     SalvagePilot pilot(Game::FindKind::Scanner);
     Assert::IsTrue(game.PlayUntil(pilot, 60, IsLoaded));
-    game.Step({.drop = true});
+    game.Step({.input = {}, .drop = true});
     const Game::BattleSnapshot state = game.Snapshot();
     Assert::IsFalse(state.ship.isLoaded);
     Assert::IsTrue(state.finds[0].state == Game::FindState::Floating);
@@ -149,13 +149,13 @@ public:
     // Waits for the Ram, shoots so that it is seen, and does not get out of the way.
     for (std::uint32_t i = 0; i < 300 * SECOND && game.Snapshot().outcome == Game::Outcome::Fighting; ++i)
     {
-      game.Step({.fire = true});
+      game.Step({.input = {}, .fire = true});
     }
     const Game::BattleSnapshot lost = game.Snapshot();
     Assert::IsTrue(lost.outcome == Game::Outcome::Lost);
     Assert::IsTrue(lost.finds[1].state == Game::FindState::Floating);
     Assert::IsTrue(DistanceBetween(lost.finds[1].position, lost.ship.flight.position) < Game::WORK_REACH_UNITS);
-    game.Step({.restart = true});
+    game.Step({.input = {}, .restart = true});
     const Game::BattleSnapshot again = game.Snapshot();
     Assert::IsTrue(again.outcome == Game::Outcome::Fighting && !again.ship.isLoaded);
     Assert::IsTrue(Game::IsAtDock(again.ship.flight));
@@ -194,7 +194,7 @@ public:
       std::vector<Game::FiredShot> fired;
       for (std::uint32_t i = 0; i < 3 * SECOND; ++i)
       {
-        Game::StepShipGuns(ship, {.fire = true}, {}, fired);
+        Game::StepShipGuns(ship, {.input = {}, .fire = true}, {}, fired);
       }
       return std::pair{fired.size(), ship.heat};
     };
