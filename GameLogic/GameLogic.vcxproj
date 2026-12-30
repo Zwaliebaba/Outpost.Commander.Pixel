@@ -12,7 +12,7 @@
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>18.0</VCProjectVersion>
-    <ProjectGuid>{F663AB33-936D-5C54-9005-CBA094EF9281}</ProjectGuid>
+    <ProjectGuid>{9651061D-7360-3436-CECB-6D2FD2C81775}</ProjectGuid>
     <RootNamespace>GameLogic</RootNamespace>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
   </PropertyGroup>

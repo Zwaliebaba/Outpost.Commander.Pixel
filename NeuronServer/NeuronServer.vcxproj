@@ -12,7 +12,7 @@
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>18.0</VCProjectVersion>
-    <ProjectGuid>{6D363574-C5CD-500C-838B-84B0E1CCBE80}</ProjectGuid>
+    <ProjectGuid>{F87D6328-5EE7-2AC0-8F2C-A782976E4BAD}</ProjectGuid>
     <RootNamespace>NeuronServer</RootNamespace>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
   </PropertyGroup>

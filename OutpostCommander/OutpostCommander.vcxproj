@@ -12,7 +12,7 @@
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>18.0</VCProjectVersion>
-    <ProjectGuid>{4FE6BBA9-20E9-543A-A5C5-092B3CF21FB2}</ProjectGuid>
+    <ProjectGuid>{6B912E2E-3501-EC5F-3DEC-F93A8E6FB551}</ProjectGuid>
     <RootNamespace>OutpostCommander</RootNamespace>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
   </PropertyGroup>
