@@ -5,7 +5,6 @@
 
 #include <cstddef>
 #include <cstdint>
-#include <deque>
 #include <memory>
 #include <vector>
 
@@ -31,8 +30,8 @@ private:
   struct Seat
   {
     std::unique_ptr<Neuron::Link> link;
-    std::size_t index = 0;             // In the fight.
-    std::deque<BattleCommand> waiting; // One is played each tick.
+    std::size_t index = 0;              // In the fight.
+    std::vector<BattleCommand> waiting; // One is played each tick.
     std::uint32_t lastArrived = 0;
     std::uint32_t lastPlayed = 0;
     BattleCommand held; // Goes on when nothing arrives in time.

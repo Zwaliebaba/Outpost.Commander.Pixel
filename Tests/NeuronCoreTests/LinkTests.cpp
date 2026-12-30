@@ -125,8 +125,12 @@ public:
     Assert::IsTrue(reaches(*server, *client), L"The client heard nothing.");
     Assert::IsTrue(message == longest);
 
+    // The server hears it at once, and does not have to wait until the silence has lasted too long.
+    constexpr auto SOON = std::chrono::seconds(2);
+    const auto left = std::chrono::steady_clock::now();
     client.reset();
     Assert::IsTrue(WaitUntil([&] { return !server->IsOpen(); }), L"The server did not notice that the client left.");
+    Assert::IsTrue(std::chrono::steady_clock::now() - left < SOON, L"The client left without a word.");
   }
 };
 

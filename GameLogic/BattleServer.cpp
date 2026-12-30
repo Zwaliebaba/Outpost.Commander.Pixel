@@ -67,7 +67,7 @@ BattleCommand BattleServer::NextCommand(Seat& _seat)
     return _seat.held;
   }
   _seat.held = _seat.waiting.front();
-  _seat.waiting.pop_front();
+  _seat.waiting.erase(_seat.waiting.begin());
   _seat.lastPlayed = _seat.lastArrived - static_cast<std::uint32_t>(_seat.waiting.size());
   return _seat.held;
 }
@@ -80,7 +80,7 @@ void BattleServer::ShortenQueue(Seat& _seat)
   for (std::size_t i = 0; i < (extraCount + 1) / 2; ++i)
   {
     const BattleCommand skipped = _seat.waiting.front();
-    _seat.waiting.pop_front();
+    _seat.waiting.erase(_seat.waiting.begin());
     BattleCommand& next = _seat.waiting.front();
     next.burst = next.burst || skipped.burst;
     next.restart = next.restart || skipped.restart;

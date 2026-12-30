@@ -11,9 +11,11 @@
 #include "QuicLink.h"
 
 #include <atomic>
+#include <chrono>
 #include <deque>
 #include <format>
 #include <mutex>
+#include <semaphore>
 #include <stdexcept>
 #include <utility>
 
@@ -234,6 +236,16 @@ struct QuicLink::State
   std::deque<std::vector<std::byte>> incoming;
   std::atomic<bool> isConnected = false;
   std::atomic<bool> isClosed = false;
+  std::binary_semaphore shutDown{0}; // Free once MsQuic is completely done with the connection.
+
+  /// Tells the other side that this one leaves. Closing at once would throw that message away, and the other side would only notice when
+  /// it has heard nothing for a while.
+  void SayGoodbye()
+  {
+    constexpr std::chrono::milliseconds LONGEST_WAIT(250);
+    api->ConnectionShutdown(connection, QUIC_CONNECTION_SHUTDOWN_FLAG_NONE, 0);
+    [[maybe_unused]] const bool isHeard = shutDown.try_acquire_for(LONGEST_WAIT);
+  }
 
   void Keep(const QUIC_BUFFER& _buffer)
   {
@@ -252,31 +264,45 @@ struct QuicLink::State
 
   static QUIC_STATUS QUIC_API HandleEvent(HQUIC /*_connection*/, void* _context, QUIC_CONNECTION_EVENT* _event) noexcept
   {
-    auto& state = *static_cast<State*>(_context);
-    switch (_event->Type)
+    try
+    {
+      static_cast<State*>(_context)->Handle(*_event);
+      return QUIC_STATUS_SUCCESS;
+    }
+    catch (const std::exception&)
+    {
+      return QUIC_STATUS_OUT_OF_MEMORY; // An exception must not reach MsQuic. What was arriving is lost, as any message may be.
+    }
+  }
+
+  void Handle(QUIC_CONNECTION_EVENT& _event)
+  {
+    switch (_event.Type)
     {
     case QUIC_CONNECTION_EVENT_CONNECTED:
-      state.isConnected = true;
+      isConnected = true;
       break;
     case QUIC_CONNECTION_EVENT_SHUTDOWN_INITIATED_BY_TRANSPORT:
     case QUIC_CONNECTION_EVENT_SHUTDOWN_INITIATED_BY_PEER:
+      isClosed = true;
+      break;
     case QUIC_CONNECTION_EVENT_SHUTDOWN_COMPLETE:
-      state.isClosed = true;
+      isClosed = true;
+      shutDown.release();
       break;
     case QUIC_CONNECTION_EVENT_DATAGRAM_RECEIVED:
-      state.Keep(*_event->DATAGRAM_RECEIVED.Buffer);
+      Keep(*_event.DATAGRAM_RECEIVED.Buffer);
       break;
     case QUIC_CONNECTION_EVENT_DATAGRAM_SEND_STATE_CHANGED:
-      if (QUIC_DATAGRAM_SEND_STATE_IS_FINAL(_event->DATAGRAM_SEND_STATE_CHANGED.State))
+      if (QUIC_DATAGRAM_SEND_STATE_IS_FINAL(_event.DATAGRAM_SEND_STATE_CHANGED.State))
       {
-        delete static_cast<Outgoing*>(_event->DATAGRAM_SEND_STATE_CHANGED.ClientContext);
-        _event->DATAGRAM_SEND_STATE_CHANGED.ClientContext = nullptr;
+        delete static_cast<Outgoing*>(_event.DATAGRAM_SEND_STATE_CHANGED.ClientContext);
+        _event.DATAGRAM_SEND_STATE_CHANGED.ClientContext = nullptr;
       }
       break;
     default:
       break;
     }
-    return QUIC_STATUS_SUCCESS;
   }
 };
 
@@ -287,9 +313,12 @@ QuicLink::QuicLink(std::shared_ptr<State> _state) noexcept
 
 QuicLink::~QuicLink()
 {
-  // Closing waits until the last callback is over, so nothing uses the state after this.
-  m_state->api->ConnectionShutdown(m_state->connection, QUIC_CONNECTION_SHUTDOWN_FLAG_NONE, 0);
-  m_state->api->ConnectionClose(m_state->connection);
+  if (m_state->connection == nullptr)
+  {
+    return; // It never came to a connection.
+  }
+  m_state->SayGoodbye();
+  m_state->api->ConnectionClose(m_state->connection); // Waits until the last callback is over, so nothing uses the state after this.
 }
 
 std::unique_ptr<QuicLink> QuicLink::Connect(const std::string& _address, std::uint16_t _port)
@@ -301,9 +330,9 @@ std::unique_ptr<QuicLink> QuicLink::Connect(const std::string& _address, std::ui
   auto state = std::make_shared<State>();
   state->api = &library.Api();
   state->configuration = std::make_shared<const QuicConfiguration>(credential);
+  auto link = std::make_unique<QuicLink>(state); // From here on it cleans up by itself.
   ThrowIfFailed(library.Api().ConnectionOpen(library.Registration(), &State::HandleEvent, state.get(), &state->connection),
                 "QUIC did not open a connection");
-  auto link = std::make_unique<QuicLink>(state); // From here on it cleans up by itself.
   ThrowIfFailed(
     library.Api().ConnectionStart(state->connection, state->configuration->Handle(), QUIC_ADDRESS_FAMILY_UNSPEC, _address.c_str(), _port),
     "That address cannot be reached");
@@ -361,29 +390,42 @@ struct QuicListener::State
 
   static QUIC_STATUS QUIC_API HandleEvent(HQUIC /*_listener*/, void* _context, QUIC_LISTENER_EVENT* _event) noexcept
   {
-    constexpr std::size_t MAX_ARRIVALS = 16;
     if (_event->Type != QUIC_LISTENER_EVENT_NEW_CONNECTION)
     {
       return QUIC_STATUS_SUCCESS;
     }
-    auto& state = *static_cast<State*>(_context);
-    const std::scoped_lock lock(state.mutex);
-    if (state.arrivals.size() >= MAX_ARRIVALS)
+    try
+    {
+      return static_cast<State*>(_context)->Welcome(_event->NEW_CONNECTION.Connection);
+    }
+    catch (const std::exception&)
+    {
+      return QUIC_STATUS_OUT_OF_MEMORY; // An exception must not reach MsQuic.
+    }
+  }
+
+  /// When this fails, MsQuic closes the connection itself. So the link gets the connection only when nothing can fail anymore.
+  QUIC_STATUS Welcome(HQUIC _connection)
+  {
+    constexpr std::size_t MAX_ARRIVALS = 16;
+    const std::scoped_lock lock(mutex);
+    if (arrivals.size() >= MAX_ARRIVALS)
     {
       return QUIC_STATUS_CONNECTION_REFUSED;
     }
-    const HQUIC connection = _event->NEW_CONNECTION.Connection;
     auto link = std::make_shared<QuicLink::State>();
-    link->api = state.api;
-    link->configuration = state.configuration;
-    link->connection = connection;
-    const HRESULT result = state.api->ConnectionSetConfiguration(connection, state.configuration->Handle());
+    link->api = api;
+    link->configuration = configuration;
+    arrivals.reserve(MAX_ARRIVALS);
+    auto arrival = std::make_unique<QuicLink>(link);
+    const HRESULT result = api->ConnectionSetConfiguration(_connection, configuration->Handle());
     if (FAILED(result))
     {
-      return result; // Refused, so MsQuic closes the connection itself.
+      return result;
     }
-    state.api->SetCallbackHandler(connection, reinterpret_cast<void*>(&QuicLink::State::HandleEvent), link.get());
-    state.arrivals.push_back(std::make_unique<QuicLink>(std::move(link)));
+    link->connection = _connection;
+    api->SetCallbackHandler(_connection, reinterpret_cast<void*>(&QuicLink::State::HandleEvent), link.get());
+    arrivals.push_back(std::move(arrival));
     return QUIC_STATUS_SUCCESS;
   }
 };
