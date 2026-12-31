@@ -146,10 +146,13 @@ public:
     SoloSalvage game;
     SalvagePilot pilot(Game::FindKind::Radiator);
     Assert::IsTrue(game.PlayUntil(pilot, 60, IsLoaded));
-    // Waits for the Ram, shoots so that it is seen, and does not get out of the way.
+    // Flies to the Ram and waits there for what it does.
     for (std::uint32_t i = 0; i < 300 * SECOND && game.Snapshot().outcome == Game::Outcome::Fighting; ++i)
     {
-      game.Step({.input = {}, .fire = true});
+      const Game::Contact ram = game.Snapshot().contacts[0];
+      const bool isNear = DistanceBetween(ram.position, game.Snapshot().ship.flight.position) < 90.0F;
+      const bool isKnown = ram.state != Game::ContactState::Unknown;
+      game.Step({.input = {.thrust = isKnown && !isNear, .brake = isNear}, .aimPosition = ram.position});
     }
     const Game::BattleSnapshot lost = game.Snapshot();
     Assert::IsTrue(lost.outcome == Game::Outcome::Lost);
@@ -188,18 +191,19 @@ public:
   {
     const auto play = [](bool _hasScanner, bool _hasRadiator)
     {
+      const Game::AimTarget target{.position = {150.0F, 0.0F}};
       Game::CombatShip ship;
       ship.hasScanner = _hasScanner;
       ship.hasRadiator = _hasRadiator;
       std::vector<Game::FiredShot> fired;
-      for (std::uint32_t i = 0; i < 3 * SECOND; ++i)
+      for (std::uint32_t i = 0; i < 10 * SECOND; ++i)
       {
-        Game::StepShipGuns(ship, {.input = {}, .fire = true}, {}, fired);
+        static_cast<void>(Game::StepShipAbilities(ship, {.input = {}, .fire = true}, target, fired));
       }
       return std::pair{fired.size(), ship.heat};
     };
     Assert::IsTrue(play(true, false).first < play(false, false).first);
-    Assert::IsTrue(play(false, true).second < 0.7F * play(false, false).second);
+    Assert::IsTrue(play(false, true).second < 0.8F * play(false, false).second);
   }
 };
 

@@ -62,7 +62,7 @@ private:
   {
     Shot shot;
     float damage = 0.0F;
-    std::size_t targetIndex = RAIDER_COUNT; // For a missile. RAIDER_COUNT when it follows nothing.
+    std::size_t targetIndex = RAIDER_COUNT; // The Raider that it follows, unless a Raider fired it.
     std::size_t commanderIndex = 0;         // Who fired it, unless a Raider did.
     std::size_t preyIndex = MAX_COMMANDERS; // The ship that a bolt of a Raider follows. MAX_COMMANDERS when it follows none.
   };
@@ -75,21 +75,16 @@ private:
   void StepSalvage(std::size_t _index, const BattleCommand& _command);
   void CallRam(const DirectX::XMFLOAT2& _place);
   void CallLurkers();
-  void StepGuns(std::size_t _index, const BattleCommand& _command);
   /// The Raider that the commander selected, when they see it.
   [[nodiscard]] std::optional<AimTarget> SelectedTarget(const Commander& _commander, const BattleCommand& _command) const noexcept;
-  /// The same for the action bar of a locked fight.
   void StepAbilities(std::size_t _index, const BattleCommand& _command);
-  /// The Raider in sight that is nearest to a place, or RAIDER_COUNT.
-  [[nodiscard]] std::size_t NearestSeen(const Commander& _commander, const DirectX::XMFLOAT2& _place) const noexcept;
   void StepRaider(Raider& _raider);
   void Collide(Raider& _raider, CombatShip& _ship);
   void UpdateTracks(Commander& _commander) const noexcept;
   /// The scanner looks closer at what the commander selected.
   void StepConsider(Commander& _commander, const BattleCommand& _command) const noexcept;
   void StepShots();
-  void GuideMissile(LiveShot& _missile) const noexcept;
-  /// In a locked fight every shot goes to its target, and only a rock stops it.
+  /// Every shot goes to its target, and only a rock stops it.
   void PointAtTarget(LiveShot& _live) const noexcept;
   [[nodiscard]] bool Hit(const LiveShot& _live);
   void HurtRaider(Raider& _raider, float _damage, const DirectX::XMFLOAT2& _shooter);

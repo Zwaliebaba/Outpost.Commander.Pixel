@@ -14,10 +14,9 @@ enum class SoundId : std::uint8_t
 {
   SpaceBackground, // Loops from here on.
   Engine,
-  LanceCharge,
   CannonShot, // And from here on they play once.
   LanceShot,
-  MissileLaunch,
+  BurnerLaunch,
   RaiderShot,
   Dodge,
   Overheated,
@@ -28,7 +27,7 @@ enum class SoundId : std::uint8_t
   Taken,
   Fitted
 };
-inline constexpr std::size_t SOUND_COUNT = 15;
+inline constexpr std::size_t SOUND_COUNT = 14;
 
 /// The sounds in the order of SoundId. Throws std::runtime_error when Audio.json or a .wav file is missing or makes no sense, or when a
 /// sound loops that should not, or the other way around.

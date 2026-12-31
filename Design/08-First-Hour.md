@@ -1,6 +1,6 @@
 # The first hour
 
-Status: proposed, 30 December 2026. Brought up to date with what Stefan decided since the first version: no pause in any fight, a crew that talks and takes no orders, the nose that follows the mouse, and a world shared with other commanders. This is the leading version of the first hour; [10-Part-1.md](10-Part-1.md) follows it. What it takes to test it is in [13-First-Test.md](13-First-Test.md). Minutes 12 to 35 are built, in a short form.
+Status: proposed, 30 December 2026. Brought up to date with what Stefan decided since the first version: no pause in any fight, a crew that talks and takes no orders, one way to fight, as in EverQuest, and a world shared with other commanders. This is the leading version of the first hour; [10-Part-1.md](10-Part-1.md) follows it. What it takes to test it is in [13-First-Test.md](13-First-Test.md). Minutes 12 to 35 are built, in a short form.
 
 This hour has to prove the whole game with one hull, a few finds, two armed enemies and one map: the outpost with the edge of the Belt beside it. If it is not fun, more content will not save it.
 

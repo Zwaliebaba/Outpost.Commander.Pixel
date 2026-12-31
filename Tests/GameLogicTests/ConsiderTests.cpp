@@ -13,19 +13,6 @@ namespace
 
 constexpr std::uint32_t SECOND = Game::TICKS_PER_SECOND;
 
-/// The number of the first contact in this state, or NO_TARGET.
-std::uint8_t FirstIn(const Game::BattleSnapshot& _state, Game::ContactState _wanted)
-{
-  for (std::uint8_t i = 0; i < Game::RAIDER_COUNT; ++i)
-  {
-    if (_state.contacts[i].state == _wanted)
-    {
-      return i;
-    }
-  }
-  return Game::NO_TARGET;
-}
-
 int KnownTraits(const Game::Contact& _contact)
 {
   return (_contact.heat != Game::HeatTrait::Unknown ? 1 : 0) + (_contact.motion != Game::MotionTrait::Unknown ? 1 : 0) +
@@ -38,7 +25,7 @@ struct Found
   bool isKindUnderstood = false;
 };
 
-/// Lies still in the fight, and looks closer or not at whatever shows itself.
+/// Lies still in the fight, and looks closer or not at the Ram that flies its round.
 Found Watch(bool _isConsidering, std::uint32_t _seconds)
 {
   Game::Battle battle{Game::Scenario::FightOnly};
@@ -46,11 +33,10 @@ Found Watch(bool _isConsidering, std::uint32_t _seconds)
   Found found;
   for (std::uint32_t i = 0; i < _seconds * SECOND; ++i)
   {
-    const Game::BattleSnapshot state = battle.Snapshot(0);
     std::array<Game::BattleCommand, Game::MAX_COMMANDERS> commands{};
     commands[0].input.brake = true;
     commands[0].isConsidering = _isConsidering;
-    commands[0].targetIndex = FirstIn(state, Game::ContactState::Trace);
+    commands[0].targetIndex = 0;
     battle.Step(commands);
     for (const Game::Contact& contact : battle.Snapshot(0).contacts)
     {
@@ -70,8 +56,8 @@ TEST_CLASS(ConsiderTests)
 public:
   TEST_METHOD(ACloserLookAddsTraitsAndWithoutItThereIsOnlyHeat)
   {
-    Assert::AreEqual(1, Watch(false, 12).mostTraits);
-    Assert::IsTrue(Watch(true, 12).mostTraits >= 2);
+    Assert::AreEqual(1, Watch(false, 20).mostTraits);
+    Assert::IsTrue(Watch(true, 20).mostTraits >= 2);
   }
 
   TEST_METHOD(WatchingARaiderTeachesHowItsKindFights)
@@ -122,7 +108,7 @@ public:
     ship.shield = 0.0F;
     Assert::IsTrue(Game::OddsAgainst(ram, ship) == Game::Odds::LeaveNow);
     Game::Raider broken(Game::RaiderKind::Ram, {});
-    broken.Hurt(300.0F, {});
+    broken.Hurt(450.0F, {});
     Assert::IsTrue(Game::OddsAgainst(broken, Game::CombatShip{}) == Game::Odds::Easy);
   }
 };

@@ -26,9 +26,9 @@ Game::BattleSnapshot NearTheWreck()
 }
 
 /// The text of the window, or an empty one when there is no window.
-Game::TargetText Describe(const Game::BattleSnapshot& _state, const Game::Selection& _selection, bool _areGunsLive = false)
+Game::TargetText Describe(const Game::BattleSnapshot& _state, const Game::Selection& _selection, bool _isAttacking = false)
 {
-  return Game::DescribeSelected(_state, _selection, _areGunsLive).value_or(Game::TargetText{});
+  return Game::DescribeSelected(_state, _selection, _isAttacking).value_or(Game::TargetText{});
 }
 
 bool Says(const Game::TargetText& _text, std::string_view _line)
@@ -116,14 +116,14 @@ public:
     Assert::IsTrue(Says(Describe(state, selection), "Warm, under power"));
   }
 
-  TEST_METHOD(WithSafeGunsTheNoseStaysUntilTheRightButtonIsHeld)
+  TEST_METHOD(TheNoseStaysUntilTheRightButtonIsHeld)
   {
     Game::BattleSnapshot state = NearTheWreck();
     state.ship.flight.headingRadians = 1.0F;
     const DirectX::XMFLOAT2 mouse{0.0F, -1000.0F};
     Game::Helm helm;
     helm.Step(state, {.mousePlace = mouse});
-    Assert::IsFalse(helm.AreGunsLive());
+    Assert::IsFalse(helm.IsAttacking());
     Assert::AreEqual(1.0F, HeadingOfAim(helm, state), 0.01F);
     // A push of the ship changes nothing about where the nose should be.
     state.ship.flight.headingRadians = 1.3F;
@@ -136,20 +136,7 @@ public:
     Assert::AreEqual(1.3F, HeadingOfAim(helm, state), 0.01F);
   }
 
-  TEST_METHOD(QSwitchesTheGunsButNotWhileTheRightButtonIsHeld)
-  {
-    Game::BattleSnapshot state = NearTheWreck();
-    state.scenario = Game::Scenario::FightOnly;
-    Game::Helm helm;
-    helm.Step(state, {});
-    Assert::IsTrue(helm.AreGunsLive() && helm.IsSteering() && !helm.IsMouseFree()); // This fight begins as it always did.
-    helm.Step(state, {.switchesGuns = true, .holdsRight = true});                   // The lance is charging, and letting go would fire it.
-    Assert::IsTrue(helm.AreGunsLive());
-    helm.Step(state, {.switchesGuns = true});
-    Assert::IsTrue(!helm.AreGunsLive() && helm.IsMouseFree());
-  }
-
-  TEST_METHOD(WithGunnersTheKeysTurnTheShipAndTheNoseStaysWhereTheyLetGo)
+  TEST_METHOD(TheKeysTurnTheShipAndTheNoseStaysWhereTheyLetGo)
   {
     Game::BattleSnapshot state = NearTheWreck();
     constexpr Game::FlightInput RIGHT_AND_BACK{.brake = true, .slideRight = true};
@@ -180,46 +167,24 @@ public:
     Assert::IsFalse(helm.InputFrom(RIGHT_AND_BACK, false).slideRight); // Nothing slides, also not while the mouse turns.
   }
 
-  TEST_METHOD(InTheFightWithTheMouseTheKeysAreWhatTheyWere)
-  {
-    Game::BattleSnapshot state = NearTheWreck();
-    state.scenario = Game::Scenario::FightOnly;
-    Game::Helm helm;
-    helm.Step(state, {.keys = {.slideLeft = true}});
-    const Game::FlightInput input = helm.InputFrom({.brake = true, .slideLeft = true}, false);
-    Assert::IsTrue(input.brake && !input.reverse && input.slideLeft);
-  }
-
-  TEST_METHOD(WithGunnersTheMouseStaysFreeAndTheGunsStopWithTheirTarget)
+  TEST_METHOD(TheAttackGoesOnUntilItIsSwitchedOffOrTheTargetIsGone)
   {
     Game::BattleSnapshot state = NearTheWreck();
     Game::Helm helm;
-    helm.Step(state, {.switchesGuns = true, .targetIndex = 0});
-    Assert::IsTrue(helm.AreGunsLive() && helm.IsMouseFree() && !helm.IsSteering());
+    helm.Step(state, {.switchesAttack = true, .targetIndex = 0});
     helm.Step(state, {.holdsRight = true, .targetIndex = 0});
-    Assert::IsTrue(helm.IsSteering());
+    Assert::IsTrue(helm.IsAttacking() && helm.IsSteering());
+    helm.Step(state, {.switchesAttack = true, .targetIndex = 0});
+    Assert::IsFalse(helm.IsAttacking());
+    helm.Step(state, {.usesWeapon = true, .targetIndex = 0}); // Whoever fires the lance means it.
+    helm.Step(state, {.usesWeapon = true, .targetIndex = 0});
+    Assert::IsTrue(helm.IsAttacking());
     state.contacts[0].state = Game::ContactState::Destroyed;
     helm.Step(state, {.targetIndex = 0});
-    Assert::IsFalse(helm.AreGunsLive());
+    Assert::IsFalse(helm.IsAttacking());
   }
 
-  TEST_METHOD(TheHeavyShotWaitsUntilTheTargetIsInFrontOfTheGuns)
-  {
-    Game::BattleSnapshot state = NearTheWreck(); // The nose points along +X, and the Ram is behind it.
-    Game::Helm helm;
-    helm.Step(state, {.wantsHeavyShot = true}); // At nothing.
-    Assert::IsFalse(helm.IsCharging());
-    helm.Step(state, {.wantsHeavyShot = true, .targetIndex = 0});
-    Assert::IsTrue(helm.IsCharging() && helm.AreGunsLive());
-    state.ship.lanceSeconds = 10.0F;
-    helm.Step(state, {.targetIndex = 0});
-    Assert::IsTrue(helm.IsCharging());
-    state.ship.flight.headingRadians = DirectX::XM_PI;
-    helm.Step(state, {.targetIndex = 0});
-    Assert::IsFalse(helm.IsCharging());
-  }
-
-  TEST_METHOD(OpeningFireWithoutATargetTakesTheNearestInSight)
+  TEST_METHOD(AttackingWithoutATargetTakesTheNearestInSight)
   {
     Game::BattleSnapshot state = NearTheWreck();
     state.contacts[1].position = {1010.0F, -1000.0F}; // Nearer, but only a trace.
@@ -228,12 +193,12 @@ public:
     Assert::AreEqual(0, static_cast<int>(selection.ContactIndex()));
   }
 
-  TEST_METHOD(TheWindowSaysWhyTheGunsAreSilent)
+  TEST_METHOD(TheWindowSaysWhyTheCannonIsSilent)
   {
     Game::BattleSnapshot state = NearTheWreck();
     Game::Selection selection;
     selection.Step(state, {.wantsNext = true});
-    Assert::IsTrue(Says(Describe(state, selection, false), "Q: open fire"));
+    Assert::IsTrue(Says(Describe(state, selection, false), "1: attack"));
     Assert::IsTrue(Says(Describe(state, selection, true), "Turn the nose towards it"));
     state.ship.flight.headingRadians = DirectX::XM_PI;
     Assert::IsTrue(Says(Describe(state, selection, true), "The guns fire"));
@@ -241,7 +206,7 @@ public:
     Assert::IsTrue(Says(Describe(state, selection, true), "Too far for the guns"));
     state.contacts[0].state = Game::ContactState::Trace;
     Assert::IsTrue(Says(Describe(state, selection, true), "Out of sight, the guns wait"));
-    Assert::IsFalse(Says(Describe(state, selection, false), "Q: open fire"));
+    Assert::IsFalse(Says(Describe(state, selection, false), "1: attack"));
   }
 
   TEST_METHOD(ANewShipIsNotTurnedToWhereTheLostOneLooked)

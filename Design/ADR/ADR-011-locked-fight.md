@@ -1,6 +1,6 @@
 # ADR-011: The locked fight is a scenario
 
-31 December 2026. Accepted, for as long as both ways of fighting are being compared ([19-Locked-Fight.md](../19-Locked-Fight.md)).
+31 December 2026. Superseded by [ADR-014](ADR-014-one-fight.md): the scenario is gone, the action bar in `GameCommon` stayed.
 
 ## Context
 

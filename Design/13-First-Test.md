@@ -12,54 +12,21 @@ Decided: **flying first.** Step 1 was only the Wren, rocks and both ways of stee
 
 **Step 1 is built and played.** Stefan's verdict on 30 December 2026: turning the ship (then with A and D) is the better way of steering, and the drift was fine but perhaps a little too much. The other way, flying to a side of the screen, is gone. Sideways drift now dies out a third faster.
 
-**Step 2 is built, for the third time: the nose follows the mouse.** One Ram and two Lurkers between the rocks. Open `OutpostCommander.slnx` in Visual Studio and press F5.
+**Step 2 is built, and has been replaced four times.** Fighting one Ram and two Lurkers between the rocks. How it plays now is under [The fight](#the-fight).
 
-The first version had a cannon that fired by itself and four crew orders. Stefan's verdict: too complex, and the cannon did not fire all the time. The second had a locked target and four guns on the keys 1 to 4, and was still not satisfying. [16-Fight-Controls.md](16-Fight-Controls.md) explains why, and Stefan chose the first of its three ways to steer.
+| Version | What came of it |
+|---|---|
+| A cannon that fired by itself and four crew orders | Too complex, and the cannon did not fire all the time |
+| A locked target and four guns on 1 to 4 | Still not satisfying. [16-Fight-Controls.md](16-Fight-Controls.md) explains why |
+| The nose follows the mouse, dodge by hand | "Much better", difficulty about right |
+| A second one beside it, with a locked target and an action bar | Kept for its attack. [19-Locked-Fight.md](19-Locked-Fight.md) |
+| A third one, with EverQuest's flying and guns that fire by themselves | Kept for its flying |
 
-![The fighting test: a Lurker marks the line of its shots, and the Wren slides out of it](Images/fighting-test.png)
+Three ways side by side became a mess, so Stefan had them made into one on 31 December 2026: **fly as in EverQuest, attack with the action bar, and the normal attack goes by itself.** The others are gone from the game.
 
-| Input | What it does | Costs |
-|---|---|---|
-| Mouse | The nose turns towards it | |
-| W, S | Fly forward, brake | |
-| A, D | Slide sideways, while the nose stays on the target | |
-| Space | A short burst out of the way, in the direction of the keys you hold, or backward when you hold none | 16 heat |
-| Left button, held | Cannon. Most of it glances off the front of a Ram | 3.6 heat a shot |
-| Right button, hold and let go | Heavy shot, stronger the longer you hold, up to 0.9 seconds. Armor does not stop it. The ship turns half as fast while it charges | 30 heat |
-| E | Missile. It follows a Raider and breaks off its attack | 7 seconds |
+**Heat and cover work the same for both sides.** Cold, a ship is seen from 110 units, warm from 240 and hot from 420, and never through a rock. A warm Raider shows roughly from far away, or as a trace on the rock it is behind. Whether you are seen is always on the screen.
 
-**Stefan's verdict on 30 December 2026: much better, and the difficulty is about right.** This way of fighting stays.
-
-**The rhythm is read, dodge, punish.** A Ram marks the path of its charge in red and a Lurker the line of its shots, 0.7 seconds before it comes, and from then on the mark does not change. Whoever is outside it is safe, and a test guards that promise. After an attack a Raider is OPEN for about two seconds: its armor does not count and every hit does 1.6 times the damage. Never more than two attack at once, and never start together.
-
-**Heat is the one limit.** At 100 the ship overheats, and until it has cooled to 25 the cannon only stutters. It never falls silent, because a held button that does nothing feels broken. The ring around the mouse shows the heat, and the two lines below the ship show shield and hull.
-
-**The crew talks.** Suri warns for an attack from behind and says when a Raider is open, and the engine room says when it is too hot. It patches the hull when nobody has hit you for six seconds, and the shield comes back after four.
-
-**Heat and cover work the same for both sides.** Cold, a ship is seen from 110 units, warm from 240 and hot from 420, and never through a rock. A warm Raider shows roughly from far away, or as a trace on the rock it is behind. The words THEY SEE YOU and UNSEEN are always on the screen.
-
-**Not in this step:** crew orders, damaged slots, energy to divide, escorts, disabling and boarding, wrecks and salvage. A lost ship means starting again.
-
-The numbers of the ship and its guns stand at the top of `GameCommon/CombatShip.cpp`, those of the fight in `GameLogic/Battle.cpp` and those of the Raiders in `GameLogic/Raider.cpp`. An automatic pilot that reacts after a quarter of a second and makes small mistakes played 24 fights in each way:
-
-| How it plays | Won | Average length | Times hit |
-|---|---|---|---|
-| Dodges, rests its guns, uses everything | 24 of 24 | 39 seconds | 0.3 |
-| The same, but reacts after 0.45 seconds | 24 | 45 | 0.8 |
-| The same, without the burst | 24 | 43 | 2.5 |
-| Dodges, and never lets go of the cannon | 24 | 48 | 0.2 |
-| Misses four in ten marks | 20 | 33 | 6.2 |
-| Stands still | 9 | 23 | 8.7 |
-| Does not dodge | 1 | 19 | 7.1 |
-
-**So dodging decides the fight, and that is the point of this version.** The burst is for whoever reacts late. Two things are weaker than hoped. Holding the cannon all the time does not lose, it only takes a quarter longer. And whoever sees every mark is almost never hit, so a practiced player may find this fight too easy. Both stay as they are, because Stefan found the difficulty about right.
-
-What to look for while playing:
-
-1. When you were hit, did you know why, and what you should have done?
-2. Does the ship point where you want it, or are you fighting the ship?
-3. Did you look at the ship or at the edge of the screen?
-4. Do you want to press R again?
+**Not in this step:** crew orders, damaged slots, energy to divide, escorts, disabling and boarding.
 
 **Step 3 is built: two ships over a network.** Up to four copies of the game fly around the same rocks and fight the same Raiders. How it works is in [ADR-007](ADR/ADR-007-two-ships-over-a-network.md).
 
@@ -76,7 +43,7 @@ What to look for while playing:
 
 The upper right corner shows how long an answer takes. Shots pass through friends. Whoever loses their ship gets a new one with R while the others fight on.
 
-The automatic pilot played 12 fights at each delay and won them all, also with 5 to 10 of every 100 messages lost:
+The automatic pilot played 12 fights at each delay, with the fight of that day, and won them all, also with 5 to 10 of every 100 messages lost:
 
 | Added delay, there and back | Time until the server answers |
 |---|---|
@@ -86,7 +53,7 @@ The automatic pilot played 12 fights at each delay and won them all, also with 5
 | 200 | 237 |
 | 300 | 345 |
 
-At 200 ms it was hit 0.3 times per fight with prediction and 1.8 times without. **Two things to know.** Two commanders win in about 25 seconds and four in 17, so the fight does not grow with the number of players yet. And after a hit by a Ram at 200 ms the ship can jump visibly once, because the client cannot know about the hit.
+At 200 ms it was hit 0.3 times per fight with prediction and 1.8 times without. **Two things to know.** Two commanders win in about 25 seconds and four in 17, so the fight does not grow with the number of players yet. And after a hit by a Ram at 200 ms the ship can jump visibly once, because the client cannot know about the hit. The locked target held up to 300 ms as well ([19-Locked-Fight.md](19-Locked-Fight.md)). The one fight of now was not measured with delay.
 
 What to look for while playing:
 
@@ -106,13 +73,12 @@ You fly to a signal between the rocks, take one of two finds, carry it home whil
 | G | Drops what is on board, at once. It floats there until somebody fetches it |
 | R | After losing the ship: a new Wren at home. What the old one carried or had fitted floats where it fell |
 | F1 | Starts over |
-| F4 | Only the fight, as it was before |
 
 ![The way home: loaded, and in the path of a Ram](Images/salvage-ram.png)
 
 **The rules behind it.** Loaded, the Wren flies at 70% of its speed and gets there half as fast, which leaves it just faster than a Ram. The burst stays as strong, or no marked attack could be left. No Raider is there until you take something. Lying still at home without shooting hides you and repairs the hull. The finds go in different places, so with a second trip you can have both.
 
-The automatic pilot played it 24 times with each find, once reacting after a quarter of a second and once after half a second. It won all 96 and never lost a ship. Out took about 15 seconds, home 20 and the hunt 35 to 48. A person who reads and hesitates will need a few minutes. In the fight alone, which it also played 24 times with each fit:
+The automatic pilot played it 24 times with each find, once reacting after a quarter of a second and once after half a second. This was with the fight of before 31 December. It won all 96 and never lost a ship. Out took about 15 seconds, home 20 and the hunt 35 to 48. A person who reads and hesitates will need a few minutes. In the fight alone, which it also played 24 times with each fit:
 
 | Fitted | Average length of the fight | Overheated |
 |---|---|---|
@@ -130,26 +96,7 @@ What to look for while playing:
 3. Did the ship feel different after fitting, before you read what had changed?
 4. Did you go back for the other one?
 
-**Step 5 is built: select, look closer, and guns safe or live.** This is the first step of [20-EverQuest-Interaction.md](20-EverQuest-Interaction.md). Stefan played its first version, liked the interaction, and died within 30 seconds. What changed after that is step 6, below.
-
-![A Raider that watches you. The yellow bar fills, and when it is full it attacks](Images/select-test.png)
-
-The keyboard flies and the mouse selects, as in EverQuest. That is Stefan's choice of 31 December. In the fight with the mouse, F4, that is only so with **safe** guns, and with **live** ones it is the fight as it was.
-
-| Key | What it does |
-|---|---|
-| W, S | Forward, and back. S brakes first, and backwards is slower than any Raider |
-| A, D | Turn the ship. It keeps its course when you let go. There is no sliding, for now |
-| Space | Bursts out of the way, with A or D to that side |
-| Q | Guns safe or live. With nothing selected, live also selects the nearest Raider |
-| Left button | Selects a Raider, a find, the wreck or home, also by the arrow at the edge |
-| Tab | Selects the next Raider |
-| Right button held | The nose follows the mouse |
-| C | Looks closer at the selected Raider, 4 seconds for each thing learned |
-| Esc | Lets go of the selection. Twice with nothing selected leaves the game |
-| 1 | Charges the heavy shot. It goes off when the target is in front of the guns, and a hit makes it start over |
-| E | Missile at the selected Raider |
-| G | Drops the load. That was Q |
+**Step 5 is built: select and look closer.** This is the first step of [20-EverQuest-Interaction.md](20-EverQuest-Interaction.md).
 
 The window tells only what your commander knows. Of a trace that is one trait, and looking closer adds up to three: heat, movement, material, rhythm. Of a Raider in sight it is whether it has seen you. The odds and the advice come after you have looked closer at its kind, seen one open after its attack, or destroyed one you had recognized.
 
@@ -157,49 +104,66 @@ The window tells only what your commander knows. Of a trace that is one trait, a
 
 Not in this step: Raiders that call each other, so the window cannot say who would hear it. Also no loot window, words, log or selecting friends.
 
-What to look for while playing:
+## The fight
 
-1. Do you still read the window after ten minutes?
-2. Did you look closer because you wanted to know something, or because the key was there?
-3. Does the ship feel right when it keeps its course by itself?
+This is the only way to fight, in the game with the wreck, alone and over the network. F10 starts only the fight, by the same rules. That is a shortcut for testing, and the game does not mention it.
 
-**Step 6 is built: guns that fire by themselves, and Raiders that watch first.** It is how the game with the wreck plays now, and F10 starts only the fight. F4 is still the fight with the mouse, to compare.
+![The Ram marks its charge in red. The cannon keeps firing at it by itself](Images/fight-ram-test.png)
 
-![The guns fire at the selected Ram by themselves, between the dotted lines](Images/hunt-test.png)
+| Key | What it does |
+|---|---|
+| W, S | Forward, and back. S brakes first, and backwards is slower than any Raider |
+| A, D | Turn the ship. It keeps its course when you let go, and it never turns to the target by itself |
+| Right button, held | The nose follows the mouse |
+| Space | Bursts out of the way, with A or D to that side |
+| Click, or Tab for the next Raider | Selects, also by the arrow at the edge |
+| C | Looks closer at the selected Raider, 4 seconds for each thing learned |
+| Esc | Lets go of the selection. Twice with nothing selected leaves the game |
+| **1 Attack** | **On or off.** The cannon fires by itself every second at the selected Raider, within 250 units and 50 degrees of the nose. 12 damage, 9 heat, and one aim point, up to three. It goes off when the Raider is destroyed |
+| 2 Lance | Uses all aim points: 6, 18, 46 or 92 damage. 24 heat |
+| 3 Burner | Burns 8 seconds for 48 damage. A second one starts over and adds nothing. 14 heat |
+| 4 Vent | All heat becomes shield, 4 for every 10. Every 9 seconds |
+| E Jam | Stops an attack that fills an orange bar, opens the Raider for 3 seconds and gives all three aim points. Works in every direction. Every 10 seconds, also when there was nothing to stop. 15 heat |
 
-**Why everybody came at once.** In the first version the Raiders did not call each other, but your heat did it for them. A warm ship is seen from 240 units and a hot one from 420, and a few seconds of the cannon make you hot. In 180 fights played by the automatic pilot, a second Raider joined 833 times, and only twice was the ship cold. They also wandered over the whole map. A pilot that did not dodge played for 33 seconds on average before the fight was over.
+1, 2, 3 and E take the nearest Raider when nothing is selected, and 2 and 3 also start the attack. After 2, 3 or 4 the others wait a second, **and so does the cannon**, so each press is instead of a shot. Holding a key does nothing more than pressing it.
 
-**What changed:**
+![A Lurker prepares a volley, which follows the ship. E stops it](Images/fight-lurker-test.png)
 
-- **The guns fire by themselves** at the selected Raider, when it is within 270 units and within 40 degrees of the nose. You fly, choose, and decide when to use the heavy shot. The window says why the guns are silent.
-- **Firing hardly heats the ship.** Heavy shots and bursts do, so being loud is a choice.
-- **A Raider watches for 4 seconds before it attacks**, or 2 when you are hot or when it already heard you. Leave its sight and it slowly forgets. A hit wakes it at once.
-- **Raiders stay near their post.** One that has not seen you for ten seconds goes back to it.
+**The Raiders.** The Ram marks the path of its charge in red, and whoever is outside it is safe. The volley of a Lurker follows you, so stepping aside does not help: jam it, or put a rock between you. After an attack a Raider is OPEN, its armor does not count and every hit does 1.6 times the damage.
 
-The automatic pilot fought 40 times in each way:
+**A Raider watches for 4 seconds before it attacks**, or 2 when you are hot or when it already heard you. Leave its sight and it slowly forgets. A hit wakes it at once. It stays near its post, and goes back when it has not seen you for ten seconds. The first version had none of this, and your own heat drew all three together.
 
-| The pilot | Won | Average time to win | Two attackers at once |
+**Fewer asteroids.** Stefan found that there were too many. Of the 165 there are 72 left. Every rock that is big enough to hide behind stayed around the places where the Raiders keep to.
+
+### What the automatic pilot says
+
+80 fights for each way of pressing keys, flying with the keyboard and reacting after 0.2 to 0.33 seconds. The flying is the same in all of them.
+
+| How it presses | Won | Average length | Times hit |
 |---|---|---|---|
-| Careful, answers every mark | 40 | 50 seconds | In 1 fight |
-| Careful, answers half of them | 37 | 42 | Never |
-| Careful, never dodges | 36 | 42 | Never |
-| Careless, answers every mark | 40 | 37 | In 2 fights |
-| Careless, never dodges | 38 | 35 | Never |
+| Chooses | 80 | 39 seconds | 0.0 |
+| A fixed order, without looking | 80 | 40 | 3.6 |
+| Chooses, but never jams | 80 | 43 | 10.0 |
+| Presses everything, all the time | 76 | 68 | 16.7 |
+| Only 1, the automatic attack | 24 | 65 | 19.1 |
 
-That was with the mouse to turn. **Flying with only the keyboard** is as good for whoever dodges: 40 of 40 won in 50 seconds, looking seven times a second. Half the dodges gives 35, and none at all 19. A turn with the keys is half as fast as with the mouse.
+When it chooses and reacts after 0.35 to 0.48 seconds it still wins 80, and 75 when it does not see the red marks at all.
 
-**Fewer asteroids.** Stefan found that there were too many. Of the 165 there are 72 left, in every way to play. Every rock that is big enough to hide behind stayed around the places where the Raiders keep to. The numbers under steps 2 to 5 are from before this.
+**The automatic attack does not win the fight for you**, and that was the danger of it. A test guards it.
 
-**Two weak points.** It may now be too easy: careless wins as often as careful, and faster. So being careful is not rewarded yet, and that is what Raiders that call each other have to bring. And the guns do the work, so if flying is not interesting enough by itself, this gets dull after a few fights.
+**The weak point is the second row.** Choosing costs fewer hits, but no longer wins more fights than a learned order. In F9 that was 381 against 354 of 400. The Raiders come one at a time now, so there is time to do it wrong. Making them hit harder does not repair that: it makes the automatic attack hopeless before it troubles the learned order. What should repair it is Raiders that call each other, because then two ask for the Jam at once.
+
+A person is not this pilot. It never forgets a key and never looks for one.
 
 What to look for while playing:
 
-1. Did you ever feel that you chose which Raider to fight?
-2. Did you once back off while one was watching, and did that work?
-3. What did your hands do during a fight, and was it enough? Do A and D turn too fast, too slow or right?
-4. After F10, play F4. Which one makes you press R again?
+1. Did you look at the Raider or at the action bar?
+2. Did you ever press a key because of what a Raider did, or only because it was ready?
+3. Is it too easy? Did you once back off while one was watching?
+4. Do A and D turn too fast, too slow or right, while your fingers also have to reach 1 to 4?
+5. Are 72 asteroids right?
 
-**Beside it: another way to fight.** F9 starts the same fight with a locked target and an action bar. See [19-Locked-Fight.md](19-Locked-Fight.md).
+The numbers stand in `GameCommon/Abilities.h` and `Abilities.cpp`, those of the Raiders in `GameLogic/Raider.cpp`.
 
 ## The starting Wren
 
@@ -226,9 +190,9 @@ The **Lantern** follows later: nose, two spine slots, belly, stern, no flanks, a
 
 ## Questions, in order of risk
 
-1. **Is flying and turning towards a target fun?** In a fight the nose follows the mouse.
+1. **Is flying and turning towards a target fun?** A and D turn the ship, and the cannon only fires at what is in front.
 2. **Do players understand heat and cover without explanation?** Can they say why they were seen?
-3. **Can you fly, watch and shoot at the same time?** Crew orders were too much, and so were four guns. The crew talks, and the officer on duty decides what E does (decided, not built).
+3. **Can you fly, watch and shoot at the same time?** Crew orders were too much, and so were four guns. Now the cannon fires by itself and four keys are left. The crew talks, and the officer on duty decides what E does (decided, not built).
 4. **Can everything be read at 640×360?** Direction, friend or enemy, damaged slot, running order.
 5. **Does carrying something heavy home feel exciting or slow?**
 6. **Does losing the ship lead to a plan or to frustration?**

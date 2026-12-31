@@ -76,35 +76,17 @@ void PlayOthersOn(BattleSnapshot& _state, std::span<const Rock> _rocks)
                 });
 }
 
-/// The guns or the action bar, as far as the ship itself is concerned.
+/// The guns and the action bar, as far as the ship itself is concerned.
 void PlayGunsOn(BattleSnapshot& _state, const BattleCommand& _command, std::vector<FiredShot>& _fired)
 {
-  if (_state.scenario == Scenario::LockedFight || HasGunners(_state.scenario))
+  std::optional<AimTarget> target;
+  if (_command.targetIndex < RAIDER_COUNT && _state.contacts[_command.targetIndex].state == ContactState::Seen)
   {
-    std::optional<AimTarget> target;
-    if (_command.targetIndex < RAIDER_COUNT && _state.contacts[_command.targetIndex].state == ContactState::Seen)
-    {
-      const Contact& contact = _state.contacts[_command.targetIndex];
-      target = {contact.position, contact.velocity};
-    }
-    if (HasGunners(_state.scenario))
-    {
-      StepShipGunners(_state.ship, _command, target, _fired);
-      return;
-    }
-    // Whether the jam stopped anything is for the server to say.
-    static_cast<void>(StepShipAbilities(_state.ship, _command, target, _fired));
-    return;
+    const Contact& contact = _state.contacts[_command.targetIndex];
+    target = {contact.position, contact.velocity};
   }
-  std::vector<AimTarget> targets;
-  for (const Contact& contact : _state.contacts)
-  {
-    if (contact.state == ContactState::Seen)
-    {
-      targets.push_back({contact.position, contact.velocity});
-    }
-  }
-  StepShipGuns(_state.ship, _command, targets, _fired);
+  // Whether the jam stopped anything is for the server to say.
+  static_cast<void>(StepShipAbilities(_state.ship, _command, target, _fired));
 }
 
 } // namespace

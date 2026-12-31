@@ -8,7 +8,6 @@
 #include "Selection.h"
 #include "Session.h"
 #include "SoundEngine.h"
-#include "TargetLock.h"
 
 #include <filesystem>
 #include <format>
@@ -61,18 +60,23 @@ DirectX::XMINT2 ScenePixelBelowMouse(const Neuron::Window& _window) noexcept
           std::clamp((mouse.y - placement.y) / placement.scale, 0, height - 1)};
 }
 
+/// The keys of the action bar. 1 is not among them: it switches the attack on and off, and the cannon does the rest.
+constexpr std::array<std::pair<std::uint8_t, Game::Ability>, 4> ABILITY_KEYS{{
+  {'2', Game::Ability::Lance},
+  {'3', Game::Ability::Burner},
+  {'4', Game::Ability::Vent},
+  {'E', Game::Ability::Jam},
+}};
+
 /// What is held down, without what was pressed only once.
 Game::BattleCommand ReadHeld(const Neuron::Window& _window, const Game::Helm& _helm, const Game::Selection& _selection) noexcept
 {
   Game::BattleCommand command;
   command.input = _helm.InputFrom(ReadInput(_window), false);
   command.aimPosition = _helm.AimPosition();
-  const bool isAimedByHand = _helm.AreGunsLive() && !_helm.IsMouseFree();
-  command.fire = isAimedByHand ? _window.IsKeyDown(VK_LBUTTON) : _helm.AreGunsLive();
-  command.chargeLance = isAimedByHand ? _window.IsKeyDown(VK_RBUTTON) : _helm.IsCharging();
+  command.fire = _helm.IsAttacking();
   command.targetIndex = _selection.ContactIndex();
   command.isConsidering = _selection.IsConsidering();
-  command.useSlot = _helm.AreGunsLive() && _window.IsKeyDown('E');
   command.work = _window.IsKeyDown('F');
   return command;
 }
@@ -81,62 +85,18 @@ Game::BattleCommand ReadHeld(const Neuron::Window& _window, const Game::Helm& _h
 void AddPresses(const Neuron::Window& _window, const Game::Helm& _helm, const Game::BattleCommand& _held,
                 Game::BattleCommand& _command) noexcept
 {
-  const bool isAimedByHand = _helm.AreGunsLive() && !_helm.IsMouseFree();
   _command.aimPosition = _held.aimPosition;
   _command.targetIndex = _held.targetIndex;
   _command.isConsidering = _held.isConsidering;
-  _command.fire = _command.fire || _held.fire || (isAimedByHand && _window.WasKeyPressed(VK_LBUTTON));
-  _command.chargeLance = _command.chargeLance || _held.chargeLance || (isAimedByHand && _window.WasKeyPressed(VK_RBUTTON));
-  _command.useSlot = _command.useSlot || _held.useSlot || (_helm.AreGunsLive() && _window.WasKeyPressed('E'));
-  _command.burst = _command.burst || _window.WasKeyPressed(VK_SPACE);
-  _command.input = _command.burst ? _helm.InputFrom(ReadInput(_window), true) : _held.input;
-  _command.work = _held.work;
-  _command.drop = _command.drop || _window.WasKeyPressed('G');
-  _command.restart = _command.restart || _window.WasKeyPressed('R');
-}
-
-/// The keys of the action bar.
-constexpr std::array<std::pair<std::uint8_t, Game::Ability>, Game::ABILITY_COUNT> ABILITY_KEYS{{
-  {'1', Game::Ability::Cannon},
-  {'2', Game::Ability::Lance},
-  {'3', Game::Ability::Burner},
-  {'4', Game::Ability::Vent},
-  {'E', Game::Ability::Jam},
-}};
-
-/// The same for a locked fight: the nose follows the target, unless the right button is held.
-Game::BattleCommand ReadHeldLocked(const Neuron::Window& _window, const DirectX::XMFLOAT2& _mousePlace, const Game::BattleSnapshot& _state,
-                                   Game::TargetLock& _lock) noexcept
-{
-  Game::BattleCommand command;
-  command.input = ReadInput(_window);
-  Game::LockInput wish{.wantsNext = _window.WasKeyPressed(VK_TAB)};
-  if (_window.WasKeyPressed(VK_LBUTTON))
-  {
-    wish.clickPlace = _mousePlace;
-  }
-  for (const auto& [key, ability] : ABILITY_KEYS)
-  {
-    command.heldAbilities |= _window.IsKeyDown(key) ? Game::BitOf(ability) : 0U;
-    wish.wantsAny = wish.wantsAny || _window.IsKeyDown(key);
-  }
-  _lock.Step(_state, wish);
-  command.targetIndex = _lock.Index();
-  command.aimPosition = _window.IsKeyDown(VK_RBUTTON) ? _mousePlace : _lock.Place(_state).value_or(_mousePlace);
-  return command;
-}
-
-void AddPressesLocked(const Neuron::Window& _window, const Game::BattleCommand& _held, Game::BattleCommand& _command) noexcept
-{
-  _command.input = _held.input;
-  _command.aimPosition = _held.aimPosition;
-  _command.targetIndex = _held.targetIndex;
-  _command.heldAbilities = _held.heldAbilities;
+  _command.fire = _held.fire;
   for (const auto& [key, ability] : ABILITY_KEYS)
   {
     _command.pressedAbility = _window.WasKeyPressed(key) ? ability : _command.pressedAbility;
   }
   _command.burst = _command.burst || _window.WasKeyPressed(VK_SPACE);
+  _command.input = _command.burst ? _helm.InputFrom(ReadInput(_window), true) : _held.input;
+  _command.work = _held.work;
+  _command.drop = _command.drop || _window.WasKeyPressed('G');
   _command.restart = _command.restart || _window.WasKeyPressed('R');
 }
 
@@ -173,17 +133,9 @@ void ChangeSession(const Neuron::Window& _window, Session& _session)
   {
     _session.PlayAlone(Game::Scenario::Salvage);
   }
-  if (_window.WasKeyPressed(VK_F4))
-  {
-    _session.PlayAlone(Game::Scenario::FightOnly);
-  }
   if (_window.WasKeyPressed(VK_F10))
   {
-    _session.PlayAlone(Game::Scenario::Hunt);
-  }
-  if (_window.WasKeyPressed(VK_F9))
-  {
-    _session.PlayAlone(Game::Scenario::LockedFight);
+    _session.PlayAlone(Game::Scenario::FightOnly); // To test the fight without the way to it.
   }
   if (_window.WasKeyPressed(VK_F2))
   {
@@ -318,7 +270,6 @@ void Play(HINSTANCE _instance)
   Session session;
   Game::BattleView view(textures);
   Game::BattleSounds sounds;
-  Game::TargetLock lock;
   Game::Helm helm;
   Game::Selection selection;
   float leavingSeconds = 0.0F;   // As long as this lasts, a second Esc closes the game.
@@ -349,11 +300,11 @@ void Play(HINSTANCE _instance)
     held.aimPosition = view.WorldBelow(mousePixel);
     std::vector<std::string> notes;
     leavingSeconds = std::max(0.0F, leavingSeconds - frameSeconds);
-    const bool isLocked = snapshot.scenario == Game::Scenario::LockedFight;
-    helm.Step(snapshot, {.switchesGuns = !isTyping && window.WasKeyPressed('Q'),
+    const bool usesWeapon = !isTyping && (window.WasKeyPressed('2') || window.WasKeyPressed('3'));
+    helm.Step(snapshot, {.switchesAttack = !isTyping && window.WasKeyPressed('1'),
+                         .usesWeapon = usesWeapon,
                          .holdsRight = !isTyping && window.IsKeyDown(VK_RBUTTON),
                          .keys = isTyping ? Game::FlightInput{} : ReadInput(window),
-                         .wantsHeavyShot = !isTyping && window.WasKeyPressed('1'),
                          .targetIndex = selection.ContactIndex(),
                          .mousePlace = held.aimPosition});
     if (isTyping)
@@ -370,25 +321,17 @@ void Play(HINSTANCE _instance)
     }
     else
     {
-      if (isLocked)
+      // Whoever wants to fight and has selected nobody means the nearest one.
+      Game::SelectionInput wish{.wantsNext = window.WasKeyPressed(VK_TAB),
+                                .wantsNearest = usesWeapon || window.WasKeyPressed('1') || window.WasKeyPressed('E'),
+                                .wantsCloserLook = window.WasKeyPressed('C')};
+      if (window.WasKeyPressed(VK_LBUTTON))
       {
-        selection.Clear();
-        held = ReadHeldLocked(window, held.aimPosition, snapshot, lock);
-        AddPressesLocked(window, held, command);
+        wish.clickPlace = view.PlaceClicked(mousePixel);
       }
-      else
-      {
-        lock.Release();
-        Game::SelectionInput wish{.wantsNext = window.WasKeyPressed(VK_TAB), .wantsCloserLook = window.WasKeyPressed('C')};
-        wish.wantsNearest = helm.IsMouseFree() && helm.AreGunsLive() && window.WasKeyPressed('Q');
-        if (helm.IsMouseFree() && window.WasKeyPressed(VK_LBUTTON))
-        {
-          wish.clickPlace = view.PlaceClicked(mousePixel);
-        }
-        selection.Step(snapshot, wish);
-        held = ReadHeld(window, helm, selection);
-        AddPresses(window, helm, held, command);
-      }
+      selection.Step(snapshot, wish);
+      held = ReadHeld(window, helm, selection);
+      AddPresses(window, helm, held, command);
       isTyping = window.WasKeyPressed(VK_F3);
       if (window.WasKeyPressed(VK_ESCAPE))
       {
@@ -418,8 +361,7 @@ void Play(HINSTANCE _instance)
 
     soundEngine.Play(sounds.Listen(snapshot, frameSeconds), Game::BattleSounds::ListenerOf(snapshot), frameSeconds);
     presenter.Resize(window.WidthPixels(), window.HeightPixels());
-    view.SetLock(lock.Index());
-    view.SetHelm(helm.AreGunsLive(), helm.IsSteering(), selection);
+    view.SetHelm(helm.IsAttacking(), helm.IsSteering(), selection);
     view.Follow(snapshot, mousePixel, frameSeconds);
     const std::uint32_t slot = graphics.FrameSlot();
     ID3D12GraphicsCommandList* commands = graphics.BeginFrame();

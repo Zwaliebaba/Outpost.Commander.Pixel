@@ -33,12 +33,6 @@
     <ClCompile Include="AbilityTexts.cpp">
       <Filter>View</Filter>
     </ClCompile>
-    <ClInclude Include="TargetLock.h">
-      <Filter>View</Filter>
-    </ClInclude>
-    <ClCompile Include="TargetLock.cpp">
-      <Filter>View</Filter>
-    </ClCompile>
     <ClInclude Include="TargetTexts.h">
       <Filter>View</Filter>
     </ClInclude>

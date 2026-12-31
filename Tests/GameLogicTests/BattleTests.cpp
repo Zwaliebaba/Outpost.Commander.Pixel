@@ -85,42 +85,15 @@ public:
     battle.Step({.input = {.thrust = true}});
     for (const Game::Contact& contact : battle.Snapshot().contacts)
     {
-      Assert::IsTrue(contact.state == Game::ContactState::Unknown);
+      Assert::IsTrue(contact.state == Game::ContactState::Unknown || contact.state == Game::ContactState::Trace);
       Assert::IsTrue(contact.kind == Game::RaiderKind::Unknown);
-      Assert::AreEqual(0.0F, contact.position.x);
-      Assert::AreEqual(0.0F, contact.position.y);
+      Assert::AreEqual(0.0F, contact.velocity.x);
       Assert::AreEqual(0.0F, contact.hullFraction);
+      Assert::IsTrue(contact.motion == Game::MotionTrait::Unknown); // Of a trace nobody knows more than that it is warm, and about where.
     }
   }
 
-  TEST_METHOD(AHeldButtonAlwaysFires)
-  {
-    // The complaint about the first fight was a cannon that stayed silent. So: whatever the mouse, the heat and the Raiders do, no
-    // second passes without a shot.
-    SoloBattle battle;
-    Neuron::RandomSequence random(3);
-    std::uint32_t silentTicks = 0;
-    std::size_t shotCount = 0;
-    Game::BattleCommand command;
-    command.fire = true;
-    for (std::uint32_t tick = 0; tick < 20 * SECOND && battle.Snapshot().outcome <= Game::Outcome::Fighting; ++tick)
-    {
-      if (random.Below(60) == 0)
-      {
-        command.aimPosition = {random.Between(-300.0F, 300.0F), random.Between(-300.0F, 300.0F)};
-      }
-      battle.Step(command);
-      const Game::BattleSnapshot state = battle.Snapshot();
-      const auto isNew = [](const Game::Shot& _s) { return _s.kind == Game::ShotKind::Cannon && _s.ageSeconds < 1.5F / SECOND; };
-      const bool hasFired = std::ranges::any_of(state.shots, isNew);
-      shotCount += hasFired ? 1 : 0;
-      silentTicks = hasFired ? 0 : silentTicks + 1;
-      Assert::IsTrue(silentTicks < SECOND);
-    }
-    Assert::IsTrue(shotCount > 20);
-  }
-
-  TEST_METHOD(TheNoseFollowsTheMouseAndStaysThere)
+  TEST_METHOD(TheNoseTurnsToThePlaceAndStaysThere)
   {
     SoloBattle battle;
     Game::BattleCommand command;
@@ -133,20 +106,6 @@ public:
     const Game::ShipState ship = battle.Snapshot().ship.flight;
     Assert::AreEqual(0.75F * DirectX::XM_PI, ship.headingRadians, 0.03F);
     Assert::AreEqual(0.0F, ship.turnRateRadiansPerSecond, 0.1F);
-  }
-
-  TEST_METHOD(ALanceThatChargedHitsHarderAndArmorDoesNotStopIt)
-  {
-    SoloBattle battle;
-    Game::BattleCommand command;
-    command.chargeLance = true;
-    Assert::IsTrue(PlayUntil(battle, command, 2, [](const Game::BattleSnapshot& _s) { return _s.ship.LanceFraction() >= 1.0F; }));
-    Assert::IsTrue(battle.Snapshot().shots.empty());
-    battle.Step({});
-    const Game::BattleSnapshot state = battle.Snapshot();
-    Assert::AreEqual(std::size_t{1}, state.shots.size());
-    Assert::IsTrue(state.shots[0].kind == Game::ShotKind::Lance);
-    Assert::IsTrue(state.ship.HeatFraction() > 0.2F);
   }
 
   TEST_METHOD(ABurstGoesAsideAndCostsHeat)
@@ -168,12 +127,14 @@ public:
     Assert::AreEqual(ship.position.x, ship.position.y, 1.0F); // To the right of a nose along +X and -Y.
   }
 
-  TEST_METHOD(WhoeverIsHitTouchedAMark)
+  TEST_METHOD(WhoeverIsHitWasWarned)
   {
-    // The promise of this fight. A commander who looks for trouble and answers to no mark gets hit often, and never by surprise.
+    // The promise of this fight. A commander who looks for trouble and answers to nothing gets hit often, and never by surprise:
+    // a charge is marked in space, and a volley fills a bar for as long as it is prepared.
     const std::vector<Game::Rock> rocks = Game::BuildRockField();
     SoloBattle battle;
-    Pilot pilot;
+    Pilot pilot(KeyStyle::OnlyAttack);
+    float sinceVolleySeconds = 1000.0F;
     std::uint32_t hitCount = 0;
     std::array<std::vector<Game::DangerMark>, 2> recent; // The marks of this and the last second and a half.
     for (std::uint32_t tick = 0; tick < 60 * SECOND; ++tick)
@@ -188,6 +149,8 @@ public:
       command.restart = seen.outcome > Game::Outcome::Fighting;
       battle.Step(command);
       const Game::BattleSnapshot state = battle.Snapshot();
+      const auto isPreparing = [](const Game::Contact& _c) { return _c.kind == Game::RaiderKind::Lurker && _c.castFraction > 0.0F; };
+      sinceVolleySeconds = std::ranges::any_of(state.contacts, isPreparing) ? 0.0F : sinceVolleySeconds + Game::TICK_SECONDS;
       recent[0].insert(recent[0].end(), state.marks.begin(), state.marks.end());
       if (state.outcome == Game::Outcome::Fighting && state.elapsedSeconds > 1.0F && state.ship.sinceHurtSeconds < 0.5F / SECOND)
       {
@@ -198,20 +161,10 @@ public:
           const std::optional<float> aside = AsideOf(_mark, state.ship.flight.position, TOUCH_UNITS);
           return aside.has_value() && std::abs(*aside) < _mark.halfWidthUnits + TOUCH_UNITS;
         };
-        Assert::IsTrue(std::ranges::any_of(recent[0], isTouched) || std::ranges::any_of(recent[1], isTouched));
+        Assert::IsTrue(sinceVolleySeconds < 2.0F || std::ranges::any_of(recent[0], isTouched) || std::ranges::any_of(recent[1], isTouched));
       }
     }
     Assert::IsTrue(hitCount > 5, L"Nobody was hit, so this proved nothing.");
-  }
-
-  TEST_METHOD(ShootingWarmsAndRestCools)
-  {
-    SoloBattle battle;
-    Game::BattleCommand fire;
-    fire.fire = true;
-    Assert::IsTrue(PlayUntil(battle, fire, 10, [](const Game::BattleSnapshot& _s) { return _s.ship.isOverheated; }));
-    const auto isCold = [](const Game::BattleSnapshot& _s) { return _s.ship.Heat() == Game::HeatState::Cold && !_s.ship.isOverheated; };
-    Assert::IsTrue(PlayUntil(battle, {}, 5, isCold));
   }
 };
 
@@ -234,6 +187,7 @@ public:
     const std::vector<Game::Rock> rocks{{{-160.0F, 0.0F}, 26.0F, 0}};
     Game::Raider ram(Game::RaiderKind::Ram, {0.0F, 0.0F});
     const Game::RaiderSenses senses{.isTargetSeen = true, .targetPosition = {-100.0F, 0.0F}, .targetVelocity = {}};
+    ram.Hurt(1.0F, senses.targetPosition); // Or it would only watch at first.
     std::uint32_t warningTicks = 0;
     for (std::uint32_t i = 0; i < 4 * SECOND && !ram.IsCharging(); ++i)
     {

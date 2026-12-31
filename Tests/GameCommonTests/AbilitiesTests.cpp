@@ -12,15 +12,15 @@ namespace
 
 using Game::Ability;
 
-/// A ship at the action bar, with a target in front of its nose.
+/// A ship with its action bar, and with a target in front of its nose.
 class Bar
 {
 public:
-  /// Holds and presses for one tick.
-  void Step(std::uint32_t _held, Ability _pressed = Ability::None)
+  /// Plays one tick, in which a key may be pressed.
+  void Step(Ability _pressed = Ability::None)
   {
     Game::BattleCommand command;
-    command.heldAbilities = _held;
+    command.fire = isAttacking;
     command.pressedAbility = _pressed;
     m_isJamming = Game::StepShipAbilities(ship, command, target, fired);
   }
@@ -29,14 +29,8 @@ public:
     const auto tickCount = static_cast<std::uint32_t>(std::ceil(_seconds * static_cast<float>(Game::TICKS_PER_SECOND)));
     for (std::uint32_t i = 0; i < tickCount; ++i)
     {
-      Step(0);
+      Step();
     }
-  }
-  /// Presses once, and waits until the next ability is ready.
-  void Use(Ability _ability)
-  {
-    Step(0, _ability);
-    Wait(Game::SHARED_COOLDOWN_SECONDS);
   }
   [[nodiscard]] bool IsJamming() const noexcept
   {
@@ -44,6 +38,7 @@ public:
   }
 
   Game::CombatShip ship;
+  bool isAttacking = false;
   std::optional<Game::AimTarget> target = Game::AimTarget{.position = {150.0F, 0.0F}};
   std::vector<Game::FiredShot> fired;
 
@@ -56,78 +51,67 @@ private:
 TEST_CLASS(AbilitiesTests)
 {
 public:
-  TEST_METHOD(TheLanceIsWorthWaitingFor)
-  {
-    Bar early;
-    for (int i = 0; i < 3; ++i)
-    {
-      early.Use(Ability::Cannon);
-      early.Use(Ability::Lance);
-    }
-    Bar patient;
-    for (int i = 0; i < 3; ++i)
-    {
-      patient.Use(Ability::Cannon);
-    }
-    patient.Use(Ability::Lance);
-    Assert::IsTrue(patient.ship.abilities.aimPoints == 0);
-    Assert::IsTrue(early.fired.size() == 6 && patient.fired.size() == 4);
-    const auto damageOf = [](const Bar& _bar)
-    {
-      float damage = 0.0F;
-      for (const Game::FiredShot& shot : _bar.fired)
-      {
-        damage += shot.damage;
-      }
-      return damage;
-    };
-    Assert::IsTrue(damageOf(patient) > damageOf(early)); // With two presses less.
-  }
-
-  TEST_METHOD(OneCooldownForAllButTheJam)
+  TEST_METHOD(TheCannonFiresByItselfAndAims)
   {
     Bar bar;
-    bar.Step(0, Ability::Cannon);
-    bar.Step(Game::BitOf(Ability::Lance) | Game::BitOf(Ability::Burner));
-    Assert::IsTrue(bar.fired.size() == 1);
-    bar.Step(0, Ability::Jam);
+    bar.Wait(3.0F);
+    Assert::IsTrue(bar.fired.empty());
+    bar.isAttacking = true;
+    for (int second = 0; second < 60; second += 3) // However hot it gets, it never falls silent.
+    {
+      const std::size_t before = bar.fired.size();
+      bar.Wait(3.0F);
+      Assert::IsTrue(bar.fired.size() > before);
+    }
+    Assert::IsTrue(bar.ship.abilities.aimPoints == Game::MAX_AIM_POINTS && bar.ship.heat > 50.0F);
+    bar.target = {.position = {0.0F, 100.0F}}; // Beside the nose.
+    const std::size_t before = bar.fired.size();
+    bar.Wait(3.0F);
+    Assert::AreEqual(before, bar.fired.size());
+  }
+
+  TEST_METHOD(TheLanceIsWorthWaitingFor)
+  {
+    const auto damageAfter = [](float _aimSeconds)
+    {
+      Bar bar;
+      bar.isAttacking = true;
+      bar.Wait(_aimSeconds);
+      bar.Step(Ability::Lance);
+      return bar.fired.back().damage;
+    };
+    Assert::IsTrue(damageAfter(2.5F) > 3.0F * damageAfter(0.5F)); // Three times the aim, and more than three times the damage.
+  }
+
+  TEST_METHOD(AnAbilityMakesTheOthersAndTheCannonWait)
+  {
+    Bar bar;
+    bar.isAttacking = true;
+    bar.Step(Ability::Burner);
+    bar.Step(Ability::Lance);
+    bar.Wait(0.5F);
+    Assert::IsTrue(bar.fired.size() == 1 && bar.fired[0].shot.kind == Game::ShotKind::Burner);
+    bar.Step(Ability::Jam); // Does not wait.
     Assert::IsTrue(bar.IsJamming());
     Assert::IsTrue(bar.ship.abilities.jamSeconds > 9.0F);
-    bar.Step(0, Ability::Jam);
+    bar.Step(Ability::Jam);
     Assert::IsFalse(bar.IsJamming());
+    bar.Wait(0.6F);
+    Assert::IsTrue(bar.fired.size() == 2 && bar.fired[1].shot.kind == Game::ShotKind::Cannon);
   }
 
   TEST_METHOD(APressThatComesALittleEarlyIsRemembered)
   {
     Bar bar;
-    bar.Step(0, Ability::Cannon);
+    bar.Step(Ability::Burner);
     bar.Wait(Game::SHARED_COOLDOWN_SECONDS - 0.2F);
-    bar.Step(0, Ability::Lance);
+    bar.Step(Ability::Lance);
     Assert::IsTrue(bar.fired.size() == 1);
     bar.Wait(0.3F);
     Assert::IsTrue(bar.fired.size() == 2 && bar.fired[1].shot.kind == Game::ShotKind::Lance);
-
-    bar.Wait(Game::SHARED_COOLDOWN_SECONDS);
-    bar.Step(0, Ability::Cannon);
-    bar.Step(0, Ability::Lance); // Much too early.
+    bar.Step(Ability::Lance); // Much too early.
     bar.Wait(2.0F);
-    Assert::IsTrue(bar.fired.size() == 3);
-  }
-
-  TEST_METHOD(AHeldKeyNeverFallsSilent)
-  {
-    Bar bar;
-    std::size_t before = 0;
-    for (int second = 0; second < 60; second += 3)
-    {
-      for (std::uint32_t tick = 0; tick < 3 * Game::TICKS_PER_SECOND; ++tick)
-      {
-        bar.Step(Game::BitOf(Ability::Cannon));
-      }
-      Assert::IsTrue(bar.fired.size() > before);
-      before = bar.fired.size();
-    }
-    Assert::IsTrue(bar.ship.heat > 50.0F);
+    Assert::IsTrue(bar.fired.size() == 2);
   }
 
   TEST_METHOD(VentingTurnsHeatIntoShield)
@@ -137,7 +121,7 @@ public:
     bar.ship.shield = 0.0F;
     bar.ship.heat = 90.0F;
     bar.ship.isOverheated = true;
-    bar.Step(0, Ability::Vent);
+    bar.Step(Ability::Vent);
     Assert::AreEqual(36.0F, bar.ship.shield, 0.5F);
     Assert::AreEqual(0.0F, bar.ship.heat);
     Assert::IsFalse(bar.ship.isOverheated);
@@ -151,9 +135,14 @@ public:
     Assert::IsTrue(Game::FindTargetProblem(bar.ship, Game::AimTarget{.position = {300.0F, 0.0F}}) == Game::TargetProblem::TooFar);
     Assert::IsTrue(Game::FindTargetProblem(bar.ship, Game::AimTarget{.position = {-100.0F, 0.0F}}) == Game::TargetProblem::BesideNose);
     bar.target = {.position = {300.0F, 0.0F}};
-    bar.Step(Game::BitOf(Ability::Cannon) | Game::BitOf(Ability::Jam));
+    bar.isAttacking = true;
+    bar.Step(Ability::Lance);
+    bar.Step(Ability::Jam);
     Assert::IsTrue(bar.fired.empty() && !bar.IsJamming());
     Assert::AreEqual(0.0F, bar.ship.heat); // And it costs nothing.
+    bar.target = {.position = {-100.0F, 0.0F}};
+    bar.Step(Ability::Jam);
+    Assert::IsTrue(bar.IsJamming()); // In every direction.
   }
 };
 

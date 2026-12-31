@@ -8,11 +8,21 @@ namespace Game
 namespace
 {
 
-/// The locked Raider while it is in sight, or null.
+/// The selected Raider while it is in sight, or null.
 const Contact* SeenTarget(const BattleSnapshot& _state, std::uint8_t _targetIndex) noexcept
 {
   const bool isSeen = _targetIndex < RAIDER_COUNT && _state.contacts[_targetIndex].state == ContactState::Seen;
   return isSeen ? &_state.contacts[_targetIndex] : nullptr;
+}
+
+TargetProblem ProblemOf(const BattleSnapshot& _state, std::uint8_t _targetIndex) noexcept
+{
+  std::optional<AimTarget> target;
+  if (const Contact* seen = SeenTarget(_state, _targetIndex))
+  {
+    target = {seen->position, seen->velocity};
+  }
+  return FindTargetProblem(_state.ship, target);
 }
 
 } // namespace
@@ -21,7 +31,7 @@ const AbilityText& TextOf(Ability _ability) noexcept
 {
   static constexpr std::array<AbilityText, ABILITY_COUNT + 1> TEXTS{{
     {"", ""},
-    {"1", "Cannon"},
+    {"1", "Attack"},
     {"2", "Lance"},
     {"3", "Burner"},
     {"4", "Vent"},
@@ -35,24 +45,25 @@ std::string_view TargetProblemText(const BattleSnapshot& _state, std::uint8_t _t
   if (_targetIndex >= RAIDER_COUNT)
   {
     const bool isAnybodySeen = std::ranges::any_of(_state.contacts, [](const Contact& _c) { return _c.state == ContactState::Seen; });
-    return isAnybodySeen ? "Tab or a click locks a target" : std::string_view{};
+    return isAnybodySeen ? "Tab or a click selects a target" : std::string_view{};
   }
-  std::optional<AimTarget> target;
-  if (const Contact* seen = SeenTarget(_state, _targetIndex))
-  {
-    target = {seen->position, seen->velocity};
-  }
-  switch (FindTargetProblem(_state.ship, target))
+  switch (ProblemOf(_state, _targetIndex))
   {
   case TargetProblem::NoTarget:
     return "Out of sight";
   case TargetProblem::TooFar:
     return "Too far: W flies closer";
   case TargetProblem::BesideNose:
-    return "The nose points away";
+    return "Turn the nose towards it";
   default:
     return {};
   }
+}
+
+bool CanUse(Ability _ability, const BattleSnapshot& _state, std::uint8_t _targetIndex) noexcept
+{
+  const TargetProblem problem = ProblemOf(_state, _targetIndex);
+  return _ability == Ability::Vent || problem == TargetProblem::None || (_ability == Ability::Jam && problem == TargetProblem::BesideNose);
 }
 
 bool IsMomentFor(Ability _ability, const BattleSnapshot& _state, std::uint8_t _targetIndex) noexcept
@@ -66,9 +77,8 @@ bool IsMomentFor(Ability _ability, const BattleSnapshot& _state, std::uint8_t _t
          (_ability == Ability::Jam && target->castFraction > 0.0F);
 }
 
-std::string_view LockedFightCallout(const BattleSnapshot& _state, std::uint8_t _targetIndex) noexcept
+std::string_view VolleyCallout(const BattleSnapshot& _state, std::uint8_t _targetIndex) noexcept
 {
-  constexpr float WARN_FROM_HEAT = 0.85F;
   // What a Ram is about to do is marked in space, and whoever steps aside is safe. A volley follows the ship.
   for (std::uint8_t i = 0; i < RAIDER_COUNT; ++i)
   {
@@ -77,18 +87,10 @@ std::string_view LockedFightCallout(const BattleSnapshot& _state, std::uint8_t _
     {
       if (_state.ship.abilities.jamSeconds > 0.0F)
       {
-        return "Suri: It takes aim! Behind a rock, or vent and go dark";
+        return "Suri: It takes aim! Behind a rock, or 4 to go dark";
       }
-      return i == _targetIndex ? "Suri: It takes aim! E jams it" : "Suri: The other one takes aim! Lock it and jam it";
+      return i == _targetIndex ? "Suri: It takes aim! E jams it" : "Suri: The other one takes aim! Select it, then E";
     }
-  }
-  if (_state.ship.isOverheated || _state.ship.HeatFraction() > WARN_FROM_HEAT)
-  {
-    return "Engine room: Too hot! Vent it into the shield";
-  }
-  if (std::ranges::any_of(_state.contacts, &Contact::isOpen))
-  {
-    return "Suri: It is open. Hit it now!";
   }
   return {};
 }

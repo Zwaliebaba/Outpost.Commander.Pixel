@@ -174,7 +174,7 @@ public:
     Assert::AreEqual(emptyCount, view.Build(state, {}).size());
   }
 
-  TEST_METHOD(OnlyALockedFightHasAnActionBarAndALock)
+  TEST_METHOD(TheActionBarIsThereAndThePictureMovesTowardsTheTarget)
   {
     Game::BattleSnapshot state;
     state.outcome = Game::Outcome::Fighting;
@@ -184,21 +184,19 @@ public:
     Game::BattleView view(LoadTextures());
     const auto isIcon = [](const Neuron::Sprite& _sprite)
     { return _sprite.textureIndex == 0 && _sprite.source.y == Game::ABILITY_FIRST.y && _sprite.source.x >= Game::ABILITY_FIRST.x; };
-    state.scenario = Game::Scenario::FightOnly;
     view.Follow(state, {320, 180}, 0.0F);
-    Assert::IsTrue(std::ranges::count_if(view.Build(state, {}), isIcon) == 0);
-    state.scenario = Game::Scenario::LockedFight;
-    view.Follow(state, {320, 180}, 0.0F);
-    const std::span<const Neuron::Sprite> unlocked = view.Build(state, {});
-    const std::size_t unlockedCount = unlocked.size();
-    Assert::IsTrue(std::ranges::count_if(unlocked, isIcon) == static_cast<std::ptrdiff_t>(Game::ABILITY_COUNT));
+    const std::span<const Neuron::Sprite> idle = view.Build(state, {});
+    const std::size_t idleCount = idle.size();
+    Assert::IsTrue(std::ranges::count_if(idle, isIcon) == static_cast<std::ptrdiff_t>(Game::ABILITY_COUNT));
 
-    // From the corner of the screen to a target: the picture moves towards it and shows what it prepares.
-    view.SetLock(1);
+    // The mouse is in the corner of the screen, and the picture still moves towards the target and shows what it prepares.
+    Game::Selection selection;
+    selection.Step(state, {.wantsNearest = true});
+    view.SetHelm(true, false, selection);
     state.contacts[1].castFraction = 0.5F;
     view.Follow(state, {0, 0}, 10.0F);
     Assert::IsTrue(view.WorldBelow({320, 180}).x > 20.0F);
-    Assert::IsTrue(view.Build(state, {}).size() != unlockedCount);
+    Assert::IsTrue(view.Build(state, {}).size() > idleCount);
   }
 
   TEST_METHOD(EveryTextOfTheSalvageFitsOnTheScreen)

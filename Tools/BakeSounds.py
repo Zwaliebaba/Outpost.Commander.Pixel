@@ -64,11 +64,6 @@ def engine():
     return noise(2, 50, 900, 3, -0.6) * 0.8 + tone * 0.25
 
 
-def lance_charge():
-    t = seconds(1)
-    return soft_square(2 * np.pi * 220 * t) * 0.3 + np.sin(2 * np.pi * 331 * t) * (0.5 + 0.3 * np.sin(2 * np.pi * 12 * t))
-
-
 def attack_warning():
     beep = sweep(0.09, 880, 880, soft_square) * fall(0.09, 1.5)
     return np.concatenate([beep, np.zeros(int(0.04 * RATE)), beep])
@@ -89,10 +84,9 @@ def fitted():
 SOUNDS = {
     "SpaceBackground": space_background,
     "Engine": engine,
-    "LanceCharge": lance_charge,
     "CannonShot": lambda: (sweep(0.16, 1100, 180, soft_square) + noise(0.16, 500, 6000, 4) * 0.5) * fall(0.16, 5),
     "LanceShot": lambda: (sweep(0.6, 2400, 90) + sweep(0.6, 1210, 60, soft_square) * 0.4 + noise(0.6, 800, 9000, 5) * 0.3) * fall(0.6, 5),
-    "MissileLaunch": lambda: (noise(0.9, 150, 3500, 6, -0.5) + sweep(0.9, 90, 260) * 0.5) * fall(0.9, 4, 0.05),
+    "BurnerLaunch": lambda: (noise(0.9, 150, 3500, 6, -0.5) + sweep(0.9, 90, 260) * 0.5) * fall(0.9, 4, 0.05),
     "RaiderShot": lambda: (sweep(0.25, 520, 130, soft_square) + noise(0.25, 200, 2500, 7) * 0.4) * fall(0.25, 5),
     "Dodge": lambda: noise(0.35, 250, 2500, 8, -0.4) * fall(0.35, 4, 0.02),
     "Overheated": lambda: noise(0.9, 3000, 12000, 9) * fall(0.9, 3, 0.02),

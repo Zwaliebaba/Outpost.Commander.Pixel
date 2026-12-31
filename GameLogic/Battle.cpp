@@ -36,18 +36,12 @@ constexpr XMFLOAT2 RAM_START{360.0F, -240.0F};
 constexpr XMFLOAT2 LURKER_START{-190.0F, 330.0F};
 constexpr XMFLOAT2 SECOND_LURKER_START{-420.0F, -300.0F};
 
-constexpr float MISSILE_TURN_RADIANS_PER_SECOND = 4.0F;
-constexpr float MISSILE_RADIUS_UNITS = 3.0F;
-constexpr float MISSILE_SECONDS = 4.0F;
-constexpr float DAZED_BY_MISSILE_SECONDS = 2.0F;
-
 constexpr float LANCE_PUSH_UNITS_PER_SECOND = 90.0F;
 constexpr float ARMOR_GLANCE = 0.25F; // What a cannon shot still does on armor.
 constexpr float OPEN_FACTOR = 1.6F;   // What a hit on an open Raider counts for.
 constexpr float SHOT_RADIUS_UNITS = 5.0F;
 
-constexpr float RAIDER_SHOT_DAMAGE = 12.0F;
-constexpr float GUIDED_SHOT_DAMAGE = 13.0F; // In a locked fight. A ship without a scratch survives two whole volleys, just.
+constexpr float RAIDER_SHOT_DAMAGE = 10.0F; // It follows its target.
 constexpr float RAIDER_SHOT_SECONDS = 1.3F;
 constexpr float RAM_DAMAGE = 45.0F;
 constexpr float DAZED_AFTER_HIT_SECONDS = 1.5F;
@@ -70,16 +64,6 @@ constexpr float BURST_SECONDS = 0.5F;
 float XM_CALLCONV DistanceBetween(FXMVECTOR _a, FXMVECTOR _b) noexcept
 {
   return XMVectorGetX(XMVector2Length(XMVectorSubtract(_a, _b)));
-}
-
-/// Turns a vector by at most so much towards another one.
-XMVECTOR XM_CALLCONV TurnedTowards(FXMVECTOR _velocity, FXMVECTOR _wanted, float _maxRadians) noexcept
-{
-  XMFLOAT2 velocity;
-  XMStoreFloat2(&velocity, _velocity);
-  const float heading = std::atan2(velocity.y, velocity.x);
-  const float turn = std::clamp(TurnTowards(heading, _wanted), -_maxRadians, _maxRadians);
-  return XMVectorMultiply(DirectionOf(heading + turn), XMVector2Length(_velocity));
 }
 
 /// How much further a ship shows with a radiator on its back.
@@ -153,7 +137,7 @@ void Battle::Restart()
   m_raiders.clear();
   if (!HasSalvage(m_scenario))
   {
-    m_raiders.emplace_back(RaiderKind::Ram, RAM_START, m_scenario);
+    m_raiders.emplace_back(RaiderKind::Ram, RAM_START);
     CallLurkers();
   }
   m_shots.clear();
@@ -194,7 +178,7 @@ void Battle::CallRam(const XMFLOAT2& _place)
       break;
     }
   }
-  m_raiders.emplace_back(RaiderKind::Ram, entrance, m_scenario);
+  m_raiders.emplace_back(RaiderKind::Ram, entrance);
   m_raiders.back().Hear(_place);
 }
 
@@ -202,8 +186,8 @@ void Battle::CallLurkers()
 {
   if (m_raiders.size() < RAIDER_COUNT)
   {
-    m_raiders.emplace_back(RaiderKind::Lurker, LURKER_START, m_scenario);
-    m_raiders.emplace_back(RaiderKind::Lurker, SECOND_LURKER_START, m_scenario);
+    m_raiders.emplace_back(RaiderKind::Lurker, LURKER_START);
+    m_raiders.emplace_back(RaiderKind::Lurker, SECOND_LURKER_START);
   }
 }
 
@@ -309,14 +293,7 @@ void Battle::Step(std::span<const BattleCommand, MAX_COMMANDERS> _commands)
     if (IsFlying(i))
     {
       StepConsider(m_commanders[i], _commands[i]);
-      if (m_scenario == Scenario::LockedFight)
-      {
-        StepAbilities(i, _commands[i]);
-      }
-      else
-      {
-        StepGuns(i, _commands[i]);
-      }
+      StepAbilities(i, _commands[i]);
       if (m_scenario == Scenario::Salvage)
       {
         StepSalvage(i, _commands[i]);
@@ -357,36 +334,6 @@ void Battle::EndIfOver()
   }
 }
 
-void Battle::StepGuns(std::size_t _index, const BattleCommand& _command)
-{
-  Commander& commander = m_commanders[_index];
-  const std::optional<AimTarget> selected = SelectedTarget(commander, _command);
-  const bool hasGunners = HasGunners(m_scenario);
-  std::vector<AimTarget> targets;
-  for (std::size_t i = 0; i < m_raiders.size(); ++i)
-  {
-    if (commander.tracks[i].state == ContactState::Seen)
-    {
-      targets.push_back({m_raiders[i].Ship().position, m_raiders[i].Ship().velocity});
-    }
-  }
-  std::vector<FiredShot> firedShots;
-  if (hasGunners)
-  {
-    StepShipGunners(commander.ship, _command, selected, firedShots);
-  }
-  else
-  {
-    StepShipGuns(commander.ship, _command, targets, firedShots);
-  }
-  const std::size_t missileIndex = hasGunners && selected.has_value() ? _command.targetIndex : NearestSeen(commander, _command.aimPosition);
-  for (const FiredShot& fired : firedShots)
-  {
-    const std::size_t targetIndex = fired.shot.kind == ShotKind::Missile ? missileIndex : RAIDER_COUNT;
-    m_shots.push_back({.shot = fired.shot, .damage = fired.damage, .targetIndex = targetIndex, .commanderIndex = _index});
-  }
-}
-
 std::optional<AimTarget> Battle::SelectedTarget(const Commander& _commander, const BattleCommand& _command) const noexcept
 {
   const std::size_t index = _command.targetIndex;
@@ -412,22 +359,6 @@ void Battle::StepAbilities(std::size_t _index, const BattleCommand& _command)
   {
     m_shots.push_back({.shot = fired.shot, .damage = fired.damage, .targetIndex = targetIndex, .commanderIndex = _index});
   }
-}
-
-std::size_t Battle::NearestSeen(const Commander& _commander, const XMFLOAT2& _place) const noexcept
-{
-  std::size_t best = RAIDER_COUNT;
-  float bestDistance = std::numeric_limits<float>::max();
-  for (std::size_t i = 0; i < m_raiders.size(); ++i)
-  {
-    const float distance = DistanceBetween(XMLoadFloat2(&_place), XMLoadFloat2(&m_raiders[i].Ship().position));
-    if (_commander.tracks[i].state == ContactState::Seen && distance < bestDistance)
-    {
-      best = i;
-      bestDistance = distance;
-    }
-  }
-  return best;
 }
 
 bool Battle::Sees(const Raider& _raider, const CombatShip& _ship) const noexcept
@@ -485,7 +416,7 @@ void Battle::StepRaider(Raider& _raider)
     const XMVECTOR nose = DirectionOf(_raider.Ship().headingRadians);
     LiveShot live;
     live.shot.kind = ShotKind::Raider;
-    live.preyIndex = m_scenario == Scenario::LockedFight && senses.isTargetSeen ? senses.commanderIndex : MAX_COMMANDERS;
+    live.preyIndex = senses.isTargetSeen ? senses.commanderIndex : MAX_COMMANDERS;
     XMStoreFloat2(&live.shot.position,
                   XMVectorMultiplyAdd(nose, XMVectorReplicate(Raider::RADIUS_UNITS), XMLoadFloat2(&_raider.Ship().position)));
     XMStoreFloat2(&live.shot.velocity, XMVectorScale(nose, Raider::BOLT_UNITS_PER_SECOND));
@@ -529,7 +460,6 @@ void Battle::Collide(Raider& _raider, CombatShip& _ship)
 
 void Battle::HurtShip(CombatShip& _ship, float _damage) const noexcept
 {
-  _ship.lanceSeconds = HasGunners(m_scenario) ? 0.0F : _ship.lanceSeconds; // It has to start over.
   _ship.sinceHurtSeconds = 0.0F;
   const float absorbed = std::min(_ship.shield, _damage);
   _ship.shield -= absorbed;
@@ -646,19 +576,6 @@ void Battle::PointAtTarget(LiveShot& _live) const noexcept
   }
 }
 
-void Battle::GuideMissile(LiveShot& _missile) const noexcept
-{
-  if (_missile.targetIndex >= RAIDER_COUNT || !m_raiders[_missile.targetIndex].IsAlive())
-  {
-    return;
-  }
-  const XMVECTOR here = XMLoadFloat2(&_missile.shot.position);
-  const XMVECTOR there = XMLoadFloat2(&m_raiders[_missile.targetIndex].Ship().position);
-  const XMVECTOR wanted = DirectionAround(here, there, MISSILE_RADIUS_UNITS, m_rocks);
-  const XMVECTOR velocity = XMLoadFloat2(&_missile.shot.velocity);
-  XMStoreFloat2(&_missile.shot.velocity, TurnedTowards(velocity, wanted, MISSILE_TURN_RADIANS_PER_SECOND * TICK_SECONDS));
-}
-
 bool Battle::Hit(const LiveShot& _live)
 {
   const Shot& shot = _live.shot;
@@ -677,7 +594,7 @@ bool Battle::Hit(const LiveShot& _live)
     {
       if (IsFlying(i) && DistanceBetween(position, XMLoadFloat2(&m_commanders[i].ship.flight.position)) < CombatShip::RADIUS_UNITS)
       {
-        HurtShip(m_commanders[i].ship, m_scenario == Scenario::LockedFight ? GUIDED_SHOT_DAMAGE : RAIDER_SHOT_DAMAGE);
+        HurtShip(m_commanders[i].ship, RAIDER_SHOT_DAMAGE);
         m_bursts.push_back({shot.position, HIT_UNITS, 0.0F});
         return true;
       }
@@ -698,13 +615,9 @@ bool Battle::Hit(const LiveShot& _live)
     const float factor = (isGlancing ? ARMOR_GLANCE : 1.0F) * (raider.IsOpen() ? OPEN_FACTOR : 1.0F);
     const bool isHeavy = shot.kind != ShotKind::Cannon;
     m_bursts.push_back({shot.position, isGlancing ? SPARK_UNITS : HIT_UNITS * (isHeavy ? 2.0F : 1.0F), 0.0F});
-    if (shot.kind == ShotKind::Missile && m_scenario == Scenario::LockedFight)
+    if (shot.kind == ShotKind::Burner)
     {
       raider.Ignite();
-    }
-    else if (shot.kind == ShotKind::Missile && raider.IsAttacking())
-    {
-      raider.Daze(DAZED_BY_MISSILE_SECONDS);
     }
     if (shot.kind == ShotKind::Lance)
     {
@@ -734,21 +647,13 @@ void Battle::StepShots()
   std::erase_if(m_shots,
                 [&](LiveShot& _live)
                 {
-                  if (m_scenario == Scenario::LockedFight)
-                  {
-                    PointAtTarget(_live);
-                  }
-                  else
-                  {
-                    GuideMissile(_live);
-                  }
+                  PointAtTarget(_live);
                   Shot& shot = _live.shot;
                   const XMVECTOR step = XMVectorScale(XMLoadFloat2(&shot.velocity), TICK_SECONDS);
                   XMStoreFloat2(&shot.position, XMVectorAdd(XMLoadFloat2(&shot.position), step));
                   shot.ageSeconds += TICK_SECONDS;
-                  const bool isSpent = shot.kind == ShotKind::Missile && shot.ageSeconds > MISSILE_SECONDS;
                   const bool isOver = shot.kind == ShotKind::Raider && shot.ageSeconds > RAIDER_SHOT_SECONDS;
-                  return isSpent || isOver || Hit(_live) || !IsNearAnybody(XMLoadFloat2(&shot.position));
+                  return isOver || Hit(_live) || !IsNearAnybody(XMLoadFloat2(&shot.position));
                 });
 }
 

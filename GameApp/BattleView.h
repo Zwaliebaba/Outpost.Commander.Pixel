@@ -39,13 +39,8 @@ public:
   }
   /// Lines about the connection, in the upper right corner.
   void SetNotes(std::vector<std::string> _notes) noexcept;
-  /// Which contact is locked, in a locked fight. Call before Follow.
-  void SetLock(std::uint8_t _targetIndex) noexcept
-  {
-    m_targetIndex = _targetIndex;
-  }
-  /// What the mouse is for now, and what is selected, outside a locked fight. Call before Follow.
-  void SetHelm(bool _areGunsLive, bool _isSteering, const Selection& _selection) noexcept;
+  /// Whether the attack is on, whether the mouse turns the ship, and what is selected. Call before Follow.
+  void SetHelm(bool _isAttacking, bool _isSteering, const Selection& _selection) noexcept;
   /// What a click on this pixel means: the place below it, or the place that an arrow at the edge points to. Call after Build.
   [[nodiscard]] DirectX::XMFLOAT2 PlaceClicked(const DirectX::XMINT2& _scenePixel) const noexcept;
   /// The place in the world below a pixel of the scene. Call after Follow.
@@ -81,21 +76,21 @@ private:
   /// What the key F does here, how far it is, and what the find in front of the ship is good for.
   void AddWork(const BattleSnapshot& _state);
   void AddShipBars(const BattleSnapshot& _state);
-  /// The crosshair, and around it everything about the guns. The eyes are there already.
-  void AddPointer(const BattleSnapshot& _state, const DirectX::XMINT2& _pixel);
-  /// How far to the side the gunners can fire, the heavy shot and the missile with their keys.
-  void AddGunners(const BattleSnapshot& _state);
+  /// An arrow to select things, or a crosshair while the mouse turns the ship.
+  void AddPointer(const DirectX::XMINT2& _pixel);
+  /// How far to the side the guns can fire, while the attack is on.
+  void AddGunArc(const BattleSnapshot& _state);
   /// How sure a Raider is that it sees somebody.
   void AddNotice(const Contact& _contact, const DirectX::XMINT2& _place, float _elapsedSeconds);
-  /// Around the target of a locked fight, and what the Raiders are preparing.
-  void AddLock(const BattleSnapshot& _state);
+  /// What the Raiders are preparing, what burns, and how well the gunner has aimed at the target.
+  void AddPreparations(const BattleSnapshot& _state);
   void AddCorners(const DirectX::XMINT2& _center, const DirectX::XMINT2& _half, Neuron::Tint _tint);
   /// Around what is selected, and the window that says what is known about it.
   void AddSelected(const BattleSnapshot& _state);
   void AddActionBar(const BattleSnapshot& _state);
   void AddAbility(const BattleSnapshot& _state, Ability _ability, const DirectX::XMINT2& _topLeft);
   void AddRing(const DirectX::XMINT2& _center, float _radiusPixels, float _fraction, Neuron::Tint _tint);
-  void AddCrew(const BattleSnapshot& _state);
+  void AddCrew();
   void AddFriendBars(const BattleSnapshot& _state);
   void AddNotes();
   void AddQuest(const BattleSnapshot& _state);
@@ -110,9 +105,8 @@ private:
   DirectX::XMINT2 m_camera{}; // The world pixel in the middle of the screen.
   DirectX::XMFLOAT2 m_lead{}; // How far the camera looks from the ship towards the mouse, in pixels.
   DirectX::XMINT2 m_shake{};  // Moves the world for a moment after a hit, but not the aim.
-  std::uint8_t m_targetIndex = NO_TARGET;
-  bool m_areGunsLive = true;
-  bool m_isSteering = true;
+  bool m_isAttacking = false;
+  bool m_isSteering = false;
   Selection m_selection;
   RaiderKind m_puzzlingKind = RaiderKind::Unknown; // Is selected and in sight, but not understood yet.
   RaiderKind m_learnedKind = RaiderKind::Unknown;  // Renn explains it, until the time is up.

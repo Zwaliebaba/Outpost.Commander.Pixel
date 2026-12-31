@@ -65,7 +65,7 @@ public:
     packet.commands[0].drop = true;
     packet.commands[0].targetIndex = 2;
     packet.commands[0].isConsidering = true;
-    packet.commands[0].heldAbilities = Game::BitOf(Game::Ability::Vent);
+    packet.commands[0].fire = true;
     packet.commands[0].pressedAbility = Game::Ability::Jam;
     Game::CommandPacket read;
     Assert::IsTrue(Game::ReadCommands(Game::WriteCommands(packet), read));
@@ -77,7 +77,7 @@ public:
     Assert::AreEqual(-3.25F, read.commands[2].aimPosition.y, 0.0F);
     Assert::IsTrue(read.commands[0].targetIndex == 2 && read.commands[1].targetIndex == Game::NO_TARGET);
     Assert::IsTrue(read.commands[0].isConsidering && !read.commands[1].isConsidering);
-    Assert::IsTrue(read.commands[0].heldAbilities == Game::BitOf(Game::Ability::Vent));
+    Assert::IsTrue(read.commands[0].fire);
     Assert::IsTrue(read.commands[0].pressedAbility == Game::Ability::Jam);
   }
 
@@ -155,12 +155,14 @@ public:
   {
     Game::BattleSnapshot state;
     state.scenario = Game::Scenario::FightOnly;
+    state.contacts[1] = {.kind = Game::RaiderKind::Ram, .state = Game::ContactState::Seen, .position = {200.0F, 0.0F}};
     std::vector<Game::BattleCommand> commands(12);
     for (Game::BattleCommand& command : commands)
     {
       command.aimPosition = {100.0F, 0.0F};
       command.input.thrust = true;
       command.fire = true;
+      command.targetIndex = 1;
     }
     Game::PlayOn(state, commands, {});
     Assert::IsTrue(state.outcome == Game::Outcome::Fighting);

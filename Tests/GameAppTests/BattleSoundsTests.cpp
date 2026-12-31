@@ -60,7 +60,6 @@ public:
   {
     Game::BattleSounds sounds;
     Game::BattleSnapshot state = QuietFight();
-    state.scenario = Game::Scenario::LockedFight;
     state.contacts[1].kind = Game::RaiderKind::Lurker;
     state.contacts[1].state = Game::ContactState::Seen;
     static_cast<void>(sounds.Listen(state, FRAME_SECONDS));
@@ -78,11 +77,10 @@ public:
   {
     for (const auto& [ability, sound] :
          {std::pair{Game::Ability::Cannon, SoundId::CannonShot}, std::pair{Game::Ability::Lance, SoundId::LanceShot},
-          std::pair{Game::Ability::Burner, SoundId::MissileLaunch}})
+          std::pair{Game::Ability::Burner, SoundId::BurnerLaunch}})
     {
       Game::BattleSounds sounds;
       Game::BattleSnapshot state = QuietFight();
-      state.scenario = Game::Scenario::LockedFight;
       static_cast<void>(sounds.Listen(state, FRAME_SECONDS));
       state.ship.sinceShotSeconds = 0.0F;
       state.ship.abilities.last = ability;
@@ -144,20 +142,6 @@ public:
     }
     state.ship.sinceShotSeconds = 0.0F;
     Assert::AreEqual(std::size_t{1}, CountOf(sounds.Listen(state, FRAME_SECONDS), SoundId::CannonShot));
-  }
-
-  TEST_METHOD(TheLanceHumsAndThenFires)
-  {
-    Game::BattleSounds sounds;
-    Game::BattleSnapshot state = QuietFight();
-    state.ship.lanceSeconds = 0.5F;
-    Assert::AreEqual(std::size_t{1}, CountOf(sounds.Listen(state, FRAME_SECONDS), SoundId::LanceCharge));
-    state.ship.lanceSeconds = 0.0F;
-    state.ship.sinceShotSeconds = 0.0F;
-    const auto cues = sounds.Listen(state, FRAME_SECONDS);
-    Assert::AreEqual(std::size_t{0}, CountOf(cues, SoundId::LanceCharge));
-    Assert::AreEqual(std::size_t{1}, CountOf(cues, SoundId::LanceShot));
-    Assert::AreEqual(std::size_t{0}, CountOf(cues, SoundId::CannonShot));
   }
 
   TEST_METHOD(AShotOfARaiderIsHeardWhereItWasFired)
