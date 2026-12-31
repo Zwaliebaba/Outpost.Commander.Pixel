@@ -75,12 +75,12 @@ public:
   TEST_METHOD(GunnersFireOnlyAtATargetInReachInFrontAndWithLiveGuns)
   {
     const Game::AimTarget ahead{.position = {150.0F, 0.0F}};
-    Assert::IsTrue(ShotCount({.fire = true}, ahead) >= 3);
-    Assert::AreEqual(std::size_t{0}, ShotCount({.fire = false}, ahead));
-    Assert::AreEqual(std::size_t{0}, ShotCount({.fire = true}, std::nullopt));
-    Assert::AreEqual(std::size_t{0}, ShotCount({.fire = true}, Game::AimTarget{.position = {0.0F, 150.0F}}));
-    Assert::AreEqual(std::size_t{0}, ShotCount({.fire = true}, Game::AimTarget{.position = {600.0F, 0.0F}}));
-    Assert::AreEqual(std::size_t{0}, ShotCount({.fire = false, .chargeLance = true}, ahead)); // Safe is safe.
+    Assert::IsTrue(ShotCount({.input = {}, .fire = true}, ahead) >= 3);
+    Assert::AreEqual(std::size_t{0}, ShotCount({.input = {}, .fire = false}, ahead));
+    Assert::AreEqual(std::size_t{0}, ShotCount({.input = {}, .fire = true}, std::nullopt));
+    Assert::AreEqual(std::size_t{0}, ShotCount({.input = {}, .fire = true}, Game::AimTarget{.position = {0.0F, 150.0F}}));
+    Assert::AreEqual(std::size_t{0}, ShotCount({.input = {}, .fire = true}, Game::AimTarget{.position = {600.0F, 0.0F}}));
+    Assert::AreEqual(std::size_t{0}, ShotCount({.input = {}, .fire = false, .chargeLance = true}, ahead)); // Safe is safe.
   }
 
   TEST_METHOD(ACarefulCommanderFightsOneRaiderAtATime)
