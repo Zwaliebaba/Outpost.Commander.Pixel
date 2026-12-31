@@ -81,6 +81,7 @@
     <ClCompile Include="BattleWire.cpp" />
     <ClCompile Include="Prediction.cpp" />
     <ClCompile Include="CombatShip.cpp" />
+    <ClCompile Include="Abilities.cpp" />
     <ClCompile Include="Obstacles.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -92,6 +93,7 @@
     <ClInclude Include="BattleWire.h" />
     <ClInclude Include="Prediction.h" />
     <ClInclude Include="CombatShip.h" />
+    <ClInclude Include="Abilities.h" />
     <ClInclude Include="Obstacles.h" />
   </ItemGroup>
   <ItemGroup>

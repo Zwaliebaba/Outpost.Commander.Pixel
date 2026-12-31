@@ -79,12 +79,6 @@ float XM_CALLCONV DistanceBetween(FXMVECTOR _a, FXMVECTOR _b) noexcept
   return XMVectorGetX(XMVector2Length(XMVectorSubtract(_a, _b)));
 }
 
-void AddHeat(CombatShip& _ship, float _heat) noexcept
-{
-  _ship.heat = std::min(FULL_HEAT, _ship.heat + _heat);
-  _ship.isOverheated = _ship.isOverheated || _ship.heat >= FULL_HEAT;
-}
-
 void StartBurst(CombatShip& _ship, const FlightInput& _input) noexcept
 {
   const XMVECTOR nose = DirectionOf(_ship.flight.headingRadians);
@@ -156,6 +150,18 @@ FlightTuning TuningOf(const CombatShip& _ship) noexcept
 
 } // namespace
 
+void AddHeat(CombatShip& _ship, float _heat) noexcept
+{
+  _ship.heat = std::min(FULL_HEAT, _ship.heat + _heat);
+  _ship.isOverheated = _ship.isOverheated || _ship.heat >= FULL_HEAT;
+}
+
+void Cool(CombatShip& _ship, float _heatPerSecond) noexcept
+{
+  _ship.heat = std::max(0.0F, _ship.heat - _heatPerSecond * TICK_SECONDS);
+  _ship.isOverheated = _ship.isOverheated && _ship.heat > RECOVERED_BELOW;
+}
+
 void StepShipFlight(CombatShip& _ship, const BattleCommand& _command, std::span<const Rock> _rocks) noexcept
 {
   constexpr float TOO_CLOSE_UNITS = 6.0F; // The mouse is on the ship itself, which says nothing about a direction.
@@ -201,9 +207,7 @@ void StepShipGuns(CombatShip& _ship, const BattleCommand& _command, std::span<co
   _ship.sinceShotSeconds += TICK_SECONDS;
   const float restCooling = _ship.hasRadiator ? RADIATOR_COOLING_PER_SECOND : COOLING_PER_SECOND;
   const float fireCooling = _ship.hasRadiator ? RADIATOR_COOLING_WHILE_FIRING_PER_SECOND : COOLING_WHILE_FIRING_PER_SECOND;
-  const float cooling = _ship.sinceShotSeconds > COOLING_AFTER_SECONDS ? restCooling : fireCooling;
-  _ship.heat = std::max(0.0F, _ship.heat - cooling * TICK_SECONDS);
-  _ship.isOverheated = _ship.isOverheated && _ship.heat > RECOVERED_BELOW;
+  Cool(_ship, _ship.sinceShotSeconds > COOLING_AFTER_SECONDS ? restCooling : fireCooling);
 
   _ship.slotSeconds = std::max(0.0F, _ship.slotSeconds - TICK_SECONDS);
   if (_command.useSlot && _ship.slotSeconds <= 0.0F)
@@ -241,8 +245,8 @@ void StepShipGuns(CombatShip& _ship, const BattleCommand& _command, std::span<co
 bool HasAnyKey(const BattleCommand& _command) noexcept
 {
   const FlightInput& input = _command.input;
-  return _command.fire || _command.chargeLance || _command.burst || _command.useSlot || input.thrust || input.brake || input.slideLeft ||
-         input.slideRight;
+  return _command.heldAbilities != 0 || _command.pressedAbility != Ability::None || _command.fire || _command.chargeLance ||
+         _command.burst || _command.useSlot || input.thrust || input.brake || input.slideLeft || input.slideRight;
 }
 
 float CombatShip::HullFraction() const noexcept

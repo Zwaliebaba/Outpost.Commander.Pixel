@@ -16,7 +16,7 @@ namespace
 {
 
 // A change in anything below needs a new version. Two versions do not understand each other, and say so by staying silent.
-constexpr std::uint8_t VERSION = 2;
+constexpr std::uint8_t VERSION = 3;
 
 enum class MessageKind : std::uint8_t
 {
@@ -92,6 +92,9 @@ void WriteCommand(ByteWriter& _writer, const BattleCommand& _command)
   }
   _writer.Write(static_cast<std::uint16_t>(bits));
   WritePair(_writer, _command.aimPosition);
+  _writer.Write(_command.targetIndex);
+  _writer.Write(static_cast<std::uint8_t>(_command.heldAbilities));
+  _writer.Write(_command.pressedAbility);
 }
 
 BattleCommand ReadCommand(ByteReader& _reader) noexcept
@@ -111,6 +114,9 @@ BattleCommand ReadCommand(ByteReader& _reader) noexcept
   command.work = isSet(9);
   command.drop = isSet(10);
   command.aimPosition = ReadPair(_reader);
+  command.targetIndex = _reader.Read<std::uint8_t>();
+  command.heldAbilities = _reader.Read<std::uint8_t>();
+  command.pressedAbility = _reader.ReadUpTo(Ability::Jam);
   return command;
 }
 
@@ -122,7 +128,8 @@ void WriteShip(ByteWriter& _writer, const CombatShip& _ship)
   WritePair(_writer, _ship.burstVelocity);
   for (const float value :
        {_ship.flight.headingRadians, _ship.flight.turnRateRadiansPerSecond, _ship.hull, _ship.shield, _ship.heat, _ship.cannonSeconds,
-        _ship.sinceShotSeconds, _ship.lanceSeconds, _ship.slotSeconds, _ship.burstSeconds, _ship.sinceBurstSeconds, _ship.sinceHurtSeconds})
+        _ship.sinceShotSeconds, _ship.lanceSeconds, _ship.slotSeconds, _ship.burstSeconds, _ship.sinceBurstSeconds, _ship.sinceHurtSeconds,
+        _ship.abilities.sharedSeconds, _ship.abilities.ventSeconds, _ship.abilities.jamSeconds, _ship.abilities.queuedSeconds})
   {
     _writer.Write(value);
   }
@@ -131,6 +138,9 @@ void WriteShip(ByteWriter& _writer, const CombatShip& _ship)
   _writer.Write(_ship.isLoaded);
   _writer.Write(_ship.hasScanner);
   _writer.Write(_ship.hasRadiator);
+  _writer.Write(_ship.abilities.aimPoints);
+  _writer.Write(_ship.abilities.queued);
+  _writer.Write(_ship.abilities.last);
 }
 
 CombatShip ReadShip(ByteReader& _reader) noexcept
@@ -141,7 +151,8 @@ CombatShip ReadShip(ByteReader& _reader) noexcept
   ship.burstVelocity = ReadPair(_reader);
   for (float* value :
        {&ship.flight.headingRadians, &ship.flight.turnRateRadiansPerSecond, &ship.hull, &ship.shield, &ship.heat, &ship.cannonSeconds,
-        &ship.sinceShotSeconds, &ship.lanceSeconds, &ship.slotSeconds, &ship.burstSeconds, &ship.sinceBurstSeconds, &ship.sinceHurtSeconds})
+        &ship.sinceShotSeconds, &ship.lanceSeconds, &ship.slotSeconds, &ship.burstSeconds, &ship.sinceBurstSeconds, &ship.sinceHurtSeconds,
+        &ship.abilities.sharedSeconds, &ship.abilities.ventSeconds, &ship.abilities.jamSeconds, &ship.abilities.queuedSeconds})
   {
     *value = _reader.Read<float>();
   }
@@ -150,6 +161,9 @@ CombatShip ReadShip(ByteReader& _reader) noexcept
   ship.isLoaded = _reader.Read<bool>();
   ship.hasScanner = _reader.Read<bool>();
   ship.hasRadiator = _reader.Read<bool>();
+  ship.abilities.aimPoints = _reader.Read<std::uint8_t>();
+  ship.abilities.queued = _reader.ReadUpTo(Ability::Jam);
+  ship.abilities.last = _reader.ReadUpTo(Ability::Jam);
   return ship;
 }
 
@@ -164,6 +178,8 @@ void WriteContact(ByteWriter& _writer, const Contact& _contact)
   _writer.Write(_contact.sinceHitSeconds);
   _writer.Write(_contact.isThrusting);
   _writer.Write(_contact.isOpen);
+  _writer.Write(_contact.castFraction);
+  _writer.Write(_contact.burnSeconds);
 }
 
 Contact ReadContact(ByteReader& _reader) noexcept
@@ -178,6 +194,8 @@ Contact ReadContact(ByteReader& _reader) noexcept
   contact.sinceHitSeconds = _reader.Read<float>();
   contact.isThrusting = _reader.Read<bool>();
   contact.isOpen = _reader.Read<bool>();
+  contact.castFraction = _reader.Read<float>();
+  contact.burnSeconds = _reader.Read<float>();
   return contact;
 }
 
@@ -347,7 +365,7 @@ bool ReadSnapshot(std::span<const std::byte> _bytes, SnapshotPacket& _packet)
   _packet.lastCommand = reader.Read<std::uint32_t>();
   BattleSnapshot& snapshot = _packet.snapshot;
   snapshot = {};
-  snapshot.scenario = reader.ReadUpTo(Scenario::FightOnly);
+  snapshot.scenario = reader.ReadUpTo(Scenario::LockedFight);
   snapshot.outcome = reader.ReadUpTo(Outcome::Lost);
   snapshot.elapsedSeconds = reader.Read<float>();
   snapshot.isSeen = reader.Read<bool>();

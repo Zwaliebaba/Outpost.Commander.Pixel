@@ -130,6 +130,8 @@ What to look for while playing:
 3. Did the ship feel different after fitting, before you read what had changed?
 4. Did you go back for the other one?
 
+**Beside it: another way to fight.** F9 starts the same fight with a locked target and an action bar. See [19-Locked-Fight.md](19-Locked-Fight.md).
+
 ## The starting Wren
 
 | Part | At the start |

@@ -35,6 +35,11 @@ public:
   }
   /// Lines about the connection, in the upper right corner.
   void SetNotes(std::vector<std::string> _notes) noexcept;
+  /// Which contact is locked, in a locked fight. Call before Follow.
+  void SetLock(std::uint8_t _targetIndex) noexcept
+  {
+    m_targetIndex = _targetIndex;
+  }
   /// The place in the world below a pixel of the scene. Call after Follow.
   [[nodiscard]] DirectX::XMFLOAT2 WorldBelow(const DirectX::XMINT2& _scenePixel) const noexcept;
 
@@ -70,8 +75,12 @@ private:
   void AddShipBars(const BattleSnapshot& _state);
   /// The crosshair, and around it everything about the guns. The eyes are there already.
   void AddPointer(const BattleSnapshot& _state, const DirectX::XMINT2& _pixel);
+  /// Around the target of a locked fight, and what the Raiders are preparing.
+  void AddLock(const BattleSnapshot& _state);
+  void AddActionBar(const BattleSnapshot& _state);
+  void AddAbility(const BattleSnapshot& _state, Ability _ability, const DirectX::XMINT2& _topLeft);
   void AddRing(const DirectX::XMINT2& _center, float _radiusPixels, float _fraction, Neuron::Tint _tint);
-  void AddCrew();
+  void AddCrew(const BattleSnapshot& _state);
   void AddFriendBars(const BattleSnapshot& _state);
   void AddNotes();
   void AddQuest(const BattleSnapshot& _state);
@@ -86,6 +95,7 @@ private:
   DirectX::XMINT2 m_camera{}; // The world pixel in the middle of the screen.
   DirectX::XMFLOAT2 m_lead{}; // How far the camera looks from the ship towards the mouse, in pixels.
   DirectX::XMINT2 m_shake{};  // Moves the world for a moment after a hit, but not the aim.
+  std::uint8_t m_targetIndex = NO_TARGET;
   std::vector<std::string> m_notes;
   std::vector<DirectX::XMINT2> m_arrowNames; // Where the names beside the arrows of this frame are.
   std::string_view m_callout;                // What the crew says.

@@ -2,6 +2,8 @@
 
 #include "Prediction.h"
 
+#include "Abilities.h"
+
 namespace Game
 {
 
@@ -52,6 +54,9 @@ void PlayOthersOn(BattleSnapshot& _state, std::span<const Rock> _rocks)
     if (contact.state == ContactState::Seen)
     {
       Move(contact.position, contact.velocity);
+      contact.burnSeconds = std::max(0.0F, contact.burnSeconds - TICK_SECONDS);
+      const float castSeconds = contact.kind == RaiderKind::Ram ? RAM_CAST_SECONDS : LURKER_CAST_SECONDS;
+      contact.castFraction = contact.castFraction > 0.0F ? std::min(1.0F, contact.castFraction + TICK_SECONDS / castSeconds) : 0.0F;
     }
   }
   for (Friend& other : _state.friends)
@@ -71,11 +76,36 @@ void PlayOthersOn(BattleSnapshot& _state, std::span<const Rock> _rocks)
                 });
 }
 
+/// The guns or the action bar, as far as the ship itself is concerned.
+void PlayGunsOn(BattleSnapshot& _state, const BattleCommand& _command, std::vector<FiredShot>& _fired)
+{
+  if (_state.scenario == Scenario::LockedFight)
+  {
+    std::optional<AimTarget> target;
+    if (_command.targetIndex < RAIDER_COUNT && _state.contacts[_command.targetIndex].state == ContactState::Seen)
+    {
+      const Contact& contact = _state.contacts[_command.targetIndex];
+      target = {contact.position, contact.velocity};
+    }
+    // Whether the jam stopped anything is for the server to say.
+    static_cast<void>(StepShipAbilities(_state.ship, _command, target, _fired));
+    return;
+  }
+  std::vector<AimTarget> targets;
+  for (const Contact& contact : _state.contacts)
+  {
+    if (contact.state == ContactState::Seen)
+    {
+      targets.push_back({contact.position, contact.velocity});
+    }
+  }
+  StepShipGuns(_state.ship, _command, targets, _fired);
+}
+
 } // namespace
 
 void PlayOn(BattleSnapshot& _state, std::span<const BattleCommand> _commands, std::span<const Rock> _rocks)
 {
-  std::vector<AimTarget> targets;
   std::vector<FiredShot> firedShots;
   for (const BattleCommand& command : _commands)
   {
@@ -99,16 +129,8 @@ void PlayOn(BattleSnapshot& _state, std::span<const BattleCommand> _commands, st
       continue;
     }
     _state.elapsedSeconds += TICK_SECONDS;
-    targets.clear();
-    for (const Contact& contact : _state.contacts)
-    {
-      if (contact.state == ContactState::Seen)
-      {
-        targets.push_back({contact.position, contact.velocity});
-      }
-    }
     firedShots.clear();
-    StepShipGuns(_state.ship, command, targets, firedShots);
+    PlayGunsOn(_state, command, firedShots);
     for (const FiredShot& fired : firedShots)
     {
       _state.shots.push_back(fired.shot);

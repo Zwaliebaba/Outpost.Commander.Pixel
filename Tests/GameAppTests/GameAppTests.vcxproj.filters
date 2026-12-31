@@ -21,6 +21,9 @@
     <ClCompile Include="pch.cpp">
       <Filter>Precompiled header</Filter>
     </ClCompile>
+    <ClCompile Include="TargetLockTests.cpp">
+      <Filter>View</Filter>
+    </ClCompile>
     <ClCompile Include="BattleViewTests.cpp">
       <Filter>View</Filter>
     </ClCompile>

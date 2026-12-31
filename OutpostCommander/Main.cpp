@@ -6,6 +6,7 @@
 #include "GraphicsHelpers.h"
 #include "Session.h"
 #include "SoundEngine.h"
+#include "TargetLock.h"
 
 #include <filesystem>
 #include <format>
@@ -83,6 +84,51 @@ void AddPresses(const Neuron::Window& _window, const Game::BattleCommand& _held,
   _command.restart = _command.restart || _window.WasKeyPressed('R');
 }
 
+/// The keys of the action bar.
+constexpr std::array<std::pair<std::uint8_t, Game::Ability>, Game::ABILITY_COUNT> ABILITY_KEYS{{
+  {'1', Game::Ability::Cannon},
+  {'2', Game::Ability::Lance},
+  {'3', Game::Ability::Burner},
+  {'4', Game::Ability::Vent},
+  {'E', Game::Ability::Jam},
+}};
+
+/// The same for a locked fight: the nose follows the target, unless the right button is held.
+Game::BattleCommand ReadHeldLocked(const Neuron::Window& _window, const DirectX::XMFLOAT2& _mousePlace, const Game::BattleSnapshot& _state,
+                                   Game::TargetLock& _lock) noexcept
+{
+  Game::BattleCommand command;
+  command.input = ReadInput(_window);
+  Game::LockInput wish{.wantsNext = _window.WasKeyPressed(VK_TAB)};
+  if (_window.WasKeyPressed(VK_LBUTTON))
+  {
+    wish.clickPlace = _mousePlace;
+  }
+  for (const auto& [key, ability] : ABILITY_KEYS)
+  {
+    command.heldAbilities |= _window.IsKeyDown(key) ? Game::BitOf(ability) : 0U;
+    wish.wantsAny = wish.wantsAny || _window.IsKeyDown(key);
+  }
+  _lock.Step(_state, wish);
+  command.targetIndex = _lock.Index();
+  command.aimPosition = _window.IsKeyDown(VK_RBUTTON) ? _mousePlace : _lock.Place(_state).value_or(_mousePlace);
+  return command;
+}
+
+void AddPressesLocked(const Neuron::Window& _window, const Game::BattleCommand& _held, Game::BattleCommand& _command) noexcept
+{
+  _command.input = _held.input;
+  _command.aimPosition = _held.aimPosition;
+  _command.targetIndex = _held.targetIndex;
+  _command.heldAbilities = _held.heldAbilities;
+  for (const auto& [key, ability] : ABILITY_KEYS)
+  {
+    _command.pressedAbility = _window.WasKeyPressed(key) ? ability : _command.pressedAbility;
+  }
+  _command.burst = _command.burst || _window.WasKeyPressed(VK_SPACE);
+  _command.restart = _command.restart || _window.WasKeyPressed('R');
+}
+
 /// The keys that write an address, such as 192.168.1.20.
 void TypeAddress(const Neuron::Window& _window, std::string& _address)
 {
@@ -120,6 +166,10 @@ void ChangeSession(const Neuron::Window& _window, Session& _session)
   {
     _session.PlayAlone(Game::Scenario::FightOnly);
   }
+  if (_window.WasKeyPressed(VK_F9))
+  {
+    _session.PlayAlone(Game::Scenario::LockedFight);
+  }
   if (_window.WasKeyPressed(VK_F2))
   {
     _session.BeServer();
@@ -156,6 +206,8 @@ void Play(HINSTANCE _instance)
   Session session;
   Game::BattleView view(textures);
   Game::BattleSounds sounds;
+  Game::TargetLock lock;
+  Game::BattleSnapshot snapshot; // As it was drawn last, because that is what the commander answers to.
   Game::BattleCommand command;
   std::string address = "127.0.0.1"; // This computer, for two copies on one desk.
   bool isTyping = false;
@@ -194,8 +246,17 @@ void Play(HINSTANCE _instance)
     }
     else
     {
-      held = ReadHeld(window, held.aimPosition);
-      AddPresses(window, held, command);
+      if (snapshot.scenario == Game::Scenario::LockedFight)
+      {
+        held = ReadHeldLocked(window, held.aimPosition, snapshot, lock);
+        AddPressesLocked(window, held, command);
+      }
+      else
+      {
+        lock.Release();
+        held = ReadHeld(window, held.aimPosition);
+        AddPresses(window, held, command);
+      }
       isTyping = window.WasKeyPressed(VK_F3);
       if (window.WasKeyPressed(VK_ESCAPE))
       {
@@ -203,12 +264,13 @@ void Play(HINSTANCE _instance)
       }
     }
     session.Advance(frameSeconds, command, held);
-    const Game::BattleSnapshot snapshot = session.Picture(frameSeconds);
+    snapshot = session.Picture(frameSeconds);
     std::ranges::move(session.Notes(), std::back_inserter(notes));
     view.SetNotes(std::move(notes));
 
     soundEngine.Play(sounds.Listen(snapshot, frameSeconds), Game::BattleSounds::ListenerOf(snapshot), frameSeconds);
     presenter.Resize(window.WidthPixels(), window.HeightPixels());
+    view.SetLock(lock.Index());
     view.Follow(snapshot, mousePixel, frameSeconds);
     const std::uint32_t slot = graphics.FrameSlot();
     ID3D12GraphicsCommandList* commands = graphics.BeginFrame();

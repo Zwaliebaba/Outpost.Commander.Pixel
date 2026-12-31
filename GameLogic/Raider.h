@@ -20,6 +20,7 @@ struct RaiderSenses
   bool isTargetSeen = false;
   DirectX::XMFLOAT2 targetPosition{};
   DirectX::XMFLOAT2 targetVelocity{};
+  std::size_t commanderIndex = 0; // Whose ship that is. Only for what the shots follow.
 };
 
 /// One enemy. A Ram looks for you and charges; a Lurker waits cold behind a rock and fires a volley.
@@ -31,7 +32,8 @@ public:
   static constexpr float ARMOR_HALF_ARC_RADIANS = 1.05F; // 60 degrees to either side of the nose of a Ram.
   static constexpr float BOLT_UNITS_PER_SECOND = 300.0F;
 
-  Raider(RaiderKind _kind, const DirectX::XMFLOAT2& _position);
+  /// In a locked fight the bolts of a Lurker follow their target, so it takes longer to prepare them and everybody can see it do so.
+  Raider(RaiderKind _kind, const DirectX::XMFLOAT2& _position, bool _isLockedFight = false);
 
   /// Plays one tick. Returns true when it fires a bolt along its nose. It begins an attack only when it may.
   [[nodiscard]] bool Step(const RaiderSenses& _senses, std::span<const Rock> _rocks, bool _mayAttack);
@@ -42,6 +44,9 @@ public:
   void Hear(const DirectX::XMFLOAT2& _place) noexcept;
   /// Whatever it was doing, it is open now.
   void Daze(float _seconds) noexcept;
+  /// Breaks off an attack that it prepares. Returns false when there was none, or when it is too late.
+  bool Jam() noexcept;
+  void Ignite() noexcept;
   /// A heavy hit moves it, unless it is attacking: a mark must stay true.
   void XM_CALLCONV Push(DirectX::FXMVECTOR _velocity) noexcept;
 
@@ -74,6 +79,12 @@ public:
   {
     return m_sinceHitSeconds;
   }
+  /// How far it is with preparing an attack, or 0.
+  [[nodiscard]] float CastFraction() const noexcept;
+  [[nodiscard]] float BurnSeconds() const noexcept
+  {
+    return m_burnSeconds;
+  }
   /// Where its attack is going to be. Nothing as long as it still aims.
   [[nodiscard]] std::optional<DangerMark> Danger(std::span<const Rock> _rocks) const noexcept;
   [[nodiscard]] bool IsCharging() const noexcept
@@ -96,6 +107,13 @@ private:
   };
 
   void Enter(Mode _mode) noexcept;
+  [[nodiscard]] bool HasGuidedBolts() const noexcept
+  {
+    return m_isLockedFight && m_kind == RaiderKind::Lurker;
+  }
+  [[nodiscard]] float WindUpSeconds() const noexcept;
+  /// From the moment that it is marked, an attack does not change. One that follows its target has no mark.
+  [[nodiscard]] bool IsAimFixed() const noexcept;
   [[nodiscard]] FlightInput StepRam(const RaiderSenses& _senses, std::span<const Rock> _rocks, bool _mayAttack) noexcept;
   [[nodiscard]] FlightInput StepLurker(const RaiderSenses& _senses, std::span<const Rock> _rocks, bool _mayAttack, bool& _fires) noexcept;
   [[nodiscard]] FlightInput StepWindUp(const RaiderSenses& _senses) noexcept;
@@ -103,13 +121,16 @@ private:
   void ChooseRock(std::span<const Rock> _rocks) noexcept;
 
   RaiderKind m_kind;
+  bool m_isLockedFight;
   FlightTuning m_tuning;
   ShipState m_ship;
   Mode m_mode = Mode::Search;
+  float m_fullHull;
   float m_hull;
   float m_modeSeconds = 0.0F;
   float m_warmSeconds = 0.0F; // How long it can still be seen from far away.
   float m_shotSeconds = 0.0F;
+  float m_burnSeconds = 0.0F;
   int m_shotsLeft = 0;
   int m_volleysLeft = 0;
   float m_sinceHitSeconds = 1000.0F;

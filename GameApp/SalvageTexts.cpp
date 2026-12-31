@@ -40,7 +40,7 @@ const FindText& TextOf(FindKind _kind) noexcept
 
 std::string QuestText(const BattleSnapshot& _state)
 {
-  if (_state.scenario == Scenario::FightOnly || HasFitted(_state))
+  if (!HasSalvage(_state.scenario) || HasFitted(_state))
   {
     const auto destroyedCount = std::ranges::count(_state.contacts, ContactState::Destroyed, &Contact::state);
     return std::format("Destroy the Raiders  {}/{}", destroyedCount, RAIDER_COUNT);
@@ -55,7 +55,7 @@ std::string QuestText(const BattleSnapshot& _state)
 
 std::string_view WorkPrompt(const BattleSnapshot& _state) noexcept
 {
-  if (_state.scenario == Scenario::FightOnly || _state.outcome != Outcome::Fighting)
+  if (!HasSalvage(_state.scenario) || _state.outcome != Outcome::Fighting)
   {
     return {};
   }
@@ -92,7 +92,7 @@ std::string_view SalvageCallout(const BattleSnapshot& _state) noexcept
 {
   constexpr float NEAR_HOME_UNITS = 320.0F;
   constexpr float START_SECONDS = 6.0F;
-  if (_state.scenario == Scenario::FightOnly)
+  if (!HasSalvage(_state.scenario))
   {
     return {};
   }
