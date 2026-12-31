@@ -6,7 +6,7 @@ Status: 31 December 2026. **Decided by Stefan: the fight with the mouse stays, w
 
 **Take the grammar, and be careful with the fight.** In EverQuest you first select something, then learn what it is, and only then act. That fits this game better than anything else in the description, because it is what the scanner was meant for and never got: a way to *look before you leap*.
 
-Four parts fit almost unchanged: **select and consider, pulling, threat, and asking people about words**. Two are decided against and should stay out: levels, and a camera that turns and zooms. One was a real choice: **guns that fire by themselves would replace the fight you called "much better"**. That fight stays, and EverQuest goes around it. The version that was not chosen is kept below, with the reasons.
+Four parts fit almost unchanged: **select and consider, pulling, threat, and asking people about words**. Two should stay out: levels, which are decided against, and a camera that turns and zooms. One was a real choice: **guns that fire by themselves would replace the fight you called "much better"**. That fight stays, and EverQuest goes around it. The version that was not chosen is kept below, with the reasons.
 
 ![Select and consider in flight. The target window says what is known, and Renn says what to do with it](Images/study-everquest-proposed.png)
 
@@ -176,4 +176,4 @@ What it asks of the code: the selection lives in the client, and the client deci
 
 ## Still open
 
-**Words to ask about**, next to the short choices. My advice is yes, small first. Levels and the fixed camera were decided earlier and do not change.
+**Words to ask about**, next to the short choices. My advice is yes, small first. Levels were decided against earlier. That the camera never turns or zooms was not a separate decision, but it follows from drawing every sprite in advance from one side.
