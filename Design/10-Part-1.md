@@ -56,7 +56,7 @@ There is always at least one signal that has nothing to do with the story, and n
 
 *The Warren, a knot of rocks at the edge of the Belt. Levels 1 to 3.*
 
-**What you do.** The supply ship has to come past the Warren, and Raiders there call each other down on it. In the open you are fast and seen from afar. Between the rocks you are hidden, and a Lurker is waiting. If you clear the mouth first, the ship comes later and safely. The place stays: later you go deeper, for its other finds.
+**What you do.** The supply ship has to come past the Warren, and Raiders there call each other down on it. In the open you are fast and seen from afar. Between the rocks you are hidden, and a Lurker is waiting. If you clear the mouth first, the ship comes later and safely. **It follows you:** it flies the road that you flew, and stops when you stop. The rules are those of the rescue in [part 3](29-Part-3.md#an-escort-that-you-lead), and here you learn them where little can go wrong. The place stays: later you go deeper, for its other finds.
 
 **What you find.** On board are Captain Vos, Pim, parts for the workshop and news that is four months old. In the Lurker, or in its hiding place if you never fought it, lies the access card of Commander Halden. Ines reads it at once: a courier left the day before the attack. The Raiders still use the card, because nobody ever changed the codes.
 

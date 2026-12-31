@@ -120,9 +120,9 @@ That night Suri plays you the first line. It is noise. She keeps it.
 | 8 | **Somebody lives here.** Friendly strangers, who use the old devices without understanding them | They show you how a door is set, for something you know |
 | 9 | **The way home.** You set it yourself. The station has been attacked, and held out with what you built and whom you left there | **A road the Raiders cannot see.** From now on you travel both ways |
 | 10 | **The voice.** On the far side stands a second device, which carries sound. You bring it home | **Words without delay.** Earth is four months away, and answers at once. And between the voices of the Raiders you hear one that counts names, up to forty |
-| 11 | **Free the crew.** The voice tells you where they are, the door brings you past the front. Best with friends | Forty beds are slept in again. Marrow goes in first |
+| 11 | **Free the crew.** The voice tells you where they are, the door brings you past the front. Marrow flies the transport, and you lead it home | Forty beds are slept in again |
 | 12 | **Getting ready.** With Earth on the line and the crew at their posts, the outpost becomes what it was meant to be | You choose what to prepare |
-| 13 | **The attack.** You have had their plan since part 1, and Earth has it too | How strong you became decides how far they get, and what it costs |
+| 13 | **The attack,** on your station. You have had their plan since part 1, and Earth has it too | How strong you became decides how far they get, and what it costs |
 
 **What the Raiders do not have is what you originally asked for:** travel to the other side of the galaxy, and talking faster than light. They had one of the two, and used it to hold a door open.
 
