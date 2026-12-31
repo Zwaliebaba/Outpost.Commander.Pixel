@@ -48,7 +48,8 @@ public:
     ship.heat = 50.0F;
     Assert::AreEqual(50.0F * 0.4F * 1.2F * 1.2F, Game::VentedShield(ship), 0.01F);
     std::vector<Game::FiredShot> fired;
-    static_cast<void>(Game::StepShipAbilities(ship, {.fire = true, .targetIndex = 0}, Game::AimTarget{.position = {100.0F, 0.0F}}, fired));
+    static_cast<void>(
+      Game::StepShipAbilities(ship, {.input = {}, .fire = true, .targetIndex = 0}, Game::AimTarget{.position = {100.0F, 0.0F}}, fired));
     Assert::AreEqual(12.0F * 1.2F, fired.at(0).damage, 0.01F);
   }
 

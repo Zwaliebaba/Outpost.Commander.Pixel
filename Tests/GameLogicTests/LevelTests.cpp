@@ -135,7 +135,7 @@ public:
       Assert::IsTrue(battle.Snapshot(0).ship.progress.level == LEVEL && battle.Snapshot(0).ship.progress.experience == 0.0F);
       ramLevel = levels[0];
       Assert::IsTrue(ramLevel >= LEVEL && ramLevel <= LEVEL + 4);
-      battle.Step(std::array<Game::BattleCommand, Game::MAX_COMMANDERS>{Game::BattleCommand{.restart = true}});
+      battle.Step(std::array<Game::BattleCommand, Game::MAX_COMMANDERS>{Game::BattleCommand{.input = {}, .restart = true}});
       const Game::CombatShip& ship = battle.Snapshot(0).ship;
       Assert::AreEqual(ship.FullHull(), ship.hull);
       Assert::AreEqual(110.0F, ship.hull, 0.01F); // Two levels above the first.
