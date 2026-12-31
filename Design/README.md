@@ -25,6 +25,7 @@
 | [21-Backlog.md](21-Backlog.md) | Ideas that are wanted but not planned, with what must be settled first |
 | [22-EverQuest-Gap.md](22-EverQuest-Gap.md) | What the fight lacks compared with EverQuest, what breaks it, one target and the build order |
 | [23-Levels-and-Skills.md](23-Levels-and-Skills.md) | Levels, skills that improve through use, and Raiders with levels: the rules, what was measured, and what it costs |
+| [25-EverQuest-Guide-Gap.md](25-EverQuest-Guide-Gap.md) | Stefan's EverQuest guide as one of our expeditions, and what is missing for it in the plans and in the game |
 | [26-Abandoned-Station.md](26-Abandoned-Station.md) | The original mystery told with the mechanics of EverQuest: the station as a home with closed rooms, asking about words, and what happened to its people (full spoilers) |
 | [27-Part-2.md](27-Part-2.md) | Assignments 6 to 10: stranded, the way home, and talking without delay (full spoilers) |
 | [28-First-Evening.md](28-First-Evening.md) | The first evening of part 1 as it is built: the station, the crew, the words and the caller (spoilers for question 1) |
