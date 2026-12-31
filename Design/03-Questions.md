@@ -86,3 +86,4 @@ Status: 31 December 2026
 | 31-12-2026 | **The Raiders are not strong enough yet.** Earth pushed them back before, so they first want to grow stronger. A stronger outpost keeps them from attacking | Stefan. Worked out in [10-Part-1.md](10-Part-1.md) |
 | 31-12-2026 | **The crew was taken for what it knows, months ago, and can be freed later.** Ends *only Halden is still alive* | Stefan |
 | 31-12-2026 | **You come back during part 2,** stronger and with something the Raiders do not have | Proposed by Claude, agreed by Stefan. Outlined in [26-Abandoned-Station.md](26-Abandoned-Station.md) |
+| 31-12-2026 | **Part 1 ends on a cliffhanger.** The prisoners' deck is empty when you get there. Rejected: one survivor whom you bring home | Stefan's choice. See [10-Part-1.md](10-Part-1.md) |

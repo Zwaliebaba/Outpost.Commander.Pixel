@@ -204,7 +204,7 @@ There is one in every area of part 1, and nobody mentions them: beside the first
 
 **Risks that remain.**
 
-- **You came for the crew, and part 1 ends without them.** Arriving a few days late is a disappointment by design. The empty deck must feel like *so close*, and the names on the wall have to do that. If it feels like a trick, one of the forty should be left behind there, and come home.
+- **You came for the crew, and part 1 ends without them.** Arriving a few days late is a disappointment by design. The empty deck must feel like *so close*, and the names on the wall have to do that. **Decided by Stefan: it stays a cliffhanger, and nobody is left behind to be freed.** So what you do win has to be plain to see: their base is gone, the race is set back, you hold their plan, and the crew was alive last week.
 - **Forty prisoners, and you play with an unknown machine.** The reason has to be the crew: this could be the way to them. If testers say *I would never do that now*, the jump is broken.
 - **A station that was full ten months ago** is less mysterious than one that has been dark for a generation. It has to look left behind, and not old: a cup on a table, a game of cards.
 - **The race can become a chore** if the Raiders grow whenever you do something you like. Only leaving things undone may help them.
