@@ -1,0 +1,116 @@
+#pragma once
+
+#include <DirectXMath.h>
+
+#include <array>
+#include <cstddef>
+#include <cstdint>
+
+namespace Game
+{
+
+/// Who is on board from the first evening (Design/28-First-Evening.md).
+enum class Person : std::uint8_t
+{
+  Ines,
+  Renn,
+  Suri,
+  Marrow
+};
+inline constexpr std::size_t PERSON_COUNT = 4;
+
+/// The rooms of the station. What is behind a shut door waits for something from outside.
+enum class Room : std::uint8_t
+{
+  Hangar,
+  Quarters,
+  Stores,
+  CommandersRooms,
+  RadioRoom
+};
+inline constexpr std::size_t ROOM_COUNT = 5;
+
+/// What you can ask people about. The first four are things that stand in a room, and looking at one teaches its word.
+enum class Word : std::uint8_t
+{
+  MadeBeds,
+  Fire,
+  DutyList,
+  LightSwitch,
+  Caller,
+  FirstLine // Of the Raiders, as Suri heard it.
+};
+inline constexpr std::size_t WORD_COUNT = 6;
+inline constexpr std::size_t THING_COUNT = 4;
+
+/// The box that Raiders talk with.
+enum class CallerState : std::uint8_t
+{
+  Nowhere, // No Raider has left one yet.
+  Floating,
+  Aboard,
+  WithSuri, // She listens with it.
+  WithRenn  // He speaks with it.
+};
+
+/// What Suri hears with the caller at the moment, from the least to the most.
+enum class Hearing : std::uint8_t
+{
+  Nothing,
+  Far,       // One of them talks, but the ship is not near enough to make out words.
+  Disturbed, // Near enough, but the ship moves, is warm, or was seen.
+  Listening
+};
+
+/// How many different lines there are to hear. They always come in the same order.
+inline constexpr std::uint8_t LINE_COUNT = 6;
+
+/// What one commander knows and has done. It outlives the ship and the round, and nobody else can change it.
+struct Story
+{
+  bool isPowered = false; // The generator runs.
+  CallerState caller = CallerState::Nowhere;
+  std::uint8_t lineCount = 0;                     // How many lines of the Raiders Suri has written down.
+  std::uint8_t words = 0;                         // One bit for each Word.
+  std::array<std::uint8_t, PERSON_COUNT> asked{}; // For each Person, one bit for each Word.
+
+  [[nodiscard]] bool Knows(Word _word) const noexcept;
+  void Learn(Word _word) noexcept;
+  [[nodiscard]] bool HasAsked(Person _person, Word _word) const noexcept;
+  void Ask(Person _person, Word _word) noexcept;
+
+  [[nodiscard]] bool operator==(const Story&) const = default;
+};
+
+/// How well Suri understands Raiders. Only a line that she never heard before teaches her something.
+[[nodiscard]] int RaiderSpeech(const Story& _story) noexcept;
+
+[[nodiscard]] bool IsShut(Room _room) noexcept;
+/// Where a thing stands that you can look at.
+[[nodiscard]] Room RoomOf(Word _thing) noexcept;
+
+/// Whether somebody can have come this far by the rules. What comes from a file or from another computer may be anything.
+[[nodiscard]] bool IsPossible(const Story& _story) noexcept;
+
+enum class StoryAction : std::uint8_t
+{
+  None,
+  Leave, // The station.
+  Look,  // At the thing of this word.
+  Ask,   // This person about this word.
+  Give   // The caller to this person.
+};
+
+/// What a commander does in the station. It counts only there.
+struct StoryCommand
+{
+  StoryAction action = StoryAction::None;
+  Person person = Person::Ines;
+  Word word = Word::MadeBeds;
+};
+
+inline constexpr float CALLER_REACH_UNITS = 60.0F; // Further than a find: it can come to rest inside a rock.
+inline constexpr float CALL_AGAIN_SECONDS = 15.0F; // Before Raiders believe the same trick again.
+inline constexpr float CALL_REACH_UNITS = 700.0F;
+
+} // namespace Game

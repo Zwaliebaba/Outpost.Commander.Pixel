@@ -9,6 +9,27 @@ using DirectX::XMINT2;
 using Neuron::SpriteRect;
 using Neuron::Tint;
 
+std::vector<std::string_view> WrapText(const Alphabet& _alphabet, std::string_view _text, std::int32_t _widthPixels)
+{
+  std::vector<std::string_view> lines;
+  while (!_text.empty())
+  {
+    std::size_t length = _text.size();
+    while (TextWidth(_alphabet, _text.substr(0, length)) > _widthPixels)
+    {
+      const std::size_t space = _text.substr(0, length).rfind(' ');
+      if (space == std::string_view::npos)
+      {
+        break; // One word that is too long. It has to go somewhere.
+      }
+      length = space;
+    }
+    lines.push_back(_text.substr(0, length));
+    _text.remove_prefix(std::min(length + 1, _text.size()));
+  }
+  return lines;
+}
+
 Canvas::Canvas(const GameTextures& _textures)
   : m_large(MeasureAlphabet(_textures.images[static_cast<std::size_t>(TextureId::Interface)], LARGE_GLYPH_FIRST, 3)),
     m_small(MeasureAlphabet(_textures.images[static_cast<std::size_t>(TextureId::Interface)], SMALL_GLYPH_FIRST, 2))

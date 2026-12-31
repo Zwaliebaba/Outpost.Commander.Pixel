@@ -18,7 +18,7 @@ struct HangarInput
   bool goesUp = false;
   bool goesDown = false;
   bool confirms = false;
-  bool leaves = false;
+  bool leaves = false;                         // Back into the station.
   std::optional<DirectX::XMINT2> clickPixel{}; // Of the scene.
   float frameSeconds = 0.0F;
 };
@@ -28,9 +28,11 @@ struct HangarInput
 class HangarView
 {
 public:
-  /// Opens when the server says that the ship is let in, and closes when it is not at the dock any more. Returns the number of the find to
-  /// change, or NO_FIND.
+  /// Opens by itself when finds were brought home, and closes when the ship leaves the station. Returns the number of the find to change, or
+  /// NO_FIND.
   [[nodiscard]] std::uint8_t Step(const BattleSnapshot& _state, const HangarInput& _input);
+  /// From the station.
+  void Open() noexcept;
   [[nodiscard]] bool IsOpen() const noexcept
   {
     return m_isOpen;

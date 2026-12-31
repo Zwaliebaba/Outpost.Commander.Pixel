@@ -3,6 +3,7 @@
 #include "CombatShip.h"
 #include "FlightModel.h"
 #include "Salvage.h"
+#include "Story.h"
 
 #include <DirectXMath.h>
 
@@ -166,18 +167,29 @@ struct BattleSnapshot
   std::array<Contact, RAIDER_COUNT> contacts{};
   std::vector<Friend> friends;
   FindList finds{};
-  float workFraction = 0.0F;     // How far the cable or the door of the hangar is.
-  std::uint8_t hangarVisits = 0; // It changes when the hangar opens.
+  float workFraction = 0.0F;     // How far the cable or the door of the station is.
+  std::uint8_t hangarVisits = 0; // It changes when finds are brought home.
+
+  Story story;
+  bool isDocked = false;           // In the station. Nothing outside can reach the ship.
+  DirectX::XMFLOAT2 callerPlace{}; // Only while the caller floats.
+  float callSeconds = 0.0F;        // Until Renn can call again.
+  Hearing hearing = Hearing::Nothing;
+  float listenFraction = 0.0F; // One when Suri has a whole line.
 
   std::vector<DangerMark> marks;
   std::vector<Shot> shots;
   std::vector<Burst> bursts;
 };
 
-/// Whether the world goes on. Where there is something to take home, also after the last Raider.
-[[nodiscard]] constexpr bool IsPlaying(const BattleSnapshot& _state) noexcept
+/// Whether the ship can do anything. Where there is an outpost to go back to, it goes on after the last Raider.
+[[nodiscard]] constexpr bool IsPlaying(Scenario _scenario, Outcome _outcome) noexcept
 {
-  return _state.outcome == Outcome::Fighting || (_state.outcome == Outcome::Won && HasSalvage(_state.scenario));
+  return _outcome == Outcome::Fighting || (_outcome == Outcome::Won && HasSalvage(_scenario));
+}
+[[nodiscard]] inline bool IsPlaying(const BattleSnapshot& _state) noexcept
+{
+  return IsPlaying(_state.scenario, _state.outcome);
 }
 
 } // namespace Game

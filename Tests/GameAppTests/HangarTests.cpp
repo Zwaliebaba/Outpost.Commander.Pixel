@@ -16,6 +16,7 @@ Game::BattleSnapshot AtHome(std::initializer_list<Game::FindKind> _stored)
   Game::BattleSnapshot state;
   state.outcome = Game::Outcome::Fighting;
   state.ship.flight.position = Game::DOCK_PLACE;
+  state.isDocked = true;
   for (const Game::FindKind kind : _stored)
   {
     state.finds[static_cast<std::size_t>(kind)].state = Game::FindState::Stored;
@@ -28,7 +29,7 @@ Game::BattleSnapshot AtHome(std::initializer_list<Game::FindKind> _stored)
 TEST_CLASS(HangarTests)
 {
 public:
-  TEST_METHOD(ItOpensWhenTheServerLetsTheShipInAndClosesWhenItLeaves)
+  TEST_METHOD(ItOpensWhenSomethingIsBroughtHomeAndClosesWhenTheShipLeaves)
   {
     Game::HangarView hangar;
     Game::BattleSnapshot state = AtHome({});
@@ -43,13 +44,16 @@ public:
     Assert::IsFalse(hangar.IsOpen()); // The same visit does not open it again.
     state.hangarVisits = 2;
     static_cast<void>(hangar.Step(state, {}));
-    state.ship.flight.position = Game::WRECK_PLACE;
+    state.isDocked = false;
     static_cast<void>(hangar.Step(state, {}));
     Assert::IsFalse(hangar.IsOpen());
-    state.ship.flight.position = Game::DOCK_PLACE;
+    state.isDocked = true;
     state.hangarVisits = 0; // Another game.
     static_cast<void>(hangar.Step(state, {}));
     Assert::IsFalse(hangar.IsOpen());
+    hangar.Open(); // From the station.
+    static_cast<void>(hangar.Step(state, {}));
+    Assert::IsTrue(hangar.IsOpen());
   }
 
   TEST_METHOD(UpAndDownSkipWhatIsNotThereAndEnterAsksForTheChange)

@@ -1,6 +1,6 @@
 # What the game remembers
 
-Status: proposed, 30 December 2026. **Full spoilers.** Makes sure every route through part 1 leads on, including the ones players find by themselves.
+Status: proposed, 31 December 2026, brought up to date with the new part 1 ([10-Part-1.md](10-Part-1.md)). **Full spoilers.** Makes sure every route through part 1 leads on, including the ones players find by themselves.
 
 ## Principle
 
@@ -11,10 +11,11 @@ The story depends on **what the player knows**, not on which mission they finish
 | Fact | Learned from | Also learned from | Needed for |
 |---|---|---|---|
 | **Courier lead** | Halden's card in the Lurker's wreck | The same card in the Lurker's abandoned hiding place, if you never fought it | Assignment 3 |
-| **Halden's warning** | The courier in the Graveyard | The archive in the Raider outpost | Understanding, not progress |
+| **Halden's warning** | The courier in the Graveyard | Its copy in the radio room | Understanding, not progress |
 | **Raider chart** | Boarding a disabled ship | A Raider navigation buoy on the Graveyard route | Assignment 5, unless you already found the outpost |
 | **The Raiders' plans** | The Raider outpost | — | Part 3 |
-| **The device** | The Raider outpost | The ruin, if you took the archive first | Part 2 |
+| **The crew is alive** | *Food for forty*, on the blockade | Raider lines in Suri's log, or the prisoner | Understanding, not progress |
+| **The device** | The Raider outpost | — | Part 2 |
 
 ## Assignment 2: every route and both answers
 
@@ -29,7 +30,7 @@ The story depends on **what the player knows**, not on which mission they finish
 | Your answer | What it gives |
 |---|---|
 | **Send it to Earth** | Farshield knows earlier. In assignment 12, help is already on its way |
-| **Keep it** | It opens a sealed store in the outpost, with one piece of equipment |
+| **Keep it** | It opens the stores, with one piece of equipment, and Halden's rooms. If it was sent, Ines gets them open once she has read the codes of the courier |
 
 Changing the locks is possible either way. It means the Raiders' own cards stop working when they attack the outpost later.
 
@@ -49,25 +50,25 @@ It can be found from assignment 3, and a good player will try. That must feel li
 
 | Taken during | What changes |
 |---|---|
-| **3** | The courier is still out there. The warning now reads as confirmation, and is the last word of part 1. The blockade never comes; the supply ship arrives with thanks instead |
+| **3** | The courier is still out there. The letter now reads as confirmation, and is still the first warning Earth gets. The blockade never comes; the supply ship arrives with thanks instead |
 | **4** | The blockade falls apart, because nobody supplies it. What is left is one short fight |
 | **5** | As written |
 
 The laboratory is built as soon as the device is home, whatever else is finished. The jump is available when the device is in the laboratory. The game then names what is still open in part 1, once, and leaves the choice to the player.
-
-**Device or archive first.** Taking the archive also gives the position of the drifting ruin. The way back takes twenty minutes at most, and the device is a mission item, so it cannot be lost.
 
 ## Setups and their payoffs
 
 | Setup | Paid off in |
 |---|---|
 | Burn marks inside the hangar | 3: "They know the codes." The locks let the Raiders in, with codes from a supply ship they had taken earlier |
-| Marrow finds the light switch | 3: he recognises the pilot's handwriting. 5: he recognises the scratches on the wall |
-| Halden's card, thirty years old | 5: taken from Halden as a prisoner |
-| "They are not here for us" | 5: the device |
-| *I told them it was broken* | Part 2: it works |
+| Marrow finds the light switch | 3: he recognises the pilot's handwriting. 4: he tells what he saw. 11: he goes in to get them out |
+| Halden's card | 11: you give it back |
+| "They are not here for us" | 4: the chart. They want Earth |
+| Forty made beds | 11: they are slept in again |
+| The first line Suri wrote down | 5: *The prisoners are still here* |
+| The missing pages | 4: they want to know where Earth is weak |
 | A quiet patch beside the outpost | After the device |
-| Who you left in command | 11: how the outpost held out |
+| Who you left in command, for three seconds | 9: how the outpost held out |
 
 ## What each crew member adds
 
@@ -81,4 +82,4 @@ The laboratory is built as soon as the device is home, whatever else is finished
 
 ## Later parts
 
-Assignments 6 to 13 are still outlines. They get tables like these after the first hour has been tested, because the test can change what they need. What is already fixed is the arrival after the jump, in [07-Story-and-Crew.md](07-Story-and-Crew.md).
+Assignments 6 to 13 are still outlines. Part 2 is written out in [27-Part-2.md](27-Part-2.md). Tables like these follow after the first hour has been tested, because the test can change what they need.

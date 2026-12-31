@@ -107,20 +107,14 @@ void AddBox(Canvas& _canvas, const Box& _box, Tint _frame)
   _canvas.AddBar({_box.left + 1, _box.top + 1}, _box.right - _box.left - 2, _box.bottom - _box.top - 2, BOX_COLOR);
 }
 
-/// Breaks a text between words where it gets too wide. Returns the height below it.
+/// Returns the height below it.
 std::int32_t AddWrapped(Canvas& _canvas, const Alphabet& _alphabet, std::string_view _text, const XMINT2& _topLeft, std::int32_t _width,
                         Tint _tint)
 {
   std::int32_t y = _topLeft.y;
-  while (!_text.empty())
+  for (const std::string_view line : WrapText(_alphabet, _text, _width))
   {
-    std::size_t length = _text.size();
-    while (TextWidth(_alphabet, _text.substr(0, length)) > _width && _text.rfind(' ', length - 1) != std::string_view::npos)
-    {
-      length = _text.rfind(' ', length - 1);
-    }
-    _canvas.AddText(_alphabet, _text.substr(0, length), {_topLeft.x, y}, _tint);
-    _text.remove_prefix(std::min(length + 1, _text.size()));
+    _canvas.AddText(_alphabet, line, {_topLeft.x, y}, _tint);
     y += LINE_HEIGHT;
   }
   return y;
@@ -145,18 +139,23 @@ CombatShip Changed(const CombatShip& _ship, FindKind _kind) noexcept
 
 } // namespace
 
+void HangarView::Open() noexcept
+{
+  m_isOpen = true;
+  m_openSeconds = 0.0F;
+}
+
 std::uint8_t HangarView::Step(const BattleSnapshot& _state, const HangarInput& _input)
 {
-  const bool isLetIn = _state.hangarVisits != m_visits && _state.hangarVisits != 0; // Zero is another game that has just begun.
+  const bool hasUnloaded = _state.hangarVisits != m_visits && _state.hangarVisits != 0; // Zero is another game that has just begun.
   m_visits = _state.hangarVisits;
-  if (isLetIn && !m_isOpen)
-  {
-    m_isOpen = true;
-    m_openSeconds = 0.0F;
-  }
-  else if (_input.leaves || !IsAtDock(_state.ship.flight) || _state.outcome == Outcome::Lost)
+  if (_input.leaves || !_state.isDocked)
   {
     m_isOpen = false;
+  }
+  else if (hasUnloaded)
+  {
+    Open();
   }
   if (!m_isOpen)
   {
@@ -213,7 +212,7 @@ void HangarView::Draw(Canvas& _canvas, const BattleSnapshot& _state) const
   _canvas.AddBar({0, 0}, SCREEN_WIDTH, BAR_HEIGHT, HEAD_COLOR);
   _canvas.AddText(_canvas.Large(), "Hangar", {INSET, 6}, QUEST_COLOR);
   _canvas.AddText(_canvas.Small(), std::format("Wren, level {}", _state.ship.progress.level), {74, 7}, QUIET_TEXT_COLOR);
-  _canvas.AddTextRight(_canvas.Small(), "Esc or W: back to the ship", {SCREEN_WIDTH - INSET, 7}, QUIET_TEXT_COLOR);
+  _canvas.AddTextRight(_canvas.Small(), "Esc: the station   W: back into the ship", {SCREEN_WIDTH - INSET, 7}, QUIET_TEXT_COLOR);
   DrawList(_canvas, _state);
   DrawShip(_canvas, _state);
   DrawDetails(_canvas, _state);

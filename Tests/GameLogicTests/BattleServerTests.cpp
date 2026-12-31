@@ -178,30 +178,30 @@ public:
     auto [here, there] = Neuron::LocalLink::CreatePair();
     server.Add(std::move(there));
     Assert::IsFalse(listen(*here, server).isIntroduced);
-    here->Send(Game::WriteIntroduction(progress, belongings));
+    here->Send(Game::WriteIntroduction(progress, belongings, {}));
     const Game::SnapshotPacket introduced = listen(*here, server);
     Assert::IsTrue(introduced.isIntroduced && introduced.snapshot.ship.progress == progress);
     Assert::IsTrue(Game::BelongingsIn(introduced.snapshot.finds) == belongings && introduced.snapshot.ship.fitted == belongings.fitted);
     Assert::AreEqual(115.0F, introduced.snapshot.ship.hull, 0.01F);
-    here->Send(Game::WriteIntroduction({}, {})); // Only once.
+    here->Send(Game::WriteIntroduction({}, {}, {})); // Only once.
     Assert::IsTrue(listen(*here, server).snapshot.ship.progress == progress);
 
     auto [cheater, seat] = Neuron::LocalLink::CreatePair();
     server.Add(std::move(seat));
-    cheater->Send(Game::WriteIntroduction(impossible, {}));
+    cheater->Send(Game::WriteIntroduction(impossible, {}, {}));
     Assert::IsTrue(listen(*cheater, server).snapshot.ship.progress == Game::Progress{});
 
     // Two at one place, from somebody who has learned nothing impossible.
     auto [collector, collectorSeat] = Neuron::LocalLink::CreatePair();
     server.Add(std::move(collectorSeat));
-    collector->Send(Game::WriteIntroduction(progress, {.stored = {}, .fitted = Game::FindSet::FromBits(0b11)}));
+    collector->Send(Game::WriteIntroduction(progress, {.stored = {}, .fitted = Game::FindSet::FromBits(0b11)}, {}));
     Assert::IsTrue(listen(*collector, server).snapshot.ship.fitted.IsEmpty());
 
     auto [late, lateSeat] = Neuron::LocalLink::CreatePair(); // Nobody grows stronger in the middle of a fight.
     server.Add(std::move(lateSeat));
     late->Send(Game::WriteCommands({.firstNumber = 1, .commands = {Game::BattleCommand{}}}));
     static_cast<void>(listen(*late, server));
-    late->Send(Game::WriteIntroduction(progress, belongings));
+    late->Send(Game::WriteIntroduction(progress, belongings, {}));
     Assert::IsTrue(listen(*late, server).snapshot.ship.progress == Game::Progress{});
   }
 

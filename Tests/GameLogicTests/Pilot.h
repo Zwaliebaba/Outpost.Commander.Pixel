@@ -291,6 +291,14 @@ public:
 
   Game::BattleCommand Decide(const Game::BattleSnapshot& _state, std::span<const Game::Rock> _rocks)
   {
+    if (_state.isDocked)
+    {
+      const std::optional<Game::FindKind> toFit = ToFit(_state);
+      Game::BattleCommand command;
+      command.changedFind = toFit.has_value() ? static_cast<std::uint8_t>(*toFit) : Game::NO_FIND;
+      command.story.action = toFit.has_value() ? Game::StoryAction::None : Game::StoryAction::Leave;
+      return command;
+    }
     const auto stateOf = [&](Game::FindKind _kind) { return _state.finds[static_cast<std::size_t>(_kind)].state; };
     const auto isOutside = [&](Game::FindKind _kind)
     { return stateOf(_kind) == Game::FindState::Unknown || stateOf(_kind) == Game::FindState::Floating; };
@@ -303,16 +311,9 @@ public:
       goal = find.state == Game::FindState::Unknown ? Game::FIND_PLACES[static_cast<std::size_t>(*next)] : find.position;
       reachUnits = Game::WORK_REACH_UNITS;
     }
-    else if (_state.ship.holdCount == 0)
+    else if (_state.ship.holdCount == 0 && !ToFit(_state).has_value())
     {
-      const auto isForAnEmptyPlace = [&](Game::FindKind _kind)
-      { return stateOf(_kind) == Game::FindState::Stored && !_state.ship.fitted.At(Game::FitPlaceOf(_kind)).has_value(); };
-      const auto toFit = std::ranges::find_if(m_wanted, isForAnEmptyPlace);
-      if (toFit == m_wanted.end())
-      {
-        return m_pilot.Decide(_state, _rocks);
-      }
-      command.changedFind = static_cast<std::uint8_t>(*toFit);
+      return m_pilot.Decide(_state, _rocks);
     }
     if (DistanceBetween(goal, _state.ship.flight.position) < reachUnits * 0.7F)
     {
@@ -331,6 +332,18 @@ public:
   }
 
 private:
+  /// What lies in storage while its place on the ship is empty.
+  [[nodiscard]] std::optional<Game::FindKind> ToFit(const Game::BattleSnapshot& _state) const
+  {
+    const auto isForAnEmptyPlace = [&](Game::FindKind _kind)
+    {
+      return _state.finds[static_cast<std::size_t>(_kind)].state == Game::FindState::Stored &&
+             !_state.ship.fitted.At(Game::FitPlaceOf(_kind)).has_value();
+    };
+    const auto toFit = std::ranges::find_if(m_wanted, isForAnEmptyPlace);
+    return toFit != m_wanted.end() ? std::optional{*toFit} : std::nullopt;
+  }
+
   std::vector<Game::FindKind> m_wanted;
   TurningKeys m_keys;
   Pilot m_pilot;

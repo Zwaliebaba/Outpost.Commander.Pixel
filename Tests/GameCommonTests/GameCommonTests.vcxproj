@@ -95,6 +95,7 @@
     <ClCompile Include="BattleWireTests.cpp" />
     <ClCompile Include="AbilitiesTests.cpp" />
     <ClCompile Include="ProgressTests.cpp" />
+    <ClCompile Include="StoryTests.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="pch.h" />

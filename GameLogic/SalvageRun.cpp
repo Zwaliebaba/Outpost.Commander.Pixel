@@ -19,7 +19,6 @@ namespace
 
 // Starting values, meant to be changed while playing.
 constexpr float TAKE_SECONDS = 2.5F;
-constexpr float ENTER_SECONDS = 1.0F;
 constexpr float RECOGNIZED_UNITS = 230.0F; // About as far as the screen shows.
 constexpr float STARTLED_SECONDS = 0.5F;   // After a hit the cable starts over.
 
@@ -60,8 +59,12 @@ void SalvageRun::DropLast(const XMFLOAT2& _place) noexcept
   }
 }
 
-void SalvageRun::EnterHangar() noexcept
+void SalvageRun::Unload() noexcept
 {
+  if (CountIn(m_finds, FindState::Carried) == 0)
+  {
+    return;
+  }
   for (Find& find : m_finds)
   {
     if (find.state == FindState::Carried)
@@ -70,7 +73,6 @@ void SalvageRun::EnterHangar() noexcept
     }
   }
   ++m_hangarVisits;
-  m_hasEntered = true;
 }
 
 void SalvageRun::Change(FindKind _kind) noexcept
@@ -129,23 +131,11 @@ SalvageEvent SalvageRun::Step(CombatShip& _ship, const BattleCommand& _command, 
   {
     DropLast(_ship.flight.position);
   }
-  const bool isAtDock = IsAtDock(_ship.flight);
-  if (isAtDock && _command.changedFind < FIND_COUNT)
-  {
-    Change(static_cast<FindKind>(_command.changedFind));
-  }
-  m_hasEntered = m_hasEntered && _command.work;
   const float speed = XMVectorGetX(XMVector2Length(XMLoadFloat2(&_ship.flight.velocity)));
   const bool isWorking = _command.work && speed < WORK_SPEED_UNITS_PER_SECOND && _ship.sinceHurtSeconds > STARTLED_SECONDS;
   const std::size_t inReach = FindInReach(_ship.flight, m_finds);
-  if (isWorking && isAtDock && !m_hasEntered)
-  {
-    if (Work(ENTER_SECONDS))
-    {
-      EnterHangar();
-    }
-  }
-  else if (isWorking && !isAtDock && inReach < FIND_COUNT && CountIn(m_finds, FindState::Carried) < HOLD_SIZE)
+  // In front of the station the crew goes inside first.
+  if (isWorking && !IsAtDock(_ship.flight) && inReach < FIND_COUNT && CountIn(m_finds, FindState::Carried) < HOLD_SIZE)
   {
     if (Work(TAKE_SECONDS))
     {
@@ -163,6 +153,17 @@ SalvageEvent SalvageRun::Step(CombatShip& _ship, const BattleCommand& _command, 
   }
   Load(_ship);
   return event;
+}
+
+void SalvageRun::StepInHangar(CombatShip& _ship, const BattleCommand& _command) noexcept
+{
+  m_workFraction = 0.0F;
+  Unload();
+  if (_command.changedFind < FIND_COUNT)
+  {
+    Change(static_cast<FindKind>(_command.changedFind));
+  }
+  Load(_ship);
 }
 
 void SalvageRun::LoseShip(const XMFLOAT2& _place) noexcept

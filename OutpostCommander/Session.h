@@ -19,9 +19,11 @@ public:
   static constexpr std::uint16_t PORT = 27437; // Below 49152, where Windows hands ports out and sets whole blocks of them aside.
 
   /// For a commander who has come this far.
-  explicit Session(const Game::CommanderRecord& _record);
+  explicit Session(const Game::CommanderRecord& _record, const Game::Story& _story = {});
 
   void PlayAlone(Game::Scenario _scenario);
+  /// Alone, from the first evening on. The levels stay.
+  void StartStoryOver();
   /// Goes on alone, but others can join. Says why in the notes when that is impossible.
   void BeServer();
   void Join(const std::string& _address);
@@ -38,6 +40,11 @@ public:
   {
     return {.progress = m_client->Learned(), .belongings = m_client->Owned()};
   }
+  /// How far the commander is in the story by now.
+  [[nodiscard]] const Game::Story& Known() const noexcept
+  {
+    return m_client->Known();
+  }
   /// What there is to tell about the connection. Empty when playing alone with nothing changed.
   [[nodiscard]] std::vector<std::string> Notes() const;
 
@@ -53,6 +60,7 @@ private:
   void ApplyTrouble() noexcept;
 
   Game::CommanderRecord m_record; // When the last game began.
+  Game::Story m_story;            // This too.
   Place m_place = Place::Alone;
   Game::Scenario m_scenario = Game::Scenario::Salvage;
   Neuron::TickClock m_clock;

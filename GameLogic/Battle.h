@@ -5,6 +5,7 @@
 #include "Raider.h"
 #include "RockField.h"
 #include "SalvageRun.h"
+#include "StoryRun.h"
 
 #include <DirectXMath.h>
 
@@ -35,9 +36,9 @@ public:
   /// Gives a new commander a ship. Returns their place in the list of commands, or nothing when the fight is full.
   [[nodiscard]] std::optional<std::size_t> Join();
   void Leave(std::size_t _index) noexcept;
-  /// How far a commander had come before this fight, and what they own. Before the first key the Raiders of the round are chosen again to
-  /// suit them.
-  void Introduce(std::size_t _index, const Progress& _progress, const Belongings& _belongings = {});
+  /// How far a commander had come before this fight, what they own and what they know. Before the first key the Raiders of the round are
+  /// chosen again to suit them.
+  void Introduce(std::size_t _index, const Progress& _progress, const Belongings& _belongings = {}, const Story& _story = {});
 
   /// Plays one tick. The command of a place where nobody sits is ignored.
   void Step(std::span<const BattleCommand, MAX_COMMANDERS> _commands);
@@ -63,6 +64,7 @@ private:
   {
     CombatShip ship;
     SalvageRun salvage;
+    StoryRun story;
     std::array<Track, RAIDER_COUNT> tracks{};
     std::array<bool, RAIDER_KIND_COUNT> understands{}; // For each RaiderKind. A new ship or a new fight does not change it.
     bool isPresent = false;                            // Somebody sits here.
@@ -92,6 +94,8 @@ private:
   [[nodiscard]] DirectX::XMFLOAT2 EntranceTo(const DirectX::XMFLOAT2& _place) const noexcept;
   [[nodiscard]] bool IsFarFromAll(const DirectX::XMFLOAT2& _place) const noexcept;
   void PlaceFighters();
+  /// The station, the caller, and what is heard and said with it.
+  void StepStory(std::size_t _index, const BattleCommand& _command);
   /// The Raider that the commander selected, when they see it.
   [[nodiscard]] std::optional<AimTarget> SelectedTarget(const Commander& _commander, const BattleCommand& _command) const noexcept;
   void StepAbilities(std::size_t _index, const BattleCommand& _command);
@@ -122,6 +126,11 @@ private:
   [[nodiscard]] bool IsFlying(std::size_t _index) const noexcept
   {
     return m_commanders[_index].isPresent && !m_commanders[_index].isLost;
+  }
+  /// Flying, and not in the station.
+  [[nodiscard]] bool IsOutside(std::size_t _index) const noexcept
+  {
+    return IsFlying(_index) && !m_commanders[_index].story.IsDocked();
   }
 
   std::vector<Rock> m_rocks;

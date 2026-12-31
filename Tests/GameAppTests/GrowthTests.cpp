@@ -141,7 +141,8 @@ public:
       {
         Game::Progress progress;
         Game::Belongings belongings;
-        Assert::IsTrue(Game::ReadIntroduction(message, progress, belongings) && progress == Experienced() &&
+        Game::Story story;
+        Assert::IsTrue(Game::ReadIntroduction(message, progress, belongings, story) && progress == Experienced() &&
                        belongings == Everything().belongings); // And no command before it.
         ++introductionCount;
       }

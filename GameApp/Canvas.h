@@ -36,6 +36,9 @@ inline constexpr Neuron::Tint COLD_COLOR{92, 140, 255, 255};
 inline constexpr Neuron::Tint WARM_COLOR{255, 206, 84, 255};
 inline constexpr Neuron::Tint HOT_COLOR{255, 112, 48, 255};
 
+/// Breaks a text into lines that are no wider than this, between its words.
+[[nodiscard]] std::vector<std::string_view> WrapText(const Alphabet& _alphabet, std::string_view _text, std::int32_t _widthPixels);
+
 /// The sprites of one frame, and how to add pictures, bars and letters to them. Every screen of the game is drawn on one.
 class Canvas
 {

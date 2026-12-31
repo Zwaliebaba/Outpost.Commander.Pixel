@@ -4,6 +4,7 @@
 #include "Progress.h"
 #include "RockField.h"
 #include "Salvage.h"
+#include "Story.h"
 
 #include <DirectXMath.h>
 
@@ -49,6 +50,8 @@ struct BattleCommand
   bool isConsidering = false;             // The scanner looks closer at the selected contact.
   Ability pressedAbility = Ability::None; // In this tick. It is remembered for a moment when it comes a little early.
   std::uint8_t changedFind = NO_FIND;     // In the hangar: the number of the find to put on the ship, or to take off it.
+  bool callsRaider = false;               // Renn calls the selected contact over, when he has something to call with.
+  StoryCommand story{};                   // What the commander does in the station.
 };
 
 enum class HeatState : std::uint8_t
@@ -125,6 +128,8 @@ struct CombatShip
 
 /// True when the commander does anything at all. The first time, the fight begins.
 [[nodiscard]] bool HasAnyKey(const BattleCommand& _command) noexcept;
+/// What is left of a command while its commander is in the station and nobody is at the controls.
+[[nodiscard]] BattleCommand CommandInStation(const BattleCommand& _command, const ShipState& _ship) noexcept;
 
 /// What the guns fire at.
 struct AimTarget

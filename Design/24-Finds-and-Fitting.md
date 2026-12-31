@@ -157,7 +157,7 @@ Step 1, on 31 December 2026. How it is made is in [ADR-018](ADR/ADR-018-finds-st
 **What differs from the plan:**
 
 - **The Deep shield adds 40** instead of doubling the shield, for the reason above.
-- **The hangar opens after one second of F,** and compares the ship with and without the selected find in numbers. Two clicks do the same as Enter.
+- **The hangar is a room of the station** ([28-First-Evening.md](28-First-Evening.md)). F at the dock takes you inside, and the screen opens by itself when you bring something home, or with H. It compares the ship with and without the selected find in numbers. Two clicks do the same as Enter.
 - **The third Raider keeps the round open.** Whoever goes home with two finds has met two Raiders. The last one comes with the third find, now or on the next trip. When nothing is left to take, all three wait at their posts.
 - **After the last Raider the world keeps going** until R, so what is still outside can be fetched. R starts the next round: the wreck again has everything that you do not own.
 - **What still floats when you close the game lies in the wreck again** the next time. Nothing is lost for good, and the file only knows what is at home or on the ship.

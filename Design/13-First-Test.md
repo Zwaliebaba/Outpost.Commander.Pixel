@@ -69,8 +69,8 @@ You fly to a signal between the rocks and find six things that still work. Each 
 
 | Key | What it does |
 |---|---|
-| F, held | The ship brakes. The crew takes the find in reach (2.5 seconds), or opens the hangar at home (1 second), where everything on board goes into storage. A hit makes it start over |
-| In the hangar | Up, down or a click chooses a find. Enter, or another click, puts it on the ship or takes it off. Esc or W goes back |
+| F, held | The ship brakes. The crew takes the find in reach (2.5 seconds), or takes you into the station at home (0.8 seconds, the first time 2.5 for the generator), where everything on board goes into storage. A hit makes it start over |
+| H, in the station | Opens the hangar, where you choose what is on the ship. It opens by itself when you bring something home. Up, down or a click chooses a find. Enter, or another click, puts it on the ship or takes it off. Esc goes back to the station, W into the ship |
 | G | Drops what was taken last, at once. It floats there until you fetch it |
 | R | After losing the ship: a new Wren at home. What the old one carried or had fitted floats where it fell. After the last Raider: the next round, where the wreck has everything again that you do not own |
 | F1 | Starts over |

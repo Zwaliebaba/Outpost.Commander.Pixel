@@ -81,11 +81,17 @@ public:
     Game::Belongings belongings;
     belongings.stored.Add(Game::FindKind::Plate);
     belongings.fitted.Add(Game::FindKind::DeepShield);
-    const std::vector<std::byte> bytes = Game::WriteIntroduction(progress, belongings);
+    Game::Story story;
+    story.isPowered = true;
+    story.Learn(Game::Word::DutyList);
+    story.Ask(Game::Person::Marrow, Game::Word::DutyList);
+    const std::vector<std::byte> bytes = Game::WriteIntroduction(progress, belongings, story);
     Game::Progress read;
     Game::Belongings readBelongings;
-    Assert::IsTrue(Game::ReadIntroduction(bytes, read, readBelongings) && read == progress && readBelongings == belongings);
-    Assert::IsFalse(Game::ReadIntroduction(std::span(bytes).first(bytes.size() - 1), read, readBelongings));
+    Game::Story readStory;
+    Assert::IsTrue(Game::ReadIntroduction(bytes, read, readBelongings, readStory) && read == progress && readStory == story);
+    Assert::IsTrue(readBelongings == belongings);
+    Assert::IsFalse(Game::ReadIntroduction(std::span(bytes).first(bytes.size() - 1), read, readBelongings, readStory));
     Game::CommandPacket commands;
     Assert::IsFalse(Game::ReadCommands(bytes, commands));
   }

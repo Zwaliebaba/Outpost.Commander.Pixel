@@ -15,6 +15,7 @@ using DirectX::XMVECTOR;
 using DirectX::XMVector2Length;
 using DirectX::XMVector2Normalize;
 using DirectX::XMVector2Orthogonal;
+using DirectX::XMVectorAdd;
 using DirectX::XMVectorGetX;
 using DirectX::XMVectorMultiplyAdd;
 using DirectX::XMVectorReplicate;
@@ -143,8 +144,17 @@ void StepShipFlight(CombatShip& _ship, const BattleCommand& _command, std::span<
 bool HasAnyKey(const BattleCommand& _command) noexcept
 {
   const FlightInput& input = _command.input;
-  return _command.pressedAbility != Ability::None || _command.fire || _command.burst || input.thrust || input.brake || input.reverse ||
-         input.slideLeft || input.slideRight;
+  return _command.pressedAbility != Ability::None || _command.fire || _command.burst || _command.work || input.thrust || input.brake ||
+         input.reverse || input.slideLeft || input.slideRight;
+}
+
+BattleCommand CommandInStation(const BattleCommand& _command, const ShipState& _ship) noexcept
+{
+  BattleCommand command;
+  XMStoreFloat2(&command.aimPosition, XMVectorAdd(XMLoadFloat2(&_ship.position), DirectionOf(_ship.headingRadians)));
+  command.story = _command.story;
+  command.changedFind = _command.changedFind;
+  return command;
 }
 
 float CombatShip::FullHull() const noexcept

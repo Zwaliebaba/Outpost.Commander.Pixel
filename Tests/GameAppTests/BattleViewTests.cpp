@@ -4,10 +4,11 @@
 #include "FrameCapture.h"
 #include "GameTextures.h"
 #include "SalvageTexts.h"
+#include "StoryTexts.h"
+#include "TestTextures.h"
 
 #include <algorithm>
 #include <cstddef>
-#include <filesystem>
 #include <set>
 #include <string>
 #include <vector>
@@ -16,31 +17,6 @@ using namespace Microsoft::VisualStudio::CppUnitTestFramework;
 
 namespace GameAppTests
 {
-
-namespace
-{
-
-std::filesystem::path ModuleDirectory(HMODULE _module)
-{
-  std::vector<wchar_t> modulePath(MAX_PATH);
-  while (true)
-  {
-    const DWORD length = GetModuleFileNameW(_module, modulePath.data(), static_cast<DWORD>(modulePath.size()));
-    Assert::IsTrue(length > 0);
-    if (length < static_cast<DWORD>(modulePath.size()))
-    {
-      return std::filesystem::path(std::wstring(modulePath.data(), length)).parent_path();
-    }
-    modulePath.resize(modulePath.size() * 2);
-  }
-}
-
-Game::GameTextures LoadTextures()
-{
-  return Game::LoadGameTextures(ModuleDirectory(NeuronClientTests::ThisLibrary()) / L"Assets" / L"Textures");
-}
-
-} // namespace
 
 TEST_CLASS(BattleViewTests)
 {
@@ -265,11 +241,13 @@ public:
     state.ship.holdCount = 1;
     Assert::IsTrue(Game::QuestText(state) == "Take another, or bring them home");
     state.ship.flight.position = Game::DOCK_PLACE;
+    Assert::IsTrue(Game::WorkPrompt(state).empty()); // The generator comes first.
+    state.story.isPowered = true;
     Assert::IsTrue(Game::WorkPrompt(state) == "Hold F: unload");
     state.ship.holdCount = 0;
     Assert::IsTrue(Game::WorkPrompt(state).empty());
     state.finds[0].state = Game::FindState::Stored;
-    Assert::IsTrue(Game::WorkPrompt(state) == "Hold F: hangar");
+    Assert::IsTrue(Game::WorkPrompt(state).empty() && Game::StoryPrompt(state) == "Hold F: go inside");
     Assert::IsTrue(Game::QuestText(state) == "Search the wreck  5 left");
     state.finds[1] = {.state = Game::FindState::Floating, .position = {300.0F, 300.0F}};
     Assert::IsTrue(Game::QuestText(state) == "Fetch what you left behind  1");

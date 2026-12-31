@@ -26,8 +26,10 @@ public:
   /// With what the commander brought along.
   explicit SalvageRun(const Belongings& _belongings) noexcept;
 
-  /// Plays one tick: the cable, the hangar, and dropping what was taken last.
+  /// Plays one tick outside: the cable, and dropping what was taken last.
   SalvageEvent Step(CombatShip& _ship, const BattleCommand& _command, std::span<const Rock> _rocks) noexcept;
+  /// Plays one tick in the station: whatever is in the hold goes into storage, and the commander changes what is on the ship.
+  void StepInHangar(CombatShip& _ship, const BattleCommand& _command) noexcept;
   /// The ship is gone. Everything that was in it and on it floats where it was.
   void LoseShip(const DirectX::XMFLOAT2& _place) noexcept;
   /// What was in the hold is in storage, and whatever still floats lies in the wreck again.
@@ -41,12 +43,12 @@ public:
   }
   /// Whether something still lies in the wreck that nobody touched in this round.
   [[nodiscard]] bool HasMoreInWreck() const noexcept;
-  /// From zero to one, while the cable or the hangar is at work.
+  /// From zero to one, while the cable is at work.
   [[nodiscard]] float WorkFraction() const noexcept
   {
     return m_workFraction;
   }
-  /// How often the hangar let this ship in. It starts over after 255.
+  /// How often this ship brought something home. It starts over after 255.
   [[nodiscard]] std::uint8_t HangarVisits() const noexcept
   {
     return m_hangarVisits;
@@ -55,7 +57,7 @@ public:
 private:
   void LookForWreck(const CombatShip& _ship, std::span<const Rock> _rocks) noexcept;
   void DropLast(const DirectX::XMFLOAT2& _place) noexcept;
-  void EnterHangar() noexcept;
+  void Unload() noexcept;
   /// From storage to its place on the ship, or back. What was at that place goes into storage.
   void Change(FindKind _kind) noexcept;
   [[nodiscard]] bool Work(float _seconds) noexcept;
@@ -64,7 +66,6 @@ private:
   FindSet m_taken; // In this round.
   float m_workFraction = 0.0F;
   std::uint8_t m_hangarVisits = 0;
-  bool m_hasEntered = false; // Since the key went down. The hangar opens once for each press.
 };
 
 } // namespace Game

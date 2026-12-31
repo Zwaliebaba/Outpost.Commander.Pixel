@@ -100,9 +100,13 @@ public:
     HoldWork(TAKE_SECONDS);
     Press({});
   }
+  void GoInside(const Game::BattleCommand& _command)
+  {
+    m_run.StepInHangar(ship, _command);
+  }
   void Change(FindKind _kind)
   {
-    Press({.input = {}, .changedFind = static_cast<std::uint8_t>(_kind)});
+    GoInside({.input = {}, .changedFind = static_cast<std::uint8_t>(_kind)});
   }
   [[nodiscard]] FindState StateOf(FindKind _kind) const
   {
@@ -225,27 +229,26 @@ public:
     }
   }
 
-  TEST_METHOD(TheHangarTakesEverythingInOnceForEachPress)
+  TEST_METHOD(TheStationTakesEverythingInAndTheDockAloneDoesNot)
   {
     Workshop shop;
     shop.Take(FindKind::Scanner);
     shop.Take(FindKind::Afterburner);
     shop.ship.flight.position = Game::DOCK_PLACE;
     shop.HoldWork(5.0F);
+    Assert::IsTrue(shop.StateOf(FindKind::Scanner) == FindState::Carried && shop.ship.holdCount == 2);
+    shop.GoInside({});
+    shop.GoInside({});
     Assert::IsTrue(shop.StateOf(FindKind::Scanner) == FindState::Stored && shop.StateOf(FindKind::Afterburner) == FindState::Stored);
     Assert::IsTrue(shop.ship.holdCount == 0 && shop.ship.fitted.IsEmpty() && shop.Run().HangarVisits() == 1);
-    shop.Press({});
-    shop.HoldWork(1.1F);
-    Assert::IsTrue(shop.Run().HangarVisits() == 2);
   }
 
-  TEST_METHOD(FindsAreChangedOnlyAtTheDockAndEachPlaceHoldsOne)
+  TEST_METHOD(FindsAreChangedOnlyInTheStationAndEachPlaceHoldsOne)
   {
     Workshop shop({.stored = Game::FindSet::FromBits(0xFF), .fitted = {}});
-    shop.ship.flight.position = Game::WRECK_PLACE;
-    shop.Change(FindKind::Scanner);
-    Assert::IsTrue(shop.ship.fitted.IsEmpty());
     shop.ship.flight.position = Game::DOCK_PLACE;
+    shop.Press({.input = {}, .changedFind = static_cast<std::uint8_t>(FindKind::Scanner)});
+    Assert::IsTrue(shop.ship.fitted.IsEmpty());
     for (std::size_t i = 0; i < Game::FIND_COUNT; ++i)
     {
       shop.Change(static_cast<FindKind>(i));
@@ -256,7 +259,7 @@ public:
                    shop.ship.fitted.At(Game::FitPlace::Nose) == FindKind::ShortCannon);
     shop.Change(FindKind::ShortCannon); // Again: off.
     Assert::IsFalse(shop.ship.fitted.At(Game::FitPlace::Nose).has_value());
-    shop.Press({.input = {}, .changedFind = 200}); // No such find.
+    shop.GoInside({.input = {}, .changedFind = 200}); // No such find.
     Assert::IsTrue(shop.ship.fitted.Has(FindKind::DeepShield));
   }
 

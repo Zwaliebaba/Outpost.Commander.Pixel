@@ -1,0 +1,85 @@
+#pragma once
+
+#include "CombatShip.h"
+#include "Story.h"
+
+#include <DirectXMath.h>
+
+#include <array>
+#include <cstddef>
+#include <span>
+
+namespace Game
+{
+
+/// The story of one commander while they play: the generator, the station, the caller, and what Suri hears. It decides everything that
+/// Story remembers.
+class StoryRun
+{
+public:
+  /// Goes on where the commander was.
+  void Continue(const Story& _story) noexcept;
+  /// New Raiders, and a new ship outside.
+  void BeginRound() noexcept;
+
+  /// Plays one tick: holding F, and what the commander does in the station. While the crew is busy with a find, everything else waits.
+  void Step(CombatShip& _ship, const BattleCommand& _command, bool _isCrewBusy) noexcept;
+  /// A Raider that this commander hit is destroyed. The first one leaves its caller there.
+  void LeaveCaller(const DirectX::XMFLOAT2& _place) noexcept;
+  /// How far away each Raider is that talks now, and whether the ship is so silent that Suri can listen. It has to go on for a while, and
+  /// each Raider says one thing in a round.
+  void Listen(std::span<const float> _distancesUnits, bool _isSilent) noexcept;
+  /// Renn calls. Returns false when he has nothing to call with, or has to wait.
+  [[nodiscard]] bool Call() noexcept;
+
+  [[nodiscard]] const Story& Known() const noexcept
+  {
+    return m_story;
+  }
+  [[nodiscard]] bool IsDocked() const noexcept
+  {
+    return m_isDocked;
+  }
+  /// Only while it floats.
+  [[nodiscard]] const DirectX::XMFLOAT2& CallerPlace() const noexcept
+  {
+    return m_callerPlace;
+  }
+  /// From zero to one, while F is held.
+  [[nodiscard]] float WorkFraction() const noexcept
+  {
+    return m_workFraction;
+  }
+  [[nodiscard]] Hearing Heard() const noexcept
+  {
+    return m_hearing;
+  }
+  /// From zero to one, while Suri listens to a line.
+  [[nodiscard]] float ListenFraction() const noexcept
+  {
+    return m_listenFraction;
+  }
+  /// Until Renn can call again.
+  [[nodiscard]] float CallSeconds() const noexcept
+  {
+    return m_callSeconds;
+  }
+
+private:
+  static constexpr std::size_t VOICE_COUNT = 8; // More than there are Raiders in a round.
+
+  void StepInStation(const StoryCommand& _command) noexcept;
+  void Give(Person _person) noexcept;
+  [[nodiscard]] bool Work(float _seconds) noexcept;
+
+  Story m_story;
+  bool m_isDocked = false;
+  DirectX::XMFLOAT2 m_callerPlace{};
+  float m_workFraction = 0.0F;
+  float m_callSeconds = 0.0F;
+  Hearing m_hearing = Hearing::Nothing;
+  float m_listenFraction = 0.0F;
+  std::array<float, VOICE_COUNT> m_listenSeconds{}; // Below zero: it has said its line.
+};
+
+} // namespace Game

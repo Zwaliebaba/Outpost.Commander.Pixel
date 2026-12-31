@@ -5,6 +5,7 @@
 #include "Obstacles.h"
 #include "SalvageTexts.h"
 #include "SkillTexts.h"
+#include "StoryTexts.h"
 
 #include <format>
 
@@ -97,6 +98,7 @@ void FightLog::Step(const BattleSnapshot& _state, const LogFrame& _frame)
   }
   StepProgress(_state);
   StepFinds(_state);
+  StepStory(_state);
   if (_frame.targetIndex != m_targetBefore)
   {
     Note(std::format("SELECT   {}", DescribeTarget(_state, _frame.targetIndex)));
@@ -182,6 +184,40 @@ void FightLog::StepFinds(const BattleSnapshot& _state)
     {
       Note(std::format("FIND     {}: {}. {} in the hold, shield up to {:.0f}", TextOf(static_cast<FindKind>(i)).name,
                        NAMES[static_cast<std::size_t>(now)], _state.ship.holdCount, _state.ship.FullShield()));
+    }
+  }
+}
+
+void FightLog::StepStory(const BattleSnapshot& _state)
+{
+  const Story& now = _state.story;
+  const Story& before = m_before.story;
+  if (_state.isDocked != m_before.isDocked)
+  {
+    Note(std::format("STORY    {}", _state.isDocked ? "goes into the station" : "leaves the station"));
+  }
+  if (now.caller != before.caller)
+  {
+    constexpr std::array<std::string_view, 5> CALLERS{"nowhere", "left by a Raider", "on board", "given to Suri", "given to Renn"};
+    Note(std::format("STORY    the caller: {}", CALLERS[static_cast<std::size_t>(now.caller)]));
+  }
+  if (now.lineCount != before.lineCount)
+  {
+    Note(std::format("STORY    lines heard: {}", now.lineCount));
+  }
+  for (std::size_t word = 0; word < WORD_COUNT; ++word)
+  {
+    const Word about = static_cast<Word>(word);
+    if (now.Knows(about) && !before.Knows(about))
+    {
+      Note(std::format("STORY    knows: {}", NameOf(about)));
+    }
+    for (std::size_t person = 0; person < PERSON_COUNT; ++person)
+    {
+      if (now.HasAsked(static_cast<Person>(person), about) && !before.HasAsked(static_cast<Person>(person), about))
+      {
+        Note(std::format("STORY    asks {} about: {}", NameOf(static_cast<Person>(person)), NameOf(about)));
+      }
     }
   }
 }

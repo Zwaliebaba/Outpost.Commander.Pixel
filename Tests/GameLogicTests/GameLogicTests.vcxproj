@@ -92,6 +92,7 @@
     </ClCompile>
     <ClCompile Include="BattleTests.cpp" />
     <ClCompile Include="SalvageTests.cpp" />
+    <ClCompile Include="StoryRunTests.cpp" />
     <ClCompile Include="ConsiderTests.cpp" />
     <ClCompile Include="LevelTests.cpp" />
     <ClCompile Include="FightTests.cpp" />
@@ -100,6 +101,7 @@
   <ItemGroup>
     <ClInclude Include="pch.h" />
     <ClInclude Include="Newcomer.h" />
+    <ClInclude Include="EveningPlayer.h" />
     <ClInclude Include="Round.h" />
     <ClInclude Include="Pilot.h" />
   </ItemGroup>
