@@ -7,6 +7,7 @@
 | [03-Questions.md](03-Questions.md) | Open decisions with a recommendation each, and the log of decisions taken |
 | [04-Combat.md](04-Combat.md) | How a fight works, crew orders, enemies, a worked example |
 | [05-Ships.md](05-Ships.md) | Hulls, slot positions, equipment and blueprints |
+| [24-Finds-and-Fitting.md](24-Finds-and-Fitting.md) | Carrying many finds and using three: the hold, storage, places on the ship, nine finds, and how they stay in balance with levels |
 | [06-Art-Direction.md](06-Art-Direction.md) | Camera, light, colour and the route from 3D model to sprite |
 | [07-Story-and-Crew.md](07-Story-and-Crew.md) | The whole storyline in thirteen assignments, the device, the crew (full spoilers) |
 | [08-First-Hour.md](08-First-Hour.md) | The first hour of play, minute by minute |
@@ -25,7 +26,6 @@
 | [21-Backlog.md](21-Backlog.md) | Ideas that are wanted but not planned, with what must be settled first |
 | [22-EverQuest-Gap.md](22-EverQuest-Gap.md) | What the fight lacks compared with EverQuest, what breaks it, one target and the build order |
 | [23-Skills.md](23-Skills.md) | Skills that improve through use: new ways to fight instead of higher numbers, what was measured, and the choice about levels |
-| [24-Finds-and-Fitting.md](24-Finds-and-Fitting.md) | Carrying many finds and using three: the hold, storage, places on the ship, nine finds, and how they stay in balance with levels |
 | [ADR/](ADR/) | Engineering decisions, one file each |
 
 Where two documents disagree, the decision log comes first, then 11 and 12, then 08, then the rest.
