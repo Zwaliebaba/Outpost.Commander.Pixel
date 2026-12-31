@@ -18,6 +18,7 @@
 | [14-Review-Response.md](14-Review-Response.md) | The design review of 30 December: what was taken over and what was not |
 | [15-Shared-World.md](15-Shared-World.md) | Many players in one world: what holds, what breaks, what to choose first |
 | [16-Fight-Controls.md](16-Fight-Controls.md) | Why the first two fights did not feel right, three ways to steer, and the one that was chosen |
+| [20-EverQuest-Interaction.md](20-EverQuest-Interaction.md) | Interacting the way EverQuest does: select, consider, pull, threat, asking about words, and what that means for the fight |
 | [17-Art-Pipeline.md](17-Art-Pipeline.md) | From a Blender model to the game: one DDS per object, the tool, normal maps |
 | [18-Interface-Room.md](18-Interface-Room.md) | More room for the interface: three ways compared, and why it became two alphabets |
 | [ADR/](ADR/) | Engineering decisions, one file each |
