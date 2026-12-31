@@ -104,7 +104,7 @@ void PlayOn(BattleSnapshot& _state, std::span<const BattleCommand> _commands, st
     {
       _state.outcome = Outcome::Fighting;
     }
-    if (_state.outcome != Outcome::Fighting && _state.outcome != Outcome::Won)
+    if ((_state.outcome != Outcome::Fighting && _state.outcome != Outcome::Won) || _state.isDocked)
     {
       continue;
     }

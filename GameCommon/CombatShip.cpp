@@ -136,7 +136,7 @@ void StepShipFlight(CombatShip& _ship, const BattleCommand& _command, std::span<
 bool HasAnyKey(const BattleCommand& _command) noexcept
 {
   const FlightInput& input = _command.input;
-  return _command.pressedAbility != Ability::None || _command.fire || _command.burst || input.thrust || input.brake || input.reverse ||
+  return _command.pressedAbility != Ability::None || _command.fire || _command.burst || _command.work || input.thrust || input.brake || input.reverse ||
          input.slideLeft || input.slideRight;
 }
 

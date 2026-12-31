@@ -29,6 +29,13 @@ Game::SnapshotPacket FullPacket()
   state.finds[0] = {.state = Game::FindState::Floating, .position = {1100.0F, -950.0F}};
   state.finds[1] = {.state = Game::FindState::Carried, .position = {}};
   state.workFraction = 0.25F;
+  state.story.isPowered = true;
+  state.story.caller = Game::CallerState::Floating;
+  state.story.Learn(Game::Word::LightSwitch);
+  state.story.Ask(Game::Person::Renn, Game::Word::LightSwitch);
+  state.isDocked = true;
+  state.callerPlace = {900.0F, -800.0F};
+  state.callSeconds = 4.0F;
   state.contacts[1].kind = Game::RaiderKind::Lurker;
   state.contacts[1].state = Game::ContactState::Seen;
   state.contacts[1].level = 7;
@@ -71,6 +78,8 @@ public:
     packet.commands[0].isConsidering = true;
     packet.commands[0].fire = true;
     packet.commands[0].pressedAbility = Game::Ability::Jam;
+    packet.commands[0].callsRaider = true;
+    packet.commands[1].story = {.action = Game::StoryAction::Ask, .person = Game::Person::Suri, .word = Game::Word::Caller};
     Game::CommandPacket read;
     Assert::IsTrue(Game::ReadCommands(Game::WriteCommands(packet), read));
     Assert::IsTrue(read.firstNumber == 77 && read.commands.size() == 3);
@@ -83,6 +92,9 @@ public:
     Assert::IsTrue(read.commands[0].isConsidering && !read.commands[1].isConsidering);
     Assert::IsTrue(read.commands[0].fire);
     Assert::IsTrue(read.commands[0].pressedAbility == Game::Ability::Jam);
+    Assert::IsTrue(read.commands[0].callsRaider && !read.commands[1].callsRaider);
+    Assert::IsTrue(read.commands[0].story.action == Game::StoryAction::None && read.commands[1].story.action == Game::StoryAction::Ask);
+    Assert::IsTrue(read.commands[1].story.person == Game::Person::Suri && read.commands[1].story.word == Game::Word::Caller);
   }
 
   TEST_METHOD(ASnapshotSurvivesTheWay)
@@ -101,6 +113,9 @@ public:
     Assert::IsTrue(state.finds[0].state == Game::FindState::Floating && state.finds[1].state == Game::FindState::Carried);
     Assert::AreEqual(-950.0F, state.finds[0].position.y, 0.0F);
     Assert::AreEqual(0.25F, state.workFraction, 0.0F);
+    Assert::IsTrue(state.story == packet.snapshot.story && state.isDocked);
+    Assert::AreEqual(-800.0F, state.callerPlace.y, 0.0F);
+    Assert::AreEqual(4.0F, state.callSeconds, 0.0F);
     Assert::IsTrue(state.contacts[1].kind == Game::RaiderKind::Lurker);
     Assert::AreEqual(0.5F, state.contacts[1].castFraction, 0.0F);
     Assert::AreEqual(3.0F, state.contacts[1].burnSeconds, 0.0F);

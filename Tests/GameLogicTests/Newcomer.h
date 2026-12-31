@@ -48,13 +48,20 @@ public:
       m_routeIndex = (m_routeIndex + 1) % ROUTE.size();
     }
 
-    const DirectX::XMVECTOR here = DirectX::XMLoadFloat2(&_now.ship.flight.position);
-    const DirectX::XMVECTOR there = DirectX::XMLoadFloat2(&goal);
-    const DirectX::XMVECTOR way = isNear ? DirectX::XMVectorSubtract(there, here) : Game::DirectionAround(here, there, 13.0F, _rocks);
-    const float offNose = Game::TurnTowards(_now.ship.flight.headingRadians, way);
-    Turn(command, _now.ship.flight, offNose);
-    command.input.thrust = !isNear && std::abs(offNose) < 1.2F;
+    Fly(command, _now.ship.flight, goal, isNear, _rocks);
     return command;
+  }
+
+  /// Turns towards a place, and holds W until it is near.
+  void Fly(Game::BattleCommand& _command, const Game::ShipState& _ship, const DirectX::XMFLOAT2& _goal, bool _isNear,
+           std::span<const Game::Rock> _rocks)
+  {
+    const DirectX::XMVECTOR here = DirectX::XMLoadFloat2(&_ship.position);
+    const DirectX::XMVECTOR there = DirectX::XMLoadFloat2(&_goal);
+    const DirectX::XMVECTOR way = _isNear ? DirectX::XMVectorSubtract(there, here) : Game::DirectionAround(here, there, 13.0F, _rocks);
+    const float offNose = Game::TurnTowards(_ship.headingRadians, way);
+    Turn(_command, _ship, offNose);
+    _command.input.thrust = !_isNear && std::abs(offNose) < 1.2F;
   }
 
 private:
