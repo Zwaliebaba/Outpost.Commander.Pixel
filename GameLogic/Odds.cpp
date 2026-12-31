@@ -8,10 +8,10 @@ namespace Game
 Odds OddsAgainst(const Raider& _raider, const CombatShip& _ship) noexcept
 {
   // In a whole fight, with the time in which nobody can shoot. Starting values, after the automatic pilot.
-  constexpr float SHIP_DAMAGE_PER_SECOND = 20.0F;
+  constexpr float SHIP_DAMAGE_PER_SECOND = 28.0F;
   constexpr float FITTED_FACTOR = 1.2F; // The pilot needs about a fifth less time with either find.
   constexpr float RAM_DAMAGE_PER_SECOND = 10.0F;
-  constexpr float LURKER_DAMAGE_PER_SECOND = 18.0F; // Both as if every attack hits.
+  constexpr float LURKER_DAMAGE_PER_SECOND = 16.0F; // Both as if every attack hits.
   constexpr float HIT_FRACTION = 0.5F;
   constexpr float LOADED_HIT_FRACTION = 0.75F; // Out of the way takes longer.
 

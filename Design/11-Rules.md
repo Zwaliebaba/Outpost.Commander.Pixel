@@ -38,9 +38,9 @@ In the fighting test the crew takes no orders; see the note in [04-Combat.md](04
 - Each crewed station carries out **one order at a time**. An order is waiting, running, done or cancelled.
 - Replacing a running order loses its progress. So does losing the equipment it needs.
 - A station **without crew** keeps doing its basic job but takes no orders. That way no choice of crew can block the game.
-- Weapons fire forward while their button is held. One heavy shot is charged and let go, and one special slot has its own key. A held fire button always fires something, however hot the ship is.
+- The attack is switched on and off, and the cannon then fires by itself at the selected target, forward and within reach. Abilities are pressed one at a time and share a cooldown, and one special slot has its own key. The cannon never falls silent, however hot the ship is.
 - Guns cost heat, not ammunition. The burst out of the way costs heat too.
-- An attack of a Raider is marked in space before it comes, and the mark is exact: outside it nothing of that attack hits you. After it, the Raider is open for a moment.
+- An attack of a Raider is announced before it comes: a mark in space, outside of which nothing of that attack hits you, or a bar that fills while it takes aim and can be stopped. After it, the Raider is open for a moment.
 
 ## Damage
 

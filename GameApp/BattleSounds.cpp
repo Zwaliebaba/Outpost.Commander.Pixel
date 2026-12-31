@@ -58,7 +58,7 @@ XMFLOAT2 OriginOf(const Shot& _shot) noexcept
 
 SoundId SoundOf(ShotKind _kind) noexcept
 {
-  constexpr std::array<SoundId, 4> SOUNDS{SoundId::CannonShot, SoundId::LanceShot, SoundId::MissileLaunch, SoundId::RaiderShot};
+  constexpr std::array<SoundId, 4> SOUNDS{SoundId::CannonShot, SoundId::LanceShot, SoundId::BurnerLaunch, SoundId::RaiderShot};
   return SOUNDS[static_cast<std::size_t>(_kind)];
 }
 
@@ -99,7 +99,6 @@ void BattleSounds::Add(SoundId _sound, const XMFLOAT2& _place, float _volume, fl
 
 void BattleSounds::AddLoops(const BattleSnapshot& _state)
 {
-  constexpr float LANCE_RISE = 0.8F; // How much higher a full lance sounds than an empty one.
   constexpr float RAM_PITCH = 0.7F;
   constexpr float LURKER_PITCH = 1.35F;
   const CombatShip& ship = _state.ship;
@@ -109,10 +108,6 @@ void BattleSounds::AddLoops(const BattleSnapshot& _state)
     if (ship.flight.isThrusting)
     {
       Add(SoundId::Engine, ship.flight.position, 1.0F, 1.0F, OWN_ENGINE_KEY);
-    }
-    if (ship.lanceSeconds > 0.0F)
-    {
-      Add(SoundId::LanceCharge, ship.flight.position, 1.0F, 1.0F + LANCE_RISE * ship.LanceFraction());
     }
   }
   for (std::uint32_t i = 0; i < RAIDER_COUNT; ++i)
@@ -141,9 +136,8 @@ void BattleSounds::AddOwnShip(const BattleSnapshot& _state, const BattleSnapshot
   const XMFLOAT2& here = ship.flight.position;
   if (HasStartedOver(before.sinceShotSeconds, ship.sinceShotSeconds, _frameSeconds))
   {
-    const bool isLance = before.lanceSeconds > 0.0F || ship.abilities.last == Ability::Lance;
-    const SoundId gun = isLance ? SoundId::LanceShot : SoundId::CannonShot;
-    Add(ship.abilities.last == Ability::Burner ? SoundId::MissileLaunch : gun, here);
+    const SoundId gun = ship.abilities.last == Ability::Lance ? SoundId::LanceShot : SoundId::CannonShot;
+    Add(ship.abilities.last == Ability::Burner ? SoundId::BurnerLaunch : gun, here);
   }
   // Two that have no shot: they sound like the burst, one deep and one high.
   constexpr float STARTED_SECONDS = 1.0F; // A correction does not add this much.
@@ -162,11 +156,6 @@ void BattleSounds::AddOwnShip(const BattleSnapshot& _state, const BattleSnapshot
     {
       Add(state == FindState::Carried ? SoundId::Taken : SoundId::Fitted, here);
     }
-  }
-  constexpr float RELOADED_SECONDS = 1.0F; // A correction does not add this much.
-  if (ship.slotSeconds > before.slotSeconds + RELOADED_SECONDS)
-  {
-    Add(SoundId::MissileLaunch, here);
   }
   if (HasStartedOver(before.sinceBurstSeconds, ship.sinceBurstSeconds, _frameSeconds))
   {
@@ -209,7 +198,7 @@ void BattleSounds::AddShotsOfOthers(const BattleSnapshot& _state, const BattleSn
                                            {
                                              const float age = _old.ageSeconds + _frameSeconds;
                                              return _old.kind == shot.kind && std::abs(age - shot.ageSeconds) < SAME_AGE_SECONDS &&
-                                                    (shot.kind == ShotKind::Missile || // It turns, so its origin is not known.
+                                                    (shot.kind == ShotKind::Burner || // It turns, so its origin is not known.
                                                      DistanceBetween(OriginOf(_old), origin) < SAME_ORIGIN_UNITS);
                                            });
     if (isOld || shot.ageSeconds > TOO_OLD_SECONDS)

@@ -24,8 +24,8 @@ struct RaiderSenses
   std::size_t commanderIndex = 0; // Whose ship that is. Only for what the shots follow.
 };
 
-/// One enemy. A Ram looks for you and charges; a Lurker waits cold behind a rock and fires a volley.
-/// Both show first where the attack will be, and cannot do anything for a while after it.
+/// One enemy. A Ram looks for you and charges; a Lurker waits cold behind a rock and fires a volley
+/// that follows its target. Both show first what they are about to do, and cannot do anything for a while after it.
 class Raider
 {
 public:
@@ -33,9 +33,8 @@ public:
   static constexpr float ARMOR_HALF_ARC_RADIANS = 1.05F; // 60 degrees to either side of the nose of a Ram.
   static constexpr float BOLT_UNITS_PER_SECOND = 300.0F;
 
-  /// In a locked fight the bolts of a Lurker follow their target, so it takes longer to prepare them and everybody can see it do so.
-  /// Against a ship with gunners it is patient: it stays near its post, and watches whoever it sees for a while before it attacks.
-  Raider(RaiderKind _kind, const DirectX::XMFLOAT2& _position, Scenario _scenario = Scenario::FightOnly);
+  /// It stays near its post, and watches whoever it sees for a while before it attacks.
+  Raider(RaiderKind _kind, const DirectX::XMFLOAT2& _position);
 
   /// Plays one tick. Returns true when it fires a bolt along its nose. It begins an attack only when it may.
   [[nodiscard]] bool Step(const RaiderSenses& _senses, std::span<const Rock> _rocks, bool _mayAttack);
@@ -85,7 +84,7 @@ public:
   {
     return m_sinceHitSeconds;
   }
-  /// How sure it is that somebody is there. At one it attacks. One that is not patient always is.
+  /// How sure it is that somebody is there. At one it attacks.
   [[nodiscard]] float NoticeFraction() const noexcept
   {
     return m_noticeFraction;
@@ -128,7 +127,7 @@ private:
   [[nodiscard]] DirectX::XMFLOAT2 PatrolPlace() const noexcept;
   [[nodiscard]] bool HasGuidedBolts() const noexcept
   {
-    return m_isLockedFight && m_kind == RaiderKind::Lurker;
+    return m_kind == RaiderKind::Lurker;
   }
   [[nodiscard]] float WindUpSeconds() const noexcept;
   /// From the moment that it is marked, an attack does not change. One that follows its target has no mark.
@@ -140,8 +139,6 @@ private:
   void ChooseRock(std::span<const Rock> _rocks) noexcept;
 
   RaiderKind m_kind;
-  bool m_isLockedFight;
-  bool m_isPatient;
   DirectX::XMFLOAT2 m_post; // Where it started.
   FlightTuning m_tuning;
   ShipState m_ship;
@@ -155,7 +152,7 @@ private:
   int m_shotsLeft = 0;
   int m_volleysLeft = 0;
   float m_sinceHitSeconds = 1000.0F;
-  float m_noticeFraction;
+  float m_noticeFraction = 0.0F;
   float m_unseenSeconds = 0.0F; // Since it last saw anybody.
   bool m_hasHeard = false;      // It knows that somebody is about, and is sure sooner.
   bool m_hasMemory = false;

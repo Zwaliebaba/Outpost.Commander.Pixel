@@ -17,11 +17,11 @@
 | [13-First-Test.md](13-First-Test.md) | What the first playable version contains and has to prove |
 | [14-Review-Response.md](14-Review-Response.md) | The design review of 30 December: what was taken over and what was not |
 | [15-Shared-World.md](15-Shared-World.md) | Many players in one world: what holds, what breaks, what to choose first |
-| [16-Fight-Controls.md](16-Fight-Controls.md) | Why the first two fights did not feel right, three ways to steer, and the one that was chosen |
+| [16-Fight-Controls.md](16-Fight-Controls.md) | Why the first two fights did not feel right, three ways to steer, and the one that was chosen then |
 | [20-EverQuest-Interaction.md](20-EverQuest-Interaction.md) | Interacting the way EverQuest does: select, consider, pull, threat, asking about words, and what that means for the fight |
 | [17-Art-Pipeline.md](17-Art-Pipeline.md) | From a Blender model to the game: one DDS per object, the tool, normal maps |
 | [18-Interface-Room.md](18-Interface-Room.md) | More room for the interface: three ways compared, and why it became two alphabets |
-| [19-Locked-Fight.md](19-Locked-Fight.md) | The World of Warcraft way of fighting as a second mode: how it plays, what the pilot measured, what to look for |
+| [19-Locked-Fight.md](19-Locked-Fight.md) | The World of Warcraft way of fighting, once a second mode: what the pilot measured and what came along |
 | [21-Backlog.md](21-Backlog.md) | Ideas that are wanted but not planned, with what must be settled first |
 | [ADR/](ADR/) | Engineering decisions, one file each |
 

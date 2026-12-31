@@ -93,14 +93,12 @@
     <ClCompile Include="BattleTests.cpp" />
     <ClCompile Include="SalvageTests.cpp" />
     <ClCompile Include="ConsiderTests.cpp" />
-    <ClCompile Include="HuntTests.cpp" />
-    <ClCompile Include="LockedFightTests.cpp" />
+    <ClCompile Include="FightTests.cpp" />
     <ClCompile Include="BattleServerTests.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="pch.h" />
     <ClInclude Include="Pilot.h" />
-    <ClInclude Include="LockedPilot.h" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\NeuronCore\NeuronCore.vcxproj">

@@ -25,9 +25,8 @@ using DirectX::XMVectorSubtract;
 namespace
 {
 
-constexpr float RAM_HULL = 320.0F;
-constexpr float LURKER_HULL = 200.0F;
-constexpr float LOCKED_FIGHT_HULL_FACTOR = 1.5F; // Nothing misses there, and the action bar needs time to play its part.
+constexpr float RAM_HULL = 480.0F; // Nothing misses, and the action bar needs time to play its part.
+constexpr float LURKER_HULL = 300.0F;
 constexpr float WARM_AFTER_THRUST_SECONDS = 2.0F;
 constexpr float WARM_AFTER_SHOT_SECONDS = 4.0F;
 constexpr float ARRIVED_UNITS = 40.0F;
@@ -39,15 +38,13 @@ constexpr float CHARGE_SECONDS = 1.1F;
 constexpr float DAZED_AFTER_CHARGE_SECONDS = 2.2F;
 constexpr float DAZED_AFTER_ROCK_SECONDS = 3.0F;
 constexpr float ROCK_DAMAGE = 16.0F;
-// A patient one first watches. Whoever leaves its sight before the time is up was never there.
+// It first watches. Whoever leaves its sight before the time is up was never there.
 constexpr float NOTICE_SECONDS = 4.0F;
 constexpr float NOTICE_FACTOR = 2.0F; // So much sooner when the ship is hot, or when it already heard something.
 constexpr float DOUBT_FACTOR = 0.5F;  // It forgets slower than it notices.
 constexpr float FORGET_SECONDS = 10.0F;
 constexpr std::array<XMFLOAT2, 4> ROUND{{{0.0F, 0.0F}, {90.0F, 0.0F}, {90.0F, 90.0F}, {0.0F, 90.0F}}}; // Around its post.
 constexpr float POST_ROCK_UNITS = 60.0F;
-
-constexpr std::array<XMFLOAT2, 4> PATROL{{{360.0F, -240.0F}, {470.0F, 230.0F}, {-60.0F, 430.0F}, {-330.0F, -120.0F}}};
 
 // It aims, then the aim stands still and the mark appears. From that moment on nothing about the attack changes.
 constexpr float AIM_SECONDS = 0.4F;
@@ -102,15 +99,12 @@ XMVECTOR LeadOf(const ShipState& _ship, const RaiderSenses& _senses, float _spee
 
 } // namespace
 
-Raider::Raider(RaiderKind _kind, const XMFLOAT2& _position, Scenario _scenario)
+Raider::Raider(RaiderKind _kind, const XMFLOAT2& _position)
   : m_kind(_kind),
-    m_isLockedFight(_scenario == Scenario::LockedFight),
-    m_isPatient(HasGunners(_scenario)),
     m_post(_position),
     m_tuning(TuningOf(_kind)),
-    m_fullHull((_kind == RaiderKind::Ram ? RAM_HULL : LURKER_HULL) * (m_isLockedFight ? LOCKED_FIGHT_HULL_FACTOR : 1.0F)),
-    m_hull(m_fullHull),
-    m_noticeFraction(m_isPatient ? 0.0F : 1.0F)
+    m_fullHull(_kind == RaiderKind::Ram ? RAM_HULL : LURKER_HULL),
+    m_hull(m_fullHull)
 {
   m_ship.position = _position;
   m_ship.headingRadians = DirectX::XM_PI;
@@ -178,7 +172,7 @@ bool Raider::IsAimFixed() const noexcept
 
 float Raider::CastFraction() const noexcept
 {
-  return m_isLockedFight && m_mode == Mode::WindUp ? std::min(m_modeSeconds / WindUpSeconds(), 1.0F) : 0.0F;
+  return m_mode == Mode::WindUp ? std::min(m_modeSeconds / WindUpSeconds(), 1.0F) : 0.0F;
 }
 
 void XM_CALLCONV Raider::Push(FXMVECTOR _velocity) noexcept
@@ -218,10 +212,6 @@ void Raider::Enter(Mode _mode) noexcept
 
 XMFLOAT2 Raider::PatrolPlace() const noexcept
 {
-  if (!m_isPatient)
-  {
-    return PATROL[m_patrolIndex];
-  }
   XMFLOAT2 place;
   XMStoreFloat2(&place, XMVectorAdd(XMLoadFloat2(&m_post), XMLoadFloat2(&ROUND[m_patrolIndex])));
   return place;
@@ -230,10 +220,6 @@ XMFLOAT2 Raider::PatrolPlace() const noexcept
 bool Raider::StepNotice(const RaiderSenses& _senses) noexcept
 {
   m_unseenSeconds = _senses.isTargetSeen ? 0.0F : m_unseenSeconds + TICK_SECONDS;
-  if (!m_isPatient)
-  {
-    return false;
-  }
   if (IsRoused())
   {
     if (m_unseenSeconds > FORGET_SECONDS && !IsAttacking() && !IsOpen())
@@ -384,7 +370,7 @@ FlightInput Raider::StepRam(const RaiderSenses& _senses, std::span<const Rock> _
   const XMFLOAT2 goal = m_hasMemory ? m_memory : PatrolPlace();
   if (DistanceBetween(here, XMLoadFloat2(&goal)) < ARRIVED_UNITS)
   {
-    m_patrolIndex = m_hasMemory ? m_patrolIndex : (m_patrolIndex + 1) % PATROL.size();
+    m_patrolIndex = m_hasMemory ? m_patrolIndex : (m_patrolIndex + 1) % ROUND.size();
     m_hasMemory = false;
   }
   return SteerTowards(m_ship, XMLoadFloat2(&goal), _rocks);
@@ -404,7 +390,7 @@ void Raider::ChooseRock(std::span<const Rock> _rocks) noexcept
     const XMVECTOR center = XMLoadFloat2(&_rocks[i].position);
     float score = DistanceBetween(center, XMLoadFloat2(&m_ship.position));
     const XMFLOAT2 interest = m_hasMemory ? m_memory : PatrolPlace();
-    const float wantedUnits = m_isPatient && !m_hasMemory ? POST_ROCK_UNITS : LURKER_RANGE_UNITS;
+    const float wantedUnits = !m_hasMemory ? POST_ROCK_UNITS : LURKER_RANGE_UNITS;
     score += std::abs(DistanceBetween(center, XMLoadFloat2(&interest)) - wantedUnits);
     if (best == _rocks.size() || score < bestScore)
     {
@@ -484,7 +470,7 @@ FlightInput Raider::StepLurker(const RaiderSenses& _senses, std::span<const Rock
     else if (m_modeSeconds > MOVE_ON_SECONDS)
     {
       // Nobody came. It moves on, and is warm on the way, or a commander who waits as well would wait forever.
-      m_patrolIndex = (m_patrolIndex + 1) % PATROL.size();
+      m_patrolIndex = (m_patrolIndex + 1) % ROUND.size();
       ChooseRock(_rocks);
       Enter(Mode::Search);
     }

@@ -12,10 +12,7 @@
     <ClInclude Include="pch.h">
       <Filter>Precompiled header</Filter>
     </ClInclude>
-    <ClInclude Include="LockedPilot.h">
-      <Filter>Battle</Filter>
-    </ClInclude>
-    <ClCompile Include="LockedFightTests.cpp">
+    <ClCompile Include="FightTests.cpp">
       <Filter>Battle</Filter>
     </ClCompile>
     <ClInclude Include="Pilot.h">
@@ -31,9 +28,6 @@
       <Filter>Battle</Filter>
     </ClCompile>
     <ClCompile Include="ConsiderTests.cpp">
-      <Filter>Battle</Filter>
-    </ClCompile>
-    <ClCompile Include="HuntTests.cpp">
       <Filter>Battle</Filter>
     </ClCompile>
   </ItemGroup>

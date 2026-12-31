@@ -88,7 +88,7 @@ struct Contact
   bool isThrusting = false;
   bool isOpen = false; // It has just attacked and cannot do anything. Every hit counts for more.
   float sinceHitSeconds = 1000.0F;
-  float castFraction = 0.0F; // In a locked fight: how far it is with an attack that can be jammed. 0 when it prepares none.
+  float castFraction = 0.0F; // How far it is with an attack that can be jammed. 0 when it prepares none.
   float burnSeconds = 0.0F;  // How long the burner still burns on it.
 
   HeatTrait heat = HeatTrait::Unknown;
@@ -97,12 +97,12 @@ struct Contact
   RhythmTrait rhythm = RhythmTrait::Unknown;
   float considerFraction = 0.0F; // How far the scanner is with the next thing there is to learn.
   bool isSeeingYou = false;      // Only known while the commander sees it too.
-  float noticeFraction = 0.0F;   // One when it attacks. Below that it only watches, and a patient Raider still lets you go.
+  float noticeFraction = 0.0F;   // One when it attacks. Below that it only watches, and still lets you go.
   bool isUnderstood = false;     // The commander knows how its kind fights.
   Odds odds = Odds::Unknown;
 };
 
-// How long a Raider prepares an attack in a locked fight, from the first moment that it can be jammed.
+// How long a Raider prepares an attack, from the first moment that it can be jammed.
 inline constexpr float RAM_CAST_SECONDS = 1.1F;
 inline constexpr float LURKER_CAST_SECONDS = 2.0F;
 

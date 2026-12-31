@@ -1,5 +1,7 @@
 # Steering a fight
 
+> **Replaced on 31 December 2026.** There is one way to fight now, and it is in [13-First-Test.md](13-First-Test.md#the-fight). The mouse no longer steers. The analysis below is why it once did.
+
 Status: analysis of 30 December 2026. **Stefan chose option A, and only that one**, so the three were not built side by side. It is built with everything under "What has to change in every option", except the short stop of the picture and the pieces that fly off. How it plays is in [13-First-Test.md](13-First-Test.md). The rest of this document is the analysis as it was before the choice.
 
 ## The short answer

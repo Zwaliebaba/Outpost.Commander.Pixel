@@ -91,7 +91,7 @@
       <PrecompiledHeader>Create</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="BattleViewTests.cpp" />
-    <ClCompile Include="TargetLockTests.cpp" />
+    <ClCompile Include="AbilityTextsTests.cpp" />
     <ClCompile Include="SelectionTests.cpp" />
     <ClCompile Include="BattleSoundsTests.cpp" />
   </ItemGroup>
@@ -227,16 +227,12 @@
       <Link>Assets\Audio\Impact.wav</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="..\..\OutpostCommander\Assets\Audio\LanceCharge.wav">
-      <Link>Assets\Audio\LanceCharge.wav</Link>
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
     <Content Include="..\..\OutpostCommander\Assets\Audio\LanceShot.wav">
       <Link>Assets\Audio\LanceShot.wav</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="..\..\OutpostCommander\Assets\Audio\MissileLaunch.wav">
-      <Link>Assets\Audio\MissileLaunch.wav</Link>
+    <Content Include="..\..\OutpostCommander\Assets\Audio\BurnerLaunch.wav">
+      <Link>Assets\Audio\BurnerLaunch.wav</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <Content Include="..\..\OutpostCommander\Assets\Audio\Overheated.wav">

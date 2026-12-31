@@ -1,6 +1,6 @@
 # ADR-013: Gunners and patient Raiders belong to the scenario
 
-31 December 2026. Accepted, for as long as the ways of fighting are being compared ([13-First-Test.md](../13-First-Test.md), step 6).
+31 December 2026. Superseded by [ADR-014](ADR-014-one-fight.md): there is nothing left to compare. What it says about noticing and about turning with the keys still holds.
 
 ## Context
 

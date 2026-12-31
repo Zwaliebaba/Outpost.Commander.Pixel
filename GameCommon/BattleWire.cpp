@@ -16,7 +16,7 @@ namespace
 {
 
 // A change in anything below needs a new version. Two versions do not understand each other, and say so by staying silent.
-constexpr std::uint8_t VERSION = 6;
+constexpr std::uint8_t VERSION = 7;
 
 enum class MessageKind : std::uint8_t
 {
@@ -81,10 +81,17 @@ float ReadAge(ByteReader& _reader) noexcept
 
 void WriteCommand(ByteWriter& _writer, const BattleCommand& _command)
 {
-  const std::array<bool, 13> keys{
-    _command.input.thrust, _command.input.brake,   _command.input.slideLeft, _command.input.slideRight, _command.fire,
-    _command.chargeLance,  _command.burst,         _command.useSlot,         _command.restart,          _command.work,
-    _command.drop,         _command.isConsidering, _command.input.reverse};
+  const std::array<bool, 11> keys{_command.input.thrust,
+                                  _command.input.brake,
+                                  _command.input.reverse,
+                                  _command.input.slideLeft,
+                                  _command.input.slideRight,
+                                  _command.fire,
+                                  _command.burst,
+                                  _command.restart,
+                                  _command.work,
+                                  _command.drop,
+                                  _command.isConsidering};
   std::uint32_t bits = 0;
   for (std::size_t i = 0; i < keys.size(); ++i)
   {
@@ -93,7 +100,6 @@ void WriteCommand(ByteWriter& _writer, const BattleCommand& _command)
   _writer.Write(static_cast<std::uint16_t>(bits));
   WritePair(_writer, _command.aimPosition);
   _writer.Write(_command.targetIndex);
-  _writer.Write(static_cast<std::uint8_t>(_command.heldAbilities));
   _writer.Write(_command.pressedAbility);
 }
 
@@ -104,20 +110,17 @@ BattleCommand ReadCommand(ByteReader& _reader) noexcept
   BattleCommand command;
   command.input.thrust = isSet(0);
   command.input.brake = isSet(1);
-  command.input.slideLeft = isSet(2);
-  command.input.slideRight = isSet(3);
-  command.fire = isSet(4);
-  command.chargeLance = isSet(5);
+  command.input.reverse = isSet(2);
+  command.input.slideLeft = isSet(3);
+  command.input.slideRight = isSet(4);
+  command.fire = isSet(5);
   command.burst = isSet(6);
-  command.useSlot = isSet(7);
-  command.restart = isSet(8);
-  command.work = isSet(9);
-  command.drop = isSet(10);
-  command.isConsidering = isSet(11);
-  command.input.reverse = isSet(12);
+  command.restart = isSet(7);
+  command.work = isSet(8);
+  command.drop = isSet(9);
+  command.isConsidering = isSet(10);
   command.aimPosition = ReadPair(_reader);
   command.targetIndex = _reader.Read<std::uint8_t>();
-  command.heldAbilities = _reader.Read<std::uint8_t>();
   command.pressedAbility = _reader.ReadUpTo(Ability::Jam);
   return command;
 }
@@ -130,8 +133,8 @@ void WriteShip(ByteWriter& _writer, const CombatShip& _ship)
   WritePair(_writer, _ship.burstVelocity);
   for (const float value :
        {_ship.flight.headingRadians, _ship.flight.turnRateRadiansPerSecond, _ship.hull, _ship.shield, _ship.heat, _ship.cannonSeconds,
-        _ship.sinceShotSeconds, _ship.lanceSeconds, _ship.slotSeconds, _ship.burstSeconds, _ship.sinceBurstSeconds, _ship.sinceHurtSeconds,
-        _ship.abilities.sharedSeconds, _ship.abilities.ventSeconds, _ship.abilities.jamSeconds, _ship.abilities.queuedSeconds})
+        _ship.sinceShotSeconds, _ship.burstSeconds, _ship.sinceBurstSeconds, _ship.sinceHurtSeconds, _ship.abilities.sharedSeconds,
+        _ship.abilities.ventSeconds, _ship.abilities.jamSeconds, _ship.abilities.queuedSeconds})
   {
     _writer.Write(value);
   }
@@ -153,8 +156,8 @@ CombatShip ReadShip(ByteReader& _reader) noexcept
   ship.burstVelocity = ReadPair(_reader);
   for (float* value :
        {&ship.flight.headingRadians, &ship.flight.turnRateRadiansPerSecond, &ship.hull, &ship.shield, &ship.heat, &ship.cannonSeconds,
-        &ship.sinceShotSeconds, &ship.lanceSeconds, &ship.slotSeconds, &ship.burstSeconds, &ship.sinceBurstSeconds, &ship.sinceHurtSeconds,
-        &ship.abilities.sharedSeconds, &ship.abilities.ventSeconds, &ship.abilities.jamSeconds, &ship.abilities.queuedSeconds})
+        &ship.sinceShotSeconds, &ship.burstSeconds, &ship.sinceBurstSeconds, &ship.sinceHurtSeconds, &ship.abilities.sharedSeconds,
+        &ship.abilities.ventSeconds, &ship.abilities.jamSeconds, &ship.abilities.queuedSeconds})
   {
     *value = _reader.Read<float>();
   }
@@ -385,7 +388,7 @@ bool ReadSnapshot(std::span<const std::byte> _bytes, SnapshotPacket& _packet)
   _packet.lastCommand = reader.Read<std::uint32_t>();
   BattleSnapshot& snapshot = _packet.snapshot;
   snapshot = {};
-  snapshot.scenario = reader.ReadUpTo(Scenario::Hunt);
+  snapshot.scenario = reader.ReadUpTo(Scenario::FightOnly);
   snapshot.outcome = reader.ReadUpTo(Outcome::Lost);
   snapshot.elapsedSeconds = reader.Read<float>();
   snapshot.isSeen = reader.Read<bool>();

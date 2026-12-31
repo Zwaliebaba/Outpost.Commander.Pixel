@@ -17,7 +17,7 @@ namespace Game
 inline constexpr std::uint32_t TICKS_PER_SECOND = 120;
 inline constexpr float TICK_SECONDS = 1.0F / static_cast<float>(TICKS_PER_SECOND);
 
-/// What is on the action bar of a locked fight (GameCommon/Abilities.h).
+/// What is on the action bar (GameCommon/Abilities.h). The cannon is there to be switched on and off, and fires by itself.
 enum class Ability : std::uint8_t
 {
   None,
@@ -31,30 +31,19 @@ inline constexpr std::size_t ABILITY_COUNT = 5; // Without None.
 
 inline constexpr std::uint8_t NO_TARGET = 255;
 
-/// The bit of an ability in BattleCommand::heldAbilities.
-[[nodiscard]] constexpr std::uint32_t BitOf(Ability _ability) noexcept
-{
-  return 1U << static_cast<std::uint32_t>(_ability);
-}
-
-/// Everything the client tells the server. The nose follows the mouse, so there is no key to turn.
+/// Everything the client tells the server. To turn, the ship is told a place to point at, whatever key or mouse chose it.
 struct BattleCommand
 {
-  FlightInput input;               // The server works out the turn from the place of the mouse.
-  DirectX::XMFLOAT2 aimPosition{}; // The place in the world below the mouse.
-  bool fire = false;               // The cannon, for as long as it is held. With gunners: the guns are live.
-  bool chargeLance = false;        // Held: the lance charges. Let go: it fires.
+  FlightInput input;               // The server works out the turn from the place to point at.
+  DirectX::XMFLOAT2 aimPosition{}; // In the world.
+  bool fire = false;               // The attack is on: the cannon fires by itself at the target.
   bool burst = false;              // Out of the way, to the side the ship is told to go.
-  bool useSlot = false;            // What is built into the special slot. In this test a missile.
   bool work = false;               // Held: the ship brakes, and the crew takes or fits what is in reach.
   bool drop = false;               // What is on board. At once.
   bool restart = false;
 
-  std::uint8_t targetIndex = NO_TARGET; // The number of the contact that is selected, or locked in a locked fight.
-  bool isConsidering = false;           // The scanner looks closer at the selected contact.
-
-  // Only in a locked fight.
-  std::uint32_t heldAbilities = 0;        // A bit for each.
+  std::uint8_t targetIndex = NO_TARGET;   // The number of the contact that is selected.
+  bool isConsidering = false;             // The scanner looks closer at the selected contact.
   Ability pressedAbility = Ability::None; // In this tick. It is remembered for a moment when it comes a little early.
 };
 
@@ -69,7 +58,7 @@ enum class ShotKind : std::uint8_t
 {
   Cannon,
   Lance,
-  Missile,
+  Burner,
   Raider
 };
 
@@ -84,7 +73,7 @@ struct Shot
 /// The action bar of one ship.
 struct AbilityState
 {
-  float sharedSeconds = 0.0F; // Until the next ability. Jam does not wait for it.
+  float sharedSeconds = 0.0F; // Until the next ability. Cannon and Jam do not wait for it.
   float ventSeconds = 0.0F;
   float jamSeconds = 0.0F;
   float queuedSeconds = 0.0F; // How long the ability that came too early is still remembered.
@@ -106,11 +95,9 @@ struct CombatShip
   float hull = FULL_HULL;
   float shield = FULL_SHIELD;
   float heat = 0.0F;
-  bool isOverheated = false;  // The cannon stutters until the ship has cooled down.
-  float cannonSeconds = 0.0F; // Until the next shot.
+  bool isOverheated = false;  // Everything loads slower until the ship has cooled down.
+  float cannonSeconds = 0.0F; // Until the cannon fires again.
   float sinceShotSeconds = 1000.0F;
-  float lanceSeconds = 0.0F; // How long the lance has been charging.
-  float slotSeconds = 0.0F;  // Until the special slot is ready.
   float burstSeconds = 0.0F; // How long the burst still lasts.
   float sinceBurstSeconds = 1000.0F;
   DirectX::XMFLOAT2 burstVelocity{};
@@ -118,20 +105,18 @@ struct CombatShip
   bool isLoaded = false;    // Something heavy is on board.
   bool hasScanner = false;  // On the nose. The cannon sits on the flank then, and loads slower.
   bool hasRadiator = false; // On the spine. It cools, and it shows from far away.
-  AbilityState abilities;   // Only used in a locked fight.
+  AbilityState abilities;
 
   [[nodiscard]] float HullFraction() const noexcept;
   [[nodiscard]] float ShieldFraction() const noexcept;
   [[nodiscard]] float HeatFraction() const noexcept;
-  [[nodiscard]] float LanceFraction() const noexcept; // How far the lance is charged.
-  [[nodiscard]] float SlotFraction() const noexcept;  // One when the special slot is ready.
   [[nodiscard]] HeatState Heat() const noexcept;
 };
 
 /// True when the commander does anything at all. The first time, the fight begins.
 [[nodiscard]] bool HasAnyKey(const BattleCommand& _command) noexcept;
 
-/// Something the gunner may aim at.
+/// What the guns fire at.
 struct AimTarget
 {
   DirectX::XMFLOAT2 position{};
@@ -151,23 +136,5 @@ void StepShipFlight(CombatShip& _ship, const BattleCommand& _command, std::span<
 /// Everything that fights heats the ship. At the limit it overheats, until it has cooled down again.
 void AddHeat(CombatShip& _ship, float _heat) noexcept;
 void Cool(CombatShip& _ship, float _heatPerSecond) noexcept;
-
-/// Whether the gunners can fire the cannon at something.
-enum class GunBearing : std::uint8_t
-{
-  Ready,
-  TooFar,
-  OutsideArc // The commander has to turn the ship.
-};
-inline constexpr float GUNNER_HALF_ARC_RADIANS = 0.7F; // To either side of the nose, 40 degrees.
-inline constexpr float GUNNER_REACH_UNITS = 270.0F;    // A little further than any Raider attacks from.
-[[nodiscard]] GunBearing BearingOf(const ShipState& _ship, const DirectX::XMFLOAT2& _place) noexcept;
-
-/// The same as StepShipGuns, for guns that fire by themselves at one target for as long as they are live. Nothing without a target.
-void StepShipGunners(CombatShip& _ship, const BattleCommand& _command, const std::optional<AimTarget>& _target,
-                     std::vector<FiredShot>& _fired);
-
-/// Plays one tick of the guns and of the heat. What was fired is added to the list.
-void StepShipGuns(CombatShip& _ship, const BattleCommand& _command, std::span<const AimTarget> _targets, std::vector<FiredShot>& _fired);
 
 } // namespace Game

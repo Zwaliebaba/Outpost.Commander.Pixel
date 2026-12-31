@@ -1,5 +1,7 @@
 # A locked target and an action bar
 
+> **Replaced on 31 December 2026.** There is one way to fight now, and it is in [13-First-Test.md](13-First-Test.md#the-fight). Its action bar and its Raiders came along. The nose that follows the target and F9 did not. The rest of this document is how it was.
+
 Status: built on 31 December 2026 as a second way to fight, **beside the current one and not instead of it**. Stefan asked whether the World of Warcraft way of fighting would work here, and chose to play it with a locked target and an action bar. Which of the two stays is open.
 
 ![A Lurker was jammed and lies open, and the gunner has aimed as well as possible: now the lance](Images/locked-fight-test.png)

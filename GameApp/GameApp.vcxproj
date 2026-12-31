@@ -78,7 +78,6 @@
     <ClCompile Include="BattleView.cpp" />
     <ClCompile Include="SalvageTexts.cpp" />
     <ClCompile Include="AbilityTexts.cpp" />
-    <ClCompile Include="TargetLock.cpp" />
     <ClCompile Include="TargetTexts.cpp" />
     <ClCompile Include="Selection.cpp" />
     <ClCompile Include="Helm.cpp" />
@@ -92,7 +91,6 @@
     <ClInclude Include="BattleView.h" />
     <ClInclude Include="SalvageTexts.h" />
     <ClInclude Include="AbilityTexts.h" />
-    <ClInclude Include="TargetLock.h" />
     <ClInclude Include="TargetTexts.h" />
     <ClInclude Include="Selection.h" />
     <ClInclude Include="Helm.h" />

@@ -21,7 +21,7 @@
     <ClCompile Include="pch.cpp">
       <Filter>Precompiled header</Filter>
     </ClCompile>
-    <ClCompile Include="TargetLockTests.cpp">
+    <ClCompile Include="AbilityTextsTests.cpp">
       <Filter>View</Filter>
     </ClCompile>
     <ClCompile Include="SelectionTests.cpp">
@@ -190,19 +190,14 @@
       <Link>Assets\Audio\Impact.wav</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="..\..\OutpostCommander\Assets\Audio\LanceCharge.wav">
-      <Filter>Assets</Filter>
-      <Link>Assets\Audio\LanceCharge.wav</Link>
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
     <Content Include="..\..\OutpostCommander\Assets\Audio\LanceShot.wav">
       <Filter>Assets</Filter>
       <Link>Assets\Audio\LanceShot.wav</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="..\..\OutpostCommander\Assets\Audio\MissileLaunch.wav">
+    <Content Include="..\..\OutpostCommander\Assets\Audio\BurnerLaunch.wav">
       <Filter>Assets</Filter>
-      <Link>Assets\Audio\MissileLaunch.wav</Link>
+      <Link>Assets\Audio\BurnerLaunch.wav</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <Content Include="..\..\OutpostCommander\Assets\Audio\Overheated.wav">

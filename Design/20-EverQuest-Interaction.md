@@ -1,6 +1,6 @@
 # Interacting the way EverQuest does
 
-Status: 31 December 2026. **Decided by Stefan: the fight with the mouse stays, with EverQuest around it.** You select, consider and pull, and Q makes the guns live. The rest is proposed. Stefan asked how this game can use the same way of interacting as EverQuest, and sent a description of it, written for a fantasy game on foot. This document translates that to a ship in space. How much of it is built stands under *Building it*, and the numbers are starting values that nobody has played.
+Status: 31 December 2026. **Decided by Stefan, after playing: one fight, as in EverQuest.** A and D turn the ship, you select a target, 1 switches the attack on and off, and it goes by itself. The special abilities are on an action bar. How it plays is in [13-First-Test.md](13-First-Test.md#the-fight). The rest is proposed. Stefan asked how this game can use the same way of interacting as EverQuest, and sent a description of it, written for a fantasy game on foot. This document translates that to a ship in space. What is said below about guns safe and live, Q, and the fight with the mouse is the first plan, which lasted until he played it. How much is built stands under *Building it*, and the numbers are starting values that nobody has played.
 
 ## The short answer
 
@@ -115,11 +115,11 @@ Three lines in small letters, lower left. They fade after a few seconds, and L k
 
 ## The fight: two versions
 
-### 1. EverQuest around the fight you have *(chosen)*
+### 1. EverQuest around the fight you have *(chosen first, then replaced)*
 
 Select, consider and pull with the guns safe. Then Q, and it is the fight of today: the nose follows the mouse, you dodge and fire. E stays the one special key.
 
-### 2. The guns fire by themselves *(rejected)*
+### 2. The guns fire by themselves *(rejected first, then chosen, with the abilities of F9)*
 
 The full EverQuest fight, as a third one to play beside F4 and F9. It would not have been F9 with another name. There, the nose follows the target by itself and you press every shot. Here it is the other way around: **the guns do the shooting, and you do the flying**.
 
@@ -138,7 +138,7 @@ The full EverQuest fight, as a third one to play beside F4 and F9. It would not 
 
 **A long charge** is the spell that takes time to cast. A hit makes it start over.
 
-### Why not the second
+### Why not the second, as it seemed before playing
 
 - **You liked the first.** This also ends dodging by hand as the thing that decides a fight.
 - **Automatic attack is dull alone.** A player wrote about EverQuest itself that melee was [boring: switch on the attack, then press the button whenever it is ready](https://everquest.allakhazam.com/editorial/110899_Melee.htm). The calm is there to talk, plan and look after a group. A fight here lasts about 40 seconds, and often you are alone.
@@ -166,13 +166,13 @@ The full EverQuest fight, as a third one to play beside F4 and F9. It would not 
 
 ## Building it
 
-**Moving is as in EverQuest too:** A and D turn, S flies back, and the mouse is for selecting. **Step 1 is built, and part of step 2.** After playing step 1 Stefan expected the guns to fire by themselves, and asked whether Raiders should attack at once. So both can be played now: guns that fire by themselves (F10, and the game with the wreck) beside the fight with the mouse (F4), and Raiders that watch before they attack. Which fight stays is open again. Not built: Raiders that call each other. Keys and what to look for are in [13-First-Test.md](13-First-Test.md), the engineering in [ADR-012](ADR/ADR-012-select-and-consider.md) and [ADR-013](ADR/ADR-013-gunners-and-patient-raiders.md).
+**Moving is as in EverQuest too:** A and D turn, S flies back, and the mouse is for selecting. **Step 1 is built, without guns safe and live, and part of step 2:** Raiders watch before they attack. After playing step 1 Stefan expected the guns to fire by themselves, and after playing three fights side by side he chose one. Not built: Raiders that call each other. Keys and what to look for are in [13-First-Test.md](13-First-Test.md), the engineering in [ADR-012](ADR/ADR-012-select-and-consider.md) and [ADR-014](ADR/ADR-014-one-fight.md).
 
 What it asks of the code: the selection lives in the client, and the client decides nothing with it. *Consider* is a question to the server, which answers only what this commander may know. Otherwise a changed client reads the whole camp through the rocks. The call, the threat and the way home of Raiders belong to `GameLogic`, the words to the story data.
 
 | Step | What | Wrong if |
 |---|---|---|
-| 1 | Select, consider, and guns safe or live, on the map with the wreck | You mix up safe and live, or stop reading the window after ten minutes |
+| 1 | Select, consider and attack, on the map with the wreck | You stop reading the window after ten minutes |
 | 2 | A camp of four Raiders that call each other, with threat by heat | You charge in anyway and win, or pulling is only slow |
 | 3 | Hail and words, with Marrow and Ines and eight words | You click them all from left to right |
 

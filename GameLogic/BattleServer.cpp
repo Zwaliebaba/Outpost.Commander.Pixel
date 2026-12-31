@@ -92,7 +92,6 @@ void BattleServer::ShortenQueue(Seat& _seat)
     next.burst = next.burst || skipped.burst;
     next.drop = next.drop || skipped.drop;
     next.restart = next.restart || skipped.restart;
-    next.useSlot = next.useSlot || skipped.useSlot;
     next.fire = next.fire || skipped.fire;
     next.pressedAbility = next.pressedAbility != Ability::None ? next.pressedAbility : skipped.pressedAbility;
   }

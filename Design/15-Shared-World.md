@@ -57,6 +57,6 @@ The split into libraries was right for this. All three are built, small ([ADR-00
 
 ## Proposed order
 
-1. Finish the first test for one player, but **without building the pause first**. That is built, and simpler than planned: the nose follows the mouse, and you dodge and fire.
+1. Finish the first test for one player, but **without building the pause first**. That is built, and simpler than planned: you select a target, and the attack goes by itself.
 2. Then the riskiest technical piece, small: two ships on two computers, flying around the same rocks with a realistic delay. If that does not feel good, nothing after it matters. **This is built and waits to be played.**
 3. Only then accounts, storage and a world that remains.

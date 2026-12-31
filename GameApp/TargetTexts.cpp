@@ -2,6 +2,7 @@
 
 #include "TargetTexts.h"
 
+#include "Abilities.h"
 #include "SalvageTexts.h"
 
 #include <format>
@@ -72,22 +73,21 @@ void AddLook(TargetText& _text, const Contact& _contact, bool _isConsidering)
   }
 }
 
-/// Why the guns fire, or why not. Otherwise silence looks like a defect.
-TargetText::Line DescribeGuns(const ShipState& _ship, const Contact& _contact, bool _areGunsLive)
+/// Why the cannon fires, or why not. Otherwise silence looks like a defect.
+TargetText::Line DescribeAttack(const CombatShip& _ship, const Contact& _contact, bool _isAttacking)
 {
-  if (!_areGunsLive)
+  if (!_isAttacking)
   {
-    return {"Q: open fire", Tone::Quiet};
+    return {"1: attack", Tone::Quiet};
   }
-  if (_contact.state != ContactState::Seen)
+  const bool isSeen = _contact.state == ContactState::Seen;
+  switch (FindTargetProblem(_ship, isSeen ? std::optional<AimTarget>{{_contact.position, _contact.velocity}} : std::nullopt))
   {
+  case TargetProblem::NoTarget:
     return {"Out of sight, the guns wait", Tone::Danger};
-  }
-  switch (BearingOf(_ship, _contact.position))
-  {
-  case GunBearing::TooFar:
+  case TargetProblem::TooFar:
     return {"Too far for the guns", Tone::Danger};
-  case GunBearing::OutsideArc:
+  case TargetProblem::BesideNose:
     return {"Turn the nose towards it", Tone::Danger};
   default:
     return {"The guns fire", Tone::Good};
@@ -141,16 +141,16 @@ TargetText DescribeRaider(const Contact& _contact, bool _isConsidering)
 
 } // namespace
 
-std::optional<TargetText> DescribeSelected(const BattleSnapshot& _state, const Selection& _selection, bool _areGunsLive)
+std::optional<TargetText> DescribeSelected(const BattleSnapshot& _state, const Selection& _selection, bool _isAttacking)
 {
   TargetText text;
   switch (_selection.Kind())
   {
   case SelectedKind::Raider:
     text = DescribeRaider(_state.contacts[_selection.Index()], _selection.IsConsidering());
-    if (HasGunners(_state.scenario) && (_areGunsLive || _state.contacts[_selection.Index()].state == ContactState::Seen))
+    if (_isAttacking || _state.contacts[_selection.Index()].state == ContactState::Seen)
     {
-      text.lines.push_back(DescribeGuns(_state.ship.flight, _state.contacts[_selection.Index()], _areGunsLive));
+      text.lines.push_back(DescribeAttack(_state.ship, _state.contacts[_selection.Index()], _isAttacking));
     }
     return text;
   case SelectedKind::Find:

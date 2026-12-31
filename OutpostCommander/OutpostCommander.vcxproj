@@ -259,16 +259,12 @@
       <Link>Assets\Audio\Impact.wav</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="Assets\Audio\LanceCharge.wav">
-      <Link>Assets\Audio\LanceCharge.wav</Link>
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
     <Content Include="Assets\Audio\LanceShot.wav">
       <Link>Assets\Audio\LanceShot.wav</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="Assets\Audio\MissileLaunch.wav">
-      <Link>Assets\Audio\MissileLaunch.wav</Link>
+    <Content Include="Assets\Audio\BurnerLaunch.wav">
+      <Link>Assets\Audio\BurnerLaunch.wav</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <Content Include="Assets\Audio\Overheated.wav">

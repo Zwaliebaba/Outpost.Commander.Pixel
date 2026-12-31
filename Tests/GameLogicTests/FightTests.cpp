@@ -2,7 +2,7 @@
 
 #include "Abilities.h"
 #include "Battle.h"
-#include "LockedPilot.h"
+#include "Pilot.h"
 #include "RandomSequence.h"
 
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
@@ -13,6 +13,8 @@ namespace GameLogicTests
 namespace
 {
 
+constexpr std::uint32_t SECOND = Game::TICKS_PER_SECOND;
+
 using Commands = std::array<Game::BattleCommand, Game::MAX_COMMANDERS>;
 
 struct Result
@@ -22,7 +24,7 @@ struct Result
   float seconds = 0.0F; // Of all fights together.
 };
 
-/// Plays the same fights with one style. The seeds only change how the pilot begins, circles and reacts.
+/// Plays the same fights with one style. The seeds only change how the pilot begins and reacts.
 Result PlayFights(KeyStyle _style, std::uint32_t _count)
 {
   constexpr std::uint32_t LIMIT_TICKS = 240 * Game::TICKS_PER_SECOND;
@@ -30,16 +32,16 @@ Result PlayFights(KeyStyle _style, std::uint32_t _count)
   Result result;
   for (std::uint32_t i = 0; i < _count; ++i)
   {
-    Game::Battle battle(Game::Scenario::LockedFight);
+    Game::Battle battle(Game::Scenario::FightOnly);
     Assert::IsTrue(battle.Join().has_value());
     Neuron::RandomSequence random(i * 7 + 3);
-    LockedPilot pilot(_style, i + 11, random.Between(0.2F, 0.33F));
+    Pilot pilot(_style, i + 11, random.Between(0.2F, 0.33F));
     const auto aside = static_cast<std::uint32_t>(random.Between(0.0F, 1.5F) * static_cast<float>(Game::TICKS_PER_SECOND));
     Game::BattleSnapshot state = battle.Snapshot(0);
     for (std::uint32_t tick = 0; tick < LIMIT_TICKS && state.outcome <= Game::Outcome::Fighting; ++tick)
     {
       Game::BattleCommand command = pilot.Decide(state, rocks);
-      command.input.slideLeft = command.input.slideLeft || tick < aside;
+      command.input.thrust = command.input.thrust || tick < aside;
       const float before = state.ship.sinceHurtSeconds;
       battle.Step(Commands{command});
       state = battle.Snapshot(0);
@@ -52,7 +54,7 @@ Result PlayFights(KeyStyle _style, std::uint32_t _count)
 }
 
 /// Flies until a Lurker in reach prepares its volley. Returns its number, or NO_TARGET when none ever does.
-std::uint8_t WaitForVolley(Game::Battle& _battle, LockedPilot& _pilot)
+std::uint8_t WaitForVolley(Game::Battle& _battle, Pilot& _pilot)
 {
   const std::vector<Game::Rock> rocks = Game::BuildRockField();
   for (std::uint32_t tick = 0; tick < 120 * Game::TICKS_PER_SECOND; ++tick)
@@ -73,28 +75,43 @@ std::uint8_t WaitForVolley(Game::Battle& _battle, LockedPilot& _pilot)
   return Game::NO_TARGET;
 }
 
+/// Lets a Raider look at a ship, or at nothing, and counts the ticks until it is sure.
+std::uint32_t LookAt(Game::Raider& _raider, const Game::RaiderSenses& _senses, std::uint32_t _ticks)
+{
+  for (std::uint32_t i = 0; i < _ticks; ++i)
+  {
+    static_cast<void>(_raider.Step(_senses, {}, true));
+    if (_raider.NoticeFraction() >= 1.0F)
+    {
+      return i + 1;
+    }
+  }
+  return _ticks;
+}
+
 } // namespace
 
-TEST_CLASS(LockedFightTests)
+TEST_CLASS(FightTests)
 {
 public:
-  TEST_METHOD(ChoosingBeatsHoldingEveryKey)
+  TEST_METHOD(ChoosingBeatsPressingEveryKeyAndAttackingAlone)
   {
-    // The reason that this way of fighting is here at all. The first one with a locked target failed exactly this.
+    // The reason that there is an action bar at all. The first one failed exactly this.
     constexpr std::uint32_t FIGHTS = 24;
     const Result chooses = PlayFights(KeyStyle::Chooses, FIGHTS);
-    const Result holdsAll = PlayFights(KeyStyle::HoldsAll, FIGHTS);
+    const Result pressesAll = PlayFights(KeyStyle::PressesAll, FIGHTS);
+    const Result onlyAttack = PlayFights(KeyStyle::OnlyAttack, FIGHTS);
     Assert::IsTrue(chooses.wonCount >= 21);
-    Assert::IsTrue(chooses.wonCount >= holdsAll.wonCount);
-    Assert::IsTrue(chooses.seconds * 1.2F < holdsAll.seconds);
-    Assert::IsTrue(chooses.hitCount * 2 < holdsAll.hitCount);
+    Assert::IsTrue(chooses.wonCount > onlyAttack.wonCount);
+    Assert::IsTrue(chooses.seconds * 1.2F < pressesAll.seconds);
+    Assert::IsTrue(chooses.hitCount * 2 < pressesAll.hitCount);
   }
 
   TEST_METHOD(AJamStopsAVolleyAndOpensTheRaider)
   {
-    Game::Battle battle(Game::Scenario::LockedFight);
+    Game::Battle battle(Game::Scenario::FightOnly);
     Assert::IsTrue(battle.Join().has_value());
-    LockedPilot pilot(KeyStyle::HoldsOne, 1, 0.0F);
+    Pilot pilot(KeyStyle::OnlyAttack, 1, 0.0F);
     const std::uint8_t index = WaitForVolley(battle, pilot);
     Assert::IsTrue(index != Game::NO_TARGET);
     Game::BattleCommand command;
@@ -112,8 +129,9 @@ public:
   {
     // A vented ship is cold, and from this far a cold ship is not seen. So the attack breaks off.
     const std::vector<Game::Rock> noRocks;
-    Game::Raider lurker(Game::RaiderKind::Lurker, {}, Game::Scenario::LockedFight);
+    Game::Raider lurker(Game::RaiderKind::Lurker, {});
     const Game::RaiderSenses seen{.isTargetSeen = true, .targetPosition = {-150.0F, 0.0F}, .targetVelocity = {}};
+    lurker.Hurt(1.0F, seen.targetPosition); // Or it would only watch at first.
     for (std::uint32_t tick = 0; tick < 3 * Game::TICKS_PER_SECOND && lurker.CastFraction() < 0.5F; ++tick)
     {
       Assert::IsFalse(lurker.Step(seen, noRocks, true));
@@ -129,9 +147,9 @@ public:
   TEST_METHOD(WhatIsPreparedCanBeSeen)
   {
     // A volley follows the ship, so it has no mark in space. Then the preparation must never be a secret.
-    Game::Battle battle(Game::Scenario::LockedFight);
+    Game::Battle battle(Game::Scenario::FightOnly);
     Assert::IsTrue(battle.Join().has_value());
-    LockedPilot pilot(KeyStyle::NeverJams, 5, 0.25F);
+    Pilot pilot(KeyStyle::NeverJams, 5, 0.25F);
     const std::vector<Game::Rock> rocks = Game::BuildRockField();
     std::uint32_t boltCount = 0;
     float sinceCastSeconds = 1000.0F;
@@ -153,17 +171,65 @@ public:
   TEST_METHOD(ATargetOutOfSightCannotBeHit)
   {
     // The number of a contact is all that a client has to say, so a changed client could name one that it does not see.
-    Game::Battle battle(Game::Scenario::LockedFight);
+    Game::Battle battle(Game::Scenario::FightOnly);
     Assert::IsTrue(battle.Join().has_value());
     for (std::uint8_t index : {std::uint8_t{0}, std::uint8_t{1}, std::uint8_t{2}, std::uint8_t{77}, Game::NO_TARGET})
     {
       Game::BattleCommand command;
       command.targetIndex = index;
-      command.heldAbilities = Game::BitOf(Game::Ability::Cannon) | Game::BitOf(Game::Ability::Jam);
+      command.fire = true;
+      command.pressedAbility = Game::Ability::Jam;
       battle.Step(Commands{command});
       Assert::IsTrue(battle.Snapshot(0).shots.empty());
       Assert::AreEqual(0.0F, battle.Snapshot(0).ship.abilities.jamSeconds);
     }
+  }
+
+  TEST_METHOD(ARaiderWatchesFirstAndForgetsWhoeverLeaves)
+  {
+    const Game::RaiderSenses seen{.isTargetSeen = true, .targetPosition = {-100.0F, 0.0F}};
+    Game::Raider ram(Game::RaiderKind::Ram, {0.0F, 0.0F});
+    Assert::AreEqual(3 * SECOND, LookAt(ram, seen, 3 * SECOND));
+    Assert::IsFalse(ram.IsAttacking());
+    static_cast<void>(LookAt(ram, {}, 8 * SECOND));
+    Assert::AreEqual(0.0F, ram.NoticeFraction());
+
+    Game::RaiderSenses hot = seen;
+    hot.isTargetHot = true;
+    const std::uint32_t coldTicks = LookAt(ram, seen, 10 * SECOND);
+    Game::Raider other(Game::RaiderKind::Ram, {0.0F, 0.0F});
+    Assert::IsTrue(LookAt(other, hot, 10 * SECOND) < coldTicks * 6 / 10);
+    Assert::IsTrue(coldTicks < 10 * SECOND);
+  }
+
+  TEST_METHOD(AHitWakesARaiderAtOnceAndItCalmsDownAlone)
+  {
+    Game::Raider lurker(Game::RaiderKind::Lurker, {0.0F, 0.0F});
+    lurker.Hurt(1.0F, {-100.0F, 0.0F});
+    Assert::AreEqual(1.0F, lurker.NoticeFraction());
+    for (std::uint32_t i = 0; i < 12 * SECOND; ++i)
+    {
+      static_cast<void>(lurker.Step({}, {}, true));
+    }
+    Assert::AreEqual(0.0F, lurker.NoticeFraction());
+  }
+
+  TEST_METHOD(ACarefulCommanderFightsOneRaiderAtATime)
+  {
+    const std::vector<Game::Rock> rocks = Game::BuildRockField();
+    Game::Battle battle(Game::Scenario::FightOnly);
+    Assert::IsTrue(battle.Join().has_value());
+    Pilot pilot;
+    std::array<Game::BattleCommand, Game::MAX_COMMANDERS> commands{};
+    for (std::uint32_t i = 0; i < 180 * SECOND && battle.Snapshot(0).outcome <= Game::Outcome::Fighting; ++i)
+    {
+      const Game::BattleSnapshot state = battle.Snapshot(0);
+      const auto isAfterYou = [](const Game::Contact& _contact) { return _contact.isSeeingYou && _contact.noticeFraction >= 1.0F; };
+      Assert::IsTrue(std::ranges::count_if(state.contacts, isAfterYou) <= 1);
+      commands[0] = pilot.Decide(state, rocks);
+      battle.Step(commands);
+    }
+    Assert::IsTrue(battle.Snapshot(0).outcome == Game::Outcome::Won);
   }
 };
 
