@@ -103,6 +103,7 @@
     <ClInclude Include="Newcomer.h" />
     <ClInclude Include="EveningPlayer.h" />
     <ClInclude Include="Round.h" />
+    <ClInclude Include="Parallel.h" />
     <ClInclude Include="Pilot.h" />
   </ItemGroup>
   <ItemGroup>

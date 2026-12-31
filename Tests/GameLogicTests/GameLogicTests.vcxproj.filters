@@ -24,6 +24,9 @@
     <ClInclude Include="Round.h">
       <Filter>Battle</Filter>
     </ClInclude>
+    <ClInclude Include="Parallel.h">
+      <Filter>Battle</Filter>
+    </ClInclude>
     <ClInclude Include="Pilot.h">
       <Filter>Battle</Filter>
     </ClInclude>
