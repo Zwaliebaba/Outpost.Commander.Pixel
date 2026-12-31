@@ -149,6 +149,47 @@ public:
     Assert::IsTrue(!helm.AreGunsLive() && helm.IsMouseFree());
   }
 
+  TEST_METHOD(WithGunnersTheKeysTurnTheShipAndTheNoseStaysWhereTheyLetGo)
+  {
+    Game::BattleSnapshot state = NearTheWreck();
+    constexpr Game::FlightInput RIGHT_AND_BACK{.brake = true, .slideRight = true};
+    Game::Helm helm;
+    helm.Step(state, {});
+    // As the server does it: the command says where to point, and the ship turns there.
+    for (int i = 0; i < 60; ++i)
+    {
+      helm.Step(state, {.keys = RIGHT_AND_BACK});
+      Game::StepShipFlight(state.ship, {.input = {}, .aimPosition = helm.AimPosition()}, {});
+    }
+    const float turned = state.ship.flight.headingRadians;
+    Assert::IsTrue(turned > 1.0F && turned < 1.8F); // Half a second is about a quarter of a turn.
+    float furthest = turned;
+    for (int i = 0; i < 60; ++i)
+    {
+      helm.Step(state, {});
+      Game::StepShipFlight(state.ship, {.input = {}, .aimPosition = helm.AimPosition()}, {});
+      furthest = std::max(furthest, state.ship.flight.headingRadians);
+    }
+    Assert::AreEqual(furthest, state.ship.flight.headingRadians, 0.03F); // It does not swing back.
+    Assert::IsTrue(furthest - turned < 0.15F);
+
+    const Game::FlightInput input = helm.InputFrom(RIGHT_AND_BACK, false);
+    Assert::IsTrue(input.reverse && !input.brake && !input.slideRight);
+    Assert::IsTrue(helm.InputFrom(RIGHT_AND_BACK, true).slideRight); // A burst goes to that side.
+    helm.Step(state, {.holdsRight = true, .keys = RIGHT_AND_BACK});
+    Assert::IsFalse(helm.InputFrom(RIGHT_AND_BACK, false).slideRight); // Nothing slides, also not while the mouse turns.
+  }
+
+  TEST_METHOD(InTheFightWithTheMouseTheKeysAreWhatTheyWere)
+  {
+    Game::BattleSnapshot state = NearTheWreck();
+    state.scenario = Game::Scenario::FightOnly;
+    Game::Helm helm;
+    helm.Step(state, {.keys = {.slideLeft = true}});
+    const Game::FlightInput input = helm.InputFrom({.brake = true, .slideLeft = true}, false);
+    Assert::IsTrue(input.brake && !input.reverse && input.slideLeft);
+  }
+
   TEST_METHOD(WithGunnersTheMouseStaysFreeAndTheGunsStopWithTheirTarget)
   {
     Game::BattleSnapshot state = NearTheWreck();

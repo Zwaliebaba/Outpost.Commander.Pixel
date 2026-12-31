@@ -40,12 +40,38 @@ void Helm::Step(const BattleSnapshot& _state, const HelmInput& _input) noexcept
   }
   m_wasFlying = _state.outcome == Outcome::Fighting || _state.outcome == Outcome::Won;
   m_aimPosition = _input.mousePlace;
+  const float side = (_input.keys.slideRight ? 1.0F : 0.0F) - (_input.keys.slideLeft ? 1.0F : 0.0F);
+  float aheadRadians = 0.0F;
+  if (m_hasGunners && !m_isSteering && side != 0.0F)
+  {
+    // Always so far beside the nose. That is about half as fast as with the mouse, or a tap would already be a quarter of a turn.
+    constexpr float KEY_TURN_RADIANS = 0.27F;
+    constexpr float RUN_OUT_SECONDS = 0.03F; // The turn does not stop at once. Without this the nose would swing back.
+    aheadRadians = side * KEY_TURN_RADIANS;
+    m_headingRadians = ship.headingRadians + ship.turnRateRadiansPerSecond * RUN_OUT_SECONDS;
+  }
   if (!m_isSteering)
   {
     constexpr float FAR_UNITS = 1000.0F;
     XMStoreFloat2(&m_aimPosition,
-                  XMVectorMultiplyAdd(DirectionOf(m_headingRadians), XMVectorReplicate(FAR_UNITS), XMLoadFloat2(&ship.position)));
+                  XMVectorMultiplyAdd(DirectionOf(aheadRadians != 0.0F ? ship.headingRadians + aheadRadians : m_headingRadians),
+                                      XMVectorReplicate(FAR_UNITS), XMLoadFloat2(&ship.position)));
   }
+}
+
+FlightInput Helm::InputFrom(const FlightInput& _keys, bool _isBursting) const noexcept
+{
+  FlightInput input = _keys;
+  if (m_hasGunners)
+  {
+    input.reverse = _keys.brake;
+    input.brake = false;
+    // Before the first key nothing moves, and any key has to do as that one.
+    const bool isSliding = _isBursting || !m_wasFlying;
+    input.slideLeft = _keys.slideLeft && isSliding;
+    input.slideRight = _keys.slideRight && isSliding;
+  }
+  return input;
 }
 
 void Helm::StepGunners(const BattleSnapshot& _state, const HelmInput& _input) noexcept

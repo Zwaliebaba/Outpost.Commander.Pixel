@@ -32,6 +32,16 @@ float SpeedOf(const Game::ShipState& _ship)
 TEST_CLASS(FlightModelTests)
 {
 public:
+  TEST_METHOD(ReverseBrakesFirstAndThenFliesBackwards)
+  {
+    constexpr Game::FlightTuning TUNING;
+    Game::ShipState ship;
+    ship.velocity = {TUNING.maxSpeedUnitsPerSecond, 0.0F};
+    Assert::IsTrue(Fly(ship, {.reverse = true}, 0.3F).velocity.x > 0.0F);
+    Assert::AreEqual(-TUNING.reverseUnitsPerSecond, Fly(ship, {.reverse = true}, 3.0F).velocity.x, 0.5F);
+    Assert::AreEqual(0.0F, Fly(ship, {.brake = true, .reverse = true}, 3.0F).velocity.x, 0.5F);
+  }
+
   TEST_METHOD(ThrustReachesTopSpeedAndNeverPassesIt)
   {
     const Game::ShipState ship = Fly({}, {.thrust = true}, 5.0F);

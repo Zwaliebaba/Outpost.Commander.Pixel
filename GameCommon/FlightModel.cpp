@@ -50,7 +50,7 @@ void StepFlight(ShipState& _ship, const FlightInput& _input, const FlightTuning&
   _ship.turnRateRadiansPerSecond = MoveTowards(_ship.turnRateRadiansPerSecond, turn * _tuning.turnRadiansPerSecond,
                                                _tuning.turnAccelerationRadiansPerSecondSquared * _stepSeconds);
   _ship.headingRadians = XMScalarModAngle(_ship.headingRadians + _ship.turnRateRadiansPerSecond * _stepSeconds);
-  _ship.isThrusting = _input.thrust && !_input.brake;
+  _ship.isThrusting = _input.thrust && !_input.brake && !_input.reverse;
 
   // Split the speed into along the nose and sideways: the engine works on the first, grip on the second.
   const XMVECTOR nose = DirectionOf(_ship.headingRadians);
@@ -70,9 +70,9 @@ void StepFlight(ShipState& _ship, const FlightInput& _input, const FlightTuning&
   {
     forward = std::max(forward, std::min(forward + _tuning.thrustUnitsPerSecondSquared * _stepSeconds, _tuning.maxSpeedUnitsPerSecond));
   }
-  else if (_input.brake)
+  else if (_input.brake || _input.reverse)
   {
-    forward = MoveTowards(forward, 0.0F, _tuning.brakeUnitsPerSecondSquared * _stepSeconds);
+    forward = MoveTowards(forward, _input.brake ? 0.0F : -_tuning.reverseUnitsPerSecond, _tuning.brakeUnitsPerSecondSquared * _stepSeconds);
     sideways = MoveTowards(sideways, 0.0F, _tuning.brakeUnitsPerSecondSquared * _stepSeconds);
   }
   else

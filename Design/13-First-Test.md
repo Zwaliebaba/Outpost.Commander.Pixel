@@ -134,10 +134,13 @@ What to look for while playing:
 
 ![A Raider that watches you. The yellow bar fills, and when it is full it attacks](Images/select-test.png)
 
-The mouse is free and the ship keeps its course. In the fight with the mouse, F4, that is only so with **safe** guns, and with **live** ones it is the fight as it was.
+The keyboard flies and the mouse selects, as in EverQuest. That is Stefan's choice of 31 December. In the fight with the mouse, F4, that is only so with **safe** guns, and with **live** ones it is the fight as it was.
 
 | Key | What it does |
 |---|---|
+| W, S | Forward, and back. S brakes first, and backwards is slower than any Raider |
+| A, D | Turn the ship. It keeps its course when you let go. There is no sliding, for now |
+| Space | Bursts out of the way, with A or D to that side |
 | Q | Guns safe or live. With nothing selected, live also selects the nearest Raider |
 | Left button | Selects a Raider, a find, the wreck or home, also by the arrow at the edge |
 | Tab | Selects the next Raider |
@@ -177,11 +180,15 @@ The automatic pilot fought 40 times in each way:
 
 | The pilot | Won | Average time to win | Two attackers at once |
 |---|---|---|---|
-| Careful, answers every mark | 40 | 49 seconds | Never |
-| Careful, answers half of them | 38 | 43 | Never |
-| Careful, never dodges | 25 | 45 | Never |
-| Careless, answers every mark | 40 | 39 | In 1 fight |
-| Careless, never dodges | 32 | 41 | Never |
+| Careful, answers every mark | 40 | 50 seconds | In 1 fight |
+| Careful, answers half of them | 37 | 42 | Never |
+| Careful, never dodges | 36 | 42 | Never |
+| Careless, answers every mark | 40 | 37 | In 2 fights |
+| Careless, never dodges | 38 | 35 | Never |
+
+That was with the mouse to turn. **Flying with only the keyboard** is as good for whoever dodges: 40 of 40 won in 50 seconds, looking seven times a second. Half the dodges gives 35, and none at all 19. A turn with the keys is half as fast as with the mouse.
+
+**Fewer asteroids.** Stefan found that there were too many. Of the 165 there are 72 left, in every way to play. Every rock that is big enough to hide behind stayed around the places where the Raiders keep to. The numbers under steps 2 to 5 are from before this.
 
 **Two weak points.** It may now be too easy: careless wins as often as careful, and faster. So being careful is not rewarded yet, and that is what Raiders that call each other have to bring. And the guns do the work, so if flying is not interesting enough by itself, this gets dull after a few fights.
 
@@ -189,7 +196,7 @@ What to look for while playing:
 
 1. Did you ever feel that you chose which Raider to fight?
 2. Did you once back off while one was watching, and did that work?
-3. What did your hands do during a fight, and was it enough?
+3. What did your hands do during a fight, and was it enough? Do A and D turn too fast, too slow or right?
 4. After F10, play F4. Which one makes you press R again?
 
 **Beside it: another way to fight.** F9 starts the same fight with a locked target and an action bar. See [19-Locked-Fight.md](19-Locked-Fight.md).
