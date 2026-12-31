@@ -55,14 +55,17 @@ void Canvas::AddPicture(TextureId _texture, std::uint32_t _slice, const XMINT2& 
   }
 }
 
-void Canvas::AddPart(TextureId _texture, const SpriteRect& _source, const XMINT2& _topLeft)
+void Canvas::AddPart(TextureId _texture, std::uint32_t _slice, const SpriteRect& _source, const XMINT2& _topLeft, std::int32_t _scale)
 {
-  const std::size_t before = m_sprites.size();
-  Add(_source, _topLeft);
-  if (m_sprites.size() > before)
-  {
-    m_sprites.back().textureIndex = static_cast<std::uint32_t>(_texture);
-  }
+  m_sprites.push_back({.x = _topLeft.x,
+                       .y = _topLeft.y,
+                       .width = _source.width * _scale,
+                       .height = _source.height * _scale,
+                       .source = _source,
+                       .tint = {},
+                       .textureIndex = static_cast<std::uint32_t>(_texture),
+                       .slice = _slice,
+                       .isSurface = DescribeTexture(_texture).isSurface ? 1U : 0U});
 }
 
 void Canvas::Add(const SpriteRect& _source, const XMINT2& _topLeft, Tint _tint)

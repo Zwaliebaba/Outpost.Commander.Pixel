@@ -6,6 +6,7 @@
 #include "GameSounds.h"
 #include "GameTextures.h"
 #include "GraphicsHelpers.h"
+#include "HangarView.h"
 #include "Helm.h"
 #include "LogFile.h"
 #include "Selection.h"
@@ -107,13 +108,30 @@ void AddPresses(const Neuron::Window& _window, const Game::Helm& _helm, const Ga
 }
 
 /// In the station nobody flies. What was chosen there waits until a tick has heard it.
-void AddStationWish(const Neuron::Window& _window, const Game::StoryCommand& _wish, Game::BattleCommand& _command) noexcept
+void AddStationWish(const Neuron::Window& _window, const Game::StoryCommand& _wish, bool _isInHangar,
+                    Game::BattleCommand& _command) noexcept
 {
-  const bool isLeaving = _window.WasKeyPressed('W') || _window.WasKeyPressed(VK_UP) || _window.WasKeyPressed(VK_ESCAPE);
+  // In the hangar Up chooses, and Esc only goes back into the station.
+  const bool isLeaving = _window.WasKeyPressed('W') || (!_isInHangar && (_window.WasKeyPressed(VK_UP) || _window.WasKeyPressed(VK_ESCAPE)));
   Game::StoryCommand story = _wish.action != Game::StoryAction::None ? _wish : _command.story;
   story.action = isLeaving ? Game::StoryAction::Leave : story.action;
   _command = {};
   _command.story = story;
+}
+
+Game::HangarInput ReadHangarInput(const Neuron::Window& _window, const DirectX::XMINT2& _mousePixel, float _frameSeconds) noexcept
+{
+  Game::HangarInput input;
+  input.goesUp = _window.WasKeyPressed(VK_UP);
+  input.goesDown = _window.WasKeyPressed(VK_DOWN);
+  input.confirms = _window.WasKeyPressed(VK_RETURN);
+  input.leaves = _window.WasKeyPressed(VK_ESCAPE) || _window.WasKeyPressed('W');
+  if (_window.WasKeyPressed(VK_LBUTTON))
+  {
+    input.clickPixel = _mousePixel;
+  }
+  input.frameSeconds = _frameSeconds;
+  return input;
 }
 
 /// Every key that went down in this frame, for the log. Also those that do nothing, because then somebody expected something of them.
@@ -352,6 +370,8 @@ void Play(HINSTANCE _instance)
   Game::BattleSounds sounds;
   Game::Helm helm;
   Game::Selection selection;
+  Game::HangarView hangar;
+  station.ShowHangar(hangar);
   float logNoteSeconds = 0.0F;      // As long as this lasts, it says where the log is.
   float leavingSeconds = 0.0F;      // As long as this lasts, a second Esc closes the game.
   float startingOverSeconds = 0.0F; // As long as this lasts, a second F4 begins the story again.
@@ -394,14 +414,16 @@ void Play(HINSTANCE _instance)
     held.aimPosition = view.WorldBelow(mousePixel);
     std::vector<std::string> notes;
     leavingSeconds = std::max(0.0F, leavingSeconds - frameSeconds);
-    const bool usesWeapon = !isTyping && (window.WasKeyPressed('2') || window.WasKeyPressed('3'));
-    helm.Step(snapshot, {.switchesAttack = !isTyping && window.WasKeyPressed('1'),
+    const bool wasInHangar = hangar.IsOpen();
+    const bool isAway = isTyping || snapshot.isDocked; // In the station no key flies or fights.
+    const bool usesWeapon = !isAway && (window.WasKeyPressed('2') || window.WasKeyPressed('3'));
+    helm.Step(snapshot, {.switchesAttack = !isAway && window.WasKeyPressed('1'),
                          .usesWeapon = usesWeapon,
-                         .holdsRight = !isTyping && window.IsKeyDown(VK_RBUTTON),
-                         .keys = isTyping ? Game::FlightInput{} : ReadInput(window),
+                         .holdsRight = !isAway && window.IsKeyDown(VK_RBUTTON),
+                         .keys = isAway ? Game::FlightInput{} : ReadInput(window),
                          .targetIndex = selection.ContactIndex(),
                          .mousePlace = held.aimPosition});
-    const Game::StoryCommand wish = station.Step(snapshot, mousePixel, !isTyping && window.WasKeyPressed(VK_LBUTTON));
+    const Game::StoryCommand wish = station.Step(snapshot, mousePixel, !isTyping && !wasInHangar && window.WasKeyPressed(VK_LBUTTON));
     if (isTyping)
     {
       held.aimPosition = helm.AimPosition();
@@ -418,10 +440,19 @@ void Play(HINSTANCE _instance)
     {
       held = {};
       showsSkills = false;
-      AddStationWish(window, wish, command);
+      const std::uint8_t waiting = command.changedFind; // No tick may have heard it yet.
+      const std::uint8_t changed =
+        hangar.Step(snapshot, hangar.IsOpen() ? ReadHangarInput(window, mousePixel, frameSeconds) : Game::HangarInput{});
+      AddStationWish(window, wish, wasInHangar, command);
+      command.changedFind = changed != Game::NO_FIND ? changed : waiting;
+      if (!wasInHangar && (station.WantsFitting() || window.WasKeyPressed('H')))
+      {
+        hangar.Open();
+      }
     }
     else
     {
+      static_cast<void>(hangar.Step(snapshot, {})); // Nobody is in there now.
       // Whoever wants to fight and has selected nobody means the nearest one.
       Game::SelectionInput choice{.wantsNext = window.WasKeyPressed(VK_TAB),
                                   .wantsNearest =
@@ -471,7 +502,7 @@ void Play(HINSTANCE _instance)
     }
     session.Advance(frameSeconds, command, held);
     snapshot = session.Picture(frameSeconds);
-    commanderFile.Keep(session.Learned());
+    commanderFile.Keep(session.Record());
     storyFile.Keep(session.Known());
     std::ranges::move(session.Notes(), std::back_inserter(notes));
     log.Step(snapshot, {.pressed = pressedKeys,
@@ -513,7 +544,7 @@ void Play(HINSTANCE _instance)
     graphics.EndFrame();
     presenter.Present();
   }
-  commanderFile.Finish(session.Learned());
+  commanderFile.Finish(session.Record());
   log.Summarize();
   logFile.Write(log.TakeLines());
   graphics.WaitUntilIdle(); // Everything above dies here, and the GPU may still be reading it.

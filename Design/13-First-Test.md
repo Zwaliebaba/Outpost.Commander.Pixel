@@ -61,24 +61,31 @@ What to look for while playing:
 2. Does the other ship move smoothly?
 3. Is fighting side by side more fun than alone, or only busier?
 
-**Step 4 is built: the wreck, the two finds and the way home.** This is the first test of whether the game is fun beyond a fight. It is what the game starts with now.
+**Step 4 is built: the wreck, the finds and the way home.** This is the first test of whether the game is fun beyond a fight. It is what the game starts with now. Since 31 December you carry four finds and use three ([24-Finds-and-Fitting.md](24-Finds-and-Fitting.md)).
 
-![The wreck with the two finds. The Wren has room for one](Images/salvage-test.png)
+![The wreck with six finds, two of them on board](Images/hold-test.png)
 
-You fly to a signal between the rocks, take one of two finds, carry it home while a Ram comes to look, and Ines fits it. You see it on the hull. Then two Lurkers arrive as well, and you hunt all three. What the finds do is in [08-First-Hour.md](08-First-Hour.md).
+You fly to a signal between the rocks and find six things that still work. Each one that you take costs a quarter of your shield and brings a Raider: first a Lurker of your level, then a Ram two levels above you, then a Ram four levels above you. At home everything goes into storage, and in the hangar you choose one for the nose, one for the spine and one for the stern. You see them on the hull. What you own is there again the next time you start the game.
 
 | Key | What it does |
 |---|---|
-| F, held | The ship brakes. The crew takes the find in reach (2.5 seconds), or fits it at home (2 seconds). A hit makes it start over |
-| G | Drops what is on board, at once. It floats there until somebody fetches it |
-| R | After losing the ship: a new Wren at home. What the old one carried or had fitted floats where it fell |
+| F, held | The ship brakes. The crew takes the find in reach (2.5 seconds), or takes you into the station at home (0.8 seconds, the first time 2.5 for the generator), where everything on board goes into storage. A hit makes it start over |
+| H, in the station | Opens the hangar, where you choose what is on the ship. It opens by itself when you bring something home. Up, down or a click chooses a find. Enter, or another click, puts it on the ship or takes it off. Esc goes back to the station, W into the ship |
+| G | Drops what was taken last, at once. It floats there until you fetch it |
+| R | After losing the ship: a new Wren at home. What the old one carried or had fitted floats where it fell. After the last Raider: the next round, where the wreck has everything again that you do not own |
 | F1 | Starts over |
 
 ![The way home: loaded, and in the path of a Ram](Images/salvage-ram.png)
 
-**The rules behind it.** Loaded, the Wren flies at 70% of its speed and gets there half as fast, which leaves it just faster than a Ram. The burst stays as strong, or no marked attack could be left. No Raider is there until you take something. Lying still at home without shooting hides you and repairs the hull. The finds go in different places, so with a second trip you can have both.
+**The rules behind it.** With one to four finds on board the Wren flies at 91, 82, 71 and 59% of its speed, so with three it is just faster than a Ram. The burst stays as strong, or no marked attack could be left. No Raider is there until you take something. Lying still at home without shooting hides you and repairs the hull and the shield.
 
-The automatic pilot played it 24 times with each find, once reacting after a quarter of a second and once after half a second. This was with the fight of before 31 December. It won all 96 and never lost a ship. Out took about 15 seconds, home 20 and the hunt 35 to 48. A person who reads and hesitates will need a few minutes. In the fight alone, which it also played 24 times with each fit:
+What to look for while playing:
+
+1. Did you ever leave a find behind on purpose, or drop one to fight?
+2. Did you change what you use between two trips, and did the ship feel different?
+3. Do you know which one you would never put on? That one has to change.
+
+**What follows is from the first version,** with two finds and room for one. The automatic pilot played it 24 times with each find, once reacting after a quarter of a second and once after half a second. This was with the fight of before 31 December. It won all 96 and never lost a ship. Out took about 15 seconds, home 20 and the hunt 35 to 48. A person who reads and hesitates will need a few minutes. In the fight alone, which it also played 24 times with each fit:
 
 | Fitted | Average length of the fight | Overheated |
 |---|---|---|
@@ -89,18 +96,11 @@ The automatic pilot played it 24 times with each find, once reacting after a qua
 
 So both finds are worth about the same and neither is a trap. **Two weak points.** The pilot was not hit once on the way home, so the trip may be too safe for whoever always runs. And the price of the radiator hardly shows in these numbers, because the pilot looks for the fight anyway.
 
-What to look for while playing:
-
-1. Did you doubt which one to take, and do you know why you chose?
-2. Was the way home exciting, or only slow?
-3. Did the ship feel different after fitting, before you read what had changed?
-4. Did you go back for the other one?
-
 **Step 5 is built: select and look closer.** This is the first step of [20-EverQuest-Interaction.md](20-EverQuest-Interaction.md).
 
 The window tells only what your commander knows. Of a trace that is one trait, and looking closer adds up to three: heat, movement, material, rhythm. Of a Raider in sight it is whether it has seen you. The odds and the advice come after you have looked closer at its kind, seen one open after its attack, or destroyed one you had recognized.
 
-**The odds are a rule of thumb, in five steps.** They weigh your level, your hull, your shield and whether you carry a load against the level, the kind and what is left of the Raider. They know nothing of your heat, of how well you fly or of other Raiders nearby. Since there are levels they rest on simulated fights. What you fitted does not count, because it changes how you fight and hardly how strong you are.
+**The odds are a rule of thumb, in five steps.** They weigh your level, your hull, your shield, what is in the hold and what is on the ship against the level, the kind and what is left of the Raider. They know nothing of your heat, of how well you fly or of other Raiders nearby. Since there are levels they rest on simulated fights.
 
 Not in this step: Raiders that call each other, so the window cannot say who would hear it. Also no loot window, words, log or selecting friends.
 
@@ -176,7 +176,7 @@ This is the only way to fight, in the game with the wreck, alone and over the ne
 
 **It is kept** in `commander.json`, beside the log of the fight. Throw that file away to start again at level 1. How it works is in [ADR-016](ADR/ADR-016-levels-and-skills.md).
 
-**In the game with the wreck** the Raiders have the same three levels. The first time, the Ram that comes for your find is the one of your level.
+**In the game with the wreck** the Raiders have the same three levels. They come in that order, one for each find that you take: a Lurker, a Ram and another Ram.
 
 What to look for while playing:
 

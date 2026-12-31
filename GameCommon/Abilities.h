@@ -33,11 +33,19 @@ enum class TargetProblem : std::uint8_t
   BesideNose // The commander has to turn the ship.
 };
 
+/// How far an ability reaches. A short cannon only shortens the cannon.
+[[nodiscard]] float ReachUnits(const CombatShip& _ship, Ability _ability) noexcept;
+
 /// The target is empty when nothing is selected, or when the commander does not see it.
-[[nodiscard]] TargetProblem FindTargetProblem(const CombatShip& _ship, const std::optional<AimTarget>& _target) noexcept;
+[[nodiscard]] TargetProblem FindTargetProblem(const CombatShip& _ship, Ability _ability, const std::optional<AimTarget>& _target) noexcept;
 
 /// How many seconds until an ability is ready, whatever the target does.
 [[nodiscard]] float WaitSeconds(const CombatShip& _ship, Ability _ability) noexcept;
+
+/// Of one shot, before the Raider and its level come into it.
+[[nodiscard]] float CannonDamage(const CombatShip& _ship) noexcept;
+/// From one shot to the next.
+[[nodiscard]] float CannonSeconds(const CombatShip& _ship) noexcept;
 
 /// What Vent would give to the shield now.
 [[nodiscard]] float VentedShield(const CombatShip& _ship) noexcept;

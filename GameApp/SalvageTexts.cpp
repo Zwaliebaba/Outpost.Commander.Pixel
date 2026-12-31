@@ -21,9 +21,9 @@ float DistanceBetween(const XMFLOAT2& _a, const XMFLOAT2& _b) noexcept
   return XMVectorGetX(XMVector2Length(XMVectorSubtract(XMLoadFloat2(&_a), XMLoadFloat2(&_b))));
 }
 
-bool HasFitted(const BattleSnapshot& _state) noexcept
+bool IsOutside(const Find& _find) noexcept
 {
-  return _state.ship.hasScanner || _state.ship.hasRadiator;
+  return _find.state == FindState::Unknown || _find.state == FindState::Floating;
 }
 
 } // namespace
@@ -32,41 +32,69 @@ const FindText& TextOf(FindKind _kind) noexcept
 {
   static constexpr std::array<FindText, FIND_COUNT> TEXTS{{
     {"Focused scanner", "Finds cold ships far ahead of the nose, even behind rocks",
-     "Takes the nose: the cannon moves aside and fires slower"},
-    {"Heat radiator", "The guns cool much faster, also while they fire", "Glows on your back: Raiders see you from further away"},
+     "Takes the nose: the cannon moves aside and loads a quarter slower", "Seeing whom to avoid", "A long fight",
+     "It sees them first. It will not beat them for you."},
+    {"Prow plate", "Hits from the front do less damage", "The ship turns a quarter slower", "Facing whoever attacks you",
+     "Whoever is attacked from all sides", "Keep your nose to them and it earns its weight."},
+    {"Short cannon", "The cannon does 40% more damage", "The cannon reaches only half as far", "Fighting close to them",
+     "Whoever keeps a distance", "Get close. Closer than you like."},
+    {"Heat radiator", "Everything cools much faster, and the cannon loads faster", "Glows on your back: Raiders see you from further away",
+     "Firing all the time", "Hiding, and a big Vent", "Runs like a dream. Shines like a lamp."},
+    {"Deep shield", "The shield holds 40 more", "It no longer fills by itself. Only Vent (4) fills it", "Whoever vents on time",
+     "Whoever only lets the cannon fire", "Your choice. But do press 4, Commander."},
+    {"Afterburner", "The ship is a quarter faster", "Flying forward makes heat", "The long way home", "A ship that is already hot",
+     "Fast. Mind the heat, it cooks the guns too."},
   }};
   return TEXTS[static_cast<std::size_t>(_kind)];
 }
 
+std::string_view NameOf(FitPlace _place) noexcept
+{
+  constexpr std::array<std::string_view, FIT_PLACE_COUNT> NAMES{"nose", "spine", "stern"};
+  return NAMES[static_cast<std::size_t>(_place)];
+}
+
 std::string QuestText(const BattleSnapshot& _state)
 {
-  if (!HasSalvage(_state.scenario) || HasFitted(_state))
+  const auto outsideCount = std::ranges::count_if(_state.finds, IsOutside);
+  if (HasSalvage(_state.scenario) && _state.ship.holdCount > 0)
+  {
+    const bool hasRoom = _state.ship.holdCount < HOLD_SIZE && outsideCount > 0;
+    return hasRoom ? "Take another, or bring them home" : "Bring them home";
+  }
+  if (!HasSalvage(_state.scenario) || outsideCount == 0)
   {
     const auto destroyedCount = std::ranges::count(_state.contacts, ContactState::Destroyed, &Contact::state);
     return std::format("Destroy the Raiders  {}/{}", destroyedCount, RAIDER_COUNT);
   }
-  if (_state.ship.isLoaded)
+  std::size_t lostCount = 0; // Floats somewhere else: where a ship was lost, or where it was dropped.
+  for (std::size_t i = 0; i < FIND_COUNT; ++i)
   {
-    return "Bring it home";
+    const Find& find = _state.finds[i];
+    lostCount += find.state == FindState::Floating && DistanceBetween(find.position, FIND_PLACES[i]) > 1.0F ? 1 : 0;
   }
-  const bool isFound = std::ranges::any_of(_state.finds, [](const Find& _find) { return _find.state != FindState::Unknown; });
-  return isFound ? "Take one of the finds" : "Find the source of the signal";
+  if (lostCount > 0)
+  {
+    return std::format("Fetch what you left behind  {}", lostCount);
+  }
+  const bool isWreckKnown = std::ranges::any_of(_state.finds, [](const Find& _find) { return _find.state != FindState::Unknown; });
+  return isWreckKnown ? std::format("Search the wreck  {} left", outsideCount) : "Find the source of the signal";
 }
 
 std::string_view WorkPrompt(const BattleSnapshot& _state) noexcept
 {
-  if (!HasSalvage(_state.scenario) || _state.outcome != Outcome::Fighting)
+  if (!HasSalvage(_state.scenario) || !IsPlaying(_state))
   {
     return {};
   }
-  const bool isNearDock = DistanceBetween(_state.ship.flight.position, DOCK_PLACE) < DOCK_RADIUS_UNITS;
-  if (_state.ship.isLoaded && isNearDock)
+  if (DistanceBetween(_state.ship.flight.position, DOCK_PLACE) < DOCK_RADIUS_UNITS)
   {
-    return "Hold F: fit it";
+    return _state.ship.holdCount > 0 && _state.story.isPowered ? "Hold F: unload"
+                                                               : std::string_view{}; // Going inside belongs to the station.
   }
   if (FindInReach(_state.ship.flight, _state.finds) < FIND_COUNT)
   {
-    return _state.ship.isLoaded ? "Hold F: swap" : "Hold F: take it";
+    return _state.ship.holdCount < HOLD_SIZE ? "Hold F: take it" : "The hold is full. G drops the last one";
   }
   return {};
 }
@@ -96,27 +124,35 @@ std::string_view SalvageCallout(const BattleSnapshot& _state) noexcept
   {
     return {};
   }
-  const float toDock = DistanceBetween(_state.ship.flight.position, DOCK_PLACE);
-  if (_state.ship.isLoaded)
+  const std::uint8_t holdCount = _state.ship.holdCount;
+  const bool isAtWreck = DistanceBetween(_state.ship.flight.position, WRECK_PLACE) < NEAR_HOME_UNITS;
+  if (holdCount > 0)
   {
-    if (toDock < NEAR_HOME_UNITS)
+    if (DistanceBetween(_state.ship.flight.position, DOCK_PLACE) < NEAR_HOME_UNITS)
     {
-      return "Ines: Into the lights and stop. I will fit it";
+      return "Ines: Into the lights and stop. I will unload it";
     }
-    return _state.contacts[0].state == ContactState::Destroyed ? "Ines: She flies like a brick with that on board"
-                                                               : "Suri: Something heard us. It is coming. G drops the load";
+    if (holdCount == HOLD_SIZE)
+    {
+      return "Ines: Full, and no shield left. Straight home, Commander";
+    }
+    const auto destroyedCount = std::ranges::count(_state.contacts, ContactState::Destroyed, &Contact::state);
+    if (destroyedCount >= std::min<std::ptrdiff_t>(holdCount, RAIDER_COUNT) || !isAtWreck)
+    {
+      return isAtWreck ? "Ines: Quiet again. Another one, or home?" : std::string_view{};
+    }
+    constexpr std::array<std::string_view, HOLD_SIZE> WARNINGS{"", "Suri: Something heard us, and it is coming here",
+                                                               "Suri: Another one, and stronger. The hold eats our shield",
+                                                               "Suri: This one is far above us. Drop it all with G and fight, or go"};
+    return WARNINGS[holdCount];
   }
-  if (HasFitted(_state))
+  const bool isUntouched = std::ranges::all_of(_state.finds, [](const Find& _find) { return _find.state == FindState::Floating; });
+  if (isUntouched && isAtWreck)
   {
-    // Said once, at the dock. After that the rocks have to speak for themselves.
-    return toDock < DOCK_RADIUS_UNITS ? "Suri: Two more, cold, between the rocks" : std::string_view{};
+    return "Ines: One of ours. Six things still work, and we can carry four";
   }
-  const bool areBothThere = std::ranges::all_of(_state.finds, [](const Find& _find) { return _find.state == FindState::Floating; });
-  if (areBothThere && DistanceBetween(_state.ship.flight.position, WRECK_PLACE) < NEAR_HOME_UNITS)
-  {
-    return "Ines: One of ours. Two things still work, we can carry one";
-  }
-  return _state.elapsedSeconds < START_SECONDS ? "Suri: A signal. Metallic, cold, still" : std::string_view{};
+  return _state.elapsedSeconds < START_SECONDS && std::ranges::any_of(_state.finds, IsOutside) ? "Suri: A signal. Metallic, cold, still"
+                                                                                               : std::string_view{};
 }
 
 } // namespace Game

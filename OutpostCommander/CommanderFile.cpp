@@ -2,7 +2,6 @@
 
 #include "CommanderFile.h"
 
-#include "ProgressText.h"
 #include "UserFolders.h"
 
 #include <fstream>
@@ -27,9 +26,9 @@ CommanderFile::CommanderFile()
     const std::string text{std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
     file.close();
     m_path = folder / NAME;
-    if (const std::optional<Game::Progress> progress = Game::ReadProgressText(text))
+    if (const std::optional<Game::CommanderRecord> record = Game::ReadCommanderText(text))
     {
-      m_loaded = *progress;
+      m_loaded = *record;
     }
     else
     {
@@ -53,27 +52,28 @@ CommanderFile::CommanderFile()
   }
 }
 
-void CommanderFile::Keep(const Game::Progress& _progress)
+void CommanderFile::Keep(const Game::CommanderRecord& _record)
 {
-  const bool hasNewPoint =
-    !std::ranges::equal(_progress.skills, m_written.skills, {}, &Game::SkillProgress::points, &Game::SkillProgress::points);
-  if (hasNewPoint || _progress.level != m_written.level || _progress.experience != m_written.experience)
+  const Game::Progress& now = _record.progress;
+  const Game::Progress& before = m_written.progress;
+  const bool hasNewPoint = !std::ranges::equal(now.skills, before.skills, {}, &Game::SkillProgress::points, &Game::SkillProgress::points);
+  if (hasNewPoint || now.level != before.level || now.experience != before.experience || _record.belongings != m_written.belongings)
   {
-    Write(_progress);
+    Write(_record);
   }
 }
 
-void CommanderFile::Finish(const Game::Progress& _progress)
+void CommanderFile::Finish(const Game::CommanderRecord& _record)
 {
-  if (_progress != m_written)
+  if (_record != m_written)
   {
-    Write(_progress);
+    Write(_record);
   }
 }
 
-void CommanderFile::Write(const Game::Progress& _progress)
+void CommanderFile::Write(const Game::CommanderRecord& _record)
 {
-  m_written = _progress; // Also when it fails, or it would try again in every frame.
+  m_written = _record; // Also when it fails, or it would try again in every frame.
   if (m_path.empty())
   {
     return;
@@ -82,7 +82,7 @@ void CommanderFile::Write(const Game::Progress& _progress)
   std::filesystem::path unfinished = m_path;
   unfinished += L".tmp";
   std::ofstream file(unfinished, std::ios::binary | std::ios::trunc);
-  file << Game::WriteProgressText(_progress);
+  file << Game::WriteCommanderText(_record);
   file.close();
   if (file)
   {

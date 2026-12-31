@@ -85,6 +85,12 @@ StationView::StationView(const GameTextures& _textures)
 {
 }
 
+ScreenArea StationView::AreaOfFitting() noexcept
+{
+  constexpr XMINT2 SIZE{150, 17};
+  return {{PICTURE.x + (PICTURE_SIZE.x - SIZE.x) / 2, PICTURE.y + PICTURE_SIZE.y - SIZE.y - 5}, SIZE};
+}
+
 ScreenArea StationView::AreaOf(Room _room) noexcept
 {
   return {{LEFT, LISTS_TOP + static_cast<std::int32_t>(_room) * ROW_HEIGHT}, {COLUMN_WIDTH, ROW_HEIGHT - 2}};
@@ -133,6 +139,7 @@ StoryCommand StationView::Step(const BattleSnapshot& _state, const XMINT2& _mous
   if (!_state.isDocked)
   {
     m_isInside = false;
+    m_wantsFitting = false;
     return {};
   }
   if (!m_isInside)
@@ -142,7 +149,8 @@ StoryCommand StationView::Step(const BattleSnapshot& _state, const XMINT2& _mous
     m_person.reset();
     Say({}, WelcomeText(_state.story));
   }
-  return _isClicked ? Click(_state.story, _mousePixel) : StoryCommand{};
+  m_wantsFitting = _isClicked && m_room == Room::Hangar && AreaOfFitting().Contains(_mousePixel);
+  return _isClicked && !m_wantsFitting ? Click(_state.story, _mousePixel) : StoryCommand{};
 }
 
 StoryCommand StationView::Click(const Story& _story, const XMINT2& _pixel)
@@ -206,6 +214,12 @@ StoryCommand StationView::Click(const Story& _story, const XMINT2& _pixel)
 std::span<const Neuron::Sprite> StationView::Build(const BattleSnapshot& _state, const XMINT2& _mousePixel)
 {
   Clear();
+  if (m_hangar != nullptr && m_hangar->IsOpen())
+  {
+    m_hangar->Draw(*this, _state);
+    AddArrow(_mousePixel);
+    return Sprites();
+  }
   AddBar({0, 0}, SCREEN_WIDTH, SCREEN_HEIGHT, BACKGROUND_COLOR);
   AddText(Large(), "The station", {LEFT, 7}, QUEST_COLOR);
   AddTextRight(Small(), "Click on what you want to know more about.   W or Esc: back into the ship", {SCREEN_WIDTH - LEFT, 8},
@@ -316,6 +330,12 @@ void StationView::AddRoomPicture(const Story& _story, const XMINT2& _mousePixel)
                 }
                 AddCorners(area.Middle(), {area.size.x / 2, area.size.y / 2}, isBelowMouse ? QUEST_COLOR : TEXT_COLOR);
               });
+  if (m_room == Room::Hangar)
+  {
+    const ScreenArea area = AreaOfFitting();
+    AddRow(area, area.Contains(_mousePixel), false);
+    AddTextCentered(Large(), "H: what is on the ship", area.topLeft.y + 5, QUEST_COLOR);
+  }
 }
 
 void StationView::AddSpoken()
@@ -327,7 +347,7 @@ void StationView::AddSpoken()
   std::int32_t top = SPOKEN_TOP + 5;
   if (m_speaker.has_value())
   {
-    AddPart(TextureId::CrewPortraits, {static_cast<std::int32_t>(*m_speaker) * PORTRAIT_PIXELS, 0, PORTRAIT_PIXELS, PORTRAIT_PIXELS},
+    AddPart(TextureId::CrewPortraits, 0, {static_cast<std::int32_t>(*m_speaker) * PORTRAIT_PIXELS, 0, PORTRAIT_PIXELS, PORTRAIT_PIXELS},
             {left, SPOKEN_TOP + 4});
     left += PORTRAIT_PIXELS + MARGIN;
   }

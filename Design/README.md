@@ -7,6 +7,7 @@
 | [03-Questions.md](03-Questions.md) | Open decisions with a recommendation each, and the log of decisions taken |
 | [04-Combat.md](04-Combat.md) | What stands around a fight: the crew, resources, enemies, a worked example |
 | [05-Ships.md](05-Ships.md) | Hulls, slot positions, equipment and blueprints |
+| [24-Finds-and-Fitting.md](24-Finds-and-Fitting.md) | Carrying many finds and using three: the hold, storage, places on the ship, nine finds, and how they stay in balance with levels |
 | [06-Art-Direction.md](06-Art-Direction.md) | Camera, light, colour and the route from 3D model to sprite |
 | [07-Story-and-Crew.md](07-Story-and-Crew.md) | The whole storyline in thirteen assignments, the device, the crew (full spoilers) |
 | [08-First-Hour.md](08-First-Hour.md) | The first hour of play, minute by minute |

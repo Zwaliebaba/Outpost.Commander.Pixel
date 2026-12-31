@@ -19,9 +19,10 @@ using DirectX::XMVectorScale;
 using DirectX::XMVectorSubtract;
 using DirectX::XMVectorZero;
 
-BattleClient::BattleClient(const Progress& _progress, const Story& _story)
+BattleClient::BattleClient(const Progress& _progress, const Belongings& _belongings, const Story& _story)
   : m_rocks(BuildRockField()),
     m_progress(_progress),
+    m_belongings(_belongings),
     m_story(_story)
 {
 }
@@ -39,7 +40,7 @@ void BattleClient::Step(const BattleCommand& _command, Neuron::Link& _link)
     constexpr std::uint32_t REPEAT_TICKS = TICKS_PER_SECOND / 10;
     if (m_untilIntroductionTicks == 0)
     {
-      _link.Send(WriteIntroduction(m_progress, m_story));
+      _link.Send(WriteIntroduction(m_progress, m_belongings, m_story));
       m_untilIntroductionTicks = REPEAT_TICKS;
     }
     --m_untilIntroductionTicks;
@@ -117,6 +118,7 @@ BattleSnapshot BattleClient::Picture(float _frameSeconds)
   if (!m_isIntroduced)
   {
     state.ship.progress = m_progress;
+    state.ship.fitted = m_belongings.fitted;
     state.story = m_story;
     state.ship.hull = state.ship.FullHull();
     state.ship.shield = state.ship.FullShield();

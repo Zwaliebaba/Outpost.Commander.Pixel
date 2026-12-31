@@ -20,6 +20,7 @@ void ForgetPresses(BattleCommand& _command) noexcept
   _command.drop = false;
   _command.restart = false;
   _command.pressedAbility = Ability::None;
+  _command.changedFind = NO_FIND;
   _command.callsRaider = false;
   _command.story = {};
 }
@@ -50,13 +51,14 @@ void BattleServer::Listen(Seat& _seat)
   while (_seat.link->Receive(message))
   {
     Progress progress;
+    Belongings belongings;
     Story story;
-    if (!_seat.isIntroduced && _seat.lastArrived == 0 && ReadIntroduction(message, progress, story))
+    if (!_seat.isIntroduced && _seat.lastArrived == 0 && ReadIntroduction(message, progress, belongings, story))
     {
       _seat.isIntroduced = true;
-      if (IsPossible(progress) && IsPossible(story)) // Otherwise they go on as a new commander.
+      if (IsPossible(progress) && IsPossible(belongings) && IsPossible(story)) // Otherwise they go on as a new commander.
       {
-        m_battle.Introduce(_seat.index, progress, story);
+        m_battle.Introduce(_seat.index, progress, belongings, story);
       }
       continue;
     }
@@ -109,6 +111,7 @@ void BattleServer::ShortenQueue(Seat& _seat)
     next.callsRaider = next.callsRaider || skipped.callsRaider;
     next.story = next.story.action != StoryAction::None ? next.story : skipped.story;
     next.pressedAbility = next.pressedAbility != Ability::None ? next.pressedAbility : skipped.pressedAbility;
+    next.changedFind = next.changedFind != NO_FIND ? next.changedFind : skipped.changedFind;
   }
   _seat.fewestWaiting = _seat.waiting.size();
 }

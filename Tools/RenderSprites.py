@@ -8,12 +8,14 @@ Reads Art/<Object>.blend, Art/Palette.json and, when it exists, Art/<Object>.tou
     OutpostCommander/Assets/Textures/<Object>.dds   the data the game loads, one array slice per picture
     OutpostCommander/Assets/Textures/Palette.dds    the colors, one row per material
     Art/Preview/<Object>.png                        the same pictures in color, to look at and to touch up
+    ... <Object>Fits.dds and .png                   what each "Fit ..." collection changes, to draw on top of the object
 
 Needs Blender 5.2 LTS and nothing else. `pip install bpy==5.2.*` works as well, with the model as the argument.
 
 In the model: the nose points along +X, up is +Z and one unit is one pixel of the X axis on screen. The name of a
 material is a name in Palette.json. A collection called "Frame ..." is one row of pictures, in order of name;
-everything else is in every row. What is hidden from renders is left out. An object that never turns, such as a rock, has
+everything else is in every row. A collection called "Fit ..." is something that can be put on the object: it is in no
+frame, and gives a row of pictures of its own that hold only the pixels that differ. What is hidden from renders is left out. An object that never turns, such as a rock, has
 a custom property "facings" on the scene with the value 1.
 
 The four channels of a texel (Design/ADR/ADR-008): material, light from the left, and the normal to the right and up.
@@ -48,19 +50,18 @@ def read_palette():
     return index, np.array([False] + [row["glow"] for row in rows]), np.concatenate([np.zeros((1, LEVELS, 3), np.uint8), colors])
 
 
-def frame_names():
-    names = sorted((c.name for c in bpy.data.collections if c.name.startswith("Frame ")), key=lambda n: (len(n.split()[1]), n))
-    return names or [None]
+def rows_named(prefix):
+    return sorted((c.name for c in bpy.data.collections if c.name.startswith(prefix)), key=lambda n: (len(n.split()[1]), n))
 
 
-def read_model(frame, material_index):
-    """All triangles of one frame, with modifiers applied: a tree to shoot rays at, and what each triangle is made of."""
+def read_model(shown, material_index):
+    """All triangles of the shown collections, with modifiers applied: a tree to shoot rays at, and what each triangle is made of."""
     graph = bpy.context.evaluated_depsgraph_get()
     corners, normals, materials = [], [], []
     for item in graph.object_instances:
         thing = item.object
-        frames = [c.name for c in thing.original.users_collection if c.name.startswith("Frame ")]
-        if thing.type not in {"MESH", "CURVE", "SURFACE", "FONT", "META"} or thing.hide_render or (frames and frame not in frames):
+        rows = {c.name for c in thing.original.users_collection if c.name.startswith(("Frame ", "Fit "))}
+        if thing.type not in {"MESH", "CURVE", "SURFACE", "FONT", "META"} or thing.hide_render or (rows and not rows & shown):
             continue
         mesh = thing.to_mesh()
         mesh.calc_loop_triangles()
@@ -234,22 +235,34 @@ def main():
     facings = int(scene.get("facings", FACINGS))
     material_index, glows, palette = read_palette()
 
-    rows = []
-    for frame in frame_names():
-        model = read_model(frame, material_index)
-        rows.append([render(model, facing, facings, width, height, glows) for facing in range(facings)])
-        print(f"{name}: {frame or 'one frame'}, {len(model[3])} triangles")
+    def draw(shown):
+        model = read_model(shown, material_index)
+        print(f"{name}: {', '.join(sorted(shown)) or 'one frame'}, {len(model[3])} triangles")
+        return [render(model, facing, facings, width, height, glows) for facing in range(facings)]
+
+    frames = rows_named("Frame ")
+    rows = [draw({frame}) for frame in frames] or [draw(set())]
     sheet = np.concatenate([np.concatenate(row, axis=1) for row in rows], axis=0)
     touched = ROOT / "Art" / f"{name}.touch.png"
     if touched.exists():
         touch_up(sheet, touched, palette)
-    slices = sheet.reshape(len(rows), height, facings, width, 4).swapaxes(1, 2).reshape(-1, height, width, 4)
+    to_slices = lambda sheet: sheet.reshape(-1, height, facings, width, 4).swapaxes(1, 2).reshape(-1, height, width, 4)
     textures = ROOT / "OutpostCommander" / "Assets" / "Textures"
-    write_dds(textures / f"{name}.dds", slices)
+    write_dds(textures / f"{name}.dds", to_slices(sheet))
     alpha = np.where(glows, 128, 255)  # What glows takes no light from explosions.
     alpha[0] = 0  # The empty material is the transparent one.
     write_dds(textures / "Palette.dds", np.dstack([palette, np.repeat(alpha[:, None], LEVELS, 1).astype(np.uint8)])[None])
     write_png(ROOT / "Art" / "Preview" / f"{name}.png", colorize(sheet, palette))
+
+    fits = [draw(set(frames[:1]) | {fit}) for fit in rows_named("Fit ")]
+    if fits:
+        # Against the picture before it was touched up, or every touched pixel would come along.
+        for row in fits:
+            for picture, bare in zip(row, rows[0]):
+                picture[(picture == bare).all(-1)] = 0
+        fit_sheet = np.concatenate([np.concatenate(row, axis=1) for row in fits], axis=0)
+        write_dds(textures / f"{name}Fits.dds", to_slices(fit_sheet))
+        write_png(ROOT / "Art" / "Preview" / f"{name}Fits.png", colorize(fit_sheet, palette))
 
 
 if __name__ == "__main__":

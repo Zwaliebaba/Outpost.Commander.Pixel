@@ -21,13 +21,15 @@ Game::SnapshotPacket FullPacket()
   state.ship.flight.position = {-5000.0F, 1234.5F}; // Far out, where nobody goes. It must work there too.
   state.ship.heat = 33.0F;
   state.ship.isOverheated = true;
-  state.ship.isLoaded = true;
+  state.ship.holdCount = 2;
   state.ship.progress.level = 3;
   state.ship.progress.experience = 250.0F;
   state.ship.progress.skills[2] = {.points = 11, .practice = 40.0F};
-  state.ship.hasRadiator = true;
+  state.ship.fitted.Add(Game::FindKind::Radiator);
   state.finds[0] = {.state = Game::FindState::Floating, .position = {1100.0F, -950.0F}};
-  state.finds[1] = {.state = Game::FindState::Carried, .position = {}};
+  state.finds[1] = {.state = Game::FindState::Carried, .holdOrder = 3, .position = {}};
+  state.finds[5].state = Game::FindState::Stored;
+  state.hangarVisits = 9;
   state.workFraction = 0.25F;
   state.story.isPowered = true;
   state.story.caller = Game::CallerState::Floating;
@@ -51,8 +53,12 @@ Game::SnapshotPacket FullPacket()
   state.contacts[1].isUnderstood = true;
   state.contacts[1].odds = Game::Odds::Bad;
   state.ship.abilities = {.sharedSeconds = 0.5F, .jamSeconds = 7.0F, .aimPoints = 2, .last = Game::Ability::Lance};
-  state.friends.push_back(
-    {.position = {-5010.0F, 1300.0F}, .velocity = {}, .headingRadians = 1.0F, .hullFraction = 0.5F, .isThrusting = true});
+  state.friends.push_back({.position = {-5010.0F, 1300.0F},
+                           .velocity = {},
+                           .headingRadians = 1.0F,
+                           .hullFraction = 0.5F,
+                           .isThrusting = true,
+                           .fitted = Game::FindSet::FromBits(0b10010)});
   state.marks.push_back({.from = {1.0F, 2.0F}, .headingRadians = 3.0F, .lengthUnits = 4.0F, .halfWidthUnits = 5.0F, .progress = 0.6F});
   state.shots.push_back({.kind = Game::ShotKind::Lance, .position = {-4700.0F, 1100.0F}, .velocity = {-800.0F, 12.0F}, .ageSeconds = 0.5F});
   state.bursts.push_back({.position = {-5001.0F, 1230.0F}, .radiusUnits = 30.0F, .ageSeconds = 0.1F});
@@ -80,6 +86,7 @@ public:
     packet.commands[0].isConsidering = true;
     packet.commands[0].fire = true;
     packet.commands[0].pressedAbility = Game::Ability::Jam;
+    packet.commands[1].changedFind = 4;
     packet.commands[0].callsRaider = true;
     packet.commands[1].story = {.action = Game::StoryAction::Ask, .person = Game::Person::Suri, .word = Game::Word::Caller};
     Game::CommandPacket read;
@@ -93,6 +100,7 @@ public:
     Assert::IsTrue(read.commands[0].targetIndex == 2 && read.commands[1].targetIndex == Game::NO_TARGET);
     Assert::IsTrue(read.commands[0].isConsidering && !read.commands[1].isConsidering);
     Assert::IsTrue(read.commands[0].fire);
+    Assert::IsTrue(read.commands[1].changedFind == 4 && read.commands[0].changedFind == Game::NO_FIND);
     Assert::IsTrue(read.commands[0].pressedAbility == Game::Ability::Jam);
     Assert::IsTrue(read.commands[0].callsRaider && !read.commands[1].callsRaider);
     Assert::IsTrue(read.commands[0].story.action == Game::StoryAction::None && read.commands[1].story.action == Game::StoryAction::Ask);
@@ -111,8 +119,9 @@ public:
     Assert::AreEqual(33.0F, state.ship.heat, 0.0F);
     Assert::IsTrue(state.ship.progress == packet.snapshot.ship.progress && state.contacts[1].level == 7);
     Assert::IsTrue(state.scenario == Game::Scenario::Salvage);
-    Assert::IsTrue(state.ship.isLoaded && state.ship.hasRadiator && !state.ship.hasScanner);
+    Assert::IsTrue(state.ship.holdCount == 2 && state.ship.fitted == packet.snapshot.ship.fitted && state.hangarVisits == 9);
     Assert::IsTrue(state.finds[0].state == Game::FindState::Floating && state.finds[1].state == Game::FindState::Carried);
+    Assert::IsTrue(state.finds[1].holdOrder == 3 && state.finds[5].state == Game::FindState::Stored);
     Assert::AreEqual(-950.0F, state.finds[0].position.y, 0.0F);
     Assert::AreEqual(0.25F, state.workFraction, 0.0F);
     Assert::IsTrue(state.story == packet.snapshot.story && state.isDocked);

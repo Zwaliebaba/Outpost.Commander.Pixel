@@ -151,8 +151,7 @@ struct Friend
   float headingRadians = 0.0F;
   float hullFraction = 0.0F;
   bool isThrusting = false;
-  bool hasScanner = false;
-  bool hasRadiator = false;
+  FindSet fitted;
 };
 
 /// Everything the server tells one commander about one moment. The client draws this and decides nothing.
@@ -168,7 +167,8 @@ struct BattleSnapshot
   std::array<Contact, RAIDER_COUNT> contacts{};
   std::vector<Friend> friends;
   FindList finds{};
-  float workFraction = 0.0F; // How far the cable or the bench is.
+  float workFraction = 0.0F;     // How far the cable or the door of the station is.
+  std::uint8_t hangarVisits = 0; // It changes when finds are brought home.
 
   Story story;
   bool isDocked = false;           // In the station. Nothing outside can reach the ship.

@@ -84,7 +84,7 @@ A signal is **detected** (one trait), then **focused** (four seconds for each fu
 | Action | How | Can you stop halfway? |
 |---|---|---|
 | Salvage or mine | Lie still close by and hold F, 2.5 seconds in the test | Yes, you keep what is already on board |
-| Load | Equipment takes two spaces, a crate of material one | — |
+| Load | Every find takes one of four spaces, and a quarter of the shield ([24-Finds-and-Fitting.md](24-Finds-and-Fitting.md)). Crates of material are not worked out yet | — |
 | Drop cargo | At once. It floats and can be picked up again | — |
 | Tow | Tow cable. You turn half as fast and your engines run hot | Yes, let go |
 | Fly home | See below | — |

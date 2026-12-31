@@ -16,7 +16,7 @@ namespace
 {
 
 // A change in anything below needs a new version. Two versions do not understand each other, and say so by staying silent.
-constexpr std::uint8_t VERSION = 11;
+constexpr std::uint8_t VERSION = 12;
 
 enum class MessageKind : std::uint8_t
 {
@@ -103,6 +103,7 @@ void WriteCommand(ByteWriter& _writer, const BattleCommand& _command)
   WritePair(_writer, _command.aimPosition);
   _writer.Write(_command.targetIndex);
   _writer.Write(_command.pressedAbility);
+  _writer.Write(_command.changedFind);
   _writer.Write(_command.story.action);
   if (_command.story.action != StoryAction::None)
   {
@@ -131,6 +132,7 @@ BattleCommand ReadCommand(ByteReader& _reader) noexcept
   command.aimPosition = ReadPair(_reader);
   command.targetIndex = _reader.Read<std::uint8_t>();
   command.pressedAbility = _reader.ReadUpTo(Ability::Jam);
+  command.changedFind = _reader.Read<std::uint8_t>();
   command.story.action = _reader.ReadUpTo(StoryAction::Give);
   if (command.story.action != StoryAction::None)
   {
@@ -205,9 +207,8 @@ void WriteShip(ByteWriter& _writer, const CombatShip& _ship)
   }
   _writer.Write(_ship.flight.isThrusting);
   _writer.Write(_ship.isOverheated);
-  _writer.Write(_ship.isLoaded);
-  _writer.Write(_ship.hasScanner);
-  _writer.Write(_ship.hasRadiator);
+  _writer.Write(_ship.holdCount);
+  _writer.Write(_ship.fitted.Bits());
   _writer.Write(_ship.abilities.aimPoints);
   _writer.Write(_ship.abilities.queued);
   _writer.Write(_ship.abilities.last);
@@ -229,9 +230,8 @@ CombatShip ReadShip(ByteReader& _reader) noexcept
   }
   ship.flight.isThrusting = _reader.Read<bool>();
   ship.isOverheated = _reader.Read<bool>();
-  ship.isLoaded = _reader.Read<bool>();
-  ship.hasScanner = _reader.Read<bool>();
-  ship.hasRadiator = _reader.Read<bool>();
+  ship.holdCount = std::min(_reader.Read<std::uint8_t>(), HOLD_SIZE);
+  ship.fitted = FindSet::FromBits(_reader.Read<std::uint8_t>());
   ship.abilities.aimPoints = _reader.Read<std::uint8_t>();
   ship.abilities.queued = _reader.ReadUpTo(Ability::Jam);
   ship.abilities.last = _reader.ReadUpTo(Ability::Jam);
@@ -300,8 +300,7 @@ void WriteFriend(ByteWriter& _writer, const Friend& _friend)
   _writer.Write(_friend.headingRadians);
   _writer.Write(_friend.hullFraction);
   _writer.Write(_friend.isThrusting);
-  _writer.Write(_friend.hasScanner);
-  _writer.Write(_friend.hasRadiator);
+  _writer.Write(_friend.fitted.Bits());
 }
 
 Friend ReadFriend(ByteReader& _reader) noexcept
@@ -312,8 +311,7 @@ Friend ReadFriend(ByteReader& _reader) noexcept
   other.headingRadians = _reader.Read<float>();
   other.hullFraction = _reader.Read<float>();
   other.isThrusting = _reader.Read<bool>();
-  other.hasScanner = _reader.Read<bool>();
-  other.hasRadiator = _reader.Read<bool>();
+  other.fitted = FindSet::FromBits(_reader.Read<std::uint8_t>());
   return other;
 }
 
@@ -360,16 +358,18 @@ bool ReadHeader(ByteReader& _reader, MessageKind _kind) noexcept
 
 } // namespace
 
-std::vector<std::byte> WriteIntroduction(const Progress& _progress, const Story& _story)
+std::vector<std::byte> WriteIntroduction(const Progress& _progress, const Belongings& _belongings, const Story& _story)
 {
   ByteWriter writer;
   WriteHeader(writer, MessageKind::Introduction);
   WriteProgress(writer, _progress);
+  writer.Write(_belongings.stored.Bits());
+  writer.Write(_belongings.fitted.Bits());
   WriteStory(writer, _story);
   return {writer.Bytes().begin(), writer.Bytes().end()};
 }
 
-bool ReadIntroduction(std::span<const std::byte> _bytes, Progress& _progress, Story& _story)
+bool ReadIntroduction(std::span<const std::byte> _bytes, Progress& _progress, Belongings& _belongings, Story& _story)
 {
   ByteReader reader(_bytes);
   if (!ReadHeader(reader, MessageKind::Introduction))
@@ -377,6 +377,8 @@ bool ReadIntroduction(std::span<const std::byte> _bytes, Progress& _progress, St
     return false;
   }
   _progress = ReadProgress(reader);
+  _belongings.stored = FindSet::FromBits(reader.Read<std::uint8_t>());
+  _belongings.fitted = FindSet::FromBits(reader.Read<std::uint8_t>());
   _story = ReadStory(reader);
   return reader.IsComplete();
 }
@@ -433,9 +435,11 @@ std::vector<std::byte> WriteSnapshot(const SnapshotPacket& _packet)
   for (const Find& find : snapshot.finds)
   {
     writer.Write(find.state);
+    writer.Write(find.holdOrder);
     WritePair(writer, find.position);
   }
   writer.Write(snapshot.workFraction);
+  writer.Write(snapshot.hangarVisits);
   WriteStory(writer, snapshot.story);
   writer.Write(snapshot.isDocked);
   WritePair(writer, snapshot.callerPlace);
@@ -501,9 +505,11 @@ bool ReadSnapshot(std::span<const std::byte> _bytes, SnapshotPacket& _packet)
   for (Find& find : snapshot.finds)
   {
     find.state = reader.ReadUpTo(FindState::Fitted);
+    find.holdOrder = reader.Read<std::uint8_t>();
     find.position = ReadPair(reader);
   }
   snapshot.workFraction = reader.Read<float>();
+  snapshot.hangarVisits = reader.Read<std::uint8_t>();
   snapshot.story = ReadStory(reader);
   snapshot.isDocked = reader.Read<bool>();
   snapshot.callerPlace = ReadPair(reader);

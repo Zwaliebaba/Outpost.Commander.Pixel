@@ -17,8 +17,8 @@ namespace Game
 class BattleClient
 {
 public:
-  /// For a commander who has come this far. The server is told before anything else.
-  explicit BattleClient(const Progress& _progress = {}, const Story& _story = {});
+  /// For a commander who has come this far, owns this and knows this. The server is told before anything else.
+  explicit BattleClient(const Progress& _progress = {}, const Belongings& _belongings = {}, const Story& _story = {});
 
   /// Notes what the commander does in this tick and sends it. Does nothing before the first snapshot arrived.
   void Step(const BattleCommand& _command, Neuron::Link& _link);
@@ -35,6 +35,11 @@ public:
   [[nodiscard]] const Progress& Learned() const noexcept
   {
     return m_isIntroduced ? m_latest.ship.progress : m_progress;
+  }
+  /// What the commander has at home and on the ship. What floats or is in the hold is not theirs yet.
+  [[nodiscard]] Belongings Owned() const noexcept
+  {
+    return m_isIntroduced ? BelongingsIn(m_latest.finds) : m_belongings;
   }
   /// What the commander knows by now. The same holds here.
   [[nodiscard]] const Story& Known() const noexcept
@@ -55,7 +60,8 @@ private:
 
   std::vector<Rock> m_rocks;
   Progress m_progress; // As the commander came.
-  Story m_story;       // This too.
+  Belongings m_belongings;
+  Story m_story;
   bool m_isIntroduced = false;
   std::uint32_t m_untilIntroductionTicks = 0;
   BattleSnapshot m_latest;

@@ -23,5 +23,5 @@ One sheet held every sprite, and a script and a header both stated its layout. L
 - The color of a light adds colors that are not in the palette, but at most three for each palette color and light.
 - Adding an object is a model, a name in `TextureId`, a line in `LoadGameTextures` and an entry in two project files.
 - Changing `Palette.json` means rendering an object again, which writes `Palette.dds`. Adding a material anywhere but at the end shifts the numbers in every object, so then all of them must be rendered again.
-- The textures were 4.9 MB together, against 6.9 MB for the sheet. With the four ways to fit the Wren they are 10.4 MB, because each is a full set of pictures. That does not go on for every item: with more of them, what is fitted has to become a picture of its own on top of the hull.
+- The textures were 4.9 MB together, against 6.9 MB for the sheet. With the four ways to fit the Wren they are 10.4 MB, because each is a full set of pictures. That did not go on for every item: since ADR-018 a find is a picture of its own on top of the hull.
 - The tint still multiplies after the palette. The blue of other commanders and the flash of a hit are therefore outside the palette, as they were before.

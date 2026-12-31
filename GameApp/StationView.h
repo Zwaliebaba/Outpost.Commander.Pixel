@@ -3,6 +3,7 @@
 #include "BattleMessages.h"
 #include "Canvas.h"
 #include "GameTextures.h"
+#include "HangarView.h"
 #include "Story.h"
 
 #include <DirectXMath.h>
@@ -36,6 +37,19 @@ public:
   /// Call once per frame, also while the ship is outside. Then it does nothing.
   [[nodiscard]] StoryCommand Step(const BattleSnapshot& _state, const DirectX::XMINT2& _mousePixel, bool _isClicked);
   [[nodiscard]] std::span<const Neuron::Sprite> Build(const BattleSnapshot& _state, const DirectX::XMINT2& _mousePixel);
+
+  /// Drawn in its place as long as it is open. It has to live until the last Build.
+  void ShowHangar(const HangarView& _hangar) noexcept
+  {
+    m_hangar = &_hangar;
+  }
+  /// In the hangar, to choose what goes on the ship.
+  [[nodiscard]] static ScreenArea AreaOfFitting() noexcept;
+  /// The last click was on it.
+  [[nodiscard]] bool WantsFitting() const noexcept
+  {
+    return m_wantsFitting;
+  }
 
   [[nodiscard]] static ScreenArea AreaOf(Room _room) noexcept;
   [[nodiscard]] static ScreenArea AreaOf(Person _person) noexcept;
@@ -72,6 +86,8 @@ private:
   std::optional<Person> m_person;  // Who the commander talks to.
   std::optional<Person> m_speaker; // Of the text. Nobody says what the commander sees.
   std::string_view m_text;
+  const HangarView* m_hangar = nullptr;
+  bool m_wantsFitting = false;
 };
 
 } // namespace Game

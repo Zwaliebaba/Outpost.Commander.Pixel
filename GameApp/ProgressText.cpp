@@ -3,6 +3,7 @@
 #include "ProgressText.h"
 
 #include "Json.h"
+#include "SalvageTexts.h"
 #include "SkillTexts.h"
 
 #include <format>
@@ -33,15 +34,22 @@ double NumberOf(const JsonValue& _object, std::string_view _name)
   throw std::runtime_error(std::format("The number {} is missing.", _name));
 }
 
-const JsonValue& ObjectOf(const JsonValue& _object, std::string_view _name)
+/// Null when it is not there.
+const JsonValue* FindIn(const JsonValue& _object, std::string_view _name) noexcept
 {
   if (const auto* members = _object.As<std::vector<JsonMember>>())
   {
     const auto member = std::ranges::find(*members, _name, &JsonMember::name);
-    if (member != members->end())
-    {
-      return member->value;
-    }
+    return member != members->end() ? &member->value : nullptr;
+  }
+  return nullptr;
+}
+
+const JsonValue& ObjectOf(const JsonValue& _object, std::string_view _name)
+{
+  if (const JsonValue* value = FindIn(_object, _name))
+  {
+    return *value;
   }
   throw std::runtime_error(std::format("{} is missing.", _name));
 }
@@ -57,22 +65,59 @@ std::uint8_t WholeNumberOf(const JsonValue& _object, std::string_view _name)
   return static_cast<std::uint8_t>(value);
 }
 
+constexpr std::string_view STORED = "in storage";
+constexpr std::string_view FITTED = "on the ship";
+
+/// Throws when it says something that is neither. A find without a line is not there yet.
+Belongings BelongingsOf(const JsonValue& _finds)
+{
+  Belongings belongings;
+  for (std::size_t i = 0; i < FIND_COUNT; ++i)
+  {
+    const auto kind = static_cast<FindKind>(i);
+    const JsonValue* value = FindIn(_finds, TextOf(kind).name);
+    if (value == nullptr)
+    {
+      continue;
+    }
+    const std::string* place = value->As<std::string>();
+    if (place == nullptr || (*place != STORED && *place != FITTED))
+    {
+      throw std::runtime_error(std::format("The place of {} is not possible.", TextOf(kind).name));
+    }
+    (*place == STORED ? belongings.stored : belongings.fitted).Add(kind);
+  }
+  return belongings;
+}
+
 } // namespace
 
-std::string WriteProgressText(const Progress& _progress)
+std::string WriteCommanderText(const CommanderRecord& _record)
 {
+  const Progress& progress = _record.progress;
   std::string text = std::format("{{\n  \"version\": {},\n  \"level\": {},\n  \"experience\": {},\n  \"skills\": {{", TEXT_VERSION,
-                                 _progress.level, _progress.experience);
+                                 progress.level, progress.experience);
   for (std::size_t i = 0; i < SKILL_COUNT; ++i)
   {
-    const SkillProgress& skill = _progress.skills[i];
+    const SkillProgress& skill = progress.skills[i];
     text += std::format("{}\n    \"{}\": {{ \"points\": {}, \"practice\": {} }}", i == 0 ? "" : ",", TextOf(static_cast<Skill>(i)).name,
                         skill.points, skill.practice);
+  }
+  text += "\n  },\n  \"finds\": {";
+  std::string_view separator;
+  for (std::size_t i = 0; i < FIND_COUNT; ++i)
+  {
+    const auto kind = static_cast<FindKind>(i);
+    if (_record.belongings.stored.Has(kind) || _record.belongings.fitted.Has(kind))
+    {
+      text += std::format("{}\n    \"{}\": \"{}\"", separator, TextOf(kind).name, _record.belongings.fitted.Has(kind) ? FITTED : STORED);
+      separator = ",";
+    }
   }
   return text + "\n  }\n}\n";
 }
 
-std::optional<Progress> ReadProgressText(std::string_view _text)
+std::optional<CommanderRecord> ReadCommanderText(std::string_view _text)
 {
   try
   {
@@ -81,7 +126,8 @@ std::optional<Progress> ReadProgressText(std::string_view _text)
     {
       return std::nullopt;
     }
-    Progress progress;
+    CommanderRecord record;
+    Progress& progress = record.progress;
     progress.level = WholeNumberOf(whole, "level");
     progress.experience = static_cast<float>(NumberOf(whole, "experience"));
     const JsonValue& skills = ObjectOf(whole, "skills");
@@ -90,7 +136,11 @@ std::optional<Progress> ReadProgressText(std::string_view _text)
       const JsonValue& skill = ObjectOf(skills, TextOf(static_cast<Skill>(i)).name);
       progress.skills[i] = {.points = WholeNumberOf(skill, "points"), .practice = static_cast<float>(NumberOf(skill, "practice"))};
     }
-    return IsPossible(progress) ? std::optional{progress} : std::nullopt;
+    if (const JsonValue* finds = FindIn(whole, "finds"))
+    {
+      record.belongings = BelongingsOf(*finds);
+    }
+    return IsPossible(progress) && IsPossible(record.belongings) ? std::optional{record} : std::nullopt;
   }
   catch (const std::runtime_error&)
   {

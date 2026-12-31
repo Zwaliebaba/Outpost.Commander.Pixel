@@ -39,10 +39,13 @@ constexpr float COLD_BELOW = 25.0F;
 constexpr float HOT_ABOVE = 70.0F;
 constexpr float RECOVERED_BELOW = 25.0F;
 
-// With something heavy on board. Just faster than a Ram, so running stays possible. The burst stays as it is, or no mark could be left.
-constexpr float LOADED_SPEED = 0.7F;
-constexpr float LOADED_THRUST = 0.55F;
-constexpr float LOADED_TURNING = 0.75F;
+// By the finds in the hold: from faster than everything to a little slower than a Ram. The burst stays as it is, or no mark could be left.
+constexpr std::array<float, HOLD_SIZE + 1> HOLD_SPEED{1.0F, 0.912F, 0.824F, 0.706F, 0.588F};
+
+constexpr float PLATE_TURNING = 0.75F;
+constexpr float AFTERBURNER_SPEED = 1.25F;
+constexpr float AFTERBURNER_HEAT_PER_SECOND = 5.0F; // While it burns. Cannot overheat a ship by itself.
+constexpr float DEEP_SHIELD = 40.0F;                // Not a factor: together with a high skill that would be worth more than a level.
 
 constexpr float BURST_LASTS_SECONDS = 0.2F;
 constexpr float BURST_AGAIN_SECONDS = 0.5F;
@@ -63,22 +66,20 @@ void StartBurst(CombatShip& _ship, const FlightInput& _input) noexcept
   AddHeat(_ship, BURST_HEAT);
 }
 
+} // namespace
+
 FlightTuning TuningOf(const CombatShip& _ship) noexcept
 {
   FlightTuning tuning;
-  if (_ship.isLoaded)
-  {
-    tuning.maxSpeedUnitsPerSecond *= LOADED_SPEED;
-    tuning.reverseUnitsPerSecond *= LOADED_SPEED;
-    tuning.slideUnitsPerSecond *= LOADED_SPEED;
-    tuning.thrustUnitsPerSecondSquared *= LOADED_THRUST;
-    tuning.slideUnitsPerSecondSquared *= LOADED_THRUST;
-    tuning.turnRadiansPerSecond *= LOADED_TURNING;
-  }
+  const float speed = HOLD_SPEED[std::min(_ship.holdCount, HOLD_SIZE)];
+  tuning.maxSpeedUnitsPerSecond *= speed * (_ship.fitted.Has(FindKind::Afterburner) ? AFTERBURNER_SPEED : 1.0F);
+  tuning.reverseUnitsPerSecond *= speed;
+  tuning.slideUnitsPerSecond *= speed;
+  tuning.thrustUnitsPerSecondSquared *= speed;
+  tuning.slideUnitsPerSecondSquared *= speed;
+  tuning.turnRadiansPerSecond *= _ship.fitted.Has(FindKind::Plate) ? PLATE_TURNING : 1.0F;
   return tuning;
 }
-
-} // namespace
 
 void AddHeat(CombatShip& _ship, float _heat) noexcept
 {
@@ -122,8 +123,14 @@ void StepShipFlight(CombatShip& _ship, const BattleCommand& _command, std::span<
   }
   PushOutOfRocks(_ship.flight, CombatShip::RADIUS_UNITS, _rocks);
 
+  if (input.thrust && _ship.fitted.Has(FindKind::Afterburner))
+  {
+    AddHeat(_ship, AFTERBURNER_HEAT_PER_SECOND * TICK_SECONDS);
+  }
+
   _ship.sinceHurtSeconds += TICK_SECONDS;
-  if (_ship.sinceHurtSeconds > SHIELD_PAUSE_SECONDS)
+  _ship.shield = std::min(_ship.shield, _ship.FullShield()); // Whatever was taken into the hold needs its part at once.
+  if (_ship.sinceHurtSeconds > SHIELD_PAUSE_SECONDS && !_ship.fitted.Has(FindKind::DeepShield))
   {
     _ship.shield =
       std::min(_ship.FullShield(), _ship.shield + SHIELD_PER_SECOND * SkillFactor(_ship.progress, Skill::Shields) * TICK_SECONDS);
@@ -146,6 +153,7 @@ BattleCommand CommandInStation(const BattleCommand& _command, const ShipState& _
   BattleCommand command;
   XMStoreFloat2(&command.aimPosition, XMVectorAdd(XMLoadFloat2(&_ship.position), DirectionOf(_ship.headingRadians)));
   command.story = _command.story;
+  command.changedFind = _command.changedFind;
   return command;
 }
 
@@ -156,7 +164,12 @@ float CombatShip::FullHull() const noexcept
 
 float CombatShip::FullShield() const noexcept
 {
-  return FIRST_SHIELD * SkillFactor(progress, Skill::Shields);
+  return WholeShield() * ShieldLeft(holdCount);
+}
+
+float CombatShip::WholeShield() const noexcept
+{
+  return FIRST_SHIELD * SkillFactor(progress, Skill::Shields) + (fitted.Has(FindKind::DeepShield) ? DEEP_SHIELD : 0.0F);
 }
 
 float CombatShip::HullFraction() const noexcept
@@ -166,7 +179,7 @@ float CombatShip::HullFraction() const noexcept
 
 float CombatShip::ShieldFraction() const noexcept
 {
-  return shield / FullShield();
+  return shield / WholeShield();
 }
 
 float CombatShip::HeatFraction() const noexcept

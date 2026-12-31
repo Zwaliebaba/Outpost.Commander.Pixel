@@ -82,7 +82,8 @@ TargetText::Line DescribeAttack(const CombatShip& _ship, const Contact& _contact
     return {"1: attack", Tone::Quiet};
   }
   const bool isSeen = _contact.state == ContactState::Seen;
-  switch (FindTargetProblem(_ship, isSeen ? std::optional<AimTarget>{{_contact.position, _contact.velocity}} : std::nullopt))
+  switch (
+    FindTargetProblem(_ship, Ability::Cannon, isSeen ? std::optional<AimTarget>{{_contact.position, _contact.velocity}} : std::nullopt))
   {
   case TargetProblem::NoTarget:
     return {"Out of sight, the guns wait", Tone::Danger};
@@ -161,8 +162,9 @@ std::optional<TargetText> DescribeSelected(const BattleSnapshot& _state, const S
   {
     const auto kind = static_cast<FindKind>(_selection.Index());
     text.title = TextOf(kind).name;
-    text.lines = {{kind == FindKind::Scanner ? "Fits on the nose" : "Fits on the spine", Tone::Plain},
-                  {_state.ship.isLoaded ? "Your hold is full" : "Your hold has room", Tone::Quiet}};
+    const int room = HOLD_SIZE - _state.ship.holdCount;
+    text.lines = {{std::format("Goes on the {}", NameOf(FitPlaceOf(kind))), Tone::Plain},
+                  {room > 0 ? std::format("Your hold has room for {}", room) : "Your hold is full", Tone::Quiet}};
     return text;
   }
   case SelectedKind::Wreck:
@@ -177,7 +179,7 @@ std::optional<TargetText> DescribeSelected(const BattleSnapshot& _state, const S
   }
   case SelectedKind::Outpost:
     text.title = "Your outpost";
-    text.lines = {{"Repairs you while you lie still", Tone::Good}, {"Fits what you bring home", Tone::Plain}};
+    text.lines = {{"Repairs you while you lie still", Tone::Good}, {"Keeps and fits what you bring", Tone::Plain}};
     return text;
   default:
     return std::nullopt;
