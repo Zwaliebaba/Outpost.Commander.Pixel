@@ -46,8 +46,8 @@ private:
   void Add(const Neuron::SpriteRect& _source, const DirectX::XMINT2& _topLeft, Neuron::Tint _tint = {});
   void AddCentered(const Neuron::SpriteRect& _source, const DirectX::XMINT2& _center, Neuron::Tint _tint = {});
   void AddBar(const DirectX::XMINT2& _topLeft, std::int32_t _width, std::int32_t _height, Neuron::Tint _tint);
-  void AddText(std::string_view _text, const DirectX::XMINT2& _topLeft, Neuron::Tint _tint);
-  void AddTextCentered(std::string_view _text, std::int32_t _y, Neuron::Tint _tint);
+  void AddText(const Alphabet& _alphabet, std::string_view _text, const DirectX::XMINT2& _topLeft, Neuron::Tint _tint);
+  void AddTextCentered(const Alphabet& _alphabet, std::string_view _text, std::int32_t _y, Neuron::Tint _tint);
   void AddBackground();
   void AddGrid(const DirectX::XMFLOAT2& _around);
   void AddObjects(const BattleSnapshot& _state);
@@ -80,6 +80,8 @@ private:
   std::vector<Neuron::Sprite> m_sprites;
   std::vector<Neuron::Light> m_lights;
   std::array<DirectX::XMINT2, TEXTURE_COUNT> m_pictureSizes{}; // In pixels, for every TextureId.
+  Alphabet m_large;                                            // For flying, warnings, crew and story.
+  Alphabet m_small;                                            // For names, lists, values and descriptions.
   std::vector<Rock> m_rocks;
   DirectX::XMINT2 m_camera{}; // The world pixel in the middle of the screen.
   DirectX::XMFLOAT2 m_lead{}; // How far the camera looks from the ship towards the mouse, in pixels.

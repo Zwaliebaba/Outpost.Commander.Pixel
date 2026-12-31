@@ -48,6 +48,7 @@ constexpr std::int32_t CENTER_Y = SCREEN_HEIGHT / 2;
 
 // The colors have a fixed meaning (Design/06-Art-Direction.md).
 constexpr Tint TEXT_COLOR{232, 236, 248, 255};
+constexpr Tint TEXT_SHADOW_COLOR{6, 6, 16, 255}; // Keeps letters apart from what they lie over.
 constexpr Tint QUIET_TEXT_COLOR{146, 154, 184, 255};
 constexpr Tint QUEST_COLOR{255, 206, 84, 255};
 constexpr Tint SCANNER_COLOR{96, 210, 236, 255};
@@ -60,6 +61,8 @@ constexpr Tint FRIEND_COLOR{140, 190, 255, 255};
 constexpr Tint COLD_COLOR{92, 140, 255, 255};
 constexpr Tint WARM_COLOR{255, 206, 84, 255};
 constexpr Tint HOT_COLOR{255, 112, 48, 255};
+
+constexpr std::int32_t PANEL_MARGIN = 8; // Beside a text on a panel.
 
 constexpr float BURST_SECONDS = 0.5F; // How long an explosion is seen.
 
@@ -88,11 +91,6 @@ XMINT2 XM_CALLCONV WholePixels(FXMVECTOR _screen) noexcept
   XMFLOAT2 rounded;
   XMStoreFloat2(&rounded, XMVectorRound(_screen));
   return {static_cast<std::int32_t>(rounded.x), static_cast<std::int32_t>(rounded.y)};
-}
-
-std::int32_t TextWidth(std::string_view _text) noexcept
-{
-  return static_cast<std::int32_t>(_text.size()) * GLYPH_FIRST.width;
 }
 
 /// The picture of a ship that points along a heading. Every row has all facings.
@@ -129,7 +127,7 @@ Tint ColorOf(HeatState _heat) noexcept
 
 std::string_view NameOf(RaiderKind _kind) noexcept
 {
-  constexpr std::array<std::string_view, 3> NAMES{"?", "RAM", "LURKER"};
+  constexpr std::array<std::string_view, 3> NAMES{"?", "Ram", "Lurker"};
   return NAMES[static_cast<std::size_t>(_kind)];
 }
 
@@ -149,24 +147,26 @@ std::string_view CalloutFor(const BattleSnapshot& _state) noexcept
     const XMVECTOR there = XMVectorSubtract(XMLoadFloat2(&mark.from), ship);
     if (XMVectorGetX(XMVector2Dot(there, DirectionOf(_state.ship.flight.headingRadians))) < 0.0F)
     {
-      return "SURI: BEHIND US!";
+      return "Suri: Behind us!";
     }
   }
   if (_state.ship.isOverheated && _state.ship.HeatFraction() > STILL_HOT)
   {
-    return "ENGINE ROOM: TOO HOT! LET THE GUNS REST";
+    return "Engine room: Too hot! Let the guns rest";
   }
   if (std::ranges::any_of(_state.contacts, &Contact::isOpen))
   {
-    return "SURI: IT IS OPEN. HIT IT NOW!";
+    return "Suri: It is open. Hit it now!";
   }
-  return _state.ship.HullFraction() < LOW_HULL ? "ENGINE ROOM: THE HULL WILL NOT TAKE MUCH MORE" : SalvageCallout(_state);
+  return _state.ship.HullFraction() < LOW_HULL ? "Engine room: The hull will not take much more" : SalvageCallout(_state);
 }
 
 } // namespace
 
 BattleView::BattleView(const GameTextures& _textures)
-  : m_rocks(BuildRockField())
+  : m_large(MeasureAlphabet(_textures.images[static_cast<std::size_t>(TextureId::Interface)], LARGE_GLYPH_FIRST, 3)),
+    m_small(MeasureAlphabet(_textures.images[static_cast<std::size_t>(TextureId::Interface)], SMALL_GLYPH_FIRST, 2)),
+    m_rocks(BuildRockField())
 {
   for (std::size_t i = 0; i < TEXTURE_COUNT; ++i)
   {
@@ -284,24 +284,29 @@ void BattleView::AddBar(const XMINT2& _topLeft, std::int32_t _width, std::int32_
   }
 }
 
-void BattleView::AddText(std::string_view _text, const XMINT2& _topLeft, Tint _tint)
+void BattleView::AddText(const Alphabet& _alphabet, std::string_view _text, const XMINT2& _topLeft, Tint _tint)
 {
   std::int32_t x = _topLeft.x;
   for (const char character : _text)
   {
-    if (character > ' ' && character <= '_')
+    const std::int32_t index = character - ' ';
+    if (index <= 0 || index >= static_cast<std::int32_t>(GLYPH_COUNT))
     {
-      SpriteRect glyph = GLYPH_FIRST;
-      glyph.x += (character - ' ') * glyph.width;
-      Add(glyph, {x, _topLeft.y}, _tint);
+      x += _alphabet.spacePixels;
+      continue;
     }
-    x += GLYPH_FIRST.width;
+    SpriteRect glyph = _alphabet.first;
+    glyph.x += index * glyph.width;
+    glyph.width = _alphabet.widthPixels[static_cast<std::size_t>(index)];
+    Add(glyph, {x + 1, _topLeft.y + 1}, TEXT_SHADOW_COLOR);
+    Add(glyph, {x, _topLeft.y}, _tint);
+    x += glyph.width + 1;
   }
 }
 
-void BattleView::AddTextCentered(std::string_view _text, std::int32_t _y, Tint _tint)
+void BattleView::AddTextCentered(const Alphabet& _alphabet, std::string_view _text, std::int32_t _y, Tint _tint)
 {
-  AddText(_text, {(SCREEN_WIDTH - TextWidth(_text)) / 2, _y}, _tint);
+  AddText(_alphabet, _text, {(SCREEN_WIDTH - TextWidth(_alphabet, _text)) / 2, _y}, _tint);
 }
 
 void BattleView::AddBackground()
@@ -592,10 +597,10 @@ bool BattleView::AddEdgeArrow(const XMINT2& _place, std::string_view _name, Tint
     arrow.x += Wrap(WholePixel(std::atan2(dy, dx) * ARROWS_PER_RADIAN), ARROW_COUNT) * arrow.width;
     const XMINT2 edge{CENTER_X + WholePixel(dx * shrink), MIDDLE_Y + WholePixel(dy * shrink)};
     AddCentered(arrow, edge, _tint);
-    const std::int32_t nameX = edge.x > CENTER_X ? edge.x - 10 - TextWidth(_name) : edge.x + 10;
+    const std::int32_t nameX = edge.x > CENTER_X ? edge.x - 10 - TextWidth(m_small, _name) : edge.x + 10;
     // Two arrows to about the same place would write their names over each other. The later one moves down.
-    constexpr std::int32_t LINE_HEIGHT = 10;
-    XMINT2 text{nameX, edge.y - 4};
+    constexpr std::int32_t LINE_HEIGHT = 8;
+    XMINT2 text{nameX, edge.y - 3};
     const auto isTaken = [&](const XMINT2& _other)
     { return std::abs(_other.y - text.y) < LINE_HEIGHT && (_other.x > CENTER_X) == (text.x > CENTER_X); };
     for (auto taken = std::ranges::find_if(m_arrowNames, isTaken); taken != m_arrowNames.end();
@@ -604,7 +609,7 @@ bool BattleView::AddEdgeArrow(const XMINT2& _place, std::string_view _name, Tint
       text.y = taken->y + LINE_HEIGHT;
     }
     m_arrowNames.push_back(text);
-    AddText(_name, text, _tint);
+    AddText(m_small, _name, text, _tint);
   }
   return isInside;
 }
@@ -630,10 +635,10 @@ void BattleView::AddContact(const BattleSnapshot& _state, std::size_t _index)
     const bool isTrace = contact.state == ContactState::Trace;
     if (!isTrace || IsBlinkOn(_state.elapsedSeconds, 2.0F))
     {
-      AddText("?", {place.x - 2, place.y - 4}, tint);
+      AddText(m_large, "?", {place.x - 2, place.y - 4}, tint);
     }
-    const std::string_view text = isTrace ? "HEAT" : "LAST SEEN";
-    AddText(text, {place.x - TextWidth(text) / 2, place.y + 8}, tint);
+    const std::string_view text = isTrace ? "Heat" : "Last seen";
+    AddText(m_small, text, {place.x - TextWidth(m_small, text) / 2, place.y + 8}, tint);
     return;
   }
 
@@ -643,7 +648,14 @@ void BattleView::AddContact(const BattleSnapshot& _state, std::size_t _index)
   const std::int32_t top = place.y - HALF - 8;
   // While it is open, that word blinks in place of the name. Beside each other they do not fit.
   const bool showsOpen = contact.isOpen && IsBlinkOn(_state.elapsedSeconds, 5.0F);
-  AddText(showsOpen ? "OPEN" : NameOf(contact.kind), {place.x - HALF, top - 9}, showsOpen ? QUEST_COLOR : TEXT_COLOR);
+  if (showsOpen)
+  {
+    AddText(m_large, "Open", {place.x - HALF, top - 9}, QUEST_COLOR);
+  }
+  else
+  {
+    AddText(m_small, NameOf(contact.kind), {place.x - HALF, top - 7}, TEXT_COLOR);
+  }
   AddBar({place.x - HALF, top}, BAR_WIDTH, 3, EMPTY_BAR_COLOR);
   AddBar({place.x - HALF, top}, WholePixel(contact.hullFraction * static_cast<float>(BAR_WIDTH)), 3, ENEMY_COLOR);
 }
@@ -699,11 +711,11 @@ void BattleView::AddPlaces(const BattleSnapshot& _state)
   // Yellow is where the task is. The rest stays quiet, but it is always there to go back to.
   const bool isLoaded = _state.ship.isLoaded;
   const bool isTaskDone = _state.ship.hasScanner || _state.ship.hasRadiator;
-  static_cast<void>(AddEdgeArrow(OnScreen(DOCK_PLACE), "HOME", isLoaded ? QUEST_COLOR : QUIET_TEXT_COLOR));
+  static_cast<void>(AddEdgeArrow(OnScreen(DOCK_PLACE), "Home", isLoaded ? QUEST_COLOR : QUIET_TEXT_COLOR));
   const Tint tint = isLoaded || isTaskDone ? QUIET_TEXT_COLOR : QUEST_COLOR;
   if (std::ranges::all_of(_state.finds, [](const Find& _find) { return _find.state == FindState::Unknown; }))
   {
-    static_cast<void>(AddEdgeArrow(OnScreen(WRECK_PLACE), "SIGNAL", tint));
+    static_cast<void>(AddEdgeArrow(OnScreen(WRECK_PLACE), "Signal", tint));
     return;
   }
   constexpr std::int32_t BELOW = 22;
@@ -717,7 +729,7 @@ void BattleView::AddPlaces(const BattleSnapshot& _state)
     const XMINT2 place = OnScreen(_state.finds[i].position);
     if (AddEdgeArrow(place, name, tint))
     {
-      AddText(name, {place.x - TextWidth(name) / 2, place.y + BELOW}, tint);
+      AddText(m_small, name, {place.x - TextWidth(m_small, name) / 2, place.y + BELOW}, tint);
     }
   }
 }
@@ -731,13 +743,14 @@ void BattleView::AddWork(const BattleSnapshot& _state)
   if (const std::optional<FindKind> kind = FindToExplain(_state))
   {
     constexpr std::int32_t TOP = SCREEN_HEIGHT - 72;
-    constexpr std::int32_t WIDTH = 380;
-    constexpr std::int32_t HEIGHT = 40;
+    constexpr std::int32_t HEIGHT = 36;
     const FindText& text = TextOf(*kind);
-    AddBar({(SCREEN_WIDTH - WIDTH) / 2, TOP}, WIDTH, HEIGHT, PANEL_COLOR);
-    AddTextCentered(text.name, TOP + 4, QUEST_COLOR);
-    AddTextCentered(text.gain, TOP + 16, HULL_COLOR);
-    AddTextCentered(text.cost, TOP + 28, HOT_COLOR);
+    const std::int32_t width =
+      std::max({TextWidth(m_large, text.name), TextWidth(m_small, text.gain), TextWidth(m_small, text.cost)}) + 2 * PANEL_MARGIN;
+    AddBar({(SCREEN_WIDTH - width) / 2, TOP}, width, HEIGHT, PANEL_COLOR);
+    AddTextCentered(m_large, text.name, TOP + 5, QUEST_COLOR);
+    AddTextCentered(m_small, text.gain, TOP + 17, HULL_COLOR);
+    AddTextCentered(m_small, text.cost, TOP + 26, HOT_COLOR);
   }
 
   const std::string_view prompt = WorkPrompt(_state);
@@ -748,9 +761,9 @@ void BattleView::AddWork(const BattleSnapshot& _state)
   constexpr std::int32_t ABOVE = 46;
   constexpr float RADIUS_PIXELS = 26.0F;
   const XMINT2 ship = OnScreen(_state.ship.flight.position);
-  const std::int32_t width = TextWidth(prompt) + 8;
+  const std::int32_t width = TextWidth(m_large, prompt) + 8;
   AddBar({ship.x - width / 2, ship.y - ABOVE - 3}, width, 13, PANEL_COLOR);
-  AddText(prompt, {ship.x - width / 2 + 4, ship.y - ABOVE}, TEXT_COLOR);
+  AddText(m_large, prompt, {ship.x - width / 2 + 4, ship.y - ABOVE}, TEXT_COLOR);
   AddRing(ship, RADIUS_PIXELS, _state.workFraction, QUEST_COLOR);
 }
 
@@ -803,7 +816,7 @@ void BattleView::AddPointer(const BattleSnapshot& _state, const XMINT2& _pixel)
   // The special slot, with its key. Yellow means: press it now and it works.
   const bool isReady = _state.ship.SlotFraction() >= 1.0F;
   const XMINT2 slot{_pixel.x + 25, _pixel.y - 4};
-  AddText("E", slot, isReady ? QUEST_COLOR : QUIET_TEXT_COLOR);
+  AddText(m_large, "E", slot, isReady ? QUEST_COLOR : QUIET_TEXT_COLOR);
   constexpr std::int32_t SLOT_WIDTH = 12;
   AddBar({slot.x - 3, slot.y + 10}, SLOT_WIDTH, 2, EMPTY_BAR_COLOR);
   AddBar({slot.x - 3, slot.y + 10}, WholePixel(_state.ship.SlotFraction() * static_cast<float>(SLOT_WIDTH)), 2,
@@ -817,7 +830,7 @@ void BattleView::AddFriendBars(const BattleSnapshot& _state)
   for (const Friend& other : _state.friends)
   {
     const XMINT2 ship = OnScreen(other.position);
-    if (!AddEdgeArrow(ship, "FRIEND", FRIEND_COLOR))
+    if (!AddEdgeArrow(ship, "Friend", FRIEND_COLOR))
     {
       continue;
     }
@@ -833,13 +846,24 @@ void BattleView::SetNotes(std::vector<std::string> _notes) noexcept
 
 void BattleView::AddNotes()
 {
+  if (m_notes.empty())
+  {
+    return;
+  }
+  constexpr std::int32_t LINE_HEIGHT = 9;
+  constexpr std::int32_t MARGIN = 6;
+  std::int32_t width = 0;
+  for (const std::string& note : m_notes)
+  {
+    width = std::max(width, TextWidth(m_small, note));
+  }
+  AddBar({SCREEN_WIDTH - width - 2 * MARGIN, 0}, width + 2 * MARGIN, static_cast<std::int32_t>(m_notes.size()) * LINE_HEIGHT + 7,
+         PANEL_COLOR);
   std::int32_t y = 5;
   for (const std::string& note : m_notes)
   {
-    const std::int32_t width = TextWidth(note);
-    AddBar({SCREEN_WIDTH - width - 12, y - 5}, width + 12, 17, PANEL_COLOR);
-    AddText(note, {SCREEN_WIDTH - width - 6, y}, TEXT_COLOR);
-    y += 13;
+    AddText(m_small, note, {SCREEN_WIDTH - TextWidth(m_small, note) - MARGIN, y}, TEXT_COLOR);
+    y += LINE_HEIGHT;
   }
 }
 
@@ -848,18 +872,19 @@ void BattleView::AddCrew()
   if (!m_callout.empty())
   {
     constexpr std::int32_t TOP = SCREEN_HEIGHT - 30;
-    const std::int32_t width = TextWidth(m_callout) + 16;
+    const std::int32_t width = TextWidth(m_large, m_callout) + 2 * PANEL_MARGIN;
     AddBar({(SCREEN_WIDTH - width) / 2, TOP}, width, 18, PANEL_COLOR);
-    AddTextCentered(m_callout, TOP + 5, TEXT_COLOR);
+    AddTextCentered(m_large, m_callout, TOP + 5, TEXT_COLOR);
   }
 }
 
 void BattleView::AddQuest(const BattleSnapshot& _state)
 {
-  AddBar({0, 0}, 178, 28, PANEL_COLOR);
-  AddText(QuestText(_state), {6, 5}, QUEST_COLOR);
+  const std::string quest = QuestText(_state);
+  AddBar({0, 0}, TextWidth(m_large, quest) + 2 * PANEL_MARGIN, 28, PANEL_COLOR);
+  AddText(m_large, quest, {6, 5}, QUEST_COLOR);
   // Who is seen, and why, is the heart of this fight. So it is always on the screen.
-  AddText(_state.isSeen ? "THEY SEE YOU" : "UNSEEN", {6, 16}, _state.isSeen ? ENEMY_COLOR : COLD_COLOR);
+  AddText(m_large, _state.isSeen ? "They see you" : "Unseen", {6, 16}, _state.isSeen ? ENEMY_COLOR : COLD_COLOR);
 }
 
 void BattleView::AddMessage(const BattleSnapshot& _state)
@@ -878,53 +903,57 @@ void BattleView::AddMessage(const BattleSnapshot& _state)
   if (_state.outcome == Outcome::Waiting && isSalvage)
   {
     lines = {
-      {"SOMETHING OF OURS IS DRIFTING OUT THERE. SEE WHAT IS LEFT OF IT", QUEST_COLOR},
-      {"THE NOSE FOLLOWS THE MOUSE   W FORWARD   S BRAKE   A D SLIDE", TEXT_COLOR},
-      {"HOLD F: TAKE WHAT IS IN REACH, OR FIT IT AT HOME   Q: DROP IT", TEXT_COLOR},
-      {"LEFT BUTTON: FIRE   HOLD RIGHT, LET GO: HEAVY SHOT   E: MISSILE", TEXT_COLOR},
-      {"SPACE: BURST OUT OF THE WAY OF WHAT IS MARKED RED", TEXT_COLOR},
-      {"F1 START OVER   F4 ONLY THE FIGHT   F2 BE THE SERVER   F3 JOIN", QUIET_TEXT_COLOR},
-      {"F5 F6 DELAY   F7 LOSS   F11 WINDOW   ESC QUIT   FLY TO START", QUIET_TEXT_COLOR},
+      {"Something of ours is drifting out there. See what is left of it", QUEST_COLOR},
+      {"The nose follows the mouse   W: forward   S: brake   A D: slide", TEXT_COLOR},
+      {"Hold F: take what is in reach, or fit it at home   Q: drop it", TEXT_COLOR},
+      {"Left button: fire   Hold right, let go: heavy shot   E: missile", TEXT_COLOR},
+      {"Space: burst out of the way of what is marked red", TEXT_COLOR},
+      {"F1: start over   F4: only the fight   F2: be the server   F3: join", QUIET_TEXT_COLOR},
+      {"F5 F6: delay   F7: loss   F11: window   Esc: quit   Fly to start", QUIET_TEXT_COLOR},
     };
   }
   else if (_state.outcome == Outcome::Waiting)
   {
     lines = {
-      {"THREE RAIDERS ARE BETWEEN THESE ROCKS", QUEST_COLOR},
-      {"THE NOSE FOLLOWS THE MOUSE   W FORWARD   S BRAKE   A D SLIDE", TEXT_COLOR},
-      {"LEFT BUTTON: FIRE   HOLD RIGHT, LET GO: HEAVY SHOT   E: MISSILE", TEXT_COLOR},
-      {"SPACE: BURST OUT OF THE WAY OF WHAT IS MARKED RED", TEXT_COLOR},
-      {"WHOEVER HAS JUST ATTACKED IS OPEN. THAT IS YOUR MOMENT", TEXT_COLOR},
-      {"F1 WITH THE WRECK   F2 BE THE SERVER   F3 JOIN   F5 F6 DELAY   F7 LOSS", QUIET_TEXT_COLOR},
-      {"R RESTART   F11 WINDOW   ESC QUIT   FLY OR FIRE TO START", QUIET_TEXT_COLOR},
+      {"Three Raiders are between these rocks", QUEST_COLOR},
+      {"The nose follows the mouse   W: forward   S: brake   A D: slide", TEXT_COLOR},
+      {"Left button: fire   Hold right, let go: heavy shot   E: missile", TEXT_COLOR},
+      {"Space: burst out of the way of what is marked red", TEXT_COLOR},
+      {"Whoever has just attacked is open. That is your moment", TEXT_COLOR},
+      {"F1: with the wreck   F2: be the server   F3: join   F5 F6: delay   F7: loss", QUIET_TEXT_COLOR},
+      {"R: restart   F11: window   Esc: quit   Fly or fire to start", QUIET_TEXT_COLOR},
     };
   }
   else if (_state.outcome == Outcome::Lost && isSalvage)
   {
     const bool hasLeftSomething = std::ranges::any_of(_state.finds, [](const Find& _find) { return _find.state == FindState::Floating; });
     lines = {
-      {"YOUR SHIP IS LOST. THE CREW IS SAFE", ENEMY_COLOR},
-      {hasLeftSomething ? "WHAT IT CARRIED FLOATS WHERE IT FELL, AND WAITS FOR YOU" : "NOTHING IS LOST BUT TIME", TEXT_COLOR},
-      {"R: A NEW WREN AT HOME", QUIET_TEXT_COLOR},
+      {"Your ship is lost. The crew is safe", ENEMY_COLOR},
+      {hasLeftSomething ? "What it carried floats where it fell, and waits for you" : "Nothing is lost but time", TEXT_COLOR},
+      {"R: a new Wren at home", QUIET_TEXT_COLOR},
     };
   }
   else
   {
     const bool hasWon = _state.outcome == Outcome::Won;
     lines = {
-      {hasWon ? "ALL RAIDERS DESTROYED" : "YOUR SHIP IS LOST", hasWon ? QUEST_COLOR : ENEMY_COLOR},
-      {std::format("{:.0f} SECONDS, HULL {:.0f} OF 100", _state.elapsedSeconds, _state.ship.HullFraction() * 100.0F), TEXT_COLOR},
-      {isSalvage ? "R: FROM THE START, AND PERHAPS THE OTHER FIND" : "R: FIGHT AGAIN", QUIET_TEXT_COLOR},
+      {hasWon ? "All Raiders destroyed" : "Your ship is lost", hasWon ? QUEST_COLOR : ENEMY_COLOR},
+      {std::format("{:.0f} seconds, hull {:.0f} of 100", _state.elapsedSeconds, _state.ship.HullFraction() * 100.0F), TEXT_COLOR},
+      {isSalvage ? "R: from the start, and perhaps the other find" : "R: fight again", QUIET_TEXT_COLOR},
     };
   }
   constexpr std::int32_t LINE_HEIGHT = 13;
-  constexpr std::int32_t WIDTH = 420;
   constexpr std::int32_t TOP = 44;
-  AddBar({(SCREEN_WIDTH - WIDTH) / 2, TOP}, WIDTH, static_cast<std::int32_t>(lines.size()) * LINE_HEIGHT + 10, PANEL_COLOR);
+  std::int32_t width = 0;
+  for (const Line& line : lines)
+  {
+    width = std::max(width, TextWidth(m_large, line.text) + 2 * PANEL_MARGIN);
+  }
+  AddBar({(SCREEN_WIDTH - width) / 2, TOP}, width, static_cast<std::int32_t>(lines.size()) * LINE_HEIGHT + 10, PANEL_COLOR);
   std::int32_t y = TOP + 7;
   for (const Line& line : lines)
   {
-    AddTextCentered(line.text, y, line.tint);
+    AddTextCentered(m_large, line.text, y, line.tint);
     y += LINE_HEIGHT;
   }
 }

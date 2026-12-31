@@ -3,9 +3,11 @@
 #include "Image.h"
 #include "Sprite.h"
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
+#include <string_view>
 #include <vector>
 
 namespace Game
@@ -37,14 +39,28 @@ struct GameTextures
   Neuron::Image palette;
 };
 
-/// Throws std::runtime_error when a file is missing or has fewer pictures than the game shows.
-[[nodiscard]] GameTextures LoadGameTextures(const std::filesystem::path& _directory);
-
 // The layout of Interface.dds. Tools/BakeSprites.py repeats it: change one, change the other.
-inline constexpr Neuron::SpriteRect GLYPH_FIRST{0, 0, 6, 8}; // ASCII 32 to 95.
+inline constexpr std::size_t GLYPH_COUNT = 95; // ASCII 32 to 126.
+inline constexpr Neuron::SpriteRect LARGE_GLYPH_FIRST{0, 0, 6, 8};
+inline constexpr Neuron::SpriteRect SMALL_GLYPH_FIRST{0, 8, 6, 8};
 inline constexpr Neuron::SpriteRect WHITE{1, 1, 1, 1};
 inline constexpr std::int32_t ARROW_COUNT = 8;
-inline constexpr Neuron::SpriteRect ARROW_FIRST{0, 8, 12, 12}; // Clockwise from the right of the screen.
-inline constexpr Neuron::SpriteRect GRID_CELL{96, 8, 64, 16};
+inline constexpr Neuron::SpriteRect ARROW_FIRST{0, 16, 12, 12}; // Clockwise from the right of the screen.
+inline constexpr Neuron::SpriteRect GRID_CELL{96, 16, 64, 16};
+
+/// The letters of one size (ADR-010).
+struct Alphabet
+{
+  Neuron::SpriteRect first; // The cell of the first glyph. The others follow to the right.
+  std::int32_t spacePixels = 0;
+  std::array<std::int32_t, GLYPH_COUNT> widthPixels{}; // Without the empty column behind it. 0 for a glyph that was not drawn.
+};
+
+/// Reads from the interface texture how wide every glyph is.
+[[nodiscard]] Alphabet MeasureAlphabet(const Neuron::Image& _interface, const Neuron::SpriteRect& _first, std::int32_t _spacePixels);
+[[nodiscard]] std::int32_t TextWidth(const Alphabet& _alphabet, std::string_view _text) noexcept;
+
+/// Throws std::runtime_error when a file is missing or has fewer pictures than the game shows.
+[[nodiscard]] GameTextures LoadGameTextures(const std::filesystem::path& _directory);
 
 } // namespace Game
