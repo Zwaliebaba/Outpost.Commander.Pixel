@@ -134,8 +134,8 @@ public:
   TEST_METHOD(ANewCommanderArrivesAtADarkStationAndStartsIt)
   {
     SoloStory game;
-    const float far = DistanceBetween(game.Snapshot().ship.flight.position, Game::DOCK_PLACE);
-    Assert::IsTrue(far > 300.0F && far < 600.0F);
+    const float arrivalUnits = DistanceBetween(game.Snapshot().ship.flight.position, Game::DOCK_PLACE);
+    Assert::IsTrue(arrivalUnits > 300.0F && arrivalUnits < 600.0F);
     EveningPlayer player(3, Game::Person::Suri);
     Assert::IsTrue(game.PlayUntil(player, 40,
                                   [](const Game::BattleSnapshot& _s)
