@@ -281,7 +281,7 @@ private:
 class SalvagePilot
 {
 public:
-  explicit SalvagePilot(Game::FindKind _wanted) noexcept
+  explicit SalvagePilot(Game::FindKind _wanted)
     : m_wanted(static_cast<std::size_t>(_wanted))
   {
   }
