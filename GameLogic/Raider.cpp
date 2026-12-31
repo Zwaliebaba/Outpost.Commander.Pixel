@@ -104,11 +104,12 @@ XMVECTOR LeadOf(const ShipState& _ship, const RaiderSenses& _senses, float _spee
 
 } // namespace
 
-Raider::Raider(RaiderKind _kind, const XMFLOAT2& _position)
+Raider::Raider(RaiderKind _kind, const XMFLOAT2& _position, std::uint8_t _level)
   : m_kind(_kind),
+    m_level(_level),
     m_post(_position),
     m_tuning(TuningOf(_kind)),
-    m_fullHull(FullHullOf(_kind)),
+    m_fullHull(FullHullOf(_kind, _level)),
     m_hull(m_fullHull)
 {
   m_ship.position = _position;
@@ -144,18 +145,19 @@ void Raider::Daze(float _seconds) noexcept
   XMStoreFloat2(&m_ship.velocity, XMVectorScale(XMLoadFloat2(&m_ship.velocity), 0.2F));
 }
 
-bool Raider::Jam() noexcept
+bool Raider::Jam(float _openFactor) noexcept
 {
   const bool isInTime = m_mode == Mode::WindUp;
   if (isInTime)
   {
-    Daze(DAZED_BY_JAM_SECONDS);
+    Daze(DAZED_BY_JAM_SECONDS * _openFactor);
   }
   return isInTime;
 }
 
-void Raider::Ignite() noexcept
+void Raider::Ignite(float _damagePerSecond) noexcept
 {
+  m_burnDamagePerSecond = _damagePerSecond;
   m_burnSeconds = BURN_SECONDS;
 }
 
@@ -250,7 +252,7 @@ bool Raider::Step(const RaiderSenses& _senses, std::span<const Rock> _rocks, boo
   {
     // What burns is warm, so it cannot hide.
     m_burnSeconds = std::max(0.0F, m_burnSeconds - TICK_SECONDS);
-    m_hull -= BURN_DAMAGE_PER_SECOND * TICK_SECONDS;
+    m_hull -= m_burnDamagePerSecond * TICK_SECONDS;
     m_warmSeconds = std::max(m_warmSeconds, TICK_SECONDS);
   }
 
@@ -309,7 +311,7 @@ bool Raider::Step(const RaiderSenses& _senses, std::span<const Rock> _rocks, boo
   const bool hasTouchedRock = PushOutOfRocks(m_ship, RADIUS_UNITS, _rocks);
   if (hasTouchedRock && m_mode == Mode::Charge)
   {
-    m_hull -= ROCK_DAMAGE;
+    m_hull -= ROCK_DAMAGE * LevelFactor(m_level);
     Daze(DAZED_AFTER_ROCK_SECONDS);
   }
 

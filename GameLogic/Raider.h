@@ -33,7 +33,7 @@ public:
   static constexpr float BOLT_UNITS_PER_SECOND = 300.0F;
 
   /// It stays near its post, and watches whoever it sees for a while before it attacks.
-  Raider(RaiderKind _kind, const DirectX::XMFLOAT2& _position);
+  Raider(RaiderKind _kind, const DirectX::XMFLOAT2& _position, std::uint8_t _level = 1);
 
   /// Plays one tick. Returns true when it fires a bolt along its nose. It begins an attack only when it may.
   [[nodiscard]] bool Step(const RaiderSenses& _senses, std::span<const Rock> _rocks, bool _mayAttack);
@@ -44,15 +44,19 @@ public:
   void Hear(const DirectX::XMFLOAT2& _place) noexcept;
   /// Whatever it was doing, it is open now.
   void Daze(float _seconds) noexcept;
-  /// Breaks off an attack that it prepares. Returns false when there was none, or when it is too late.
-  bool Jam() noexcept;
-  void Ignite() noexcept;
+  /// Breaks off an attack that it prepares, and leaves it open for so many times as long as usual. Returns false when there was none, or when it is too late.
+  bool Jam(float _openFactor = 1.0F) noexcept;
+  void Ignite(float _damagePerSecond) noexcept;
   /// A heavy hit moves it, unless it is attacking: a mark must stay true.
   void XM_CALLCONV Push(DirectX::FXMVECTOR _velocity) noexcept;
 
   [[nodiscard]] RaiderKind Kind() const noexcept
   {
     return m_kind;
+  }
+  [[nodiscard]] std::uint8_t Level() const noexcept
+  {
+    return m_level;
   }
   [[nodiscard]] const ShipState& Ship() const noexcept
   {
@@ -143,6 +147,7 @@ private:
   void ChooseRock(std::span<const Rock> _rocks) noexcept;
 
   RaiderKind m_kind;
+  std::uint8_t m_level;
   DirectX::XMFLOAT2 m_post; // Where it started.
   FlightTuning m_tuning;
   ShipState m_ship;
@@ -153,6 +158,7 @@ private:
   float m_warmSeconds = 0.0F; // How long it can still be seen from far away.
   float m_shotSeconds = 0.0F;
   float m_burnSeconds = 0.0F;
+  float m_burnDamagePerSecond = 0.0F;
   int m_shotsLeft = 0;
   float m_chargeUnits = 0.0F; // How far this charge goes.
   bool m_isClose = false;     // It has come as near as it wants to.

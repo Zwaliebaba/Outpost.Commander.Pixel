@@ -40,7 +40,7 @@ constexpr float LANCE_PUSH_UNITS_PER_SECOND = 90.0F;
 constexpr float OPEN_FACTOR = 1.6F; // What a hit on an open Raider counts for.
 constexpr float SHOT_RADIUS_UNITS = 5.0F;
 
-constexpr float RAIDER_SHOT_DAMAGE = 6.0F; // It follows its target.
+constexpr float RAIDER_SHOT_DAMAGE = 6.0F; // It follows its target. This and the next are for level 1.
 constexpr float RAIDER_SHOT_SECONDS = 1.3F;
 constexpr float RAM_DAMAGE = 18.0F;
 constexpr float DAZED_AFTER_HIT_SECONDS = 1.5F;
@@ -59,6 +59,25 @@ constexpr float SPARK_UNITS = 5.0F;
 constexpr float HIT_UNITS = 9.0F;
 constexpr float EXPLOSION_UNITS = 30.0F;
 constexpr float BURST_SECONDS = 0.5F;
+
+// What teaches a skill, and how often one Raider can. Otherwise the best way to learn would be a fight that never ends.
+struct Lesson
+{
+  float practice;
+  std::uint8_t timesPerRaider;
+};
+constexpr std::uint8_t ALWAYS = std::numeric_limits<std::uint8_t>::max();
+constexpr std::array<Lesson, SKILL_COUNT> LESSONS{{
+  {4.0F, ALWAYS},  // Cannon: a hit.
+  {12.0F, ALWAYS}, // Lance: fired with all the aim there is.
+  {20.0F, 3},      // Burner: on a Raider that does not burn yet.
+  {45.0F, 3},      // Vent: hot, but not too late.
+  {10.0F, 10},     // Shields: being hit.
+  {40.0F, 3},      // Jam: an attack that was stopped.
+}};
+constexpr float OPEN_PRACTICE_FACTOR = 1.5F; // For a hit on an open Raider.
+constexpr float VENT_FROM_HEAT = 0.6F;       // Colder, there is little to learn from it.
+constexpr float RAIDER_EXPERIENCE = 100.0F;
 
 float XM_CALLCONV DistanceBetween(FXMVECTOR _a, FXMVECTOR _b) noexcept
 {
@@ -95,10 +114,11 @@ bool IsHiddenAtDock(const CombatShip& _ship) noexcept
 
 } // namespace
 
-Battle::Battle(Scenario _scenario, std::optional<std::size_t> _onlyRaider)
+Battle::Battle(Scenario _scenario, std::optional<std::size_t> _onlyRaider, const LevelsAbove& _levelsAbove)
   : m_rocks(BuildRockField()),
     m_scenario(_scenario),
-    m_onlyRaider(_onlyRaider)
+    m_onlyRaider(_onlyRaider),
+    m_levelsAbove(_levelsAbove)
 {
   Restart();
 }
@@ -109,6 +129,7 @@ std::optional<std::size_t> Battle::Join()
   {
     if (!m_commanders[i].isPresent)
     {
+      m_commanders[i] = {}; // A shot of somebody who left can still have hit something.
       m_commanders[i].isPresent = true;
       GiveNewShip(i);
       return i;
@@ -122,10 +143,32 @@ void Battle::Leave(std::size_t _index) noexcept
   m_commanders[_index] = {};
 }
 
+void Battle::Introduce(std::size_t _index, const Progress& _progress)
+{
+  m_commanders[_index].ship.progress = _progress;
+  if (m_outcome == Outcome::Waiting)
+  {
+    Restart();
+  }
+  else
+  {
+    GiveNewShip(_index);
+  }
+}
+
+std::uint8_t Battle::LevelOfRaider(std::size_t _raiderIndex) const noexcept
+{
+  return static_cast<std::uint8_t>(std::max(1, m_lowestLevel + m_levelsAbove[(_raiderIndex + m_round) % RAIDER_COUNT]));
+}
+
 void Battle::GiveNewShip(std::size_t _index)
 {
   Commander& commander = m_commanders[_index];
+  const Progress progress = commander.ship.progress; // Nothing that was learned is lost with a ship.
   commander.ship = {};
+  commander.ship.progress = progress;
+  commander.ship.hull = commander.ship.FullHull();
+  commander.ship.shield = commander.ship.FullShield();
   commander.ship.flight.position = START_PLACES[_index];
   commander.ship.flight.headingRadians = START_HEADING_RADIANS;
   commander.isLost = false;
@@ -135,9 +178,17 @@ void Battle::GiveNewShip(std::size_t _index)
 void Battle::Restart()
 {
   m_raiders.clear();
+  m_isPaid = {};
+  std::optional<std::uint8_t> lowest;
+  for (const Commander& commander : m_commanders)
+  {
+    const std::uint8_t level = commander.ship.progress.level;
+    lowest = commander.isPresent ? std::min(level, lowest.value_or(level)) : lowest;
+  }
+  m_lowestLevel = lowest.value_or(1);
   if (!HasSalvage(m_scenario))
   {
-    m_raiders.emplace_back(RaiderKind::Ram, RAM_START);
+    m_raiders.emplace_back(RaiderKind::Ram, RAM_START, LevelOfRaider(0));
     CallLurkers();
   }
   for (std::size_t i = 0; m_onlyRaider.has_value() && i < m_raiders.size(); ++i)
@@ -185,7 +236,7 @@ void Battle::CallRam(const XMFLOAT2& _place)
       break;
     }
   }
-  m_raiders.emplace_back(RaiderKind::Ram, entrance);
+  m_raiders.emplace_back(RaiderKind::Ram, entrance, LevelOfRaider(0));
   m_raiders.back().Hear(_place);
 }
 
@@ -193,8 +244,8 @@ void Battle::CallLurkers()
 {
   if (m_raiders.size() < RAIDER_COUNT)
   {
-    m_raiders.emplace_back(RaiderKind::Lurker, LURKER_START);
-    m_raiders.emplace_back(RaiderKind::Lurker, SECOND_LURKER_START);
+    m_raiders.emplace_back(RaiderKind::Lurker, LURKER_START, LevelOfRaider(1));
+    m_raiders.emplace_back(RaiderKind::Lurker, SECOND_LURKER_START, LevelOfRaider(2));
   }
 }
 
@@ -203,7 +254,9 @@ void Battle::StepSalvage(std::size_t _index, const BattleCommand& _command)
   Commander& commander = m_commanders[_index];
   if (IsHiddenAtDock(commander.ship))
   {
-    commander.ship.hull = std::min(CombatShip::FULL_HULL, commander.ship.hull + DOCK_REPAIR_PER_SECOND * TICK_SECONDS);
+    const float fullHull = commander.ship.FullHull();
+    commander.ship.hull =
+      std::min(fullHull, commander.ship.hull + DOCK_REPAIR_PER_SECOND * LevelFactor(commander.ship.progress.level) * TICK_SECONDS);
   }
   const SalvageEvent event = commander.salvage.Step(commander.ship, _command, m_rocks);
   if (event == SalvageEvent::Taken)
@@ -235,6 +288,7 @@ void Battle::AnswerRestart(std::size_t _index)
   // Nobody can end the fight of somebody else. Who lost a ship comes back in a new one.
   if (!isAnybodyFighting)
   {
+    ++m_round;
     Restart();
   }
   else if (m_commanders[_index].isLost)
@@ -284,11 +338,11 @@ void Battle::Step(std::span<const BattleCommand, MAX_COMMANDERS> _commands)
       m_commanders[i].isSeen = false;
     }
   }
-  for (Raider& raider : m_raiders)
+  for (std::size_t i = 0; i < m_raiders.size(); ++i)
   {
-    if (raider.IsAlive())
+    if (m_raiders[i].IsAlive())
     {
-      StepRaider(raider);
+      StepRaider(i);
     }
   }
   for (std::size_t i = 0; i < MAX_COMMANDERS; ++i)
@@ -308,6 +362,7 @@ void Battle::Step(std::span<const BattleCommand, MAX_COMMANDERS> _commands)
     }
   }
   StepShots();
+  GiveExperience();
   EndIfOver();
 }
 
@@ -356,15 +411,77 @@ void Battle::StepAbilities(std::size_t _index, const BattleCommand& _command)
   Commander& commander = m_commanders[_index];
   const std::size_t targetIndex = _command.targetIndex;
   const std::optional<AimTarget> target = SelectedTarget(commander, _command);
+  const CombatShip before = commander.ship;
   std::vector<FiredShot> firedShots;
-  if (StepShipAbilities(commander.ship, _command, target, firedShots) && m_raiders[targetIndex].Jam())
+  if (StepShipAbilities(commander.ship, _command, target, firedShots) &&
+      m_raiders[targetIndex].Jam(SkillFactor(commander.ship.progress, Skill::Jam)))
   {
     RewardJam(commander.ship);
+    Practice(commander, targetIndex, Skill::Jam);
     m_bursts.push_back({m_raiders[targetIndex].Ship().position, HIT_UNITS, 0.0F});
   }
   for (const FiredShot& fired : firedShots)
   {
     m_shots.push_back({.shot = fired.shot, .damage = fired.damage, .targetIndex = targetIndex, .commanderIndex = _index});
+  }
+  if (target.has_value())
+  {
+    PracticeAbilities(commander, before, targetIndex);
+  }
+}
+
+void Battle::PracticeAbilities(Commander& _commander, const CombatShip& _before, std::size_t _raiderIndex) const noexcept
+{
+  const AbilityState& now = _commander.ship.abilities;
+  if (now.sharedSeconds <= _before.abilities.sharedSeconds)
+  {
+    return; // Nothing was used in this tick.
+  }
+  if (now.last == Ability::Vent && !_before.isOverheated && _before.HeatFraction() > VENT_FROM_HEAT)
+  {
+    Practice(_commander, _raiderIndex, Skill::Vent);
+  }
+  if (now.last == Ability::Lance && _before.abilities.aimPoints == MAX_AIM_POINTS)
+  {
+    Practice(_commander, _raiderIndex, Skill::Lance);
+  }
+}
+
+int Battle::LevelsAboveOf(std::size_t _raiderIndex, const Commander& _commander) const noexcept
+{
+  return static_cast<int>(m_raiders[_raiderIndex].Level()) - static_cast<int>(_commander.ship.progress.level);
+}
+
+void Battle::Practice(Commander& _commander, std::size_t _raiderIndex, Skill _skill, float _factor) const noexcept
+{
+  const Lesson& lesson = LESSONS[static_cast<std::size_t>(_skill)];
+  std::uint8_t& timesLearned = _commander.tracks[_raiderIndex].lessons[static_cast<std::size_t>(_skill)];
+  if (timesLearned >= lesson.timesPerRaider && lesson.timesPerRaider != ALWAYS)
+  {
+    return;
+  }
+  timesLearned = static_cast<std::uint8_t>(std::min<int>(timesLearned + 1, ALWAYS));
+  AddPractice(_commander.ship.progress, _skill, lesson.practice * _factor * TeachingFactor(LevelsAboveOf(_raiderIndex, _commander)));
+}
+
+void Battle::GiveExperience() noexcept
+{
+  for (std::size_t i = 0; i < m_raiders.size(); ++i)
+  {
+    if (m_raiders[i].IsAlive() || m_isPaid[i])
+    {
+      continue;
+    }
+    m_isPaid[i] = true;
+    for (Commander& commander : m_commanders)
+    {
+      if (commander.isPresent && commander.tracks[i].hasHit)
+      {
+        const float hullBefore = commander.ship.FullHull();
+        AddExperience(commander.ship.progress, RAIDER_EXPERIENCE * TeachingFactor(LevelsAboveOf(i, commander)));
+        commander.ship.hull += commander.ship.FullHull() - hullBefore; // What a new level adds is whole.
+      }
+    }
   }
 }
 
@@ -410,28 +527,30 @@ RaiderSenses Battle::LookAround(const Raider& _raider) noexcept
   return senses;
 }
 
-void Battle::StepRaider(Raider& _raider)
+void Battle::StepRaider(std::size_t _raiderIndex)
 {
-  const RaiderSenses senses = LookAround(_raider);
+  Raider& raider = m_raiders[_raiderIndex];
+  const RaiderSenses senses = LookAround(raider);
   const auto attackerCount = std::ranges::count_if(m_raiders, [](const Raider& _r) { return _r.IsAlive() && _r.IsAttacking(); });
-  const bool wasAttacking = _raider.IsAttacking();
+  const bool wasAttacking = raider.IsAttacking();
   const bool mayAttack = attackerCount < ATTACKERS_AT_ONCE && m_sinceAttackSeconds > BETWEEN_ATTACKS_SECONDS;
-  const bool fires = _raider.Step(senses, m_rocks, mayAttack);
-  m_sinceAttackSeconds = _raider.IsAttacking() && !wasAttacking ? 0.0F : m_sinceAttackSeconds;
+  const bool fires = raider.Step(senses, m_rocks, mayAttack);
+  m_sinceAttackSeconds = raider.IsAttacking() && !wasAttacking ? 0.0F : m_sinceAttackSeconds;
   if (fires)
   {
-    const XMVECTOR nose = DirectionOf(_raider.Ship().headingRadians);
+    const XMVECTOR nose = DirectionOf(raider.Ship().headingRadians);
     LiveShot live;
+    live.targetIndex = _raiderIndex;
     live.shot.kind = ShotKind::Raider;
     live.preyIndex = senses.isTargetSeen ? senses.commanderIndex : MAX_COMMANDERS;
     XMStoreFloat2(&live.shot.position,
-                  XMVectorMultiplyAdd(nose, XMVectorReplicate(Raider::RADIUS_UNITS), XMLoadFloat2(&_raider.Ship().position)));
+                  XMVectorMultiplyAdd(nose, XMVectorReplicate(Raider::RADIUS_UNITS), XMLoadFloat2(&raider.Ship().position)));
     XMStoreFloat2(&live.shot.velocity, XMVectorScale(nose, Raider::BOLT_UNITS_PER_SECOND));
     m_shots.push_back(live);
   }
-  if (!_raider.IsAlive()) // It charged into a rock once too often.
+  if (!raider.IsAlive()) // It burned down, or charged into a rock once too often.
   {
-    m_bursts.push_back({_raider.Ship().position, EXPLOSION_UNITS, 0.0F});
+    m_bursts.push_back({raider.Ship().position, EXPLOSION_UNITS, 0.0F});
     return;
   }
 
@@ -439,47 +558,44 @@ void Battle::StepRaider(Raider& _raider)
   {
     if (IsFlying(i))
     {
-      Collide(_raider, m_commanders[i].ship);
+      Collide(_raiderIndex, i);
     }
   }
 }
 
-void Battle::Collide(Raider& _raider, CombatShip& _ship)
+void Battle::Collide(std::size_t _raiderIndex, std::size_t _index)
 {
+  Raider& raider = m_raiders[_raiderIndex];
+  CombatShip& ship = m_commanders[_index].ship;
   constexpr float TOUCH_UNITS = CombatShip::RADIUS_UNITS + Raider::RADIUS_UNITS;
-  const XMVECTOR there = XMLoadFloat2(&_raider.Ship().position);
-  const XMVECTOR here = XMLoadFloat2(&_ship.flight.position);
+  const XMVECTOR there = XMLoadFloat2(&raider.Ship().position);
+  const XMVECTOR here = XMLoadFloat2(&ship.flight.position);
   if (DistanceBetween(here, there) >= TOUCH_UNITS)
   {
     return;
   }
   const XMVECTOR away = XMVector2Normalize(XMVectorSubtract(here, there));
-  XMStoreFloat2(&_ship.flight.position, XMVectorMultiplyAdd(away, XMVectorReplicate(TOUCH_UNITS), there));
-  if (_raider.IsCharging())
+  XMStoreFloat2(&ship.flight.position, XMVectorMultiplyAdd(away, XMVectorReplicate(TOUCH_UNITS), there));
+  if (raider.IsCharging())
   {
     constexpr float KNOCK_UNITS_PER_SECOND = 130.0F;
-    XMStoreFloat2(&_ship.flight.velocity, XMVectorScale(away, KNOCK_UNITS_PER_SECOND));
-    HurtShip(_ship, RAM_DAMAGE);
-    _raider.Daze(DAZED_AFTER_HIT_SECONDS);
-    m_bursts.push_back({_ship.flight.position, HIT_UNITS, 0.0F});
+    XMStoreFloat2(&ship.flight.velocity, XMVectorScale(away, KNOCK_UNITS_PER_SECOND));
+    HurtShip(_index, _raiderIndex, RAM_DAMAGE);
+    raider.Daze(DAZED_AFTER_HIT_SECONDS);
+    m_bursts.push_back({ship.flight.position, HIT_UNITS, 0.0F});
   }
 }
 
-void Battle::HurtShip(CombatShip& _ship, float _damage) const noexcept
+void Battle::HurtShip(std::size_t _index, std::size_t _raiderIndex, float _damage) noexcept
 {
-  _ship.sinceHurtSeconds = 0.0F;
-  const float absorbed = std::min(_ship.shield, _damage);
-  _ship.shield -= absorbed;
-  _ship.hull -= _damage - absorbed;
-}
-
-void Battle::HurtRaider(Raider& _raider, float _damage, const XMFLOAT2& _shooter)
-{
-  _raider.Hurt(_damage, _shooter);
-  if (!_raider.IsAlive())
-  {
-    m_bursts.push_back({_raider.Ship().position, EXPLOSION_UNITS, 0.0F});
-  }
+  Commander& commander = m_commanders[_index];
+  CombatShip& ship = commander.ship;
+  const float damage = _damage * LevelFactor(m_raiders[_raiderIndex].Level()) * DifferenceFactor(LevelsAboveOf(_raiderIndex, commander));
+  ship.sinceHurtSeconds = 0.0F;
+  const float absorbed = std::min(ship.shield, damage);
+  ship.shield -= absorbed;
+  ship.hull -= damage - absorbed;
+  Practice(commander, _raiderIndex, Skill::Shields);
 }
 
 void Battle::UpdateTracks(Commander& _commander) const noexcept
@@ -603,7 +719,7 @@ bool Battle::Hit(const LiveShot& _live)
     {
       if (IsFlying(i) && DistanceBetween(position, XMLoadFloat2(&m_commanders[i].ship.flight.position)) < CombatShip::RADIUS_UNITS)
       {
-        HurtShip(m_commanders[i].ship, RAIDER_SHOT_DAMAGE);
+        HurtShip(i, _live.targetIndex, RAIDER_SHOT_DAMAGE);
         m_bursts.push_back({shot.position, HIT_UNITS, 0.0F});
         return true;
       }
@@ -611,29 +727,53 @@ bool Battle::Hit(const LiveShot& _live)
     return false;
   }
   // The shots of a commander pass through other commanders: nobody can harm a friend.
-  for (Raider& raider : m_raiders)
+  for (std::size_t i = 0; i < m_raiders.size(); ++i)
   {
-    const float distance = DistanceBetween(position, XMLoadFloat2(&raider.Ship().position));
-    if (!raider.IsAlive() || distance >= Raider::RADIUS_UNITS + SHOT_RADIUS_UNITS)
+    if (HitRaider(_live, i))
     {
-      continue;
+      return true;
     }
-    const float factor = raider.IsOpen() ? OPEN_FACTOR : 1.0F; // From every side the same. It keeps its front to whoever fights it.
-    const bool isHeavy = shot.kind != ShotKind::Cannon;
-    m_bursts.push_back({shot.position, HIT_UNITS * (isHeavy ? 2.0F : 1.0F), 0.0F});
-    if (shot.kind == ShotKind::Burner)
-    {
-      raider.Ignite();
-    }
-    if (shot.kind == ShotKind::Lance)
-    {
-      raider.Push(XMVectorScale(XMVector2Normalize(XMLoadFloat2(&shot.velocity)), LANCE_PUSH_UNITS_PER_SECOND));
-    }
-    const Commander& owner = m_commanders[_live.commanderIndex];
-    HurtRaider(raider, _live.damage * factor, owner.isPresent ? owner.ship.flight.position : shot.position);
-    return true;
   }
   return false;
+}
+
+bool Battle::HitRaider(const LiveShot& _live, std::size_t _raiderIndex)
+{
+  const Shot& shot = _live.shot;
+  Raider& raider = m_raiders[_raiderIndex];
+  const float distance = DistanceBetween(XMLoadFloat2(&shot.position), XMLoadFloat2(&raider.Ship().position));
+  if (!raider.IsAlive() || distance >= Raider::RADIUS_UNITS + SHOT_RADIUS_UNITS)
+  {
+    return false;
+  }
+  Commander& owner = m_commanders[_live.commanderIndex];
+  const float openFactor = raider.IsOpen() ? OPEN_FACTOR : 1.0F; // From every side the same. It keeps its front to whoever fights it.
+  const float difference = DifferenceFactor(LevelsAboveOf(_raiderIndex, owner));
+  const bool isHeavy = shot.kind != ShotKind::Cannon;
+  m_bursts.push_back({shot.position, HIT_UNITS * (isHeavy ? 2.0F : 1.0F), 0.0F});
+  owner.tracks[_raiderIndex].hasHit = true;
+  if (shot.kind == ShotKind::Cannon)
+  {
+    Practice(owner, _raiderIndex, Skill::Cannon, raider.IsOpen() ? OPEN_PRACTICE_FACTOR : 1.0F);
+  }
+  if (shot.kind == ShotKind::Burner)
+  {
+    if (raider.BurnSeconds() <= 0.0F)
+    {
+      Practice(owner, _raiderIndex, Skill::Burner);
+    }
+    raider.Ignite(BURN_DAMAGE_PER_SECOND * SkillFactor(owner.ship.progress, Skill::Burner) / difference);
+  }
+  if (shot.kind == ShotKind::Lance)
+  {
+    raider.Push(XMVectorScale(XMVector2Normalize(XMLoadFloat2(&shot.velocity)), LANCE_PUSH_UNITS_PER_SECOND));
+  }
+  raider.Hurt(_live.damage * openFactor / difference, owner.isPresent ? owner.ship.flight.position : shot.position);
+  if (!raider.IsAlive())
+  {
+    m_bursts.push_back({raider.Ship().position, EXPLOSION_UNITS, 0.0F});
+  }
+  return true;
 }
 
 bool XM_CALLCONV Battle::IsNearAnybody(FXMVECTOR _place) const noexcept
@@ -706,6 +846,7 @@ BattleSnapshot Battle::Snapshot(std::size_t _index) const
     if (track.isIdentified || track.state == ContactState::Destroyed)
     {
       contact.kind = m_raiders[i].Kind();
+      contact.level = m_raiders[i].Level();
     }
     if (track.state != ContactState::Unknown)
     {

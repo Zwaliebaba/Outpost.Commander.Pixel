@@ -25,6 +25,7 @@ namespace
 {
 
 // Every number of the ship and its guns. Starting values, meant to be changed while playing.
+// Of the shield and the hull at level 1. A stronger one fills up in the same time.
 constexpr float SHIELD_PER_SECOND = 5.0F;
 constexpr float SHIELD_PAUSE_SECONDS = 4.0F;
 // The crew patches the hull by itself, as long as nobody hits it.
@@ -123,11 +124,12 @@ void StepShipFlight(CombatShip& _ship, const BattleCommand& _command, std::span<
   _ship.sinceHurtSeconds += TICK_SECONDS;
   if (_ship.sinceHurtSeconds > SHIELD_PAUSE_SECONDS)
   {
-    _ship.shield = std::min(CombatShip::FULL_SHIELD, _ship.shield + SHIELD_PER_SECOND * TICK_SECONDS);
+    _ship.shield =
+      std::min(_ship.FullShield(), _ship.shield + SHIELD_PER_SECOND * SkillFactor(_ship.progress, Skill::Shields) * TICK_SECONDS);
   }
   if (_ship.sinceHurtSeconds > PATCH_PAUSE_SECONDS)
   {
-    _ship.hull = std::min(CombatShip::FULL_HULL, _ship.hull + PATCH_PER_SECOND * TICK_SECONDS);
+    _ship.hull = std::min(_ship.FullHull(), _ship.hull + PATCH_PER_SECOND * LevelFactor(_ship.progress.level) * TICK_SECONDS);
   }
 }
 
@@ -138,14 +140,24 @@ bool HasAnyKey(const BattleCommand& _command) noexcept
          input.slideLeft || input.slideRight;
 }
 
+float CombatShip::FullHull() const noexcept
+{
+  return FIRST_HULL * LevelFactor(progress.level);
+}
+
+float CombatShip::FullShield() const noexcept
+{
+  return FIRST_SHIELD * SkillFactor(progress, Skill::Shields);
+}
+
 float CombatShip::HullFraction() const noexcept
 {
-  return std::max(hull, 0.0F) / FULL_HULL;
+  return std::max(hull, 0.0F) / FullHull();
 }
 
 float CombatShip::ShieldFraction() const noexcept
 {
-  return shield / FULL_SHIELD;
+  return shield / FullShield();
 }
 
 float CombatShip::HeatFraction() const noexcept

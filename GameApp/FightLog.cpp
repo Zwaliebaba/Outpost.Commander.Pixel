@@ -3,6 +3,7 @@
 #include "FightLog.h"
 
 #include "Obstacles.h"
+#include "SkillTexts.h"
 
 #include <format>
 
@@ -93,6 +94,7 @@ void FightLog::Step(const BattleSnapshot& _state, const LogFrame& _frame)
       Summarize();
     }
   }
+  StepProgress(_state);
   if (_frame.targetIndex != m_targetBefore)
   {
     Note(std::format("SELECT   {}", DescribeTarget(_state, _frame.targetIndex)));
@@ -129,7 +131,8 @@ void FightLog::StepContacts(const BattleSnapshot& _state)
     const Contact& before = m_before.contacts[i];
     if (now.state != before.state)
     {
-      Note(std::format("RAIDER   {}: {}", NameOf(_state, i), NameOf(now.state)));
+      const std::string level = now.level > 0 ? std::format(", level {}", now.level) : "";
+      Note(std::format("RAIDER   {}: {}{}", NameOf(_state, i), NameOf(now.state), level));
     }
     if (now.state == ContactState::Seen && before.state == ContactState::Seen)
     {
@@ -146,6 +149,23 @@ void FightLog::StepContacts(const BattleSnapshot& _state)
       {
         Note(std::format("RAIDER   {}: attacks", NameOf(_state, i)));
       }
+    }
+  }
+}
+
+void FightLog::StepProgress(const BattleSnapshot& _state)
+{
+  const Progress& now = _state.ship.progress;
+  const Progress& before = m_before.ship.progress;
+  if (now.level != before.level || now.experience != before.experience)
+  {
+    Note(std::format("LEVEL    {}, experience {:.0f} of {:.0f}", now.level, now.experience, ExperienceNeeded(now.level)));
+  }
+  for (std::size_t i = 0; i < SKILL_COUNT; ++i)
+  {
+    if (now.skills[i].points != before.skills[i].points)
+    {
+      Note(std::format("SKILL    {} {} of {}", TextOf(static_cast<Skill>(i)).name, now.skills[i].points, SkillLimitAt(now.level)));
     }
   }
 }

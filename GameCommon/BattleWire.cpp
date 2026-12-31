@@ -16,13 +16,14 @@ namespace
 {
 
 // A change in anything below needs a new version. Two versions do not understand each other, and say so by staying silent.
-constexpr std::uint8_t VERSION = 8;
+constexpr std::uint8_t VERSION = 9;
 
 enum class MessageKind : std::uint8_t
 {
   None,
   Commands,
-  Snapshot
+  Snapshot,
+  Introduction
 };
 
 constexpr float STEPS_PER_UNIT = 32.0F; // For what is only drawn: a thirty-second of a pixel.
@@ -125,6 +126,30 @@ BattleCommand ReadCommand(ByteReader& _reader) noexcept
   return command;
 }
 
+void WriteProgress(ByteWriter& _writer, const Progress& _progress)
+{
+  _writer.Write(_progress.level);
+  _writer.Write(_progress.experience);
+  for (const SkillProgress& skill : _progress.skills)
+  {
+    _writer.Write(skill.points);
+    _writer.Write(skill.practice);
+  }
+}
+
+Progress ReadProgress(ByteReader& _reader) noexcept
+{
+  Progress progress;
+  progress.level = _reader.Read<std::uint8_t>();
+  progress.experience = _reader.Read<float>();
+  for (SkillProgress& skill : progress.skills)
+  {
+    skill.points = _reader.Read<std::uint8_t>();
+    skill.practice = _reader.Read<float>();
+  }
+  return progress;
+}
+
 void WriteShip(ByteWriter& _writer, const CombatShip& _ship)
 {
   // In full, because the client goes on calculating with it.
@@ -146,6 +171,7 @@ void WriteShip(ByteWriter& _writer, const CombatShip& _ship)
   _writer.Write(_ship.abilities.aimPoints);
   _writer.Write(_ship.abilities.queued);
   _writer.Write(_ship.abilities.last);
+  WriteProgress(_writer, _ship.progress);
 }
 
 CombatShip ReadShip(ByteReader& _reader) noexcept
@@ -169,6 +195,7 @@ CombatShip ReadShip(ByteReader& _reader) noexcept
   ship.abilities.aimPoints = _reader.Read<std::uint8_t>();
   ship.abilities.queued = _reader.ReadUpTo(Ability::Jam);
   ship.abilities.last = _reader.ReadUpTo(Ability::Jam);
+  ship.progress = ReadProgress(_reader);
   return ship;
 }
 
@@ -176,6 +203,7 @@ void WriteContact(ByteWriter& _writer, const Contact& _contact)
 {
   _writer.Write(_contact.kind);
   _writer.Write(_contact.state);
+  _writer.Write(_contact.level);
   WritePair(_writer, _contact.position);
   WritePair(_writer, _contact.velocity);
   _writer.Write(_contact.headingRadians);
@@ -202,6 +230,7 @@ Contact ReadContact(ByteReader& _reader) noexcept
   Contact contact;
   contact.kind = _reader.ReadUpTo(RaiderKind::Lurker);
   contact.state = _reader.ReadUpTo(ContactState::Destroyed);
+  contact.level = _reader.Read<std::uint8_t>();
   contact.position = ReadPair(_reader);
   contact.velocity = ReadPair(_reader);
   contact.headingRadians = _reader.Read<float>();
@@ -291,6 +320,25 @@ bool ReadHeader(ByteReader& _reader, MessageKind _kind) noexcept
 
 } // namespace
 
+std::vector<std::byte> WriteIntroduction(const Progress& _progress)
+{
+  ByteWriter writer;
+  WriteHeader(writer, MessageKind::Introduction);
+  WriteProgress(writer, _progress);
+  return {writer.Bytes().begin(), writer.Bytes().end()};
+}
+
+bool ReadIntroduction(std::span<const std::byte> _bytes, Progress& _progress)
+{
+  ByteReader reader(_bytes);
+  if (!ReadHeader(reader, MessageKind::Introduction))
+  {
+    return false;
+  }
+  _progress = ReadProgress(reader);
+  return reader.IsComplete();
+}
+
 std::vector<std::byte> WriteCommands(const CommandPacket& _packet)
 {
   ByteWriter writer;
@@ -330,6 +378,7 @@ std::vector<std::byte> WriteSnapshot(const SnapshotPacket& _packet)
   WriteHeader(writer, MessageKind::Snapshot);
   writer.Write(_packet.tick);
   writer.Write(_packet.lastCommand);
+  writer.Write(_packet.isIntroduced);
   writer.Write(snapshot.scenario);
   writer.Write(snapshot.outcome);
   writer.Write(snapshot.elapsedSeconds);
@@ -388,6 +437,7 @@ bool ReadSnapshot(std::span<const std::byte> _bytes, SnapshotPacket& _packet)
   }
   _packet.tick = reader.Read<std::uint32_t>();
   _packet.lastCommand = reader.Read<std::uint32_t>();
+  _packet.isIntroduced = reader.Read<bool>();
   BattleSnapshot& snapshot = _packet.snapshot;
   snapshot = {};
   snapshot.scenario = reader.ReadUpTo(Scenario::FightOnly);

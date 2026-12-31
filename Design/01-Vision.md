@@ -52,7 +52,7 @@ The solution is to take away the need for it: **everything flies at one level.**
 
 ![In flight](Images/study-space-flight.png)
 
-In this picture the front of the freighter lies in the shadow of the outpost, while its engines are still in the sun. This picture is the reference for the look of the whole game (Stefan's preference). The command pause keeps it and only adds the weapon arc of the selected ship:
+In this picture the front of the freighter lies in the shadow of the outpost, while its engines are still in the sun. This picture is the reference for the look of the whole game (Stefan's preference). The command pause kept it and only added the weapon arc of the selected ship. *(There is no pause any more; the picture stays as a reference for the look.)*
 
 ![Command pause](Images/study-space-pause.png)
 

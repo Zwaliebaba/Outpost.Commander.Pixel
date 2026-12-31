@@ -97,7 +97,8 @@ public:
   TEST_METHOD(QuicCarriesMessagesBothWaysAndNoticesTheEnd)
   {
     // Over the real network of this computer, with the real encryption.
-    constexpr std::uint16_t PORT = 50438;
+    // Windows hands out the ports from 49152 on to any program that asks for one, so a fixed port there is now and then taken.
+    constexpr std::uint16_t PORT = 27438;
     Neuron::QuicListener listener(PORT);
     std::unique_ptr<Neuron::QuicLink> client = Neuron::QuicLink::Connect("127.0.0.1", PORT);
     std::unique_ptr<Neuron::QuicLink> server;

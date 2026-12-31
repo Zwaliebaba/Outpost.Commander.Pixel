@@ -4,7 +4,7 @@ Status: rendering from 3D models with touch-up is decided (Q7). The details belo
 
 ![In flight](Images/study-space-flight.png)
 
-**It must look like space.** Real black, visible stars, no coloured floor and no shadow below ships (decided). The in-flight picture above is the reference (Stefan's preference). A full-screen grid never appears; the command pause only adds lines around the selected ship, none around stations or shade.
+**It must look like space.** Real black, visible stars, no coloured floor and no shadow below ships (decided). The in-flight picture above is the reference (Stefan's preference). A full-screen grid never appears; only the selected ship may get lines, and stations and shade never.
 
 ## Frame and camera
 
@@ -29,7 +29,7 @@ An object behind a large body uses the same sprite with a darker, bluer palette.
 
 ## Interface
 
-Decided by Stefan: these two pictures are the reference. The interface stays small in flight and grows only during the pause. Both pictures show the same moment, at the real size of 640×360 and with the ship in the middle, where the camera keeps it in the game.
+Decided by Stefan: these two pictures are the reference. *(No fight has a pause any more, so the second picture and what is said about it are history. The interface of the fight is in [13-First-Test.md](13-First-Test.md#what-is-settled).)* The interface stays small in flight and grew only during the pause. Both pictures show the same moment, at the real size of 640×360 and with the ship in the middle, where the camera keeps it in the game.
 
 ![The interface in flight](Images/study-interface-flight.png)
 
