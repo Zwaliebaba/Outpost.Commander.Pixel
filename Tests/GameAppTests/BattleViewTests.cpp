@@ -113,13 +113,13 @@ public:
   {
     const Game::GameTextures textures = LoadTextures();
     const Neuron::Image& image = textures.images[static_cast<std::size_t>(Game::TextureId::Interface)];
-    const Game::Alphabet small = Game::MeasureAlphabet(image, Game::SMALL_GLYPH_FIRST, 2);
+    const Game::Alphabet alphabet = Game::MeasureAlphabet(image, Game::SMALL_GLYPH_FIRST, 2);
     constexpr std::int32_t WIDTH_PIXELS = 420; // Leaves the corners of the screen free.
     for (const Game::FindKind kind : {Game::FindKind::Scanner, Game::FindKind::Radiator})
     {
       const Game::FindText& text = Game::TextOf(kind);
-      Assert::IsTrue(!text.name.empty() && Game::TextWidth(small, text.gain) <= WIDTH_PIXELS &&
-                     Game::TextWidth(small, text.cost) <= WIDTH_PIXELS);
+      Assert::IsTrue(!text.name.empty() && Game::TextWidth(alphabet, text.gain) <= WIDTH_PIXELS &&
+                     Game::TextWidth(alphabet, text.cost) <= WIDTH_PIXELS);
     }
   }
 
