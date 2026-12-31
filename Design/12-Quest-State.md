@@ -1,6 +1,6 @@
 # What the game remembers
 
-Status: proposed, 30 December 2026. **Full spoilers.** Makes sure every route through part 1 leads on, including the ones players find by themselves.
+Status: proposed, 31 December 2026, brought up to date with the new part 1 ([10-Part-1.md](10-Part-1.md)). **Full spoilers.** Makes sure every route through part 1 leads on, including the ones players find by themselves.
 
 ## Principle
 
@@ -11,10 +11,12 @@ The story depends on **what the player knows**, not on which mission they finish
 | Fact | Learned from | Also learned from | Needed for |
 |---|---|---|---|
 | **Courier lead** | Halden's card in the Lurker's wreck | The same card in the Lurker's abandoned hiding place, if you never fought it | Assignment 3 |
-| **Halden's warning** | The courier in the Graveyard | The archive in the Raider outpost | Understanding, not progress |
+| **Halden's warning** | The courier in the Graveyard | Halden, at the Raider outpost | Understanding, not progress |
 | **Raider chart** | Boarding a disabled ship | A Raider navigation buoy on the Graveyard route | Assignment 5, unless you already found the outpost |
 | **The Raiders' plans** | The Raider outpost | — | Part 3 |
-| **The device** | The Raider outpost | The ruin, if you took the archive first | Part 2 |
+| **Somebody is alive** | *Food for one*, on a Raider transport | Raider lines in Suri's log, or the prisoner | Understanding, not progress |
+| **What Halden did** | Halden | — | Part 2, with the piece from behind the light switch |
+| **The device** | The Raider outpost | — | Part 2 |
 
 ## Assignment 2: every route and both answers
 
@@ -29,7 +31,7 @@ The story depends on **what the player knows**, not on which mission they finish
 | Your answer | What it gives |
 |---|---|
 | **Send it to Earth** | Farshield knows earlier. In assignment 12, help is already on its way |
-| **Keep it** | It opens a sealed store in the outpost, with one piece of equipment |
+| **Keep it** | It opens the stores, with one piece of equipment, and Halden's torn rooms. If it was sent, Halden opens them later |
 
 Changing the locks is possible either way. It means the Raiders' own cards stop working when they attack the outpost later.
 
@@ -49,23 +51,32 @@ It can be found from assignment 3, and a good player will try. That must feel li
 
 | Taken during | What changes |
 |---|---|
-| **3** | The courier is still out there. The warning now reads as confirmation, and is the last word of part 1. The blockade never comes; the supply ship arrives with thanks instead |
+| **3** | The courier is still out there. Halden tells you what the letter says, and finding it is the last word of part 1. The blockade never comes; the supply ship arrives with thanks instead |
 | **4** | The blockade falls apart, because nobody supplies it. What is left is one short fight |
 | **5** | As written |
 
 The laboratory is built as soon as the device is home, whatever else is finished. The jump is available when the device is in the laboratory. The game then names what is still open in part 1, once, and leaves the choice to the player.
 
-**Device or archive first.** Taking the archive also gives the position of the drifting ruin. The way back takes twenty minutes at most, and the device is a mission item, so it cannot be lost.
+**Halden comes home in every version**, with the device. Words you have not collected yet can still be asked when you find them.
+
+## What you tell the families
+
+| Your answer | What it gives |
+|---|---|
+| **The whole truth** | In part 3 Farshield trusts you at once, and Halden's word counts for nothing |
+| **That Halden kept Earth safe** | In part 3 Halden is believed, until somebody finds out |
 
 ## Setups and their payoffs
 
 | Setup | Paid off in |
 |---|---|
 | Burn marks inside the hangar | 3: "They know the codes." The locks let the Raiders in, with codes from a supply ship they had taken earlier |
-| Marrow finds the light switch | 3: he recognises the pilot's handwriting. 5: he recognises the scratches on the wall |
+| Marrow finds the light switch | 3: he recognises the pilot's handwriting. 4: he tells what he saw. 5: he and Halden meet, and the piece turns out to be behind it |
 | Halden's card, thirty years old | 5: taken from Halden as a prisoner |
 | "They are not here for us" | 5: the device |
-| *I told them it was broken* | Part 2: it works |
+| Forty made beds | 5: one of them is slept in again |
+| The first line Suri wrote down | 5: *The old one still says nothing* |
+| *It isn't broken* | Part 2: it works |
 | A quiet patch beside the outpost | After the device |
 | Who you left in command | 11: how the outpost held out |
 

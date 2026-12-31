@@ -1,8 +1,8 @@
 # The abandoned station, told the EverQuest way
 
-Status: 31 December 2026. **Two things are decided by Stefan: the Raiders took the people of the station, and the station is a safe home, not a dungeon.** Everything else is a proposal to talk about. He asked to go back to the original storyline: you arrive at an abandoned station and have to find out what happened. How does that story change when it is told with the mechanics of EverQuest? **This document gives away the whole plot.**
+Status: 31 December 2026. **Three things are decided by Stefan: the Raiders took the people of the station, only their commander Halden is still alive, and the station is a safe home, not a dungeon.** Everything else is a proposal to talk about. He asked to go back to the original storyline: you arrive at an abandoned station and have to find out what happened. How does that story change when it is told with the mechanics of EverQuest? **This document gives away the whole plot.**
 
-It keeps everything decided in [03-Questions.md](03-Questions.md), and reworks part 1 in [10-Part-1.md](10-Part-1.md). [07-Story-and-Crew.md](07-Story-and-Crew.md) and 10 stay as they are until the outline here is right.
+It keeps everything decided in [03-Questions.md](03-Questions.md), and explains the reasons behind the new part 1. **What happens in each place is in [10-Part-1.md](10-Part-1.md).**
 
 ## The short answer
 
@@ -13,7 +13,7 @@ Four changes follow:
 1. **The station is where you ask, and outside is where you find.** It is the city of EverQuest: safe, with people to talk to. What you bring back opens its closed rooms, one by one.
 2. **You ask about words.** Every find gives one, and you can ask anybody about it.
 3. **You learn to understand the Raiders.** What they say to each other is noise at first. Later it is words.
-4. **You are looking for people.** The present plot never said what became of them.
+4. **You are looking for people.** The first plot never said what became of them.
 
 ## What happened to the people
 
@@ -22,26 +22,29 @@ We knew why the station was raided and what became of Halden. **We never said wh
 **Decided: the Raiders took them all.** How and why is proposed:
 
 - Halden saw the Raiders coming. The courier had been sent, and help would take months. Halden told the others that the device was broken.
-- That was a lie. Halden took a small piece out of it, hid it in the station, and burned the hangar to hide what had stood there.
-- The Raiders had the codes, so the doors opened. They took all forty people in good order, and left nobody behind.
+- That was a lie. Halden took a small piece out of it, hid it behind a light switch, and burned the hangar to hide what had stood there.
+- The Raiders had the codes, so the doors opened. They took everybody in good order, forty people with Halden, and left nobody behind.
 - They took the device too, and they needed the people because one of them had to know how it worked. They asked for years. Nobody could tell them, and only one of them was lying.
 
-So the last line on the cell wall, *I told them it was broken. It is not broken*, stays word for word, and is now also a confession. **Halden kept Earth safe by letting everybody else be questioned about something only Halden knew.** That is the dark side of a hopeful story, and the crew will not agree about it.
+**Decided: only Halden is still alive.** The last of the others died after four years. The Raiders kept Halden, because whoever is left must be the one who knows.
+
+So the search does not end at a clue, but at a person who has to explain it. **Halden kept Earth safe by letting thirty-nine people be questioned about something only Halden knew.** That is the dark side of a hopeful story, and the crew will not agree about it.
 
 **What it does for the rest:**
 
 | Now | With this answer |
 |---|---|
-| Part 1 is about stopping an attack | It is also about finding forty people |
-| The Raider outpost holds the device and an empty cell | It also holds the people, or what they left behind |
-| The Raiders pick wrecks clean for no clear reason | They are still looking for the piece, in the wrong place |
-| The Raiders' language is only noise | Whoever was their prisoner speaks it |
+| Part 1 is about stopping an attack | It is also about finding forty people, and bringing one home |
+| The Raider outpost holds the device and an empty cell | It holds Halden, and forty places of which one is in use |
+| The Raiders pick wrecks clean for no clear reason | They think the courier carried the missing piece |
+| The Raiders' language is only noise | Halden has learned it, and can read your old log |
+| The words you collect are for the crew | At the end you can ask them all to the one person who was there |
 | Marrow served here and denies it | He was away with a load. He came back while they were being taken on board, and turned round. **He has told nobody for thirty years** |
 
 **Where it is weak.**
 
-- **The first guess is right.** Raiders attack and people are gone, so the Raiders have them. *Who* is no mystery for long. What has to carry part 1 is *why all of them*, *what Halden did* and *is anybody alive*.
-- **The jump gets in the way.** Nobody flies into an unknown device while there are prisoners to free. So that has to be settled before it.
+- **The first guess is right.** Raiders attack and people are gone, so the Raiders have them. *Who* is no mystery for long. What has to carry part 1 is *why all of them*, *is anybody alive* and *what did Halden do*.
+- **Thirty-nine people are dead.** You look for them for five hours. The hope has to come from the one who comes home, and from the thirty years that Earth got.
 - **Part 2 stands on its own.** The mystery of the station is solved when you leave it, so the far side needs its own question from the first minute.
 
 ## The station: a safe home with closed rooms
@@ -52,10 +55,11 @@ Nothing attacks you there while you look around, and it stays a set of screens, 
 |---|---|---|---|
 | **Hangar and quarters** | Open from the start | Burn marks on the inside. Forty beds, all made. A list with forty names | Your home |
 | **The stores** | Halden's card | Food, fuel and weapons, untouched. One empty stand | Equipment |
-| **The radio room** | A part you bring back | The last thirty years of noise, recorded. Some of it is Raider speech | The Tower: Suri hears further |
-| **Halden's rooms** | What the courier carried | The small piece, and Halden's last note | The laboratory |
+| **Halden's rooms** | The same card | Torn apart to the walls. Somebody did not find what they came for | A place to live, later, for somebody |
+| **The radio room** | The courier's receiver | The last thirty years of noise, recorded. Some of it is Raider speech | The Tower: Suri hears further |
+| **The light switch** in the quarters | Halden | The small piece is behind it | The laboratory |
 
-**You go out for a key and come back for the next door.** You walk past Halden's door on the first evening, and it is the last one you open in part 1. So the answer was at home all the time, but you could not reach it from there.
+**You go out for a key and come back for the next door.** And on the first evening Marrow finds a light switch in the dark. Everybody takes that as a clue about Marrow, and it is. But the piece is also behind it. So the answer was at home all the time, and only one person could tell you.
 
 **What this costs, compared with a station you fly into:** the best moments of the search are screens and words, not flying. The danger is that a room is only a page of text. So each room also gives something you use on the next trip, and what is *in* it is a picture first.
 
@@ -64,9 +68,9 @@ Nothing attacks you there while you look around, and it stays a set of screens, 
 | Place | Level | What is there | What you bring back |
 |---|---|---|---|
 | **The Warren,** a knot of rocks at the edge of the Belt | 1 to 3 | The first Raiders. They stand close enough to help each other | A caller, the box they talk with. Halden's card |
-| **The Graveyard** | 3 to 4 | Farshield wrecks. Raiders who do not guard anything: they search | The courier, and what it carried |
-| **The blockade** | 4 to 5 | Groups that cover each other | A chart, and a transport with food for people |
-| **The Raider outpost** | 5 to 6 | Everything together, best with friends | The device, and the end of the search |
+| **The Graveyard** | 3 to 4 | Farshield wrecks. Raiders who do not guard anything: they search | The courier's letter, and its receiver |
+| **The blockade** | 4 to 5 | Groups that cover each other | A chart, and *food for one* |
+| **The Raider outpost** | 5 to 6 | Everything together, best with friends | The device, and Halden |
 
 You see the Raider outpost long before you can take it. That is what a level is for: *last week we could not get past the first rock, and now we can*.
 
@@ -89,32 +93,14 @@ You see the Raider outpost long before you can take it. That is what a level is 
 
 | Raider speech | What you read, always the same line |
 |---|---|
-| 0 | `~~~~~ ~~~~~~~ ~~~~~~ ~~~ ~~~~~~ ~~~~~` |
-| 10 | `~~~~~ ~~~~~~~ Search ~~~ ~~~~~~ ~~~~~` |
-| 20 | `Still ~~~~~~~ Search the wrecks ~~~~~` |
-| 30 | *Still nothing. Search the wrecks again.* |
+| 0 | `~~~ ~~~ ~~~ ~~~~~ ~~~~ ~~~~~~~` |
+| 10 | `~~~ ~~~ ~~~ ~~~~~ says ~~~~~~~` |
+| 20 | `~~~ old one ~~~~~ says ~~~~~~~` |
+| 30 | *The old one still says nothing.* |
 
-Old lines stay in the log and become readable as she gets better. **So the answer may have been in your log since the first evening.** It also gives a reason to lie still beside Raiders instead of shooting them.
+Old lines stay in the log and become readable as she gets better. **So the first line, from your first evening, turns out to be about Halden.** It also gives a reason to lie still beside Raiders instead of shooting them.
 
 Players of EverQuest learned languages by repeating lines to each other, and that page explains how. So here only a line you have never heard teaches anything. And nothing in the story depends on it alone.
-
-## Part 1, retold
-
-After each step the player believes something else. The order is the usual one, not a fixed one: as in [12-Quest-State.md](12-Quest-State.md), the story follows what you know.
-
-| Level | Where | What you find | What you now believe |
-|---|---|---|---|
-| 1 | Home | Made beds, a hangar burnt from within, doors that were not forced, forty names | They left, and somebody covered it up |
-| 1 to 2 | The Warren | Raiders, and one of them carries Halden's card | It was the Raiders, and they had our codes |
-| 3 | Home, the stores | Everything of value is still there. One stand is empty | They came for one thing. Then why take the people? |
-| 3 to 4 | The Graveyard | The courier: *They know the codes. They are not here for us. Do not send a fleet, send someone who can think* | Halden knew, and asked for help |
-| 4 to 5 | The blockade | A transport that carries food for people | **Somebody is alive, or was** |
-| 5 to 6 | The Raider outpost | The prisoners' deck, the device, a chair, four years scratched in a wall | Halden lied to them |
-| 6 | Home, Halden's rooms | The small piece, and the note | Halden lied to **us**. They were all questioned for nothing |
-
-Then you put the piece in its place, and part 2 begins as it was written.
-
-The two answers you give in the present version stay: whether the card goes to Earth, and whether you carry out the device or the archive. Both become a thing you give to somebody.
 
 ## The first evening
 
@@ -156,10 +142,9 @@ That night Suri plays you the first line. It is noise. She keeps it.
 
 ## To choose
 
-1. **Is anybody still alive after thirty years?** My advice is yes, a few: old people, and some who were born there. They come home, and the station fills up with people instead of modules. If nobody is, the search ends at a row of names.
-2. Later: the Raiders' language, the hidden piece, and what Marrow did.
+Nothing that holds up the next step. What is still a proposal and matters most: Halden's lie to the own people, the hidden piece, the Raiders' language, and what Marrow did. After this comes part 2, which now needs a question of its own.
 
-**Rejected by Stefan:** the people left through the device, or died defending the station. And the station as the first dungeon, with old sentries that shoot at you.
+**Rejected by Stefan:** the people left through the device, or died defending the station. A few survivors with children, or nobody alive. And the station as the first dungeon, with old sentries that shoot at you.
 
 ## Sources
 

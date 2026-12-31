@@ -80,3 +80,4 @@ Status: 31 December 2026
 | 31-12-2026 | **The next step** is skills through use, with a design first. Whether they may make a ship stronger is open, because it touches Q17 | Stefan's choice. See [23-Skills.md](23-Skills.md) |
 | 31-12-2026 | **The people of the station** were all taken by the Raiders. Rejected: they left through the device; they died defending it | Stefan's choice. What follows from it is proposed in [26-Abandoned-Station.md](26-Abandoned-Station.md) |
 | 31-12-2026 | **The station is a safe home.** The danger is in the Belt and beyond, and you bring home what you find. Rejected: the station itself as the first dungeon | Stefan's choice. See [26-Abandoned-Station.md](26-Abandoned-Station.md) |
+| 31-12-2026 | **Only Halden is still alive** after thirty years, and has to explain the lie face to face. Rejected: a few people and their children; nobody | Stefan's choice. Worked out in [10-Part-1.md](10-Part-1.md) |

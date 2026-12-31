@@ -37,7 +37,7 @@ That fulfils the second rule of the mystery without giving anything away early. 
 
 ## Part 1: the outpost *(assignments proposed)*
 
-Worked out in full in [10-Part-1.md](10-Part-1.md).
+Worked out in full in [10-Part-1.md](10-Part-1.md), which has been rewritten since and is right where this table differs: the Raiders took everybody, Halden is the only one still alive, and you bring Halden home together with the device.
 
 | # | Assignment | What it brings |
 |---|---|---|
@@ -129,7 +129,7 @@ You control only the ship, so these five carry the Fantasy. Each runs a station,
 | **Old Marrow**, quartermaster | Cargo | To be left in peace | Says he has never been here before | Is none of our business |
 | **Pim**, cadet, arrives with the supply ship | Escorts | To fly | Thinks courage is enough | Went somewhere better |
 
-Marrow served here under Halden. An attentive player notices long before he admits it.
+Marrow served here under Halden. An attentive player notices long before he admits it. **Halden**, brought home at the end of part 1, is the sixth voice: the only one who was there, and the only one who lied.
 
 **How they speak.** One or two lines at a time, during flight, never while the player has to react within a second. They comment on what the player really did, and they can disagree about a signal so the player finds out who was right.
 
