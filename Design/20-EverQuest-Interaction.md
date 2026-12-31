@@ -1,12 +1,12 @@
 # Interacting the way EverQuest does
 
-Status: proposed, 31 December 2026. Stefan asked how this game can use the same way of interacting as EverQuest, and sent a description of it, written for a fantasy game on foot. This document translates that to a ship in space. Nothing here is built, and the numbers are starting values that nobody has played.
+Status: 31 December 2026. **Decided by Stefan: the fight with the mouse stays, with EverQuest around it.** You select, consider and pull, and Q makes the guns live. The rest is proposed. Stefan asked how this game can use the same way of interacting as EverQuest, and sent a description of it, written for a fantasy game on foot. This document translates that to a ship in space. Nothing here is built, and the numbers are starting values that nobody has played.
 
 ## The short answer
 
 **Take the grammar, and be careful with the fight.** In EverQuest you first select something, then learn what it is, and only then act. That fits this game better than anything else in the description, because it is what the scanner was meant for and never got: a way to *look before you leap*.
 
-Four parts fit almost unchanged: **select and consider, pulling, threat, and asking people about words**. Two are decided against and should stay out: levels, and a camera that turns and zooms. One is a real choice: **guns that fire by themselves would replace the fight you called "much better"**. My advice is to keep that fight and put EverQuest around it. Both versions are worked out below, and the first two things to build are the same for either.
+Four parts fit almost unchanged: **select and consider, pulling, threat, and asking people about words**. Two are decided against and should stay out: levels, and a camera that turns and zooms. One was a real choice: **guns that fire by themselves would replace the fight you called "much better"**. That fight stays, and EverQuest goes around it. The version that was not chosen is kept below, with the reasons.
 
 ![Select and consider in flight. The target window says what is known, and Renn says what to do with it](Images/study-everquest-proposed.png)
 
@@ -113,15 +113,15 @@ There is no shop. The people of assignment 8 exchange one thing for one thing th
 
 Three lines in small letters, lower left. They fade after a few seconds, and L keeps the whole log open. In a fight nobody reads, so the crew says the one line that matters, in large letters. **The log earns its place after you lose:** the last ten seconds, line by line, answer the first question of every test, *when you were hit, did you know why?*
 
-## The fight: choose one
+## The fight: two versions
 
-### 1. EverQuest around the fight you have *(advised)*
+### 1. EverQuest around the fight you have *(chosen)*
 
 Select, consider and pull with the guns safe. Then Q, and it is the fight of today: the nose follows the mouse, you dodge and fire. E stays the one special key.
 
-### 2. The guns fire by themselves
+### 2. The guns fire by themselves *(rejected)*
 
-The full EverQuest fight, as a third one to play beside F4 and F9. It would not be F9 with another name. There, the nose follows the target by itself and you press every shot. Here it is the other way around: **the guns do the shooting, and you do the flying**.
+The full EverQuest fight, as a third one to play beside F4 and F9. It would not have been F9 with another name. There, the nose follows the target by itself and you press every shot. Here it is the other way around: **the guns do the shooting, and you do the flying**.
 
 - Q starts the guns. Each fires by itself when its target is in reach, in its arc, and it is ready.
 - The nose does **not** follow the target. Hold the right button to turn. That is the *facing* of EverQuest, and with it the place of a slot on the hull finally matters.
@@ -138,7 +138,7 @@ The full EverQuest fight, as a third one to play beside F4 and F9. It would not 
 
 **A long charge** is the spell that takes time to cast. A hit makes it start over.
 
-### Why I advise against the second
+### Why not the second
 
 - **You liked the first.** This also ends dodging by hand as the thing that decides a fight.
 - **Automatic attack is dull alone.** A player wrote about EverQuest itself that melee was [boring: switch on the attack, then press the button whenever it is ready](https://everquest.allakhazam.com/editorial/110899_Melee.htm). The calm is there to talk, plan and look after a group. A fight here lasts about 40 seconds, and often you are alone.
@@ -173,13 +173,7 @@ What it asks of the code: the selection lives in the client, and the client deci
 | 1 | Select, consider, and guns safe or live, on the map with the wreck | You mix up safe and live, or stop reading the window after ten minutes |
 | 2 | A camp of four Raiders that call each other, with threat by heat | You charge in anyway and win, or pulling is only slow |
 | 3 | Hail and words, with Marrow and Ines and eight words | You click them all from left to right |
-| 4 | Only if you choose it: the guns that fire by themselves | You are watching instead of flying |
 
-Steps 1 and 2 are the same for both fights.
+## Still open
 
-## To decide
-
-1. **The fight:** EverQuest around it, or the guns by themselves as a third one to play? Advice: around it.
-2. **Levels stay out?** Advice: yes. Consider does not need them.
-3. **The camera stays fixed?** Advice: yes.
-4. **Words to ask about**, next to the short choices? Advice: yes, small first.
+**Words to ask about**, next to the short choices. My advice is yes, small first. Levels and the fixed camera were decided earlier and do not change.
