@@ -23,6 +23,7 @@
 | [18-Interface-Room.md](18-Interface-Room.md) | More room for the interface: three ways compared, and why it became two alphabets |
 | [19-Locked-Fight.md](19-Locked-Fight.md) | The World of Warcraft way of fighting, once a second mode: what the pilot measured and what came along |
 | [21-Backlog.md](21-Backlog.md) | Ideas that are wanted but not planned, with what must be settled first |
+| [22-EverQuest-Gap.md](22-EverQuest-Gap.md) | What the fight lacks compared with EverQuest, what breaks it, one target and the build order |
 | [ADR/](ADR/) | Engineering decisions, one file each |
 
 Where two documents disagree, the decision log comes first, then 11 and 12, then 08, then the rest.
