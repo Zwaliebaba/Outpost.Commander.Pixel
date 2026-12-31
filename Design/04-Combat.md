@@ -1,41 +1,16 @@
 # Combat
 
-Status: heat and cover as the source of tactics are decided, and so is that **no fight has a pause**. The details below are proposed, 30 December 2026. The exact rules are in [11-Rules.md](11-Rules.md).
+Status: heat and cover as the source of tactics are decided, and so are **the way of fighting** and that no fight has a pause. The rest is proposed, 31 December 2026. The exact rules are in [11-Rules.md](11-Rules.md).
 
-> **Changed by the first test (decided, Stefan, 30 and 31 December 2026).** You turn the ship with the keys and select a target, the cannon fires forward by itself, and attacks are marked in space before they come. In the fighting test there are no orders to six stations: they were too much to do while flying. The pause and the stations below are the older proposal, and they do not come back. What is built is described in [13-First-Test.md](13-First-Test.md), and the reasons in [16-Fight-Controls.md](16-Fight-Controls.md).
->
-> **What this brings back:** the ship's direction decides again what you can shoot. **What the crew does (decided):** they talk, and the officer on duty decides what E does and what is called out. You choose that officer before the fight, so there is no extra key. Command moves to before the fight: whom you put on duty is your plan.
->
-> A proposal for the choice: Suri on the scanner shows every Raider for a few seconds, also behind rocks. The engine room throws out all heat at once. The gunner jams an attack, as in the test. Each also calls out something the others do not. **The risk** is that one of the three is always the best. It only works when the assignment asks for a different one now and then.
+> **How you fight is settled (Stefan, 31 December 2026).** It is in [13-First-Test.md](13-First-Test.md#what-is-settled), with what it replaced and why. This document is about what stands around it: resources, enemies and places.
 
 ## What the player does
 
-You steer the ship yourself in real time. At any moment you can pause, look around the grid, and give orders to crew stations and escorts. Flying is about position; the pause is about intent.
+You steer the ship yourself, in real time and without a pause. You turn it to a Raider you selected, the cannon fires by itself, and you choose when an ability is worth more than a shot. Command happens before the fight: which ship, what is fitted, whom you put on duty, and whom you attack first.
 
-## The known weakness of this form
+**What the crew does (decided).** They talk, and the officer on duty decides what E does and what is called out. You choose that officer before the fight, so there is no extra key. This is not built yet: E is always the jam.
 
-Games with a tactical pause often collapse into pausing every second, which removes both the pace and the tension. Limiting the number of pauses feels like punishment. The proposed solution is that **pausing is free but orders take time**:
-
-- Each crew station holds one order at a time.
-- An order takes a few seconds to carry out, and the player sees a bar filling at that station.
-- Replacing an order loses the progress made.
-
-Pausing again right away then gains nothing, because everybody is busy. The skill is in predicting where the fight will be in four seconds.
-
-## The six stations (older proposal)
-
-These follow the buttons in the mock-up.
-
-| Key | Station | Typical orders | Cost |
-|---|---|---|---|
-| 1 | Repair | Restore a slot, seal a fire, cool a system | The equipment is off during repair |
-| 2 | Weapons | Fire at a target, or at one slot of it | Heat |
-| 3 | Cargo | Drop cargo as bait, cover or to become lighter; salvage; board a disabled ship | You lose what you drop, or stand still |
-| 4 | Scanner | Look further, focus on a target, go silent | Energy, or your sight |
-| 5 | Crew | Move a person to another station | Both stations take no orders meanwhile |
-| 6 | Escorts | Hold, screen, flank, retreat | They leave their current task |
-
-The mock-up shows a planet on button 6, which suggests the map. The map is not needed in a fight, so escorts take that place during combat.
+A proposal for the choice: Suri on the scanner shows every Raider for a few seconds, also behind rocks. The engine room throws out all heat at once. The gunner jams an attack, as in the test. Each also calls out something the others do not. **The risk** is that one of the three is always the best. It only works when the assignment asks for a different one now and then.
 
 ## Three resources that pull against each other
 
@@ -45,21 +20,23 @@ Attacking makes you hot and therefore visible, and cooling down makes you weak f
 
 ## Example: ambush at the asteroid
 
-1. Your freighter approaches a large asteroid. Suri reports a trace of heat along its edge: something was hot there a moment ago.
-2. You pause. The scanner focuses on that spot (four seconds), and the freighter gets the order to hold.
-3. A Raider breaks cover before the scan finishes. It is armoured in front, so shooting head-on only makes heat.
-4. You put the asteroid between you and it, cool down, and come out on its flank. For those seconds you cannot see it either.
-5. You pause and target its engine. It survives, but it can no longer flee.
-6. Choice: destroy it safely, or board it for a blueprint and its orders while a second signal approaches.
+1. You fly ahead of your freighter, towards a large asteroid. Suri reports a trace of heat along its edge: something was hot there a moment ago.
+2. You stop and look closer at the trace. A second one shows up behind it. Two at once is more than you want.
+3. You wait until the first has turned away from its friend, hit it once from as far as the cannon reaches, and back off. It comes after you. The other stays.
+4. It marks its charge in red. You turn out of the mark, and hit it while it lies open.
+5. Badly damaged, it runs, towards its friend. You burn it down before it gets there.
+6. You are hot now, and the second one looks your way. Behind the asteroid you cool down first.
 
-Numbers never decided this fight. Noticing the trace, taking the angle and choosing when to stop did.
+Step 2 and the friend in step 5 ask for Raiders that call each other, which is not built ([22-EverQuest-Gap.md](22-EverQuest-Gap.md)).
+
+Numbers never decided this fight. Noticing the trace, choosing whom to attack first and knowing when to stop did.
 
 ## Enemies as questions
 
 | Enemy | The question it asks | Answer to discover |
 |---|---|---|
 | **Lurker** waits cold behind a rock | Did you look for traces of heat? | Focused scan, or approach from the other side |
-| **Ram** armoured in front | Can you get beside it? | Let it charge, then turn |
+| **Ram** charges along a line it marks in red | Do you see where it will go? | Step out of the red, and hit it while it lies open |
 | **Magpie** takes cargo and flees | What do you value? | Drop cheap cargo as bait |
 | **Moth**, an old machine, only after the jump, follows heat | Can you stay cool? | Drift cold, or lead it to another enemy |
 | **Static** jams the scanner | Can you fight without seeing the others on your scanner? | Watch the hulls themselves |
@@ -86,11 +63,11 @@ A new enemy is first met alone, then combined. Lurker with Static is a very diff
 
 ## Controls
 
-Keyboard and mouse first (decided, Q11). Steering and shooting are decided; the rest of the layout is proposed.
+Keyboard and mouse first (decided, Q11). This is decided, and played.
 
 | Input | Action |
 |---|---|
-| W / S | Forward, and back |
+| W / S | Forward, and back. The ship stops without them |
 | A / D | Turn the ship |
 | Right mouse button, held | The nose follows the mouse |
 | Space | A short burst out of the way |
@@ -101,8 +78,16 @@ Keyboard and mouse first (decided, Q11). Steering and shooting are decided; the 
 
 The guns point forward. The skill is in keeping the target in front, in choosing the ability that answers what it does, and in getting out of the marks.
 
-This replaces the nose that follows the mouse. The known weak point is that flying away means not shooting. All keys can be changed.
+The known weak point is that flying away means not shooting. That all keys can be changed is proposed.
 
 ## To be tested first
 
 See [13-First-Test.md](13-First-Test.md).
+
+## What was here before
+
+**Replaced. Do not build this again without asking Stefan.** The first plan was a command pause: time stops, you look around, and give each of six crew stations (repair, weapons, cargo, scanner, crew, escorts) one order. Orders took a few seconds, so that pausing every second gained nothing.
+
+- **The pause** went because nobody can stop a world that others share, and Stefan chose one way of fighting everywhere.
+- **The orders** were built without the pause, for four stations, and were too much to do while flying. The cannon also did not fire all the time.
+- **The three versions after that** and what was wrong with each are in [13-First-Test.md](13-First-Test.md#order-of-building), [16-Fight-Controls.md](16-Fight-Controls.md) and [19-Locked-Fight.md](19-Locked-Fight.md).

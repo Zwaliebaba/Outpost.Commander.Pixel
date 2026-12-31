@@ -7,6 +7,7 @@
 #include "RandomSequence.h"
 #include "SalvageTexts.h"
 #include "SceneTarget.h"
+#include "SkillTexts.h"
 #include "TargetTexts.h"
 
 #include <format>
@@ -54,6 +55,8 @@ constexpr std::int32_t CENTER_Y = SCREEN_HEIGHT / 2;
 constexpr Tint TEXT_COLOR{232, 236, 248, 255};
 constexpr Tint TEXT_SHADOW_COLOR{6, 6, 16, 255}; // Keeps letters apart from what they lie over.
 constexpr Tint QUIET_TEXT_COLOR{146, 154, 184, 255};
+constexpr std::int32_t LEVEL_TOP = SCREEN_HEIGHT - 18; // The level and its bar, below left. What was learned stands on it.
+constexpr std::int32_t GROWTH_LINE_HEIGHT = 9;
 constexpr Tint QUEST_COLOR{255, 206, 84, 255};
 constexpr Tint SCANNER_COLOR{96, 210, 236, 255};
 constexpr Tint PANEL_COLOR{10, 12, 28, 205};
@@ -240,6 +243,7 @@ void BattleView::Follow(const BattleSnapshot& _state, const XMINT2& _mousePixel,
              WholePixel(std::cos(_state.ship.sinceHurtSeconds * 70.0F) * shake)};
 
   NoteHits(_state, _frameSeconds);
+  m_growth.Step(_state, _frameSeconds);
 
   // Whatever is said stays long enough to be read.
   constexpr float CALLOUT_SECONDS = 1.4F;
@@ -303,7 +307,12 @@ std::span<const Neuron::Sprite> BattleView::Build(const BattleSnapshot& _state, 
   AddQuest(_state);
   AddNotes();
   AddCrew();
+  AddGrowth(_state);
   AddMessage(_state);
+  if (m_showsSkills)
+  {
+    AddSkills(_state.ship.progress);
+  }
   AddPointer(_mousePixel);
   return m_sprites;
 }
@@ -473,6 +482,11 @@ void BattleView::AddText(const Alphabet& _alphabet, std::string_view _text, cons
 void BattleView::AddTextCentered(const Alphabet& _alphabet, std::string_view _text, std::int32_t _y, Tint _tint)
 {
   AddText(_alphabet, _text, {(SCREEN_WIDTH - TextWidth(_alphabet, _text)) / 2, _y}, _tint);
+}
+
+void BattleView::AddTextRight(const Alphabet& _alphabet, std::string_view _text, const XMINT2& _topRight, Tint _tint)
+{
+  AddText(_alphabet, _text, {_topRight.x - TextWidth(_alphabet, _text), _topRight.y}, _tint);
 }
 
 void BattleView::AddBackground()
@@ -762,7 +776,12 @@ bool BattleView::AddEdgeArrow(const XMFLOAT2& _place, std::string_view _name, Ti
     constexpr float ARROWS_PER_RADIAN = static_cast<float>(ARROW_COUNT) / DirectX::XM_2PI;
     SpriteRect arrow = ARROW_FIRST;
     arrow.x += Wrap(WholePixel(std::atan2(dy, dx) * ARROWS_PER_RADIAN), ARROW_COUNT) * arrow.width;
-    const XMINT2 edge{CENTER_X + WholePixel(dx * shrink), MIDDLE_Y + WholePixel(dy * shrink)};
+    XMINT2 edge{CENTER_X + WholePixel(dx * shrink), MIDDLE_Y + WholePixel(dy * shrink)};
+    constexpr std::int32_t GROWTH_RIGHT = 160;
+    if (edge.x < GROWTH_RIGHT)
+    {
+      edge.y = std::min(edge.y, GrowthTop() - MARGIN); // Whoever is after you matters more than what you learned.
+    }
     AddCentered(arrow, edge, _tint);
     m_arrows.push_back({edge, _place});
     const std::int32_t nameX = edge.x > CENTER_X ? edge.x - 10 - TextWidth(m_small, _name) : edge.x + 10;
@@ -824,6 +843,8 @@ void BattleView::AddContact(const BattleSnapshot& _state, std::size_t _index)
   {
     AddText(m_small, NameOf(contact.kind), {place.x - HALF, top - 7}, TEXT_COLOR);
   }
+  // Its level beside the hull, so that whoever looks for somebody to fight sees it without selecting them.
+  AddTextRight(m_small, std::format("{}", contact.level), {place.x - HALF - 2, top - 1}, QUEST_COLOR);
   AddNotice(contact, {place.x - HALF, place.y + HALF + 2}, _state.elapsedSeconds);
   AddBar({place.x - HALF, top}, BAR_WIDTH, 3, EMPTY_BAR_COLOR);
   AddBar({place.x - HALF, top}, WholePixel(contact.hullFraction * static_cast<float>(BAR_WIDTH)), 3, ENEMY_COLOR);
@@ -844,7 +865,7 @@ void BattleView::NoteHits(const BattleSnapshot& _state, float _frameSeconds)
     const bool isDestroyed = now.state == ContactState::Destroyed;
     // What burns loses hull all the time. Only a hit starts the clock again.
     const bool isHit = now.state == ContactState::Seen && now.sinceHitSeconds < before.sinceHitSeconds;
-    const float lost = (before.hullFraction - (isDestroyed ? 0.0F : now.hullFraction)) * FullHullOf(before.kind);
+    const float lost = (before.hullFraction - (isDestroyed ? 0.0F : now.hullFraction)) * FullHullOf(before.kind, before.level);
     if (before.state == ContactState::Seen && (isHit || isDestroyed) && lost >= 1.0F)
     {
       m_hitNumbers.push_back({.position = before.position, .damage = WholePixel(lost)});
@@ -1324,13 +1345,117 @@ void BattleView::AddNotes()
 
 void BattleView::AddCrew()
 {
-  if (!m_callout.empty())
+  const bool isNewLevel = !m_growth.Headline().empty();
+  const std::string_view text = isNewLevel ? std::string_view(m_growth.Headline()) : m_callout;
+  if (!text.empty())
   {
     constexpr std::int32_t TOP = 6;
-    const std::int32_t width = TextWidth(m_large, m_callout) + 2 * PANEL_MARGIN;
+    const std::int32_t width = TextWidth(m_large, text) + 2 * PANEL_MARGIN;
     AddBar({(SCREEN_WIDTH - width) / 2, TOP}, width, 18, PANEL_COLOR);
-    AddTextCentered(m_large, m_callout, TOP + 5, TEXT_COLOR);
+    AddTextCentered(m_large, text, TOP + 5, isNewLevel ? QUEST_COLOR : TEXT_COLOR);
   }
+}
+
+std::int32_t BattleView::GrowthTop() const noexcept
+{
+  const auto lineCount = static_cast<std::int32_t>(m_growth.Lines().size());
+  return LEVEL_TOP - (lineCount > 0 ? lineCount * GROWTH_LINE_HEIGHT + 9 : 0);
+}
+
+void BattleView::AddGrowth(const BattleSnapshot& _state)
+{
+  constexpr std::int32_t LEFT = 4;
+  constexpr std::int32_t BAR_WIDTH = 70;
+  constexpr std::int32_t MARGIN = 6;
+  constexpr std::array<Tint, 3> TONES{TEXT_COLOR, SCANNER_COLOR, QUEST_COLOR};
+  const Progress& progress = _state.ship.progress;
+  const std::string level = std::format("Level {}", progress.level);
+  const std::int32_t barLeft = LEFT + MARGIN + TextWidth(m_small, level) + MARGIN;
+  AddBar({LEFT, LEVEL_TOP}, barLeft + BAR_WIDTH + MARGIN - LEFT, 14, PANEL_COLOR);
+  AddText(m_small, level, {LEFT + MARGIN, LEVEL_TOP + 4}, QUEST_COLOR);
+  const bool isHighest = progress.level >= HIGHEST_LEVEL;
+  const float fraction = isHighest ? 1.0F : progress.experience / ExperienceNeeded(progress.level);
+  AddBar({barLeft, LEVEL_TOP + 5}, BAR_WIDTH, 4, EMPTY_BAR_COLOR);
+  AddBar({barLeft, LEVEL_TOP + 5}, WholePixel(fraction * static_cast<float>(BAR_WIDTH)), 4, QUEST_COLOR);
+
+  const std::span<const GrowthLines::Line> lines = m_growth.Lines();
+  if (lines.empty())
+  {
+    return;
+  }
+  std::int32_t width = 0;
+  for (const GrowthLines::Line& line : lines)
+  {
+    width = std::max(width, TextWidth(m_small, line.text));
+  }
+  std::int32_t y = GrowthTop();
+  AddBar({LEFT, y}, width + 2 * MARGIN, LEVEL_TOP - 2 - y, PANEL_COLOR);
+  y += 5;
+  for (const GrowthLines::Line& line : lines)
+  {
+    AddText(m_small, line.text, {LEFT + MARGIN, y}, TONES[static_cast<std::size_t>(line.tone)]);
+    y += GROWTH_LINE_HEIGHT;
+  }
+}
+
+void BattleView::AddSkills(const Progress& _progress)
+{
+  constexpr Tint BEHIND{10, 12, 28, 240};
+  constexpr std::int32_t MARGIN = 16;
+  constexpr std::int32_t HEAD_HEIGHT = 24;
+  constexpr std::int32_t FIRST_TOP = 60;
+  constexpr std::int32_t ROW_HEIGHT = 44;
+  constexpr std::int32_t RIGHT = SCREEN_WIDTH - MARGIN;
+  AddBar({0, 0}, SCREEN_WIDTH, SCREEN_HEIGHT, BEHIND);
+  AddBar({0, 0}, SCREEN_WIDTH, HEAD_HEIGHT, EMPTY_BAR_COLOR);
+  const std::string title = std::format("Commander, level {}", _progress.level);
+  AddText(m_large, title, {MARGIN, 8}, QUEST_COLOR);
+  const bool isHighest = _progress.level >= HIGHEST_LEVEL;
+  const float needed = ExperienceNeeded(_progress.level);
+  constexpr std::int32_t BAR_WIDTH = 120;
+  const std::int32_t barLeft = MARGIN + TextWidth(m_large, title) + MARGIN;
+  AddBar({barLeft, 9}, BAR_WIDTH, 5, TEXT_SHADOW_COLOR);
+  AddBar({barLeft, 9}, WholePixel((isHighest ? 1.0F : _progress.experience / needed) * static_cast<float>(BAR_WIDTH)), 5, QUEST_COLOR);
+  AddText(m_small,
+          isHighest ? "The highest level for now"
+                    : std::format("{:.0f} of {:.0f} experience to level {}", std::floor(_progress.experience), needed, _progress.level + 1),
+          {barLeft + BAR_WIDTH + 8, 9}, TEXT_COLOR);
+  AddTextRight(m_small, "K or Esc: back", {RIGHT, 9}, TEXT_COLOR);
+
+  AddText(m_small,
+          std::format("At level {} a skill goes up to {}. Every level adds 5 to that, and 5% to your hull", _progress.level,
+                      SkillLimitAt(_progress.level)),
+          {MARGIN, 36}, QUIET_TEXT_COLOR);
+  for (std::size_t i = 0; i < SKILL_COUNT; ++i)
+  {
+    AddSkill(_progress, static_cast<Skill>(i), FIRST_TOP + static_cast<std::int32_t>(i) * ROW_HEIGHT);
+  }
+  AddText(m_small, "The fight goes on while you read this. A Raider far below your level teaches little, one above it teaches more",
+          {MARGIN, SCREEN_HEIGHT - 16}, QUIET_TEXT_COLOR);
+}
+
+void BattleView::AddSkill(const Progress& _progress, Skill _skill, std::int32_t _top)
+{
+  constexpr std::int32_t LEFT = 16;
+  constexpr std::int32_t BAR_LEFT = 100;
+  constexpr std::int32_t BAR_WIDTH = 150;
+  constexpr std::int32_t NUMBER_LEFT = BAR_LEFT + BAR_WIDTH + 8;
+  constexpr std::int32_t TEXT_LEFT = 330;
+  const SkillText& text = TextOf(_skill);
+  const SkillProgress& skill = _progress.Of(_skill);
+  const int limit = SkillLimitAt(_progress.level);
+  const bool isAtLimit = skill.points >= limit;
+  const auto barOf = [](float _fraction) { return WholePixel(_fraction * static_cast<float>(BAR_WIDTH)); };
+  AddText(m_large, text.name, {LEFT, _top}, TEXT_COLOR);
+  AddText(m_small, text.person, {LEFT, _top + 13}, QUIET_TEXT_COLOR);
+  AddBar({BAR_LEFT, _top + 1}, BAR_WIDTH, 6, EMPTY_BAR_COLOR);
+  AddBar({BAR_LEFT, _top + 1}, barOf(static_cast<float>(skill.points) / static_cast<float>(limit)), 6, SCANNER_COLOR);
+  AddText(m_small, std::format("{} of {}", skill.points, limit), {NUMBER_LEFT, _top + 1}, TEXT_COLOR);
+  AddBar({BAR_LEFT, _top + 14}, BAR_WIDTH, 2, EMPTY_BAR_COLOR);
+  AddBar({BAR_LEFT, _top + 14}, barOf(isAtLimit ? 0.0F : skill.practice / PracticeNeeded(skill.points)), 2, QUEST_COLOR);
+  AddText(m_small, isAtLimit ? "next level" : "practice", {NUMBER_LEFT, _top + 12}, QUIET_TEXT_COLOR);
+  AddText(m_small, std::format("{}: +{}%", text.gain, skill.points), {TEXT_LEFT, _top + 1}, HULL_COLOR);
+  AddText(m_small, text.practice, {TEXT_LEFT, _top + 12}, QUIET_TEXT_COLOR);
 }
 
 void BattleView::AddQuest(const BattleSnapshot& _state)
@@ -1376,6 +1501,7 @@ void BattleView::AddMessage(const BattleSnapshot& _state)
     {
       lines.push_back({"Hold F: take what is in reach, or fit it at home   G: drop it", TEXT_COLOR});
     }
+    lines.push_back({"K: what your crew has learned. They get better by doing it", TEXT_COLOR});
     lines.push_back({"F1: start over   F2: be the server   F3: join   F5 F6: delay   F7: loss", QUIET_TEXT_COLOR});
     lines.push_back({"F9: fight log   F11: window   Esc twice: quit   W to start", QUIET_TEXT_COLOR});
   }
@@ -1393,8 +1519,9 @@ void BattleView::AddMessage(const BattleSnapshot& _state)
     const bool hasWon = _state.outcome == Outcome::Won;
     lines = {
       {hasWon ? "All Raiders destroyed" : "Your ship is lost", hasWon ? QUEST_COLOR : ENEMY_COLOR},
-      {std::format("{:.0f} seconds, hull {:.0f} of 100", _state.elapsedSeconds, _state.ship.HullFraction() * 100.0F), TEXT_COLOR},
-      {isSalvage ? "R: from the start, and perhaps the other find" : "R: fight again", QUIET_TEXT_COLOR},
+      {std::format("{:.0f} seconds, hull {:.0f}%", _state.elapsedSeconds, _state.ship.HullFraction() * 100.0F), TEXT_COLOR},
+      {"The next three: one of your level, one 2 above and one 4 above", TEXT_COLOR},
+      {isSalvage ? "R: from the start, and perhaps the other find   K: skills" : "R: fight again   K: skills", QUIET_TEXT_COLOR},
     };
   }
   constexpr std::int32_t LINE_HEIGHT = 13;

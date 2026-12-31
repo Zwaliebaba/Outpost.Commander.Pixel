@@ -15,9 +15,10 @@
 class Session
 {
 public:
-  static constexpr std::uint16_t PORT = 50437;
+  static constexpr std::uint16_t PORT = 27437; // Below 49152, where Windows hands ports out and sets whole blocks of them aside.
 
-  Session();
+  /// For a commander who has come this far.
+  explicit Session(const Game::Progress& _progress);
 
   void PlayAlone(Game::Scenario _scenario);
   /// Goes on alone, but others can join. Says why in the notes when that is impossible.
@@ -31,6 +32,11 @@ public:
   /// Lets time pass, for the server as well. What was pressed is taken out of the command once a tick has heard it.
   void Advance(float _frameSeconds, Game::BattleCommand& _command, const Game::BattleCommand& _held);
   [[nodiscard]] Game::BattleSnapshot Picture(float _frameSeconds);
+  /// How far the commander has come by now.
+  [[nodiscard]] const Game::Progress& Learned() const noexcept
+  {
+    return m_client->Learned();
+  }
   /// What there is to tell about the connection. Empty when playing alone with nothing changed.
   [[nodiscard]] std::vector<std::string> Notes() const;
 
@@ -45,6 +51,7 @@ private:
   void Start(Place _place, std::unique_ptr<Neuron::Link> _link);
   void ApplyTrouble() noexcept;
 
+  Game::Progress m_progress; // When the last game began.
   Place m_place = Place::Alone;
   Game::Scenario m_scenario = Game::Scenario::Salvage;
   Neuron::TickClock m_clock;

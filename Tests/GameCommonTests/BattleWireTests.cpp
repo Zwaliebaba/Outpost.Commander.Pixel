@@ -14,7 +14,7 @@ namespace
 
 Game::SnapshotPacket FullPacket()
 {
-  Game::SnapshotPacket packet{.tick = 900, .lastCommand = 800, .snapshot = {}};
+  Game::SnapshotPacket packet{.tick = 900, .lastCommand = 800, .isIntroduced = true, .snapshot = {}};
   Game::BattleSnapshot& state = packet.snapshot;
   state.outcome = Game::Outcome::Fighting;
   state.isSeen = true;
@@ -22,12 +22,16 @@ Game::SnapshotPacket FullPacket()
   state.ship.heat = 33.0F;
   state.ship.isOverheated = true;
   state.ship.isLoaded = true;
+  state.ship.progress.level = 3;
+  state.ship.progress.experience = 250.0F;
+  state.ship.progress.skills[2] = {.points = 11, .practice = 40.0F};
   state.ship.hasRadiator = true;
   state.finds[0] = {.state = Game::FindState::Floating, .position = {1100.0F, -950.0F}};
   state.finds[1] = {.state = Game::FindState::Carried, .position = {}};
   state.workFraction = 0.25F;
   state.contacts[1].kind = Game::RaiderKind::Lurker;
   state.contacts[1].state = Game::ContactState::Seen;
+  state.contacts[1].level = 7;
   state.contacts[1].position = {-4900.0F, 1200.0F};
   state.contacts[1].castFraction = 0.5F;
   state.contacts[1].burnSeconds = 3.0F;
@@ -86,11 +90,12 @@ public:
     const Game::SnapshotPacket packet = FullPacket();
     Game::SnapshotPacket read;
     Assert::IsTrue(Game::ReadSnapshot(Game::WriteSnapshot(packet), read));
-    Assert::IsTrue(read.tick == 900 && read.lastCommand == 800);
+    Assert::IsTrue(read.tick == 900 && read.lastCommand == 800 && read.isIntroduced);
     const Game::BattleSnapshot& state = read.snapshot;
     Assert::IsTrue(state.outcome == Game::Outcome::Fighting && state.isSeen && state.ship.isOverheated);
     Assert::AreEqual(1234.5F, state.ship.flight.position.y, 0.0F);
     Assert::AreEqual(33.0F, state.ship.heat, 0.0F);
+    Assert::IsTrue(state.ship.progress == packet.snapshot.ship.progress && state.contacts[1].level == 7);
     Assert::IsTrue(state.scenario == Game::Scenario::Salvage);
     Assert::IsTrue(state.ship.isLoaded && state.ship.hasRadiator && !state.ship.hasScanner);
     Assert::IsTrue(state.finds[0].state == Game::FindState::Floating && state.finds[1].state == Game::FindState::Carried);

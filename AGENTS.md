@@ -270,6 +270,16 @@ For Direct3D that list means what the Windows SDK installs: `d3d12.h`, `dxgi1_6.
 
 **Stay in scope.** Do what the task asks. Adjacent code that offends you is not part of the task — note it in your report and move on. Unrequested "while I was in there" changes are the main way a young tree acquires regressions it cannot bisect.
 
+**Change how the game plays in this order.** Several fights were built from a description and did not survive being played. The one that stayed was made this way, so a change to flying, fighting or the controls follows it:
+
+1. **Look at the whole before repairing a part.** Follow one moment of play from start to end, write down everything that breaks it, and say what the target is ([`Design/22-EverQuest-Gap.md`](Design/22-EverQuest-Gap.md) is the example). Repairs that only work together are built together, as one change.
+2. **Write the checks before the code**, with numbers: what must be possible, how often, for how long.
+3. **Let clumsy players try it.** `Newcomer` in `Tests/GameLogicTests` sees late, turns badly and never dodges. `Pilot` reacts faster than a person and hides defects, so a `Pilot` that wins proves nothing.
+4. **Play the real game with real key presses** and read the fight log. Tests know nothing of the screen, the keys and the selection.
+5. **Then one playtest by the owner**, with the checks that failed named beforehand. Whether it is fun is their verdict and nobody else's.
+
+What the owner has settled stays settled: the way of fighting is in [`Design/13-First-Test.md`](Design/13-First-Test.md#what-is-settled).
+
 **Record decisions as ADRs.** An engineering decision — a file format, a wire protocol, a subsystem's shape, an exception to a rule here — goes in `Design/ADR/` as one file per decision, numbered in order from `ADR-001-<slug>.md`, stating the context, the decision and what it forecloses, in the same commit as the change that implements it. Figures in an ADR are measured, not estimated — if you quote one, say how you measured it. A decision nobody wrote down gets re-litigated every few months by whoever forgot it.
 
 **Keep the checkers honest.** `Build/CheckFormat.py`, `Build/CheckProjectFiles.py` and `Build/RunClangTidy.py` are what §1, §2 and §3 lean on. A rule they miss is a gap in the checker: fix it there, not only in review.

@@ -19,8 +19,9 @@ using DirectX::XMVectorScale;
 using DirectX::XMVectorSubtract;
 using DirectX::XMVectorZero;
 
-BattleClient::BattleClient()
-  : m_rocks(BuildRockField())
+BattleClient::BattleClient(const Progress& _progress)
+  : m_rocks(BuildRockField()),
+    m_progress(_progress)
 {
 }
 
@@ -30,6 +31,18 @@ void BattleClient::Step(const BattleCommand& _command, Neuron::Link& _link)
   if (!HasPicture())
   {
     return; // Nobody listens yet. What was sent now would only stand in the way later.
+  }
+  if (!m_isIntroduced)
+  {
+    // Again and again, because it can get lost. Whoever plays first is taken for a beginner, so the keys wait.
+    constexpr std::uint32_t REPEAT_TICKS = TICKS_PER_SECOND / 10;
+    if (m_untilIntroductionTicks == 0)
+    {
+      _link.Send(WriteIntroduction(m_progress));
+      m_untilIntroductionTicks = REPEAT_TICKS;
+    }
+    --m_untilIntroductionTicks;
+    return;
   }
   ++m_lastNumber;
   m_unheard.push_back(_command);
@@ -60,6 +73,7 @@ void BattleClient::Listen(Neuron::Link& _link)
     const std::array<XMFLOAT2, MOVER_COUNT> before = PlacesOf(Predict());
     const BattleSnapshot old = std::exchange(m_latest, std::move(packet.snapshot));
     const bool isFirst = std::exchange(m_tick, packet.tick) == 0;
+    m_isIntroduced = m_isIntroduced || packet.isIntroduced;
     const std::size_t unheardCount = std::min<std::size_t>(m_lastNumber - packet.lastCommand, m_unheard.size());
     m_unheard.erase(m_unheard.begin(), m_unheard.end() - static_cast<std::ptrdiff_t>(unheardCount));
 
@@ -99,6 +113,12 @@ BattleSnapshot BattleClient::Picture(float _frameSeconds)
   constexpr float FADE_PER_SECOND = 12.0F;
   const float kept = std::exp(-FADE_PER_SECOND * _frameSeconds);
   BattleSnapshot state = Predict();
+  if (!m_isIntroduced)
+  {
+    state.ship.progress = m_progress;
+    state.ship.hull = state.ship.FullHull();
+    state.ship.shield = state.ship.FullShield();
+  }
   for (std::size_t i = 0; i < MOVER_COUNT; ++i)
   {
     const XMVECTOR offset = XMVectorScale(XMLoadFloat2(&m_offsets[i]), kept);

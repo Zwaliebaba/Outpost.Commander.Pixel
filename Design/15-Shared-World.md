@@ -12,13 +12,13 @@ This decision came after most of the design. The rest was made for one player, s
 
 ## What holds
 
-The Wren and its steering, the look, the interface in flight, equipment slots on fixed hulls, heat and cover, no experience points, Farshield, the Raiders and the Quiet. Heat and cover gain something new: one commander can run hot to draw the Raiders while another comes in cold. Losing a ship as a wreck also fits, provided that nobody else can empty it.
+The Wren and its steering, the look, the interface in flight, equipment slots on fixed hulls, heat and cover, Farshield, the Raiders and the Quiet. Heat and cover gain something new: one commander can run hot to draw the Raiders while another comes in cold. Losing a ship as a wreck also fits, provided that nobody else can empty it.
 
 ## What breaks
 
 | Decision so far | Problem with many players | Proposal |
 |---|---|---|
-| **Command pause** | Nobody can stop the world for the others | Shared space has no pause. Giving crew orders while the fight goes on was tried and was too much; you now steer with the mouse and the crew only talks |
+| **Command pause** | Nobody can stop the world for the others | Shared space has no pause. Giving crew orders while the fight goes on was tried and was too much; you now turn the ship with the keys, the attack goes by itself and the crew only talks |
 | **You save the outpost, you find the device** | A thousand commanders cannot all be the only one | The story is your own, in places only you and your group enter |
 | **Stranded after the jump** | You also lose sight of your friends for hours | The far side is a shared region too, and everyone there is stranded as well |
 | **The Raider attack is always stopped, then you decide who gets the devices** | One world cannot have everybody's ending | The choice changes your own story, not the world |
@@ -31,7 +31,7 @@ The Wren and its steering, the look, the interface in flight, equipment slots on
 
 **Discovery takes the hardest hit, and it is the lead.** One player finds the device and by the evening everybody has read about it. Hand-made secrets are used up once for all players together. What survives is what differs from player to player or changes over time: signals that move, wrecks of others, regions that shift. The full story is also readable in this public repository.
 
-**Challenge** gains, but only if a better decision keeps beating a bigger ship. A new Wren must be able to do something useful next to a commander of a hundred hours.
+**Challenge** gains, but only if a better decision keeps beating a bigger ship. A new Wren must be able to do something useful next to a commander of a hundred hours. *(Since there are levels this holds in a group, where the stronger one is lowered, and no longer everywhere: [23-Levels-and-Skills.md](23-Levels-and-Skills.md).)*
 
 **Fantasy** changes. "This is my command" is weaker when a hundred commanders are waiting at the same dock.
 

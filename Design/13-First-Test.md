@@ -1,6 +1,6 @@
 # The first test
 
-Status: proposed, 30 December 2026. What the first playable version has to contain and has to prove. It follows [08-First-Hour.md](08-First-Hour.md) and [11-Rules.md](11-Rules.md).
+Status: 31 December 2026. **The way of fighting is decided**, see [What is settled](#what-is-settled). The rest is proposed. What the first playable version has to contain and has to prove. It follows [08-First-Hour.md](08-First-Hour.md) and [11-Rules.md](11-Rules.md).
 
 ## What is in it
 
@@ -22,7 +22,7 @@ Decided: **flying first.** Step 1 was only the Wren, rocks and both ways of stee
 | A second one beside it, with a locked target and an action bar | Kept for its attack. [19-Locked-Fight.md](19-Locked-Fight.md) |
 | A third one, with EverQuest's flying and guns that fire by themselves | Kept for its flying |
 
-Three ways side by side became a mess, so Stefan had them made into one on 31 December 2026: **fly as in EverQuest, attack with the action bar, and the normal attack goes by itself.** The others are gone from the game.
+Three ways side by side became a mess, so Stefan had them made into one on 31 December 2026: **fly as in EverQuest, attack with the action bar, and the normal attack goes by itself.** The others are gone from the game. After four more repairs he played it again and settled it: *"This is fine now."*
 
 **Heat and cover work the same for both sides.** Cold, a ship is seen from 110 units, warm from 240 and hot from 420, and never through a rock. A warm Raider shows roughly from far away, or as a trace on the rock it is behind. Whether you are seen is always on the screen.
 
@@ -100,11 +100,32 @@ What to look for while playing:
 
 The window tells only what your commander knows. Of a trace that is one trait, and looking closer adds up to three: heat, movement, material, rhythm. Of a Raider in sight it is whether it has seen you. The odds and the advice come after you have looked closer at its kind, seen one open after its attack, or destroyed one you had recognized.
 
-**The odds are a rule of thumb, in five steps.** They weigh your hull, your shield, what you fitted and whether you carry a load against what is left of the Raider. They know nothing of your heat, of how well you fly or of other Raiders nearby, and nobody has compared them with fights that were really won or lost.
+**The odds are a rule of thumb, in five steps.** They weigh your level, your hull, your shield and whether you carry a load against the level, the kind and what is left of the Raider. They know nothing of your heat, of how well you fly or of other Raiders nearby. Since there are levels they rest on simulated fights. What you fitted does not count, because it changes how you fight and hardly how strong you are.
 
 Not in this step: Raiders that call each other, so the window cannot say who would hear it. Also no loot window, words, log or selecting friends.
 
 ## The fight
+
+### What is settled
+
+Decided by Stefan on 31 December 2026, after playing. **Changing one of these is his choice, and needs a new entry in the [decision log](03-Questions.md).** The numbers can be tuned.
+
+| Settled | What it replaced, and why that went |
+|---|---|
+| **One way to fight**, everywhere, without a pause | Three ways side by side to compare: "a bit of a mess". The pause ended earlier, because nobody can stop a shared world |
+| **A and D turn the ship.** The nose never follows the target, and there is no sliding sideways | The nose that followed the mouse, and the one that followed the target. The first was "much better" than what came before, but he wanted to fly as in EverQuest |
+| **The ship stops when you let go of W** | Drift. You flew past what you wanted to attack |
+| **Select, then 1 switches the automatic attack on.** Selecting alone does not attack | A cannon on a mouse button, and guns with a key each. With four guns, holding every key won more often than choosing |
+| **The other abilities are pressed by hand**, one instead of another | Four crew orders, which were too much to do while flying |
+| **A Raider that fights you comes to you, stays and faces you** | Lurkers that hid after two volleys, and Rams that charged far past you or circled close by. "The enemy is constantly moving away" |
+| **A Raider watches first, and attacks a few seconds later** | Raiders that attacked on sight. All three came at once, and he died within 30 seconds |
+| **Every hit counts in full and shows its damage** | The armor on the front of a Ram. It always faces you, so you could never get beside it, and most hits did a quarter |
+| **What comes is announced**, by a mark in space or a bar that fills | A word above the Raider, which said that something came and not where |
+| **A Raider below a quarter of its hull runs once**, slowly | Raiders that fought to the end |
+
+**What these leave open.** From which side you hit a Raider no longer matters, because it always turns to you. If that has to matter again, armor alone will not do it: the Raider has to be busy with somebody else.
+
+### How it plays
 
 This is the only way to fight, in the game with the wreck, alone and over the network. F10 starts only the fight, by the same rules. That is a shortcut for testing, and the game does not mention it.
 
@@ -135,6 +156,36 @@ This is the only way to fight, in the game with the wreck, alone and over the ne
 **A Raider watches for 4 seconds before it attacks**, or 2 when you are hot or when it already heard you. Leave its sight and it slowly forgets. A hit wakes it at once. It stays near its post, and goes back when it has not seen you for ten seconds. The first version had none of this, and your own heat drew all three together.
 
 **Fewer asteroids.** Stefan found that there were too many. Of the 165 there are 72 left. Every rock that is big enough to hide behind stayed around the places where the Raiders keep to.
+
+### Levels and skills
+
+**Step 7 is built: you have a level, your crew has skills, and every Raider has a level too.** This is step 1 of [23-Levels-and-Skills.md](23-Levels-and-Skills.md). There are five levels for now.
+
+![A Ram destroyed: experience, a better skill and a new level](Images/levels-test.png)
+
+![K shows what the crew has learned](Images/skills-test.png)
+
+| | |
+|---|---|
+| Skills | Cannon, Lance, Burner, Vent, Shields, Jam. Each point makes it 1% better. They improve by doing it, against a Raider |
+| Limit | (level + 1) × 5, so 10 at level 1 and 30 at level 5 |
+| Level | From Raiders you destroy. It raises the limits by 5 and the hull by 5% |
+| Raiders | Each time one of your level, one two above and one four above. Which is which changes with every round. The number stands beside its hull and in its window |
+| K | What the crew has learned, at any time. The fight goes on behind it. K or Esc closes it |
+| R | The next round, with three new Raiders |
+
+**It is kept** in `commander.json`, beside the log of the fight. Throw that file away to start again at level 1. How it works is in [ADR-016](ADR/ADR-016-levels-and-skills.md).
+
+**In the game with the wreck** the Raiders have the same three levels. The first time, the Ram that comes for your find is the one of your level.
+
+What to look for while playing:
+
+1. Do you want the next level, or do you forget that there is one?
+2. Do you pick the hard Raider, or stay away from it?
+3. Do you look at the lines about what was learned, or at the fight?
+4. Is a Ram four levels above you exciting, or only longer? A Lurker four above is still easy, and that is a known weak point.
+
+The numbers in the tables below are from before there were levels. They hold for a commander without practice against Raiders of the same level.
 
 ### Why the cannon is silent
 
@@ -185,11 +236,11 @@ The older pilot reacts after 0.25 seconds and steps out of every red mark. Again
 - Whoever uses the action bar wins everything, in any order. How you press decides how long it takes and how often you are hit, not whether you win.
 - The fights against all three with only the automatic attack can take 115 seconds. The plan was 90.
 
-What should make it harder again is Raiders that call each other, not Raiders that hit harder or run away. First Stefan plays this.
+Stefan played it with these weak points in it and settled the way of fighting, so they are a matter of tuning. What should make it harder again is Raiders that call each other, not Raiders that hit harder or run away.
 
 A person is not this pilot. It never forgets a key and never looks for one.
 
-What to look for while playing:
+What to keep looking for while playing:
 
 1. Did you look at the Raider or at the action bar?
 2. Did you ever press a key because of what a Raider did, or only because it was ready?

@@ -1,6 +1,7 @@
 #include "pch.h"
 
 #include "BattleSounds.h"
+#include "CommanderFile.h"
 #include "FightLog.h"
 #include "GameSounds.h"
 #include "GameTextures.h"
@@ -322,7 +323,12 @@ void Play(HINSTANCE _instance)
 
   LogFile logFile;
   Game::FightLog log;
-  Session session;
+  CommanderFile commanderFile;
+  if (commanderFile.IsStartingOver())
+  {
+    log.Note("NOTE     What the crew had learned could not be read. It is kept beside this file, and a new commander begins");
+  }
+  Session session(commanderFile.Loaded());
   Game::BattleView view(textures);
   Game::BattleSounds sounds;
   Game::Helm helm;
@@ -333,6 +339,7 @@ void Play(HINSTANCE _instance)
   Game::BattleCommand command;
   std::string address = "127.0.0.1"; // This computer, for two copies on one desk.
   bool isTyping = false;
+  bool showsSkills = false;
   auto previous = std::chrono::steady_clock::now();
   while (window.ProcessMessages())
   {
@@ -394,10 +401,15 @@ void Play(HINSTANCE _instance)
       held = ReadHeld(window, helm, selection);
       AddPresses(window, helm, held, command);
       isTyping = window.WasKeyPressed(VK_F3);
+      showsSkills = window.WasKeyPressed('K') ? !showsSkills : showsSkills;
       if (window.WasKeyPressed(VK_ESCAPE))
       {
         constexpr float DOUBT_SECONDS = 3.0F;
-        if (selection.Kind() != Game::SelectedKind::Nothing)
+        if (showsSkills)
+        {
+          showsSkills = false;
+        }
+        else if (selection.Kind() != Game::SelectedKind::Nothing)
         {
           selection.Clear();
         }
@@ -417,6 +429,7 @@ void Play(HINSTANCE _instance)
     }
     session.Advance(frameSeconds, command, held);
     snapshot = session.Picture(frameSeconds);
+    commanderFile.Keep(session.Learned());
     std::ranges::move(session.Notes(), std::back_inserter(notes));
     log.Step(snapshot, {.pressed = pressedKeys,
                         .held = HeldKeys(window),
@@ -444,6 +457,7 @@ void Play(HINSTANCE _instance)
     soundEngine.Play(sounds.Listen(snapshot, frameSeconds), Game::BattleSounds::ListenerOf(snapshot), frameSeconds);
     presenter.Resize(window.WidthPixels(), window.HeightPixels());
     view.SetHelm(helm.IsAttacking(), helm.IsSteering(), selection);
+    view.ShowSkills(showsSkills);
     view.Follow(snapshot, mousePixel, frameSeconds);
     const std::uint32_t slot = graphics.FrameSlot();
     ID3D12GraphicsCommandList* commands = graphics.BeginFrame();
@@ -455,6 +469,7 @@ void Play(HINSTANCE _instance)
     graphics.EndFrame();
     presenter.Present();
   }
+  commanderFile.Finish(session.Learned());
   log.Summarize();
   logFile.Write(log.TakeLines());
   graphics.WaitUntilIdle(); // Everything above dies here, and the GPU may still be reading it.

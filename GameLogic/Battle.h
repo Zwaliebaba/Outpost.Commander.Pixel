@@ -18,16 +18,24 @@ namespace Game
 {
 
 /// The first test: up to four commanders between the rocks, a wreck to empty, and three Raiders. One comes when the first find is taken,
-/// the other two when it is fitted. Without the salvage, all three are there from the start.
+/// the other two when it is fitted. Without the salvage, all three are there from the start. Every round brings three new ones: one of the
+/// level of the commander and two above it, so there is always something to choose.
 class Battle
 {
 public:
+  /// How many levels each Raider of a round is above the lowest commander. Which of them is which changes from round to round.
+  using LevelsAbove = std::array<int, RAIDER_COUNT>;
+  static constexpr LevelsAbove ROUND_LEVELS{0, 2, 4};
+
   /// With only one of the Raiders, by its number, to look at how one kind fights.
-  explicit Battle(Scenario _scenario = Scenario::Salvage, std::optional<std::size_t> _onlyRaider = std::nullopt);
+  explicit Battle(Scenario _scenario = Scenario::Salvage, std::optional<std::size_t> _onlyRaider = std::nullopt,
+                  const LevelsAbove& _levelsAbove = ROUND_LEVELS);
 
   /// Gives a new commander a ship. Returns their place in the list of commands, or nothing when the fight is full.
   [[nodiscard]] std::optional<std::size_t> Join();
   void Leave(std::size_t _index) noexcept;
+  /// How far a commander had come before this fight. Before the first key the Raiders of the round are chosen again to suit them.
+  void Introduce(std::size_t _index, const Progress& _progress);
 
   /// Plays one tick. The command of a place where nobody sits is ignored.
   void Step(std::span<const BattleCommand, MAX_COMMANDERS> _commands);
@@ -45,6 +53,8 @@ private:
     std::uint8_t traitCount = 0;  // How many traits the commander knows.
     float considerSeconds = 0.0F; // How long the scanner has looked for the next thing to learn.
     bool isSeeingYou = false;
+    bool hasHit = false;                             // So its end teaches this commander something.
+    std::array<std::uint8_t, SKILL_COUNT> lessons{}; // How often each skill learned from it.
   };
 
   struct Commander
@@ -63,7 +73,7 @@ private:
   {
     Shot shot;
     float damage = 0.0F;
-    std::size_t targetIndex = RAIDER_COUNT; // The Raider that it follows, unless a Raider fired it.
+    std::size_t targetIndex = RAIDER_COUNT; // The Raider that it follows, or the one that fired it.
     std::size_t commanderIndex = 0;         // Who fired it, unless a Raider did.
     std::size_t preyIndex = MAX_COMMANDERS; // The ship that a bolt of a Raider follows. MAX_COMMANDERS when it follows none.
   };
@@ -79,8 +89,8 @@ private:
   /// The Raider that the commander selected, when they see it.
   [[nodiscard]] std::optional<AimTarget> SelectedTarget(const Commander& _commander, const BattleCommand& _command) const noexcept;
   void StepAbilities(std::size_t _index, const BattleCommand& _command);
-  void StepRaider(Raider& _raider);
-  void Collide(Raider& _raider, CombatShip& _ship);
+  void StepRaider(std::size_t _raiderIndex);
+  void Collide(std::size_t _raiderIndex, std::size_t _index);
   void UpdateTracks(Commander& _commander) const noexcept;
   /// The scanner looks closer at what the commander selected.
   void StepConsider(Commander& _commander, const BattleCommand& _command) const noexcept;
@@ -88,8 +98,16 @@ private:
   /// Every shot goes to its target, and only a rock stops it.
   void PointAtTarget(LiveShot& _live) const noexcept;
   [[nodiscard]] bool Hit(const LiveShot& _live);
-  void HurtRaider(Raider& _raider, float _damage, const DirectX::XMFLOAT2& _shooter);
-  void HurtShip(CombatShip& _ship, float _damage) const noexcept;
+  [[nodiscard]] bool HitRaider(const LiveShot& _live, std::size_t _raiderIndex);
+  /// By a Raider. The damage is that of level 1.
+  void HurtShip(std::size_t _index, std::size_t _raiderIndex, float _damage) noexcept;
+  [[nodiscard]] int LevelsAboveOf(std::size_t _raiderIndex, const Commander& _commander) const noexcept;
+  /// Something that counts as practice was done to a Raider, or by it.
+  void Practice(Commander& _commander, std::size_t _raiderIndex, Skill _skill, float _factor = 1.0F) const noexcept;
+  void PracticeAbilities(Commander& _commander, const CombatShip& _before, std::size_t _raiderIndex) const noexcept;
+  /// Whoever hit a Raider that is destroyed learns from it.
+  void GiveExperience() noexcept;
+  [[nodiscard]] std::uint8_t LevelOfRaider(std::size_t _raiderIndex) const noexcept;
   void StepBursts();
   [[nodiscard]] bool Sees(const Raider& _raider, const CombatShip& _ship) const noexcept;
   /// What a Raider notices. Whoever it sees is told so.
@@ -103,7 +121,11 @@ private:
   std::vector<Rock> m_rocks;
   Scenario m_scenario;
   std::optional<std::size_t> m_onlyRaider;
-  std::vector<Raider> m_raiders; // Those that came so far, always in the same order.
+  LevelsAbove m_levelsAbove;
+  std::size_t m_round = 0;
+  std::uint8_t m_lowestLevel = 1;            // Of the commanders, when this round began.
+  std::vector<Raider> m_raiders;             // Those that came so far, always in the same order.
+  std::array<bool, RAIDER_COUNT> m_isPaid{}; // For each Raider: it is destroyed, and what it taught was given.
   std::array<Commander, MAX_COMMANDERS> m_commanders{};
   std::vector<LiveShot> m_shots;
   std::vector<Burst> m_bursts;

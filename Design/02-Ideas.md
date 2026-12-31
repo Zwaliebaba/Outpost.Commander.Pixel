@@ -4,7 +4,7 @@ Status: proposed, 30 December 2026
 
 ## 1. Space first, the grid second
 
-The game takes place in open space (decided, Q3), at one level. In flight you see stars, planets and ships, with at most a very faint grid close to your own ship. The command pause keeps exactly the same picture and adds lines only around the selected ship: its weapon arc and its route. Versions with a full-screen grid and with outlines around the shade were tried and rejected, because they covered space again.
+The game takes place in open space (decided, Q3), at one level. In flight you see stars, planets and ships, with at most a very faint grid close to your own ship. The command pause, which is no longer in the game, kept exactly the same picture and added lines only around the selected ship: its weapon arc and its route. Versions with a full-screen grid and with outlines around the shade were tried and rejected, because they covered space again.
 
 | In flight | In the command pause |
 |---|---|
@@ -55,7 +55,7 @@ The full plot is in [07-Story-and-Crew.md](07-Story-and-Crew.md).
 | Character class | The hull you fly |
 | Experience points | None. You advance through blueprints, crew and charted territory |
 
-Leaving out experience points is deliberate. If fighting raises your level, the best strategy is to grind, and Challenge is lost.
+*(Since 31 December there are levels, see [23-Levels-and-Skills.md](23-Levels-and-Skills.md). The danger named here still counts.)* Leaving out experience points is deliberate. If fighting raises your level, the best strategy is to grind, and Challenge is lost.
 
 You control only the ship (decided, Q1), so the crew has to carry the Fantasy. Each crew member speaks during flight, has an opinion on the risks you take, and sees something others miss: the engineer hears a failing reactor, the scanner operator doubts a signal. They warn, disagree and are sometimes wrong. The outpost is one isometric screen that you click through, and it changes with everything you bring home.
 
@@ -83,7 +83,7 @@ Fixed hulls with equipment slots (decided, Q5). A hull is built from found bluep
 
 ## 7. Combat
 
-Real time with a command pause (decided, Q2). Challenge comes from position, cover, heat and firing arcs. See [04-Combat.md](04-Combat.md).
+Real time without a pause (decided). You turn the ship to a selected Raider and the cannon fires by itself ([settled](13-First-Test.md#what-is-settled)). Challenge comes from whom you attack and when, from cover and heat. See [04-Combat.md](04-Combat.md).
 
 ## 8. Losing
 
