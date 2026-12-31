@@ -25,7 +25,7 @@
 | [21-Backlog.md](21-Backlog.md) | Ideas that are wanted but not planned, with what must be settled first |
 | [22-EverQuest-Gap.md](22-EverQuest-Gap.md) | What the fight lacks compared with EverQuest, what breaks it, one target and the build order |
 | [23-Skills.md](23-Skills.md) | Skills that improve through use: new ways to fight instead of higher numbers, what was measured, and the choice about levels |
-| [26-Abandoned-Station.md](26-Abandoned-Station.md) | The original mystery told with the mechanics of EverQuest: the station as the first dungeon, asking about words, and what happened to its people (full spoilers) |
+| [26-Abandoned-Station.md](26-Abandoned-Station.md) | The original mystery told with the mechanics of EverQuest: the station as a home with closed rooms, asking about words, and what happened to its people (full spoilers) |
 | [ADR/](ADR/) | Engineering decisions, one file each |
 
 Where two documents disagree, the decision log comes first, then 11 and 12, then 08, then the rest.
