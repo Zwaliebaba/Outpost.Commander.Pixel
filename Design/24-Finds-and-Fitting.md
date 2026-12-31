@@ -110,7 +110,7 @@ The rules that keep them apart:
 
 ## Where they come from
 
-- **Three wrecks, with three finds each.** One for every place in each wreck, so the first trip already gives something for the nose, the spine and the stern.
+- **Two wrecks: six finds in the near one, three in the far one.** The near one holds more than you can carry, so you always leave something behind and have to come back.
 - **The signal tells what is there,** once you can read it. A radiator is warm, a scanner pulses, a plate is cold metal. So looking closer with C gets a second use: choosing where to go.
 - **You always find all nine.** No luck, and everybody gets their own, as decided in [15-Shared-World.md](15-Shared-World.md).
 - **Later, Raiders carry them too:** one that stands above you, and whose window says that it carries something. Ordinary Raiders give experience and nothing to pick up, or the junk is back.
@@ -118,7 +118,7 @@ The rules that keep them apart:
 
 ## Weak points
 
-- **After nine finds, collecting stops.** At one or two for each trip that is five to nine trips, so an evening or two. More hulls and more regions have to bring more, and each find is made by hand.
+- **After nine finds, collecting stops.** At two or three for each trip that is three to five trips, so about one evening. More hulls and more regions have to bring more, and each find is made by hand.
 - **There is a best set for a hard fight:** Prow plate and Deep shield. Whoever only fights will settle on it. The other finds need reasons outside the fight, such as cold Raiders that lie waiting, long ways home and more to carry. If those are missing, the choice is a false one.
 - **A shield that carries your cargo needs an explanation.** Mine is that the hold is a field and not a room, and that it takes its power from the same place. If you do not believe that, the rule feels arbitrary.
 - **Fleeing is always safe.** The danger exists only as long as you want another find. Whoever goes home after two never feels it. That is allowed, but if everybody does it, the third one has to be worth more, or a Raider has to learn to cut off your way. The second changes the fight, so I would not start with it.
@@ -128,8 +128,8 @@ The rules that keep them apart:
 
 | Step | What | You play to find out |
 |---|---|---|
-| **1** | The hold for four with the shield, storage, the hangar screen, three places, two wrecks with six finds: the two we have, Prow plate, Short cannon, Deep shield and Afterburner. Each find that you take brings a Raider to the wreck | Did you ever leave a find behind on purpose? Did you change what you use between two trips? |
-| **2** | The third wreck with Heat store, Decoy and Side racks, signals that tell what is there, and Raiders that carry a find | Do you fit the ship for what you expect? |
+| **1** | The hold for four with the shield, storage, the hangar screen, three places, one wreck with six finds: the two we have, Prow plate, Short cannon, Deep shield and Afterburner. Each find that you take brings a Raider to the wreck | Did you ever leave a find behind on purpose? Did you change what you use between two trips? |
+| **2** | The far wreck with Heat store, Decoy and Side racks, signals that tell what is there, and Raiders that carry a find | Do you fit the ship for what you expect? |
 | **3** | More hulls with other places, and blueprints | |
 
 **The most work is in the pictures.** Now every combination of finds has its own full set of pictures of the Wren, 6.9 MB for four combinations. Three places with three finds or nothing make 64 of them. So a find has to become a separate picture on top of the ship, in every direction.
