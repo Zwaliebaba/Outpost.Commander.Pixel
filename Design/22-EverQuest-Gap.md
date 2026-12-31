@@ -1,6 +1,6 @@
 # What is missing from EverQuest
 
-Status: 31 December 2026. **Analysis and proposal.** Stefan could not attack in the one fight, saw the enemy *constantly moving away*, and asked for an analysis before more trial and error. This compares the game as it is coded on `main` (pull request 23) with EverQuest, follows one fight from start to end, and closes with one target and a build order. Nothing here is built. The rules of the fight are in [13-First-Test.md](13-First-Test.md), the plan for selecting, pulling and talking in [20-EverQuest-Interaction.md](20-EverQuest-Interaction.md).
+Status: 31 December 2026. **Decided by Stefan: the four repairs of step 1 are built together, before he plays again.** The rest is analysis and proposal. Stefan could not attack in the one fight, saw the enemy *constantly moving away*, and asked for an analysis before more trial and error. This compares the game as it is coded on `main` (pull request 23) with EverQuest, follows one fight from start to end, and closes with one target and a build order. The rules of the fight are in [13-First-Test.md](13-First-Test.md), the plan for selecting, pulling and talking in [20-EverQuest-Interaction.md](20-EverQuest-Interaction.md).
 
 ## The short answer
 
