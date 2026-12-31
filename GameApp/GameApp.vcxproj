@@ -85,6 +85,7 @@
     <ClCompile Include="SkillTexts.cpp" />
     <ClCompile Include="GrowthLines.cpp" />
     <ClCompile Include="ProgressText.cpp" />
+    <ClCompile Include="HangarView.cpp" />
     <ClCompile Include="Helm.cpp" />
     <ClCompile Include="GameTextures.cpp" />
     <ClCompile Include="BattleClient.cpp" />
@@ -103,6 +104,7 @@
     <ClInclude Include="SkillTexts.h" />
     <ClInclude Include="GrowthLines.h" />
     <ClInclude Include="ProgressText.h" />
+    <ClInclude Include="HangarView.h" />
     <ClInclude Include="Helm.h" />
     <ClInclude Include="GameTextures.h" />
     <ClInclude Include="BattleClient.h" />

@@ -177,6 +177,10 @@
       <Link>Assets\Textures\Wren.dds</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <Content Include="Assets\Textures\WrenFits.dds">
+      <Link>Assets\Textures\WrenFits.dds</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <Content Include="Assets\Textures\Freighter.dds">
       <Link>Assets\Textures\Freighter.dds</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

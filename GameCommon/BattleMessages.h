@@ -150,8 +150,7 @@ struct Friend
   float headingRadians = 0.0F;
   float hullFraction = 0.0F;
   bool isThrusting = false;
-  bool hasScanner = false;
-  bool hasRadiator = false;
+  FindSet fitted;
 };
 
 /// Everything the server tells one commander about one moment. The client draws this and decides nothing.
@@ -167,11 +166,18 @@ struct BattleSnapshot
   std::array<Contact, RAIDER_COUNT> contacts{};
   std::vector<Friend> friends;
   FindList finds{};
-  float workFraction = 0.0F; // How far the cable or the bench is.
+  float workFraction = 0.0F;     // How far the cable or the door of the hangar is.
+  std::uint8_t hangarVisits = 0; // It changes when the hangar opens.
 
   std::vector<DangerMark> marks;
   std::vector<Shot> shots;
   std::vector<Burst> bursts;
 };
+
+/// Whether the world goes on. Where there is something to take home, also after the last Raider.
+[[nodiscard]] constexpr bool IsPlaying(const BattleSnapshot& _state) noexcept
+{
+  return _state.outcome == Outcome::Fighting || (_state.outcome == Outcome::Won && HasSalvage(_state.scenario));
+}
 
 } // namespace Game

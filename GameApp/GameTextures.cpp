@@ -4,7 +4,6 @@
 
 #include "DdsFile.h"
 #include "RockField.h"
-#include "Salvage.h"
 
 #include <algorithm>
 #include <array>
@@ -24,7 +23,8 @@ constexpr auto FACINGS = static_cast<std::uint32_t>(FACING_COUNT);
 constexpr std::array<TextureDescription, TEXTURE_COUNT> FILES{{
   {"Interface", 1, false},
   {"Planet", 1, false},
-  {"Wren", static_cast<std::uint32_t>(FIT_COUNT* FLAME_COUNT) * FACINGS, true},
+  {"Wren", static_cast<std::uint32_t>(FLAME_COUNT) * FACINGS, true},
+  {"WrenFits", static_cast<std::uint32_t>(FIND_COUNT) * FACINGS, true},
   {"Ram", 2 * FACINGS, true},
   {"Lurker", 2 * FACINGS, true},
   {"Rock", ROCK_SHAPE_COUNT, true},

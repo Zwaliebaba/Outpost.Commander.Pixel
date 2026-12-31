@@ -98,14 +98,15 @@ public:
     const Game::Raider ram(Game::RaiderKind::Ram, {});
     Game::CombatShip ship;
     const Game::Odds whole = Game::OddsAgainst(ram, ship);
-    ship.hasRadiator = true;
+    ship.fitted.Add(Game::FindKind::Afterburner); // Good for the way home, and hardly for a fight.
     Assert::IsTrue(Game::OddsAgainst(ram, ship) == whole);
-    ship.hasRadiator = false;
-    ship.isLoaded = true;
+    ship.fitted = {};
+    ship.holdCount = 2;
+    ship.shield = ship.FullShield();
     const Game::Raider higher(Game::RaiderKind::Ram, {}, 3);
     Assert::IsTrue(Game::OddsAgainst(higher, Game::CombatShip{}) == Game::Odds::Even);
     Assert::IsTrue(Game::OddsAgainst(higher, ship) == Game::Odds::Bad);
-    ship.isLoaded = false;
+    ship.holdCount = 0;
     ship.hull = 20.0F;
     ship.shield = 0.0F;
     Assert::IsTrue(Game::OddsAgainst(ram, ship) == Game::Odds::LeaveNow);

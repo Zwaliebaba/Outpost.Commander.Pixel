@@ -34,9 +34,10 @@ struct SnapshotPacket
 
 /// Structures to bytes and back. Reading returns false for anything that is not exactly a message of this version, and leaves the
 /// packet in no particular state.
-/// The first thing that a client says: how far its commander has come. It says so until a snapshot tells that the server heard it.
-[[nodiscard]] std::vector<std::byte> WriteIntroduction(const Progress& _progress);
-[[nodiscard]] bool ReadIntroduction(std::span<const std::byte> _bytes, Progress& _progress);
+/// The first thing that a client says: how far its commander has come, and what they own. It says so until a snapshot tells that the server
+/// heard it.
+[[nodiscard]] std::vector<std::byte> WriteIntroduction(const Progress& _progress, const Belongings& _belongings);
+[[nodiscard]] bool ReadIntroduction(std::span<const std::byte> _bytes, Progress& _progress, Belongings& _belongings);
 
 [[nodiscard]] std::vector<std::byte> WriteCommands(const CommandPacket& _packet);
 [[nodiscard]] bool ReadCommands(std::span<const std::byte> _bytes, CommandPacket& _packet);

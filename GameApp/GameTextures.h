@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Image.h"
+#include "Salvage.h"
 #include "Sprite.h"
 
 #include <array>
@@ -15,7 +16,6 @@ namespace Game
 
 inline constexpr std::int32_t FACING_COUNT = 16; // Of every ship.
 inline constexpr std::int32_t FLAME_COUNT = 3;   // Of the Wren: engines off, a small flame and a full one.
-inline constexpr std::int32_t FIT_COUNT = 4;     // Of the Wren: as built, with the scanner, with the radiator, and with both.
 
 /// Each is one DDS file of the same name in Assets/Textures. Tools/RenderSprites.py makes the objects, Tools/BakeSprites.py the rest.
 enum class TextureId : std::uint8_t
@@ -23,6 +23,7 @@ enum class TextureId : std::uint8_t
   Interface,
   Planet,
   Wren,
+  WrenFits,
   Ram,
   Lurker,
   Rock,
@@ -43,7 +44,7 @@ enum class TextureId : std::uint8_t
   CrewPortraits,
   MvpEffects
 };
-inline constexpr std::size_t TEXTURE_COUNT = 22;
+inline constexpr std::size_t TEXTURE_COUNT = 23;
 
 /// The on-disk contract of one game texture (ADR-008).
 struct TextureDescription
@@ -52,6 +53,13 @@ struct TextureDescription
   std::uint32_t sliceCount;
   bool isSurface;
 };
+
+/// The picture of WrenFits that shows a find on a Wren which points this way. It holds only what the find changes, and goes on top of the
+/// ship and of any other find.
+[[nodiscard]] constexpr std::uint32_t FitSlice(FindKind _kind, std::uint32_t _facing) noexcept
+{
+  return static_cast<std::uint32_t>(_kind) * static_cast<std::uint32_t>(FACING_COUNT) + _facing;
+}
 
 [[nodiscard]] const TextureDescription& DescribeTexture(TextureId _texture) noexcept;
 

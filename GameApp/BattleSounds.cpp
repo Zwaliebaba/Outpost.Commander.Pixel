@@ -149,13 +149,21 @@ void BattleSounds::AddOwnShip(const BattleSnapshot& _state, const BattleSnapshot
   {
     Add(SoundId::Dodge, here, 1.0F, 1.6F);
   }
+  bool isMovedAtHome = false; // One sound, also when four of them go into storage together.
   for (std::size_t i = 0; i < FIND_COUNT; ++i)
   {
-    const FindState state = _state.finds[i].state;
-    if (state != _before.finds[i].state && (state == FindState::Carried || state == FindState::Fitted))
+    const FindState now = _state.finds[i].state;
+    const FindState then = _before.finds[i].state;
+    if (now == FindState::Carried && then != now)
     {
-      Add(state == FindState::Carried ? SoundId::Taken : SoundId::Fitted, here);
+      Add(SoundId::Taken, here);
     }
+    const bool isAtHome = now == FindState::Stored || now == FindState::Fitted;
+    isMovedAtHome = isMovedAtHome || (isAtHome && then != now && then != FindState::Unknown); // Unknown: the game has just begun.
+  }
+  if (isMovedAtHome)
+  {
+    Add(SoundId::Fitted, here);
   }
   if (HasStartedOver(before.sinceBurstSeconds, ship.sinceBurstSeconds, _frameSeconds))
   {

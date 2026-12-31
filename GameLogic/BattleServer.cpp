@@ -20,6 +20,7 @@ void ForgetPresses(BattleCommand& _command) noexcept
   _command.drop = false;
   _command.restart = false;
   _command.pressedAbility = Ability::None;
+  _command.changedFind = NO_FIND;
 }
 
 } // namespace
@@ -48,12 +49,13 @@ void BattleServer::Listen(Seat& _seat)
   while (_seat.link->Receive(message))
   {
     Progress progress;
-    if (!_seat.isIntroduced && _seat.lastArrived == 0 && ReadIntroduction(message, progress))
+    Belongings belongings;
+    if (!_seat.isIntroduced && _seat.lastArrived == 0 && ReadIntroduction(message, progress, belongings))
     {
       _seat.isIntroduced = true;
-      if (IsPossible(progress)) // Otherwise they go on as a new commander.
+      if (IsPossible(progress) && IsPossible(belongings)) // Otherwise they go on as a new commander.
       {
-        m_battle.Introduce(_seat.index, progress);
+        m_battle.Introduce(_seat.index, progress, belongings);
       }
       continue;
     }
@@ -104,6 +106,7 @@ void BattleServer::ShortenQueue(Seat& _seat)
     next.restart = next.restart || skipped.restart;
     next.fire = next.fire || skipped.fire;
     next.pressedAbility = next.pressedAbility != Ability::None ? next.pressedAbility : skipped.pressedAbility;
+    next.changedFind = next.changedFind != NO_FIND ? next.changedFind : skipped.changedFind;
   }
   _seat.fewestWaiting = _seat.waiting.size();
 }

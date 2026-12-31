@@ -22,6 +22,8 @@ This hour has to prove the whole game with one hull, a few finds, two armed enem
 | **Focused scanner**, on the nose | Finds cold ships far ahead of the nose, also behind a rock | The cannon moves to the side and fires a fifth slower |
 | **Heat radiator**, on the spine | The guns cool much faster, also while they fire | Raiders see you from a third further away |
 
+*Changed on 31 December: the wreck has six finds and you carry up to four ([24-Finds-and-Fitting.md](24-Finds-and-Fitting.md)). The choice is now how long you dare to stay, and what you put on the ship.*
+
 Whichever you leave behind is still there later, when the area has become more dangerous. They go in different places on the hull, so a commander who goes back can have both. **Nobody tells you to go back. Whether you do is the best sign that this works.**
 
 **Dismantling a find for its blueprint** stays in the design, and is left out of the test. A blueprint is worth nothing while there is nothing to build, so the choice would be a false one.

@@ -90,12 +90,6 @@ std::uint32_t FacingSlice(float _headingRadians, std::int32_t _row) noexcept
   return static_cast<std::uint32_t>(_row * FACING_COUNT + Wrap(WholePixel(_headingRadians * FACINGS_PER_RADIAN), FACING_COUNT));
 }
 
-/// The row of pictures of a Wren that shows what is fitted to it.
-std::int32_t WrenRow(bool _hasScanner, bool _hasRadiator, std::int32_t _flame) noexcept
-{
-  return ((_hasScanner ? 1 : 0) + (_hasRadiator ? 2 : 0)) * FLAME_COUNT + _flame;
-}
-
 /// Changes a few times per second, for flames and warnings.
 bool IsBlinkOn(float _seconds, float _timesPerSecond) noexcept
 {
@@ -256,6 +250,7 @@ std::span<const Neuron::Sprite> BattleView::Build(const BattleSnapshot& _state, 
   Clear();
   m_arrowNames.clear();
   m_arrows.clear();
+  m_holdCount = _state.ship.holdCount;
   AddBackground();
   AddGrid(_state.ship.flight.position);
   AddDockLights(_state);
@@ -282,10 +277,16 @@ std::span<const Neuron::Sprite> BattleView::Build(const BattleSnapshot& _state, 
   AddNotes();
   AddCrew();
   AddGrowth(_state);
+  AddHold(_state);
   AddMessage(_state);
   if (m_showsSkills)
   {
     AddSkills(_state.ship.progress);
+  }
+  if (m_hangar != nullptr && m_hangar->IsOpen())
+  {
+    m_lights.clear(); // Whatever burns outside does not shine in here.
+    m_hangar->Draw(*this, _state);
   }
   AddPointer(_mousePixel);
   return Sprites();
@@ -454,6 +455,7 @@ void BattleView::AddObjects(const BattleSnapshot& _state)
     TextureId texture;
     std::uint32_t slice;
     Tint tint{};
+    FindSet fitted{}; // Of a Wren. Drawn on top of it.
   };
   std::vector<Object> objects;
   objects.reserve(m_rocks.size() + RAIDER_COUNT + MAX_COMMANDERS + FIND_COUNT + 2);
@@ -486,16 +488,16 @@ void BattleView::AddObjects(const BattleSnapshot& _state)
   for (const Friend& other : _state.friends)
   {
     // The same ship in another light, so that nobody takes it for their own.
-    const std::int32_t row = WrenRow(other.hasScanner, other.hasRadiator, other.isThrusting ? 1 : 0);
-    objects.push_back({other.position, TextureId::Wren, FacingSlice(other.headingRadians, row), FRIEND_COLOR});
+    objects.push_back(
+      {other.position, TextureId::Wren, FacingSlice(other.headingRadians, other.isThrusting ? 1 : 0), FRIEND_COLOR, other.fitted});
   }
   if (_state.outcome != Outcome::Lost)
   {
     // The full flame flickers, which costs one sprite and keeps the engine alive.
     const std::int32_t flame = IsBlinkOn(_state.elapsedSeconds, 12.0F) ? 2 : 1;
     const CombatShip& ship = _state.ship;
-    const std::int32_t row = WrenRow(ship.hasScanner, ship.hasRadiator, ship.flight.isThrusting ? flame : 0);
-    objects.push_back({ship.flight.position, TextureId::Wren, FacingSlice(ship.flight.headingRadians, row)});
+    objects.push_back({ship.flight.position, TextureId::Wren, FacingSlice(ship.flight.headingRadians, ship.flight.isThrusting ? flame : 0),
+                       Tint{}, ship.fitted});
   }
 
   // What is nearer to the viewer is drawn later.
@@ -504,7 +506,16 @@ void BattleView::AddObjects(const BattleSnapshot& _state)
   {
     const XMINT2& size = PictureSize(object.texture);
     const XMINT2 center = OnScreen(object.position);
-    AddPicture(object.texture, object.slice, {center.x - size.x / 2, center.y - size.y / 2}, object.tint);
+    const XMINT2 topLeft{center.x - size.x / 2, center.y - size.y / 2};
+    AddPicture(object.texture, object.slice, topLeft, object.tint);
+    for (std::size_t i = 0; i < FIND_COUNT; ++i)
+    {
+      const auto kind = static_cast<FindKind>(i);
+      if (object.fitted.Has(kind))
+      {
+        AddPicture(TextureId::WrenFits, FitSlice(kind, object.slice % static_cast<std::uint32_t>(FACING_COUNT)), topLeft, object.tint);
+      }
+    }
   }
 }
 
@@ -687,6 +698,7 @@ bool BattleView::AddEdgeArrow(const XMFLOAT2& _place, std::string_view _name, Ti
     constexpr std::int32_t GROWTH_RIGHT = 160;
     if (edge.x < GROWTH_RIGHT)
     {
+      edge.y = m_holdCount > 0 ? std::max(edge.y, HoldBottom() + MARGIN) : edge.y;
       edge.y = std::min(edge.y, GrowthTop() - MARGIN); // Whoever is after you matters more than what you learned.
     }
     AddCentered(arrow, edge, _tint);
@@ -817,13 +829,13 @@ void BattleView::AddGunArc(const BattleSnapshot& _state)
   // Two dotted lines, as far as the guns reach. What is between them can be hit.
   constexpr float FIRST_UNITS = 40.0F;
   constexpr float STEP_UNITS = 10.0F;
-  constexpr auto DOT_COUNT = static_cast<std::int32_t>((GUN_REACH_UNITS - FIRST_UNITS) / STEP_UNITS);
+  const auto dotCount = static_cast<std::int32_t>((ReachUnits(_state.ship, Ability::Cannon) - FIRST_UNITS) / STEP_UNITS);
   constexpr Tint LINE_COLOR{244, 200, 80, 170};
   const ShipState& flight = _state.ship.flight;
   for (const float side : {-GUN_HALF_ARC_RADIANS, GUN_HALF_ARC_RADIANS})
   {
     const XMVECTOR direction = DirectionOf(flight.headingRadians + side);
-    for (std::int32_t i = 0; i < DOT_COUNT; ++i)
+    for (std::int32_t i = 0; i < dotCount; ++i)
     {
       const float units = FIRST_UNITS + STEP_UNITS * static_cast<float>(i);
       XMFLOAT2 point;
@@ -839,20 +851,20 @@ void BattleView::AddDockLights(const BattleSnapshot& _state)
   {
     return;
   }
-  // A ring of lamps in the plane the ships fly in. They blink when there is something to fit.
+  // A ring of lamps in the plane the ships fly in. They blink when there is something to unload.
   constexpr std::int32_t LAMP_COUNT = 16;
   for (std::int32_t i = 0; i < LAMP_COUNT; ++i)
   {
     const float angle = DirectX::XM_2PI * static_cast<float>(i) / static_cast<float>(LAMP_COUNT);
     const XMINT2 pixel = OnScreen({DOCK_PLACE.x + std::cos(angle) * DOCK_RADIUS_UNITS, DOCK_PLACE.y + std::sin(angle) * DOCK_RADIUS_UNITS});
-    const bool isLit = _state.ship.isLoaded && IsBlinkOn(_state.elapsedSeconds + static_cast<float>(i % 2) * 0.25F, 2.0F);
+    const bool isLit = _state.ship.holdCount > 0 && IsBlinkOn(_state.elapsedSeconds + static_cast<float>(i % 2) * 0.25F, 2.0F);
     AddBar({pixel.x - 1, pixel.y - 1}, 2, 2, isLit ? QUEST_COLOR : QUIET_TEXT_COLOR);
   }
 }
 
 void BattleView::AddScannerArc(const BattleSnapshot& _state)
 {
-  if (!_state.ship.hasScanner || _state.outcome == Outcome::Lost)
+  if (!_state.ship.fitted.Has(FindKind::Scanner) || _state.outcome == Outcome::Lost)
   {
     return;
   }
@@ -877,39 +889,91 @@ void BattleView::AddScannerArc(const BattleSnapshot& _state)
 
 void BattleView::AddPlaces(const BattleSnapshot& _state)
 {
-  if (!HasSalvage(_state.scenario) || _state.outcome != Outcome::Fighting)
+  if (!HasSalvage(_state.scenario) || !IsPlaying(_state))
   {
     return;
   }
   // Yellow is where the task is. The rest stays quiet, but it is always there to go back to.
-  const bool isLoaded = _state.ship.isLoaded;
-  const bool isTaskDone = _state.ship.hasScanner || _state.ship.hasRadiator;
+  const bool isLoaded = _state.ship.holdCount > 0;
   static_cast<void>(AddEdgeArrow(DOCK_PLACE, "Home", isLoaded ? QUEST_COLOR : QUIET_TEXT_COLOR));
-  const Tint tint = isLoaded || isTaskDone ? QUIET_TEXT_COLOR : QUEST_COLOR;
-  if (std::ranges::all_of(_state.finds, [](const Find& _find) { return _find.state == FindState::Unknown; }))
-  {
-    static_cast<void>(AddEdgeArrow(WRECK_PLACE, "Signal", tint));
-    return;
-  }
+  const Tint tint = isLoaded ? QUIET_TEXT_COLOR : QUEST_COLOR;
+  // From far away one arrow for all that is still in the wreck, and from nearby one for each.
+  constexpr float NEAR_UNITS = 230.0F;
+  const auto distanceTo = [](const XMFLOAT2& _a, const XMFLOAT2& _b)
+  { return XMVectorGetX(XMVector2Length(XMVectorSubtract(XMLoadFloat2(&_a), XMLoadFloat2(&_b)))); };
+  const bool isNear = distanceTo(_state.ship.flight.position, WRECK_PLACE) < NEAR_UNITS;
+  const bool isKnown = std::ranges::any_of(_state.finds, [](const Find& _find) { return _find.state != FindState::Unknown; });
   constexpr std::int32_t BELOW = 22;
+  bool isWreckNamed = false;
   for (std::size_t i = 0; i < FIND_COUNT; ++i)
   {
-    if (_state.finds[i].state != FindState::Floating)
+    const Find& find = _state.finds[i];
+    const bool isInWreck =
+      find.state == FindState::Unknown || (find.state == FindState::Floating && distanceTo(find.position, FIND_PLACES[i]) < 1.0F);
+    if (isInWreck && !isNear)
+    {
+      if (!isWreckNamed)
+      {
+        static_cast<void>(AddEdgeArrow(WRECK_PLACE, isKnown ? "Wreck" : "Signal", tint));
+        isWreckNamed = true;
+      }
+      continue;
+    }
+    if (find.state != FindState::Floating)
     {
       continue;
     }
     const std::string_view name = TextOf(static_cast<FindKind>(i)).name;
-    const XMINT2 place = OnScreen(_state.finds[i].position);
-    if (AddEdgeArrow(_state.finds[i].position, name, tint))
+    const XMINT2 place = OnScreen(find.position);
+    if (AddEdgeArrow(find.position, name, tint))
     {
       AddText(Small(), name, {place.x - TextWidth(Small(), name) / 2, place.y + BELOW}, tint);
     }
   }
 }
 
+std::int32_t BattleView::HoldBottom() const noexcept
+{
+  constexpr std::int32_t TOP = 30;
+  constexpr std::int32_t LINE_HEIGHT = 9;
+  return m_holdCount == 0 ? 0 : TOP + (m_holdCount + 1) * LINE_HEIGHT + 6;
+}
+
+void BattleView::AddHold(const BattleSnapshot& _state)
+{
+  if (_state.ship.holdCount == 0 || !IsPlaying(_state))
+  {
+    return;
+  }
+  constexpr std::int32_t TOP = 30;
+  constexpr std::int32_t LEFT = 6;
+  constexpr std::int32_t LINE_HEIGHT = 9;
+  constexpr std::int32_t WIDTH = 142;
+  AddBar({0, TOP}, WIDTH, HoldBottom() - TOP, PANEL_COLOR);
+  AddText(Small(), std::format("Hold {} of {}", _state.ship.holdCount, HOLD_SIZE), {LEFT, TOP + 4}, QUEST_COLOR);
+  AddTextRight(Small(), std::format("shield {:.0f}%", ShieldLeft(_state.ship.holdCount) * 100.0F), {WIDTH - LEFT, TOP + 4}, SHIELD_COLOR);
+  // The last one below, because that is the one that goes first.
+  std::vector<std::size_t> carried;
+  for (std::size_t i = 0; i < FIND_COUNT; ++i)
+  {
+    if (_state.finds[i].state == FindState::Carried)
+    {
+      carried.push_back(i);
+    }
+  }
+  std::ranges::sort(carried, {}, [&](std::size_t _index) { return _state.finds[_index].holdOrder; });
+  std::int32_t y = TOP + 4;
+  for (const std::size_t index : carried)
+  {
+    y += LINE_HEIGHT;
+    AddText(Small(), TextOf(static_cast<FindKind>(index)).name, {LEFT, y}, TEXT_COLOR);
+  }
+  AddTextRight(Small(), "G: drop it", {WIDTH - LEFT, y}, QUIET_TEXT_COLOR);
+}
+
 void BattleView::AddWork(const BattleSnapshot& _state)
 {
-  if (_state.outcome != Outcome::Fighting || !HasSalvage(_state.scenario))
+  if (!HasSalvage(_state.scenario) || !IsPlaying(_state))
   {
     return;
   }
@@ -953,6 +1017,10 @@ void BattleView::AddShipBars(const BattleSnapshot& _state)
   const XMINT2 hull{shield.x, shield.y + 4};
   AddBar(shield, WIDTH, 3, EMPTY_BAR_COLOR);
   AddBar(shield, WholePixel(_state.ship.ShieldFraction() * static_cast<float>(WIDTH)), 3, SHIELD_COLOR);
+  // The part that carries what is in the hold.
+  constexpr Tint TAKEN_COLOR{92, 58, 66, 255};
+  const std::int32_t takenWidth = WIDTH / HOLD_SIZE * _state.ship.holdCount;
+  AddBar({shield.x + WIDTH - takenWidth, shield.y}, takenWidth, 3, TAKEN_COLOR);
   AddBar(hull, WIDTH, 3, EMPTY_BAR_COLOR);
   AddBar(hull, WholePixel(_state.ship.HullFraction() * static_cast<float>(WIDTH)), 3, HULL_COLOR);
   const XMINT2 heat{shield.x, hull.y + 4};
@@ -1386,7 +1454,7 @@ void BattleView::AddMessage(const BattleSnapshot& _state)
     };
     if (isSalvage)
     {
-      lines.push_back({"Hold F: take what is in reach, or fit it at home   G: drop it", TEXT_COLOR});
+      lines.push_back({"Hold F: take what is in reach, or open the hangar at home   G: drop the last one", TEXT_COLOR});
     }
     lines.push_back({"K: what your crew has learned. They get better by doing it", TEXT_COLOR});
     lines.push_back({"F1: start over   F2: be the server   F3: join   F5 F6: delay   F7: loss", QUIET_TEXT_COLOR});
@@ -1394,10 +1462,16 @@ void BattleView::AddMessage(const BattleSnapshot& _state)
   }
   else if (_state.outcome == Outcome::Lost && isSalvage)
   {
-    const bool hasLeftSomething = std::ranges::any_of(_state.finds, [](const Find& _find) { return _find.state == FindState::Floating; });
+    bool hasLeftSomething = false;
+    for (std::size_t i = 0; i < FIND_COUNT; ++i)
+    {
+      const Find& find = _state.finds[i];
+      const bool isMoved = find.position.x != FIND_PLACES[i].x || find.position.y != FIND_PLACES[i].y;
+      hasLeftSomething = hasLeftSomething || (find.state == FindState::Floating && isMoved);
+    }
     lines = {
       {"Your ship is lost. The crew is safe", ENEMY_COLOR},
-      {hasLeftSomething ? "What it carried floats where it fell, and waits for you" : "Nothing is lost but time", TEXT_COLOR},
+      {hasLeftSomething ? "What it had on board floats where it fell. What is in storage is safe" : "Nothing is lost but time", TEXT_COLOR},
       {"R: a new Wren at home", QUIET_TEXT_COLOR},
     };
   }
@@ -1408,7 +1482,7 @@ void BattleView::AddMessage(const BattleSnapshot& _state)
       {hasWon ? "All Raiders destroyed" : "Your ship is lost", hasWon ? QUEST_COLOR : ENEMY_COLOR},
       {std::format("{:.0f} seconds, hull {:.0f}%", _state.elapsedSeconds, _state.ship.HullFraction() * 100.0F), TEXT_COLOR},
       {"The next three: one of your level, one 2 above and one 4 above", TEXT_COLOR},
-      {isSalvage ? "R: from the start, and perhaps the other find   K: skills" : "R: fight again   K: skills", QUIET_TEXT_COLOR},
+      {isSalvage ? "R: the next round. The wreck keeps what you left in it   K: skills" : "R: fight again   K: skills", QUIET_TEXT_COLOR},
     };
   }
   constexpr std::int32_t LINE_HEIGHT = 13;

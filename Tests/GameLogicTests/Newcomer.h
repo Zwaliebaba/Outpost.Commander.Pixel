@@ -35,7 +35,9 @@ public:
     {
       const Game::Contact& target = state.contacts[m_target];
       goal = target.position;
-      isNear = target.state == Game::ContactState::Seen && DistanceBetween(goal, _now.ship.flight.position) < m_wantedUnits;
+      constexpr float WELL_INSIDE_UNITS = 30.0F; // Somebody with a short cannon has read that it is short.
+      const float wantedUnits = std::min(m_wantedUnits, Game::ReachUnits(state.ship, Game::Ability::Cannon) - WELL_INSIDE_UNITS);
+      isNear = target.state == Game::ContactState::Seen && DistanceBetween(goal, _now.ship.flight.position) < wantedUnits;
       command.targetIndex = static_cast<std::uint8_t>(m_target);
       command.fire = true;
       if (m_usesAbilities && target.state == Game::ContactState::Seen)

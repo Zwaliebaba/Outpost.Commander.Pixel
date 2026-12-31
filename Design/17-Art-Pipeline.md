@@ -26,6 +26,7 @@ blender --background Art\Wren.blend --python Tools\RenderSprites.py
 | Nose along +X, up is +Z, 1 unit | 1 pixel along the X axis on screen |
 | Name of a material | A row of five colors in `Palette.json`. Any other name is refused |
 | A collection called "Frame ..." | One row of pictures, such as engines off, small flame, full flame |
+| A collection called "Fit ..." | One row in a second file, `WrenFits.dds`, with only the pixels that this item changes. The game draws it on top of the ship |
 | Resolution of the render | Size of one picture |
 
 The scene has a camera that shows roughly what the game will show. The tool does not use Blender's own renderer. It reads the geometry, modifiers included, and shoots nine rays per pixel, so there is no smoothing to switch off and the same model always gives the same bytes. **It ignores image textures and shader nodes.** At 60 pixels a material per face is enough; for the large outpost that may turn out too little.

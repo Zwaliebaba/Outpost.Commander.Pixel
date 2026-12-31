@@ -39,6 +39,10 @@ constexpr float BURNER_HEAT = 14.0F;
 constexpr float JAM_HEAT = 15.0F; // The price of a jam at nothing.
 constexpr float SHIELD_PER_VENTED_HEAT = 0.4F;
 
+constexpr float RADIATOR_CANNON_FACTOR = 0.8F; // A cool barrel loads faster.
+constexpr float SHORT_CANNON_DAMAGE = 1.4F;
+constexpr float SHORT_CANNON_REACH_UNITS = 140.0F;
+
 constexpr float COOLING_PER_SECOND = 6.0F;
 constexpr float REST_COOLING_PER_SECOND = 26.0F;
 constexpr float RADIATOR_COOLING_PER_SECOND = 9.0F;
@@ -56,7 +60,7 @@ FiredShot ShotAt(const CombatShip& _ship, const AimTarget& _target, ShotKind _ki
   FiredShot fired;
   fired.shot.kind = _kind;
   fired.damage = _damage;
-  const float aside = _kind == ShotKind::Cannon && _ship.hasScanner ? FLANK_UNITS : 0.0F;
+  const float aside = _kind == ShotKind::Cannon && _ship.fitted.Has(FindKind::Scanner) ? FLANK_UNITS : 0.0F;
   const XMVECTOR gun = XMVectorMultiplyAdd(XMVector2Orthogonal(direction), XMVectorReplicate(aside), here);
   XMStoreFloat2(&fired.shot.position, XMVectorMultiplyAdd(direction, XMVectorReplicate(CombatShip::RADIUS_UNITS), gun));
   XMStoreFloat2(&fired.shot.velocity, XMVectorScale(direction, _unitsPerSecond));
@@ -100,9 +104,8 @@ void Use(CombatShip& _ship, Ability _ability, const std::optional<AimTarget>& _t
 void FireCannon(CombatShip& _ship, const AimTarget& _target, std::vector<FiredShot>& _fired)
 {
   AbilityState& state = _ship.abilities;
-  const float damage = CANNON_DAMAGE * SkillFactor(_ship.progress, Skill::Cannon);
-  _fired.push_back(ShotAt(_ship, _target, ShotKind::Cannon, CANNON_UNITS_PER_SECOND, damage));
-  _ship.cannonSeconds = CANNON_SECONDS * (_ship.hasScanner ? FLANK_CANNON_FACTOR : 1.0F) * (_ship.isOverheated ? OVERHEATED_FACTOR : 1.0F);
+  _fired.push_back(ShotAt(_ship, _target, ShotKind::Cannon, CANNON_UNITS_PER_SECOND, CannonDamage(_ship)));
+  _ship.cannonSeconds = CannonSeconds(_ship);
   _ship.sinceShotSeconds = 0.0F;
   state.last = Ability::Cannon;
   state.aimPoints = std::min<std::uint8_t>(MAX_AIM_POINTS, static_cast<std::uint8_t>(state.aimPoints + 1));
@@ -111,14 +114,19 @@ void FireCannon(CombatShip& _ship, const AimTarget& _target, std::vector<FiredSh
 
 } // namespace
 
-TargetProblem FindTargetProblem(const CombatShip& _ship, const std::optional<AimTarget>& _target) noexcept
+float ReachUnits(const CombatShip& _ship, Ability _ability) noexcept
+{
+  return _ability == Ability::Cannon && _ship.fitted.Has(FindKind::ShortCannon) ? SHORT_CANNON_REACH_UNITS : GUN_REACH_UNITS;
+}
+
+TargetProblem FindTargetProblem(const CombatShip& _ship, Ability _ability, const std::optional<AimTarget>& _target) noexcept
 {
   if (!_target.has_value())
   {
     return TargetProblem::NoTarget;
   }
   const XMVECTOR offset = XMVectorSubtract(XMLoadFloat2(&_target->position), XMLoadFloat2(&_ship.flight.position));
-  if (XMVectorGetX(XMVector2Length(offset)) > GUN_REACH_UNITS)
+  if (XMVectorGetX(XMVector2Length(offset)) > ReachUnits(_ship, _ability))
   {
     return TargetProblem::TooFar;
   }
@@ -142,6 +150,18 @@ float WaitSeconds(const CombatShip& _ship, Ability _ability) noexcept
   }
 }
 
+float CannonDamage(const CombatShip& _ship) noexcept
+{
+  return CANNON_DAMAGE * SkillFactor(_ship.progress, Skill::Cannon) *
+         (_ship.fitted.Has(FindKind::ShortCannon) ? SHORT_CANNON_DAMAGE : 1.0F);
+}
+
+float CannonSeconds(const CombatShip& _ship) noexcept
+{
+  return CANNON_SECONDS * (_ship.fitted.Has(FindKind::Scanner) ? FLANK_CANNON_FACTOR : 1.0F) *
+         (_ship.fitted.Has(FindKind::Radiator) ? RADIATOR_CANNON_FACTOR : 1.0F) * (_ship.isOverheated ? OVERHEATED_FACTOR : 1.0F);
+}
+
 float VentedShield(const CombatShip& _ship) noexcept
 {
   // As a part of the whole shield, so a stronger one is not harder to fill.
@@ -162,11 +182,12 @@ bool StepShipAbilities(CombatShip& _ship, const BattleCommand& _command, const s
     *seconds = std::max(0.0F, *seconds - TICK_SECONDS);
   }
   _ship.sinceShotSeconds += TICK_SECONDS;
-  const float cooling = _ship.hasRadiator ? RADIATOR_COOLING_PER_SECOND : COOLING_PER_SECOND;
-  const float restCooling = _ship.hasRadiator ? RADIATOR_REST_COOLING_PER_SECOND : REST_COOLING_PER_SECOND;
+  const bool hasRadiator = _ship.fitted.Has(FindKind::Radiator);
+  const float cooling = hasRadiator ? RADIATOR_COOLING_PER_SECOND : COOLING_PER_SECOND;
+  const float restCooling = hasRadiator ? RADIATOR_REST_COOLING_PER_SECOND : REST_COOLING_PER_SECOND;
   Cool(_ship, _ship.sinceShotSeconds > REST_AFTER_SECONDS ? restCooling : cooling);
 
-  const TargetProblem problem = FindTargetProblem(_ship, _target);
+  const TargetProblem problem = FindTargetProblem(_ship, Ability::Lance, _target); // The same for all but the cannon.
   const bool canReach = problem == TargetProblem::None;
   const bool isJamming =
     _command.pressedAbility == Ability::Jam && (canReach || problem == TargetProblem::BesideNose) && state.jamSeconds <= 0.0F;
@@ -186,7 +207,8 @@ bool StepShipAbilities(CombatShip& _ship, const BattleCommand& _command, const s
     Use(_ship, state.queued, _target, _fired);
     state.queuedSeconds = 0.0F;
   }
-  if (_command.fire && _target.has_value() && canReach && _ship.cannonSeconds <= 0.0F)
+  if (_command.fire && _target.has_value() && FindTargetProblem(_ship, Ability::Cannon, _target) == TargetProblem::None &&
+      _ship.cannonSeconds <= 0.0F)
   {
     FireCannon(_ship, *_target, _fired);
   }

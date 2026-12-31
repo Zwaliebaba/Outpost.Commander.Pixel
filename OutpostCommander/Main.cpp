@@ -6,6 +6,7 @@
 #include "GameSounds.h"
 #include "GameTextures.h"
 #include "GraphicsHelpers.h"
+#include "HangarView.h"
 #include "Helm.h"
 #include "LogFile.h"
 #include "Selection.h"
@@ -101,6 +102,21 @@ void AddPresses(const Neuron::Window& _window, const Game::Helm& _helm, const Ga
   _command.work = _held.work;
   _command.drop = _command.drop || _window.WasKeyPressed('G');
   _command.restart = _command.restart || _window.WasKeyPressed('R');
+}
+
+Game::HangarInput ReadHangarInput(const Neuron::Window& _window, const DirectX::XMINT2& _mousePixel, float _frameSeconds) noexcept
+{
+  Game::HangarInput input;
+  input.goesUp = _window.WasKeyPressed(VK_UP);
+  input.goesDown = _window.WasKeyPressed(VK_DOWN);
+  input.confirms = _window.WasKeyPressed(VK_RETURN);
+  input.leaves = _window.WasKeyPressed(VK_ESCAPE) || _window.WasKeyPressed('W');
+  if (_window.WasKeyPressed(VK_LBUTTON))
+  {
+    input.clickPixel = _mousePixel;
+  }
+  input.frameSeconds = _frameSeconds;
+  return input;
 }
 
 /// Every key that went down in this frame, for the log. Also those that do nothing, because then somebody expected something of them.
@@ -333,6 +349,8 @@ void Play(HINSTANCE _instance)
   Game::BattleSounds sounds;
   Game::Helm helm;
   Game::Selection selection;
+  Game::HangarView hangar;
+  view.ShowHangar(hangar);
   float logNoteSeconds = 0.0F;   // As long as this lasts, it says where the log is.
   float leavingSeconds = 0.0F;   // As long as this lasts, a second Esc closes the game.
   Game::BattleSnapshot snapshot; // As it was drawn last, because that is what the commander answers to.
@@ -364,11 +382,13 @@ void Play(HINSTANCE _instance)
     held.aimPosition = view.WorldBelow(mousePixel);
     std::vector<std::string> notes;
     leavingSeconds = std::max(0.0F, leavingSeconds - frameSeconds);
-    const bool usesWeapon = !isTyping && (window.WasKeyPressed('2') || window.WasKeyPressed('3'));
-    helm.Step(snapshot, {.switchesAttack = !isTyping && window.WasKeyPressed('1'),
+    // In the hangar no key flies or fights.
+    const bool isAway = isTyping || hangar.IsOpen();
+    const bool usesWeapon = !isAway && (window.WasKeyPressed('2') || window.WasKeyPressed('3'));
+    helm.Step(snapshot, {.switchesAttack = !isAway && window.WasKeyPressed('1'),
                          .usesWeapon = usesWeapon,
-                         .holdsRight = !isTyping && window.IsKeyDown(VK_RBUTTON),
-                         .keys = isTyping ? Game::FlightInput{} : ReadInput(window),
+                         .holdsRight = !isAway && window.IsKeyDown(VK_RBUTTON),
+                         .keys = isAway ? Game::FlightInput{} : ReadInput(window),
                          .targetIndex = selection.ContactIndex(),
                          .mousePlace = held.aimPosition});
     if (isTyping)
@@ -383,8 +403,18 @@ void Play(HINSTANCE _instance)
       }
       isTyping = !window.WasKeyPressed(VK_RETURN) && !window.WasKeyPressed(VK_ESCAPE);
     }
+    else if (hangar.IsOpen())
+    {
+      held.aimPosition = helm.AimPosition();
+      const std::uint8_t changedBefore = command.changedFind; // No tick may have heard it yet.
+      const std::uint8_t changedFind = hangar.Step(snapshot, ReadHangarInput(window, mousePixel, frameSeconds));
+      command = held;
+      command.changedFind = changedFind != Game::NO_FIND ? changedFind : changedBefore;
+      showsSkills = false;
+    }
     else
     {
+      static_cast<void>(hangar.Step(snapshot, {})); // It opens by itself when the server lets the ship in.
       // Whoever wants to fight and has selected nobody means the nearest one.
       Game::SelectionInput wish{.wantsNext = window.WasKeyPressed(VK_TAB),
                                 .wantsNearest = usesWeapon || window.WasKeyPressed('1') || window.WasKeyPressed('E'),
@@ -429,7 +459,7 @@ void Play(HINSTANCE _instance)
     }
     session.Advance(frameSeconds, command, held);
     snapshot = session.Picture(frameSeconds);
-    commanderFile.Keep(session.Learned());
+    commanderFile.Keep(session.Record());
     std::ranges::move(session.Notes(), std::back_inserter(notes));
     log.Step(snapshot, {.pressed = pressedKeys,
                         .held = HeldKeys(window),
@@ -469,7 +499,7 @@ void Play(HINSTANCE _instance)
     graphics.EndFrame();
     presenter.Present();
   }
-  commanderFile.Finish(session.Learned());
+  commanderFile.Finish(session.Record());
   log.Summarize();
   logFile.Write(log.TakeLines());
   graphics.WaitUntilIdle(); // Everything above dies here, and the GPU may still be reading it.

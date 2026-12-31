@@ -94,6 +94,7 @@
     <ClCompile Include="AbilityTextsTests.cpp" />
     <ClCompile Include="FightLogTests.cpp" />
     <ClCompile Include="GrowthTests.cpp" />
+    <ClCompile Include="HangarTests.cpp" />
     <ClCompile Include="SelectionTests.cpp" />
     <ClCompile Include="BattleSoundsTests.cpp" />
   </ItemGroup>
@@ -139,6 +140,10 @@
     </Content>
     <Content Include="..\..\OutpostCommander\Assets\Textures\Wren.dds">
       <Link>Assets\Textures\Wren.dds</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\OutpostCommander\Assets\Textures\WrenFits.dds">
+      <Link>Assets\Textures\WrenFits.dds</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <Content Include="..\..\OutpostCommander\Assets\Textures\Freighter.dds">

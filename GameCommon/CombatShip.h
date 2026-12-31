@@ -3,6 +3,7 @@
 #include "FlightModel.h"
 #include "Progress.h"
 #include "RockField.h"
+#include "Salvage.h"
 
 #include <DirectXMath.h>
 
@@ -31,6 +32,7 @@ enum class Ability : std::uint8_t
 inline constexpr std::size_t ABILITY_COUNT = 5; // Without None.
 
 inline constexpr std::uint8_t NO_TARGET = 255;
+inline constexpr std::uint8_t NO_FIND = 255;
 
 /// Everything the client tells the server. To turn, the ship is told a place to point at, whatever key or mouse chose it.
 struct BattleCommand
@@ -39,13 +41,14 @@ struct BattleCommand
   DirectX::XMFLOAT2 aimPosition{}; // In the world.
   bool fire = false;               // The attack is on: the cannon fires by itself at the target.
   bool burst = false;              // Out of the way, to the side the ship is told to go.
-  bool work = false;               // Held: the ship brakes, and the crew takes or fits what is in reach.
-  bool drop = false;               // What is on board. At once.
+  bool work = false;               // Held: the ship brakes, and the crew takes what is in reach, or enters the hangar.
+  bool drop = false;               // What was taken last. At once.
   bool restart = false;
 
   std::uint8_t targetIndex = NO_TARGET;   // The number of the contact that is selected.
   bool isConsidering = false;             // The scanner looks closer at the selected contact.
   Ability pressedAbility = Ability::None; // In this tick. It is remembered for a moment when it comes a little early.
+  std::uint8_t changedFind = NO_FIND;     // In the hangar: the number of the find to put on the ship, or to take off it.
 };
 
 enum class HeatState : std::uint8_t
@@ -103,15 +106,18 @@ struct CombatShip
   float sinceBurstSeconds = 1000.0F;
   DirectX::XMFLOAT2 burstVelocity{};
   float sinceHurtSeconds = 1000.0F;
-  bool isLoaded = false;    // Something heavy is on board.
-  bool hasScanner = false;  // On the nose. The cannon sits on the flank then, and loads slower.
-  bool hasRadiator = false; // On the spine. It cools, and it shows from far away.
+  std::uint8_t holdCount = 0; // Finds in the hold. Each makes the ship slower and takes a part of the shield.
+  FindSet fitted;             // At most one at each place.
   AbilityState abilities;
   Progress progress; // Of its commander. It is here because it changes what the ship can do.
 
   [[nodiscard]] float FullHull() const noexcept;
+  /// With what the hold leaves of it.
   [[nodiscard]] float FullShield() const noexcept;
+  /// With an empty hold.
+  [[nodiscard]] float WholeShield() const noexcept;
   [[nodiscard]] float HullFraction() const noexcept;
+  /// Of the whole shield, so what the hold takes shows as missing.
   [[nodiscard]] float ShieldFraction() const noexcept;
   [[nodiscard]] float HeatFraction() const noexcept;
   [[nodiscard]] HeatState Heat() const noexcept;
@@ -133,6 +139,9 @@ struct FiredShot
   Shot shot;
   float damage = 0.0F;
 };
+
+/// How this ship flies, with what is in its hold and what is fitted to it.
+[[nodiscard]] FlightTuning TuningOf(const CombatShip& _ship) noexcept;
 
 /// Plays one tick of flying: the engines, the burst, the rocks, and the repairs of the crew.
 void StepShipFlight(CombatShip& _ship, const BattleCommand& _command, std::span<const Rock> _rocks) noexcept;

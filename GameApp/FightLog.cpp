@@ -3,6 +3,7 @@
 #include "FightLog.h"
 
 #include "Obstacles.h"
+#include "SalvageTexts.h"
 #include "SkillTexts.h"
 
 #include <format>
@@ -95,6 +96,7 @@ void FightLog::Step(const BattleSnapshot& _state, const LogFrame& _frame)
     }
   }
   StepProgress(_state);
+  StepFinds(_state);
   if (_frame.targetIndex != m_targetBefore)
   {
     Note(std::format("SELECT   {}", DescribeTarget(_state, _frame.targetIndex)));
@@ -166,6 +168,20 @@ void FightLog::StepProgress(const BattleSnapshot& _state)
     if (now.skills[i].points != before.skills[i].points)
     {
       Note(std::format("SKILL    {} {} of {}", TextOf(static_cast<Skill>(i)).name, now.skills[i].points, SkillLimitAt(now.level)));
+    }
+  }
+}
+
+void FightLog::StepFinds(const BattleSnapshot& _state)
+{
+  constexpr std::array<std::string_view, 5> NAMES{"back in the wreck", "floats", "in the hold", "in storage", "on the ship"};
+  for (std::size_t i = 0; i < FIND_COUNT; ++i)
+  {
+    const FindState now = _state.finds[i].state;
+    if (now != m_before.finds[i].state)
+    {
+      Note(std::format("FIND     {}: {}. {} in the hold, shield up to {:.0f}", TextOf(static_cast<FindKind>(i)).name,
+                       NAMES[static_cast<std::size_t>(now)], _state.ship.holdCount, _state.ship.FullShield()));
     }
   }
 }

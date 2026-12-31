@@ -30,6 +30,9 @@
     <ClInclude Include="Canvas.h">
       <Filter>View</Filter>
     </ClInclude>
+    <ClInclude Include="HangarView.h">
+      <Filter>View</Filter>
+    </ClInclude>
     <ClInclude Include="AbilityTexts.h">
       <Filter>View</Filter>
     </ClInclude>
@@ -67,6 +70,9 @@
       <Filter>View</Filter>
     </ClCompile>
     <ClCompile Include="Canvas.cpp">
+      <Filter>View</Filter>
+    </ClCompile>
+    <ClCompile Include="HangarView.cpp">
       <Filter>View</Filter>
     </ClCompile>
     <ClCompile Include="SalvageTexts.cpp">

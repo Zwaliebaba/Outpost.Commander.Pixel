@@ -25,16 +25,28 @@ inline Game::Progress ProgressAt(int _level, float _learnedFraction)
   return progress;
 }
 
+/// What a ship wears.
+inline Game::Belongings Wearing(std::initializer_list<Game::FindKind> _kinds)
+{
+  Game::Belongings belongings;
+  for (const Game::FindKind kind : _kinds)
+  {
+    belongings.fitted.Add(kind);
+  }
+  return belongings;
+}
+
 struct RoundResult
 {
   bool isWon = false;
-  Game::Progress progress; // Afterwards.
+  float reachableFraction = 0.0F; // Of the time after the first hit in which some Raider is seen: the cannon could fire at the target.
+  Game::Progress progress;        // Afterwards.
 };
 
 /// A Newcomer against three Raiders that are so many levels above. Each seed reacts at another speed, because at one speed the share of the
 /// fights that are won jumps with every small change.
 inline RoundResult PlayRound(const Game::Progress& _progress, const Game::Battle::LevelsAbove& _levelsAbove, std::uint32_t _seed,
-                             KeyHabit _habit = KeyHabit::Chooses)
+                             KeyHabit _habit = KeyHabit::Chooses, const Game::Belongings& _belongings = {})
 {
   constexpr std::uint32_t LIMIT_TICKS = 240 * Game::TICKS_PER_SECOND;
   constexpr float FASTEST_SECONDS = 0.4F;
@@ -45,9 +57,12 @@ inline RoundResult PlayRound(const Game::Progress& _progress, const Game::Battle
   const float reactionSeconds =
     FASTEST_SECONDS + SLOWER_SECONDS * static_cast<float>(_seed * STEP % PART_COUNT) / static_cast<float>(PART_COUNT - 1);
   Game::Battle battle(Game::Scenario::FightOnly, std::nullopt, _levelsAbove);
-  battle.Introduce(battle.Join().value_or(0), _progress);
+  battle.Introduce(battle.Join().value_or(0), _progress, _belongings);
   Newcomer newcomer(_seed + 11, reactionSeconds, _habit == KeyHabit::Chooses);
   Game::BattleSnapshot state = battle.Snapshot(0);
+  bool hasHit = false;
+  std::uint32_t fightTicks = 0;
+  std::uint32_t reachTicks = 0;
   for (std::uint32_t tick = 0; tick < LIMIT_TICKS && state.outcome <= Game::Outcome::Fighting; ++tick)
   {
     std::array<Game::BattleCommand, Game::MAX_COMMANDERS> commands{newcomer.Decide(state, ROCKS)};
@@ -59,18 +74,28 @@ inline RoundResult PlayRound(const Game::Progress& _progress, const Game::Battle
     }
     battle.Step(commands);
     state = battle.Snapshot(0);
+    if (commands[0].targetIndex < Game::RAIDER_COUNT && state.contacts[commands[0].targetIndex].state == Game::ContactState::Seen)
+    {
+      const Game::Contact& target = state.contacts[commands[0].targetIndex];
+      const Game::AimTarget aim{target.position, target.velocity};
+      hasHit = hasHit || target.hullFraction < 1.0F;
+      fightTicks += hasHit ? 1 : 0;
+      reachTicks += hasHit && Game::FindTargetProblem(state.ship, Game::Ability::Cannon, aim) == Game::TargetProblem::None ? 1 : 0;
+    }
   }
-  return {.isWon = state.outcome == Game::Outcome::Won, .progress = state.ship.progress};
+  return {.isWon = state.outcome == Game::Outcome::Won,
+          .reachableFraction = static_cast<float>(reachTicks) / static_cast<float>(std::max<std::uint32_t>(fightTicks, 1)),
+          .progress = state.ship.progress};
 }
 
 /// How many of a hundred rounds are won.
 inline int PercentWon(const Game::Progress& _progress, const Game::Battle::LevelsAbove& _levelsAbove, std::uint32_t _roundCount,
-                      KeyHabit _habit = KeyHabit::Chooses)
+                      KeyHabit _habit = KeyHabit::Chooses, const Game::Belongings& _belongings = {})
 {
   std::uint32_t wonCount = 0;
   for (std::uint32_t i = 0; i < _roundCount; ++i)
   {
-    wonCount += PlayRound(_progress, _levelsAbove, i, _habit).isWon ? 1 : 0;
+    wonCount += PlayRound(_progress, _levelsAbove, i, _habit, _belongings).isWon ? 1 : 0;
   }
   return static_cast<int>(wonCount * 100 / _roundCount);
 }

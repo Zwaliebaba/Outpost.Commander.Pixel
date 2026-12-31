@@ -1,6 +1,6 @@
 # Finds: carry many, use a few
 
-Status: 31 December 2026. **Decided by Stefan: carry four finds and use three, where each find on board takes part of the shield, built after levels 1 to 5.** The nine finds and the other numbers are proposed, and nothing is built yet. He asked for this after playing: now you carry one find and have to swap it for another. The way of fighting does not change. It builds on [08-First-Hour.md](08-First-Hour.md) and on the levels in [23-Levels-and-Skills.md](23-Levels-and-Skills.md).
+Status: 31 December 2026. **Decided by Stefan: carry four finds and use three, where each find on board takes part of the shield, built after levels 1 to 5.** Step 1 is built, with six of the nine finds; [what was built](#what-was-built) says where it differs from the plan below. The finds and the other numbers are proposed. He asked for this after playing: now you carry one find and have to swap it for another. The way of fighting does not change. It builds on [08-First-Hour.md](08-First-Hour.md) and on the levels in [23-Levels-and-Skills.md](23-Levels-and-Skills.md).
 
 ## The short answer
 
@@ -74,7 +74,7 @@ The third has to be a Ram. A Lurker hits so softly that the newcomer beats one s
 | | **Prow plate** | Hits from the front do 15% less | You turn a quarter slower | +0.8 | 100% |
 | | **Short cannon** | The cannon does 40% more | It reaches 140 units instead of 250 | +0.1 | 100% |
 | **Spine** | **Heat radiator** *(in the game, changed)* | Cools faster, and the cannon loads a fifth faster | You are seen from a third further away | +0.2 | 97% |
-| | **Deep shield** | The shield holds twice as much | It no longer fills by itself, only with Vent | +0.4 | **0%** |
+| | **Deep shield** | The shield holds 40 more | It no longer fills by itself, only with Vent | +0.4 | **0%** |
 | | **Heat store** | Raiders see you as cold until you are hot | You cool half as fast | +0.2 | 3% |
 | **Stern** | **Afterburner** | A quarter faster | W makes heat | +0.1 | 33% |
 | | **Decoy** | A burst leaves a hot spot behind that Raiders aim at | The burst costs twice as much heat | not measured | |
@@ -103,7 +103,7 @@ Some combinations matter without being explained. The Heat store keeps you hot e
 
 The rules that keep them apart:
 
-1. **One find is worth at most one level, and the best three together at most two.** Measured at level 1: 1.0. At level 5: 1.3. At level 20: 1.9, because a high Shields skill counts on the Deep shield as well. That is just inside, and the first number to watch.
+1. **One find is worth at most one level, and the best three together at most two.** Measured as built: 1.0 at level 1, 0.9 at level 5 and 1.5 at level 20. In the plan the Deep shield doubled the shield. With a high Shields skill that made it worth 1.2 levels alone and 2.2 in a set, so now it adds 40, which is the same at level 1.
 2. **A find changes the ship, never a skill or its limit.** So it does not speed up practice.
 3. **The odds in the window count your finds and your hold.** They add or take away what the table says. A Raider that is an *even fight* with an empty hold can be *leave now* with a full one, and you see that before you take the next find.
 4. **In a group** the stronger commander is lowered to three levels above the lowest. Finds stay as they are, because they are worth less than that.
@@ -145,6 +145,42 @@ The rules that keep them apart:
 - A script with real keys in the real game takes two finds, brings them home, changes one, and has the same set after a restart.
 
 **What would prove it wrong:** you always take everything, or you put on three finds once and never open the hangar again.
+
+## What was built
+
+Step 1, on 31 December 2026. How it is made is in [ADR-018](ADR/ADR-018-finds-storage-and-hangar.md), and how to play it in [13-First-Test.md](13-First-Test.md).
+
+![The hangar in the game](Images/hangar-test.png)
+
+![Two finds on board, and the Lurker that heard the first](Images/hold-test.png)
+
+**What differs from the plan:**
+
+- **The Deep shield adds 40** instead of doubling the shield, for the reason above.
+- **The hangar opens after one second of F,** and compares the ship with and without the selected find in numbers. Two clicks do the same as Enter.
+- **The third Raider keeps the round open.** Whoever goes home with two finds has met two Raiders. The last one comes with the third find, now or on the next trip. When nothing is left to take, all three wait at their posts.
+- **After the last Raider the world keeps going** until R, so what is still outside can be fetched. R starts the next round: the wreck again has everything that you do not own.
+- **What still floats when you close the game lies in the wreck again** the next time. Nothing is lost for good, and the file only knows what is at home or on the ship.
+
+**What it is worth, in levels.** The newcomer of the tests, 60 fights for each difference in level:
+
+| | Level 1 | Level 5 | Level 20 | Wins with only the automatic attack, same level |
+|---|---|---|---|---|
+| Nothing fitted | 0 | 0 | 0 | 38 to 48% |
+| Focused scanner | −0.1 | −0.4 | −0.2 | 12 to 35% |
+| Prow plate | +0.6 | +0.6 | +0.7 | 97 to 100% |
+| Short cannon | +0.2 | 0 | +0.1 | 100% |
+| Heat radiator | +0.1 | 0 | +0.4 | 78 to 100% |
+| Deep shield | +0.4 | +0.3 | +0.5 | 0 to 2% |
+| Afterburner | 0 | −0.2 | +0.2 | 18 to 30% |
+| Best set of three | +1.0 | +0.9 | +1.5 | |
+| One, two, three, four in the hold | −0.3, −1.0, −1.6, −2.1 | −0.6, −1.2, −2.0, −2.9 | −0.6, −1.1, −1.5, −2.9 | |
+
+**Whoever hurries** and never fights brings home one, two or three finds every time, with about 2.5 hits for three. With four, half of the ships are lost. The next find is on board 4.2 and 8.2 seconds after the first, and the Raider that heard it is within 250 units after 2.4 and 5.6 to 6 seconds.
+
+**Three checks are not met.** The Afterburner makes the automatic attack alone win 18 to 30% instead of at least 30%, because its heat slows the cannon. A few odd sets, such as Short cannon with Deep shield and Afterburner, cost 0.4 to 0.6 levels at level 5, where one find may cost half a level. And at level 20 the fourth find costs 1.4 levels instead of 0.9. I left all three: they punish a choice, and nobody has to make it.
+
+**The Focused scanner is the weakest find,** also in the hangar: the numbers only show what it costs. What it gives is a cold Raider seen in time, and that no number shows. If nobody ever puts it on, it needs more than a sentence.
 
 ## How it was measured
 

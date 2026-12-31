@@ -223,9 +223,9 @@ public:
     const Neuron::Image& image = textures.images[static_cast<std::size_t>(Game::TextureId::Interface)];
     const Game::Alphabet alphabet = Game::MeasureAlphabet(image, Game::SMALL_GLYPH_FIRST, 2);
     constexpr std::int32_t WIDTH_PIXELS = 420; // Leaves the corners of the screen free.
-    for (const Game::FindKind kind : {Game::FindKind::Scanner, Game::FindKind::Radiator})
+    for (std::size_t i = 0; i < Game::FIND_COUNT; ++i)
     {
-      const Game::FindText& text = Game::TextOf(kind);
+      const Game::FindText& text = Game::TextOf(static_cast<Game::FindKind>(i));
       Assert::IsTrue(!text.name.empty() && Game::TextWidth(alphabet, text.gain) <= WIDTH_PIXELS &&
                      Game::TextWidth(alphabet, text.cost) <= WIDTH_PIXELS);
     }
@@ -259,11 +259,22 @@ public:
     state.finds[0] = {.state = Game::FindState::Floating, .position = Game::FIND_PLACES[0]};
     Assert::IsTrue(Game::WorkPrompt(state) == "Hold F: take it");
     Assert::IsTrue(Game::FindToExplain(state) == std::optional{Game::FindKind::Scanner});
-    state.ship.isLoaded = true;
-    Assert::IsTrue(Game::WorkPrompt(state) == "Hold F: swap");
+    state.ship.holdCount = Game::HOLD_SIZE;
+    Assert::IsTrue(Game::WorkPrompt(state) == "The hold is full. G drops the last one");
+    Assert::IsTrue(Game::QuestText(state) == "Bring them home");
+    state.ship.holdCount = 1;
+    Assert::IsTrue(Game::QuestText(state) == "Take another, or bring them home");
     state.ship.flight.position = Game::DOCK_PLACE;
-    Assert::IsTrue(Game::WorkPrompt(state) == "Hold F: fit it");
-    Assert::IsTrue(Game::QuestText(state) == "Bring it home");
+    Assert::IsTrue(Game::WorkPrompt(state) == "Hold F: unload");
+    state.ship.holdCount = 0;
+    Assert::IsTrue(Game::WorkPrompt(state).empty());
+    state.finds[0].state = Game::FindState::Stored;
+    Assert::IsTrue(Game::WorkPrompt(state) == "Hold F: hangar");
+    Assert::IsTrue(Game::QuestText(state) == "Search the wreck  5 left");
+    state.finds[1] = {.state = Game::FindState::Floating, .position = {300.0F, 300.0F}};
+    Assert::IsTrue(Game::QuestText(state) == "Fetch what you left behind  1");
+    state.outcome = Game::Outcome::Lost;
+    Assert::IsTrue(Game::WorkPrompt(state).empty());
   }
 
   TEST_METHOD(AnExplosionGivesLightUntilItIsOver)

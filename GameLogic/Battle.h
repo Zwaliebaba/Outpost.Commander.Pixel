@@ -17,9 +17,10 @@
 namespace Game
 {
 
-/// The first test: up to four commanders between the rocks, a wreck to empty, and three Raiders. One comes when the first find is taken,
-/// the other two when it is fitted. Without the salvage, all three are there from the start. Every round brings three new ones: one of the
-/// level of the commander and two above it, so there is always something to choose.
+/// The first test: up to four commanders between the rocks, a wreck to empty, and three Raiders. Each find that is taken from the wreck
+/// calls one of them there, the next one always stronger. When there is nothing left to take, those that did not come yet wait between the
+/// rocks. Without the salvage, all three are there from the start. Every round brings three new ones: one of the level of the commander and
+/// two above it, so there is always something to choose.
 class Battle
 {
 public:
@@ -34,8 +35,9 @@ public:
   /// Gives a new commander a ship. Returns their place in the list of commands, or nothing when the fight is full.
   [[nodiscard]] std::optional<std::size_t> Join();
   void Leave(std::size_t _index) noexcept;
-  /// How far a commander had come before this fight. Before the first key the Raiders of the round are chosen again to suit them.
-  void Introduce(std::size_t _index, const Progress& _progress);
+  /// How far a commander had come before this fight, and what they own. Before the first key the Raiders of the round are chosen again to
+  /// suit them.
+  void Introduce(std::size_t _index, const Progress& _progress, const Belongings& _belongings = {});
 
   /// Plays one tick. The command of a place where nobody sits is ignored.
   void Step(std::span<const BattleCommand, MAX_COMMANDERS> _commands);
@@ -82,10 +84,14 @@ private:
   void AnswerRestart(std::size_t _index);
   void GiveNewShip(std::size_t _index);
   void EndIfOver();
-  /// The cable, the bench, and which Raiders that calls.
+  /// The cable, the hangar, and which Raiders that calls.
   void StepSalvage(std::size_t _index, const BattleCommand& _command);
-  void CallRam(const DirectX::XMFLOAT2& _place);
-  void CallLurkers();
+  /// The next Raider of a round with salvage. It comes to where somebody took something, or waits between the rocks when nobody did.
+  void CallRaider(const DirectX::XMFLOAT2* _place);
+  /// The nearest place to come from, on the side of home, that nobody can see.
+  [[nodiscard]] DirectX::XMFLOAT2 EntranceTo(const DirectX::XMFLOAT2& _place) const noexcept;
+  [[nodiscard]] bool IsFarFromAll(const DirectX::XMFLOAT2& _place) const noexcept;
+  void PlaceFighters();
   /// The Raider that the commander selected, when they see it.
   [[nodiscard]] std::optional<AimTarget> SelectedTarget(const Commander& _commander, const BattleCommand& _command) const noexcept;
   void StepAbilities(std::size_t _index, const BattleCommand& _command);
@@ -99,8 +105,8 @@ private:
   void PointAtTarget(LiveShot& _live) const noexcept;
   [[nodiscard]] bool Hit(const LiveShot& _live);
   [[nodiscard]] bool HitRaider(const LiveShot& _live, std::size_t _raiderIndex);
-  /// By a Raider. The damage is that of level 1.
-  void HurtShip(std::size_t _index, std::size_t _raiderIndex, float _damage) noexcept;
+  /// By a Raider, from the side of a place. The damage is that of level 1.
+  void HurtShip(std::size_t _index, std::size_t _raiderIndex, float _damage, const DirectX::XMFLOAT2& _from) noexcept;
   [[nodiscard]] int LevelsAboveOf(std::size_t _raiderIndex, const Commander& _commander) const noexcept;
   /// Something that counts as practice was done to a Raider, or by it.
   void Practice(Commander& _commander, std::size_t _raiderIndex, Skill _skill, float _factor = 1.0F) const noexcept;

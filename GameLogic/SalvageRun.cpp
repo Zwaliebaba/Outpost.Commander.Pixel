@@ -19,11 +19,23 @@ namespace
 
 // Starting values, meant to be changed while playing.
 constexpr float TAKE_SECONDS = 2.5F;
-constexpr float FIT_SECONDS = 2.0F;
+constexpr float ENTER_SECONDS = 1.0F;
 constexpr float RECOGNIZED_UNITS = 230.0F; // About as far as the screen shows.
 constexpr float STARTLED_SECONDS = 0.5F;   // After a hit the cable starts over.
 
 } // namespace
+
+SalvageRun::SalvageRun(const Belongings& _belongings) noexcept
+{
+  for (std::size_t i = 0; i < FIND_COUNT; ++i)
+  {
+    const auto kind = static_cast<FindKind>(i);
+    if (_belongings.stored.Has(kind) || _belongings.fitted.Has(kind))
+    {
+      m_finds[i].state = _belongings.fitted.Has(kind) ? FindState::Fitted : FindState::Stored;
+    }
+  }
+}
 
 void SalvageRun::LookForWreck(const CombatShip& _ship, std::span<const Rock> _rocks) noexcept
 {
@@ -39,13 +51,43 @@ void SalvageRun::LookForWreck(const CombatShip& _ship, std::span<const Rock> _ro
   }
 }
 
-void SalvageRun::Drop(CombatShip& _ship, const XMFLOAT2& _place) noexcept
+void SalvageRun::DropLast(const XMFLOAT2& _place) noexcept
 {
-  const std::size_t carried = CarriedFind(m_finds);
-  if (carried < FIND_COUNT)
+  const std::size_t last = LastTaken(m_finds);
+  if (last < FIND_COUNT)
   {
-    m_finds[carried] = {.state = FindState::Floating, .position = _place};
-    _ship.isLoaded = false;
+    m_finds[last] = {.state = FindState::Floating, .position = _place};
+  }
+}
+
+void SalvageRun::EnterHangar() noexcept
+{
+  for (Find& find : m_finds)
+  {
+    if (find.state == FindState::Carried)
+    {
+      find = {.state = FindState::Stored};
+    }
+  }
+  ++m_hangarVisits;
+  m_hasEntered = true;
+}
+
+void SalvageRun::Change(FindKind _kind) noexcept
+{
+  Find& find = m_finds[static_cast<std::size_t>(_kind)];
+  if (find.state == FindState::Fitted)
+  {
+    find.state = FindState::Stored;
+  }
+  else if (find.state == FindState::Stored)
+  {
+    for (std::size_t i = 0; i < FIND_COUNT; ++i)
+    {
+      const bool isInTheWay = m_finds[i].state == FindState::Fitted && FitPlaceOf(static_cast<FindKind>(i)) == FitPlaceOf(_kind);
+      m_finds[i].state = isInTheWay ? FindState::Stored : m_finds[i].state;
+    }
+    find.state = FindState::Fitted;
   }
 }
 
@@ -60,57 +102,99 @@ bool SalvageRun::Work(float _seconds) noexcept
   return true;
 }
 
+void SalvageRun::Load(CombatShip& _ship) const noexcept
+{
+  _ship.holdCount = CountIn(m_finds, FindState::Carried);
+  _ship.fitted = BelongingsIn(m_finds).fitted;
+}
+
+bool SalvageRun::HasMoreInWreck() const noexcept
+{
+  for (std::size_t i = 0; i < FIND_COUNT; ++i)
+  {
+    const bool isOutside = m_finds[i].state == FindState::Unknown || m_finds[i].state == FindState::Floating;
+    if (isOutside && !m_taken.Has(static_cast<FindKind>(i)))
+    {
+      return true;
+    }
+  }
+  return false;
+}
+
 SalvageEvent SalvageRun::Step(CombatShip& _ship, const BattleCommand& _command, std::span<const Rock> _rocks) noexcept
 {
   LookForWreck(_ship, _rocks);
+  SalvageEvent event = SalvageEvent::None;
   if (_command.drop)
   {
-    Drop(_ship, _ship.flight.position);
+    DropLast(_ship.flight.position);
   }
+  const bool isAtDock = IsAtDock(_ship.flight);
+  if (isAtDock && _command.changedFind < FIND_COUNT)
+  {
+    Change(static_cast<FindKind>(_command.changedFind));
+  }
+  m_hasEntered = m_hasEntered && _command.work;
   const float speed = XMVectorGetX(XMVector2Length(XMLoadFloat2(&_ship.flight.velocity)));
   const bool isWorking = _command.work && speed < WORK_SPEED_UNITS_PER_SECOND && _ship.sinceHurtSeconds > STARTLED_SECONDS;
-  const std::size_t carried = CarriedFind(m_finds);
   const std::size_t inReach = FindInReach(_ship.flight, m_finds);
-  // The bench comes first: whoever carries something to the dock came to fit it.
-  if (isWorking && carried < FIND_COUNT && IsAtDock(_ship.flight))
+  if (isWorking && isAtDock && !m_hasEntered)
   {
-    if (Work(FIT_SECONDS))
+    if (Work(ENTER_SECONDS))
     {
-      m_finds[carried] = {.state = FindState::Fitted, .position = {}};
-      _ship.isLoaded = false;
-      _ship.hasScanner = _ship.hasScanner || carried == static_cast<std::size_t>(FindKind::Scanner);
-      _ship.hasRadiator = _ship.hasRadiator || carried == static_cast<std::size_t>(FindKind::Radiator);
-      return SalvageEvent::FittedOne;
+      EnterHangar();
     }
-    return SalvageEvent::None;
   }
-  if (isWorking && inReach < FIND_COUNT)
+  else if (isWorking && !isAtDock && inReach < FIND_COUNT && CountIn(m_finds, FindState::Carried) < HOLD_SIZE)
   {
     if (Work(TAKE_SECONDS))
     {
-      // There is room for one, so the other one stays here.
-      Drop(_ship, m_finds[inReach].position);
-      m_finds[inReach] = {.state = FindState::Carried, .position = {}};
-      _ship.isLoaded = true;
-      return SalvageEvent::Taken;
+      const std::size_t last = LastTaken(m_finds);
+      const auto order = static_cast<std::uint8_t>(last < FIND_COUNT ? m_finds[last].holdOrder + 1 : 0);
+      m_finds[inReach] = {.state = FindState::Carried, .holdOrder = order};
+      const auto kind = static_cast<FindKind>(inReach);
+      event = m_taken.Has(kind) ? SalvageEvent::None : SalvageEvent::TakenFromWreck;
+      m_taken.Add(kind);
     }
-    return SalvageEvent::None;
   }
-  m_workFraction = 0.0F;
-  return SalvageEvent::None;
+  else
+  {
+    m_workFraction = 0.0F;
+  }
+  Load(_ship);
+  return event;
 }
 
 void SalvageRun::LoseShip(const XMFLOAT2& _place) noexcept
 {
-  // Next to each other, or nobody could tell them apart.
-  constexpr std::array<float, FIND_COUNT> ASIDE_UNITS{-12.0F, 12.0F};
+  // In a ring, or nobody could tell them apart. No rock is so near that the cable cannot reach them all.
+  constexpr float ASIDE_UNITS = 24.0F;
   for (std::size_t i = 0; i < FIND_COUNT; ++i)
   {
     if (m_finds[i].state == FindState::Carried || m_finds[i].state == FindState::Fitted)
     {
-      m_finds[i] = {.state = FindState::Floating, .position = {_place.x + ASIDE_UNITS[i], _place.y - ASIDE_UNITS[i]}};
+      const float angle = DirectX::XM_2PI * static_cast<float>(i) / static_cast<float>(FIND_COUNT);
+      m_finds[i] = {.state = FindState::Floating,
+                    .position = {_place.x + std::cos(angle) * ASIDE_UNITS, _place.y + std::sin(angle) * ASIDE_UNITS}};
     }
   }
+  m_workFraction = 0.0F;
+}
+
+void SalvageRun::BeginRound() noexcept
+{
+  for (Find& find : m_finds)
+  {
+    if (find.state == FindState::Carried)
+    {
+      find = {.state = FindState::Stored};
+    }
+    else if (find.state == FindState::Floating)
+    {
+      find = {};
+    }
+  }
+  m_taken = {};
   m_workFraction = 0.0F;
 }
 

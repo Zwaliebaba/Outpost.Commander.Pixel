@@ -20,14 +20,14 @@ const Contact* SeenTarget(const BattleSnapshot& _state, std::uint8_t _targetInde
   return isSeen ? &_state.contacts[_targetIndex] : nullptr;
 }
 
-TargetProblem ProblemOf(const BattleSnapshot& _state, std::uint8_t _targetIndex) noexcept
+TargetProblem ProblemOf(const BattleSnapshot& _state, Ability _ability, std::uint8_t _targetIndex) noexcept
 {
   std::optional<AimTarget> target;
   if (const Contact* seen = SeenTarget(_state, _targetIndex))
   {
     target = {seen->position, seen->velocity};
   }
-  return FindTargetProblem(_state.ship, target);
+  return FindTargetProblem(_state.ship, _ability, target);
 }
 
 } // namespace
@@ -62,7 +62,7 @@ Silence WhySilent(const BattleSnapshot& _state, std::uint8_t _targetIndex, bool 
   {
     return Silence::SwitchedOff;
   }
-  switch (ProblemOf(_state, _targetIndex))
+  switch (ProblemOf(_state, Ability::Cannon, _targetIndex))
   {
   case TargetProblem::NoTarget:
   {
@@ -107,7 +107,7 @@ std::string_view AdviceFor(Silence _silence, const BattleSnapshot& _state, std::
 
 bool CanUse(Ability _ability, const BattleSnapshot& _state, std::uint8_t _targetIndex) noexcept
 {
-  const TargetProblem problem = ProblemOf(_state, _targetIndex);
+  const TargetProblem problem = ProblemOf(_state, _ability, _targetIndex);
   return _ability == Ability::Vent || problem == TargetProblem::None || (_ability == Ability::Jam && problem == TargetProblem::BesideNose);
 }
 
