@@ -130,10 +130,12 @@ public:
   TEST_METHOD(TheBarSaysWhyItCannotReach)
   {
     Bar bar;
-    Assert::IsTrue(Game::FindTargetProblem(bar.ship, bar.target) == Game::TargetProblem::None);
-    Assert::IsTrue(Game::FindTargetProblem(bar.ship, std::nullopt) == Game::TargetProblem::NoTarget);
-    Assert::IsTrue(Game::FindTargetProblem(bar.ship, Game::AimTarget{.position = {300.0F, 0.0F}}) == Game::TargetProblem::TooFar);
-    Assert::IsTrue(Game::FindTargetProblem(bar.ship, Game::AimTarget{.position = {-100.0F, 0.0F}}) == Game::TargetProblem::BesideNose);
+    Assert::IsTrue(Game::FindTargetProblem(bar.ship, Game::Ability::Lance, bar.target) == Game::TargetProblem::None);
+    Assert::IsTrue(Game::FindTargetProblem(bar.ship, Game::Ability::Lance, std::nullopt) == Game::TargetProblem::NoTarget);
+    Assert::IsTrue(Game::FindTargetProblem(bar.ship, Game::Ability::Lance, Game::AimTarget{.position = {300.0F, 0.0F}}) ==
+                   Game::TargetProblem::TooFar);
+    Assert::IsTrue(Game::FindTargetProblem(bar.ship, Game::Ability::Lance, Game::AimTarget{.position = {-100.0F, 0.0F}}) ==
+                   Game::TargetProblem::BesideNose);
     bar.target = {.position = {300.0F, 0.0F}};
     bar.isAttacking = true;
     bar.Step(Ability::Lance);

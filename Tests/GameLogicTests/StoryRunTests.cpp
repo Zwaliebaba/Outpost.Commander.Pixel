@@ -33,9 +33,9 @@ Game::Story StoryAfterGiving(Game::CallerState _receiver)
 class SoloStory
 {
 public:
-  explicit SoloStory(const Game::Story& _story = {})
+  explicit SoloStory(const Game::Story& _story = {}, const Game::Belongings& _belongings = {})
   {
-    m_battle.Introduce(m_battle.Join().value_or(0), {}, _story);
+    m_battle.Introduce(m_battle.Join().value_or(0), {}, _belongings, _story);
   }
 
   void Step(const Game::BattleCommand& _command)
@@ -91,12 +91,9 @@ bool IsDocked(const Game::BattleSnapshot& _state)
 {
   return _state.isDocked;
 }
-/// Fits the scanner with the help of a pilot, so all three Raiders are there.
-void BringScannerHome(SoloStory& _game)
-{
-  SalvagePilot pilot(Game::FindKind::Scanner);
-  Assert::IsTrue(_game.PlayUntil(pilot, 240, [](const Game::BattleSnapshot& _s) { return _s.ship.hasScanner; }));
-}
+/// Everything from the wreck is home and the scanner is on the ship, so all three Raiders are at their posts.
+constexpr Game::Belongings SCANNER_ON{.stored = Game::FindSet::FromBits(0b111110), .fitted = Game::FindSet::FromBits(0b1)};
+
 bool HasCaller(const Game::BattleSnapshot& _state)
 {
   return _state.story.caller == Game::CallerState::Aboard;
@@ -209,9 +206,9 @@ public:
   {
     for (const Game::CallerState receiver : {Game::CallerState::WithSuri, Game::CallerState::WithRenn})
     {
-      SoloStory game(StoryAfterGiving(receiver));
-      BringScannerHome(game);
-      constexpr DirectX::XMFLOAT2 LISTENING_PLACE{-75.0F, 80.0F}; // Within sight of the dock, 275 units from the first Lurker.
+      SoloStory game(StoryAfterGiving(receiver), SCANNER_ON);
+      game.Step(HOLD_F);                                          // The first key starts the fight.
+      constexpr DirectX::XMFLOAT2 LISTENING_PLACE{-75.0F, 80.0F}; // Within sight of the dock, 300 units from the first Lurker.
       Newcomer pilot(4, 0.4F, false);
       for (std::uint32_t i = 0; i < 40 * SECOND && game.Story().lineCount < 2; ++i)
       {
@@ -226,14 +223,13 @@ public:
 
   TEST_METHOD(OnlyTheRaiderThatRennCallsComes)
   {
-    SoloStory game(StoryAfterGiving(Game::CallerState::WithRenn));
-    BringScannerHome(game);
+    SoloStory game(StoryAfterGiving(Game::CallerState::WithRenn), SCANNER_ON);
+    game.Step(HOLD_F);
     // At the dock, with the nose to the first Lurker, so the scanner shows where it hides.
-    Game::BattleCommand command{.input = {}, .aimPosition = {-190.0F, 330.0F}};
-    command.targetIndex = 1;
-    game.Hold(15.0F, command); // Until both have found a rock to hide behind.
-    const DirectX::XMFLOAT2 other = game.Snapshot().contacts[2].position;
-    const Game::ContactState found = game.Snapshot().contacts[1].state;
+    Game::BattleCommand command{.input = {}, .aimPosition = {-320.0F, 260.0F}};
+    command.targetIndex = 0;
+    game.Hold(15.0F, command); // Until everybody has found a rock to hide behind.
+    const Game::ContactState found = game.Snapshot().contacts[0].state;
     Assert::IsTrue(found == Game::ContactState::Seen || found == Game::ContactState::Trace,
                    std::to_wstring(static_cast<int>(found)).c_str());
     command.callsRaider = true;
@@ -242,13 +238,15 @@ public:
     Assert::IsTrue(called.callSeconds > Game::CALL_AGAIN_SECONDS - 1.0F);
     command.callsRaider = false;
     float nearest = 1000.0F;
+    float nearestOther = 1000.0F;
     for (int i = 0; i < 25; ++i)
     {
       game.Hold(1.0F, command);
-      nearest = std::min(nearest, DistanceBetween(game.Snapshot().contacts[1].position, called.ship.flight.position));
+      nearest = std::min(nearest, DistanceBetween(game.Snapshot().contacts[0].position, called.ship.flight.position));
+      nearestOther = std::min(nearestOther, DistanceBetween(game.Snapshot().contacts[2].position, called.ship.flight.position));
     }
     Assert::IsTrue(nearest < 150.0F, std::to_wstring(nearest).c_str());
-    Assert::AreEqual(0.0F, DistanceBetween(other, game.Snapshot().contacts[2].position), 60.0F);
+    Assert::IsTrue(nearestOther > 250.0F, std::to_wstring(nearestOther).c_str()); // It goes from rock to rock, and stays where it was.
   }
 
   TEST_METHOD(AfterTheLastRaiderTheStationIsStillThere)
@@ -256,7 +254,7 @@ public:
     Game::Story known;
     known.isPowered = true;
     SoloStory game(known);
-    SalvagePilot pilot(Game::FindKind::Radiator);
+    SalvagePilot pilot{Game::FindKind::Scanner, Game::FindKind::Radiator, Game::FindKind::Afterburner}; // All three Raiders come.
     Assert::IsTrue(game.PlayUntil(pilot, 420, [](const Game::BattleSnapshot& _s) { return _s.outcome == Game::Outcome::Won; }));
     EveningPlayer player(2, Game::Person::Renn);
     const auto isGiven = [](const Game::BattleSnapshot& _s) { return _s.story.caller == Game::CallerState::WithRenn && !_s.isDocked; };

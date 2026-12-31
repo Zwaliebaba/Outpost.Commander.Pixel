@@ -98,6 +98,13 @@ public:
     Assert::AreEqual(std::size_t{1}, CountOf(sounds.Listen(state, FRAME_SECONDS), SoundId::Taken));
     LetTimePass(state);
     Assert::AreEqual(std::size_t{0}, CountOf(sounds.Listen(state, FRAME_SECONDS), SoundId::Taken));
+    state.finds[2].state = Game::FindState::Carried;
+    LetTimePass(state);
+    static_cast<void>(sounds.Listen(state, FRAME_SECONDS));
+    state.finds[1].state = Game::FindState::Stored; // Both at once, and one sound.
+    state.finds[2].state = Game::FindState::Stored;
+    LetTimePass(state);
+    Assert::AreEqual(std::size_t{1}, CountOf(sounds.Listen(state, FRAME_SECONDS), SoundId::Fitted));
     state.finds[1].state = Game::FindState::Fitted;
     LetTimePass(state);
     Assert::AreEqual(std::size_t{1}, CountOf(sounds.Listen(state, FRAME_SECONDS), SoundId::Fitted));

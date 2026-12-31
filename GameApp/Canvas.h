@@ -71,8 +71,9 @@ public:
 
   /// One picture of a texture other than the interface.
   void AddPicture(TextureId _texture, std::uint32_t _slice, const DirectX::XMINT2& _topLeft, Neuron::Tint _tint = {});
-  /// A part of a texture with one picture that is no surface.
-  void AddPart(TextureId _texture, const Neuron::SpriteRect& _source, const DirectX::XMINT2& _topLeft);
+  /// A part of a picture, each of its pixels as so many on the scene.
+  void AddPart(TextureId _texture, std::uint32_t _slice, const Neuron::SpriteRect& _source, const DirectX::XMINT2& _topLeft,
+               std::int32_t _scale = 1);
   /// A part of the interface texture.
   void Add(const Neuron::SpriteRect& _source, const DirectX::XMINT2& _topLeft, Neuron::Tint _tint = {});
   void AddCentered(const Neuron::SpriteRect& _source, const DirectX::XMINT2& _center, Neuron::Tint _tint = {});

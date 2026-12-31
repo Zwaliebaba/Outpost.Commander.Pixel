@@ -127,7 +127,7 @@ NewcomerResult PlayAsNewcomer(std::optional<std::size_t> _onlyRaider, float _rea
       {
         aim = {.position = target.position, .velocity = target.velocity};
       }
-      const bool canFire = Game::FindTargetProblem(state.ship, aim) == Game::TargetProblem::None;
+      const bool canFire = Game::FindTargetProblem(state.ship, Game::Ability::Cannon, aim) == Game::TargetProblem::None;
       ++fight.fightingTicks;
       fight.canFireTicks += canFire ? 1 : 0;
       silentSeconds = canFire ? 0.0F : silentSeconds + Game::TICK_SECONDS;
@@ -165,7 +165,7 @@ std::uint8_t WaitForVolley(Game::Battle& _battle, Pilot& _pilot)
       const Game::Contact& contact = state.contacts[i];
       const std::optional<Game::AimTarget> target{{contact.position, contact.velocity}};
       if (contact.kind == Game::RaiderKind::Lurker && contact.castFraction > 0.1F && contact.castFraction < 0.6F &&
-          Game::FindTargetProblem(state.ship, target) == Game::TargetProblem::None)
+          Game::FindTargetProblem(state.ship, Game::Ability::Cannon, target) == Game::TargetProblem::None)
       {
         return i;
       }

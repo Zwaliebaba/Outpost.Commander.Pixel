@@ -85,6 +85,8 @@ This is the best moment in the game, so nothing may give it away: not the traile
 
 ## Part 3: the front *(proposed)*
 
+**The table is the older outline.** The new version, in which you free the crew, is in [29-Part-3.md](29-Part-3.md), and that one is right where they differ.
+
 | # | Assignment | What it brings |
 |---|---|---|
 | 11 | **Relief.** You return to an outpost that held out with what you built and whom you left in command | Your earlier choices become visible |

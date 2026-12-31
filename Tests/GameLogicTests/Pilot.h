@@ -6,6 +6,8 @@
 #include "RandomSequence.h"
 
 #include <deque>
+#include <initializer_list>
+#include <vector>
 
 namespace GameLogicTests
 {
@@ -277,27 +279,43 @@ private:
   float m_sharedBefore = 0.0F;
 };
 
-/// Fetches one find and brings it home, and only then goes to fight. On the way it runs, and gets out of what is marked.
+/// Fetches some finds in one flight, brings them home, puts them on, and only then goes to fight. On the way it runs, and gets out of what
+/// is marked.
 class SalvagePilot
 {
 public:
-  explicit SalvagePilot(Game::FindKind _wanted)
-    : m_wanted(static_cast<std::size_t>(_wanted))
+  explicit SalvagePilot(std::initializer_list<Game::FindKind> _wanted)
+    : m_wanted(_wanted)
   {
   }
 
   Game::BattleCommand Decide(const Game::BattleSnapshot& _state, std::span<const Game::Rock> _rocks)
   {
-    const Game::Find& find = _state.finds[m_wanted];
-    if (find.state == Game::FindState::Fitted)
+    if (_state.isDocked)
+    {
+      const std::optional<Game::FindKind> toFit = ToFit(_state);
+      Game::BattleCommand command;
+      command.changedFind = toFit.has_value() ? static_cast<std::uint8_t>(*toFit) : Game::NO_FIND;
+      command.story.action = toFit.has_value() ? Game::StoryAction::None : Game::StoryAction::Leave;
+      return command;
+    }
+    const auto stateOf = [&](Game::FindKind _kind) { return _state.finds[static_cast<std::size_t>(_kind)].state; };
+    const auto isOutside = [&](Game::FindKind _kind)
+    { return stateOf(_kind) == Game::FindState::Unknown || stateOf(_kind) == Game::FindState::Floating; };
+    Game::BattleCommand command;
+    DirectX::XMFLOAT2 goal = Game::DOCK_PLACE;
+    float reachUnits = Game::DOCK_RADIUS_UNITS;
+    if (const auto next = std::ranges::find_if(m_wanted, isOutside); next != m_wanted.end() && _state.ship.holdCount < Game::HOLD_SIZE)
+    {
+      const Game::Find& find = _state.finds[static_cast<std::size_t>(*next)];
+      goal = find.state == Game::FindState::Unknown ? Game::FIND_PLACES[static_cast<std::size_t>(*next)] : find.position;
+      reachUnits = Game::WORK_REACH_UNITS;
+    }
+    else if (_state.ship.holdCount == 0 && !ToFit(_state).has_value())
     {
       return m_pilot.Decide(_state, _rocks);
     }
-    const bool isCarried = find.state == Game::FindState::Carried;
-    const DirectX::XMFLOAT2 onTheWay = isCarried ? Game::DOCK_PLACE : find.position;
-    const DirectX::XMFLOAT2 goal = find.state == Game::FindState::Unknown ? Game::FIND_PLACES[m_wanted] : onTheWay;
-    Game::BattleCommand command;
-    if (DistanceBetween(goal, _state.ship.flight.position) < (isCarried ? Game::DOCK_RADIUS_UNITS : Game::WORK_REACH_UNITS) * 0.7F)
+    if (DistanceBetween(goal, _state.ship.flight.position) < reachUnits * 0.7F)
     {
       command.work = true;
       command.aimPosition = goal;
@@ -314,7 +332,19 @@ public:
   }
 
 private:
-  std::size_t m_wanted;
+  /// What lies in storage while its place on the ship is empty.
+  [[nodiscard]] std::optional<Game::FindKind> ToFit(const Game::BattleSnapshot& _state) const
+  {
+    const auto isForAnEmptyPlace = [&](Game::FindKind _kind)
+    {
+      return _state.finds[static_cast<std::size_t>(_kind)].state == Game::FindState::Stored &&
+             !_state.ship.fitted.At(Game::FitPlaceOf(_kind)).has_value();
+    };
+    const auto toFit = std::ranges::find_if(m_wanted, isForAnEmptyPlace);
+    return toFit != m_wanted.end() ? std::optional{*toFit} : std::nullopt;
+  }
+
+  std::vector<Game::FindKind> m_wanted;
   TurningKeys m_keys;
   Pilot m_pilot;
 };

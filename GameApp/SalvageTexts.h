@@ -10,14 +10,19 @@
 namespace Game
 {
 
-/// What a find is called, what it gives and what it costs. The player has to choose between two of these while floating in front of them.
+/// What a find is called, what it gives and what it costs. The first three are read while floating in front of it, all of it in the hangar.
 struct FindText
 {
   std::string_view name;
   std::string_view gain;
   std::string_view cost;
+  std::string_view goodFor;
+  std::string_view badFor;
+  std::string_view advice; // Of Ines, who has to screw it on.
 };
 [[nodiscard]] const FindText& TextOf(FindKind _kind) noexcept;
+
+[[nodiscard]] std::string_view NameOf(FitPlace _place) noexcept;
 
 /// The one line that says what to do next.
 [[nodiscard]] std::string QuestText(const BattleSnapshot& _state);

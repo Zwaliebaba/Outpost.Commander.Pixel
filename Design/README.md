@@ -7,6 +7,7 @@
 | [03-Questions.md](03-Questions.md) | Open decisions with a recommendation each, and the log of decisions taken |
 | [04-Combat.md](04-Combat.md) | What stands around a fight: the crew, resources, enemies, a worked example |
 | [05-Ships.md](05-Ships.md) | Hulls, slot positions, equipment and blueprints |
+| [24-Finds-and-Fitting.md](24-Finds-and-Fitting.md) | Carrying many finds and using three: the hold, storage, places on the ship, nine finds, and how they stay in balance with levels |
 | [06-Art-Direction.md](06-Art-Direction.md) | Camera, light, colour and the route from 3D model to sprite |
 | [07-Story-and-Crew.md](07-Story-and-Crew.md) | The whole storyline in thirteen assignments, the device, the crew (full spoilers) |
 | [08-First-Hour.md](08-First-Hour.md) | The first hour of play, minute by minute |
@@ -29,6 +30,7 @@
 | [26-Abandoned-Station.md](26-Abandoned-Station.md) | The original mystery told with the mechanics of EverQuest: the station as a home with closed rooms, asking about words, and what happened to its people (full spoilers) |
 | [27-Part-2.md](27-Part-2.md) | Assignments 6 to 10: stranded, the way home, and talking without delay (full spoilers) |
 | [28-First-Evening.md](28-First-Evening.md) | The first evening of part 1 as it is built: the station, the crew, the words and the caller (spoilers for question 1) |
+| [29-Part-3.md](29-Part-3.md) | Assignments 11 to 13: freeing the crew, getting ready, and the attack (full spoilers) |
 | [ADR/](ADR/) | Engineering decisions, one file each |
 
 Where two documents disagree, the decision log comes first, then 11 and 12, then 08, then the rest.

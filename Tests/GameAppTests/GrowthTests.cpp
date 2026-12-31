@@ -29,6 +29,12 @@ Game::Progress Experienced()
   return progress;
 }
 
+Game::CommanderRecord Everything()
+{
+  return {.progress = Experienced(),
+          .belongings = {.stored = Game::FindSet::FromBits(0b001001), .fitted = Game::FindSet::FromBits(0b110010)}};
+}
+
 bool HasLine(const Game::GrowthLines& _growth, std::string_view _text)
 {
   return std::ranges::any_of(_growth.Lines(), [&](const Game::GrowthLines::Line& _line) { return _line.text == _text; });
@@ -41,22 +47,22 @@ TEST_CLASS(GrowthTests)
 public:
   TEST_METHOD(WhatWasLearnedSurvivesTheFile)
   {
-    const std::optional<Game::Progress> read = Game::ReadProgressText(Game::WriteProgressText(Experienced()));
-    Assert::IsTrue(read.has_value() && *read == Experienced());
+    const std::optional<Game::CommanderRecord> read = Game::ReadCommanderText(Game::WriteCommanderText(Everything()));
+    Assert::IsTrue(read.has_value() && *read == Everything());
   }
 
   TEST_METHOD(ABrokenFileIsNoCommander)
   {
-    const std::string whole = Game::WriteProgressText(Experienced());
+    const std::string whole = Game::WriteCommanderText(Everything());
     for (std::size_t length = 0; length + 2 < whole.size(); ++length) // Only the end of the last line may be missing.
     {
-      Assert::IsFalse(Game::ReadProgressText(std::string_view(whole).substr(0, length)).has_value());
+      Assert::IsFalse(Game::ReadCommanderText(std::string_view(whole).substr(0, length)).has_value());
     }
     const auto readWith = [&whole](std::string_view _old, std::string_view _new)
     {
       std::string text = whole;
       text.replace(text.find(_old), _old.size(), _new);
-      return Game::ReadProgressText(text);
+      return Game::ReadCommanderText(text);
     };
     Assert::IsTrue(readWith("\"points\": 7", "\"points\": 8").has_value());
     Assert::IsFalse(readWith("\"points\": 7", "\"points\": 21").has_value()); // Above the limit of level 3.
@@ -67,6 +73,18 @@ public:
     Assert::IsFalse(readWith("\"level\": 3", "\"level\": \"3\"").has_value());
     Assert::IsFalse(readWith("\"version\": 1", "\"version\": 2").has_value());
     Assert::IsFalse(readWith("Lance", "Lanze").has_value());
+    Assert::IsFalse(readWith("on the ship", "on the moon").has_value());
+    Assert::IsFalse(readWith("in storage", "on the ship").has_value()); // Two at the nose.
+  }
+
+  TEST_METHOD(AFileFromBeforeTheFindsStillWorks)
+  {
+    std::string text = Game::WriteCommanderText({.progress = Experienced(), .belongings = {}});
+    const std::size_t first = text.rfind(",\n  \"finds\"");
+    Assert::IsTrue(first != std::string::npos);
+    text.replace(first, std::string::npos, "\n}\n");
+    const std::optional<Game::CommanderRecord> read = Game::ReadCommanderText(text);
+    Assert::IsTrue(read.has_value() && read->progress == Experienced() && read->belongings == Game::Belongings{});
   }
 
   TEST_METHOD(TheLinesSayWhatIsNewAndNothingElse)
@@ -109,7 +127,7 @@ public:
   TEST_METHOD(TheClientSaysWhoItIsUntilTheServerHeardIt)
   {
     auto [here, server] = Neuron::LocalLink::CreatePair();
-    Game::BattleClient client(Experienced());
+    Game::BattleClient client(Experienced(), Everything().belongings);
     const auto step = [&] { client.Step({.input = {.thrust = true}}, *here); };
     std::vector<std::byte> message;
     Game::SnapshotPacket packet{.tick = 1, .lastCommand = 0, .isIntroduced = false, .snapshot = {}};
@@ -122,14 +140,17 @@ public:
       while (server->Receive(message))
       {
         Game::Progress progress;
+        Game::Belongings belongings;
         Game::Story story;
-        Assert::IsTrue(Game::ReadIntroduction(message, progress, story) && progress == Experienced()); // And no command before it.
+        Assert::IsTrue(Game::ReadIntroduction(message, progress, belongings, story) && progress == Experienced() &&
+                       belongings == Everything().belongings); // And no command before it.
         ++introductionCount;
       }
     }
     Assert::IsTrue(introductionCount > 3);
     // The server still plays with a beginner. That must not be shown, and must never get into the file.
-    Assert::IsTrue(client.Learned() == Experienced() && client.Picture(0.0F).ship.progress == Experienced());
+    Assert::IsTrue(client.Learned() == Experienced() && client.Owned() == Everything().belongings &&
+                   client.Picture(0.0F).ship.progress == Experienced());
 
     packet.tick = 2;
     packet.isIntroduced = true;

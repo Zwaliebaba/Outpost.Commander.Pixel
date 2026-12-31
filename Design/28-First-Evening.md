@@ -10,7 +10,7 @@ Status: 31 December 2026, built. **Decided by Stefan:** to start building part 1
 2. **You start the generator.** Stop in the ring, hold F. The first windows light up, and you are inside.
 3. **You look around.** Two rooms are open, three doors are shut. Four things can be looked at, and each one gives you a word.
 4. **You ask.** Four people, and every one of them has an answer to every word. Not every answer is true.
-5. **You go out.** With power, Suri hears the signal. From here it is the round that was already there: the wreck, one of two finds, and the Ram.
+5. **You go out.** With power, Suri hears the signal. From here it is the round that was already there: the wreck, its finds, and a Raider for each one that you take ([24-Finds-and-Fitting.md](24-Finds-and-Fitting.md)).
 6. **You bring something home.** The first Raider you destroy leaves a *caller* behind, the box that Raiders talk with. Hold F beside it.
 7. **You give it away.** To Suri or to Renn. There is only one.
 8. **Suri plays the first line**, whoever got it: `~~~ ~~~~~~~~~ ~~~ ~~~~~ ~~~~.`
@@ -43,7 +43,7 @@ Before the station was drawn, a simulated beginner played the whole evening twen
 | | |
 |---|---|
 | Finished the evening within 8 minutes | 20 of 20 |
-| Time, without reading anything | 107 to 160 seconds |
+| Time, without reading anything | 69 to 107 seconds, with one find brought home |
 | Attacked before a find was taken | 0 of 20 |
 | Texts that do not fit on the screen | 0 of all of them |
 
@@ -68,4 +68,4 @@ After that the game itself was played with real key presses, from the dark stati
 
 ## Not in it yet
 
-Walking through the station, the hangar as the place to fit things (that comes with [the finds](https://github.com/Zwaliebaba/Outpost.Commander.Pixel/pull/30)), a second caller, friends in your station, sounds for the station and the caller, and questions 2 to 5.
+Walking through the station, a second caller, friends in your station, sounds for the station and the caller, and questions 2 to 5.

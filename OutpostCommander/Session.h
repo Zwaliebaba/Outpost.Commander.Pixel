@@ -3,6 +3,7 @@
 #include "BattleClient.h"
 #include "BattleServer.h"
 #include "DelayedLink.h"
+#include "ProgressText.h"
 #include "QuicLink.h"
 #include "TickClock.h"
 
@@ -18,7 +19,7 @@ public:
   static constexpr std::uint16_t PORT = 27437; // Below 49152, where Windows hands ports out and sets whole blocks of them aside.
 
   /// For a commander who has come this far.
-  explicit Session(const Game::Progress& _progress, const Game::Story& _story = {});
+  explicit Session(const Game::CommanderRecord& _record, const Game::Story& _story = {});
 
   void PlayAlone(Game::Scenario _scenario);
   /// Alone, from the first evening on. The levels stay.
@@ -34,10 +35,10 @@ public:
   /// Lets time pass, for the server as well. What was pressed is taken out of the command once a tick has heard it.
   void Advance(float _frameSeconds, Game::BattleCommand& _command, const Game::BattleCommand& _held);
   [[nodiscard]] Game::BattleSnapshot Picture(float _frameSeconds);
-  /// How far the commander has come by now.
-  [[nodiscard]] const Game::Progress& Learned() const noexcept
+  /// How far the commander has come by now, and what they own.
+  [[nodiscard]] Game::CommanderRecord Record() const noexcept
   {
-    return m_client->Learned();
+    return {.progress = m_client->Learned(), .belongings = m_client->Owned()};
   }
   /// How far the commander is in the story by now.
   [[nodiscard]] const Game::Story& Known() const noexcept
@@ -58,8 +59,8 @@ private:
   void Start(Place _place, std::unique_ptr<Neuron::Link> _link);
   void ApplyTrouble() noexcept;
 
-  Game::Progress m_progress; // When the last game began.
-  Game::Story m_story;       // This too.
+  Game::CommanderRecord m_record; // When the last game began.
+  Game::Story m_story;            // This too.
   Place m_place = Place::Alone;
   Game::Scenario m_scenario = Game::Scenario::Salvage;
   Neuron::TickClock m_clock;

@@ -72,6 +72,8 @@ private:
   /// The dock, the signal and the finds: their names, or arrows to them.
   void AddPlaces(const BattleSnapshot& _state);
   void AddDockLights(const BattleSnapshot& _state);
+  /// What is in the hold, below the task.
+  void AddHold(const BattleSnapshot& _state);
   /// How far to the side the focused scanner looks.
   void AddScannerArc(const BattleSnapshot& _state);
   /// What the key F does here, how far it is, and what the find in front of the ship is good for.
@@ -100,6 +102,8 @@ private:
   void AddListening(const BattleSnapshot& _state);
   /// The level, and what was learned just now.
   void AddGrowth(const BattleSnapshot& _state);
+  /// The height at which the list of the hold ends. Arrows stay below it.
+  [[nodiscard]] std::int32_t HoldBottom() const noexcept;
   /// The height at which what was learned begins. What points out of the picture stays above it.
   [[nodiscard]] std::int32_t GrowthTop() const noexcept;
   void AddSkills(const Progress& _progress);
@@ -111,6 +115,7 @@ private:
 
   std::vector<Neuron::Light> m_lights;
   std::vector<Rock> m_rocks;
+  std::int32_t m_holdCount = 0;
   DirectX::XMINT2 m_camera{}; // The world pixel in the middle of the screen.
   DirectX::XMFLOAT2 m_lead{}; // How far the camera looks from the ship towards the mouse, in pixels.
   struct HitNumber

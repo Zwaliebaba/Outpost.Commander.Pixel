@@ -47,10 +47,68 @@ bool IsAtDock(const ShipState& _ship) noexcept
   return IsSlow(_ship) && DistanceBetween(_ship.position, DOCK_PLACE) < DOCK_RADIUS_UNITS;
 }
 
-std::size_t CarriedFind(std::span<const Find, FIND_COUNT> _finds) noexcept
+std::size_t LastTaken(std::span<const Find, FIND_COUNT> _finds) noexcept
 {
-  const auto carried = std::ranges::find(_finds, FindState::Carried, &Find::state);
-  return static_cast<std::size_t>(carried - _finds.begin());
+  std::size_t last = FIND_COUNT;
+  for (std::size_t i = 0; i < FIND_COUNT; ++i)
+  {
+    if (_finds[i].state == FindState::Carried && (last == FIND_COUNT || _finds[i].holdOrder > _finds[last].holdOrder))
+    {
+      last = i;
+    }
+  }
+  return last;
+}
+
+std::uint8_t CountIn(std::span<const Find, FIND_COUNT> _finds, FindState _state) noexcept
+{
+  return static_cast<std::uint8_t>(std::ranges::count(_finds, _state, &Find::state));
+}
+
+std::optional<FindKind> FindSet::At(FitPlace _place) const noexcept
+{
+  for (std::size_t i = 0; i < FIND_COUNT; ++i)
+  {
+    const auto kind = static_cast<FindKind>(i);
+    if (Has(kind) && FitPlaceOf(kind) == _place)
+    {
+      return kind;
+    }
+  }
+  return std::nullopt;
+}
+
+Belongings BelongingsIn(std::span<const Find, FIND_COUNT> _finds) noexcept
+{
+  Belongings belongings;
+  for (std::size_t i = 0; i < FIND_COUNT; ++i)
+  {
+    if (_finds[i].state == FindState::Stored)
+    {
+      belongings.stored.Add(static_cast<FindKind>(i));
+    }
+    else if (_finds[i].state == FindState::Fitted)
+    {
+      belongings.fitted.Add(static_cast<FindKind>(i));
+    }
+  }
+  return belongings;
+}
+
+bool IsPossible(const Belongings& _belongings) noexcept
+{
+  std::array<std::size_t, FIT_PLACE_COUNT> counts{};
+  for (std::size_t i = 0; i < FIND_COUNT; ++i)
+  {
+    const auto kind = static_cast<FindKind>(i);
+    const bool isFitted = _belongings.fitted.Has(kind);
+    counts[static_cast<std::size_t>(FitPlaceOf(kind))] += isFitted ? 1U : 0U;
+    if (isFitted && _belongings.stored.Has(kind))
+    {
+      return false;
+    }
+  }
+  return std::ranges::all_of(counts, [](std::size_t _count) { return _count <= 1; });
 }
 
 } // namespace Game

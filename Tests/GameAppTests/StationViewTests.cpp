@@ -124,6 +124,11 @@ public:
     Assert::IsTrue(view.Step(state, {0, 0}, true).action == Game::StoryAction::None);
     Assert::IsFalse(view.Text().empty());
     const auto click = [&](const Game::ScreenArea& _area) { return view.Step(state, _area.Middle(), true); };
+    Assert::IsFalse(view.WantsFitting());
+    Assert::IsTrue(click(Game::StationView::AreaOfFitting()).action == Game::StoryAction::None && view.WantsFitting());
+    static_cast<void>(click(Game::StationView::AreaOf(Game::Room::Quarters)));
+    static_cast<void>(click(Game::StationView::AreaOfFitting())); // The ship does not stand in there.
+    Assert::IsFalse(view.WantsFitting());
 
     for (std::size_t i = 0; i < Game::THING_COUNT; ++i)
     {

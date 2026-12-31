@@ -1,6 +1,6 @@
 # Part 2: the wrong stars
 
-Status: 31 December 2026. **Decided by Stefan:** you are stranded for a while in a completely different part of the galaxy, the people who live there are friendly, you come home during part 2, stronger and with something the Raiders do not have, and the plot stays simple. The rest is proposed. Follows [10-Part-1.md](10-Part-1.md). **Full spoilers.**
+Status: 31 December 2026. **Decided by Stefan:** you are stranded for a while in a completely different part of the galaxy, the people who live there are friendly, you come home during part 2, stronger and with something the Raiders do not have, the plot stays simple, and you fight old machines that guard their place and never chase you. The rest is proposed. Part 3 is in [29-Part-3.md](29-Part-3.md). Follows [10-Part-1.md](10-Part-1.md). **Full spoilers.**
 
 ## The short version
 
@@ -16,15 +16,39 @@ Status: 31 December 2026. **Decided by Stefan:** you are stranded for a while in
 
 It should be shorter than part 1. Assignments 6 to 9 are the time that you are stranded, and I would aim for two hours.
 
-## Who you fight there
+## Who you fight there: the old machines
 
-There are no Raiders on the far side, and until now no document said who is. **Proposed: the old machines.** The Quiet are gone, and what they left still works.
+**Decided:** they guard a place, never leave it and never chase you. How they fight is proposed. The Quiet are gone, and what they left still works.
 
-- They guard a place, and never leave it. They do not hunt you, and do not call out.
-- They are cold and silent. On the scanner they are what the quiet patches at home were: a spot where even the noise is missing. **So you find them with something you learned in part 1.**
-- If you look closer, the window says *no reading*, even about the odds. You have to find out by trying one.
+**You fight them with the keys you have.** Selecting, the automatic attack, Lance, Burner, Vent and Jam all stay as they are ([what is settled](13-First-Test.md#what-is-settled)). What changes is the question.
 
-That makes them easy to tell from Raiders: a Raider watches, comes and runs away. A machine does none of the three.
+| | A Raider | An old machine |
+|---|---|---|
+| Before | Watches you for a few seconds | Sleeps until you cross the edge of its place |
+| During | Comes, stays and faces you | Does the same thing every time, so you can learn it |
+| Others | Will call each other (planned) | Never |
+| Almost beaten | Runs | Does not notice |
+| You leave | Searches for you | Goes back and repairs itself |
+
+**You find them by what is missing.** On the scanner they are what the quiet patches at home were: a spot without noise. The edge of the spot is the edge of the place, so **you always see where it is safe.** If you look closer at one you never fought, the window says *no reading*, also about the odds.
+
+Two kinds are enough for this part.
+
+**The Moth goes to heat.** It drifts to the hottest ship in its place, and then gives off a pulse. The ring that it will fill is drawn in red first. Its question is *can you stay cool?* Your abilities make heat, so using all of them brings it on top of you. Vent, or let go, and it loses you. With a friend, one runs hot and leads it around while the other shoots. That makes it the first enemy in the game where two commanders do something different.
+
+**The Warden stands still.** It is large, and stands over what it guards. A beam turns around it, always at the same pace, and the line shows where it will be next. Its question is *do you have patience?* You go behind a pillar while the beam passes, and come out behind it. Or you burst through it with Space. It never aims at you. Whoever counts along is not hit at all.
+
+| Where | Which |
+|---|---|
+| 7, around the camp | One Moth at a time |
+| 9, the first lane of the old place | A Moth, then a Warden in front of the door |
+| 10, the back | Two Wardens whose beams cross, and a Moth that makes you hurry |
+
+**What can go wrong here:**
+
+- **Shooting from outside.** The place must be larger than the 250 units that your guns reach, measured from where the machine sleeps. If it stands at the edge and you step out, it goes back to the middle and repairs.
+- **The Warden may be a wait and not a fight.** Then the beam has to turn faster, or the pillars have to break.
+- **Nothing here has been measured.** Before anybody plays it, the simulated newcomer has to fight both, as with the Raiders. The aim is the same as there: nearly always won at your own level, and lost at six above.
 
 ## 6. Where are we?
 
@@ -98,11 +122,10 @@ The far side is a shared region, and everyone there is stranded as well ([15-Sha
 ## Weak points
 
 - **The crew is out of sight for hours.** You came for them, and until the end of 10 nothing is about them. If testers forget them, one of the forty names must come up earlier.
-- **Machines that never leave their place** could be dull to fight. They have to be harder than Raiders in another way, and that is not designed yet.
+- **Machines that never leave their place** can be left alone by whoever does not like the fight. So each one must stand beside something you want.
 - **New art and new enemies.** This part needs more new things than any other: a sky, machines, strangers, a wreck, an old place.
 - **Going back for the voice** is a second visit to the same place. It works only if the back is really different from the front.
 
 ## To choose later
 
-1. What the old machines do in a fight.
-2. What the strangers look like.
+What the strangers and the machines look like.

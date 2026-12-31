@@ -33,6 +33,9 @@
     <ClCompile Include="GrowthTests.cpp">
       <Filter>View</Filter>
     </ClCompile>
+    <ClCompile Include="HangarTests.cpp">
+      <Filter>View</Filter>
+    </ClCompile>
     <ClCompile Include="SelectionTests.cpp">
       <Filter>View</Filter>
     </ClCompile>
@@ -90,6 +93,11 @@
     <Content Include="..\..\OutpostCommander\Assets\Textures\Wren.dds">
       <Filter>Assets</Filter>
       <Link>Assets\Textures\Wren.dds</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\OutpostCommander\Assets\Textures\WrenFits.dds">
+      <Filter>Assets</Filter>
+      <Link>Assets\Textures\WrenFits.dds</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <Content Include="..\..\OutpostCommander\Assets\Textures\Freighter.dds">
