@@ -3,8 +3,11 @@
 #include "Abilities.h"
 #include "Battle.h"
 #include "Newcomer.h"
+#include "Parallel.h"
 #include "Pilot.h"
 #include "RandomSequence.h"
+
+#include <stdexcept>
 
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
 
@@ -28,18 +31,27 @@ struct Result
   float seconds = 0.0F; // Of all fights together.
 };
 
+/// For a fight on a thread of its own, where Assert must not be called.
+void JoinOrThrow(Game::Battle& _battle)
+{
+  if (!_battle.Join().has_value())
+  {
+    throw std::logic_error("Nobody could join the battle.");
+  }
+}
+
 /// Plays the same fights with one style. The seeds only change how the pilot begins and reacts.
 Result PlayFights(KeyStyle _style, std::uint32_t _count)
 {
   constexpr std::uint32_t LIMIT_TICKS = 240 * Game::TICKS_PER_SECOND;
   const std::vector<Game::Rock> rocks = Game::BuildRockField();
-  Result result;
-  for (std::uint32_t i = 0; i < _count; ++i)
+  const auto playFight = [&](std::uint32_t _seed)
   {
+    Result fight;
     Game::Battle battle(Game::Scenario::FightOnly, std::nullopt, SAME_LEVEL);
-    Assert::IsTrue(battle.Join().has_value());
-    Neuron::RandomSequence random(i * 7 + 3);
-    Pilot pilot(_style, i + 11, random.Between(0.2F, 0.33F));
+    JoinOrThrow(battle);
+    Neuron::RandomSequence random(_seed * 7 + 3);
+    Pilot pilot(_style, _seed + 11, random.Between(0.2F, 0.33F));
     const auto aside = static_cast<std::uint32_t>(random.Between(0.0F, 1.5F) * static_cast<float>(Game::TICKS_PER_SECOND));
     Game::BattleSnapshot state = battle.Snapshot(0);
     for (std::uint32_t tick = 0; tick < LIMIT_TICKS && state.outcome <= Game::Outcome::Fighting; ++tick)
@@ -49,10 +61,18 @@ Result PlayFights(KeyStyle _style, std::uint32_t _count)
       const float before = state.ship.sinceHurtSeconds;
       battle.Step(Commands{command});
       state = battle.Snapshot(0);
-      result.hitCount += state.ship.sinceHurtSeconds < before ? 1 : 0;
+      fight.hitCount += state.ship.sinceHurtSeconds < before ? 1 : 0;
     }
-    result.wonCount += state.outcome == Game::Outcome::Won ? 1 : 0;
-    result.seconds += state.elapsedSeconds;
+    fight.wonCount = state.outcome == Game::Outcome::Won ? 1 : 0;
+    fight.seconds = state.elapsedSeconds;
+    return fight;
+  };
+  Result result;
+  for (const Result& fight : PlayAll(_count, playFight))
+  {
+    result.wonCount += fight.wonCount;
+    result.hitCount += fight.hitCount;
+    result.seconds += fight.seconds;
   }
   return result;
 }
@@ -69,18 +89,21 @@ NewcomerResult PlayAsNewcomer(std::optional<std::size_t> _onlyRaider, float _rea
 {
   constexpr std::uint32_t LIMIT_TICKS = 240 * Game::TICKS_PER_SECOND;
   const std::vector<Game::Rock> rocks = Game::BuildRockField();
-  NewcomerResult result;
-  std::uint32_t fightingTicks = 0;
-  std::uint32_t canFireTicks = 0;
-  std::vector<float> silences;
-  for (std::uint32_t i = 0; i < _count; ++i)
+  struct Fight
   {
+    bool isWon = false;
+    std::uint32_t fightingTicks = 0;
+    std::uint32_t canFireTicks = 0;
+    float longestSeconds = 0.0F;
+  };
+  const auto playFight = [&](std::uint32_t _seed)
+  {
+    Fight fight;
     Game::Battle battle(Game::Scenario::FightOnly, _onlyRaider, SAME_LEVEL);
-    Assert::IsTrue(battle.Join().has_value());
-    Newcomer newcomer(i + 11, _reactionSeconds, _usesAbilities);
+    JoinOrThrow(battle);
+    Newcomer newcomer(_seed + 11, _reactionSeconds, _usesAbilities);
     std::array<bool, Game::RAIDER_COUNT> isFighting{};
     float silentSeconds = 0.0F;
-    float longestSeconds = 0.0F;
     Game::BattleSnapshot state = battle.Snapshot(0);
     for (std::uint32_t tick = 0; tick < LIMIT_TICKS && state.outcome <= Game::Outcome::Fighting; ++tick)
     {
@@ -105,13 +128,24 @@ NewcomerResult PlayAsNewcomer(std::optional<std::size_t> _onlyRaider, float _rea
         aim = {.position = target.position, .velocity = target.velocity};
       }
       const bool canFire = Game::FindTargetProblem(state.ship, aim) == Game::TargetProblem::None;
-      ++fightingTicks;
-      canFireTicks += canFire ? 1 : 0;
+      ++fight.fightingTicks;
+      fight.canFireTicks += canFire ? 1 : 0;
       silentSeconds = canFire ? 0.0F : silentSeconds + Game::TICK_SECONDS;
-      longestSeconds = std::max(longestSeconds, silentSeconds);
+      fight.longestSeconds = std::max(fight.longestSeconds, silentSeconds);
     }
-    result.wonCount += state.outcome == Game::Outcome::Won ? 1 : 0;
-    silences.push_back(longestSeconds);
+    fight.isWon = state.outcome == Game::Outcome::Won;
+    return fight;
+  };
+  NewcomerResult result;
+  std::uint32_t fightingTicks = 0;
+  std::uint32_t canFireTicks = 0;
+  std::vector<float> silences;
+  for (const Fight& fight : PlayAll(_count, playFight))
+  {
+    result.wonCount += fight.isWon ? 1 : 0;
+    fightingTicks += fight.fightingTicks;
+    canFireTicks += fight.canFireTicks;
+    silences.push_back(fight.longestSeconds);
   }
   std::ranges::sort(silences);
   result.medianSilenceSeconds = silences[silences.size() / 2];

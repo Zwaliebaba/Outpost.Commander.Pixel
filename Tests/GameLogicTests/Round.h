@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Newcomer.h"
+#include "Parallel.h"
 
 namespace GameLogicTests
 {
@@ -67,11 +68,9 @@ inline RoundResult PlayRound(const Game::Progress& _progress, const Game::Battle
 inline int PercentWon(const Game::Progress& _progress, const Game::Battle::LevelsAbove& _levelsAbove, std::uint32_t _roundCount,
                       KeyHabit _habit = KeyHabit::Chooses)
 {
-  std::uint32_t wonCount = 0;
-  for (std::uint32_t i = 0; i < _roundCount; ++i)
-  {
-    wonCount += PlayRound(_progress, _levelsAbove, i, _habit).isWon ? 1 : 0;
-  }
+  const std::vector<RoundResult> rounds =
+    PlayAll(_roundCount, [&](std::uint32_t _seed) { return PlayRound(_progress, _levelsAbove, _seed, _habit); });
+  const auto wonCount = static_cast<std::uint32_t>(std::ranges::count_if(rounds, &RoundResult::isWon));
   return static_cast<int>(wonCount * 100 / _roundCount);
 }
 
