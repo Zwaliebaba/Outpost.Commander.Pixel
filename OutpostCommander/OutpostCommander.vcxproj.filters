@@ -148,6 +148,11 @@
       <Link>Assets\Textures\CrewPortraits.dds</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <Content Include="Assets\Textures\Rooms.dds">
+      <Filter>Assets\Textures</Filter>
+      <Link>Assets\Textures\Rooms.dds</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <Content Include="Assets\Textures\MvpEffects.dds">
       <Filter>Assets\Textures</Filter>
       <Link>Assets\Textures\MvpEffects.dds</Link>
@@ -286,7 +291,13 @@
     <ClInclude Include="CommanderFile.h">
       <Filter>App</Filter>
     </ClInclude>
+    <ClInclude Include="StoryFile.h">
+      <Filter>App</Filter>
+    </ClInclude>
     <ClCompile Include="CommanderFile.cpp">
+      <Filter>App</Filter>
+    </ClCompile>
+    <ClCompile Include="StoryFile.cpp">
       <Filter>App</Filter>
     </ClCompile>
   </ItemGroup>

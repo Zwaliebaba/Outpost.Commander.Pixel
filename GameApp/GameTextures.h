@@ -41,9 +41,10 @@ enum class TextureId : std::uint8_t
   LurkerWreck,
   MvpUi,
   CrewPortraits,
-  MvpEffects
+  MvpEffects,
+  Rooms // Of the station. Tools/BakeRooms.py makes them.
 };
-inline constexpr std::size_t TEXTURE_COUNT = 22;
+inline constexpr std::size_t TEXTURE_COUNT = 23;
 
 /// The on-disk contract of one game texture (ADR-008).
 struct TextureDescription

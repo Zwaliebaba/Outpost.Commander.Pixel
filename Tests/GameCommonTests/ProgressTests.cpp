@@ -78,10 +78,15 @@ public:
     progress.level = 4;
     progress.experience = 321.5F;
     progress.skills[5] = {.points = 17, .practice = 12.25F};
-    const std::vector<std::byte> bytes = Game::WriteIntroduction(progress);
+    Game::Story story;
+    story.isPowered = true;
+    story.Learn(Game::Word::DutyList);
+    story.Ask(Game::Person::Marrow, Game::Word::DutyList);
+    const std::vector<std::byte> bytes = Game::WriteIntroduction(progress, story);
     Game::Progress read;
-    Assert::IsTrue(Game::ReadIntroduction(bytes, read) && read == progress);
-    Assert::IsFalse(Game::ReadIntroduction(std::span(bytes).first(bytes.size() - 1), read));
+    Game::Story readStory;
+    Assert::IsTrue(Game::ReadIntroduction(bytes, read, readStory) && read == progress && readStory == story);
+    Assert::IsFalse(Game::ReadIntroduction(std::span(bytes).first(bytes.size() - 1), read, readStory));
     Game::CommandPacket commands;
     Assert::IsFalse(Game::ReadCommands(bytes, commands));
   }

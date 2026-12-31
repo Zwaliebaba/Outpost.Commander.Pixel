@@ -39,6 +39,7 @@ Scale follows the active game. The existing station's visible extent is about 16
 | `MvpUi.dds` | 128×128, 1 slice, 64 16×16 entries | New `MvpUi.png` and `MvpAtlases.json` |
 | `CrewPortraits.dds` | 192×96, 1 slice, 8 48×48 entries | New `CrewPortraits.png` — Ines, Renn, Suri, Marrow, Pim, three commander options |
 | `MvpEffects.dds` | 256×192, 1 slice, 48 32×32 frames | New `MvpEffects.png` — six 8-frame families (shield impact, scan pulse, pickup, repair, boost and docking cue) |
+| `Rooms.dds` | 320×180, 3 slices | `Tools/BakeRooms.py` — hangar, quarters and a shut door, for the screen of the station |
 | `Palette.dds` | 5×13, 1 slice | Existing `Palette.json`, unchanged material order and color steps |
 
 `MvpAtlases.json` gives the exact label and rectangle for every icon, portrait and effect frame. The UI covers the original four items and blueprints, materials, access card, cargo, docking/repair, beacon/quest/own trace, affiliation and selection shapes, consider/hail/use, safe/live cursors, heat, visibility, scanner and neutral no-reading/jamming states, slot statuses, reusable panel parts, dialogue/keywords/loot/hangar, routes and rescue. The updated interaction proposal can use these without changing the existing two alphabets.

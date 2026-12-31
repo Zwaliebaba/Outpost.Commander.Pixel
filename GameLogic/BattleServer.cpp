@@ -20,6 +20,8 @@ void ForgetPresses(BattleCommand& _command) noexcept
   _command.drop = false;
   _command.restart = false;
   _command.pressedAbility = Ability::None;
+  _command.callsRaider = false;
+  _command.story = {};
 }
 
 } // namespace
@@ -48,12 +50,13 @@ void BattleServer::Listen(Seat& _seat)
   while (_seat.link->Receive(message))
   {
     Progress progress;
-    if (!_seat.isIntroduced && _seat.lastArrived == 0 && ReadIntroduction(message, progress))
+    Story story;
+    if (!_seat.isIntroduced && _seat.lastArrived == 0 && ReadIntroduction(message, progress, story))
     {
       _seat.isIntroduced = true;
-      if (IsPossible(progress)) // Otherwise they go on as a new commander.
+      if (IsPossible(progress) && IsPossible(story)) // Otherwise they go on as a new commander.
       {
-        m_battle.Introduce(_seat.index, progress);
+        m_battle.Introduce(_seat.index, progress, story);
       }
       continue;
     }
@@ -103,6 +106,8 @@ void BattleServer::ShortenQueue(Seat& _seat)
     next.drop = next.drop || skipped.drop;
     next.restart = next.restart || skipped.restart;
     next.fire = next.fire || skipped.fire;
+    next.callsRaider = next.callsRaider || skipped.callsRaider;
+    next.story = next.story.action != StoryAction::None ? next.story : skipped.story;
     next.pressedAbility = next.pressedAbility != Ability::None ? next.pressedAbility : skipped.pressedAbility;
   }
   _seat.fewestWaiting = _seat.waiting.size();

@@ -16,7 +16,7 @@ namespace
 {
 
 // A change in anything below needs a new version. Two versions do not understand each other, and say so by staying silent.
-constexpr std::uint8_t VERSION = 9;
+constexpr std::uint8_t VERSION = 11;
 
 enum class MessageKind : std::uint8_t
 {
@@ -82,7 +82,7 @@ float ReadAge(ByteReader& _reader) noexcept
 
 void WriteCommand(ByteWriter& _writer, const BattleCommand& _command)
 {
-  const std::array<bool, 11> keys{_command.input.thrust,
+  const std::array<bool, 12> keys{_command.input.thrust,
                                   _command.input.brake,
                                   _command.input.reverse,
                                   _command.input.slideLeft,
@@ -92,7 +92,8 @@ void WriteCommand(ByteWriter& _writer, const BattleCommand& _command)
                                   _command.restart,
                                   _command.work,
                                   _command.drop,
-                                  _command.isConsidering};
+                                  _command.isConsidering,
+                                  _command.callsRaider};
   std::uint32_t bits = 0;
   for (std::size_t i = 0; i < keys.size(); ++i)
   {
@@ -102,6 +103,12 @@ void WriteCommand(ByteWriter& _writer, const BattleCommand& _command)
   WritePair(_writer, _command.aimPosition);
   _writer.Write(_command.targetIndex);
   _writer.Write(_command.pressedAbility);
+  _writer.Write(_command.story.action);
+  if (_command.story.action != StoryAction::None)
+  {
+    _writer.Write(_command.story.person);
+    _writer.Write(_command.story.word);
+  }
 }
 
 BattleCommand ReadCommand(ByteReader& _reader) noexcept
@@ -120,9 +127,16 @@ BattleCommand ReadCommand(ByteReader& _reader) noexcept
   command.work = isSet(8);
   command.drop = isSet(9);
   command.isConsidering = isSet(10);
+  command.callsRaider = isSet(11);
   command.aimPosition = ReadPair(_reader);
   command.targetIndex = _reader.Read<std::uint8_t>();
   command.pressedAbility = _reader.ReadUpTo(Ability::Jam);
+  command.story.action = _reader.ReadUpTo(StoryAction::Give);
+  if (command.story.action != StoryAction::None)
+  {
+    command.story.person = _reader.ReadUpTo(Person::Marrow);
+    command.story.word = _reader.ReadUpTo(Word::FirstLine);
+  }
   return command;
 }
 
@@ -148,6 +162,32 @@ Progress ReadProgress(ByteReader& _reader) noexcept
     skill.practice = _reader.Read<float>();
   }
   return progress;
+}
+
+void WriteStory(ByteWriter& _writer, const Story& _story)
+{
+  _writer.Write(_story.isPowered);
+  _writer.Write(_story.caller);
+  _writer.Write(_story.lineCount);
+  _writer.Write(_story.words);
+  for (const std::uint8_t bits : _story.asked)
+  {
+    _writer.Write(bits);
+  }
+}
+
+Story ReadStory(ByteReader& _reader) noexcept
+{
+  Story story;
+  story.isPowered = _reader.Read<bool>();
+  story.caller = _reader.ReadUpTo(CallerState::WithRenn);
+  story.lineCount = _reader.Read<std::uint8_t>();
+  story.words = _reader.Read<std::uint8_t>();
+  for (std::uint8_t& bits : story.asked)
+  {
+    bits = _reader.Read<std::uint8_t>();
+  }
+  return story;
 }
 
 void WriteShip(ByteWriter& _writer, const CombatShip& _ship)
@@ -320,15 +360,16 @@ bool ReadHeader(ByteReader& _reader, MessageKind _kind) noexcept
 
 } // namespace
 
-std::vector<std::byte> WriteIntroduction(const Progress& _progress)
+std::vector<std::byte> WriteIntroduction(const Progress& _progress, const Story& _story)
 {
   ByteWriter writer;
   WriteHeader(writer, MessageKind::Introduction);
   WriteProgress(writer, _progress);
+  WriteStory(writer, _story);
   return {writer.Bytes().begin(), writer.Bytes().end()};
 }
 
-bool ReadIntroduction(std::span<const std::byte> _bytes, Progress& _progress)
+bool ReadIntroduction(std::span<const std::byte> _bytes, Progress& _progress, Story& _story)
 {
   ByteReader reader(_bytes);
   if (!ReadHeader(reader, MessageKind::Introduction))
@@ -336,6 +377,7 @@ bool ReadIntroduction(std::span<const std::byte> _bytes, Progress& _progress)
     return false;
   }
   _progress = ReadProgress(reader);
+  _story = ReadStory(reader);
   return reader.IsComplete();
 }
 
@@ -394,6 +436,12 @@ std::vector<std::byte> WriteSnapshot(const SnapshotPacket& _packet)
     WritePair(writer, find.position);
   }
   writer.Write(snapshot.workFraction);
+  WriteStory(writer, snapshot.story);
+  writer.Write(snapshot.isDocked);
+  WritePair(writer, snapshot.callerPlace);
+  writer.Write(snapshot.callSeconds);
+  writer.Write(snapshot.hearing);
+  writer.Write(snapshot.listenFraction);
   writer.Write(static_cast<std::uint8_t>(snapshot.friends.size()));
   for (const Friend& other : snapshot.friends)
   {
@@ -456,6 +504,12 @@ bool ReadSnapshot(std::span<const std::byte> _bytes, SnapshotPacket& _packet)
     find.position = ReadPair(reader);
   }
   snapshot.workFraction = reader.Read<float>();
+  snapshot.story = ReadStory(reader);
+  snapshot.isDocked = reader.Read<bool>();
+  snapshot.callerPlace = ReadPair(reader);
+  snapshot.callSeconds = reader.Read<float>();
+  snapshot.hearing = reader.ReadUpTo(Hearing::Listening);
+  snapshot.listenFraction = reader.Read<float>();
   for (std::size_t count = reader.Read<std::uint8_t>(); count > 0 && !reader.IsBroken(); --count)
   {
     snapshot.friends.push_back(ReadFriend(reader));

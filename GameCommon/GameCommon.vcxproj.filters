@@ -76,7 +76,13 @@
     <ClInclude Include="Progress.h">
       <Filter>Flight</Filter>
     </ClInclude>
+    <ClInclude Include="Story.h">
+      <Filter>Flight</Filter>
+    </ClInclude>
     <ClCompile Include="Progress.cpp">
+      <Filter>Flight</Filter>
+    </ClCompile>
+    <ClCompile Include="Story.cpp">
       <Filter>Flight</Filter>
     </ClCompile>
   </ItemGroup>

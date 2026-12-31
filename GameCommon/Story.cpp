@@ -1,0 +1,69 @@
+#include "pch.h"
+
+#include "Story.h"
+
+namespace Game
+{
+
+namespace
+{
+
+constexpr std::uint8_t ALL_WORDS = (1U << WORD_COUNT) - 1U;
+
+constexpr std::uint8_t BitOf(Word _word) noexcept
+{
+  return static_cast<std::uint8_t>(1U << static_cast<unsigned>(_word));
+}
+
+} // namespace
+
+bool Story::Knows(Word _word) const noexcept
+{
+  return (words & BitOf(_word)) != 0;
+}
+
+void Story::Learn(Word _word) noexcept
+{
+  words = static_cast<std::uint8_t>(words | BitOf(_word));
+}
+
+bool Story::HasAsked(Person _person, Word _word) const noexcept
+{
+  return (asked[static_cast<std::size_t>(_person)] & BitOf(_word)) != 0;
+}
+
+void Story::Ask(Person _person, Word _word) noexcept
+{
+  std::uint8_t& bits = asked[static_cast<std::size_t>(_person)];
+  bits = static_cast<std::uint8_t>(bits | BitOf(_word));
+}
+
+int RaiderSpeech(const Story& _story) noexcept
+{
+  constexpr int POINTS_PER_LINE = 2;
+  return std::max(0, _story.lineCount - 1) * POINTS_PER_LINE; // The first one is only noise.
+}
+
+bool IsShut(Room _room) noexcept
+{
+  return _room != Room::Hangar && _room != Room::Quarters;
+}
+
+Room RoomOf(Word _thing) noexcept
+{
+  return _thing == Word::Fire ? Room::Hangar : Room::Quarters;
+}
+
+bool IsPossible(const Story& _story) noexcept
+{
+  const bool isGiven = _story.caller == CallerState::WithSuri || _story.caller == CallerState::WithRenn;
+  const bool hasTaken = isGiven || _story.caller == CallerState::Aboard;
+  const bool isAskedKnown =
+    std::ranges::all_of(_story.asked, [&](std::uint8_t _bits) { return (_bits & ~static_cast<unsigned>(_story.words)) == 0; });
+  return _story.words <= ALL_WORDS && isAskedKnown && _story.lineCount <= LINE_COUNT && _story.caller <= CallerState::WithRenn &&
+         (_story.isPowered || (_story.asked == Story{}.asked && !isGiven)) && hasTaken == _story.Knows(Word::Caller) &&
+         isGiven == _story.Knows(Word::FirstLine) && isGiven == (_story.lineCount > 0) &&
+         (_story.lineCount <= 1 || _story.caller == CallerState::WithSuri);
+}
+
+} // namespace Game

@@ -94,8 +94,9 @@ void PlayGunsOn(BattleSnapshot& _state, const BattleCommand& _command, std::vect
 void PlayOn(BattleSnapshot& _state, std::span<const BattleCommand> _commands, std::span<const Rock> _rocks)
 {
   std::vector<FiredShot> firedShots;
-  for (const BattleCommand& command : _commands)
+  for (const BattleCommand& given : _commands)
   {
+    const BattleCommand command = _state.isDocked ? CommandInStation(given, _state.ship.flight) : given;
     for (Burst& burst : _state.bursts)
     {
       burst.ageSeconds += TICK_SECONDS;
@@ -110,7 +111,7 @@ void PlayOn(BattleSnapshot& _state, std::span<const BattleCommand> _commands, st
     }
     // In the order of the server.
     StepShipFlight(_state.ship, command, _rocks);
-    if (_state.outcome == Outcome::Won)
+    if (!IsPlaying(_state))
     {
       PlayOthersOn(_state, _rocks);
       continue;
