@@ -100,7 +100,7 @@ What to look for while playing:
 
 The window tells only what your commander knows. Of a trace that is one trait, and looking closer adds up to three: heat, movement, material, rhythm. Of a Raider in sight it is whether it has seen you. The odds and the advice come after you have looked closer at its kind, seen one open after its attack, or destroyed one you had recognized.
 
-**The odds are a rule of thumb, in five steps.** They weigh your hull, your shield, what you fitted and whether you carry a load against what is left of the Raider. They know nothing of your heat, of how well you fly or of other Raiders nearby, and nobody has compared them with fights that were really won or lost.
+**The odds are a rule of thumb, in five steps.** They weigh your level, your hull, your shield and whether you carry a load against the level, the kind and what is left of the Raider. They know nothing of your heat, of how well you fly or of other Raiders nearby. Since there are levels they rest on simulated fights. What you fitted does not count, because it changes how you fight and hardly how strong you are.
 
 Not in this step: Raiders that call each other, so the window cannot say who would hear it. Also no loot window, words, log or selecting friends.
 
@@ -156,6 +156,36 @@ This is the only way to fight, in the game with the wreck, alone and over the ne
 **A Raider watches for 4 seconds before it attacks**, or 2 when you are hot or when it already heard you. Leave its sight and it slowly forgets. A hit wakes it at once. It stays near its post, and goes back when it has not seen you for ten seconds. The first version had none of this, and your own heat drew all three together.
 
 **Fewer asteroids.** Stefan found that there were too many. Of the 165 there are 72 left. Every rock that is big enough to hide behind stayed around the places where the Raiders keep to.
+
+### Levels and skills
+
+**Step 7 is built: you have a level, your crew has skills, and every Raider has a level too.** This is step 1 of [23-Levels-and-Skills.md](23-Levels-and-Skills.md). There are five levels for now.
+
+![A Ram destroyed: experience, a better skill and a new level](Images/levels-test.png)
+
+![K shows what the crew has learned](Images/skills-test.png)
+
+| | |
+|---|---|
+| Skills | Cannon, Lance, Burner, Vent, Shields, Jam. Each point makes it 1% better. They improve by doing it, against a Raider |
+| Limit | (level + 1) × 5, so 10 at level 1 and 30 at level 5 |
+| Level | From Raiders you destroy. It raises the limits by 5 and the hull by 5% |
+| Raiders | Each time one of your level, one two above and one four above. Which is which changes with every round. The number stands beside its hull and in its window |
+| K | What the crew has learned, at any time. The fight goes on behind it. K or Esc closes it |
+| R | The next round, with three new Raiders |
+
+**It is kept** in `commander.json`, beside the log of the fight. Throw that file away to start again at level 1. How it works is in [ADR-016](ADR/ADR-016-levels-and-skills.md).
+
+**In the game with the wreck** the Raiders have the same three levels. The first time, the Ram that comes for your find is the one of your level.
+
+What to look for while playing:
+
+1. Do you want the next level, or do you forget that there is one?
+2. Do you pick the hard Raider, or stay away from it?
+3. Do you look at the lines about what was learned, or at the fight?
+4. Is a Ram four levels above you exciting, or only longer? A Lurker four above is still easy, and that is a known weak point.
+
+The numbers in the tables below are from before there were levels. They hold for a commander without practice against Raiders of the same level.
 
 ### Why the cannon is silent
 

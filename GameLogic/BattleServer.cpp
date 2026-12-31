@@ -47,6 +47,16 @@ void BattleServer::Listen(Seat& _seat)
   CommandPacket packet;
   while (_seat.link->Receive(message))
   {
+    Progress progress;
+    if (!_seat.isIntroduced && _seat.lastArrived == 0 && ReadIntroduction(message, progress))
+    {
+      _seat.isIntroduced = true;
+      if (IsPossible(progress)) // Otherwise they go on as a new commander.
+      {
+        m_battle.Introduce(_seat.index, progress);
+      }
+      continue;
+    }
     if (!ReadCommands(message, packet))
     {
       continue;
@@ -127,7 +137,8 @@ void BattleServer::Step()
   {
     for (Seat& seat : m_seats)
     {
-      seat.link->Send(WriteSnapshot({.tick = m_tick, .lastCommand = seat.lastPlayed, .snapshot = m_battle.Snapshot(seat.index)}));
+      seat.link->Send(WriteSnapshot(
+        {.tick = m_tick, .lastCommand = seat.lastPlayed, .isIntroduced = seat.isIntroduced, .snapshot = m_battle.Snapshot(seat.index)}));
     }
   }
 }

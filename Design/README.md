@@ -24,7 +24,7 @@
 | [19-Locked-Fight.md](19-Locked-Fight.md) | The World of Warcraft way of fighting, once a second mode: what the pilot measured and what came along |
 | [21-Backlog.md](21-Backlog.md) | Ideas that are wanted but not planned, with what must be settled first |
 | [22-EverQuest-Gap.md](22-EverQuest-Gap.md) | What the fight lacks compared with EverQuest, what breaks it, one target and the build order |
-| [23-Skills.md](23-Skills.md) | Skills that improve through use: new ways to fight instead of higher numbers, what was measured, and the choice about levels |
+| [23-Levels-and-Skills.md](23-Levels-and-Skills.md) | Levels, skills that improve through use, and Raiders with levels: the rules, what was measured, and what it costs |
 | [ADR/](ADR/) | Engineering decisions, one file each |
 
 Where two documents disagree, the decision log comes first, then 11 and 12, then 08, then the rest.

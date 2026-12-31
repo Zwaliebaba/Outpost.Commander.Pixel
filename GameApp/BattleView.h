@@ -2,6 +2,7 @@
 
 #include "BattleMessages.h"
 #include "GameTextures.h"
+#include "GrowthLines.h"
 #include "Light.h"
 #include "RockField.h"
 #include "Selection.h"
@@ -41,6 +42,11 @@ public:
   void SetNotes(std::vector<std::string> _notes) noexcept;
   /// Whether the attack is on, whether the mouse turns the ship, and what is selected. Call before Follow.
   void SetHelm(bool _isAttacking, bool _isSteering, const Selection& _selection) noexcept;
+  /// What the crew has learned, over everything else. The fight goes on behind it.
+  void ShowSkills(bool _isShown) noexcept
+  {
+    m_showsSkills = _isShown;
+  }
   /// Somebody wants to attack, and no Raider is known. That needs an answer too.
   void SayNobodyIsThere() noexcept;
   /// What a click on this pixel means: the place below it, or the place that an arrow at the edge points to. Call after Build.
@@ -98,6 +104,13 @@ private:
   void AddAbility(const BattleSnapshot& _state, Ability _ability, const DirectX::XMINT2& _topLeft);
   void AddRing(const DirectX::XMINT2& _center, float _radiusPixels, float _fraction, Neuron::Tint _tint);
   void AddCrew();
+  /// The level, and what was learned just now.
+  void AddGrowth(const BattleSnapshot& _state);
+  /// The height at which what was learned begins. What points out of the picture stays above it.
+  [[nodiscard]] std::int32_t GrowthTop() const noexcept;
+  void AddSkills(const Progress& _progress);
+  void AddSkill(const Progress& _progress, Skill _skill, std::int32_t _top);
+  void AddTextRight(const Alphabet& _alphabet, std::string_view _text, const DirectX::XMINT2& _topRight, Neuron::Tint _tint);
   void AddFriendBars(const BattleSnapshot& _state);
   void AddNotes();
   void AddQuest(const BattleSnapshot& _state);
@@ -120,6 +133,8 @@ private:
   std::vector<HitNumber> m_hitNumbers;
   std::array<Contact, RAIDER_COUNT> m_contactsBefore{};
   DirectX::XMINT2 m_shake{}; // Moves the world for a moment after a hit, but not the aim.
+  GrowthLines m_growth;
+  bool m_showsSkills = false;
   bool m_isAttacking = false;
   bool m_isSteering = false;
   Selection m_selection;

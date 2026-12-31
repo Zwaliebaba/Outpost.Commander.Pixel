@@ -150,7 +150,7 @@ The full EverQuest fight, as a third one to play beside F4 and F9. It would not 
 
 | In the description | Here | Why |
 |---|---|---|
-| Levels, experience, strength and agility | No | Decided against. It would also break *a new Wren must be useful beside a commander of a hundred hours* |
+| Levels, experience, strength and agility | *(Levels and experience: yes, since 31 December, see [23-Levels-and-Skills.md](23-Levels-and-Skills.md).)* No | Decided against. It would also break *a new Wren must be useful beside a commander of a hundred hours* |
 | The camera turns with the right button | The ship turns, the camera does not | Everything is drawn from one side, with light from the left. A turning camera means new pictures of every rock, base and ship |
 | Zooming | No | Pixels only scale by whole numbers. Looking further is what the scanner does |
 | All windows at once | Only what you ask for | See the picture below |

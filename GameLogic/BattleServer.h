@@ -36,11 +36,12 @@ private:
     std::vector<BattleCommand> waiting; // One is played each tick.
     std::uint32_t lastArrived = 0;
     std::uint32_t lastPlayed = 0;
-    BattleCommand held; // Goes on when nothing arrives in time.
+    bool isIntroduced = false; // Said how far they have come. Only once, and only before they play.
+    BattleCommand held;        // Goes on when nothing arrives in time.
     std::size_t fewestWaiting = 0;
   };
 
-  static void Listen(Seat& _seat);
+  void Listen(Seat& _seat);
   [[nodiscard]] static BattleCommand NextCommand(Seat& _seat);
   static void ShortenQueue(Seat& _seat);
 

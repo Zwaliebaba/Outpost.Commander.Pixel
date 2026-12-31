@@ -1,6 +1,7 @@
 #pragma once
 
 #include "FlightModel.h"
+#include "Progress.h"
 #include "RockField.h"
 
 #include <DirectXMath.h>
@@ -87,13 +88,13 @@ struct AbilityState
 struct CombatShip
 {
   static constexpr float RADIUS_UNITS = 13.0F;
-  static constexpr float FULL_HULL = 100.0F;
-  static constexpr float FULL_SHIELD = 40.0F;
+  static constexpr float FIRST_HULL = 100.0F; // At level 1, and with nothing learned.
+  static constexpr float FIRST_SHIELD = 40.0F;
   static constexpr float SHOT_REACH_UNITS = 460.0F; // Further away nobody sees a shot.
 
   ShipState flight;
-  float hull = FULL_HULL;
-  float shield = FULL_SHIELD;
+  float hull = FIRST_HULL;
+  float shield = FIRST_SHIELD;
   float heat = 0.0F;
   bool isOverheated = false;  // Everything loads slower until the ship has cooled down.
   float cannonSeconds = 0.0F; // Until the cannon fires again.
@@ -106,7 +107,10 @@ struct CombatShip
   bool hasScanner = false;  // On the nose. The cannon sits on the flank then, and loads slower.
   bool hasRadiator = false; // On the spine. It cools, and it shows from far away.
   AbilityState abilities;
+  Progress progress; // Of its commander. It is here because it changes what the ship can do.
 
+  [[nodiscard]] float FullHull() const noexcept;
+  [[nodiscard]] float FullShield() const noexcept;
   [[nodiscard]] float HullFraction() const noexcept;
   [[nodiscard]] float ShieldFraction() const noexcept;
   [[nodiscard]] float HeatFraction() const noexcept;

@@ -17,7 +17,8 @@ namespace Game
 class BattleClient
 {
 public:
-  BattleClient();
+  /// For a commander who has come this far. The server is told before anything else.
+  explicit BattleClient(const Progress& _progress = {});
 
   /// Notes what the commander does in this tick and sends it. Does nothing before the first snapshot arrived.
   void Step(const BattleCommand& _command, Neuron::Link& _link);
@@ -29,6 +30,11 @@ public:
   [[nodiscard]] bool HasPicture() const noexcept
   {
     return m_tick > 0;
+  }
+  /// How far the commander has come by now. Until the server knows them, as they came.
+  [[nodiscard]] const Progress& Learned() const noexcept
+  {
+    return m_isIntroduced ? m_latest.ship.progress : m_progress;
   }
   /// How long the server takes to answer to a key.
   [[nodiscard]] float AnswerSeconds() const noexcept;
@@ -43,6 +49,9 @@ private:
   [[nodiscard]] BattleSnapshot Predict() const;
 
   std::vector<Rock> m_rocks;
+  Progress m_progress; // As the commander came.
+  bool m_isIntroduced = false;
+  std::uint32_t m_untilIntroductionTicks = 0;
   BattleSnapshot m_latest;
   std::uint32_t m_tick = 0; // Of the latest snapshot.
   std::uint32_t m_lastNumber = 0;

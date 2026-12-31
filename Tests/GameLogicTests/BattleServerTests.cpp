@@ -151,6 +151,52 @@ public:
     Assert::IsTrue(largestError < 20.0F);
   }
 
+  TEST_METHOD(ACommanderSaysOnceHowFarTheyHaveCome)
+  {
+    Game::Progress progress;
+    progress.level = 4;
+    progress.skills[1].points = 20;
+    Game::Progress impossible = progress;
+    impossible.skills[1].points = 26;
+    const auto listen = [](Neuron::Link& _link, Game::BattleServer& _server)
+    {
+      Game::SnapshotPacket packet;
+      std::vector<std::byte> message;
+      for (std::uint32_t i = 0; i < Game::TICKS_PER_SNAPSHOT; ++i)
+      {
+        _server.Step();
+      }
+      while (_link.Receive(message))
+      {
+        Assert::IsTrue(Game::ReadSnapshot(message, packet));
+      }
+      return packet;
+    };
+
+    Game::BattleServer server;
+    auto [here, there] = Neuron::LocalLink::CreatePair();
+    server.Add(std::move(there));
+    Assert::IsFalse(listen(*here, server).isIntroduced);
+    here->Send(Game::WriteIntroduction(progress));
+    const Game::SnapshotPacket introduced = listen(*here, server);
+    Assert::IsTrue(introduced.isIntroduced && introduced.snapshot.ship.progress == progress);
+    Assert::AreEqual(115.0F, introduced.snapshot.ship.hull, 0.01F);
+    here->Send(Game::WriteIntroduction({})); // Only once.
+    Assert::IsTrue(listen(*here, server).snapshot.ship.progress == progress);
+
+    auto [cheater, seat] = Neuron::LocalLink::CreatePair();
+    server.Add(std::move(seat));
+    cheater->Send(Game::WriteIntroduction(impossible));
+    Assert::IsTrue(listen(*cheater, server).snapshot.ship.progress == Game::Progress{});
+
+    auto [late, lateSeat] = Neuron::LocalLink::CreatePair(); // Nobody grows stronger in the middle of a fight.
+    server.Add(std::move(lateSeat));
+    late->Send(Game::WriteCommands({.firstNumber = 1, .commands = {Game::BattleCommand{}}}));
+    static_cast<void>(listen(*late, server));
+    late->Send(Game::WriteIntroduction(progress));
+    Assert::IsTrue(listen(*late, server).snapshot.ship.progress == Game::Progress{});
+  }
+
   TEST_METHOD(NonsenseFromAClientDoesNothing)
   {
     Game::BattleServer server;

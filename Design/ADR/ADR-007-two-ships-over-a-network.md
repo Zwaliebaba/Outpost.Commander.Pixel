@@ -18,7 +18,7 @@ Many players will share one world ([15-Shared-World.md](../15-Shared-World.md)).
 
 **Playing alone goes the same way**, over a link inside the program. There is one path to test, and the added delay (F5 to F8) works without a second computer.
 
-**The parts:** `Link` is the interface in `NeuronCore`, with `LocalLink`, `DelayedLink` for the delay and loss, and `QuicLink` over MsQuic. `Session` in the executable puts them together. The server listens on UDP port 50437.
+**The parts:** `Link` is the interface in `NeuronCore`, with `LocalLink`, `DelayedLink` for the delay and loss, and `QuicLink` over MsQuic. `Session` in the executable puts them together. The server listens on UDP port 27437. It was 50437 until 31 December 2026, but from 49152 on Windows hands ports out and sets blocks of them aside: on one computer 50365 to 50464, so nobody could be the server there.
 
 ## Consequences
 

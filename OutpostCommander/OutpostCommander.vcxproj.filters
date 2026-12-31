@@ -277,5 +277,17 @@
     <ClCompile Include="Session.cpp">
       <Filter>App</Filter>
     </ClCompile>
+    <ClInclude Include="UserFolders.h">
+      <Filter>App</Filter>
+    </ClInclude>
+    <ClCompile Include="UserFolders.cpp">
+      <Filter>App</Filter>
+    </ClCompile>
+    <ClInclude Include="CommanderFile.h">
+      <Filter>App</Filter>
+    </ClInclude>
+    <ClCompile Include="CommanderFile.cpp">
+      <Filter>App</Filter>
+    </ClCompile>
   </ItemGroup>
 </Project>
