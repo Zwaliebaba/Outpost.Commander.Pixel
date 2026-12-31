@@ -16,6 +16,9 @@ namespace
 
 constexpr std::uint32_t SECOND = Game::TICKS_PER_SECOND;
 
+/// What a fight is like is a question about even ones. What the levels do to it is in LevelTests.
+constexpr Game::Battle::LevelsAbove SAME_LEVEL{};
+
 using Commands = std::array<Game::BattleCommand, Game::MAX_COMMANDERS>;
 
 struct Result
@@ -33,7 +36,7 @@ Result PlayFights(KeyStyle _style, std::uint32_t _count)
   Result result;
   for (std::uint32_t i = 0; i < _count; ++i)
   {
-    Game::Battle battle(Game::Scenario::FightOnly);
+    Game::Battle battle(Game::Scenario::FightOnly, std::nullopt, SAME_LEVEL);
     Assert::IsTrue(battle.Join().has_value());
     Neuron::RandomSequence random(i * 7 + 3);
     Pilot pilot(_style, i + 11, random.Between(0.2F, 0.33F));
@@ -72,7 +75,7 @@ NewcomerResult PlayAsNewcomer(std::optional<std::size_t> _onlyRaider, float _rea
   std::vector<float> silences;
   for (std::uint32_t i = 0; i < _count; ++i)
   {
-    Game::Battle battle(Game::Scenario::FightOnly, _onlyRaider);
+    Game::Battle battle(Game::Scenario::FightOnly, _onlyRaider, SAME_LEVEL);
     Assert::IsTrue(battle.Join().has_value());
     Newcomer newcomer(i + 11, _reactionSeconds, _usesAbilities);
     std::array<bool, Game::RAIDER_COUNT> isFighting{};
@@ -202,7 +205,7 @@ public:
 
   TEST_METHOD(AJamStopsAVolleyAndOpensTheRaider)
   {
-    Game::Battle battle(Game::Scenario::FightOnly);
+    Game::Battle battle(Game::Scenario::FightOnly, std::nullopt, SAME_LEVEL);
     Assert::IsTrue(battle.Join().has_value());
     Pilot pilot(KeyStyle::OnlyAttack, 1, 0.0F);
     const std::uint8_t index = WaitForVolley(battle, pilot);
@@ -240,7 +243,7 @@ public:
   TEST_METHOD(WhatIsPreparedCanBeSeen)
   {
     // A volley follows the ship, so it has no mark in space. Then the preparation must never be a secret.
-    Game::Battle battle(Game::Scenario::FightOnly);
+    Game::Battle battle(Game::Scenario::FightOnly, std::nullopt, SAME_LEVEL);
     Assert::IsTrue(battle.Join().has_value());
     Pilot pilot(KeyStyle::NeverJams, 5, 0.25F);
     const std::vector<Game::Rock> rocks = Game::BuildRockField();
@@ -264,7 +267,7 @@ public:
   TEST_METHOD(ATargetOutOfSightCannotBeHit)
   {
     // The number of a contact is all that a client has to say, so a changed client could name one that it does not see.
-    Game::Battle battle(Game::Scenario::FightOnly);
+    Game::Battle battle(Game::Scenario::FightOnly, std::nullopt, SAME_LEVEL);
     Assert::IsTrue(battle.Join().has_value());
     for (std::uint8_t index : {std::uint8_t{0}, std::uint8_t{1}, std::uint8_t{2}, std::uint8_t{77}, Game::NO_TARGET})
     {
@@ -310,7 +313,7 @@ public:
   TEST_METHOD(ACarefulCommanderFightsOneRaiderAtATime)
   {
     const std::vector<Game::Rock> rocks = Game::BuildRockField();
-    Game::Battle battle(Game::Scenario::FightOnly);
+    Game::Battle battle(Game::Scenario::FightOnly, std::nullopt, SAME_LEVEL);
     Assert::IsTrue(battle.Join().has_value());
     Pilot pilot;
     std::array<Game::BattleCommand, Game::MAX_COMMANDERS> commands{};

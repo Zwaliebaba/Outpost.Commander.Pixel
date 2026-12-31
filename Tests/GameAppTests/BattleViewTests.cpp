@@ -199,6 +199,24 @@ public:
     Assert::IsTrue(view.Build(state, {}).size() > idleCount);
   }
 
+  TEST_METHOD(TheScreenOfTheCrewCoversThePictureAndEveryTextFits)
+  {
+    Game::BattleSnapshot state;
+    state.outcome = Game::Outcome::Fighting;
+    state.ship.progress.level = 4;
+    state.ship.progress.skills.fill({.points = 25});
+    Game::BattleView view(LoadTextures());
+    view.Follow(state, {320, 180}, 0.0F);
+    const std::size_t usualCount = view.Build(state, {}).size();
+    view.ShowSkills(true);
+    const std::span<const Neuron::Sprite> frame = view.Build(state, {});
+    Assert::IsTrue(frame.size() > usualCount);
+    for (const Neuron::Sprite& sprite : frame.subspan(usualCount))
+    {
+      Assert::IsTrue(sprite.x >= 0 && sprite.x + sprite.width <= static_cast<std::int32_t>(Neuron::SCENE_WIDTH_PIXELS));
+    }
+  }
+
   TEST_METHOD(EveryTextOfTheSalvageFitsOnTheScreen)
   {
     const Game::GameTextures textures = LoadTextures();
@@ -220,7 +238,7 @@ public:
     for (const Neuron::SpriteRect& first : {Game::LARGE_GLYPH_FIRST, Game::SMALL_GLYPH_FIRST})
     {
       const Game::Alphabet alphabet = Game::MeasureAlphabet(image, first, 2);
-      for (const char character : std::string_view("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,:?!/-+()'"))
+      for (const char character : std::string_view("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,:?!/-+()'%"))
       {
         const std::int32_t width = alphabet.widthPixels[static_cast<std::size_t>(character - ' ')];
         Assert::IsTrue(width > 0 && width < first.width); // The last column of a cell stays empty.

@@ -2,7 +2,8 @@
 
 #include "LogFile.h"
 
-#include <shlobj.h>
+#include "UserFolders.h"
+
 #include <shellapi.h>
 
 #include <format>
@@ -10,20 +11,9 @@
 
 LogFile::LogFile()
 {
-  // Windows can protect the documents of the user against programs that it does not know. The public ones are the second choice.
-  for (const KNOWNFOLDERID& folder : {FOLDERID_Documents, FOLDERID_PublicDocuments})
+  for (const std::filesystem::path& directory : UserFolders())
   {
-    PWSTR documents = nullptr;
-    const HRESULT result = SHGetKnownFolderPath(folder, KF_FLAG_DEFAULT, nullptr, &documents);
-    const std::filesystem::path directory =
-      SUCCEEDED(result) ? std::filesystem::path(documents) / L"OutpostCommander" : std::filesystem::path{};
-    CoTaskMemFree(documents);
-    if (directory.empty())
-    {
-      continue;
-    }
     std::error_code ignored; // What matters is whether the file opens.
-    std::filesystem::create_directories(directory, ignored);
     m_path = directory / L"fight-log.txt";
     std::filesystem::rename(m_path, directory / L"fight-log-previous.txt", ignored);
     m_file.open(m_path, std::ios::out | std::ios::trunc);

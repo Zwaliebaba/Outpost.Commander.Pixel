@@ -99,5 +99,23 @@
     <ClCompile Include="BattleSounds.cpp">
       <Filter>Audio</Filter>
     </ClCompile>
+    <ClInclude Include="SkillTexts.h">
+      <Filter>View</Filter>
+    </ClInclude>
+    <ClCompile Include="SkillTexts.cpp">
+      <Filter>View</Filter>
+    </ClCompile>
+    <ClInclude Include="GrowthLines.h">
+      <Filter>View</Filter>
+    </ClInclude>
+    <ClCompile Include="GrowthLines.cpp">
+      <Filter>View</Filter>
+    </ClCompile>
+    <ClInclude Include="ProgressText.h">
+      <Filter>View</Filter>
+    </ClInclude>
+    <ClCompile Include="ProgressText.cpp">
+      <Filter>View</Filter>
+    </ClCompile>
   </ItemGroup>
 </Project>

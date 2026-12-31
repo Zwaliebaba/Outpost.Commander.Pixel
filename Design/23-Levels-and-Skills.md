@@ -1,6 +1,6 @@
 # Levels and skills
 
-Status: 31 December 2026. **Decided by Stefan: levels and limits, as in EverQuest.** Skills improve through use, a level sets how far, and both make your ship stronger. This ends *no experience points or levels* (Q17). How it works below is proposed, and nothing is built. It works out [21-Backlog.md](21-Backlog.md), which keeps his description. The way of fighting does not change.
+Status: 31 December 2026. **Decided by Stefan: levels and limits, as in EverQuest.** Skills improve through use, a level sets how far, and both make your ship stronger. This ends *no experience points or levels* (Q17). How it works below is proposed. **Step 1 is built,** and what came out differently is under [What step 1 became](#what-step-1-became). It works out [21-Backlog.md](21-Backlog.md), which keeps his description. The way of fighting does not change.
 
 ## The short answer
 
@@ -98,7 +98,7 @@ The Raider's level stands in its window. It has no color of its own, because red
 
 - **Easy Raiders teach little.** After 200 rounds against Raiders three levels below, the newcomer was level 13. Against its own level it was 20.
 - **Pressing everything teaches less.** After 80 rounds the Lance was at 14 for whoever pressed every key all the time, and at 57 for the newcomer who waited.
-- **Practice needs a Raider.** Nothing for rocks, wrecks, empty space, or a key that is cooling down. Burner, Vent and Jam count three times for each Raider, and hits on you thirty times in a round, so making a fight last does not pay.
+- **Practice needs a Raider.** Nothing for rocks, wrecks, empty space, or a key that is cooling down. Burner, Vent and Jam count three times for each Raider, and hits on you ten times for each Raider, so making a fight last does not pay.
 - **Assignments give experience** without a fight.
 
 What remains is that the best way to grow is to look for Raiders two or three levels above you, one after another. That is at least a fight you can lose.
@@ -128,7 +128,7 @@ There are no accounts yet, and now it matters: **a changed file is a stronger sh
 
 | Step | What | You play to find out |
 |---|---|---|
-| **1** | Levels 1 to 5, six fighting skills, levels for Raiders, the window, the lines after a fight, the screen, the file. After each round three new Raiders come: one of your level, one two above, one four above | Do you want the next level? Do you pick the hard one, or avoid it? |
+| **1**, built | Levels 1 to 5, six fighting skills, levels for Raiders, the window, the lines after a fight, the screen, the file. After each round three new Raiders come: one of your level, one two above, one four above | Do you want the next level? Do you pick the hard one, or avoid it? |
 | **2** | What levels open, scanner and salvage, and Raiders that call each other | Do you choose whom to fight, and with what? |
 | **3** | Groups and the lowered veteran, with two computers | Is it fun for both? |
 
@@ -145,6 +145,22 @@ Raiders that call each other ([22-EverQuest-Gap.md](22-EverQuest-Gap.md)) can wa
 - The cannon can still fire 75% of the time after the first hit, as the present test asks.
 - A missing or broken file starts a new commander, and never stops the game.
 - A script with real keys in the real game fights a round, gains a level, and has it after a restart.
+
+### What step 1 became
+
+Measured with the code of the game itself, 200 rounds for each number, against three Raiders one after the other:
+
+| Raiders above you | 0 to 2 | 3 | 4 | 5 | 6 | 7 |
+|---|---|---|---|---|---|---|
+| Newcomer wins, at level 1, 2, 5, 10 and 20 | 100% | 97 to 100% | 72 to 90% | 37 to 50% | 7 to 12% | 1 to 7% |
+
+All the checks above hold, with one change. **The Lance is compared after 10 rounds and not after 80,** because at level 5 every skill stops at 30 and both ways of playing get there. After 10 rounds whoever waits for the aim points has 17 to 18, and whoever presses everything has 4.
+
+- **A Lurker is far too easy for its level.** Alone, the newcomer beats a Lurker eight levels above every time, and a Ram four levels above half of the time. So a round with the Ram at four above is won 64 to 74%, and one with a Lurker there always. Which Raider gets which level changes from round to round. The word in the window counts a Lurker as six levels lower, so that it tells the truth. The better repair is a more dangerous Lurker, after Stefan has played.
+- **Level 5 comes after about 20 rounds,** a little faster than planned, because two of the three Raiders are above you and teach more.
+- **Only the automatic attack loses these rounds,** all of them in 80. It wins 43 to 46% against its own level and nothing at two above. It still grows, slowly: level 2 after about 15 rounds.
+- **Being hit teaches half of what was planned.** With real keys the Shields rose nine points in one minute, more than all the others together.
+- **Everybody who hit a Raider gets all of its experience.** Dividing it would make a friend a cost.
 
 **What would prove it wrong:** you go for the easy Raiders to be safe, or you look at the bars and not at the fight.
 

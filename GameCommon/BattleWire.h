@@ -28,11 +28,16 @@ struct SnapshotPacket
 {
   std::uint32_t tick = 0;        // Of the server. An older snapshot can arrive after a newer one.
   std::uint32_t lastCommand = 0; // The number of the last command that is in this snapshot.
+  bool isIntroduced = false;     // The server knows who this is. Before that, what the snapshot says about their progress is not theirs.
   BattleSnapshot snapshot;
 };
 
 /// Structures to bytes and back. Reading returns false for anything that is not exactly a message of this version, and leaves the
 /// packet in no particular state.
+/// The first thing that a client says: how far its commander has come. It says so until a snapshot tells that the server heard it.
+[[nodiscard]] std::vector<std::byte> WriteIntroduction(const Progress& _progress);
+[[nodiscard]] bool ReadIntroduction(std::span<const std::byte> _bytes, Progress& _progress);
+
 [[nodiscard]] std::vector<std::byte> WriteCommands(const CommandPacket& _packet);
 [[nodiscard]] bool ReadCommands(std::span<const std::byte> _bytes, CommandPacket& _packet);
 

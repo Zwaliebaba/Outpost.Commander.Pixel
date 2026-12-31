@@ -7,8 +7,9 @@
 #include <format>
 #include <utility>
 
-Session::Session()
-  : m_clock(Game::TICKS_PER_SECOND)
+Session::Session(const Game::Progress& _progress)
+  : m_progress(_progress),
+    m_clock(Game::TICKS_PER_SECOND)
 {
   PlayAlone(m_scenario);
 }
@@ -18,7 +19,8 @@ void Session::Start(Place _place, std::unique_ptr<Neuron::Link> _link)
   m_place = _place;
   m_problem.clear();
   m_link = std::make_unique<Neuron::DelayedLink>(std::move(_link));
-  m_client = std::make_unique<Game::BattleClient>();
+  m_progress = m_client != nullptr ? m_client->Learned() : m_progress; // It goes along to every other game.
+  m_client = std::make_unique<Game::BattleClient>(m_progress);
   m_client->SetPrediction(m_isPredicting);
   ApplyTrouble();
 }
