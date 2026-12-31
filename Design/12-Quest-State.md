@@ -82,4 +82,4 @@ The laboratory is built as soon as the device is home, whatever else is finished
 
 ## Later parts
 
-Assignments 6 to 13 are still outlines. Part 2 is written out in [27-Part-2.md](27-Part-2.md). Tables like these follow after the first hour has been tested, because the test can change what they need.
+Assignments 6 to 13 are still outlines. Parts 2 and 3 are written out in [27-Part-2.md](27-Part-2.md) and [29-Part-3.md](29-Part-3.md). Tables like these follow after the first hour has been tested, because the test can change what they need.

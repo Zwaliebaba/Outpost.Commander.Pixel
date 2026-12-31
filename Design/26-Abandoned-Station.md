@@ -109,9 +109,9 @@ Suri has a signal, metallic, cold and still. From here on it is [the first hour]
 
 That night Suri plays you the first line. It is noise. She keeps it.
 
-## Parts 2 and 3, an outline
+## Parts 2 and 3 in short
 
-**Being stranded is how you win the race.** Stefan agreed that you come home during part 2, stronger, and with something the Raiders do not have. Part 2 is written out in [27-Part-2.md](27-Part-2.md).
+**Being stranded is how you win the race.** Stefan agreed that you come home during part 2, stronger, and with something the Raiders do not have. They are written out in [27-Part-2.md](27-Part-2.md) and [29-Part-3.md](29-Part-3.md).
 
 | # | What | What it brings |
 |---|---|---|
@@ -121,8 +121,8 @@ That night Suri plays you the first line. It is noise. She keeps it.
 | 9 | **The way home.** You set it yourself. The station has been attacked, and held out with what you built and whom you left there | **A road the Raiders cannot see.** From now on you travel both ways |
 | 10 | **The voice.** On the far side stands a second device, which carries sound. You bring it home | **Words without delay.** Earth is four months away, and answers at once. And between the voices of the Raiders you hear one that counts names, up to forty |
 | 11 | **Free the crew.** The voice tells you where they are, the door brings you past the front. Best with friends | Forty beds are slept in again. Marrow goes in first |
-| 12 | **Two sides.** With Earth on the line and the crew at their posts, the outpost becomes what it was meant to be | You choose where to be strong |
-| 13 | **The attack.** You have had their plan since part 1, and Earth has it too | How strong you became decides what it costs, and whether it gets as far as Earth |
+| 12 | **Getting ready.** With Earth on the line and the crew at their posts, the outpost becomes what it was meant to be | You choose what to prepare |
+| 13 | **The attack.** You have had their plan since part 1, and Earth has it too | How strong you became decides how far they get, and what it costs |
 
 **What the Raiders do not have is what you originally asked for:** travel to the other side of the galaxy, and talking faster than light. They had one of the two, and used it to hold a door open.
 
@@ -158,7 +158,7 @@ That night Suri plays you the first line. It is noise. She keeps it.
 
 ## To choose
 
-Nothing that holds up the next step. The proposals that matter most are the device as scrap, and part 2.
+Nothing that holds up the next step. The proposals that matter most are the device as scrap, and how parts 2 and 3 go.
 
 **No longer in the story:** the attack plan in Halden's handwriting, and the suspicion of treason. The people left through the device, died defending the station, or were taken as builders. Only Halden still alive after thirty years. The Raiders searching for the device. And the station as the first dungeon, with old sentries that shoot at you.
 
