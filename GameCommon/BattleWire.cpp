@@ -16,7 +16,7 @@ namespace
 {
 
 // A change in anything below needs a new version. Two versions do not understand each other, and say so by staying silent.
-constexpr std::uint8_t VERSION = 5;
+constexpr std::uint8_t VERSION = 6;
 
 enum class MessageKind : std::uint8_t
 {
@@ -81,10 +81,10 @@ float ReadAge(ByteReader& _reader) noexcept
 
 void WriteCommand(ByteWriter& _writer, const BattleCommand& _command)
 {
-  const std::array<bool, 12> keys{
-    _command.input.thrust, _command.input.brake,  _command.input.slideLeft, _command.input.slideRight, _command.fire,
-    _command.chargeLance,  _command.burst,        _command.useSlot,         _command.restart,          _command.work,
-    _command.drop,         _command.isConsidering};
+  const std::array<bool, 13> keys{
+    _command.input.thrust, _command.input.brake,   _command.input.slideLeft, _command.input.slideRight, _command.fire,
+    _command.chargeLance,  _command.burst,         _command.useSlot,         _command.restart,          _command.work,
+    _command.drop,         _command.isConsidering, _command.input.reverse};
   std::uint32_t bits = 0;
   for (std::size_t i = 0; i < keys.size(); ++i)
   {
@@ -114,6 +114,7 @@ BattleCommand ReadCommand(ByteReader& _reader) noexcept
   command.work = isSet(9);
   command.drop = isSet(10);
   command.isConsidering = isSet(11);
+  command.input.reverse = isSet(12);
   command.aimPosition = ReadPair(_reader);
   command.targetIndex = _reader.Read<std::uint8_t>();
   command.heldAbilities = _reader.Read<std::uint8_t>();

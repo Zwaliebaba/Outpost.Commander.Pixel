@@ -88,7 +88,7 @@ float XM_CALLCONV DistanceBetween(FXMVECTOR _a, FXMVECTOR _b) noexcept
 void StartBurst(CombatShip& _ship, const FlightInput& _input) noexcept
 {
   const XMVECTOR nose = DirectionOf(_ship.flight.headingRadians);
-  const float forward = (_input.thrust ? 1.0F : 0.0F) - (_input.brake ? 1.0F : 0.0F);
+  const float forward = (_input.thrust ? 1.0F : 0.0F) - (_input.brake || _input.reverse ? 1.0F : 0.0F);
   const float aside = (_input.slideRight ? 1.0F : 0.0F) - (_input.slideLeft ? 1.0F : 0.0F);
   // Without a direction it goes backwards, away from what the nose points at.
   const float along = forward == 0.0F && aside == 0.0F ? -1.0F : forward;
@@ -185,6 +185,7 @@ FlightTuning TuningOf(const CombatShip& _ship) noexcept
   if (_ship.isLoaded)
   {
     tuning.maxSpeedUnitsPerSecond *= LOADED_SPEED;
+    tuning.reverseUnitsPerSecond *= LOADED_SPEED;
     tuning.slideUnitsPerSecond *= LOADED_SPEED;
     tuning.thrustUnitsPerSecondSquared *= LOADED_THRUST;
     tuning.slideUnitsPerSecondSquared *= LOADED_THRUST;
@@ -301,7 +302,7 @@ bool HasAnyKey(const BattleCommand& _command) noexcept
 {
   const FlightInput& input = _command.input;
   return _command.heldAbilities != 0 || _command.pressedAbility != Ability::None || _command.fire || _command.chargeLance ||
-         _command.burst || _command.useSlot || input.thrust || input.brake || input.slideLeft || input.slideRight;
+         _command.burst || _command.useSlot || input.thrust || input.brake || input.reverse || input.slideLeft || input.slideRight;
 }
 
 float CombatShip::HullFraction() const noexcept

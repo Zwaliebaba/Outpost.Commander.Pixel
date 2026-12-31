@@ -16,6 +16,6 @@ You select something, look closer at it, and decide when the guns are live. Othe
 
 ## Consequences
 
-The wire format is version 5, together with [ADR-013](ADR-013-gunners-and-patient-raiders.md), so an older copy of the game cannot join.
+The wire format changed, together with that of [ADR-013](ADR-013-gunners-and-patient-raiders.md), so an older copy of the game cannot join.
 
 Other commanders cannot see that your guns are safe. Should Raiders or friends ever react to that, it has to move to the server.

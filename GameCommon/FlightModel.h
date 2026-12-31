@@ -10,6 +10,7 @@ struct FlightInput
 {
   bool thrust = false;
   bool brake = false;
+  bool reverse = false;   // Brakes, and then flies backwards.
   bool slideLeft = false; // Sideways, without turning.
   bool slideRight = false;
   float turn = 0.0F; // From -1, all the way to the left, to 1.
@@ -21,6 +22,7 @@ struct FlightTuning
   float maxSpeedUnitsPerSecond = 170.0F;
   float thrustUnitsPerSecondSquared = 170.0F;
   float brakeUnitsPerSecondSquared = 220.0F;
+  float reverseUnitsPerSecond = 70.0F; // Slower than any Raider, so it buys time and no safety.
   float turnRadiansPerSecond = 5.5F;
   float turnAccelerationRadiansPerSecondSquared = 45.0F;
   /// How fast sideways drift dies out. High feels like a car, low like ice.

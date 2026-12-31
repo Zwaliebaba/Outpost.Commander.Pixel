@@ -1360,12 +1360,12 @@ void BattleView::AddMessage(const BattleSnapshot& _state)
   {
     lines = {
       {"Something of ours is drifting out there. See what is left of it", QUEST_COLOR},
-      {"W: forward   S: brake   A D: slide   Hold right: the nose follows the mouse", TEXT_COLOR},
+      {"W: forward   S: back   A D: turn   Hold right: turn with the mouse", TEXT_COLOR},
       {"Click, or Tab for a Raider: select   C: look closer   Esc: let go", TEXT_COLOR},
       {"Hold F: take what is in reach, or fit it at home   G: drop it", TEXT_COLOR},
       {"Q: the guns fire by themselves at what is selected   1: heavy shot   E: missile", TEXT_COLOR},
       {"A Raider watches before it attacks. Get out of its sight, or strike first", TEXT_COLOR},
-      {"Space: burst out of the way of what is marked red", TEXT_COLOR},
+      {"Space: burst out of the way of what is marked red, with A or D to that side", TEXT_COLOR},
       {"F1: start over   F10: only the fight   F4: aim with the mouse   F9: locked targets", QUIET_TEXT_COLOR},
       {"F2: be the server   F3: join", QUIET_TEXT_COLOR},
       {"F5 F6: delay   F7: loss   F11: window   Esc twice: quit   W to start", QUIET_TEXT_COLOR},
@@ -1388,12 +1388,12 @@ void BattleView::AddMessage(const BattleSnapshot& _state)
   {
     lines = {
       {"Three Raiders are between these rocks. Take them one by one", QUEST_COLOR},
-      {"W: forward   S: brake   A D: slide   Hold right: the nose follows the mouse", TEXT_COLOR},
+      {"W: forward   S: back   A D: turn   Hold right: turn with the mouse", TEXT_COLOR},
       {"Click or Tab: select   C: look closer   Q: the guns fire by themselves", TEXT_COLOR},
       {"They only fire forward, between the dotted lines   1: heavy shot   E: missile", TEXT_COLOR},
       {"A Raider watches before it attacks. Get out of its sight, or strike first", TEXT_COLOR},
       {"Heavy shots and bursts make you hot, and others see that from far away", TEXT_COLOR},
-      {"Space: burst out of the way of what is marked red", TEXT_COLOR},
+      {"Space: burst out of the way of what is marked red, with A or D to that side", TEXT_COLOR},
       {"F1: with the wreck   F4: aim with the mouse   F9: locked targets   R: restart", QUIET_TEXT_COLOR},
     };
   }

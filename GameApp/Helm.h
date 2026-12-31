@@ -14,13 +14,14 @@ struct HelmInput
 {
   bool switchesGuns = false;
   bool holdsRight = false;
+  FlightInput keys{};          // W, S, A and D, as slides.
   bool wantsHeavyShot = false; // Only with gunners.
   std::uint8_t targetIndex = NO_TARGET;
   DirectX::XMFLOAT2 mousePlace{}; // In the world.
 };
 
 /// Decides what the mouse is for. With gunners it is always free to select things: the guns fire by themselves while they are live, and
-/// the nose stays as it is until the right button is held. In the fight with the mouse that is only so with safe guns, and with live ones
+/// the nose stays as it is until A, D or the right button turns it. In the fight with the mouse that is only so with safe guns, and with live ones
 /// the mouse points the nose and fires.
 class Helm
 {
@@ -42,6 +43,9 @@ public:
   {
     return m_isCharging;
   }
+  /// What the keys do. With gunners A and D turn the ship, S goes on into flying backwards, and nothing slides. Only a burst goes to the
+  /// side of the key that is held.
+  [[nodiscard]] FlightInput InputFrom(const FlightInput& _keys, bool _isBursting) const noexcept;
   /// The nose follows the mouse.
   [[nodiscard]] bool IsSteering() const noexcept
   {
