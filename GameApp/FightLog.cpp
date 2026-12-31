@@ -2,6 +2,8 @@
 
 #include "FightLog.h"
 
+#include "Obstacles.h"
+
 #include <format>
 
 namespace Game
@@ -133,7 +135,12 @@ void FightLog::StepContacts(const BattleSnapshot& _state)
     {
       if (now.hullFraction < before.hullFraction && now.sinceHitSeconds < before.sinceHitSeconds)
       {
-        Note(std::format("HIT      {}: hull {:.0f} of 100", NameOf(_state, i), now.hullFraction * 100.0F));
+        // The front of a Ram stops most of a shot. Then the bar does not move by a pixel, and it looks as if nothing was hit.
+        const float offNose =
+          TurnTowards(now.headingRadians, XMVectorSubtract(XMLoadFloat2(&_state.ship.flight.position), XMLoadFloat2(&now.position)));
+        Note(std::format("HIT      {}: hull {:.1f} of 100, lost {:.1f}. You are {:.0f} degrees off its nose{}", NameOf(_state, i),
+                         now.hullFraction * 100.0F, (before.hullFraction - now.hullFraction) * 100.0F,
+                         std::abs(DirectX::XMConvertToDegrees(offNose)), now.isOpen ? ", and it is open" : ""));
       }
       if (now.noticeFraction >= 1.0F && before.noticeFraction < 1.0F)
       {

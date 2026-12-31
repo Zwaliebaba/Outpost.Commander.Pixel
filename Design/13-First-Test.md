@@ -140,7 +140,7 @@ This is the only way to fight, in the game with the wreck, alone and over the ne
 
 Stefan could not attack in the first version of this fight. Three things were wrong:
 
-- **Raiders move out of reach.** A Lurker goes behind another rock after every two volleys, and a Ram charges 360 units, far past the ship. An automatic pilot that needs 0.6 seconds to react could fire during 59% of a fight, against 81% for one that needs 0.25. A clumsy one that pressed real keys in the real game got to 44%, with the target behind a rock for 31% of the time. **This is not repaired yet**, because what is missing from EverQuest is being looked at as a whole first.
+- **Raiders move out of reach.** A Lurker goes behind another rock after every two volleys, and a Ram charges 360 units, far past the ship. An automatic pilot that needs 0.6 seconds to react could fire during 59% of a fight, against 81% for one that needs 0.25. A clumsy one that pressed real keys in the real game got to 44%, with the target behind a rock for 31% of the time. A ship that lies still and turns after half a second could fire at a lone Ram 24% of the time. **This is not repaired yet**, because what is missing from EverQuest is being looked at as a whole first.
 - **A second press on 1 switched the attack off again,** also while it was only waiting for its target. Repaired.
 - **Nothing said that there was nobody to attack.** In the game with the wreck no Raider is there until you take a find. Repaired.
 

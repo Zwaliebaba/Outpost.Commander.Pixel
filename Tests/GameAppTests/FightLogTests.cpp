@@ -72,7 +72,7 @@ public:
     state.contacts[0].hullFraction = 0.9F;
     state.contacts[0].sinceHitSeconds = 0.0F;
     const std::string text = Play(log, state, true, 10);
-    Assert::IsTrue(text.contains("FIRES    Cannon") && text.contains("HIT      Ram 1: hull 90 of 100"));
+    Assert::IsTrue(text.contains("FIRES    Cannon") && text.contains("HIT      Ram 1: hull 90.0 of 100, lost 10.0"));
     Assert::IsTrue(text.find("FIRES") == text.rfind("FIRES"));
   }
 
