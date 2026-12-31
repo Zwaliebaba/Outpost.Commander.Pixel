@@ -2,8 +2,11 @@
 
 #include "Abilities.h"
 #include "BattleMessages.h"
+#include "RockField.h"
 
+#include <cstddef>
 #include <cstdint>
+#include <span>
 #include <string_view>
 
 namespace Game
@@ -18,8 +21,29 @@ struct AbilityText
 
 [[nodiscard]] const AbilityText& TextOf(Ability _ability) noexcept;
 
-/// Why the guns cannot reach the target now, and what to do about it. Empty when they can, or when there is nothing to select.
-[[nodiscard]] std::string_view TargetProblemText(const BattleSnapshot& _state, std::uint8_t _targetIndex) noexcept;
+/// Why the cannon does not fire at this moment.
+enum class Silence : std::uint8_t
+{
+  None, // Nothing stands in its way, so it has to fire in the next tick.
+  Reloading,
+  Overheated, // It reloads half as fast.
+  NothingSelected,
+  SwitchedOff,
+  BehindRock,
+  OutOfSight,
+  TooFar,
+  BesideNose
+};
+inline constexpr std::size_t SILENCE_COUNT = 9;
+
+[[nodiscard]] Silence WhySilent(const BattleSnapshot& _state, std::uint8_t _targetIndex, bool _isAttacking,
+                                std::span<const Rock> _rocks) noexcept;
+
+/// What the commander can do about it. Empty when there is nothing to do but wait.
+[[nodiscard]] std::string_view AdviceFor(Silence _silence, const BattleSnapshot& _state, std::uint8_t _targetIndex) noexcept;
+
+/// The turn from the nose to a Raider, negative to the left.
+[[nodiscard]] float TurnToContact(const BattleSnapshot& _state, std::uint8_t _targetIndex) noexcept;
 
 /// Whether an ability would do something at the target now, when it is ready.
 [[nodiscard]] bool CanUse(Ability _ability, const BattleSnapshot& _state, std::uint8_t _targetIndex) noexcept;

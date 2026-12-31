@@ -2,8 +2,13 @@
 
 #include "AbilityTexts.h"
 
+#include "Obstacles.h"
+
 namespace Game
 {
+
+using DirectX::XMLoadFloat2;
+using DirectX::XMVectorSubtract;
 
 namespace
 {
@@ -40,21 +45,61 @@ const AbilityText& TextOf(Ability _ability) noexcept
   return TEXTS[static_cast<std::size_t>(_ability)];
 }
 
-std::string_view TargetProblemText(const BattleSnapshot& _state, std::uint8_t _targetIndex) noexcept
+float TurnToContact(const BattleSnapshot& _state, std::uint8_t _targetIndex) noexcept
+{
+  const ShipState& ship = _state.ship.flight;
+  return TurnTowards(ship.headingRadians,
+                     XMVectorSubtract(XMLoadFloat2(&_state.contacts[_targetIndex].position), XMLoadFloat2(&ship.position)));
+}
+
+Silence WhySilent(const BattleSnapshot& _state, std::uint8_t _targetIndex, bool _isAttacking, std::span<const Rock> _rocks) noexcept
 {
   if (_targetIndex >= RAIDER_COUNT)
   {
-    const bool isAnybodySeen = std::ranges::any_of(_state.contacts, [](const Contact& _c) { return _c.state == ContactState::Seen; });
-    return isAnybodySeen ? "Tab or a click selects a target" : std::string_view{};
+    return Silence::NothingSelected;
+  }
+  if (!_isAttacking)
+  {
+    return Silence::SwitchedOff;
   }
   switch (ProblemOf(_state, _targetIndex))
   {
   case TargetProblem::NoTarget:
-    return "Out of sight";
+  {
+    const Rock* rock =
+      FindRockBetween(XMLoadFloat2(&_state.ship.flight.position), XMLoadFloat2(&_state.contacts[_targetIndex].position), _rocks);
+    return rock != nullptr ? Silence::BehindRock : Silence::OutOfSight;
+  }
   case TargetProblem::TooFar:
-    return "Too far: W flies closer";
+    return Silence::TooFar;
   case TargetProblem::BesideNose:
-    return "Turn the nose towards it";
+    return Silence::BesideNose;
+  default:
+    break;
+  }
+  if (_state.ship.cannonSeconds <= 0.0F)
+  {
+    return Silence::None;
+  }
+  return _state.ship.isOverheated ? Silence::Overheated : Silence::Reloading;
+}
+
+std::string_view AdviceFor(Silence _silence, const BattleSnapshot& _state, std::uint8_t _targetIndex) noexcept
+{
+  switch (_silence)
+  {
+  case Silence::NothingSelected:
+    return "Click a Raider, or press Tab";
+  case Silence::SwitchedOff:
+    return "1 to attack";
+  case Silence::BehindRock:
+    return "Behind a rock: fly around it";
+  case Silence::OutOfSight:
+    return "Out of sight: fly closer";
+  case Silence::TooFar:
+    return "Too far: fly closer";
+  case Silence::BesideNose:
+    return TurnToContact(_state, _targetIndex) < 0.0F ? "A: turn left to it" : "D: turn right to it";
   default:
     return {};
   }

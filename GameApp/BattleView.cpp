@@ -242,6 +242,7 @@ void BattleView::Follow(const BattleSnapshot& _state, const XMINT2& _mousePixel,
   // Whatever is said stays long enough to be read.
   constexpr float CALLOUT_SECONDS = 1.4F;
   m_calloutSeconds -= _frameSeconds;
+  m_nobodySeconds = std::max(0.0F, m_nobodySeconds - _frameSeconds);
   std::string_view callout = CalloutFor(_state, targetIndex, m_isAttacking);
   const RaiderKind before = m_puzzlingKind;
   m_puzzlingKind = RaiderKind::Unknown;
@@ -286,6 +287,7 @@ std::span<const Neuron::Sprite> BattleView::Build(const BattleSnapshot& _state, 
   AddFriendBars(_state);
   AddShipBars(_state);
   AddGunArc(_state);
+  AddSilence(_state);
   for (std::size_t i = 0; i < RAIDER_COUNT; ++i)
   {
     AddContact(_state, i);
@@ -374,6 +376,12 @@ XMFLOAT2 BattleView::WorldBelow(const XMINT2& _scenePixel) const noexcept
   const auto x = static_cast<float>(_scenePixel.x - CENTER_X + m_camera.x);
   const auto y = static_cast<float>(_scenePixel.y - CENTER_Y + m_camera.y);
   return {y + x / 2.0F, y - x / 2.0F};
+}
+
+void BattleView::SayNobodyIsThere() noexcept
+{
+  constexpr float SAID_SECONDS = 2.5F;
+  m_nobodySeconds = SAID_SECONDS;
 }
 
 void BattleView::SetHelm(bool _isAttacking, bool _isSteering, const Selection& _selection) noexcept
@@ -988,6 +996,30 @@ void BattleView::AddShipBars(const BattleSnapshot& _state)
   }
 }
 
+void BattleView::AddSilence(const BattleSnapshot& _state)
+{
+  if (_state.outcome != Outcome::Fighting)
+  {
+    return;
+  }
+  const std::uint8_t targetIndex = m_selection.ContactIndex();
+  const Silence silence = WhySilent(_state, targetIndex, m_isAttacking, m_rocks);
+  const bool isAnybodySeen = std::ranges::any_of(_state.contacts, [](const Contact& _c) { return _c.state == ContactState::Seen; });
+  // Whoever has not switched the attack on may only be looking, and hears no more than how it is done.
+  const bool isWish = silence == Silence::NothingSelected ? isAnybodySeen : (m_isAttacking || CanUse(Ability::Cannon, _state, targetIndex));
+  const std::string_view advice = isWish ? AdviceFor(silence, _state, targetIndex) : std::string_view{};
+  const std::string_view text = advice.empty() && m_nobodySeconds > 0.0F ? "Nobody to attack: no Raider is known yet" : advice;
+  if (text.empty())
+  {
+    return;
+  }
+  constexpr std::int32_t BELOW = 46;
+  const XMINT2 ship = OnScreen(_state.ship.flight.position);
+  const std::int32_t width = TextWidth(m_large, text);
+  AddBar({ship.x - width / 2 - 3, ship.y + BELOW - 3}, width + 6, 13, PANEL_COLOR);
+  AddText(m_large, text, {ship.x - width / 2, ship.y + BELOW}, m_isAttacking ? WARM_COLOR : TEXT_COLOR);
+}
+
 void BattleView::AddPreparations(const BattleSnapshot& _state)
 {
   constexpr std::int32_t HALF = 24;
@@ -1172,10 +1204,6 @@ void BattleView::AddActionBar(const BattleSnapshot& _state)
     const auto ability = static_cast<Ability>(i + 1);
     AddAbility(_state, ability, {LEFT + i * PITCH + (ability == Ability::Jam ? JAM_GAP : 0), ACTION_BAR_TOP});
   }
-  if (_state.outcome == Outcome::Fighting && m_isAttacking)
-  {
-    AddTextCentered(m_small, TargetProblemText(_state, m_selection.ContactIndex()), ACTION_BAR_TOP - 14, WARM_COLOR);
-  }
 }
 
 void BattleView::AddRing(const XMINT2& _center, float _radiusPixels, float _fraction, Tint _tint)
@@ -1310,7 +1338,7 @@ void BattleView::AddMessage(const BattleSnapshot& _state)
       lines.push_back({"Hold F: take what is in reach, or fit it at home   G: drop it", TEXT_COLOR});
     }
     lines.push_back({"F1: start over   F2: be the server   F3: join   F5 F6: delay   F7: loss", QUIET_TEXT_COLOR});
-    lines.push_back({"F11: window   Esc twice: quit   W to start", QUIET_TEXT_COLOR});
+    lines.push_back({"F9: fight log   F11: window   Esc twice: quit   W to start", QUIET_TEXT_COLOR});
   }
   else if (_state.outcome == Outcome::Lost && isSalvage)
   {
