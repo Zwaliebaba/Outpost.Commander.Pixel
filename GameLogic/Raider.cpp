@@ -2,6 +2,7 @@
 
 #include "Raider.h"
 
+#include "Abilities.h"
 #include "Obstacles.h"
 
 namespace Game
@@ -26,6 +27,7 @@ namespace
 
 constexpr float RAM_HULL = 320.0F;
 constexpr float LURKER_HULL = 200.0F;
+constexpr float LOCKED_FIGHT_HULL_FACTOR = 1.5F; // Nothing misses there, and the action bar needs time to play its part.
 constexpr float WARM_AFTER_THRUST_SECONDS = 2.0F;
 constexpr float WARM_AFTER_SHOT_SECONDS = 4.0F;
 constexpr float ARRIVED_UNITS = 40.0F;
@@ -41,6 +43,8 @@ constexpr std::array<XMFLOAT2, 4> PATROL{{{360.0F, -240.0F}, {470.0F, 230.0F}, {
 
 // It aims, then the aim stands still and the mark appears. From that moment on nothing about the attack changes.
 constexpr float AIM_SECONDS = 0.4F;
+static_assert(AIM_SECONDS + MARKED_SECONDS == RAM_CAST_SECONDS);
+constexpr float DAZED_BY_JAM_SECONDS = 3.0F;
 
 constexpr float LURKER_RANGE_UNITS = 200.0F;
 constexpr float LURKER_ARC_RADIANS = 0.3F;
@@ -90,10 +94,12 @@ XMVECTOR LeadOf(const ShipState& _ship, const RaiderSenses& _senses, float _spee
 
 } // namespace
 
-Raider::Raider(RaiderKind _kind, const XMFLOAT2& _position)
+Raider::Raider(RaiderKind _kind, const XMFLOAT2& _position, bool _isLockedFight)
   : m_kind(_kind),
+    m_isLockedFight(_isLockedFight),
     m_tuning(TuningOf(_kind)),
-    m_hull(_kind == RaiderKind::Ram ? RAM_HULL : LURKER_HULL)
+    m_fullHull((_kind == RaiderKind::Ram ? RAM_HULL : LURKER_HULL) * (_isLockedFight ? LOCKED_FIGHT_HULL_FACTOR : 1.0F)),
+    m_hull(m_fullHull)
 {
   m_ship.position = _position;
   m_ship.headingRadians = DirectX::XM_PI;
@@ -101,7 +107,7 @@ Raider::Raider(RaiderKind _kind, const XMFLOAT2& _position)
 
 float Raider::HullFraction() const noexcept
 {
-  return std::max(m_hull, 0.0F) / (m_kind == RaiderKind::Ram ? RAM_HULL : LURKER_HULL);
+  return std::max(m_hull, 0.0F) / m_fullHull;
 }
 
 bool XM_CALLCONV Raider::IsArmoredAgainst(FXMVECTOR _from) const noexcept
@@ -131,6 +137,36 @@ void Raider::Daze(float _seconds) noexcept
   XMStoreFloat2(&m_ship.velocity, XMVectorScale(XMLoadFloat2(&m_ship.velocity), 0.2F));
 }
 
+bool Raider::Jam() noexcept
+{
+  const bool isInTime = m_mode == Mode::WindUp;
+  if (isInTime)
+  {
+    Daze(DAZED_BY_JAM_SECONDS);
+  }
+  return isInTime;
+}
+
+void Raider::Ignite() noexcept
+{
+  m_burnSeconds = BURN_SECONDS;
+}
+
+float Raider::WindUpSeconds() const noexcept
+{
+  return HasGuidedBolts() ? LURKER_CAST_SECONDS : AIM_SECONDS + MARKED_SECONDS;
+}
+
+bool Raider::IsAimFixed() const noexcept
+{
+  return m_mode == Mode::WindUp && m_modeSeconds >= AIM_SECONDS && !HasGuidedBolts();
+}
+
+float Raider::CastFraction() const noexcept
+{
+  return m_isLockedFight && m_mode == Mode::WindUp ? std::min(m_modeSeconds / WindUpSeconds(), 1.0F) : 0.0F;
+}
+
 void XM_CALLCONV Raider::Push(FXMVECTOR _velocity) noexcept
 {
   if (!IsAttacking())
@@ -141,8 +177,8 @@ void XM_CALLCONV Raider::Push(FXMVECTOR _velocity) noexcept
 
 std::optional<DangerMark> Raider::Danger(std::span<const Rock> _rocks) const noexcept
 {
-  const bool isMarked = m_mode == Mode::WindUp && m_modeSeconds >= AIM_SECONDS;
-  if (!isMarked && m_mode != Mode::Charge && m_mode != Mode::Volley)
+  const bool isMarked = IsAimFixed();
+  if (HasGuidedBolts() || (!isMarked && m_mode != Mode::Charge && m_mode != Mode::Volley))
   {
     return std::nullopt;
   }
@@ -175,6 +211,13 @@ bool Raider::Step(const RaiderSenses& _senses, std::span<const Rock> _rocks, boo
   }
   m_warmSeconds = std::max(0.0F, m_warmSeconds - TICK_SECONDS);
   m_sinceHitSeconds += TICK_SECONDS;
+  if (m_burnSeconds > 0.0F)
+  {
+    // What burns is warm, so it cannot hide.
+    m_burnSeconds = std::max(0.0F, m_burnSeconds - TICK_SECONDS);
+    m_hull -= BURN_DAMAGE_PER_SECOND * TICK_SECONDS;
+    m_warmSeconds = std::max(m_warmSeconds, TICK_SECONDS);
+  }
 
   bool fires = false;
   FlightInput input;
@@ -202,7 +245,7 @@ bool Raider::Step(const RaiderSenses& _senses, std::span<const Rock> _rocks, boo
     XMStoreFloat2(&m_ship.position, XMVectorMultiplyAdd(velocity, XMVectorReplicate(TICK_SECONDS), XMLoadFloat2(&m_ship.position)));
     m_ship.isThrusting = true;
   }
-  else if (m_mode == Mode::Volley || (m_mode == Mode::WindUp && m_modeSeconds >= AIM_SECONDS))
+  else if (m_mode == Mode::Volley || IsAimFixed())
   {
     m_ship.velocity = {};
     m_ship.turnRateRadiansPerSecond = 0.0F;
@@ -223,9 +266,9 @@ bool Raider::Step(const RaiderSenses& _senses, std::span<const Rock> _rocks, boo
   {
     m_warmSeconds = std::max(m_warmSeconds, WARM_AFTER_THRUST_SECONDS);
   }
-  if (fires)
+  if (fires || (HasGuidedBolts() && m_mode == Mode::WindUp))
   {
-    m_warmSeconds = WARM_AFTER_SHOT_SECONDS;
+    m_warmSeconds = WARM_AFTER_SHOT_SECONDS; // While it prepares as well, or nobody could see it coming.
   }
   return fires;
 }
@@ -234,14 +277,20 @@ FlightInput Raider::StepWindUp(const RaiderSenses& _senses) noexcept
 {
   const bool isRam = m_kind == RaiderKind::Ram;
   m_modeSeconds += TICK_SECONDS;
-  if (m_modeSeconds >= AIM_SECONDS + MARKED_SECONDS)
+  if (HasGuidedBolts() && !_senses.isTargetSeen)
+  {
+    // Out of sight behind a rock, or too cold to be seen: there is nothing to aim at, so it has to start again.
+    Enter(Mode::Attack);
+    return {};
+  }
+  if (m_modeSeconds >= WindUpSeconds())
   {
     m_shotsLeft = SHOTS_PER_VOLLEY;
     m_shotSeconds = 0.0F;
     Enter(isRam ? Mode::Charge : Mode::Volley);
     return {};
   }
-  if (m_modeSeconds >= AIM_SECONDS || !_senses.isTargetSeen)
+  if (IsAimFixed() || !_senses.isTargetSeen)
   {
     return TurnOnly(0.0F);
   }

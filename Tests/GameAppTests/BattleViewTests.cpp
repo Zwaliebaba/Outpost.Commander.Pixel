@@ -109,6 +109,33 @@ public:
     Assert::AreEqual(emptyCount, view.Build(state, {}).size());
   }
 
+  TEST_METHOD(OnlyALockedFightHasAnActionBarAndALock)
+  {
+    Game::BattleSnapshot state;
+    state.outcome = Game::Outcome::Fighting;
+    state.contacts[1].kind = Game::RaiderKind::Lurker;
+    state.contacts[1].state = Game::ContactState::Seen;
+    state.contacts[1].position = {60.0F, 0.0F};
+    Game::BattleView view(LoadTextures());
+    const auto isIcon = [](const Neuron::Sprite& _sprite)
+    { return _sprite.textureIndex == 0 && _sprite.source.y == Game::ABILITY_FIRST.y && _sprite.source.x >= Game::ABILITY_FIRST.x; };
+    state.scenario = Game::Scenario::FightOnly;
+    view.Follow(state, {320, 180}, 0.0F);
+    Assert::IsTrue(std::ranges::count_if(view.Build(state, {}), isIcon) == 0);
+    state.scenario = Game::Scenario::LockedFight;
+    view.Follow(state, {320, 180}, 0.0F);
+    const std::span<const Neuron::Sprite> unlocked = view.Build(state, {});
+    const std::size_t unlockedCount = unlocked.size();
+    Assert::IsTrue(std::ranges::count_if(unlocked, isIcon) == static_cast<std::ptrdiff_t>(Game::ABILITY_COUNT));
+
+    // From the corner of the screen to a target: the picture moves towards it and shows what it prepares.
+    view.SetLock(1);
+    state.contacts[1].castFraction = 0.5F;
+    view.Follow(state, {0, 0}, 10.0F);
+    Assert::IsTrue(view.WorldBelow({320, 180}).x > 20.0F);
+    Assert::IsTrue(view.Build(state, {}).size() != unlockedCount);
+  }
+
   TEST_METHOD(EveryTextOfTheSalvageFitsOnTheScreen)
   {
     const Game::GameTextures textures = LoadTextures();

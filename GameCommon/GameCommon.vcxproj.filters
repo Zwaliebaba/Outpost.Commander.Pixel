@@ -61,6 +61,12 @@
     <ClCompile Include="CombatShip.cpp">
       <Filter>Flight</Filter>
     </ClCompile>
+    <ClInclude Include="Abilities.h">
+      <Filter>Flight</Filter>
+    </ClInclude>
+    <ClCompile Include="Abilities.cpp">
+      <Filter>Flight</Filter>
+    </ClCompile>
     <ClInclude Include="Obstacles.h">
       <Filter>Flight</Filter>
     </ClInclude>

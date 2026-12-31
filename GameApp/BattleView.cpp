@@ -2,6 +2,7 @@
 
 #include "BattleView.h"
 
+#include "AbilityTexts.h"
 #include "GameTextures.h"
 #include "RandomSequence.h"
 #include "SalvageTexts.h"
@@ -23,11 +24,13 @@ using DirectX::XMVector2Dot;
 using DirectX::XMVector2Length;
 using DirectX::XMVector2Orthogonal;
 using DirectX::XMVectorAdd;
+using DirectX::XMVectorClamp;
 using DirectX::XMVECTORF32;
 using DirectX::XMVectorGetX;
 using DirectX::XMVectorLerp;
 using DirectX::XMVectorMultiply;
 using DirectX::XMVectorMultiplyAdd;
+using DirectX::XMVectorNegate;
 using DirectX::XMVectorReplicate;
 using DirectX::XMVectorRound;
 using DirectX::XMVectorScale;
@@ -63,6 +66,9 @@ constexpr Tint WARM_COLOR{255, 206, 84, 255};
 constexpr Tint HOT_COLOR{255, 112, 48, 255};
 
 constexpr std::int32_t PANEL_MARGIN = 8; // Beside a text on a panel.
+
+constexpr std::int32_t ABILITY_SLOT_PIXELS = 22;
+constexpr std::int32_t ACTION_BAR_TOP = SCREEN_HEIGHT - 35;
 
 constexpr float BURST_SECONDS = 0.5F; // How long an explosion is seen.
 
@@ -132,7 +138,7 @@ std::string_view NameOf(RaiderKind _kind) noexcept
 }
 
 /// What somebody on the bridge would shout now. Empty when there is nothing to say.
-std::string_view CalloutFor(const BattleSnapshot& _state) noexcept
+std::string_view CalloutFor(const BattleSnapshot& _state, std::uint8_t _targetIndex) noexcept
 {
   constexpr float LOW_HULL = 0.3F;
   constexpr float STILL_HOT = 0.8F; // Said once, when it happens. After that the ring at the mouse tells the rest.
@@ -149,6 +155,14 @@ std::string_view CalloutFor(const BattleSnapshot& _state) noexcept
     {
       return "Suri: Behind us!";
     }
+  }
+  if (_state.scenario == Scenario::LockedFight)
+  {
+    if (const std::string_view callout = LockedFightCallout(_state, _targetIndex); !callout.empty())
+    {
+      return callout;
+    }
+    return _state.ship.HullFraction() < LOW_HULL ? "Engine room: The hull will not take much more" : std::string_view{};
   }
   if (_state.ship.isOverheated && _state.ship.HeatFraction() > STILL_HOT)
   {
@@ -181,7 +195,16 @@ void BattleView::Follow(const BattleSnapshot& _state, const XMINT2& _mousePixel,
   constexpr float LEAD = 0.3F;
   constexpr float EASE_PER_SECOND = 6.0F;
   const XMFLOAT2 fromMiddle{static_cast<float>(_mousePixel.x - CENTER_X), static_cast<float>(_mousePixel.y - CENTER_Y)};
-  const XMVECTOR wanted = XMVectorScale(XMLoadFloat2(&fromMiddle), LEAD);
+  XMVECTOR wanted = XMVectorScale(XMLoadFloat2(&fromMiddle), LEAD);
+  if (_state.scenario == Scenario::LockedFight && m_targetIndex < RAIDER_COUNT)
+  {
+    // Towards the target instead. The mouse wanders over the screen to pick the next one, and the picture must not follow it.
+    constexpr float TARGET_LEAD = 0.5F;
+    constexpr XMVECTORF32 FURTHEST{{{120.0F, 90.0F, 0.0F, 0.0F}}};
+    const XMVECTOR apart =
+      XMVectorSubtract(XMLoadFloat2(&_state.contacts[m_targetIndex].position), XMLoadFloat2(&_state.ship.flight.position));
+    wanted = XMVectorClamp(XMVectorScale(WorldToScreen(apart), TARGET_LEAD), XMVectorNegate(FURTHEST), FURTHEST);
+  }
   XMStoreFloat2(&m_lead, XMVectorLerp(XMLoadFloat2(&m_lead), wanted, 1.0F - std::exp(-EASE_PER_SECOND * _frameSeconds)));
 
   // Ship and lead are rounded apart. Rounded together, the ship would shiver by a pixel while it flies.
@@ -198,8 +221,10 @@ void BattleView::Follow(const BattleSnapshot& _state, const XMINT2& _mousePixel,
   // Whatever is said stays long enough to be read.
   constexpr float CALLOUT_SECONDS = 1.4F;
   m_calloutSeconds -= _frameSeconds;
-  const std::string_view callout = CalloutFor(_state);
-  if (callout != m_callout && (m_calloutSeconds <= 0.0F || _state.outcome != Outcome::Fighting))
+  const std::string_view callout = CalloutFor(_state, m_targetIndex);
+  // In a locked fight it is about a key to press now, so it does not wait for its turn.
+  const bool isUrgent = _state.scenario == Scenario::LockedFight && !callout.empty();
+  if (callout != m_callout && (isUrgent || m_calloutSeconds <= 0.0F || _state.outcome != Outcome::Fighting))
   {
     m_callout = callout;
     m_calloutSeconds = CALLOUT_SECONDS;
@@ -226,9 +251,14 @@ std::span<const Neuron::Sprite> BattleView::Build(const BattleSnapshot& _state, 
   }
   AddPlaces(_state);
   AddWork(_state);
+  if (_state.scenario == Scenario::LockedFight)
+  {
+    AddLock(_state);
+    AddActionBar(_state);
+  }
   AddQuest(_state);
   AddNotes();
-  AddCrew();
+  AddCrew(_state);
   AddMessage(_state);
   AddPointer(_state, _mousePixel);
   return m_sprites;
@@ -662,7 +692,7 @@ void BattleView::AddContact(const BattleSnapshot& _state, std::size_t _index)
 
 void BattleView::AddDockLights(const BattleSnapshot& _state)
 {
-  if (_state.scenario == Scenario::FightOnly)
+  if (!HasSalvage(_state.scenario))
   {
     return;
   }
@@ -704,7 +734,7 @@ void BattleView::AddScannerArc(const BattleSnapshot& _state)
 
 void BattleView::AddPlaces(const BattleSnapshot& _state)
 {
-  if (_state.scenario == Scenario::FightOnly || _state.outcome != Outcome::Fighting)
+  if (!HasSalvage(_state.scenario) || _state.outcome != Outcome::Fighting)
   {
     return;
   }
@@ -736,7 +766,7 @@ void BattleView::AddPlaces(const BattleSnapshot& _state)
 
 void BattleView::AddWork(const BattleSnapshot& _state)
 {
-  if (_state.outcome != Outcome::Fighting || _state.scenario == Scenario::FightOnly)
+  if (_state.outcome != Outcome::Fighting || !HasSalvage(_state.scenario))
   {
     return;
   }
@@ -782,6 +812,125 @@ void BattleView::AddShipBars(const BattleSnapshot& _state)
   AddBar(shield, WholePixel(_state.ship.ShieldFraction() * static_cast<float>(WIDTH)), 3, SHIELD_COLOR);
   AddBar(hull, WIDTH, 3, EMPTY_BAR_COLOR);
   AddBar(hull, WholePixel(_state.ship.HullFraction() * static_cast<float>(WIDTH)), 3, HULL_COLOR);
+  if (_state.scenario == Scenario::LockedFight)
+  {
+    // The mouse is not where the eyes are in that fight, so the heat stands with the rest.
+    const XMINT2 heat{shield.x, hull.y + 4};
+    AddBar(heat, WIDTH, 3, EMPTY_BAR_COLOR);
+    if (!_state.ship.isOverheated || IsBlinkOn(_state.elapsedSeconds, 5.0F))
+    {
+      AddBar(heat, WholePixel(_state.ship.HeatFraction() * static_cast<float>(WIDTH)), 3, ColorOf(_state.ship.Heat()));
+    }
+  }
+}
+
+void BattleView::AddLock(const BattleSnapshot& _state)
+{
+  constexpr std::int32_t HALF = 24;
+  constexpr std::int32_t BAR_WIDTH = 2 * HALF + 1;
+  constexpr std::int32_t BELOW = 26;
+  for (std::uint8_t i = 0; i < RAIDER_COUNT; ++i)
+  {
+    const Contact& contact = _state.contacts[i];
+    if (contact.state != ContactState::Seen)
+    {
+      continue;
+    }
+    const XMINT2 place = OnScreen(contact.position);
+    if (contact.castFraction > 0.0F)
+    {
+      // Orange is an attack that E can still stop.
+      const XMINT2 bar{place.x - HALF, place.y + BELOW};
+      AddBar({bar.x - 1, bar.y - 1}, BAR_WIDTH + 2, 6, TEXT_SHADOW_COLOR);
+      AddBar(bar, WholePixel(contact.castFraction * static_cast<float>(BAR_WIDTH)), 4, HOT_COLOR);
+      AddText(m_small, contact.kind == RaiderKind::Ram ? "Charge" : "Volley", {bar.x, bar.y + 7}, HOT_COLOR);
+    }
+    if (contact.burnSeconds > 0.0F)
+    {
+      // Below its hull, as long as it still burns.
+      AddBar({place.x - HALF, place.y - HALF - 4}, WholePixel(contact.burnSeconds / BURN_SECONDS * static_cast<float>(BAR_WIDTH)), 1,
+             HOT_COLOR);
+    }
+  }
+  if (m_targetIndex >= RAIDER_COUNT || _state.outcome != Outcome::Fighting)
+  {
+    return;
+  }
+
+  // Four corners around the target, and above its hull how well the gunner has aimed.
+  constexpr std::int32_t CORNER = 6;
+  const Contact& target = _state.contacts[m_targetIndex];
+  const XMINT2 place = OnScreen(target.position);
+  const Tint tint = target.state == ContactState::Seen ? QUEST_COLOR : QUIET_TEXT_COLOR;
+  constexpr std::int32_t RIGHT = HALF - CORNER + 1;
+  for (const std::int32_t y : {-HALF, HALF})
+  {
+    AddBar({place.x - HALF, place.y + y}, CORNER, 1, tint);
+    AddBar({place.x + RIGHT, place.y + y}, CORNER, 1, tint);
+    const std::int32_t top = place.y + (y < 0 ? y : y - CORNER + 1);
+    AddBar({place.x - HALF, top}, 1, CORNER, tint);
+    AddBar({place.x + HALF, top}, 1, CORNER, tint);
+  }
+  constexpr std::int32_t PIP = 5;
+  for (std::int32_t i = 0; i < MAX_AIM_POINTS; ++i)
+  {
+    const XMINT2 pip{place.x + HALF + 1 - (MAX_AIM_POINTS - i) * (PIP + 1) + 1, place.y - HALF - 8 - PIP - 2};
+    AddBar({pip.x - 1, pip.y - 1}, PIP + 2, PIP + 2, TEXT_SHADOW_COLOR);
+    AddBar(pip, PIP, PIP, i < _state.ship.abilities.aimPoints ? SCANNER_COLOR : EMPTY_BAR_COLOR);
+  }
+}
+
+void BattleView::AddAbility(const BattleSnapshot& _state, Ability _ability, const XMINT2& _topLeft)
+{
+  constexpr std::int32_t ICON_INSET = (ABILITY_SLOT_PIXELS - ABILITY_FIRST.width) / 2;
+  const float fullSeconds = _ability == Ability::Jam ? JAM_COOLDOWN_SECONDS : SHARED_COOLDOWN_SECONDS;
+  const float waitSeconds = WaitSeconds(_state.ship, _ability);
+  const bool isVentWaiting = _ability == Ability::Vent && _state.ship.abilities.ventSeconds > _state.ship.abilities.sharedSeconds;
+  const float waitFraction = std::min(1.0F, waitSeconds / (isVentWaiting ? VENT_COOLDOWN_SECONDS : fullSeconds));
+  const bool isReachable = _ability == Ability::Vent || TargetProblemText(_state, m_targetIndex).empty();
+  const bool isMoment = isReachable && IsMomentFor(_ability, _state, m_targetIndex);
+
+  Tint edge = isReachable ? QUIET_TEXT_COLOR : EMPTY_BAR_COLOR;
+  edge = isMoment ? QUEST_COLOR : edge;
+  AddBar({_topLeft.x - 1, _topLeft.y - 1}, ABILITY_SLOT_PIXELS + 2, ABILITY_SLOT_PIXELS + 2, edge);
+  AddBar(_topLeft, ABILITY_SLOT_PIXELS, ABILITY_SLOT_PIXELS, TEXT_SHADOW_COLOR);
+  SpriteRect icon = ABILITY_FIRST;
+  icon.x += (static_cast<std::int32_t>(_ability) - 1) * icon.width;
+  Add(icon, {_topLeft.x + ICON_INSET, _topLeft.y + ICON_INSET}, isReachable ? TEXT_COLOR : QUIET_TEXT_COLOR);
+  // The shade goes down until the ability is ready.
+  constexpr Tint SHADE{6, 6, 16, 190};
+  const std::int32_t shadeHeight = WholePixel(waitFraction * static_cast<float>(ABILITY_SLOT_PIXELS));
+  if (shadeHeight > 0)
+  {
+    AddBar({_topLeft.x, _topLeft.y + ABILITY_SLOT_PIXELS - shadeHeight}, ABILITY_SLOT_PIXELS, shadeHeight, SHADE);
+  }
+  const AbilityText& text = TextOf(_ability);
+  AddText(m_small, text.key, {_topLeft.x + 2, _topLeft.y + 2}, QUEST_COLOR);
+  const std::int32_t middle = _topLeft.x + ABILITY_SLOT_PIXELS / 2;
+  AddText(m_small, text.name, {middle - TextWidth(m_small, text.name) / 2, _topLeft.y + ABILITY_SLOT_PIXELS + 3},
+          isMoment ? QUEST_COLOR : QUIET_TEXT_COLOR);
+}
+
+void BattleView::AddActionBar(const BattleSnapshot& _state)
+{
+  if (_state.outcome == Outcome::Lost || _state.outcome == Outcome::Won)
+  {
+    return;
+  }
+  constexpr std::int32_t PITCH = ABILITY_SLOT_PIXELS + 6;
+  constexpr std::int32_t JAM_GAP = 8; // It does not share the cooldown of the others, so it stands apart.
+  constexpr std::int32_t WIDTH = static_cast<std::int32_t>(ABILITY_COUNT) * PITCH - 6 + JAM_GAP;
+  constexpr std::int32_t LEFT = (SCREEN_WIDTH - WIDTH) / 2;
+  AddBar({LEFT - PANEL_MARGIN, ACTION_BAR_TOP - 5}, WIDTH + 2 * PANEL_MARGIN, SCREEN_HEIGHT - ACTION_BAR_TOP + 5, PANEL_COLOR);
+  for (std::int32_t i = 0; i < static_cast<std::int32_t>(ABILITY_COUNT); ++i)
+  {
+    const auto ability = static_cast<Ability>(i + 1);
+    AddAbility(_state, ability, {LEFT + i * PITCH + (ability == Ability::Jam ? JAM_GAP : 0), ACTION_BAR_TOP});
+  }
+  if (_state.outcome == Outcome::Fighting)
+  {
+    AddTextCentered(m_small, TargetProblemText(_state, m_targetIndex), ACTION_BAR_TOP - 14, WARM_COLOR);
+  }
 }
 
 void BattleView::AddRing(const XMINT2& _center, float _radiusPixels, float _fraction, Tint _tint)
@@ -803,6 +952,10 @@ void BattleView::AddPointer(const BattleSnapshot& _state, const XMINT2& _pixel)
   AddBar({_pixel.x + GAP, _pixel.y}, ARM, 1, TEXT_COLOR);
   AddBar({_pixel.x, _pixel.y - GAP - ARM + 1}, 1, ARM, TEXT_COLOR);
   AddBar({_pixel.x, _pixel.y + GAP}, 1, ARM, TEXT_COLOR);
+  if (_state.scenario == Scenario::LockedFight)
+  {
+    return; // What there is to know about the guns stands at the target and on the action bar.
+  }
 
   constexpr float HEAT_RADIUS = 14.0F;
   constexpr float LANCE_RADIUS = 19.0F;
@@ -867,14 +1020,14 @@ void BattleView::AddNotes()
   }
 }
 
-void BattleView::AddCrew()
+void BattleView::AddCrew(const BattleSnapshot& _state)
 {
   if (!m_callout.empty())
   {
-    constexpr std::int32_t TOP = SCREEN_HEIGHT - 30;
+    const std::int32_t top = _state.scenario == Scenario::LockedFight ? 6 : SCREEN_HEIGHT - 30; // Below is the action bar.
     const std::int32_t width = TextWidth(m_large, m_callout) + 2 * PANEL_MARGIN;
-    AddBar({(SCREEN_WIDTH - width) / 2, TOP}, width, 18, PANEL_COLOR);
-    AddTextCentered(m_large, m_callout, TOP + 5, TEXT_COLOR);
+    AddBar({(SCREEN_WIDTH - width) / 2, top}, width, 18, PANEL_COLOR);
+    AddTextCentered(m_large, m_callout, top + 5, TEXT_COLOR);
   }
 }
 
@@ -908,8 +1061,21 @@ void BattleView::AddMessage(const BattleSnapshot& _state)
       {"Hold F: take what is in reach, or fit it at home   Q: drop it", TEXT_COLOR},
       {"Left button: fire   Hold right, let go: heavy shot   E: missile", TEXT_COLOR},
       {"Space: burst out of the way of what is marked red", TEXT_COLOR},
-      {"F1: start over   F4: only the fight   F2: be the server   F3: join", QUIET_TEXT_COLOR},
+      {"F1: start over   F4: only the fight   F9: locked targets   F2: server   F3: join", QUIET_TEXT_COLOR},
       {"F5 F6: delay   F7: loss   F11: window   Esc: quit   Fly to start", QUIET_TEXT_COLOR},
+    };
+  }
+  else if (_state.outcome == Outcome::Waiting && _state.scenario == Scenario::LockedFight)
+  {
+    lines = {
+      {"The other way to fight: lock a Raider and use the action bar", QUEST_COLOR},
+      {"Tab or a click locks a target, and the nose follows it", TEXT_COLOR},
+      {"W: closer   A D: circle   Space: burst   Hold right: steer with the mouse", TEXT_COLOR},
+      {"1 Cannon: aims better each time, up to three   2 Lance: uses all of that", TEXT_COLOR},
+      {"3 Burner: burns for 8 seconds   4 Vent: turns your heat into shield", TEXT_COLOR},
+      {"E Jam: stops an attack while its orange bar fills, or is wasted", TEXT_COLOR},
+      {"Step out of what is marked red. A volley follows you: jam it, or hide", TEXT_COLOR},
+      {"F4: the fight with the mouse   F1: with the wreck   F5 F6: delay   R: restart", QUIET_TEXT_COLOR},
     };
   }
   else if (_state.outcome == Outcome::Waiting)
@@ -920,7 +1086,7 @@ void BattleView::AddMessage(const BattleSnapshot& _state)
       {"Left button: fire   Hold right, let go: heavy shot   E: missile", TEXT_COLOR},
       {"Space: burst out of the way of what is marked red", TEXT_COLOR},
       {"Whoever has just attacked is open. That is your moment", TEXT_COLOR},
-      {"F1: with the wreck   F2: be the server   F3: join   F5 F6: delay   F7: loss", QUIET_TEXT_COLOR},
+      {"F1: with the wreck   F9: locked targets   F2: be the server   F3: join   F5 F6: delay", QUIET_TEXT_COLOR},
       {"R: restart   F11: window   Esc: quit   Fly or fire to start", QUIET_TEXT_COLOR},
     };
   }

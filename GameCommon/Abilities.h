@@ -1,0 +1,50 @@
+#pragma once
+
+#include "CombatShip.h"
+#include "RockField.h"
+
+#include <cstdint>
+#include <optional>
+#include <span>
+#include <vector>
+
+namespace Game
+{
+
+// The action bar of a locked fight. All abilities except Jam share one cooldown, so each press is instead of another one. What they do
+// depends on what came before and on what the Raider does, because four guns that only had to be ready gave nothing to choose.
+
+inline constexpr std::uint8_t MAX_AIM_POINTS = 3;
+inline constexpr float SHARED_COOLDOWN_SECONDS = 1.0F;
+inline constexpr float VENT_COOLDOWN_SECONDS = 9.0F;
+inline constexpr float JAM_COOLDOWN_SECONDS = 10.0F; // Also when there was nothing to stop.
+inline constexpr float ABILITY_RANGE_UNITS = 240.0F;
+inline constexpr float BURN_SECONDS = 8.0F; // How long the burner burns. A second one starts over and adds nothing.
+inline constexpr float BURN_DAMAGE_PER_SECOND = 6.0F;
+
+/// Why an ability cannot reach the target now.
+enum class TargetProblem : std::uint8_t
+{
+  None,
+  NoTarget, // None is locked, or it is out of sight.
+  TooFar,
+  BesideNose
+};
+
+/// The target is empty when nothing is locked, or when the commander does not see it.
+[[nodiscard]] TargetProblem FindTargetProblem(const CombatShip& _ship, const std::optional<AimTarget>& _target) noexcept;
+
+/// How many seconds until an ability is ready, whatever the target does.
+[[nodiscard]] float WaitSeconds(const CombatShip& _ship, Ability _ability) noexcept;
+
+/// What Vent would give to the shield now.
+[[nodiscard]] float VentedShield(const CombatShip& _ship) noexcept;
+
+/// An attack was stopped. The Raider lies open and the gunner has it in sight, so the lance is at its best now.
+void RewardJam(CombatShip& _ship) noexcept;
+
+/// Plays one tick of the action bar and of the heat. What was fired is added to the list. Returns true when the ship jams its target.
+[[nodiscard]] bool StepShipAbilities(CombatShip& _ship, const BattleCommand& _command, const std::optional<AimTarget>& _target,
+                                     std::vector<FiredShot>& _fired);
+
+} // namespace Game

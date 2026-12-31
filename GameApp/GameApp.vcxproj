@@ -77,6 +77,8 @@
     </ClCompile>
     <ClCompile Include="BattleView.cpp" />
     <ClCompile Include="SalvageTexts.cpp" />
+    <ClCompile Include="AbilityTexts.cpp" />
+    <ClCompile Include="TargetLock.cpp" />
     <ClCompile Include="GameTextures.cpp" />
     <ClCompile Include="BattleClient.cpp" />
     <ClCompile Include="GameSounds.cpp" />
@@ -86,6 +88,8 @@
     <ClInclude Include="pch.h" />
     <ClInclude Include="BattleView.h" />
     <ClInclude Include="SalvageTexts.h" />
+    <ClInclude Include="AbilityTexts.h" />
+    <ClInclude Include="TargetLock.h" />
     <ClInclude Include="GameTextures.h" />
     <ClInclude Include="BattleClient.h" />
     <ClInclude Include="GameSounds.h" />

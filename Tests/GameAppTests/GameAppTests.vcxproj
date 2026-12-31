@@ -91,6 +91,7 @@
       <PrecompiledHeader>Create</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="BattleViewTests.cpp" />
+    <ClCompile Include="TargetLockTests.cpp" />
     <ClCompile Include="BattleSoundsTests.cpp" />
   </ItemGroup>
   <ItemGroup>

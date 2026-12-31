@@ -56,6 +56,40 @@ Game::BattleSnapshot QuietFight()
 TEST_CLASS(BattleSoundsTests)
 {
 public:
+  TEST_METHOD(AVolleyWithoutAMarkIsHeardOnce)
+  {
+    Game::BattleSounds sounds;
+    Game::BattleSnapshot state = QuietFight();
+    state.scenario = Game::Scenario::LockedFight;
+    state.contacts[1].kind = Game::RaiderKind::Lurker;
+    state.contacts[1].state = Game::ContactState::Seen;
+    static_cast<void>(sounds.Listen(state, FRAME_SECONDS));
+    std::size_t warningCount = 0;
+    for (int frame = 1; frame < 30; ++frame)
+    {
+      LetTimePass(state);
+      state.contacts[1].castFraction = static_cast<float>(frame) / 30.0F;
+      warningCount += CountOf(sounds.Listen(state, FRAME_SECONDS), SoundId::AttackWarning);
+    }
+    Assert::AreEqual(std::size_t{1}, warningCount);
+  }
+
+  TEST_METHOD(EveryShotOfTheActionBarHasItsOwnSound)
+  {
+    for (const auto& [ability, sound] :
+         {std::pair{Game::Ability::Cannon, SoundId::CannonShot}, std::pair{Game::Ability::Lance, SoundId::LanceShot},
+          std::pair{Game::Ability::Burner, SoundId::MissileLaunch}})
+    {
+      Game::BattleSounds sounds;
+      Game::BattleSnapshot state = QuietFight();
+      state.scenario = Game::Scenario::LockedFight;
+      static_cast<void>(sounds.Listen(state, FRAME_SECONDS));
+      state.ship.sinceShotSeconds = 0.0F;
+      state.ship.abilities.last = ability;
+      Assert::AreEqual(std::size_t{1}, CountOf(sounds.Listen(state, FRAME_SECONDS), sound));
+    }
+  }
+
   TEST_METHOD(TakingAndFittingAFindAreHeardOnce)
   {
     Game::BattleSounds sounds;

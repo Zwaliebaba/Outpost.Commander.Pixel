@@ -12,12 +12,19 @@
 namespace Game
 {
 
-/// What is played. The fight alone starts with all three Raiders and has no outpost and no wreck.
+/// What is played. A fight alone starts with all three Raiders and has no outpost and no wreck.
 enum class Scenario : std::uint8_t
 {
   Salvage,
-  FightOnly
+  FightOnly,
+  LockedFight // With a locked target and an action bar instead of guns that are aimed.
 };
+
+/// Whether there is an outpost, a wreck and something to take home.
+[[nodiscard]] constexpr bool HasSalvage(Scenario _scenario) noexcept
+{
+  return _scenario == Scenario::Salvage;
+}
 
 /// What lies in the wreck. The Wren has room to carry one, and a place to fit each.
 enum class FindKind : std::uint8_t

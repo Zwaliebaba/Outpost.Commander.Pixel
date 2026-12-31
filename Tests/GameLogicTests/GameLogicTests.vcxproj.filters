@@ -12,6 +12,12 @@
     <ClInclude Include="pch.h">
       <Filter>Precompiled header</Filter>
     </ClInclude>
+    <ClInclude Include="LockedPilot.h">
+      <Filter>Battle</Filter>
+    </ClInclude>
+    <ClCompile Include="LockedFightTests.cpp">
+      <Filter>Battle</Filter>
+    </ClCompile>
     <ClInclude Include="Pilot.h">
       <Filter>Battle</Filter>
     </ClInclude>

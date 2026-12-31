@@ -19,6 +19,7 @@ void ForgetPresses(BattleCommand& _command) noexcept
   _command.burst = false;
   _command.drop = false;
   _command.restart = false;
+  _command.pressedAbility = Ability::None;
 }
 
 } // namespace
@@ -93,6 +94,7 @@ void BattleServer::ShortenQueue(Seat& _seat)
     next.restart = next.restart || skipped.restart;
     next.useSlot = next.useSlot || skipped.useSlot;
     next.fire = next.fire || skipped.fire;
+    next.pressedAbility = next.pressedAbility != Ability::None ? next.pressedAbility : skipped.pressedAbility;
   }
   _seat.fewestWaiting = _seat.waiting.size();
 }

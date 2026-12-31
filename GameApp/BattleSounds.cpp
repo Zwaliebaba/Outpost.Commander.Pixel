@@ -141,7 +141,19 @@ void BattleSounds::AddOwnShip(const BattleSnapshot& _state, const BattleSnapshot
   const XMFLOAT2& here = ship.flight.position;
   if (HasStartedOver(before.sinceShotSeconds, ship.sinceShotSeconds, _frameSeconds))
   {
-    Add(before.lanceSeconds > 0.0F ? SoundId::LanceShot : SoundId::CannonShot, here);
+    const bool isLance = before.lanceSeconds > 0.0F || ship.abilities.last == Ability::Lance;
+    const SoundId gun = isLance ? SoundId::LanceShot : SoundId::CannonShot;
+    Add(ship.abilities.last == Ability::Burner ? SoundId::MissileLaunch : gun, here);
+  }
+  // Two that have no shot: they sound like the burst, one deep and one high.
+  constexpr float STARTED_SECONDS = 1.0F; // A correction does not add this much.
+  if (ship.abilities.ventSeconds > before.abilities.ventSeconds + STARTED_SECONDS)
+  {
+    Add(SoundId::Dodge, here, 1.0F, 0.6F);
+  }
+  if (ship.abilities.jamSeconds > before.abilities.jamSeconds + STARTED_SECONDS)
+  {
+    Add(SoundId::Dodge, here, 1.0F, 1.6F);
   }
   for (std::size_t i = 0; i < FIND_COUNT; ++i)
   {
@@ -225,6 +237,15 @@ void BattleSounds::AddMarks(const BattleSnapshot& _state, const BattleSnapshot& 
     if (!isOld)
     {
       Add(SoundId::AttackWarning, mark.from);
+    }
+  }
+  for (std::size_t i = 0; i < RAIDER_COUNT; ++i)
+  {
+    // A volley that follows the ship has no mark, so it is heard when it is being prepared.
+    const Contact& contact = _state.contacts[i];
+    if (contact.kind == RaiderKind::Lurker && contact.castFraction > 0.0F && _before.contacts[i].castFraction <= 0.0F)
+    {
+      Add(SoundId::AttackWarning, contact.position);
     }
   }
 }

@@ -47,6 +47,7 @@ inline constexpr Neuron::SpriteRect WHITE{1, 1, 1, 1};
 inline constexpr std::int32_t ARROW_COUNT = 8;
 inline constexpr Neuron::SpriteRect ARROW_FIRST{0, 16, 12, 12}; // Clockwise from the right of the screen.
 inline constexpr Neuron::SpriteRect GRID_CELL{96, 16, 64, 16};
+inline constexpr Neuron::SpriteRect ABILITY_FIRST{160, 16, 16, 16}; // In the order of Ability, without None.
 
 /// The letters of one size (ADR-010).
 struct Alphabet
