@@ -33,7 +33,7 @@ There is one level (decided). Whoever needs help switches on separate aids, at a
 
 ## How the player gets stronger
 
-There are no experience points or levels (decided, Q17). Progress has four forms, and only the first is a number:
+**There are levels, and skills that improve through use** (decided on 31 December 2026, which ends Q17). How they work is in [23-Levels-and-Skills.md](23-Levels-and-Skills.md). Beside them progress has four forms:
 
 1. **Reach:** a larger grid, more beacons, further regions.
 2. **Options:** more hulls, more equipment, more escorts.

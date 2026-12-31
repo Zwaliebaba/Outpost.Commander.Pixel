@@ -99,10 +99,12 @@ public:
     Game::CombatShip ship;
     const Game::Odds whole = Game::OddsAgainst(ram, ship);
     ship.hasRadiator = true;
-    Assert::IsTrue(Game::OddsAgainst(ram, ship) >= whole);
+    Assert::IsTrue(Game::OddsAgainst(ram, ship) == whole);
     ship.hasRadiator = false;
     ship.isLoaded = true;
-    Assert::IsTrue(Game::OddsAgainst(ram, ship) < whole);
+    const Game::Raider higher(Game::RaiderKind::Ram, {}, 3);
+    Assert::IsTrue(Game::OddsAgainst(higher, Game::CombatShip{}) == Game::Odds::Even);
+    Assert::IsTrue(Game::OddsAgainst(higher, ship) == Game::Odds::Bad);
     ship.isLoaded = false;
     ship.hull = 20.0F;
     ship.shield = 0.0F;
@@ -110,6 +112,9 @@ public:
     Game::Raider broken(Game::RaiderKind::Ram, {});
     broken.Hurt(450.0F, {});
     Assert::IsTrue(Game::OddsAgainst(broken, Game::CombatShip{}) == Game::Odds::Easy);
+    // A Lurker is the easier one of the two, by far.
+    Assert::IsTrue(Game::OddsAgainst(Game::Raider(Game::RaiderKind::Lurker, {}, 5), Game::CombatShip{}) == Game::Odds::Good);
+    Assert::IsTrue(Game::OddsAgainst(Game::Raider(Game::RaiderKind::Ram, {}, 5), Game::CombatShip{}) == Game::Odds::Bad);
   }
 };
 

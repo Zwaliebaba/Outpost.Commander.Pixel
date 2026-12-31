@@ -4,6 +4,7 @@
 
 #include "Abilities.h"
 #include "SalvageTexts.h"
+#include "SkillTexts.h"
 
 #include <format>
 
@@ -94,11 +95,12 @@ TargetText::Line DescribeAttack(const CombatShip& _ship, const Contact& _contact
   }
 }
 
-TargetText DescribeRaider(const Contact& _contact, bool _isConsidering)
+TargetText DescribeRaider(const Contact& _contact, int _level, bool _isConsidering)
 {
   constexpr std::array<std::string_view, RAIDER_KIND_COUNT> NAMES{"Something", "Ram", "Lurker"};
   TargetText text;
   text.title = NAMES[static_cast<std::size_t>(_contact.kind)];
+  text.title += _contact.level > 0 ? std::format(", level {}", _contact.level) : "";
   if (_contact.state == ContactState::Seen)
   {
     text.hullFraction = _contact.hullFraction;
@@ -111,11 +113,13 @@ TargetText DescribeRaider(const Contact& _contact, bool _isConsidering)
     {
       text.odds = _contact.odds;
       text.lines.push_back({std::string(OddsText(_contact.odds)), ToneOf(_contact.odds)});
+      text.lines.push_back({DescribeDifference(_contact.level, _level), Tone::Plain});
       text.lines.push_back({std::string(WeaknessOf(_contact.kind)), Tone::Plain});
     }
     else
     {
       text.lines.push_back({"Never fought one of these", Tone::Plain});
+      text.lines.push_back({DescribeDifference(_contact.level, _level), Tone::Plain});
       AddLook(text, _contact, _isConsidering);
     }
     return text;
@@ -147,7 +151,7 @@ std::optional<TargetText> DescribeSelected(const BattleSnapshot& _state, const S
   switch (_selection.Kind())
   {
   case SelectedKind::Raider:
-    text = DescribeRaider(_state.contacts[_selection.Index()], _selection.IsConsidering());
+    text = DescribeRaider(_state.contacts[_selection.Index()], _state.ship.progress.level, _selection.IsConsidering());
     if (_isAttacking || _state.contacts[_selection.Index()].state == ContactState::Seen)
     {
       text.lines.push_back(DescribeAttack(_state.ship, _state.contacts[_selection.Index()], _isAttacking));

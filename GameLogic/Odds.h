@@ -7,8 +7,8 @@
 namespace Game
 {
 
-/// Compares how long the ship needs with how long it lasts, as it is now: damaged, loaded, and with what is fitted to it. It cannot know
-/// how well the commander dodges, so it takes a middling one.
+/// By the levels of both, which was measured with the Newcomer of the tests. What is damaged, loaded or fitted counts for as many levels
+/// as make the same difference.
 [[nodiscard]] Odds OddsAgainst(const Raider& _raider, const CombatShip& _ship) noexcept;
 
 } // namespace Game

@@ -27,9 +27,9 @@ enum class RaiderKind : std::uint8_t
 inline constexpr std::size_t RAIDER_KIND_COUNT = 3; // With Unknown.
 
 /// The hull of a whole one. Nothing misses, and the action bar needs time to play its part.
-[[nodiscard]] constexpr float FullHullOf(RaiderKind _kind) noexcept
+[[nodiscard]] constexpr float FullHullOf(RaiderKind _kind, int _level) noexcept
 {
-  return _kind == RaiderKind::Ram ? 480.0F : 300.0F;
+  return (_kind == RaiderKind::Ram ? 480.0F : 300.0F) * LevelFactor(_level);
 }
 
 /// How much the commander knows about a Raider.
@@ -71,7 +71,7 @@ enum class RhythmTrait : std::uint8_t
 inline constexpr std::uint8_t TRAIT_COUNT = 4;
 inline constexpr float CONSIDER_SECONDS = 4.0F; // For each trait, and for how a kind of Raider fights.
 
-/// How a fight with one Raider would go, with the ship as it is now. Only for a kind that the commander understands.
+/// How a fight with one Raider would go, by its level and with the ship as it is now. Only for a kind that the commander understands.
 enum class Odds : std::uint8_t
 {
   Unknown,
@@ -87,6 +87,7 @@ struct Contact
 {
   RaiderKind kind = RaiderKind::Unknown;
   ContactState state = ContactState::Unknown;
+  std::uint8_t level = 0; // 0 as long as nobody has seen it.
   DirectX::XMFLOAT2 position{};
   DirectX::XMFLOAT2 velocity{};
   float headingRadians = 0.0F;

@@ -71,7 +71,7 @@ void Use(CombatShip& _ship, Ability _ability, const std::optional<AimTarget>& _t
   _ship.cannonSeconds = std::max(_ship.cannonSeconds, state.sharedSeconds); // The same crew does it, so the cannon waits.
   if (_ability == Ability::Vent)
   {
-    _ship.shield = std::min(CombatShip::FULL_SHIELD, _ship.shield + VentedShield(_ship));
+    _ship.shield = std::min(_ship.FullShield(), _ship.shield + VentedShield(_ship));
     _ship.heat = 0.0F;
     _ship.isOverheated = false;
     state.ventSeconds = VENT_COOLDOWN_SECONDS;
@@ -84,14 +84,15 @@ void Use(CombatShip& _ship, Ability _ability, const std::optional<AimTarget>& _t
   _ship.sinceShotSeconds = 0.0F;
   if (_ability == Ability::Lance)
   {
-    const float damage = LANCE_DAMAGE[std::min(state.aimPoints, MAX_AIM_POINTS)];
+    const float damage = LANCE_DAMAGE[std::min(state.aimPoints, MAX_AIM_POINTS)] * SkillFactor(_ship.progress, Skill::Lance);
     _fired.push_back(ShotAt(_ship, *_target, ShotKind::Lance, LANCE_UNITS_PER_SECOND, damage));
     state.aimPoints = 0;
     AddHeat(_ship, LANCE_HEAT);
   }
   else
   {
-    _fired.push_back(ShotAt(_ship, *_target, ShotKind::Burner, BURNER_UNITS_PER_SECOND, BURNER_DAMAGE));
+    const float damage = BURNER_DAMAGE * SkillFactor(_ship.progress, Skill::Burner);
+    _fired.push_back(ShotAt(_ship, *_target, ShotKind::Burner, BURNER_UNITS_PER_SECOND, damage));
     AddHeat(_ship, BURNER_HEAT);
   }
 }
@@ -99,7 +100,8 @@ void Use(CombatShip& _ship, Ability _ability, const std::optional<AimTarget>& _t
 void FireCannon(CombatShip& _ship, const AimTarget& _target, std::vector<FiredShot>& _fired)
 {
   AbilityState& state = _ship.abilities;
-  _fired.push_back(ShotAt(_ship, _target, ShotKind::Cannon, CANNON_UNITS_PER_SECOND, CANNON_DAMAGE));
+  const float damage = CANNON_DAMAGE * SkillFactor(_ship.progress, Skill::Cannon);
+  _fired.push_back(ShotAt(_ship, _target, ShotKind::Cannon, CANNON_UNITS_PER_SECOND, damage));
   _ship.cannonSeconds = CANNON_SECONDS * (_ship.hasScanner ? FLANK_CANNON_FACTOR : 1.0F) * (_ship.isOverheated ? OVERHEATED_FACTOR : 1.0F);
   _ship.sinceShotSeconds = 0.0F;
   state.last = Ability::Cannon;
@@ -142,7 +144,8 @@ float WaitSeconds(const CombatShip& _ship, Ability _ability) noexcept
 
 float VentedShield(const CombatShip& _ship) noexcept
 {
-  return _ship.heat * SHIELD_PER_VENTED_HEAT;
+  // As a part of the whole shield, so a stronger one is not harder to fill.
+  return _ship.heat * SHIELD_PER_VENTED_HEAT * SkillFactor(_ship.progress, Skill::Vent) * SkillFactor(_ship.progress, Skill::Shields);
 }
 
 void RewardJam(CombatShip& _ship) noexcept
