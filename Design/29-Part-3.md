@@ -65,7 +65,7 @@ Each is an expedition to a place you know, now with more in it. **None of them i
 
 ## 13. Can we hold?
 
-**The Raiders come to your station,** because it still lies on their road. Ten months ago it fell in one night. This time somebody is home.
+**The Raiders come to your station,** because it still lies on their road. Last time it fell in one night. This time somebody is home.
 
 **The race decides what the battle looks like** ([part 1](10-Part-1.md#the-race)):
 
