@@ -1,8 +1,10 @@
 # Room for the interface
 
-Status: proposed, 31 December 2026. Stefan wants more room for the interface. How far you can see and the detail on the ships are fine, so the world stays at 640×360. Nothing in the game has changed yet.
+Status: **decided by Stefan**, 31 December 2026: two alphabets at 640×360, the small one for lists, values and item descriptions, the large one for story, crew talk and warnings. He wanted more room for the interface; how far you can see and the detail on the ships are fine. Both alphabets are in the game, see [ADR-010](ADR/ADR-010-two-alphabets.md).
 
-## The proposal
+![The game with both alphabets](Images/two-alphabets.png)
+
+## The choice
 
 **Keep one size and give the game two alphabets**: the large letters where you glance while flying, and a small one where you read or compare. Most of the shortage comes from the letters: the game now has only capitals, each six pixels wide. Lower case with a width per letter already reads easier, and a small alphabet doubles the room.
 
@@ -48,7 +50,7 @@ So 2 and 3 are the same size to the eye. The difference is shape: with seven row
 - **Two sizes of pixel are visible next to each other**, most clearly where a panel lies over a ship.
 - **In a window or on a display of 1280×720** the world is enlarged twice. The finer layer would then be enlarged once, with capitals of seven real pixels, or fall back to 640×360.
 
-## What speaks against the proposal
+## What speaks against it
 
 - **Five rows is little for a letter.** Long story text in it is tiring, so story and crew talk keep the large letters. Accents for other languages need one or two rows more, which costs lines.
 - **Portraits and the ship in the hangar stay as coarse as the world.** If they should show more, the finer layer wins. The hangar and the star chart have no world behind them, so they could still get a finer grid later without mixed pixels.
@@ -62,4 +64,4 @@ So 2 and 3 are the same size to the eye. The difference is shape: with seven row
 
 ## Not answered
 
-The pictures stand still. Whether the small letters stay readable while flying only shows in the game. A star chart and the outpost screens were not drawn.
+The pictures above were drawn before the game had these letters, and they stand still. Whether the small letters stay readable while flying only shows in the game. A star chart and the outpost screens were not drawn.

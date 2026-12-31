@@ -111,11 +111,33 @@ public:
 
   TEST_METHOD(EveryTextOfTheSalvageFitsOnTheScreen)
   {
-    constexpr std::size_t PANEL_CHARACTERS = 380 / 6;
+    const Game::GameTextures textures = LoadTextures();
+    const Neuron::Image& image = textures.images[static_cast<std::size_t>(Game::TextureId::Interface)];
+    const Game::Alphabet small = Game::MeasureAlphabet(image, Game::SMALL_GLYPH_FIRST, 2);
+    constexpr std::int32_t WIDTH_PIXELS = 420; // Leaves the corners of the screen free.
     for (const Game::FindKind kind : {Game::FindKind::Scanner, Game::FindKind::Radiator})
     {
       const Game::FindText& text = Game::TextOf(kind);
-      Assert::IsTrue(!text.name.empty() && text.gain.size() <= PANEL_CHARACTERS && text.cost.size() <= PANEL_CHARACTERS);
+      Assert::IsTrue(!text.name.empty() && Game::TextWidth(small, text.gain) <= WIDTH_PIXELS &&
+                     Game::TextWidth(small, text.cost) <= WIDTH_PIXELS);
+    }
+  }
+
+  TEST_METHOD(BothAlphabetsHaveEveryLetterAndDigit)
+  {
+    const Game::GameTextures textures = LoadTextures();
+    const Neuron::Image& image = textures.images[static_cast<std::size_t>(Game::TextureId::Interface)];
+    for (const Neuron::SpriteRect& first : {Game::LARGE_GLYPH_FIRST, Game::SMALL_GLYPH_FIRST})
+    {
+      const Game::Alphabet alphabet = Game::MeasureAlphabet(image, first, 2);
+      for (const char character : std::string_view("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,:?!/-+()'"))
+      {
+        const std::int32_t width = alphabet.widthPixels[static_cast<std::size_t>(character - ' ')];
+        Assert::IsTrue(width > 0 && width < first.width); // The last column of a cell stays empty.
+      }
+      Assert::IsTrue(Game::TextWidth(alphabet, "i") < Game::TextWidth(alphabet, "m"));
+      Assert::AreEqual(2 * Game::TextWidth(alphabet, "m") + 1, Game::TextWidth(alphabet, "mm"));
+      Assert::AreEqual(0, Game::TextWidth(alphabet, ""));
     }
   }
 
@@ -127,13 +149,13 @@ public:
     state.ship.flight.position = Game::FIND_PLACES[0];
     Assert::IsTrue(Game::WorkPrompt(state).empty()); // Nobody has seen it yet.
     state.finds[0] = {.state = Game::FindState::Floating, .position = Game::FIND_PLACES[0]};
-    Assert::IsTrue(Game::WorkPrompt(state) == "HOLD F: TAKE IT");
+    Assert::IsTrue(Game::WorkPrompt(state) == "Hold F: take it");
     Assert::IsTrue(Game::FindToExplain(state) == std::optional{Game::FindKind::Scanner});
     state.ship.isLoaded = true;
-    Assert::IsTrue(Game::WorkPrompt(state) == "HOLD F: SWAP");
+    Assert::IsTrue(Game::WorkPrompt(state) == "Hold F: swap");
     state.ship.flight.position = Game::DOCK_PLACE;
-    Assert::IsTrue(Game::WorkPrompt(state) == "HOLD F: FIT IT");
-    Assert::IsTrue(Game::QuestText(state) == "BRING IT HOME");
+    Assert::IsTrue(Game::WorkPrompt(state) == "Hold F: fit it");
+    Assert::IsTrue(Game::QuestText(state) == "Bring it home");
   }
 
   TEST_METHOD(AnExplosionGivesLightUntilItIsOver)

@@ -130,27 +130,22 @@ std::vector<std::string> Session::Notes() const
   }
   if (m_place == Place::Server)
   {
-    notes.push_back(std::format("SERVER ON PORT {}, {} HERE", PORT, m_server->CommanderCount()));
+    notes.push_back(std::format("Server on port {}, {} here", PORT, m_server->CommanderCount()));
   }
   if (m_place == Place::Guest)
   {
-    const std::string_view online = m_client->HasPicture() ? "ON ANOTHER SERVER" : "CONNECTING";
-    notes.emplace_back(m_link->IsOpen() ? online : "NO CONNECTION. F1 TO PLAY ALONE, F3 TO JOIN AGAIN");
+    const std::string_view online = m_client->HasPicture() ? "On another server" : "Connecting";
+    notes.emplace_back(m_link->IsOpen() ? online : "No connection. F1 to play alone, F3 to join again");
   }
   const bool isTroubled = m_trouble.roundTripSeconds > 0.0F || m_trouble.lostFraction > 0.0F || !m_isPredicting;
   if (m_place != Place::Alone || isTroubled)
   {
-    notes.push_back(std::format("ANSWER AFTER {:.0f} MS", m_client->AnswerSeconds() * 1000.0F));
+    notes.push_back(std::format("Answer after {:.0f} ms", m_client->AnswerSeconds() * 1000.0F));
   }
   if (isTroubled)
   {
-    notes.push_back(std::format("ADDED: {:.0f} MS, {:.0f} OF 100 LOST{}", m_trouble.roundTripSeconds * 1000.0F,
-                                m_trouble.lostFraction * 100.0F, m_isPredicting ? "" : ", NO PREDICTION"));
-  }
-  for (std::string& note : notes)
-  {
-    // The font has capitals only.
-    std::ranges::transform(note, note.begin(), [](char _c) { return _c >= 'a' && _c <= 'z' ? static_cast<char>(_c - 'a' + 'A') : _c; });
+    notes.push_back(std::format("Added: {:.0f} ms, {:.0f} of 100 lost{}", m_trouble.roundTripSeconds * 1000.0F,
+                                m_trouble.lostFraction * 100.0F, m_isPredicting ? "" : ", no prediction"));
   }
   return notes;
 }

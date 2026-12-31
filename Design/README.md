@@ -19,7 +19,7 @@
 | [15-Shared-World.md](15-Shared-World.md) | Many players in one world: what holds, what breaks, what to choose first |
 | [16-Fight-Controls.md](16-Fight-Controls.md) | Why the first two fights did not feel right, three ways to steer, and the one that was chosen |
 | [17-Art-Pipeline.md](17-Art-Pipeline.md) | From a Blender model to the game: one DDS per object, the tool, normal maps |
-| [18-Interface-Room.md](18-Interface-Room.md) | More room for the interface: three ways compared, and two alphabets as the proposal |
+| [18-Interface-Room.md](18-Interface-Room.md) | More room for the interface: three ways compared, and why it became two alphabets |
 | [ADR/](ADR/) | Engineering decisions, one file each |
 
 Where two documents disagree, the decision log comes first, then 11 and 12, then 08, then the rest.
