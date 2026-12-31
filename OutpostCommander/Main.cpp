@@ -1,10 +1,12 @@
 #include "pch.h"
 
 #include "BattleSounds.h"
+#include "FightLog.h"
 #include "GameSounds.h"
 #include "GameTextures.h"
 #include "GraphicsHelpers.h"
 #include "Helm.h"
+#include "LogFile.h"
 #include "Selection.h"
 #include "Session.h"
 #include "SoundEngine.h"
@@ -98,6 +100,57 @@ void AddPresses(const Neuron::Window& _window, const Game::Helm& _helm, const Ga
   _command.work = _held.work;
   _command.drop = _command.drop || _window.WasKeyPressed('G');
   _command.restart = _command.restart || _window.WasKeyPressed('R');
+}
+
+/// Every key that went down in this frame, for the log. Also those that do nothing, because then somebody expected something of them.
+std::string PressedKeys(const Neuron::Window& _window)
+{
+  constexpr std::array<std::pair<int, std::string_view>, 10> NAMES{{{VK_LBUTTON, "Click"},
+                                                                    {VK_RBUTTON, "Right click"},
+                                                                    {VK_TAB, "Tab"},
+                                                                    {VK_SPACE, "Space"},
+                                                                    {VK_ESCAPE, "Esc"},
+                                                                    {VK_RETURN, "Enter"},
+                                                                    {VK_UP, "Up"},
+                                                                    {VK_DOWN, "Down"},
+                                                                    {VK_LEFT, "Left"},
+                                                                    {VK_RIGHT, "Right"}}};
+  std::string text;
+  for (int key = 0; key < 256; ++key)
+  {
+    if (!_window.WasKeyPressed(static_cast<std::uint8_t>(key)))
+    {
+      continue;
+    }
+    text += text.empty() ? "" : " ";
+    const auto name = std::ranges::find(NAMES, key, &std::pair<int, std::string_view>::first);
+    const bool isLetter = (key >= 'A' && key <= 'Z') || (key >= '0' && key <= '9');
+    if (name != NAMES.end())
+    {
+      text += name->second;
+    }
+    else if (key >= VK_F1 && key <= VK_F24)
+    {
+      text += std::format("F{}", key - VK_F1 + 1);
+    }
+    else
+    {
+      text += isLetter ? std::string(1, static_cast<char>(key)) : std::format("key {}", key);
+    }
+  }
+  return text;
+}
+
+std::string HeldKeys(const Neuron::Window& _window)
+{
+  const Game::FlightInput input = ReadInput(_window);
+  std::string text;
+  text += input.thrust ? "W" : "";
+  text += input.brake ? "S" : "";
+  text += input.slideLeft ? "A" : "";
+  text += input.slideRight ? "D" : "";
+  text += _window.IsKeyDown(VK_RBUTTON) ? " mouse" : "";
+  return text;
 }
 
 /// The keys that write an address, such as 192.168.1.20.
@@ -267,11 +320,14 @@ void Play(HINSTANCE _instance)
   Neuron::SpriteRenderer sprites(graphics, textures.images, textures.palette);
   Neuron::SoundEngine soundEngine(Game::LoadGameSounds(assets / L"Audio.json"));
 
+  LogFile logFile;
+  Game::FightLog log;
   Session session;
   Game::BattleView view(textures);
   Game::BattleSounds sounds;
   Game::Helm helm;
   Game::Selection selection;
+  float logNoteSeconds = 0.0F;   // As long as this lasts, it says where the log is.
   float leavingSeconds = 0.0F;   // As long as this lasts, a second Esc closes the game.
   Game::BattleSnapshot snapshot; // As it was drawn last, because that is what the commander answers to.
   Game::BattleCommand command;
@@ -295,6 +351,7 @@ void Play(HINSTANCE _instance)
     }
 
     ChangeSession(window, session);
+    const std::string pressedKeys = isTyping ? std::string{} : PressedKeys(window); // Never what somebody types.
     const DirectX::XMINT2 mousePixel = ScenePixelBelowMouse(window);
     Game::BattleCommand held;
     held.aimPosition = view.WorldBelow(mousePixel);
@@ -330,6 +387,10 @@ void Play(HINSTANCE _instance)
         wish.clickPlace = view.PlaceClicked(mousePixel);
       }
       selection.Step(snapshot, wish);
+      if (wish.wantsNearest && selection.ContactIndex() == Game::NO_TARGET)
+      {
+        view.SayNobodyIsThere();
+      }
       held = ReadHeld(window, helm, selection);
       AddPresses(window, helm, held, command);
       isTyping = window.WasKeyPressed(VK_F3);
@@ -357,6 +418,27 @@ void Play(HINSTANCE _instance)
     session.Advance(frameSeconds, command, held);
     snapshot = session.Picture(frameSeconds);
     std::ranges::move(session.Notes(), std::back_inserter(notes));
+    log.Step(snapshot, {.pressed = pressedKeys,
+                        .held = HeldKeys(window),
+                        .targetIndex = selection.ContactIndex(),
+                        .isAttacking = helm.IsAttacking(),
+                        .frameSeconds = frameSeconds});
+    if (window.WasKeyPressed(VK_F9))
+    {
+      log.Summarize();
+    }
+    logFile.Write(log.TakeLines());
+    if (window.WasKeyPressed(VK_F9))
+    {
+      logFile.Show();
+      constexpr float TOLD_SECONDS = 6.0F;
+      logNoteSeconds = TOLD_SECONDS;
+    }
+    if (logNoteSeconds > 0.0F)
+    {
+      logNoteSeconds -= frameSeconds;
+      notes.emplace_back(logFile.IsOpen() ? "The log is in Documents, OutpostCommander" : "The log could not be written");
+    }
     view.SetNotes(std::move(notes));
 
     soundEngine.Play(sounds.Listen(snapshot, frameSeconds), Game::BattleSounds::ListenerOf(snapshot), frameSeconds);
@@ -373,6 +455,8 @@ void Play(HINSTANCE _instance)
     graphics.EndFrame();
     presenter.Present();
   }
+  log.Summarize();
+  logFile.Write(log.TakeLines());
   graphics.WaitUntilIdle(); // Everything above dies here, and the GPU may still be reading it.
 }
 

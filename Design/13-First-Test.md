@@ -119,7 +119,8 @@ This is the only way to fight, in the game with the wreck, alone and over the ne
 | Click, or Tab for the next Raider | Selects, also by the arrow at the edge |
 | C | Looks closer at the selected Raider, 4 seconds for each thing learned |
 | Esc | Lets go of the selection. Twice with nothing selected leaves the game |
-| **1 Attack** | **On or off.** The cannon fires by itself every second at the selected Raider, within 250 units and 50 degrees of the nose. 12 damage, 9 heat, and one aim point, up to three. It goes off when the Raider is destroyed |
+| F9 | Opens the folder with the log of the fight |
+| **1 Attack** | **On or off.** The cannon fires by itself every second at the selected Raider, within 250 units and 50 degrees of the nose. 12 damage, 9 heat, and one aim point, up to three. It goes off when the Raider is destroyed, or when you let go of it. Pressing 1 while the cannon cannot reach its target never switches it off |
 | 2 Lance | Uses all aim points: 6, 18, 46 or 92 damage. 24 heat |
 | 3 Burner | Burns 8 seconds for 48 damage. A second one starts over and adds nothing. 14 heat |
 | 4 Vent | All heat becomes shield, 4 for every 10. Every 9 seconds |
@@ -134,6 +135,18 @@ This is the only way to fight, in the game with the wreck, alone and over the ne
 **A Raider watches for 4 seconds before it attacks**, or 2 when you are hot or when it already heard you. Leave its sight and it slowly forgets. A hit wakes it at once. It stays near its post, and goes back when it has not seen you for ten seconds. The first version had none of this, and your own heat drew all three together.
 
 **Fewer asteroids.** Stefan found that there were too many. Of the 165 there are 72 left. Every rock that is big enough to hide behind stayed around the places where the Raiders keep to.
+
+### Why the cannon is silent
+
+Stefan could not attack in the first version of this fight. Three things were wrong:
+
+- **Raiders move out of reach.** A Lurker goes behind another rock after every two volleys, and a Ram charges 360 units, far past the ship. An automatic pilot that needs 0.6 seconds to react could fire during 59% of a fight, against 81% for one that needs 0.25. A clumsy one that pressed real keys in the real game got to 44%, with the target behind a rock for 31% of the time. A ship that lies still and turns after half a second could fire at a lone Ram 24% of the time. **This is not repaired yet**, because what is missing from EverQuest is being looked at as a whole first.
+- **A second press on 1 switched the attack off again,** also while it was only waiting for its target. Repaired.
+- **Nothing said that there was nobody to attack.** In the game with the wreck no Raider is there until you take a find. Repaired.
+
+The reason now stands in large letters below the ship, with what to do: *D: turn right to it*, *Too far: fly closer*, *Behind a rock: fly around it*.
+
+**The log** has every key, what was selected, whether the attack was on, each shot and hit, and each time that the cannon fell silent, the reason. Once a second it adds where everything was, and at the end how the time was spent. It is `fight-log.txt` in the folder `OutpostCommander` of your documents, with the one of the time before beside it. It also has a line when the cannon is silent although nothing stands in its way, which would be a defect. How it works is in [ADR-015](ADR/ADR-015-fight-log.md).
 
 ### What the automatic pilot says
 

@@ -174,6 +174,9 @@ public:
     helm.Step(state, {.switchesAttack = true, .targetIndex = 0});
     helm.Step(state, {.holdsRight = true, .targetIndex = 0});
     Assert::IsTrue(helm.IsAttacking() && helm.IsSteering());
+    helm.Step(state, {.switchesAttack = true, .targetIndex = 0}); // The Raider is behind the ship, so this is not a wish to stop.
+    Assert::IsTrue(helm.IsAttacking());
+    state.ship.flight.headingRadians = DirectX::XM_PI;
     helm.Step(state, {.switchesAttack = true, .targetIndex = 0});
     Assert::IsFalse(helm.IsAttacking());
     helm.Step(state, {.usesWeapon = true, .targetIndex = 0}); // Whoever fires the lance means it.
@@ -181,6 +184,16 @@ public:
     Assert::IsTrue(helm.IsAttacking());
     state.contacts[0].state = Game::ContactState::Destroyed;
     helm.Step(state, {.targetIndex = 0});
+    Assert::IsFalse(helm.IsAttacking());
+  }
+
+  TEST_METHOD(AnAttackOnNobodyDoesNotWaitForTheNextThingThatIsSelected)
+  {
+    const Game::BattleSnapshot state = NearTheWreck();
+    Game::Helm helm;
+    helm.Step(state, {.switchesAttack = true});
+    Assert::IsTrue(helm.IsAttacking()); // For as long as the selection needs to find the nearest one.
+    helm.Step(state, {});
     Assert::IsFalse(helm.IsAttacking());
   }
 

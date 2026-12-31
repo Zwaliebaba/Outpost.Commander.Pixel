@@ -41,6 +41,8 @@ public:
   void SetNotes(std::vector<std::string> _notes) noexcept;
   /// Whether the attack is on, whether the mouse turns the ship, and what is selected. Call before Follow.
   void SetHelm(bool _isAttacking, bool _isSteering, const Selection& _selection) noexcept;
+  /// Somebody wants to attack, and no Raider is known. That needs an answer too.
+  void SayNobodyIsThere() noexcept;
   /// What a click on this pixel means: the place below it, or the place that an arrow at the edge points to. Call after Build.
   [[nodiscard]] DirectX::XMFLOAT2 PlaceClicked(const DirectX::XMINT2& _scenePixel) const noexcept;
   /// The place in the world below a pixel of the scene. Call after Follow.
@@ -76,6 +78,8 @@ private:
   /// What the key F does here, how far it is, and what the find in front of the ship is good for.
   void AddWork(const BattleSnapshot& _state);
   void AddShipBars(const BattleSnapshot& _state);
+  /// Below the ship, because that is where the commander looks: why the cannon is silent.
+  void AddSilence(const BattleSnapshot& _state);
   /// An arrow to select things, or a crosshair while the mouse turns the ship.
   void AddPointer(const DirectX::XMINT2& _pixel);
   /// How far to the side the guns can fire, while the attack is on.
@@ -121,6 +125,7 @@ private:
   std::vector<EdgeArrow> m_arrows; // Of this frame.
   std::string_view m_callout;      // What the crew says.
   float m_calloutSeconds = 0.0F;
+  float m_nobodySeconds = 0.0F; // How long it still says that there is nobody to attack.
 };
 
 } // namespace Game

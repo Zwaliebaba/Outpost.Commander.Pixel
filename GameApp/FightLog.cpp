@@ -1,0 +1,234 @@
+#include "pch.h"
+
+#include "FightLog.h"
+
+#include "Obstacles.h"
+
+#include <format>
+
+namespace Game
+{
+
+using DirectX::XMLoadFloat2;
+using DirectX::XMVector2Length;
+using DirectX::XMVectorGetX;
+using DirectX::XMVectorSubtract;
+
+namespace
+{
+
+std::string_view NameOf(Silence _silence) noexcept
+{
+  constexpr std::array<std::string_view, SILENCE_COUNT> NAMES{
+    "ready",        "reloading", "reloading, overheated", "nothing selected", "attack is off", "behind a rock",
+    "out of sight", "too far",   "beside the nose"};
+  return NAMES[static_cast<std::size_t>(_silence)];
+}
+
+std::string_view NameOf(ContactState _state) noexcept
+{
+  constexpr std::array<std::string_view, 5> NAMES{"unknown", "trace", "last known place", "in sight", "destroyed"};
+  return NAMES[static_cast<std::size_t>(_state)];
+}
+
+std::string_view NameOf(Outcome _outcome) noexcept
+{
+  constexpr std::array<std::string_view, 4> NAMES{"waiting for the first key", "fighting", "won", "lost"};
+  return NAMES[static_cast<std::size_t>(_outcome)];
+}
+
+/// With its number, because there are two Lurkers.
+std::string NameOf(const BattleSnapshot& _state, std::size_t _index)
+{
+  constexpr std::array<std::string_view, RAIDER_KIND_COUNT> KINDS{"Something", "Ram", "Lurker"};
+  return std::format("{} {}", KINDS[static_cast<std::size_t>(_state.contacts[_index].kind)], _index + 1);
+}
+
+/// Where the target is, the way the cannon looks at it.
+std::string DescribeTarget(const BattleSnapshot& _state, std::uint8_t _index)
+{
+  if (_index >= RAIDER_COUNT)
+  {
+    return "nothing";
+  }
+  const Contact& contact = _state.contacts[_index];
+  const float units =
+    XMVectorGetX(XMVector2Length(XMVectorSubtract(XMLoadFloat2(&contact.position), XMLoadFloat2(&_state.ship.flight.position))));
+  return std::format("{}, {}, {:.0f} units, {:+.0f} degrees", NameOf(_state, _index), NameOf(contact.state), units,
+                     DirectX::XMConvertToDegrees(TurnToContact(_state, _index)));
+}
+
+} // namespace
+
+FightLog::FightLog()
+  : m_rocks(BuildRockField())
+{
+  m_lines.emplace_back(std::format("The cannon reaches {:.0f} units, and {:.0f} degrees to either side of the nose. Left is negative.",
+                                   GUN_REACH_UNITS, DirectX::XMConvertToDegrees(GUN_HALF_ARC_RADIANS)));
+}
+
+void FightLog::Note(std::string_view _text)
+{
+  m_lines.emplace_back(std::format("{:8.2f}  {}", m_seconds, _text));
+}
+
+std::vector<std::string> FightLog::TakeLines()
+{
+  return std::exchange(m_lines, {});
+}
+
+void FightLog::Step(const BattleSnapshot& _state, const LogFrame& _frame)
+{
+  m_seconds += _frame.frameSeconds;
+  if (!_frame.pressed.empty())
+  {
+    Note(std::format("KEY      {}", _frame.pressed));
+  }
+  if (_state.outcome != m_before.outcome || _state.scenario != m_before.scenario)
+  {
+    Note(
+      std::format("GAME     {}, {}", _state.scenario == Scenario::Salvage ? "with the wreck" : "only the fight", NameOf(_state.outcome)));
+    if (m_before.outcome == Outcome::Fighting)
+    {
+      Summarize();
+    }
+  }
+  if (_frame.targetIndex != m_targetBefore)
+  {
+    Note(std::format("SELECT   {}", DescribeTarget(_state, _frame.targetIndex)));
+  }
+  if (_frame.isAttacking != m_wasAttacking)
+  {
+    Note(std::format("ATTACK   {}", _frame.isAttacking ? "on" : "off"));
+  }
+  if (_state.outcome == Outcome::Fighting)
+  {
+    if (m_before.outcome == Outcome::Fighting)
+    {
+      StepContacts(_state);
+      StepShip(_state);
+    }
+    StepSilence(_state, _frame);
+    m_untilStateSeconds -= _frame.frameSeconds;
+    if (m_untilStateSeconds <= 0.0F)
+    {
+      AddState(_state, _frame);
+      m_untilStateSeconds = 1.0F;
+    }
+  }
+  m_before = _state;
+  m_targetBefore = _frame.targetIndex;
+  m_wasAttacking = _frame.isAttacking;
+}
+
+void FightLog::StepContacts(const BattleSnapshot& _state)
+{
+  for (std::size_t i = 0; i < RAIDER_COUNT; ++i)
+  {
+    const Contact& now = _state.contacts[i];
+    const Contact& before = m_before.contacts[i];
+    if (now.state != before.state)
+    {
+      Note(std::format("RAIDER   {}: {}", NameOf(_state, i), NameOf(now.state)));
+    }
+    if (now.state == ContactState::Seen && before.state == ContactState::Seen)
+    {
+      if (now.hullFraction < before.hullFraction && now.sinceHitSeconds < before.sinceHitSeconds)
+      {
+        // The front of a Ram stops most of a shot. Then the bar does not move by a pixel, and it looks as if nothing was hit.
+        const float offNose =
+          TurnTowards(now.headingRadians, XMVectorSubtract(XMLoadFloat2(&_state.ship.flight.position), XMLoadFloat2(&now.position)));
+        Note(std::format("HIT      {}: hull {:.1f} of 100, lost {:.1f}. You are {:.0f} degrees off its nose{}", NameOf(_state, i),
+                         now.hullFraction * 100.0F, (before.hullFraction - now.hullFraction) * 100.0F,
+                         std::abs(DirectX::XMConvertToDegrees(offNose)), now.isOpen ? ", and it is open" : ""));
+      }
+      if (now.noticeFraction >= 1.0F && before.noticeFraction < 1.0F)
+      {
+        Note(std::format("RAIDER   {}: attacks", NameOf(_state, i)));
+      }
+    }
+  }
+}
+
+void FightLog::StepShip(const BattleSnapshot& _state)
+{
+  const CombatShip& ship = _state.ship;
+  if (ship.sinceHurtSeconds < m_before.ship.sinceHurtSeconds)
+  {
+    Note(std::format("HURT     shield {:.0f}, hull {:.0f} of 100", ship.shield, ship.HullFraction() * 100.0F));
+  }
+  if (ship.sinceShotSeconds < m_before.ship.sinceShotSeconds)
+  {
+    const Ability gun = ship.abilities.last;
+    m_shotCount += gun == Ability::Cannon ? 1 : 0;
+    Note(std::format("FIRES    {}", gun == Ability::Cannon ? "Cannon" : TextOf(gun).name));
+  }
+}
+
+void FightLog::StepSilence(const BattleSnapshot& _state, const LogFrame& _frame)
+{
+  const Silence silence = WhySilent(_state, _frame.targetIndex, _frame.isAttacking, m_rocks);
+  const auto isWaiting = [](Silence _s) { return _s == Silence::None || _s == Silence::Reloading || _s == Silence::Overheated; };
+  if (silence != m_silence)
+  {
+    if (!isWaiting(silence) || !isWaiting(m_silence))
+    {
+      Note(isWaiting(silence)
+             ? std::format("CANNON   can fire")
+             : std::format("CANNON   silent: {}. Target: {}", NameOf(silence), DescribeTarget(_state, _frame.targetIndex)));
+    }
+    m_silence = silence;
+    m_silenceSeconds = 0.0F;
+    m_hasWarned = false;
+  }
+  m_silenceSeconds += _frame.frameSeconds;
+  if (_frame.isAttacking)
+  {
+    m_spentSeconds[static_cast<std::size_t>(silence)] += _frame.frameSeconds;
+  }
+  // By everything that this side knows it has to fire. A slow connection explains some of it, but not this long.
+  constexpr float UNEXPLAINED_SECONDS = 1.0F;
+  if (silence == Silence::None && m_silenceSeconds > UNEXPLAINED_SECONDS && !m_hasWarned)
+  {
+    Note(
+      std::format("CANNON   SILENT WITHOUT A REASON. The server does not agree. Target: {}", DescribeTarget(_state, _frame.targetIndex)));
+    m_hasWarned = true;
+  }
+}
+
+void FightLog::AddState(const BattleSnapshot& _state, const LogFrame& _frame)
+{
+  const CombatShip& ship = _state.ship;
+  Note(
+    std::format("STATE    at {:.0f} {:.0f}, nose {:.0f}, speed {:.0f}, shield {:.0f}, hull {:.0f}, heat {:.0f}{}, holds [{}], attack {}, "
+                "cannon {}, target {}",
+                ship.flight.position.x, ship.flight.position.y, DirectX::XMConvertToDegrees(ship.flight.headingRadians),
+                XMVectorGetX(XMVector2Length(XMLoadFloat2(&ship.flight.velocity))), ship.shield, ship.HullFraction() * 100.0F,
+                ship.HeatFraction() * 100.0F, ship.isOverheated ? " overheated" : "", _frame.held, _frame.isAttacking ? "on" : "off",
+                NameOf(m_silence), DescribeTarget(_state, _frame.targetIndex)));
+}
+
+void FightLog::Summarize()
+{
+  float total = 0.0F;
+  for (const float seconds : m_spentSeconds)
+  {
+    total += seconds;
+  }
+  if (total <= 0.0F)
+  {
+    return;
+  }
+  std::string text = std::format("SUMMARY  attack on for {:.0f} seconds, {} shots of the cannon", total, m_shotCount);
+  const auto shareOf = [&](Silence _silence) { return m_spentSeconds[static_cast<std::size_t>(_silence)] / total * 100.0F; };
+  text += std::format(". In reach {:.0f}%", shareOf(Silence::None) + shareOf(Silence::Reloading) + shareOf(Silence::Overheated));
+  for (const Silence silence : {Silence::BesideNose, Silence::TooFar, Silence::BehindRock, Silence::OutOfSight, Silence::NothingSelected})
+  {
+    text += std::format(", {} {:.0f}%", NameOf(silence), shareOf(silence));
+  }
+  Note(text);
+  m_spentSeconds = {};
+  m_shotCount = 0;
+}
+
+} // namespace Game

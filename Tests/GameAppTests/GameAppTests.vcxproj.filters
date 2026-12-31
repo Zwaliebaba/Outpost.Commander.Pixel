@@ -24,6 +24,9 @@
     <ClCompile Include="AbilityTextsTests.cpp">
       <Filter>View</Filter>
     </ClCompile>
+    <ClCompile Include="FightLogTests.cpp">
+      <Filter>View</Filter>
+    </ClCompile>
     <ClCompile Include="SelectionTests.cpp">
       <Filter>View</Filter>
     </ClCompile>

@@ -12,8 +12,8 @@ namespace Game
 /// What the commander does with the mouse and the keys in one frame.
 struct HelmInput
 {
-  bool switchesAttack = false;
-  bool usesWeapon = false; // An ability that harms the target. It starts the attack as well.
+  bool switchesAttack = false; // On, or off when the cannon can reach its target.
+  bool usesWeapon = false;     // An ability that harms the target. It starts the attack as well.
   bool holdsRight = false;
   FlightInput keys{}; // W, S, A and D, as slides.
   std::uint8_t targetIndex = NO_TARGET;

@@ -2,6 +2,8 @@
 
 #include "Helm.h"
 
+#include "AbilityTexts.h"
+
 namespace Game
 {
 
@@ -13,12 +15,18 @@ using DirectX::XMVectorReplicate;
 void Helm::Step(const BattleSnapshot& _state, const HelmInput& _input) noexcept
 {
   const bool isTargetGone = _input.targetIndex < RAIDER_COUNT && _state.contacts[_input.targetIndex].state == ContactState::Destroyed;
-  if (_input.switchesAttack)
+  const bool startsAttack = _input.switchesAttack || _input.usesWeapon;
+  if (_input.switchesAttack && m_isAttacking && CanUse(Ability::Cannon, _state, _input.targetIndex))
   {
-    m_isAttacking = !m_isAttacking;
+    m_isAttacking = false;
   }
-  m_isAttacking = m_isAttacking || _input.usesWeapon;
-  if (isTargetGone || _state.outcome == Outcome::Lost)
+  else if (startsAttack)
+  {
+    // Also when it is on already. Whoever presses it while the cannon is silent wants it to fire, and not to stop.
+    m_isAttacking = true;
+  }
+  const bool hasNoTarget = _input.targetIndex >= RAIDER_COUNT && !startsAttack; // A press selects the nearest one, if there is any.
+  if (isTargetGone || hasNoTarget || _state.outcome == Outcome::Lost)
   {
     m_isAttacking = false; // Or the cannon would open fire on whatever is selected next, only to look at it.
   }
