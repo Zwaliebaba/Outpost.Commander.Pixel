@@ -1,6 +1,6 @@
 # Finds: carry many, use a few
 
-Status: proposed, 31 December 2026. Stefan asked for this design after playing: now you carry one find and have to swap it for another. **Nothing here is decided or built.** The way of fighting does not change. It builds on [08-First-Hour.md](08-First-Hour.md) and on the levels in [23-Levels-and-Skills.md](23-Levels-and-Skills.md).
+Status: 31 December 2026. **Decided by Stefan: carry four finds and use three, where each find on board takes part of the shield, built after levels 1 to 5.** The nine finds and the other numbers are proposed, and nothing is built yet. He asked for this after playing: now you carry one find and have to swap it for another. The way of fighting does not change. It builds on [08-First-Hour.md](08-First-Hour.md) and on the levels in [23-Levels-and-Skills.md](23-Levels-and-Skills.md).
 
 ## The short answer
 
