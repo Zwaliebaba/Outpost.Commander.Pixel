@@ -46,28 +46,8 @@ namespace
 using Neuron::SpriteRect;
 using Neuron::Tint;
 
-constexpr std::int32_t SCREEN_WIDTH = Neuron::SCENE_WIDTH_PIXELS;
-constexpr std::int32_t SCREEN_HEIGHT = Neuron::SCENE_HEIGHT_PIXELS;
-constexpr std::int32_t CENTER_X = SCREEN_WIDTH / 2;
-constexpr std::int32_t CENTER_Y = SCREEN_HEIGHT / 2;
-
-// The colors have a fixed meaning (Design/06-Art-Direction.md).
-constexpr Tint TEXT_COLOR{232, 236, 248, 255};
-constexpr Tint TEXT_SHADOW_COLOR{6, 6, 16, 255}; // Keeps letters apart from what they lie over.
-constexpr Tint QUIET_TEXT_COLOR{146, 154, 184, 255};
 constexpr std::int32_t LEVEL_TOP = SCREEN_HEIGHT - 18; // The level and its bar, below left. What was learned stands on it.
 constexpr std::int32_t GROWTH_LINE_HEIGHT = 9;
-constexpr Tint QUEST_COLOR{255, 206, 84, 255};
-constexpr Tint SCANNER_COLOR{96, 210, 236, 255};
-constexpr Tint PANEL_COLOR{10, 12, 28, 205};
-constexpr Tint EMPTY_BAR_COLOR{34, 38, 60, 255};
-constexpr Tint ENEMY_COLOR{240, 78, 66, 255};
-constexpr Tint HULL_COLOR{94, 214, 120, 255};
-constexpr Tint SHIELD_COLOR{92, 170, 255, 255};
-constexpr Tint FRIEND_COLOR{140, 190, 255, 255};
-constexpr Tint COLD_COLOR{92, 140, 255, 255};
-constexpr Tint WARM_COLOR{255, 206, 84, 255};
-constexpr Tint HOT_COLOR{255, 112, 48, 255};
 
 constexpr std::int32_t PANEL_MARGIN = 8; // Beside a text on a panel.
 
@@ -195,15 +175,9 @@ std::string_view CalloutFor(const BattleSnapshot& _state, std::uint8_t _targetIn
 } // namespace
 
 BattleView::BattleView(const GameTextures& _textures)
-  : m_large(MeasureAlphabet(_textures.images[static_cast<std::size_t>(TextureId::Interface)], LARGE_GLYPH_FIRST, 3)),
-    m_small(MeasureAlphabet(_textures.images[static_cast<std::size_t>(TextureId::Interface)], SMALL_GLYPH_FIRST, 2)),
+  : Canvas(_textures),
     m_rocks(BuildRockField())
 {
-  for (std::size_t i = 0; i < TEXTURE_COUNT; ++i)
-  {
-    const Neuron::Image& image = _textures.images[i];
-    m_pictureSizes[i] = {static_cast<std::int32_t>(image.widthPixels), static_cast<std::int32_t>(image.heightPixels)};
-  }
 }
 
 void BattleView::Follow(const BattleSnapshot& _state, const XMINT2& _mousePixel, float _frameSeconds)
@@ -279,7 +253,7 @@ void BattleView::Follow(const BattleSnapshot& _state, const XMINT2& _mousePixel,
 
 std::span<const Neuron::Sprite> BattleView::Build(const BattleSnapshot& _state, const XMINT2& _mousePixel)
 {
-  m_sprites.clear();
+  Clear();
   m_arrowNames.clear();
   m_arrows.clear();
   AddBackground();
@@ -314,18 +288,18 @@ std::span<const Neuron::Sprite> BattleView::Build(const BattleSnapshot& _state, 
     AddSkills(_state.ship.progress);
   }
   AddPointer(_mousePixel);
-  return m_sprites;
+  return Sprites();
 }
 
 std::span<const Neuron::Sprite> BattleView::BuildArtPreview(TextureId _texture, std::uint32_t _slice, bool _lightsOn)
 {
-  m_sprites.clear();
+  Clear();
   m_lights.clear();
   m_camera = {};
   m_shake = {};
   AddBackground();
   const TextureDescription& description = DescribeTexture(_texture);
-  const XMINT2& size = m_pictureSizes[static_cast<std::size_t>(_texture)];
+  const XMINT2& size = PictureSize(_texture);
   AddPicture(_texture, _slice, {CENTER_X - size.x / 2, CENTER_Y - size.y / 2});
   if (_lightsOn && description.isSurface)
   {
@@ -336,29 +310,29 @@ std::span<const Neuron::Sprite> BattleView::BuildArtPreview(TextureId _texture, 
                         .color = {1.0F, 0.65F, 0.32F}});
   }
   AddBar({0, 0}, SCREEN_WIDTH, 32, PANEL_COLOR);
-  AddTextCentered(m_large, std::format("MVP Art: {}", description.name), 5, TEXT_COLOR);
-  AddTextCentered(m_small,
+  AddTextCentered(Large(), std::format("MVP Art: {}", description.name), 5, TEXT_COLOR);
+  AddTextCentered(Small(),
                   std::format("{} x {} | picture {} of {} | {}", size.x, size.y, _slice + 1, description.sliceCount,
                               description.isSurface ? "surface" : "plain color"),
                   21, QUEST_COLOR);
   AddBar({0, SCREEN_HEIGHT - 32}, SCREEN_WIDTH, 32, PANEL_COLOR);
-  AddTextCentered(m_small, "Up/Down: texture    Left/Right: picture    Space: animate    L: light", SCREEN_HEIGHT - 25, TEXT_COLOR);
-  AddTextCentered(m_small, "Home: fleet lineup    Esc: close    F11: display size", SCREEN_HEIGHT - 13, TEXT_COLOR);
-  return m_sprites;
+  AddTextCentered(Small(), "Up/Down: texture    Left/Right: picture    Space: animate    L: light", SCREEN_HEIGHT - 25, TEXT_COLOR);
+  AddTextCentered(Small(), "Home: fleet lineup    Esc: close    F11: display size", SCREEN_HEIGHT - 13, TEXT_COLOR);
+  return Sprites();
 }
 
 std::span<const Neuron::Sprite> BattleView::BuildArtLineup(bool _lightsOn)
 {
-  m_sprites.clear();
+  Clear();
   m_lights.clear();
   m_camera = {};
   m_shake = {};
   AddBackground();
   const auto show = [this](TextureId _texture, std::uint32_t _slice, const XMINT2& _center, std::string_view _name, std::int32_t _labelY)
   {
-    const XMINT2& size = m_pictureSizes[static_cast<std::size_t>(_texture)];
+    const XMINT2& size = PictureSize(_texture);
     AddPicture(_texture, _slice, {_center.x - size.x / 2, _center.y - size.y / 2});
-    AddText(m_small, _name, {_center.x - TextWidth(m_small, _name) / 2, _labelY}, TEXT_COLOR);
+    AddText(Small(), _name, {_center.x - TextWidth(Small(), _name) / 2, _labelY}, TEXT_COLOR);
   };
   show(TextureId::Outpost, 2, {176, 108}, "Supplied outpost", 194);
   show(TextureId::Freighter, 24, {465, 107}, "Supply freighter", 173);
@@ -377,10 +351,10 @@ std::span<const Neuron::Sprite> BattleView::BuildArtLineup(bool _lightsOn)
     m_lights.push_back({.position = {431.0F, 115.0F}, .reachPixels = 95.0F, .strength = 0.7F, .color = {0.32F, 0.85F, 1.0F}});
   }
   AddBar({0, 0}, SCREEN_WIDTH, 24, PANEL_COLOR);
-  AddTextCentered(m_large, "MVP art | Native-scale fleet and props", 7, TEXT_COLOR);
+  AddTextCentered(Large(), "MVP art | Native-scale fleet and props", 7, TEXT_COLOR);
   AddBar({0, SCREEN_HEIGHT - 21}, SCREEN_WIDTH, 21, PANEL_COLOR);
-  AddTextCentered(m_small, "Up/Down: inspect textures    L: lights    Esc: close", SCREEN_HEIGHT - 15, QUEST_COLOR);
-  return m_sprites;
+  AddTextCentered(Small(), "Up/Down: inspect textures    L: lights    Esc: close", SCREEN_HEIGHT - 15, QUEST_COLOR);
+  return Sprites();
 }
 
 XMFLOAT2 BattleView::WorldBelow(const XMINT2& _scenePixel) const noexcept
@@ -420,73 +394,6 @@ XMINT2 BattleView::OnScreen(const XMFLOAT2& _world) const noexcept
 {
   const XMINT2 screen = WholePixels(WorldToScreen(XMLoadFloat2(&_world)));
   return {screen.x - m_camera.x + CENTER_X + m_shake.x, screen.y - m_camera.y + CENTER_Y + m_shake.y};
-}
-
-void BattleView::AddPicture(TextureId _texture, std::uint32_t _slice, const XMINT2& _topLeft, Tint _tint)
-{
-  const XMINT2& size = m_pictureSizes[static_cast<std::size_t>(_texture)];
-  const std::size_t before = m_sprites.size();
-  Add({0, 0, size.x, size.y}, _topLeft, _tint);
-  if (m_sprites.size() > before)
-  {
-    Neuron::Sprite& sprite = m_sprites.back();
-    sprite.textureIndex = static_cast<std::uint32_t>(_texture);
-    sprite.slice = _slice;
-    sprite.isSurface = DescribeTexture(_texture).isSurface ? 1U : 0U;
-  }
-}
-
-void BattleView::Add(const SpriteRect& _source, const XMINT2& _topLeft, Tint _tint)
-{
-  const bool isVisible =
-    _topLeft.x < SCREEN_WIDTH && _topLeft.y < SCREEN_HEIGHT && _topLeft.x + _source.width > 0 && _topLeft.y + _source.height > 0;
-  if (isVisible)
-  {
-    m_sprites.push_back({_topLeft.x, _topLeft.y, _source.width, _source.height, _source, _tint});
-  }
-}
-
-void BattleView::AddCentered(const SpriteRect& _source, const XMINT2& _center, Tint _tint)
-{
-  Add(_source, {_center.x - _source.width / 2, _center.y - _source.height / 2}, _tint);
-}
-
-void BattleView::AddBar(const XMINT2& _topLeft, std::int32_t _width, std::int32_t _height, Tint _tint)
-{
-  if (_width > 0)
-  {
-    m_sprites.push_back({_topLeft.x, _topLeft.y, _width, _height, WHITE, _tint});
-  }
-}
-
-void BattleView::AddText(const Alphabet& _alphabet, std::string_view _text, const XMINT2& _topLeft, Tint _tint)
-{
-  std::int32_t x = _topLeft.x;
-  for (const char character : _text)
-  {
-    const std::int32_t index = character - ' ';
-    if (index <= 0 || index >= static_cast<std::int32_t>(GLYPH_COUNT))
-    {
-      x += _alphabet.spacePixels;
-      continue;
-    }
-    SpriteRect glyph = _alphabet.first;
-    glyph.x += index * glyph.width;
-    glyph.width = _alphabet.widthPixels[static_cast<std::size_t>(index)];
-    Add(glyph, {x + 1, _topLeft.y + 1}, TEXT_SHADOW_COLOR);
-    Add(glyph, {x, _topLeft.y}, _tint);
-    x += glyph.width + 1;
-  }
-}
-
-void BattleView::AddTextCentered(const Alphabet& _alphabet, std::string_view _text, std::int32_t _y, Tint _tint)
-{
-  AddText(_alphabet, _text, {(SCREEN_WIDTH - TextWidth(_alphabet, _text)) / 2, _y}, _tint);
-}
-
-void BattleView::AddTextRight(const Alphabet& _alphabet, std::string_view _text, const XMINT2& _topRight, Tint _tint)
-{
-  AddText(_alphabet, _text, {_topRight.x - TextWidth(_alphabet, _text), _topRight.y}, _tint);
 }
 
 void BattleView::AddBackground()
@@ -595,7 +502,7 @@ void BattleView::AddObjects(const BattleSnapshot& _state)
   std::ranges::sort(objects, {}, [](const Object& _object) { return _object.position.x + _object.position.y; });
   for (const Object& object : objects)
   {
-    const XMINT2& size = m_pictureSizes[static_cast<std::size_t>(object.texture)];
+    const XMINT2& size = PictureSize(object.texture);
     const XMINT2 center = OnScreen(object.position);
     AddPicture(object.texture, object.slice, {center.x - size.x / 2, center.y - size.y / 2}, object.tint);
   }
@@ -784,7 +691,7 @@ bool BattleView::AddEdgeArrow(const XMFLOAT2& _place, std::string_view _name, Ti
     }
     AddCentered(arrow, edge, _tint);
     m_arrows.push_back({edge, _place});
-    const std::int32_t nameX = edge.x > CENTER_X ? edge.x - 10 - TextWidth(m_small, _name) : edge.x + 10;
+    const std::int32_t nameX = edge.x > CENTER_X ? edge.x - 10 - TextWidth(Small(), _name) : edge.x + 10;
     // Two arrows to about the same place would write their names over each other. The later one moves down.
     constexpr std::int32_t LINE_HEIGHT = 8;
     XMINT2 text{nameX, edge.y - 3};
@@ -796,7 +703,7 @@ bool BattleView::AddEdgeArrow(const XMFLOAT2& _place, std::string_view _name, Ti
       text.y = taken->y + LINE_HEIGHT;
     }
     m_arrowNames.push_back(text);
-    AddText(m_small, _name, text, _tint);
+    AddText(Small(), _name, text, _tint);
   }
   return isInside;
 }
@@ -822,10 +729,10 @@ void BattleView::AddContact(const BattleSnapshot& _state, std::size_t _index)
     const bool isTrace = contact.state == ContactState::Trace;
     if (!isTrace || IsBlinkOn(_state.elapsedSeconds, 2.0F))
     {
-      AddText(m_large, "?", {place.x - 2, place.y - 4}, tint);
+      AddText(Large(), "?", {place.x - 2, place.y - 4}, tint);
     }
     const std::string_view text = isTrace ? "Heat" : "Last seen";
-    AddText(m_small, text, {place.x - TextWidth(m_small, text) / 2, place.y + 8}, tint);
+    AddText(Small(), text, {place.x - TextWidth(Small(), text) / 2, place.y + 8}, tint);
     return;
   }
 
@@ -837,14 +744,14 @@ void BattleView::AddContact(const BattleSnapshot& _state, std::size_t _index)
   const bool showsOpen = contact.isOpen && IsBlinkOn(_state.elapsedSeconds, 5.0F);
   if (showsOpen)
   {
-    AddText(m_large, "Open", {place.x - HALF, top - 9}, QUEST_COLOR);
+    AddText(Large(), "Open", {place.x - HALF, top - 9}, QUEST_COLOR);
   }
   else
   {
-    AddText(m_small, NameOf(contact.kind), {place.x - HALF, top - 7}, TEXT_COLOR);
+    AddText(Small(), NameOf(contact.kind), {place.x - HALF, top - 7}, TEXT_COLOR);
   }
   // Its level beside the hull, so that whoever looks for somebody to fight sees it without selecting them.
-  AddTextRight(m_small, std::format("{}", contact.level), {place.x - HALF - 2, top - 1}, QUEST_COLOR);
+  AddTextRight(Small(), std::format("{}", contact.level), {place.x - HALF - 2, top - 1}, QUEST_COLOR);
   AddNotice(contact, {place.x - HALF, place.y + HALF + 2}, _state.elapsedSeconds);
   AddBar({place.x - HALF, top}, BAR_WIDTH, 3, EMPTY_BAR_COLOR);
   AddBar({place.x - HALF, top}, WholePixel(contact.hullFraction * static_cast<float>(BAR_WIDTH)), 3, ENEMY_COLOR);
@@ -882,7 +789,7 @@ void BattleView::AddHitNumbers()
   {
     const XMINT2 place = OnScreen(number.position);
     const std::int32_t rise = WholePixel(number.ageSeconds * RISE_PIXELS_PER_SECOND);
-    AddText(m_large, std::format("{}", number.damage), {place.x + BESIDE, place.y - 6 - rise}, QUEST_COLOR);
+    AddText(Large(), std::format("{}", number.damage), {place.x + BESIDE, place.y - 6 - rise}, QUEST_COLOR);
   }
 }
 
@@ -897,7 +804,7 @@ void BattleView::AddNotice(const Contact& _contact, const XMINT2& _place, float 
   AddBar(_place, WholePixel(_contact.noticeFraction * static_cast<float>(WIDTH)), 4, WARM_COLOR);
   if (!_contact.isSeeingYou || IsBlinkOn(_elapsedSeconds, 3.0F))
   {
-    AddText(m_small, _contact.isSeeingYou ? "Watching" : "Unsure", {_place.x, _place.y + 7}, WARM_COLOR);
+    AddText(Small(), _contact.isSeeingYou ? "Watching" : "Unsure", {_place.x, _place.y + 7}, WARM_COLOR);
   }
 }
 
@@ -995,7 +902,7 @@ void BattleView::AddPlaces(const BattleSnapshot& _state)
     const XMINT2 place = OnScreen(_state.finds[i].position);
     if (AddEdgeArrow(_state.finds[i].position, name, tint))
     {
-      AddText(m_small, name, {place.x - TextWidth(m_small, name) / 2, place.y + BELOW}, tint);
+      AddText(Small(), name, {place.x - TextWidth(Small(), name) / 2, place.y + BELOW}, tint);
     }
   }
 }
@@ -1012,11 +919,11 @@ void BattleView::AddWork(const BattleSnapshot& _state)
     constexpr std::int32_t HEIGHT = 36;
     const FindText& text = TextOf(*kind);
     const std::int32_t width =
-      std::max({TextWidth(m_large, text.name), TextWidth(m_small, text.gain), TextWidth(m_small, text.cost)}) + 2 * PANEL_MARGIN;
+      std::max({TextWidth(Large(), text.name), TextWidth(Small(), text.gain), TextWidth(Small(), text.cost)}) + 2 * PANEL_MARGIN;
     AddBar({(SCREEN_WIDTH - width) / 2, TOP}, width, HEIGHT, PANEL_COLOR);
-    AddTextCentered(m_large, text.name, TOP + 5, QUEST_COLOR);
-    AddTextCentered(m_small, text.gain, TOP + 17, HULL_COLOR);
-    AddTextCentered(m_small, text.cost, TOP + 26, HOT_COLOR);
+    AddTextCentered(Large(), text.name, TOP + 5, QUEST_COLOR);
+    AddTextCentered(Small(), text.gain, TOP + 17, HULL_COLOR);
+    AddTextCentered(Small(), text.cost, TOP + 26, HOT_COLOR);
   }
 
   const std::string_view prompt = WorkPrompt(_state);
@@ -1027,9 +934,9 @@ void BattleView::AddWork(const BattleSnapshot& _state)
   constexpr std::int32_t ABOVE = 46;
   constexpr float RADIUS_PIXELS = 26.0F;
   const XMINT2 ship = OnScreen(_state.ship.flight.position);
-  const std::int32_t width = TextWidth(m_large, prompt) + 8;
+  const std::int32_t width = TextWidth(Large(), prompt) + 8;
   AddBar({ship.x - width / 2, ship.y - ABOVE - 3}, width, 13, PANEL_COLOR);
-  AddText(m_large, prompt, {ship.x - width / 2 + 4, ship.y - ABOVE}, TEXT_COLOR);
+  AddText(Large(), prompt, {ship.x - width / 2 + 4, ship.y - ABOVE}, TEXT_COLOR);
   AddRing(ship, RADIUS_PIXELS, _state.workFraction, QUEST_COLOR);
 }
 
@@ -1075,9 +982,9 @@ void BattleView::AddSilence(const BattleSnapshot& _state)
   }
   constexpr std::int32_t BELOW = 46;
   const XMINT2 ship = OnScreen(_state.ship.flight.position);
-  const std::int32_t width = TextWidth(m_large, text);
+  const std::int32_t width = TextWidth(Large(), text);
   AddBar({ship.x - width / 2 - 3, ship.y + BELOW - 3}, width + 6, 13, PANEL_COLOR);
-  AddText(m_large, text, {ship.x - width / 2, ship.y + BELOW}, m_isAttacking ? WARM_COLOR : TEXT_COLOR);
+  AddText(Large(), text, {ship.x - width / 2, ship.y + BELOW}, m_isAttacking ? WARM_COLOR : TEXT_COLOR);
 }
 
 void BattleView::AddPreparations(const BattleSnapshot& _state)
@@ -1099,7 +1006,7 @@ void BattleView::AddPreparations(const BattleSnapshot& _state)
       const XMINT2 bar{place.x - HALF, place.y + BELOW};
       AddBar({bar.x - 1, bar.y - 1}, BAR_WIDTH + 2, 6, TEXT_SHADOW_COLOR);
       AddBar(bar, WholePixel(contact.castFraction * static_cast<float>(BAR_WIDTH)), 4, HOT_COLOR);
-      AddText(m_small, contact.kind == RaiderKind::Ram ? "Charge" : "Volley", {bar.x, bar.y + 7}, HOT_COLOR);
+      AddText(Small(), contact.kind == RaiderKind::Ram ? "Charge" : "Volley", {bar.x, bar.y + 7}, HOT_COLOR);
     }
     if (contact.burnSeconds > 0.0F)
     {
@@ -1122,19 +1029,6 @@ void BattleView::AddPreparations(const BattleSnapshot& _state)
     const XMINT2 pip{place.x + HALF + 1 - (MAX_AIM_POINTS - i) * (PIP + 1) + 1, place.y - HALF - 8 - PIP - 2};
     AddBar({pip.x - 1, pip.y - 1}, PIP + 2, PIP + 2, TEXT_SHADOW_COLOR);
     AddBar(pip, PIP, PIP, i < _state.ship.abilities.aimPoints ? SCANNER_COLOR : EMPTY_BAR_COLOR);
-  }
-}
-
-void BattleView::AddCorners(const XMINT2& _center, const XMINT2& _half, Tint _tint)
-{
-  constexpr std::int32_t CORNER = 6;
-  for (const std::int32_t y : {-_half.y, _half.y})
-  {
-    AddBar({_center.x - _half.x, _center.y + y}, CORNER, 1, _tint);
-    AddBar({_center.x + _half.x - CORNER + 1, _center.y + y}, CORNER, 1, _tint);
-    const std::int32_t top = _center.y + (y < 0 ? y : y - CORNER + 1);
-    AddBar({_center.x - _half.x, top}, 1, CORNER, _tint);
-    AddBar({_center.x + _half.x, top}, 1, CORNER, _tint);
   }
 }
 
@@ -1178,11 +1072,11 @@ void BattleView::AddSelected(const BattleSnapshot& _state)
   const std::int32_t height = 19 + barHeight + static_cast<std::int32_t>(text->lines.size()) * LINE_HEIGHT;
   AddBar({left - 1, top - 1}, WIDTH + 2, height + 2, tint);
   AddBar({left, top}, WIDTH, height, TEXT_SHADOW_COLOR);
-  AddText(m_large, text->title, {left + MARGIN, top + 5}, tint);
+  AddText(Large(), text->title, {left + MARGIN, top + 5}, tint);
   constexpr float UNITS_PER_STEP = 10.0F; // Finer than this the number only flickers.
   const XMVECTOR apart = XMVectorSubtract(XMLoadFloat2(&*place), XMLoadFloat2(&_state.ship.flight.position));
   const std::string distance = std::format("{:.0f}", std::round(XMVectorGetX(XMVector2Length(apart)) / UNITS_PER_STEP) * UNITS_PER_STEP);
-  AddText(m_small, distance, {left + WIDTH - MARGIN - TextWidth(m_small, distance), top + 6}, QUIET_TEXT_COLOR);
+  AddText(Small(), distance, {left + WIDTH - MARGIN - TextWidth(Small(), distance), top + 6}, QUIET_TEXT_COLOR);
   std::int32_t y = top + 16;
   constexpr std::int32_t BAR_WIDTH = WIDTH - 2 * MARGIN;
   if (text->hullFraction.has_value())
@@ -1194,7 +1088,7 @@ void BattleView::AddSelected(const BattleSnapshot& _state)
   for (std::size_t i = 0; i < text->lines.size(); ++i)
   {
     const TargetText::Line& line = text->lines[i];
-    AddText(m_small, line.text, {left + MARGIN, y}, TONES[static_cast<std::size_t>(line.tone)]);
+    AddText(Small(), line.text, {left + MARGIN, y}, TONES[static_cast<std::size_t>(line.tone)]);
     if (i == 1 && text->odds != Odds::Unknown)
     {
       // As blocks as well, because a color alone does not reach everybody.
@@ -1242,9 +1136,9 @@ void BattleView::AddAbility(const BattleSnapshot& _state, Ability _ability, cons
   }
   const AbilityText& text = TextOf(_ability);
   const std::string_view name = isAttack && m_isAttacking ? "Attack on" : text.name;
-  AddText(m_small, text.key, {_topLeft.x + 2, _topLeft.y + 2}, QUEST_COLOR);
+  AddText(Small(), text.key, {_topLeft.x + 2, _topLeft.y + 2}, QUEST_COLOR);
   const std::int32_t middle = _topLeft.x + ABILITY_SLOT_PIXELS / 2;
-  AddText(m_small, name, {middle - TextWidth(m_small, name) / 2, _topLeft.y + ABILITY_SLOT_PIXELS + 3},
+  AddText(Small(), name, {middle - TextWidth(Small(), name) / 2, _topLeft.y + ABILITY_SLOT_PIXELS + 3},
           isMoment ? QUEST_COLOR : QUIET_TEXT_COLOR);
 }
 
@@ -1281,14 +1175,7 @@ void BattleView::AddPointer(const XMINT2& _pixel)
 {
   if (!m_isSteering)
   {
-    // An arrow that points at things, and not a crosshair: a click selects now.
-    constexpr std::array<std::int32_t, 10> WIDTHS{1, 2, 3, 4, 5, 6, 7, 4, 2, 1};
-    for (std::int32_t i = 0; i < static_cast<std::int32_t>(WIDTHS.size()); ++i)
-    {
-      const std::int32_t width = WIDTHS[static_cast<std::size_t>(i)];
-      AddBar({_pixel.x - 1, _pixel.y + i}, width + 2, 1, TEXT_SHADOW_COLOR);
-      AddBar({_pixel.x, _pixel.y + i}, width, 1, TEXT_COLOR);
-    }
+    AddArrow(_pixel);
     return;
   }
   constexpr std::int32_t GAP = 3;
@@ -1331,14 +1218,14 @@ void BattleView::AddNotes()
   std::int32_t width = 0;
   for (const std::string& note : m_notes)
   {
-    width = std::max(width, TextWidth(m_small, note));
+    width = std::max(width, TextWidth(Small(), note));
   }
   AddBar({SCREEN_WIDTH - width - 2 * MARGIN, 0}, width + 2 * MARGIN, static_cast<std::int32_t>(m_notes.size()) * LINE_HEIGHT + 7,
          PANEL_COLOR);
   std::int32_t y = 5;
   for (const std::string& note : m_notes)
   {
-    AddText(m_small, note, {SCREEN_WIDTH - TextWidth(m_small, note) - MARGIN, y}, TEXT_COLOR);
+    AddText(Small(), note, {SCREEN_WIDTH - TextWidth(Small(), note) - MARGIN, y}, TEXT_COLOR);
     y += LINE_HEIGHT;
   }
 }
@@ -1350,9 +1237,9 @@ void BattleView::AddCrew()
   if (!text.empty())
   {
     constexpr std::int32_t TOP = 6;
-    const std::int32_t width = TextWidth(m_large, text) + 2 * PANEL_MARGIN;
+    const std::int32_t width = TextWidth(Large(), text) + 2 * PANEL_MARGIN;
     AddBar({(SCREEN_WIDTH - width) / 2, TOP}, width, 18, PANEL_COLOR);
-    AddTextCentered(m_large, text, TOP + 5, isNewLevel ? QUEST_COLOR : TEXT_COLOR);
+    AddTextCentered(Large(), text, TOP + 5, isNewLevel ? QUEST_COLOR : TEXT_COLOR);
   }
 }
 
@@ -1370,9 +1257,9 @@ void BattleView::AddGrowth(const BattleSnapshot& _state)
   constexpr std::array<Tint, 3> TONES{TEXT_COLOR, SCANNER_COLOR, QUEST_COLOR};
   const Progress& progress = _state.ship.progress;
   const std::string level = std::format("Level {}", progress.level);
-  const std::int32_t barLeft = LEFT + MARGIN + TextWidth(m_small, level) + MARGIN;
+  const std::int32_t barLeft = LEFT + MARGIN + TextWidth(Small(), level) + MARGIN;
   AddBar({LEFT, LEVEL_TOP}, barLeft + BAR_WIDTH + MARGIN - LEFT, 14, PANEL_COLOR);
-  AddText(m_small, level, {LEFT + MARGIN, LEVEL_TOP + 4}, QUEST_COLOR);
+  AddText(Small(), level, {LEFT + MARGIN, LEVEL_TOP + 4}, QUEST_COLOR);
   const bool isHighest = progress.level >= HIGHEST_LEVEL;
   const float fraction = isHighest ? 1.0F : progress.experience / ExperienceNeeded(progress.level);
   AddBar({barLeft, LEVEL_TOP + 5}, BAR_WIDTH, 4, EMPTY_BAR_COLOR);
@@ -1386,14 +1273,14 @@ void BattleView::AddGrowth(const BattleSnapshot& _state)
   std::int32_t width = 0;
   for (const GrowthLines::Line& line : lines)
   {
-    width = std::max(width, TextWidth(m_small, line.text));
+    width = std::max(width, TextWidth(Small(), line.text));
   }
   std::int32_t y = GrowthTop();
   AddBar({LEFT, y}, width + 2 * MARGIN, LEVEL_TOP - 2 - y, PANEL_COLOR);
   y += 5;
   for (const GrowthLines::Line& line : lines)
   {
-    AddText(m_small, line.text, {LEFT + MARGIN, y}, TONES[static_cast<std::size_t>(line.tone)]);
+    AddText(Small(), line.text, {LEFT + MARGIN, y}, TONES[static_cast<std::size_t>(line.tone)]);
     y += GROWTH_LINE_HEIGHT;
   }
 }
@@ -1409,20 +1296,20 @@ void BattleView::AddSkills(const Progress& _progress)
   AddBar({0, 0}, SCREEN_WIDTH, SCREEN_HEIGHT, BEHIND);
   AddBar({0, 0}, SCREEN_WIDTH, HEAD_HEIGHT, EMPTY_BAR_COLOR);
   const std::string title = std::format("Commander, level {}", _progress.level);
-  AddText(m_large, title, {MARGIN, 8}, QUEST_COLOR);
+  AddText(Large(), title, {MARGIN, 8}, QUEST_COLOR);
   const bool isHighest = _progress.level >= HIGHEST_LEVEL;
   const float needed = ExperienceNeeded(_progress.level);
   constexpr std::int32_t BAR_WIDTH = 120;
-  const std::int32_t barLeft = MARGIN + TextWidth(m_large, title) + MARGIN;
+  const std::int32_t barLeft = MARGIN + TextWidth(Large(), title) + MARGIN;
   AddBar({barLeft, 9}, BAR_WIDTH, 5, TEXT_SHADOW_COLOR);
   AddBar({barLeft, 9}, WholePixel((isHighest ? 1.0F : _progress.experience / needed) * static_cast<float>(BAR_WIDTH)), 5, QUEST_COLOR);
-  AddText(m_small,
+  AddText(Small(),
           isHighest ? "The highest level for now"
                     : std::format("{:.0f} of {:.0f} experience to level {}", std::floor(_progress.experience), needed, _progress.level + 1),
           {barLeft + BAR_WIDTH + 8, 9}, TEXT_COLOR);
-  AddTextRight(m_small, "K or Esc: back", {RIGHT, 9}, TEXT_COLOR);
+  AddTextRight(Small(), "K or Esc: back", {RIGHT, 9}, TEXT_COLOR);
 
-  AddText(m_small,
+  AddText(Small(),
           std::format("At level {} a skill goes up to {}. Every level adds 5 to that, and 5% to your hull", _progress.level,
                       SkillLimitAt(_progress.level)),
           {MARGIN, 36}, QUIET_TEXT_COLOR);
@@ -1430,7 +1317,7 @@ void BattleView::AddSkills(const Progress& _progress)
   {
     AddSkill(_progress, static_cast<Skill>(i), FIRST_TOP + static_cast<std::int32_t>(i) * ROW_HEIGHT);
   }
-  AddText(m_small, "The fight goes on while you read this. A Raider far below your level teaches little, one above it teaches more",
+  AddText(Small(), "The fight goes on while you read this. A Raider far below your level teaches little, one above it teaches more",
           {MARGIN, SCREEN_HEIGHT - 16}, QUIET_TEXT_COLOR);
 }
 
@@ -1446,27 +1333,27 @@ void BattleView::AddSkill(const Progress& _progress, Skill _skill, std::int32_t 
   const int limit = SkillLimitAt(_progress.level);
   const bool isAtLimit = skill.points >= limit;
   const auto barOf = [](float _fraction) { return WholePixel(_fraction * static_cast<float>(BAR_WIDTH)); };
-  AddText(m_large, text.name, {LEFT, _top}, TEXT_COLOR);
-  AddText(m_small, text.person, {LEFT, _top + 13}, QUIET_TEXT_COLOR);
+  AddText(Large(), text.name, {LEFT, _top}, TEXT_COLOR);
+  AddText(Small(), text.person, {LEFT, _top + 13}, QUIET_TEXT_COLOR);
   AddBar({BAR_LEFT, _top + 1}, BAR_WIDTH, 6, EMPTY_BAR_COLOR);
   AddBar({BAR_LEFT, _top + 1}, barOf(static_cast<float>(skill.points) / static_cast<float>(limit)), 6, SCANNER_COLOR);
-  AddText(m_small, std::format("{} of {}", skill.points, limit), {NUMBER_LEFT, _top + 1}, TEXT_COLOR);
+  AddText(Small(), std::format("{} of {}", skill.points, limit), {NUMBER_LEFT, _top + 1}, TEXT_COLOR);
   AddBar({BAR_LEFT, _top + 14}, BAR_WIDTH, 2, EMPTY_BAR_COLOR);
   AddBar({BAR_LEFT, _top + 14}, barOf(isAtLimit ? 0.0F : skill.practice / PracticeNeeded(skill.points)), 2, QUEST_COLOR);
-  AddText(m_small, isAtLimit ? "next level" : "practice", {NUMBER_LEFT, _top + 12}, QUIET_TEXT_COLOR);
-  AddText(m_small, std::format("{}: +{}%", text.gain, skill.points), {TEXT_LEFT, _top + 1}, HULL_COLOR);
-  AddText(m_small, text.practice, {TEXT_LEFT, _top + 12}, QUIET_TEXT_COLOR);
+  AddText(Small(), isAtLimit ? "next level" : "practice", {NUMBER_LEFT, _top + 12}, QUIET_TEXT_COLOR);
+  AddText(Small(), std::format("{}: +{}%", text.gain, skill.points), {TEXT_LEFT, _top + 1}, HULL_COLOR);
+  AddText(Small(), text.practice, {TEXT_LEFT, _top + 12}, QUIET_TEXT_COLOR);
 }
 
 void BattleView::AddQuest(const BattleSnapshot& _state)
 {
   const std::string quest = QuestText(_state);
-  AddBar({0, 0}, TextWidth(m_large, quest) + 2 * PANEL_MARGIN, 28, PANEL_COLOR);
-  AddText(m_large, quest, {6, 5}, QUEST_COLOR);
+  AddBar({0, 0}, TextWidth(Large(), quest) + 2 * PANEL_MARGIN, 28, PANEL_COLOR);
+  AddText(Large(), quest, {6, 5}, QUEST_COLOR);
   // Who is seen, and why, is the heart of this fight. So it is always on the screen.
   const bool isWatched = IsWatched(_state);
   const Tint seenTint = isWatched ? WARM_COLOR : ENEMY_COLOR;
-  AddText(m_large, isWatched ? "You are watched" : (_state.isSeen ? "They see you" : "Unseen"), {6, 16},
+  AddText(Large(), isWatched ? "You are watched" : (_state.isSeen ? "They see you" : "Unseen"), {6, 16},
           _state.isSeen ? seenTint : COLD_COLOR);
 }
 
@@ -1529,13 +1416,13 @@ void BattleView::AddMessage(const BattleSnapshot& _state)
   std::int32_t width = 0;
   for (const Line& line : lines)
   {
-    width = std::max(width, TextWidth(m_large, line.text) + 2 * PANEL_MARGIN);
+    width = std::max(width, TextWidth(Large(), line.text) + 2 * PANEL_MARGIN);
   }
   AddBar({(SCREEN_WIDTH - width) / 2, TOP}, width, static_cast<std::int32_t>(lines.size()) * LINE_HEIGHT + 10, PANEL_COLOR);
   std::int32_t y = TOP + 7;
   for (const Line& line : lines)
   {
-    AddTextCentered(m_large, line.text, y, line.tint);
+    AddTextCentered(Large(), line.text, y, line.tint);
     y += LINE_HEIGHT;
   }
 }

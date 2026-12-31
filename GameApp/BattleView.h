@@ -1,6 +1,7 @@
 #pragma once
 
 #include "BattleMessages.h"
+#include "Canvas.h"
 #include "GameTextures.h"
 #include "GrowthLines.h"
 #include "Light.h"
@@ -22,7 +23,7 @@ namespace Game
 {
 
 /// Turns what the server last told into the list of sprites of one frame.
-class BattleView
+class BattleView : private Canvas
 {
 public:
   explicit BattleView(const GameTextures& _textures);
@@ -56,14 +57,6 @@ public:
 
 private:
   [[nodiscard]] DirectX::XMINT2 OnScreen(const DirectX::XMFLOAT2& _world) const noexcept;
-  /// One picture of a texture other than the interface.
-  void AddPicture(TextureId _texture, std::uint32_t _slice, const DirectX::XMINT2& _topLeft, Neuron::Tint _tint = {});
-  /// A part of the interface texture.
-  void Add(const Neuron::SpriteRect& _source, const DirectX::XMINT2& _topLeft, Neuron::Tint _tint = {});
-  void AddCentered(const Neuron::SpriteRect& _source, const DirectX::XMINT2& _center, Neuron::Tint _tint = {});
-  void AddBar(const DirectX::XMINT2& _topLeft, std::int32_t _width, std::int32_t _height, Neuron::Tint _tint);
-  void AddText(const Alphabet& _alphabet, std::string_view _text, const DirectX::XMINT2& _topLeft, Neuron::Tint _tint);
-  void AddTextCentered(const Alphabet& _alphabet, std::string_view _text, std::int32_t _y, Neuron::Tint _tint);
   void AddBackground();
   void AddGrid(const DirectX::XMFLOAT2& _around);
   void AddObjects(const BattleSnapshot& _state);
@@ -97,7 +90,6 @@ private:
   void AddNotice(const Contact& _contact, const DirectX::XMINT2& _place, float _elapsedSeconds);
   /// What the Raiders are preparing, what burns, and how well the gunner has aimed at the target.
   void AddPreparations(const BattleSnapshot& _state);
-  void AddCorners(const DirectX::XMINT2& _center, const DirectX::XMINT2& _half, Neuron::Tint _tint);
   /// Around what is selected, and the window that says what is known about it.
   void AddSelected(const BattleSnapshot& _state);
   void AddActionBar(const BattleSnapshot& _state);
@@ -110,17 +102,12 @@ private:
   [[nodiscard]] std::int32_t GrowthTop() const noexcept;
   void AddSkills(const Progress& _progress);
   void AddSkill(const Progress& _progress, Skill _skill, std::int32_t _top);
-  void AddTextRight(const Alphabet& _alphabet, std::string_view _text, const DirectX::XMINT2& _topRight, Neuron::Tint _tint);
   void AddFriendBars(const BattleSnapshot& _state);
   void AddNotes();
   void AddQuest(const BattleSnapshot& _state);
   void AddMessage(const BattleSnapshot& _state);
 
-  std::vector<Neuron::Sprite> m_sprites;
   std::vector<Neuron::Light> m_lights;
-  std::array<DirectX::XMINT2, TEXTURE_COUNT> m_pictureSizes{}; // In pixels, for every TextureId.
-  Alphabet m_large;                                            // For flying, warnings, crew and story.
-  Alphabet m_small;                                            // For names, lists, values and descriptions.
   std::vector<Rock> m_rocks;
   DirectX::XMINT2 m_camera{}; // The world pixel in the middle of the screen.
   DirectX::XMFLOAT2 m_lead{}; // How far the camera looks from the ship towards the mouse, in pixels.

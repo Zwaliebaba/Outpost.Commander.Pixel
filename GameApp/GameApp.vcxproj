@@ -76,6 +76,7 @@
       <PrecompiledHeader>Create</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="BattleView.cpp" />
+    <ClCompile Include="Canvas.cpp" />
     <ClCompile Include="SalvageTexts.cpp" />
     <ClCompile Include="AbilityTexts.cpp" />
     <ClCompile Include="TargetTexts.cpp" />
@@ -93,6 +94,7 @@
   <ItemGroup>
     <ClInclude Include="pch.h" />
     <ClInclude Include="BattleView.h" />
+    <ClInclude Include="Canvas.h" />
     <ClInclude Include="SalvageTexts.h" />
     <ClInclude Include="AbilityTexts.h" />
     <ClInclude Include="TargetTexts.h" />
