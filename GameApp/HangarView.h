@@ -19,7 +19,7 @@ struct HangarInput
   bool goesDown = false;
   bool confirms = false;
   bool leaves = false;
-  std::optional<DirectX::XMINT2> clickPixel; // Of the scene.
+  std::optional<DirectX::XMINT2> clickPixel{}; // Of the scene.
   float frameSeconds = 0.0F;
 };
 

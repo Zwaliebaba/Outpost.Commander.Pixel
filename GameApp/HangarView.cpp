@@ -45,7 +45,7 @@ struct Row
 {
   std::int32_t top = 0;
   FitPlace place = FitPlace::Nose;
-  std::optional<FindKind> kind; // Nothing for the name of a place.
+  std::optional<FindKind> kind{}; // Nothing for the name of a place.
 };
 
 std::vector<Row> RowsOfList()
