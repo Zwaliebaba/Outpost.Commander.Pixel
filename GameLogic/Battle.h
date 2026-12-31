@@ -76,6 +76,8 @@ private:
   void CallRam(const DirectX::XMFLOAT2& _place);
   void CallLurkers();
   void StepGuns(std::size_t _index, const BattleCommand& _command);
+  /// The Raider that the commander selected, when they see it.
+  [[nodiscard]] std::optional<AimTarget> SelectedTarget(const Commander& _commander, const BattleCommand& _command) const noexcept;
   /// The same for the action bar of a locked fight.
   void StepAbilities(std::size_t _index, const BattleCommand& _command);
   /// The Raider in sight that is nearest to a place, or RAIDER_COUNT.
@@ -91,7 +93,7 @@ private:
   void PointAtTarget(LiveShot& _live) const noexcept;
   [[nodiscard]] bool Hit(const LiveShot& _live);
   void HurtRaider(Raider& _raider, float _damage, const DirectX::XMFLOAT2& _shooter);
-  static void HurtShip(CombatShip& _ship, float _damage) noexcept;
+  void HurtShip(CombatShip& _ship, float _damage) const noexcept;
   void StepBursts();
   [[nodiscard]] bool Sees(const Raider& _raider, const CombatShip& _ship) const noexcept;
   /// What a Raider notices. Whoever it sees is told so.

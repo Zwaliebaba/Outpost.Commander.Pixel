@@ -112,7 +112,7 @@ public:
   {
     // A vented ship is cold, and from this far a cold ship is not seen. So the attack breaks off.
     const std::vector<Game::Rock> noRocks;
-    Game::Raider lurker(Game::RaiderKind::Lurker, {}, true);
+    Game::Raider lurker(Game::RaiderKind::Lurker, {}, Game::Scenario::LockedFight);
     const Game::RaiderSenses seen{.isTargetSeen = true, .targetPosition = {-150.0F, 0.0F}, .targetVelocity = {}};
     for (std::uint32_t tick = 0; tick < 3 * Game::TICKS_PER_SECOND && lurker.CastFraction() < 0.5F; ++tick)
     {

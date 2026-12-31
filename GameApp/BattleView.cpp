@@ -138,6 +138,14 @@ std::string_view NameOf(RaiderKind _kind) noexcept
   return NAMES[static_cast<std::size_t>(_kind)];
 }
 
+/// Somebody looks at the ship, and nobody is sure enough to attack it yet.
+bool IsWatched(const BattleSnapshot& _state) noexcept
+{
+  const auto isUnsure = [](const Contact& _contact) { return _contact.isSeeingYou && _contact.noticeFraction < 1.0F; };
+  const auto isSure = [](const Contact& _contact) { return _contact.isSeeingYou && _contact.noticeFraction >= 1.0F; };
+  return std::ranges::any_of(_state.contacts, isUnsure) && std::ranges::none_of(_state.contacts, isSure);
+}
+
 /// What somebody on the bridge would shout now. Empty when there is nothing to say.
 std::string_view CalloutFor(const BattleSnapshot& _state, std::uint8_t _targetIndex, bool _areGunsLive) noexcept
 {
@@ -169,6 +177,10 @@ std::string_view CalloutFor(const BattleSnapshot& _state, std::uint8_t _targetIn
   if (!_areGunsLive && _state.ship.sinceHurtSeconds < JUST_HIT_SECONDS)
   {
     return "Suri: We are hit, and the guns are safe! Press Q";
+  }
+  if (IsWatched(_state))
+  {
+    return "Suri: It is watching us. Get out of its sight, or strike first";
   }
   if (_state.ship.isOverheated && _state.ship.HeatFraction() > STILL_HOT)
   {
@@ -202,16 +214,19 @@ void BattleView::Follow(const BattleSnapshot& _state, const XMINT2& _mousePixel,
   constexpr float EASE_PER_SECOND = 6.0F;
   const XMFLOAT2 fromMiddle{static_cast<float>(_mousePixel.x - CENTER_X), static_cast<float>(_mousePixel.y - CENTER_Y)};
   XMVECTOR wanted = XMVectorScale(XMLoadFloat2(&fromMiddle), LEAD);
-  if (_state.scenario == Scenario::LockedFight && m_targetIndex < RAIDER_COUNT)
+  const bool isHunting = HasGunners(_state.scenario) && m_areGunsLive && m_selection.ContactIndex() < RAIDER_COUNT &&
+                         _state.contacts[m_selection.ContactIndex()].state == ContactState::Seen;
+  const std::uint8_t followedIndex = isHunting ? m_selection.ContactIndex() : m_targetIndex;
+  if ((_state.scenario == Scenario::LockedFight || isHunting) && followedIndex < RAIDER_COUNT)
   {
     // Towards the target instead. The mouse wanders over the screen to pick the next one, and the picture must not follow it.
     constexpr float TARGET_LEAD = 0.5F;
     constexpr XMVECTORF32 FURTHEST{{{120.0F, 90.0F, 0.0F, 0.0F}}};
     const XMVECTOR apart =
-      XMVectorSubtract(XMLoadFloat2(&_state.contacts[m_targetIndex].position), XMLoadFloat2(&_state.ship.flight.position));
+      XMVectorSubtract(XMLoadFloat2(&_state.contacts[followedIndex].position), XMLoadFloat2(&_state.ship.flight.position));
     wanted = XMVectorClamp(XMVectorScale(WorldToScreen(apart), TARGET_LEAD), XMVectorNegate(FURTHEST), FURTHEST);
   }
-  else if (_state.scenario != Scenario::LockedFight && !m_isSteering)
+  else if (HasGunners(_state.scenario) || (_state.scenario != Scenario::LockedFight && !m_isSteering))
   {
     // The mouse is looking for something to select. A picture that moves along would take it away.
     constexpr float NOSE_LEAD_UNITS = 45.0F;
@@ -276,6 +291,7 @@ std::span<const Neuron::Sprite> BattleView::Build(const BattleSnapshot& _state, 
   AddLights(_state);
   AddFriendBars(_state);
   AddShipBars(_state);
+  AddGunners(_state);
   for (std::size_t i = 0; i < RAIDER_COUNT; ++i)
   {
     AddContact(_state, i);
@@ -743,8 +759,72 @@ void BattleView::AddContact(const BattleSnapshot& _state, std::size_t _index)
   {
     AddText(m_small, NameOf(contact.kind), {place.x - HALF, top - 7}, TEXT_COLOR);
   }
+  AddNotice(contact, {place.x - HALF, place.y + HALF + 2}, _state.elapsedSeconds);
   AddBar({place.x - HALF, top}, BAR_WIDTH, 3, EMPTY_BAR_COLOR);
   AddBar({place.x - HALF, top}, WholePixel(contact.hullFraction * static_cast<float>(BAR_WIDTH)), 3, ENEMY_COLOR);
+}
+
+void BattleView::AddNotice(const Contact& _contact, const XMINT2& _place, float _elapsedSeconds)
+{
+  if (_contact.noticeFraction <= 0.0F || _contact.noticeFraction >= 1.0F)
+  {
+    return;
+  }
+  constexpr std::int32_t WIDTH = 49;
+  AddBar({_place.x - 1, _place.y - 1}, WIDTH + 2, 6, TEXT_SHADOW_COLOR);
+  AddBar(_place, WholePixel(_contact.noticeFraction * static_cast<float>(WIDTH)), 4, WARM_COLOR);
+  if (!_contact.isSeeingYou || IsBlinkOn(_elapsedSeconds, 3.0F))
+  {
+    AddText(m_small, _contact.isSeeingYou ? "Watching" : "Unsure", {_place.x, _place.y + 7}, WARM_COLOR);
+  }
+}
+
+void BattleView::AddGunners(const BattleSnapshot& _state)
+{
+  if (!HasGunners(_state.scenario) || !m_areGunsLive || _state.outcome != Outcome::Fighting)
+  {
+    return;
+  }
+  // Two dotted lines, as far as the guns reach. What is between them can be hit.
+  constexpr float FIRST_UNITS = 40.0F;
+  constexpr float STEP_UNITS = 10.0F;
+  constexpr auto DOT_COUNT = static_cast<std::int32_t>((GUNNER_REACH_UNITS - FIRST_UNITS) / STEP_UNITS);
+  constexpr Tint LINE_COLOR{244, 200, 80, 170};
+  const ShipState& flight = _state.ship.flight;
+  for (const float side : {-GUNNER_HALF_ARC_RADIANS, GUNNER_HALF_ARC_RADIANS})
+  {
+    const XMVECTOR direction = DirectionOf(flight.headingRadians + side);
+    for (std::int32_t i = 0; i < DOT_COUNT; ++i)
+    {
+      const float units = FIRST_UNITS + STEP_UNITS * static_cast<float>(i);
+      XMFLOAT2 point;
+      XMStoreFloat2(&point, XMVectorMultiplyAdd(direction, XMVectorReplicate(units), XMLoadFloat2(&flight.position)));
+      AddBar(OnScreen(point), 2, 1, LINE_COLOR);
+    }
+  }
+
+  // Below the bars of the ship. Yellow means: press it now and it works.
+  struct Key
+  {
+    std::string_view name;
+    float fraction;
+    bool isReady;
+  };
+  const bool isCharging = _state.ship.lanceSeconds > 0.0F;
+  const std::array<Key, 2> keys{{{"1", _state.ship.LanceFraction(), !isCharging && !_state.ship.isOverheated},
+                                 {"E", _state.ship.SlotFraction(), _state.ship.SlotFraction() >= 1.0F}}};
+  constexpr std::int32_t BELOW = 44;
+  constexpr std::int32_t PITCH = 22;
+  constexpr std::int32_t WIDTH = 18;
+  XMINT2 place = OnScreen(flight.position);
+  place = {place.x - 20, place.y + BELOW};
+  for (const Key& key : keys)
+  {
+    AddText(m_large, key.name, {place.x + 6, place.y}, key.isReady ? QUEST_COLOR : QUIET_TEXT_COLOR);
+    AddBar({place.x, place.y + 10}, WIDTH, 2, EMPTY_BAR_COLOR);
+    AddBar({place.x, place.y + 10}, WholePixel(key.fraction * static_cast<float>(WIDTH)), 2, SCANNER_COLOR);
+    place.x += PITCH;
+  }
 }
 
 void BattleView::AddDockLights(const BattleSnapshot& _state)
@@ -869,7 +949,7 @@ void BattleView::AddShipBars(const BattleSnapshot& _state)
   AddBar(shield, WholePixel(_state.ship.ShieldFraction() * static_cast<float>(WIDTH)), 3, SHIELD_COLOR);
   AddBar(hull, WIDTH, 3, EMPTY_BAR_COLOR);
   AddBar(hull, WholePixel(_state.ship.HullFraction() * static_cast<float>(WIDTH)), 3, HULL_COLOR);
-  if (_state.scenario == Scenario::LockedFight || !m_areGunsLive)
+  if (_state.scenario == Scenario::LockedFight || HasGunners(_state.scenario) || !m_areGunsLive)
   {
     // The mouse is not where the eyes are then, so the heat stands with the rest.
     const XMINT2 heat{shield.x, hull.y + 4};
@@ -943,7 +1023,7 @@ void BattleView::AddCorners(const XMINT2& _center, const XMINT2& _half, Tint _ti
 
 void BattleView::AddSelected(const BattleSnapshot& _state)
 {
-  const std::optional<TargetText> text = DescribeSelected(_state, m_selection);
+  const std::optional<TargetText> text = DescribeSelected(_state, m_selection, m_areGunsLive);
   const std::optional<XMFLOAT2> place = m_selection.Place(_state);
   if (_state.outcome != Outcome::Fighting || !text.has_value() || !place.has_value())
   {
@@ -1101,7 +1181,7 @@ void BattleView::AddPointer(const BattleSnapshot& _state, const XMINT2& _pixel)
   AddBar({_pixel.x + GAP, _pixel.y}, ARM, 1, TEXT_COLOR);
   AddBar({_pixel.x, _pixel.y - GAP - ARM + 1}, 1, ARM, TEXT_COLOR);
   AddBar({_pixel.x, _pixel.y + GAP}, 1, ARM, TEXT_COLOR);
-  if (_state.scenario == Scenario::LockedFight || !m_areGunsLive)
+  if (_state.scenario == Scenario::LockedFight || HasGunners(_state.scenario) || !m_areGunsLive)
   {
     return; // What there is to know about the guns stands at the target and on the action bar, or below the ship.
   }
@@ -1187,7 +1267,10 @@ void BattleView::AddQuest(const BattleSnapshot& _state)
   AddBar({0, 0}, TextWidth(m_large, quest) + 2 * PANEL_MARGIN, hasGunSwitch ? 37 : 28, PANEL_COLOR);
   AddText(m_large, quest, {6, 5}, QUEST_COLOR);
   // Who is seen, and why, is the heart of this fight. So it is always on the screen.
-  AddText(m_large, _state.isSeen ? "They see you" : "Unseen", {6, 16}, _state.isSeen ? ENEMY_COLOR : COLD_COLOR);
+  const bool isWatched = IsWatched(_state);
+  const Tint seenTint = isWatched ? WARM_COLOR : ENEMY_COLOR;
+  AddText(m_large, isWatched ? "You are watched" : (_state.isSeen ? "They see you" : "Unseen"), {6, 16},
+          _state.isSeen ? seenTint : COLD_COLOR);
   if (hasGunSwitch)
   {
     AddText(m_small, m_areGunsLive ? "Q: guns are live" : "Q: guns are safe", {6, 27}, m_areGunsLive ? HOT_COLOR : QUIET_TEXT_COLOR);
@@ -1214,10 +1297,11 @@ void BattleView::AddMessage(const BattleSnapshot& _state)
       {"W: forward   S: brake   A D: slide   Hold right: the nose follows the mouse", TEXT_COLOR},
       {"Click, or Tab for a Raider: select   C: look closer   Esc: let go", TEXT_COLOR},
       {"Hold F: take what is in reach, or fit it at home   G: drop it", TEXT_COLOR},
-      {"Q makes the guns live. Then the nose always follows the mouse", TEXT_COLOR},
-      {"Left button: fire   Hold right, let go: heavy shot   E: missile", TEXT_COLOR},
+      {"Q: the guns fire by themselves at what is selected   1: heavy shot   E: missile", TEXT_COLOR},
+      {"A Raider watches before it attacks. Get out of its sight, or strike first", TEXT_COLOR},
       {"Space: burst out of the way of what is marked red", TEXT_COLOR},
-      {"F1: start over   F4: only the fight   F9: locked targets   F2: server   F3: join", QUIET_TEXT_COLOR},
+      {"F1: start over   F10: only the fight   F4: aim with the mouse   F9: locked targets", QUIET_TEXT_COLOR},
+      {"F2: be the server   F3: join", QUIET_TEXT_COLOR},
       {"F5 F6: delay   F7: loss   F11: window   Esc twice: quit   W to start", QUIET_TEXT_COLOR},
     };
   }
@@ -1234,6 +1318,19 @@ void BattleView::AddMessage(const BattleSnapshot& _state)
       {"F4: the fight with the mouse   F1: with the wreck   F5 F6: delay   R: restart", QUIET_TEXT_COLOR},
     };
   }
+  else if (_state.outcome == Outcome::Waiting && _state.scenario == Scenario::Hunt)
+  {
+    lines = {
+      {"Three Raiders are between these rocks. Take them one by one", QUEST_COLOR},
+      {"W: forward   S: brake   A D: slide   Hold right: the nose follows the mouse", TEXT_COLOR},
+      {"Click or Tab: select   C: look closer   Q: the guns fire by themselves", TEXT_COLOR},
+      {"They only fire forward, between the dotted lines   1: heavy shot   E: missile", TEXT_COLOR},
+      {"A Raider watches before it attacks. Get out of its sight, or strike first", TEXT_COLOR},
+      {"Heavy shots and bursts make you hot, and others see that from far away", TEXT_COLOR},
+      {"Space: burst out of the way of what is marked red", TEXT_COLOR},
+      {"F1: with the wreck   F4: aim with the mouse   F9: locked targets   R: restart", QUIET_TEXT_COLOR},
+    };
+  }
   else if (_state.outcome == Outcome::Waiting)
   {
     lines = {
@@ -1242,7 +1339,7 @@ void BattleView::AddMessage(const BattleSnapshot& _state)
       {"Left button: fire   Hold right, let go: heavy shot   E: missile", TEXT_COLOR},
       {"Space: burst out of the way of what is marked red", TEXT_COLOR},
       {"Whoever has just attacked is open. That is your moment", TEXT_COLOR},
-      {"F1: with the wreck   F9: locked targets   F2: be the server   F3: join   F5 F6: delay", QUIET_TEXT_COLOR},
+      {"F1: with the wreck   F10: guns that fire by themselves   F9: locked targets   F5 F6: delay", QUIET_TEXT_COLOR},
       {"R: restart   F11: window   Esc twice: quit   Fly or fire to start", QUIET_TEXT_COLOR},
     };
   }

@@ -16,7 +16,7 @@ namespace
 {
 
 // A change in anything below needs a new version. Two versions do not understand each other, and say so by staying silent.
-constexpr std::uint8_t VERSION = 4;
+constexpr std::uint8_t VERSION = 5;
 
 enum class MessageKind : std::uint8_t
 {
@@ -187,6 +187,7 @@ void WriteContact(ByteWriter& _writer, const Contact& _contact)
   _writer.Write(_contact.rhythm);
   _writer.Write(_contact.considerFraction);
   _writer.Write(_contact.isSeeingYou);
+  _writer.Write(_contact.noticeFraction);
   _writer.Write(_contact.isUnderstood);
   _writer.Write(_contact.odds);
 }
@@ -211,6 +212,7 @@ Contact ReadContact(ByteReader& _reader) noexcept
   contact.rhythm = _reader.ReadUpTo(RhythmTrait::Irregular);
   contact.considerFraction = _reader.Read<float>();
   contact.isSeeingYou = _reader.Read<bool>();
+  contact.noticeFraction = _reader.Read<float>();
   contact.isUnderstood = _reader.Read<bool>();
   contact.odds = _reader.ReadUpTo(Odds::Easy);
   return contact;
@@ -382,7 +384,7 @@ bool ReadSnapshot(std::span<const std::byte> _bytes, SnapshotPacket& _packet)
   _packet.lastCommand = reader.Read<std::uint32_t>();
   BattleSnapshot& snapshot = _packet.snapshot;
   snapshot = {};
-  snapshot.scenario = reader.ReadUpTo(Scenario::LockedFight);
+  snapshot.scenario = reader.ReadUpTo(Scenario::Hunt);
   snapshot.outcome = reader.ReadUpTo(Outcome::Lost);
   snapshot.elapsedSeconds = reader.Read<float>();
   snapshot.isSeen = reader.Read<bool>();

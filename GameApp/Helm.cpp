@@ -17,16 +17,23 @@ void Helm::Step(const BattleSnapshot& _state, const HelmInput& _input) noexcept
     // Where there is only a fight, there is nothing to look at first.
     m_hasScenario = true;
     m_scenario = _state.scenario;
-    m_areGunsLive = _state.scenario != Scenario::Salvage;
+    m_hasGunners = HasGunners(_state.scenario);
+    m_isCharging = false;
+    m_areGunsLive = !m_hasGunners;
   }
-  // Not while the right button is held. It means something else in the other mode, and the lance would go off with safe guns.
-  if (_input.switchesGuns && !_input.holdsRight)
+  // In the fight with the mouse not while the right button is held: the lance is charging, and would go off with safe guns.
+  if (_input.switchesGuns && (m_hasGunners || !_input.holdsRight))
   {
     m_areGunsLive = !m_areGunsLive;
   }
 
+  if (m_hasGunners)
+  {
+    StepGunners(_state, _input);
+  }
+
   const ShipState& ship = _state.ship.flight;
-  m_isSteering = m_areGunsLive || _input.holdsRight;
+  m_isSteering = _input.holdsRight || !IsMouseFree();
   if (m_isSteering || !m_wasFlying) // A new ship points somewhere else than the lost one did.
   {
     m_headingRadians = ship.headingRadians;
@@ -39,6 +46,24 @@ void Helm::Step(const BattleSnapshot& _state, const HelmInput& _input) noexcept
     XMStoreFloat2(&m_aimPosition,
                   XMVectorMultiplyAdd(DirectionOf(m_headingRadians), XMVectorReplicate(FAR_UNITS), XMLoadFloat2(&ship.position)));
   }
+}
+
+void Helm::StepGunners(const BattleSnapshot& _state, const HelmInput& _input) noexcept
+{
+  const bool hasTarget = _input.targetIndex < RAIDER_COUNT;
+  const Contact target = hasTarget ? _state.contacts[_input.targetIndex] : Contact{};
+  if (target.state == ContactState::Destroyed || _state.outcome == Outcome::Lost)
+  {
+    m_areGunsLive = false; // Or the guns would open fire on whatever is selected next, only to look at it.
+  }
+  if (_input.wantsHeavyShot && hasTarget)
+  {
+    m_isCharging = !m_isCharging;
+    m_areGunsLive = m_areGunsLive || m_isCharging;
+  }
+  const bool isReady = target.state == ContactState::Seen && BearingOf(_state.ship.flight, target.position) == GunBearing::Ready;
+  const bool isOver = !m_areGunsLive || (isReady && _state.ship.LanceFraction() >= 1.0F);
+  m_isCharging = m_isCharging && !isOver;
 }
 
 } // namespace Game

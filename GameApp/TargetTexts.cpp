@@ -72,6 +72,28 @@ void AddLook(TargetText& _text, const Contact& _contact, bool _isConsidering)
   }
 }
 
+/// Why the guns fire, or why not. Otherwise silence looks like a defect.
+TargetText::Line DescribeGuns(const ShipState& _ship, const Contact& _contact, bool _areGunsLive)
+{
+  if (!_areGunsLive)
+  {
+    return {"Q: open fire", Tone::Quiet};
+  }
+  if (_contact.state != ContactState::Seen)
+  {
+    return {"Out of sight, the guns wait", Tone::Danger};
+  }
+  switch (BearingOf(_ship, _contact.position))
+  {
+  case GunBearing::TooFar:
+    return {"Too far for the guns", Tone::Danger};
+  case GunBearing::OutsideArc:
+    return {"Turn the nose towards it", Tone::Danger};
+  default:
+    return {"The guns fire", Tone::Good};
+  }
+}
+
 TargetText DescribeRaider(const Contact& _contact, bool _isConsidering)
 {
   constexpr std::array<std::string_view, RAIDER_KIND_COUNT> NAMES{"Something", "Ram", "Lurker"};
@@ -80,8 +102,11 @@ TargetText DescribeRaider(const Contact& _contact, bool _isConsidering)
   if (_contact.state == ContactState::Seen)
   {
     text.hullFraction = _contact.hullFraction;
-    text.lines.push_back(_contact.isSeeingYou ? TargetText::Line{"Sees you", Tone::Danger}
-                                              : TargetText::Line{"Has not seen you", Tone::Good});
+    const bool isSure = _contact.noticeFraction >= 1.0F;
+    const TargetText::Line seeing = isSure ? TargetText::Line{"Sees you", Tone::Danger} : TargetText::Line{"Watches you", Tone::Plain};
+    const TargetText::Line blind =
+      isSure ? TargetText::Line{"Looks for you", Tone::Plain} : TargetText::Line{"Has not seen you", Tone::Good};
+    text.lines.push_back(_contact.isSeeingYou ? seeing : blind);
     if (_contact.isUnderstood)
     {
       text.odds = _contact.odds;
@@ -116,13 +141,18 @@ TargetText DescribeRaider(const Contact& _contact, bool _isConsidering)
 
 } // namespace
 
-std::optional<TargetText> DescribeSelected(const BattleSnapshot& _state, const Selection& _selection)
+std::optional<TargetText> DescribeSelected(const BattleSnapshot& _state, const Selection& _selection, bool _areGunsLive)
 {
   TargetText text;
   switch (_selection.Kind())
   {
   case SelectedKind::Raider:
-    return DescribeRaider(_state.contacts[_selection.Index()], _selection.IsConsidering());
+    text = DescribeRaider(_state.contacts[_selection.Index()], _selection.IsConsidering());
+    if (HasGunners(_state.scenario) && (_areGunsLive || _state.contacts[_selection.Index()].state == ContactState::Seen))
+    {
+      text.lines.push_back(DescribeGuns(_state.ship.flight, _state.contacts[_selection.Index()], _areGunsLive));
+    }
+    return text;
   case SelectedKind::Find:
   {
     const auto kind = static_cast<FindKind>(_selection.Index());

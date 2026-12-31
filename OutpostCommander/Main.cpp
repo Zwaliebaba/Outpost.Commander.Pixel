@@ -65,8 +65,9 @@ Game::BattleCommand ReadHeld(const Neuron::Window& _window, const Game::Helm& _h
   Game::BattleCommand command;
   command.input = ReadInput(_window);
   command.aimPosition = _helm.AimPosition();
-  command.fire = _helm.AreGunsLive() && _window.IsKeyDown(VK_LBUTTON);
-  command.chargeLance = _helm.AreGunsLive() && _window.IsKeyDown(VK_RBUTTON);
+  const bool isAimedByHand = _helm.AreGunsLive() && !_helm.IsMouseFree();
+  command.fire = isAimedByHand ? _window.IsKeyDown(VK_LBUTTON) : _helm.AreGunsLive();
+  command.chargeLance = isAimedByHand ? _window.IsKeyDown(VK_RBUTTON) : _helm.IsCharging();
   command.targetIndex = _selection.ContactIndex();
   command.isConsidering = _selection.IsConsidering();
   command.useSlot = _helm.AreGunsLive() && _window.IsKeyDown('E');
@@ -75,15 +76,17 @@ Game::BattleCommand ReadHeld(const Neuron::Window& _window, const Game::Helm& _h
 }
 
 /// What is held now, on top of what was pressed since the last tick.
-void AddPresses(const Neuron::Window& _window, bool _areGunsLive, const Game::BattleCommand& _held, Game::BattleCommand& _command) noexcept
+void AddPresses(const Neuron::Window& _window, const Game::Helm& _helm, const Game::BattleCommand& _held,
+                Game::BattleCommand& _command) noexcept
 {
+  const bool isAimedByHand = _helm.AreGunsLive() && !_helm.IsMouseFree();
   _command.input = _held.input;
   _command.aimPosition = _held.aimPosition;
   _command.targetIndex = _held.targetIndex;
   _command.isConsidering = _held.isConsidering;
-  _command.fire = _command.fire || _held.fire || (_areGunsLive && _window.WasKeyPressed(VK_LBUTTON));
-  _command.chargeLance = _command.chargeLance || _held.chargeLance || (_areGunsLive && _window.WasKeyPressed(VK_RBUTTON));
-  _command.useSlot = _command.useSlot || _held.useSlot || (_areGunsLive && _window.WasKeyPressed('E'));
+  _command.fire = _command.fire || _held.fire || (isAimedByHand && _window.WasKeyPressed(VK_LBUTTON));
+  _command.chargeLance = _command.chargeLance || _held.chargeLance || (isAimedByHand && _window.WasKeyPressed(VK_RBUTTON));
+  _command.useSlot = _command.useSlot || _held.useSlot || (_helm.AreGunsLive() && _window.WasKeyPressed('E'));
   _command.burst = _command.burst || _window.WasKeyPressed(VK_SPACE);
   _command.work = _held.work;
   _command.drop = _command.drop || _window.WasKeyPressed('G');
@@ -172,6 +175,10 @@ void ChangeSession(const Neuron::Window& _window, Session& _session)
   {
     _session.PlayAlone(Game::Scenario::FightOnly);
   }
+  if (_window.WasKeyPressed(VK_F10))
+  {
+    _session.PlayAlone(Game::Scenario::Hunt);
+  }
   if (_window.WasKeyPressed(VK_F9))
   {
     _session.PlayAlone(Game::Scenario::LockedFight);
@@ -246,6 +253,8 @@ void Play(HINSTANCE _instance)
     const bool isLocked = snapshot.scenario == Game::Scenario::LockedFight;
     helm.Step(snapshot, {.switchesGuns = !isTyping && window.WasKeyPressed('Q'),
                          .holdsRight = !isTyping && window.IsKeyDown(VK_RBUTTON),
+                         .wantsHeavyShot = !isTyping && window.WasKeyPressed('1'),
+                         .targetIndex = selection.ContactIndex(),
                          .mousePlace = held.aimPosition});
     if (isTyping)
     {
@@ -271,13 +280,14 @@ void Play(HINSTANCE _instance)
       {
         lock.Release();
         Game::SelectionInput wish{.wantsNext = window.WasKeyPressed(VK_TAB), .wantsCloserLook = window.WasKeyPressed('C')};
-        if (!helm.AreGunsLive() && window.WasKeyPressed(VK_LBUTTON))
+        wish.wantsNearest = helm.IsMouseFree() && helm.AreGunsLive() && window.WasKeyPressed('Q');
+        if (helm.IsMouseFree() && window.WasKeyPressed(VK_LBUTTON))
         {
           wish.clickPlace = view.PlaceClicked(mousePixel);
         }
         selection.Step(snapshot, wish);
         held = ReadHeld(window, helm, selection);
-        AddPresses(window, helm.AreGunsLive(), held, command);
+        AddPresses(window, helm, held, command);
       }
       isTyping = window.WasKeyPressed(VK_F3);
       if (window.WasKeyPressed(VK_ESCAPE))

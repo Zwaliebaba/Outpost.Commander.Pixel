@@ -35,7 +35,8 @@ struct TargetText
 };
 
 /// Nothing when nothing is selected.
-[[nodiscard]] std::optional<TargetText> DescribeSelected(const BattleSnapshot& _state, const Selection& _selection);
+[[nodiscard]] std::optional<TargetText> DescribeSelected(const BattleSnapshot& _state, const Selection& _selection,
+                                                         bool _areGunsLive = false);
 
 /// What Renn says when the commander has just learned how this kind fights.
 [[nodiscard]] std::string_view AdviceAgainst(RaiderKind _kind) noexcept;

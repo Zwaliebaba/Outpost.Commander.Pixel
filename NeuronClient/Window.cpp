@@ -149,6 +149,15 @@ LRESULT CALLBACK Window::HandleMessage(HWND _window, UINT _message, WPARAM _wide
       self->m_keysDown[_wide] = false;
     }
     return 0;
+  case WM_SYSKEYDOWN:
+  case WM_SYSKEYUP:
+    if (_wide != VK_F10)
+    {
+      return DefWindowProcW(_window, _message, _wide, _long);
+    }
+    // Windows would open the menu that this window does not have, and stop the game until the next key.
+    self->m_keysPressed[_wide] = self->m_keysPressed[_wide] || (_message == WM_SYSKEYDOWN && (_long & KEY_WAS_DOWN) == 0);
+    return 0;
   case WM_KILLFOCUS:
     self->m_keysDown.fill(false); // The key-up goes to somebody else.
     return 0;

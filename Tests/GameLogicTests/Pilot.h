@@ -125,6 +125,84 @@ private:
   bool m_isResting = false;
 };
 
+/// A commander whose guns fire by themselves. They choose a Raider, keep the nose on it and get out of what is marked.
+class GunnerPilot
+{
+public:
+  /// A careless one goes for the nearest and uses the heavy shot whenever it can. A careful one stays with one Raider, and keeps cool
+  /// enough that no other one sees them.
+  explicit GunnerPilot(bool _isCareful) noexcept
+    : m_isCareful(_isCareful)
+  {
+  }
+
+  Game::BattleCommand Decide(const Game::BattleSnapshot& _state, std::span<const Game::Rock> _rocks)
+  {
+    Game::BattleCommand command = m_scout.Decide(_state, _rocks); // Finds something, and answers to what is marked.
+    const bool isDodging = !_state.marks.empty();
+    command.chargeLance = false;
+    command.useSlot = false;
+    Choose(_state);
+    command.targetIndex = m_targetIndex;
+    command.fire = m_targetIndex != Game::NO_TARGET;
+    if (m_targetIndex == Game::NO_TARGET)
+    {
+      return command;
+    }
+    const Game::Contact& target = _state.contacts[m_targetIndex];
+    const float distance = DistanceBetween(target.position, _state.ship.flight.position);
+    if (target.state != Game::ContactState::Seen || distance > Game::GUNNER_REACH_UNITS - 10.0F)
+    {
+      if (!isDodging)
+      {
+        Pilot::Go(command, _state, DirectX::XMLoadFloat2(&target.position), _rocks);
+      }
+      return command;
+    }
+    command.aimPosition = target.position;
+    if (!isDodging)
+    {
+      command.input.thrust = distance > 200.0F;
+      command.input.brake = distance < 140.0F;
+    }
+    // The heavy shot, when it is open. Nothing shoots at the ship then, so it can finish.
+    const bool isCoolEnough = _state.ship.HeatFraction() < (m_isCareful ? 0.35F : 0.7F);
+    const bool isCharging = _state.ship.lanceSeconds > 0.0F;
+    command.chargeLance = (isCharging || (isCoolEnough && (target.isOpen || !m_isCareful))) && _state.ship.LanceFraction() < 1.0F;
+    command.useSlot = isDodging;
+    return command;
+  }
+
+private:
+  void Choose(const Game::BattleSnapshot& _state)
+  {
+    const auto isThere = [&](std::size_t _index)
+    {
+      const Game::ContactState state = _state.contacts[_index].state;
+      return state != Game::ContactState::Unknown && state != Game::ContactState::Destroyed;
+    };
+    if (m_isCareful && m_targetIndex != Game::NO_TARGET && isThere(m_targetIndex))
+    {
+      return;
+    }
+    m_targetIndex = Game::NO_TARGET;
+    float best = std::numeric_limits<float>::max();
+    for (std::size_t i = 0; i < Game::RAIDER_COUNT; ++i)
+    {
+      const float distance = DistanceBetween(_state.contacts[i].position, _state.ship.flight.position);
+      if (isThere(i) && distance < best)
+      {
+        best = distance;
+        m_targetIndex = static_cast<std::uint8_t>(i);
+      }
+    }
+  }
+
+  bool m_isCareful;
+  std::uint8_t m_targetIndex = Game::NO_TARGET;
+  Pilot m_scout;
+};
+
 /// Fetches one find and brings it home, and only then goes to fight. On the way it runs, and gets out of what is marked.
 class SalvagePilot
 {
@@ -162,7 +240,7 @@ public:
 
 private:
   std::size_t m_wanted;
-  Pilot m_pilot;
+  GunnerPilot m_pilot{true};
 };
 
 } // namespace GameLogicTests

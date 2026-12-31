@@ -97,6 +97,7 @@ struct Contact
   RhythmTrait rhythm = RhythmTrait::Unknown;
   float considerFraction = 0.0F; // How far the scanner is with the next thing there is to learn.
   bool isSeeingYou = false;      // Only known while the commander sees it too.
+  float noticeFraction = 0.0F;   // One when it attacks. Below that it only watches, and a patient Raider still lets you go.
   bool isUnderstood = false;     // The commander knows how its kind fights.
   Odds odds = Odds::Unknown;
 };

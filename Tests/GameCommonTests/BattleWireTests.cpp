@@ -34,6 +34,7 @@ Game::SnapshotPacket FullPacket()
   state.contacts[1].motion = Game::MotionTrait::Turning;
   state.contacts[1].rhythm = Game::RhythmTrait::Steady;
   state.contacts[1].considerFraction = 0.75F;
+  state.contacts[1].noticeFraction = 0.25F;
   state.contacts[1].isUnderstood = true;
   state.contacts[1].odds = Game::Odds::Bad;
   state.ship.abilities = {.sharedSeconds = 0.5F, .jamSeconds = 7.0F, .aimPoints = 2, .last = Game::Ability::Lance};
@@ -98,6 +99,7 @@ public:
     Assert::AreEqual(3.0F, state.contacts[1].burnSeconds, 0.0F);
     Assert::IsTrue(state.contacts[1].motion == Game::MotionTrait::Turning && state.contacts[1].rhythm == Game::RhythmTrait::Steady);
     Assert::AreEqual(0.75F, state.contacts[1].considerFraction, 0.0F);
+    Assert::AreEqual(0.25F, state.contacts[1].noticeFraction, 0.0F);
     Assert::IsTrue(state.contacts[1].isUnderstood && !state.contacts[1].isSeeingYou && state.contacts[1].odds == Game::Odds::Bad);
     Assert::AreEqual(7.0F, state.ship.abilities.jamSeconds, 0.0F);
     Assert::IsTrue(state.ship.abilities.aimPoints == 2 && state.ship.abilities.last == Game::Ability::Lance);
@@ -150,6 +152,7 @@ public:
   TEST_METHOD(AKeyWorksInThePictureBeforeTheServerHeardIt)
   {
     Game::BattleSnapshot state;
+    state.scenario = Game::Scenario::FightOnly;
     std::vector<Game::BattleCommand> commands(12);
     for (Game::BattleCommand& command : commands)
     {

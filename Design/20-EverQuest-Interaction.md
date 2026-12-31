@@ -1,6 +1,6 @@
 # Interacting the way EverQuest does
 
-Status: 31 December 2026. **Decided by Stefan: the fight with the mouse stays, with EverQuest around it.** You select, consider and pull, and Q makes the guns live. The rest is proposed. Stefan asked how this game can use the same way of interacting as EverQuest, and sent a description of it, written for a fantasy game on foot. This document translates that to a ship in space. Nothing here is built, and the numbers are starting values that nobody has played.
+Status: 31 December 2026. **Decided by Stefan: the fight with the mouse stays, with EverQuest around it.** You select, consider and pull, and Q makes the guns live. The rest is proposed. Stefan asked how this game can use the same way of interacting as EverQuest, and sent a description of it, written for a fantasy game on foot. This document translates that to a ship in space. How much of it is built stands under *Building it*, and the numbers are starting values that nobody has played.
 
 ## The short answer
 
@@ -166,7 +166,7 @@ The full EverQuest fight, as a third one to play beside F4 and F9. It would not 
 
 ## Building it
 
-**Step 1 is built.** Keys and what to look for are in [13-First-Test.md](13-First-Test.md), the engineering in [ADR-012](ADR/ADR-012-select-and-consider.md).
+**Step 1 is built, and part of step 2.** After playing step 1 Stefan expected the guns to fire by themselves, and asked whether Raiders should attack at once. So both can be played now: guns that fire by themselves (F10, and the game with the wreck) beside the fight with the mouse (F4), and Raiders that watch before they attack. Which fight stays is open again. Not built: Raiders that call each other. Keys and what to look for are in [13-First-Test.md](13-First-Test.md), the engineering in [ADR-012](ADR/ADR-012-select-and-consider.md) and [ADR-013](ADR/ADR-013-gunners-and-patient-raiders.md).
 
 What it asks of the code: the selection lives in the client, and the client decides nothing with it. *Consider* is a question to the server, which answers only what this commander may know. Otherwise a changed client reads the whole camp through the rocks. The call, the threat and the way home of Raiders belong to `GameLogic`, the words to the story data.
 

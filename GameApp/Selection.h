@@ -23,6 +23,7 @@ enum class SelectedKind : std::uint8_t
 struct SelectionInput
 {
   bool wantsNext = false;                                     // The next Raider that anything is known about.
+  bool wantsNearest = false;                                  // The nearest Raider, one in sight before any other.
   std::optional<DirectX::XMFLOAT2> clickPlace = std::nullopt; // In the world. Beside everything it selects nothing.
   bool wantsCloserLook = false;
 };
@@ -59,6 +60,7 @@ public:
 private:
   void Select(SelectedKind _kind, std::size_t _index) noexcept;
   void SelectNearest(const BattleSnapshot& _state, const DirectX::XMFLOAT2& _place) noexcept;
+  void SelectNearestRaider(const BattleSnapshot& _state) noexcept;
   void SelectNextRaider(const BattleSnapshot& _state) noexcept;
 
   SelectedKind m_kind = SelectedKind::Nothing;

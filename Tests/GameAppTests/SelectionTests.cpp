@@ -25,6 +25,12 @@ Game::BattleSnapshot NearTheWreck()
   return state;
 }
 
+/// The text of the window, or an empty one when there is no window.
+Game::TargetText Describe(const Game::BattleSnapshot& _state, const Game::Selection& _selection, bool _areGunsLive = false)
+{
+  return Game::DescribeSelected(_state, _selection, _areGunsLive).value_or(Game::TargetText{});
+}
+
 bool Says(const Game::TargetText& _text, std::string_view _line)
 {
   return std::ranges::any_of(_text.lines, [&](const Game::TargetText::Line& _l) { return _l.text == _line; });
@@ -92,19 +98,22 @@ public:
     Assert::IsFalse(Game::DescribeSelected(state, {}).has_value());
     Game::Selection selection;
     selection.Step(state, {.wantsNext = true});
-    const Game::TargetText stranger = Game::DescribeSelected(state, selection).value();
+    const Game::TargetText stranger = Describe(state, selection);
     Assert::IsTrue(stranger.title == "Ram" && Says(stranger, "Has not seen you") && Says(stranger, "C: look closer"));
     Assert::IsTrue(!Says(stranger, "Armored in front") && stranger.odds == Game::Odds::Unknown);
     state.contacts[0].isUnderstood = true;
     state.contacts[0].isSeeingYou = true;
+    state.contacts[0].noticeFraction = 0.5F;
+    Assert::IsTrue(Says(Describe(state, selection), "Watches you"));
+    state.contacts[0].noticeFraction = 1.0F;
     state.contacts[0].odds = Game::Odds::Even;
-    const Game::TargetText known = Game::DescribeSelected(state, selection).value();
+    const Game::TargetText known = Describe(state, selection);
     Assert::IsTrue(Says(known, "Sees you") && Says(known, "Armored in front") && Says(known, "Even fight"));
     selection.Step(state, {.wantsNext = true});
-    const Game::TargetText trace = Game::DescribeSelected(state, selection).value();
+    const Game::TargetText trace = Describe(state, selection);
     Assert::IsTrue(trace.title == "Something" && Says(trace, "Warm") && !trace.hullFraction.has_value());
     state.contacts[1].motion = Game::MotionTrait::UnderPower;
-    Assert::IsTrue(Says(Game::DescribeSelected(state, selection).value(), "Warm, under power"));
+    Assert::IsTrue(Says(Describe(state, selection), "Warm, under power"));
   }
 
   TEST_METHOD(WithSafeGunsTheNoseStaysUntilTheRightButtonIsHeld)
@@ -130,16 +139,68 @@ public:
   TEST_METHOD(QSwitchesTheGunsButNotWhileTheRightButtonIsHeld)
   {
     Game::BattleSnapshot state = NearTheWreck();
+    state.scenario = Game::Scenario::FightOnly;
     Game::Helm helm;
-    helm.Step(state, {.switchesGuns = true});
-    Assert::IsTrue(helm.AreGunsLive() && helm.IsSteering());
-    helm.Step(state, {.switchesGuns = true, .holdsRight = true}); // The lance is charging, and letting go would fire it.
+    helm.Step(state, {});
+    Assert::IsTrue(helm.AreGunsLive() && helm.IsSteering() && !helm.IsMouseFree()); // This fight begins as it always did.
+    helm.Step(state, {.switchesGuns = true, .holdsRight = true});                   // The lance is charging, and letting go would fire it.
     Assert::IsTrue(helm.AreGunsLive());
     helm.Step(state, {.switchesGuns = true});
+    Assert::IsTrue(!helm.AreGunsLive() && helm.IsMouseFree());
+  }
+
+  TEST_METHOD(WithGunnersTheMouseStaysFreeAndTheGunsStopWithTheirTarget)
+  {
+    Game::BattleSnapshot state = NearTheWreck();
+    Game::Helm helm;
+    helm.Step(state, {.switchesGuns = true, .targetIndex = 0});
+    Assert::IsTrue(helm.AreGunsLive() && helm.IsMouseFree() && !helm.IsSteering());
+    helm.Step(state, {.holdsRight = true, .targetIndex = 0});
+    Assert::IsTrue(helm.IsSteering());
+    state.contacts[0].state = Game::ContactState::Destroyed;
+    helm.Step(state, {.targetIndex = 0});
     Assert::IsFalse(helm.AreGunsLive());
-    state.scenario = Game::Scenario::FightOnly;
-    helm.Step(state, {});
-    Assert::IsTrue(helm.AreGunsLive()); // The fight alone begins as it always did.
+  }
+
+  TEST_METHOD(TheHeavyShotWaitsUntilTheTargetIsInFrontOfTheGuns)
+  {
+    Game::BattleSnapshot state = NearTheWreck(); // The nose points along +X, and the Ram is behind it.
+    Game::Helm helm;
+    helm.Step(state, {.wantsHeavyShot = true}); // At nothing.
+    Assert::IsFalse(helm.IsCharging());
+    helm.Step(state, {.wantsHeavyShot = true, .targetIndex = 0});
+    Assert::IsTrue(helm.IsCharging() && helm.AreGunsLive());
+    state.ship.lanceSeconds = 10.0F;
+    helm.Step(state, {.targetIndex = 0});
+    Assert::IsTrue(helm.IsCharging());
+    state.ship.flight.headingRadians = DirectX::XM_PI;
+    helm.Step(state, {.targetIndex = 0});
+    Assert::IsFalse(helm.IsCharging());
+  }
+
+  TEST_METHOD(OpeningFireWithoutATargetTakesTheNearestInSight)
+  {
+    Game::BattleSnapshot state = NearTheWreck();
+    state.contacts[1].position = {1010.0F, -1000.0F}; // Nearer, but only a trace.
+    Game::Selection selection;
+    selection.Step(state, {.wantsNearest = true});
+    Assert::AreEqual(0, static_cast<int>(selection.ContactIndex()));
+  }
+
+  TEST_METHOD(TheWindowSaysWhyTheGunsAreSilent)
+  {
+    Game::BattleSnapshot state = NearTheWreck();
+    Game::Selection selection;
+    selection.Step(state, {.wantsNext = true});
+    Assert::IsTrue(Says(Describe(state, selection, false), "Q: open fire"));
+    Assert::IsTrue(Says(Describe(state, selection, true), "Turn the nose towards it"));
+    state.ship.flight.headingRadians = DirectX::XM_PI;
+    Assert::IsTrue(Says(Describe(state, selection, true), "The guns fire"));
+    state.contacts[0].position.x = 400.0F;
+    Assert::IsTrue(Says(Describe(state, selection, true), "Too far for the guns"));
+    state.contacts[0].state = Game::ContactState::Trace;
+    Assert::IsTrue(Says(Describe(state, selection, true), "Out of sight, the guns wait"));
+    Assert::IsFalse(Says(Describe(state, selection, false), "Q: open fire"));
   }
 
   TEST_METHOD(ANewShipIsNotTurnedToWhereTheLostOneLooked)

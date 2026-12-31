@@ -39,6 +39,14 @@ constexpr float CHARGE_SECONDS = 1.1F;
 constexpr float DAZED_AFTER_CHARGE_SECONDS = 2.2F;
 constexpr float DAZED_AFTER_ROCK_SECONDS = 3.0F;
 constexpr float ROCK_DAMAGE = 16.0F;
+// A patient one first watches. Whoever leaves its sight before the time is up was never there.
+constexpr float NOTICE_SECONDS = 4.0F;
+constexpr float NOTICE_FACTOR = 2.0F; // So much sooner when the ship is hot, or when it already heard something.
+constexpr float DOUBT_FACTOR = 0.5F;  // It forgets slower than it notices.
+constexpr float FORGET_SECONDS = 10.0F;
+constexpr std::array<XMFLOAT2, 4> ROUND{{{0.0F, 0.0F}, {90.0F, 0.0F}, {90.0F, 90.0F}, {0.0F, 90.0F}}}; // Around its post.
+constexpr float POST_ROCK_UNITS = 60.0F;
+
 constexpr std::array<XMFLOAT2, 4> PATROL{{{360.0F, -240.0F}, {470.0F, 230.0F}, {-60.0F, 430.0F}, {-330.0F, -120.0F}}};
 
 // It aims, then the aim stands still and the mark appears. From that moment on nothing about the attack changes.
@@ -94,12 +102,15 @@ XMVECTOR LeadOf(const ShipState& _ship, const RaiderSenses& _senses, float _spee
 
 } // namespace
 
-Raider::Raider(RaiderKind _kind, const XMFLOAT2& _position, bool _isLockedFight)
+Raider::Raider(RaiderKind _kind, const XMFLOAT2& _position, Scenario _scenario)
   : m_kind(_kind),
-    m_isLockedFight(_isLockedFight),
+    m_isLockedFight(_scenario == Scenario::LockedFight),
+    m_isPatient(HasGunners(_scenario)),
+    m_post(_position),
     m_tuning(TuningOf(_kind)),
-    m_fullHull((_kind == RaiderKind::Ram ? RAM_HULL : LURKER_HULL) * (_isLockedFight ? LOCKED_FIGHT_HULL_FACTOR : 1.0F)),
-    m_hull(m_fullHull)
+    m_fullHull((_kind == RaiderKind::Ram ? RAM_HULL : LURKER_HULL) * (m_isLockedFight ? LOCKED_FIGHT_HULL_FACTOR : 1.0F)),
+    m_hull(m_fullHull),
+    m_noticeFraction(m_isPatient ? 0.0F : 1.0F)
 {
   m_ship.position = _position;
   m_ship.headingRadians = DirectX::XM_PI;
@@ -122,12 +133,15 @@ void Raider::Hurt(float _damage, const XMFLOAT2& _shooter) noexcept
   m_sinceHitSeconds = 0.0F;
   m_memory = _shooter;
   m_hasMemory = true;
+  m_noticeFraction = 1.0F;
+  m_unseenSeconds = 0.0F;
 }
 
 void Raider::Hear(const XMFLOAT2& _place) noexcept
 {
   m_memory = _place;
   m_hasMemory = true;
+  m_hasHeard = true;
 }
 
 void Raider::Daze(float _seconds) noexcept
@@ -202,9 +216,46 @@ void Raider::Enter(Mode _mode) noexcept
   m_modeSeconds = 0.0F;
 }
 
+XMFLOAT2 Raider::PatrolPlace() const noexcept
+{
+  if (!m_isPatient)
+  {
+    return PATROL[m_patrolIndex];
+  }
+  XMFLOAT2 place;
+  XMStoreFloat2(&place, XMVectorAdd(XMLoadFloat2(&m_post), XMLoadFloat2(&ROUND[m_patrolIndex])));
+  return place;
+}
+
+bool Raider::StepNotice(const RaiderSenses& _senses) noexcept
+{
+  m_unseenSeconds = _senses.isTargetSeen ? 0.0F : m_unseenSeconds + TICK_SECONDS;
+  if (!m_isPatient)
+  {
+    return false;
+  }
+  if (IsRoused())
+  {
+    if (m_unseenSeconds > FORGET_SECONDS && !IsAttacking() && !IsOpen())
+    {
+      m_noticeFraction = 0.0F;
+      m_hasMemory = false;
+      m_hasHeard = false;
+      m_hasRock = false;
+      Enter(Mode::Search);
+    }
+    return false;
+  }
+  const float factor = _senses.isTargetHot || m_hasHeard ? NOTICE_FACTOR : 1.0F;
+  const float step = TICK_SECONDS / NOTICE_SECONDS * (_senses.isTargetSeen ? factor : -DOUBT_FACTOR);
+  m_noticeFraction = std::clamp(m_noticeFraction + step, 0.0F, 1.0F);
+  return _senses.isTargetSeen && !IsRoused();
+}
+
 bool Raider::Step(const RaiderSenses& _senses, std::span<const Rock> _rocks, bool _mayAttack)
 {
-  if (_senses.isTargetSeen)
+  const bool isWatching = StepNotice(_senses);
+  if (_senses.isTargetSeen && !isWatching)
   {
     m_memory = _senses.targetPosition;
     m_hasMemory = true;
@@ -228,6 +279,11 @@ bool Raider::Step(const RaiderSenses& _senses, std::span<const Rock> _rocks, boo
     {
       Enter(m_kind == RaiderKind::Ram ? Mode::Search : Mode::Attack);
     }
+  }
+  else if (isWatching)
+  {
+    const XMVECTOR here = XMLoadFloat2(&m_ship.position);
+    input = TurnOnly(TurnTowards(m_ship.headingRadians, XMVectorSubtract(XMLoadFloat2(&_senses.targetPosition), here)));
   }
   else if (m_mode == Mode::WindUp)
   {
@@ -325,7 +381,7 @@ FlightInput Raider::StepRam(const RaiderSenses& _senses, std::span<const Rock> _
     }
     return SteerTowards(m_ship, target, _rocks);
   }
-  const XMFLOAT2& goal = m_hasMemory ? m_memory : PATROL[m_patrolIndex];
+  const XMFLOAT2 goal = m_hasMemory ? m_memory : PatrolPlace();
   if (DistanceBetween(here, XMLoadFloat2(&goal)) < ARRIVED_UNITS)
   {
     m_patrolIndex = m_hasMemory ? m_patrolIndex : (m_patrolIndex + 1) % PATROL.size();
@@ -347,8 +403,9 @@ void Raider::ChooseRock(std::span<const Rock> _rocks) noexcept
     }
     const XMVECTOR center = XMLoadFloat2(&_rocks[i].position);
     float score = DistanceBetween(center, XMLoadFloat2(&m_ship.position));
-    const XMFLOAT2& interest = m_hasMemory ? m_memory : PATROL[m_patrolIndex];
-    score += std::abs(DistanceBetween(center, XMLoadFloat2(&interest)) - LURKER_RANGE_UNITS);
+    const XMFLOAT2 interest = m_hasMemory ? m_memory : PatrolPlace();
+    const float wantedUnits = m_isPatient && !m_hasMemory ? POST_ROCK_UNITS : LURKER_RANGE_UNITS;
+    score += std::abs(DistanceBetween(center, XMLoadFloat2(&interest)) - wantedUnits);
     if (best == _rocks.size() || score < bestScore)
     {
       best = i;

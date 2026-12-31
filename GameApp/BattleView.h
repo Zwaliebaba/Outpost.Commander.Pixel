@@ -80,6 +80,10 @@ private:
   void AddShipBars(const BattleSnapshot& _state);
   /// The crosshair, and around it everything about the guns. The eyes are there already.
   void AddPointer(const BattleSnapshot& _state, const DirectX::XMINT2& _pixel);
+  /// How far to the side the gunners can fire, the heavy shot and the missile with their keys.
+  void AddGunners(const BattleSnapshot& _state);
+  /// How sure a Raider is that it sees somebody.
+  void AddNotice(const Contact& _contact, const DirectX::XMINT2& _place, float _elapsedSeconds);
   /// Around the target of a locked fight, and what the Raiders are preparing.
   void AddLock(const BattleSnapshot& _state);
   void AddCorners(const DirectX::XMINT2& _center, const DirectX::XMINT2& _half, Neuron::Tint _tint);

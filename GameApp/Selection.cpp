@@ -7,6 +7,7 @@ namespace Game
 
 using DirectX::XMFLOAT2;
 using DirectX::XMLoadFloat2;
+using DirectX::XMVECTOR;
 using DirectX::XMVector2Length;
 using DirectX::XMVectorGetX;
 using DirectX::XMVectorSubtract;
@@ -97,6 +98,28 @@ void Selection::SelectNextRaider(const BattleSnapshot& _state) noexcept
   }
 }
 
+void Selection::SelectNearestRaider(const BattleSnapshot& _state) noexcept
+{
+  constexpr float OUT_OF_SIGHT_UNITS = 10000.0F;
+  const XMVECTOR here = XMLoadFloat2(&_state.ship.flight.position);
+  float best = std::numeric_limits<float>::max();
+  for (std::size_t i = 0; i < RAIDER_COUNT; ++i)
+  {
+    const std::optional<XMFLOAT2> there = PlaceOf(_state, SelectedKind::Raider, i);
+    if (!there.has_value())
+    {
+      continue;
+    }
+    const float distance = XMVectorGetX(XMVector2Length(XMVectorSubtract(XMLoadFloat2(&*there), here))) +
+                           (_state.contacts[i].state == ContactState::Seen ? 0.0F : OUT_OF_SIGHT_UNITS);
+    if (distance < best)
+    {
+      best = distance;
+      Select(SelectedKind::Raider, i);
+    }
+  }
+}
+
 void Selection::Step(const BattleSnapshot& _state, const SelectionInput& _input) noexcept
 {
   if (!Place(_state).has_value())
@@ -110,6 +133,10 @@ void Selection::Step(const BattleSnapshot& _state, const SelectionInput& _input)
   if (_input.wantsNext)
   {
     SelectNextRaider(_state);
+  }
+  if (_input.wantsNearest && m_kind != SelectedKind::Raider)
+  {
+    SelectNearestRaider(_state);
   }
   m_isConsidering = m_isConsidering || (_input.wantsCloserLook && m_kind == SelectedKind::Raider);
 }

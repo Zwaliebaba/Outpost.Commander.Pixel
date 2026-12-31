@@ -7,6 +7,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <span>
 #include <vector>
 
@@ -41,7 +42,7 @@ struct BattleCommand
 {
   FlightInput input;               // The server works out the turn from the place of the mouse.
   DirectX::XMFLOAT2 aimPosition{}; // The place in the world below the mouse.
-  bool fire = false;               // The cannon, for as long as it is held.
+  bool fire = false;               // The cannon, for as long as it is held. With gunners: the guns are live.
   bool chargeLance = false;        // Held: the lance charges. Let go: it fires.
   bool burst = false;              // Out of the way, to the side the ship is told to go.
   bool useSlot = false;            // What is built into the special slot. In this test a missile.
@@ -150,6 +151,21 @@ void StepShipFlight(CombatShip& _ship, const BattleCommand& _command, std::span<
 /// Everything that fights heats the ship. At the limit it overheats, until it has cooled down again.
 void AddHeat(CombatShip& _ship, float _heat) noexcept;
 void Cool(CombatShip& _ship, float _heatPerSecond) noexcept;
+
+/// Whether the gunners can fire the cannon at something.
+enum class GunBearing : std::uint8_t
+{
+  Ready,
+  TooFar,
+  OutsideArc // The commander has to turn the ship.
+};
+inline constexpr float GUNNER_HALF_ARC_RADIANS = 0.7F; // To either side of the nose, 40 degrees.
+inline constexpr float GUNNER_REACH_UNITS = 270.0F;    // A little further than any Raider attacks from.
+[[nodiscard]] GunBearing BearingOf(const ShipState& _ship, const DirectX::XMFLOAT2& _place) noexcept;
+
+/// The same as StepShipGuns, for guns that fire by themselves at one target for as long as they are live. Nothing without a target.
+void StepShipGunners(CombatShip& _ship, const BattleCommand& _command, const std::optional<AimTarget>& _target,
+                     std::vector<FiredShot>& _fired);
 
 /// Plays one tick of the guns and of the heat. What was fired is added to the list.
 void StepShipGuns(CombatShip& _ship, const BattleCommand& _command, std::span<const AimTarget> _targets, std::vector<FiredShot>& _fired);
