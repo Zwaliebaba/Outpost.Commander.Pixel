@@ -18,7 +18,7 @@ The Wren and its steering, the look, the interface in flight, equipment slots on
 
 | Decision so far | Problem with many players | Proposal |
 |---|---|---|
-| **Command pause** | Nobody can stop the world for the others | Shared space has no pause. Giving crew orders while the fight goes on was tried and was too much; you now steer with the mouse and the crew only talks |
+| **Command pause** | Nobody can stop the world for the others | Shared space has no pause. Giving crew orders while the fight goes on was tried and was too much; you now turn the ship with the keys, the attack goes by itself and the crew only talks |
 | **You save the outpost, you find the device** | A thousand commanders cannot all be the only one | The story is your own, in places only you and your group enter |
 | **Stranded after the jump** | You also lose sight of your friends for hours | The far side is a shared region too, and everyone there is stranded as well |
 | **The Raider attack is always stopped, then you decide who gets the devices** | One world cannot have everybody's ending | The choice changes your own story, not the world |

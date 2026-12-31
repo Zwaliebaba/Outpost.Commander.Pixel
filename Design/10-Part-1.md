@@ -6,7 +6,7 @@ Status: proposed, 30 December 2026. Decided: Halden was a prisoner of the Raider
 
 | # | Assignment | Time | New for the player | New enemy | Outpost after it |
 |---|---|---|---|---|---|
-| 1 | Recover the outpost | 45 min | Flying, cover, scanning, command pause, choosing cargo | Ram | Generator, hangar, first window |
+| 1 | Recover the outpost | 45 min | Flying, cover, scanning, fighting one Raider, choosing cargo | Ram | Generator, hangar, first window |
 | 2 | Escort the supply ship | 15 min | Commanding another ship, planning a route | Lurker | Living quarters, workshop |
 | 3 | The missing courier | 60 min | Beacons, reading signals, a second hull | Magpie | Tower, second berth |
 | 4 | Break the blockade | 60 min | Escorts, disabling ships | Static | Brig |
@@ -106,7 +106,7 @@ One makes it nearly impossible, two hard, four a triumph. Without any it fails. 
 | Blind side | Arrive cold when the rock has turned | Until you fire | Approach |
 | Empty hangar | Attack their beacon, or send your escort | Three minutes, then they return in sight | Approach and commander |
 
-**The fight.** Three phases, each with a pause to think: approach, breaking through, and the commander, who has watched you during the previous assignments. Whatever you did most, they have an answer to. If you always came in cold, a patrol now flies close by to find you.
+**The fight.** Three phases, each with a quiet moment behind cover to think: approach, breaking through, and the commander, who has watched you during the previous assignments. Whatever you did most, they have an answer to. If you always came in cold, a patrol now flies close by to find you.
 
 **What you find.** The plans for the attack on Earth: real, large, and further away than you feared. And in the deepest hold, behind more guards than the armoury has, a thing the size of a cargo crate. It has no seams. The Raiders have been trying to open it for thirty years, and their notes end in the same sentence again and again.
 

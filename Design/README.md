@@ -5,7 +5,7 @@
 | [01-Vision.md](01-Vision.md) | What the game is, who it is for, the three kinds of fun and what they cost |
 | [02-Ideas.md](02-Ideas.md) | Proposed setting, core loop and systems |
 | [03-Questions.md](03-Questions.md) | Open decisions with a recommendation each, and the log of decisions taken |
-| [04-Combat.md](04-Combat.md) | How a fight works, crew orders, enemies, a worked example |
+| [04-Combat.md](04-Combat.md) | What stands around a fight: the crew, resources, enemies, a worked example |
 | [05-Ships.md](05-Ships.md) | Hulls, slot positions, equipment and blueprints |
 | [06-Art-Direction.md](06-Art-Direction.md) | Camera, light, colour and the route from 3D model to sprite |
 | [07-Story-and-Crew.md](07-Story-and-Crew.md) | The whole storyline in thirteen assignments, the device, the crew (full spoilers) |
@@ -14,7 +14,7 @@
 | [10-Part-1.md](10-Part-1.md) | Assignments 1 to 5 in full: finds, enemies, choices, equipment (full spoilers) |
 | [11-Rules.md](11-Rules.md) | The working rules: time, energy, heat, orders, damage, scanner, losing a ship |
 | [12-Quest-State.md](12-Quest-State.md) | What the game remembers, so every route leads on (full spoilers) |
-| [13-First-Test.md](13-First-Test.md) | What the first playable version contains and has to prove |
+| [13-First-Test.md](13-First-Test.md) | What the first playable version contains and has to prove. **Holds the settled way of fighting** |
 | [14-Review-Response.md](14-Review-Response.md) | The design review of 30 December: what was taken over and what was not |
 | [15-Shared-World.md](15-Shared-World.md) | Many players in one world: what holds, what breaks, what to choose first |
 | [16-Fight-Controls.md](16-Fight-Controls.md) | Why the first two fights did not feel right, three ways to steer, and the one that was chosen then |
@@ -33,4 +33,4 @@ Documents 01 to 14 were written for one player. Where 15 says that something bre
 
 Everything is **proposed** until it appears in the decision log in 03-Questions.md. Technology and code are out of scope here.
 
-Images: [reference mock-up](Images/reference-mockup.png) (Stefan), [in flight](Images/study-space-flight.png) and [command pause](Images/study-space-pause.png) (current direction), [starting ship](Images/wren-sheet.png) (current, before touch-up, still with the dropped ground shadow), rejected: [grid with ground shadows](Images/study-grid.png), [ring](Images/study-ring.png), [void](Images/study-void.png) (native 640×360, view at 200% or more without smoothing).
+Images: [reference mock-up](Images/reference-mockup.png) (Stefan), [in flight](Images/study-space-flight.png) and [command pause](Images/study-space-pause.png) (the look is the current direction, the pause is gone), [starting ship](Images/wren-sheet.png) (current, before touch-up, still with the dropped ground shadow), rejected: [grid with ground shadows](Images/study-grid.png), [ring](Images/study-ring.png), [void](Images/study-void.png) (native 640×360, view at 200% or more without smoothing).

@@ -1,6 +1,6 @@
 # Interacting the way EverQuest does
 
-Status: 31 December 2026. **Decided by Stefan, after playing: one fight, as in EverQuest.** A and D turn the ship, you select a target, 1 switches the attack on and off, and it goes by itself. The special abilities are on an action bar. How it plays is in [13-First-Test.md](13-First-Test.md#the-fight). The rest is proposed. Stefan asked how this game can use the same way of interacting as EverQuest, and sent a description of it, written for a fantasy game on foot. This document translates that to a ship in space. What is said below about guns safe and live, Q, and the fight with the mouse is the first plan, which lasted until he played it. How much is built stands under *Building it*, and the numbers are starting values that nobody has played.
+Status: 31 December 2026. **Decided by Stefan, after playing: one fight, as in EverQuest, and that fight is settled.** A and D turn the ship, you select a target, 1 switches the attack on and off, and it goes by itself. The special abilities are on an action bar. What is settled and how it plays is in [13-First-Test.md](13-First-Test.md#what-is-settled). The rest is proposed. Stefan asked how this game can use the same way of interacting as EverQuest, and sent a description of it, written for a fantasy game on foot. This document translates that to a ship in space. What is said below about guns safe and live, Q, and the fight with the mouse is the first plan, which lasted until he played it. How much is built stands under *Building it*, and the numbers are starting values that nobody has played.
 
 ## The short answer
 
@@ -49,7 +49,7 @@ Three keys move: Q drops cargo today and Esc closes the game. Dropping becomes G
 | A signal on the scanner | One trait: *metallic* |
 | Considered it, 4 seconds for each trait | *Metallic, cold, still* |
 | Seen it with your own eyes | What it is, its hull, and whether it has seen you |
-| Fought one before | How it attacks, where its armor is, and how many others would hear it |
+| Fought one before | How it attacks, when it lies open, and how many others would hear it |
 
 What you already know appears at once when you select. C is only needed for something new, or it becomes a key you press on everything. The first Ram gets *"Never seen one of those"* from Renn. The tenth gets its weak side. That makes **understanding**, the fourth kind of progress in [09-Loss-and-Progress.md](09-Loss-and-Progress.md), visible for the first time.
 
@@ -131,10 +131,10 @@ The full EverQuest fight, as a third one to play beside F4 and F9. It would not 
 |---|---|---|---|---|
 | Cannon, nose | 12 | 1.0 s | 60° in front | Everything |
 | Flank gun, left or right | 8 | 0.8 s | 90° to one side | Circling |
-| Rail gun, nose | 40 | 4.0 s | 20° in front | Goes through armor, needs a steady nose |
+| Rail gun, nose | 40 | 4.0 s | 20° in front | One heavy hit, needs a steady nose |
 | Turret, spine | 5 | 0.8 s | All around | Shooting while you flee |
 
-**There are no dice in it.** The description rolls for a hit, a dodge and a parry. With its own formula, 12 damage and equal strength, and before any dodge or parry, a Ram takes about 36 shots, give or take four. So dice hardly change who wins, but they do hide why. Here a shot hits when it is in the arc and nothing is in between. Armor, distance and *open* change the damage, and the log can say which one did.
+**There are no dice in it.** The description rolls for a hit, a dodge and a parry. With its own formula, 12 damage and equal strength, and before any dodge or parry, a Ram takes about 36 shots, give or take four. So dice hardly change who wins, but they do hide why. Here a shot hits when it is in the arc and nothing is in between. *Open* changes the damage, and the log can say which one did.
 
 **A long charge** is the spell that takes time to cast. A hit makes it start over.
 

@@ -1,6 +1,6 @@
 # The first test
 
-Status: proposed, 30 December 2026. What the first playable version has to contain and has to prove. It follows [08-First-Hour.md](08-First-Hour.md) and [11-Rules.md](11-Rules.md).
+Status: 31 December 2026. **The way of fighting is decided**, see [What is settled](#what-is-settled). The rest is proposed. What the first playable version has to contain and has to prove. It follows [08-First-Hour.md](08-First-Hour.md) and [11-Rules.md](11-Rules.md).
 
 ## What is in it
 
@@ -22,7 +22,7 @@ Decided: **flying first.** Step 1 was only the Wren, rocks and both ways of stee
 | A second one beside it, with a locked target and an action bar | Kept for its attack. [19-Locked-Fight.md](19-Locked-Fight.md) |
 | A third one, with EverQuest's flying and guns that fire by themselves | Kept for its flying |
 
-Three ways side by side became a mess, so Stefan had them made into one on 31 December 2026: **fly as in EverQuest, attack with the action bar, and the normal attack goes by itself.** The others are gone from the game.
+Three ways side by side became a mess, so Stefan had them made into one on 31 December 2026: **fly as in EverQuest, attack with the action bar, and the normal attack goes by itself.** The others are gone from the game. After four more repairs he played it again and settled it: *"This is fine now."*
 
 **Heat and cover work the same for both sides.** Cold, a ship is seen from 110 units, warm from 240 and hot from 420, and never through a rock. A warm Raider shows roughly from far away, or as a trace on the rock it is behind. Whether you are seen is always on the screen.
 
@@ -106,6 +106,27 @@ Not in this step: Raiders that call each other, so the window cannot say who wou
 
 ## The fight
 
+### What is settled
+
+Decided by Stefan on 31 December 2026, after playing. **Changing one of these is his choice, and needs a new entry in the [decision log](03-Questions.md).** The numbers can be tuned.
+
+| Settled | What it replaced, and why that went |
+|---|---|
+| **One way to fight**, everywhere, without a pause | Three ways side by side to compare: "a bit of a mess". The pause ended earlier, because nobody can stop a shared world |
+| **A and D turn the ship.** The nose never follows the target, and there is no sliding sideways | The nose that followed the mouse, and the one that followed the target. The first was "much better" than what came before, but he wanted to fly as in EverQuest |
+| **The ship stops when you let go of W** | Drift. You flew past what you wanted to attack |
+| **Select, then 1 switches the automatic attack on.** Selecting alone does not attack | A cannon on a mouse button, and guns with a key each. With four guns, holding every key won more often than choosing |
+| **The other abilities are pressed by hand**, one instead of another | Four crew orders, which were too much to do while flying |
+| **A Raider that fights you comes to you, stays and faces you** | Lurkers that hid after two volleys, and Rams that charged far past you or circled close by. "The enemy is constantly moving away" |
+| **A Raider watches first, and attacks a few seconds later** | Raiders that attacked on sight. All three came at once, and he died within 30 seconds |
+| **Every hit counts in full and shows its damage** | The armor on the front of a Ram. It always faces you, so you could never get beside it, and most hits did a quarter |
+| **What comes is announced**, by a mark in space or a bar that fills | A word above the Raider, which said that something came and not where |
+| **A Raider below a quarter of its hull runs once**, slowly | Raiders that fought to the end |
+
+**What these leave open.** From which side you hit a Raider no longer matters, because it always turns to you. If that has to matter again, armor alone will not do it: the Raider has to be busy with somebody else.
+
+### How it plays
+
 This is the only way to fight, in the game with the wreck, alone and over the network. F10 starts only the fight, by the same rules. That is a shortcut for testing, and the game does not mention it.
 
 ![The Ram marks its charge in red. The cannon keeps firing at it by itself](Images/fight-ram-test.png)
@@ -185,11 +206,11 @@ The older pilot reacts after 0.25 seconds and steps out of every red mark. Again
 - Whoever uses the action bar wins everything, in any order. How you press decides how long it takes and how often you are hit, not whether you win.
 - The fights against all three with only the automatic attack can take 115 seconds. The plan was 90.
 
-What should make it harder again is Raiders that call each other, not Raiders that hit harder or run away. First Stefan plays this.
+Stefan played it with these weak points in it and settled the way of fighting, so they are a matter of tuning. What should make it harder again is Raiders that call each other, not Raiders that hit harder or run away.
 
 A person is not this pilot. It never forgets a key and never looks for one.
 
-What to look for while playing:
+What to keep looking for while playing:
 
 1. Did you look at the Raider or at the action bar?
 2. Did you ever press a key because of what a Raider did, or only because it was ready?
