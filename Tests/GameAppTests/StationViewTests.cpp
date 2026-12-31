@@ -1,0 +1,191 @@
+#include "pch.h"
+
+#include "GameTextures.h"
+#include "StationView.h"
+#include "StoryRecord.h"
+#include "StoryTexts.h"
+#include "TestTextures.h"
+
+#include <algorithm>
+#include <cstddef>
+#include <string>
+#include <vector>
+
+using namespace Microsoft::VisualStudio::CppUnitTestFramework;
+
+namespace GameAppTests
+{
+
+namespace
+{
+
+/// All that can be known, with the caller still on board.
+Game::Story FullStory()
+{
+  Game::Story story;
+  story.isPowered = true;
+  story.caller = Game::CallerState::Aboard;
+  story.words = (1U << Game::WORD_COUNT) - 1U;
+  return story;
+}
+
+} // namespace
+
+TEST_CLASS(StationViewTests)
+{
+public:
+  TEST_METHOD(EverybodyHasTheirOwnAnswerToEveryWordAndEveryTextFits)
+  {
+    const Game::GameTextures textures = LoadTextures();
+    const Game::Alphabet large = Game::MeasureAlphabet(textures.images[0], Game::LARGE_GLYPH_FIRST, 3);
+    constexpr std::int32_t BESIDE_A_PORTRAIT = 254;
+    constexpr std::int32_t WHOLE_WIDTH = 308;
+    constexpr std::size_t MOST_LINES = 4;
+    const auto isDrawn = [&](std::string_view _text)
+    { return std::ranges::all_of(_text, [&](char _c) { return _c == ' ' || large.widthPixels[static_cast<std::size_t>(_c - ' ')] > 0; }); };
+    const auto fits = [&](std::string_view _text, std::int32_t _width)
+    {
+      const std::vector<std::string_view> lines = Game::WrapText(large, _text, _width);
+      const bool isNarrow = std::ranges::all_of(lines, [&](std::string_view _line) { return Game::TextWidth(large, _line) <= _width; });
+      Assert::IsTrue(!_text.empty() && lines.size() <= MOST_LINES && isNarrow && isDrawn(_text),
+                     std::wstring(_text.begin(), _text.end()).c_str());
+    };
+    std::vector<std::string_view> answers;
+    for (std::size_t person = 0; person < Game::PERSON_COUNT; ++person)
+    {
+      const auto who = static_cast<Game::Person>(person);
+      fits(Game::GreetingOf(who), BESIDE_A_PORTRAIT);
+      fits(Game::ThanksOf(who), BESIDE_A_PORTRAIT);
+      for (std::size_t word = 0; word < Game::WORD_COUNT; ++word)
+      {
+        answers.push_back(Game::AnswerOf(who, static_cast<Game::Word>(word)));
+        fits(answers.back(), BESIDE_A_PORTRAIT);
+      }
+    }
+    std::ranges::sort(answers);
+    Assert::IsTrue(std::ranges::adjacent_find(answers) == answers.end());
+    for (const Game::Story& story : {Game::Story{}, FullStory()})
+    {
+      fits(Game::WelcomeText(story), WHOLE_WIDTH);
+      for (std::size_t room = 0; room < Game::ROOM_COUNT; ++room)
+      {
+        fits(Game::SightOf(static_cast<Game::Room>(room), story), WHOLE_WIDTH);
+      }
+    }
+    for (std::size_t thing = 0; thing < Game::THING_COUNT; ++thing)
+    {
+      fits(Game::SightOf(static_cast<Game::Word>(thing)), WHOLE_WIDTH);
+    }
+    constexpr std::int32_t NOTEBOOK_COLUMN = 300;
+    for (std::size_t i = 0; i < Game::WORD_COUNT; ++i)
+    {
+      Assert::IsTrue(Game::TextWidth(large, Game::NoteOf(static_cast<Game::Word>(i))) <= NOTEBOOK_COLUMN);
+    }
+    for (std::size_t i = 0; i < Game::LINE_COUNT; ++i)
+    {
+      Assert::IsTrue(isDrawn(Game::RaiderLine(i, 0)) && isDrawn(Game::RaiderLine(i, 100)));
+      Assert::IsTrue(Game::TextWidth(large, Game::RaiderLine(i, 0)) <= NOTEBOOK_COLUMN);
+    }
+  }
+
+  TEST_METHOD(EveryLineOfTheRaidersMakesOneMoreWordReadable)
+  {
+    Assert::AreEqual(std::string("~~~ ~~~~~~~~~ ~~~ ~~~~~ ~~~~."), Game::RaiderLine(0, 0));
+    Assert::AreEqual(std::string("~~~ ~~~~~~~~~ are ~~~~~ ~~~~."), Game::RaiderLine(0, 10));
+    Assert::AreEqual(std::string("The ~~~~~~~~~ are still ~~~~."), Game::RaiderLine(0, 20));
+    Assert::AreEqual(std::string("The prisoners are still here."), Game::RaiderLine(0, 30));
+    Game::Story story;
+    const auto readable = [&]
+    {
+      std::ptrdiff_t letters = 0;
+      for (std::size_t i = 0; i < story.lineCount; ++i)
+      {
+        letters += std::ranges::count_if(Game::RaiderLine(i, Game::RaiderSpeech(story)), [](char _c) { return _c >= 'A'; });
+      }
+      return letters;
+    };
+    story.lineCount = 1;
+    std::ptrdiff_t before = readable();
+    while (story.lineCount < Game::LINE_COUNT)
+    {
+      ++story.lineCount;
+      Assert::IsTrue(readable() > before);
+      before = readable();
+    }
+  }
+
+  TEST_METHOD(EverythingCanBeFoundWithTheMouse)
+  {
+    const Game::GameTextures textures = LoadTextures();
+    Game::StationView view(textures);
+    Game::BattleSnapshot state;
+    state.isDocked = true;
+    state.story.isPowered = true;
+    Assert::IsTrue(view.Step(state, {0, 0}, true).action == Game::StoryAction::None);
+    Assert::IsFalse(view.Text().empty());
+    const auto click = [&](const Game::ScreenArea& _area) { return view.Step(state, _area.Middle(), true); };
+
+    for (std::size_t i = 0; i < Game::THING_COUNT; ++i)
+    {
+      const auto thing = static_cast<Game::Word>(i);
+      Assert::IsTrue(click(Game::StationView::AreaOf(Game::RoomOf(thing))).action == Game::StoryAction::None);
+      const Game::StoryCommand look = click(Game::StationView::AreaOfThing(thing));
+      Assert::IsTrue(look.action == Game::StoryAction::Look && look.word == thing);
+      Assert::IsTrue(view.Text() == Game::SightOf(thing));
+    }
+    state.story = FullStory();
+    const Game::ScreenArea lastWord = Game::StationView::AreaOf(Game::Word::FirstLine, state.story);
+    static_cast<void>(click(Game::StationView::AreaOf(Game::Room::Stores)));
+    Assert::IsTrue(click(lastWord).action == Game::StoryAction::None); // There is nobody to ask yet.
+    static_cast<void>(click(Game::StationView::AreaOf(Game::Person::Marrow)));
+    const Game::StoryCommand ask = click(lastWord);
+    Assert::IsTrue(ask.action == Game::StoryAction::Ask && ask.person == Game::Person::Marrow && ask.word == Game::Word::FirstLine);
+    Assert::IsTrue(view.Text() == Game::AnswerOf(Game::Person::Marrow, Game::Word::FirstLine));
+    for (const Game::Person receiver : {Game::Person::Suri, Game::Person::Renn})
+    {
+      const Game::StoryCommand give = click(Game::StationView::AreaToGive(receiver));
+      Assert::IsTrue(give.action == Game::StoryAction::Give && give.person == receiver);
+    }
+    state.story.caller = Game::CallerState::WithRenn; // It is gone, and so is what gives it away.
+    Assert::IsTrue(click(Game::StationView::AreaToGive(Game::Person::Suri)).action == Game::StoryAction::None);
+    Assert::IsTrue(lastWord.topLeft.y + lastWord.size.y < Game::StationView::AreaToGive(Game::Person::Suri).topLeft.y - 10);
+    Assert::IsFalse(view.Build(state, {320, 180}).empty());
+
+    state.isDocked = false; // Outside, the same place on the screen means something else.
+    Assert::IsTrue(click(Game::StationView::AreaOf(Game::Person::Suri)).action == Game::StoryAction::None);
+  }
+
+  TEST_METHOD(TheStorySurvivesTheFileAndABrokenOneBeginsAgain)
+  {
+    Game::Story story = FullStory();
+    story.caller = Game::CallerState::WithSuri;
+    story.lineCount = 3;
+    story.Ask(Game::Person::Suri, Game::Word::Caller);
+    const std::string text = Game::WriteStoryText(story);
+    Assert::IsTrue(Game::ReadStoryText(text) == story);
+    Assert::IsFalse(Game::ReadStoryText(text.substr(0, text.size() / 2)).has_value());
+    Assert::IsFalse(Game::ReadStoryText("{}").has_value());
+    story.lineCount = Game::LINE_COUNT + 1;
+    Assert::IsFalse(Game::ReadStoryText(Game::WriteStoryText(story)).has_value());
+  }
+
+  TEST_METHOD(TheTaskFollowsTheStory)
+  {
+    Game::BattleSnapshot state;
+    state.outcome = Game::Outcome::Fighting;
+    Assert::IsTrue(Game::StoryQuest(state).contains("dark") && Game::StoryPrompt(state).contains("generator"));
+    state.story.isPowered = true;
+    Assert::IsTrue(Game::StoryQuest(state).empty() && Game::StoryPrompt(state).contains("inside"));
+    state.story.caller = Game::CallerState::Floating;
+    state.callerPlace = {800.0F, 0.0F};
+    Assert::IsTrue(Game::StoryQuest(state).contains("left behind"));
+    state.ship.flight.position = {780.0F, 0.0F};
+    Assert::IsTrue(Game::StoryPrompt(state).contains("take"));
+    state.story.caller = Game::CallerState::Aboard;
+    Assert::IsTrue(Game::StoryQuest(state).contains("home") && Game::StoryPrompt(state).empty());
+    state.scenario = Game::Scenario::FightOnly;
+    Assert::IsTrue(Game::StoryQuest(state).empty() && Game::StoryPrompt(state).empty() && Game::StoryCallout(state).empty());
+  }
+};
+
+} // namespace GameAppTests

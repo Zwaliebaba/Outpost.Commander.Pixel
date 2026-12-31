@@ -27,6 +27,12 @@
     <ClInclude Include="BattleView.h">
       <Filter>View</Filter>
     </ClInclude>
+    <ClInclude Include="Canvas.h">
+      <Filter>View</Filter>
+    </ClInclude>
+    <ClInclude Include="StationView.h">
+      <Filter>View</Filter>
+    </ClInclude>
     <ClInclude Include="AbilityTexts.h">
       <Filter>View</Filter>
     </ClInclude>
@@ -60,10 +66,22 @@
     <ClInclude Include="SalvageTexts.h">
       <Filter>View</Filter>
     </ClInclude>
+    <ClInclude Include="StoryTexts.h">
+      <Filter>View</Filter>
+    </ClInclude>
     <ClCompile Include="BattleView.cpp">
       <Filter>View</Filter>
     </ClCompile>
+    <ClCompile Include="Canvas.cpp">
+      <Filter>View</Filter>
+    </ClCompile>
+    <ClCompile Include="StationView.cpp">
+      <Filter>View</Filter>
+    </ClCompile>
     <ClCompile Include="SalvageTexts.cpp">
+      <Filter>View</Filter>
+    </ClCompile>
+    <ClCompile Include="StoryTexts.cpp">
       <Filter>View</Filter>
     </ClCompile>
     <ClInclude Include="GameTextures.h">
@@ -114,7 +132,13 @@
     <ClInclude Include="ProgressText.h">
       <Filter>View</Filter>
     </ClInclude>
+    <ClInclude Include="StoryRecord.h">
+      <Filter>View</Filter>
+    </ClInclude>
     <ClCompile Include="ProgressText.cpp">
+      <Filter>View</Filter>
+    </ClCompile>
+    <ClCompile Include="StoryRecord.cpp">
       <Filter>View</Filter>
     </ClCompile>
   </ItemGroup>

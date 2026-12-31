@@ -1,0 +1,186 @@
+#include "pch.h"
+
+#include "StoryRun.h"
+
+#include "Salvage.h"
+
+namespace Game
+{
+
+using DirectX::XMFLOAT2;
+using DirectX::XMLoadFloat2;
+using DirectX::XMVector2Length;
+using DirectX::XMVectorGetX;
+using DirectX::XMVectorSubtract;
+
+namespace
+{
+
+// Starting values, meant to be changed while playing.
+constexpr float GENERATOR_SECONDS = 2.5F;
+constexpr float DOCK_SECONDS = 0.8F;
+constexpr float TAKE_SECONDS = 1.5F;
+constexpr float LISTEN_SECONDS = 3.0F;
+constexpr float HEARD_UNITS = 350.0F;
+constexpr float AUDIBLE_UNITS = 700.0F;  // That somebody talks, and no more.
+constexpr float STARTLED_SECONDS = 0.5F; // After a hit the crew starts over.
+
+float SpeedOf(const CombatShip& _ship) noexcept
+{
+  return XMVectorGetX(XMVector2Length(XMLoadFloat2(&_ship.flight.velocity)));
+}
+
+} // namespace
+
+void StoryRun::Continue(const Story& _story) noexcept
+{
+  *this = {};
+  m_story = _story;
+  BeginRound();
+}
+
+void StoryRun::BeginRound() noexcept
+{
+  // What floated in the last round is gone. The next Raider has one too.
+  m_story.caller = m_story.caller == CallerState::Floating ? CallerState::Nowhere : m_story.caller;
+  m_isDocked = false;
+  m_workFraction = 0.0F;
+  m_callSeconds = 0.0F;
+  m_listenSeconds = {};
+}
+
+bool StoryRun::Work(float _seconds) noexcept
+{
+  m_workFraction += TICK_SECONDS / _seconds;
+  if (m_workFraction < 1.0F)
+  {
+    return false;
+  }
+  m_workFraction = 0.0F;
+  return true;
+}
+
+void StoryRun::Step(CombatShip& _ship, const BattleCommand& _command, bool _isCrewBusy) noexcept
+{
+  m_callSeconds = std::max(0.0F, m_callSeconds - TICK_SECONDS);
+  if (m_isDocked)
+  {
+    StepInStation(_command.story);
+    return;
+  }
+  const bool isWorking =
+    _command.work && !_isCrewBusy && SpeedOf(_ship) < WORK_SPEED_UNITS_PER_SECOND && _ship.sinceHurtSeconds > STARTLED_SECONDS;
+  const float toCaller =
+    XMVectorGetX(XMVector2Length(XMVectorSubtract(XMLoadFloat2(&m_callerPlace), XMLoadFloat2(&_ship.flight.position))));
+  if (isWorking && m_story.caller == CallerState::Floating && toCaller < CALLER_REACH_UNITS)
+  {
+    if (Work(TAKE_SECONDS))
+    {
+      m_story.caller = CallerState::Aboard;
+      m_story.Learn(Word::Caller);
+    }
+    return;
+  }
+  if (isWorking && IsAtDock(_ship.flight))
+  {
+    if (Work(m_story.isPowered ? DOCK_SECONDS : GENERATOR_SECONDS))
+    {
+      m_story.isPowered = true;
+      m_isDocked = true;
+      _ship.flight.velocity = {};
+      _ship.burstSeconds = 0.0F;
+    }
+    return;
+  }
+  m_workFraction = 0.0F;
+}
+
+void StoryRun::StepInStation(const StoryCommand& _command) noexcept
+{
+  switch (_command.action)
+  {
+  case StoryAction::Leave:
+    m_isDocked = false;
+    return;
+  case StoryAction::Look:
+    if (static_cast<std::size_t>(_command.word) < THING_COUNT)
+    {
+      m_story.Learn(_command.word);
+    }
+    return;
+  case StoryAction::Ask:
+    if (m_story.Knows(_command.word))
+    {
+      m_story.Ask(_command.person, _command.word);
+    }
+    return;
+  case StoryAction::Give:
+    Give(_command.person);
+    return;
+  default:
+    return;
+  }
+}
+
+void StoryRun::Give(Person _person) noexcept
+{
+  if (m_story.caller != CallerState::Aboard || (_person != Person::Suri && _person != Person::Renn))
+  {
+    return;
+  }
+  m_story.caller = _person == Person::Suri ? CallerState::WithSuri : CallerState::WithRenn;
+  // Whoever gets it, Suri plays the first line that night.
+  m_story.lineCount = 1;
+  m_story.Learn(Word::FirstLine);
+}
+
+void StoryRun::LeaveCaller(const XMFLOAT2& _place) noexcept
+{
+  if (m_story.caller == CallerState::Nowhere)
+  {
+    m_story.caller = CallerState::Floating;
+    m_callerPlace = _place;
+  }
+}
+
+void StoryRun::Listen(std::span<const float> _distancesUnits, bool _isSilent) noexcept
+{
+  m_hearing = Hearing::Nothing;
+  m_listenFraction = 0.0F;
+  for (std::size_t i = 0; i < std::min(_distancesUnits.size(), VOICE_COUNT); ++i)
+  {
+    float& seconds = m_listenSeconds[i];
+    const bool canLearn = m_story.caller == CallerState::WithSuri && m_story.lineCount < LINE_COUNT;
+    if (seconds < 0.0F || !canLearn || _distancesUnits[i] > AUDIBLE_UNITS)
+    {
+      seconds = std::min(seconds, 0.0F);
+      continue;
+    }
+    if (_distancesUnits[i] > HEARD_UNITS || !_isSilent)
+    {
+      seconds = 0.0F;
+      m_hearing = std::max(m_hearing, _distancesUnits[i] > HEARD_UNITS ? Hearing::Far : Hearing::Disturbed);
+      continue;
+    }
+    seconds += TICK_SECONDS;
+    m_hearing = Hearing::Listening;
+    m_listenFraction = std::max(m_listenFraction, std::min(seconds / LISTEN_SECONDS, 1.0F));
+    if (seconds >= LISTEN_SECONDS)
+    {
+      seconds = -1.0F;
+      ++m_story.lineCount;
+    }
+  }
+}
+
+bool StoryRun::Call() noexcept
+{
+  if (m_story.caller != CallerState::WithRenn || m_callSeconds > 0.0F)
+  {
+    return false;
+  }
+  m_callSeconds = CALL_AGAIN_SECONDS;
+  return true;
+}
+
+} // namespace Game

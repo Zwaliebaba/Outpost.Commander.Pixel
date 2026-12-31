@@ -32,6 +32,9 @@
     <ClCompile Include="ProgressTests.cpp">
       <Filter>Flight</Filter>
     </ClCompile>
+    <ClCompile Include="StoryTests.cpp">
+      <Filter>Flight</Filter>
+    </ClCompile>
     <ClCompile Include="BattleWireTests.cpp">
       <Filter>Messages</Filter>
     </ClCompile>

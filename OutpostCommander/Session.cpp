@@ -7,8 +7,9 @@
 #include <format>
 #include <utility>
 
-Session::Session(const Game::Progress& _progress)
+Session::Session(const Game::Progress& _progress, const Game::Story& _story)
   : m_progress(_progress),
+    m_story(_story),
     m_clock(Game::TICKS_PER_SECOND)
 {
   PlayAlone(m_scenario);
@@ -20,7 +21,8 @@ void Session::Start(Place _place, std::unique_ptr<Neuron::Link> _link)
   m_problem.clear();
   m_link = std::make_unique<Neuron::DelayedLink>(std::move(_link));
   m_progress = m_client != nullptr ? m_client->Learned() : m_progress; // It goes along to every other game.
-  m_client = std::make_unique<Game::BattleClient>(m_progress);
+  m_story = m_client != nullptr ? m_client->Known() : m_story;
+  m_client = std::make_unique<Game::BattleClient>(m_progress, m_story);
   m_client->SetPrediction(m_isPredicting);
   ApplyTrouble();
 }
@@ -33,6 +35,14 @@ void Session::PlayAlone(Game::Scenario _scenario)
   m_server = std::make_unique<Game::BattleServer>(_scenario);
   m_server->Add(std::move(serverEnd));
   Start(Place::Alone, std::move(clientEnd));
+}
+
+void Session::StartStoryOver()
+{
+  m_progress = m_client->Learned();
+  m_story = {};
+  m_client.reset(); // Or what it knows would go along.
+  PlayAlone(Game::Scenario::Salvage);
 }
 
 void Session::BeServer()

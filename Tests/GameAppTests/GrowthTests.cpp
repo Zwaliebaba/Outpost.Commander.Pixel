@@ -122,7 +122,8 @@ public:
       while (server->Receive(message))
       {
         Game::Progress progress;
-        Assert::IsTrue(Game::ReadIntroduction(message, progress) && progress == Experienced()); // And no command before it.
+        Game::Story story;
+        Assert::IsTrue(Game::ReadIntroduction(message, progress, story) && progress == Experienced()); // And no command before it.
         ++introductionCount;
       }
     }

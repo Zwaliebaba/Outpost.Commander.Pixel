@@ -27,6 +27,7 @@
 | [23-Levels-and-Skills.md](23-Levels-and-Skills.md) | Levels, skills that improve through use, and Raiders with levels: the rules, what was measured, and what it costs |
 | [26-Abandoned-Station.md](26-Abandoned-Station.md) | The original mystery told with the mechanics of EverQuest: the station as a home with closed rooms, asking about words, and what happened to its people (full spoilers) |
 | [27-Part-2.md](27-Part-2.md) | Assignments 6 to 10: stranded, the way home, and talking without delay (full spoilers) |
+| [28-First-Evening.md](28-First-Evening.md) | The first evening of part 1 as it is built: the station, the crew, the words and the caller (spoilers for question 1) |
 | [ADR/](ADR/) | Engineering decisions, one file each |
 
 Where two documents disagree, the decision log comes first, then 11 and 12, then 08, then the rest.

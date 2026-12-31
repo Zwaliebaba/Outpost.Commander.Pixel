@@ -30,6 +30,9 @@
     <ClInclude Include="SalvageRun.h">
       <Filter>Battle</Filter>
     </ClInclude>
+    <ClInclude Include="StoryRun.h">
+      <Filter>Battle</Filter>
+    </ClInclude>
     <ClCompile Include="Raider.cpp">
       <Filter>Battle</Filter>
     </ClCompile>
@@ -40,6 +43,9 @@
       <Filter>Battle</Filter>
     </ClCompile>
     <ClCompile Include="SalvageRun.cpp">
+      <Filter>Battle</Filter>
+    </ClCompile>
+    <ClCompile Include="StoryRun.cpp">
       <Filter>Battle</Filter>
     </ClCompile>
   </ItemGroup>
