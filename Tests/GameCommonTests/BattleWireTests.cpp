@@ -57,6 +57,7 @@ public:
     packet.firstNumber = 77;
     packet.commands.resize(3);
     packet.commands[1].input.slideRight = true;
+    packet.commands[1].input.reverse = true;
     packet.commands[1].burst = true;
     packet.commands[2].aimPosition = {12.5F, -3.25F};
     packet.commands[2].restart = true;
@@ -69,6 +70,7 @@ public:
     Game::CommandPacket read;
     Assert::IsTrue(Game::ReadCommands(Game::WriteCommands(packet), read));
     Assert::IsTrue(read.firstNumber == 77 && read.commands.size() == 3);
+    Assert::IsTrue(read.commands[1].input.reverse && !read.commands[0].input.reverse);
     Assert::IsTrue(read.commands[1].input.slideRight && read.commands[1].burst && !read.commands[1].fire);
     Assert::IsTrue(read.commands[2].restart && !read.commands[2].burst);
     Assert::IsTrue(read.commands[2].work && !read.commands[2].drop && read.commands[0].drop && !read.commands[0].work);
