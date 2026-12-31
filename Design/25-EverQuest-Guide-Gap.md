@@ -116,7 +116,7 @@ The Cannon went up two points, Shields one. The back of the Warren is still too 
 
 | In the guide | Our plan | In the game | |
 |---|---|---|---|
-| Loot from ordinary enemies | **Our plans contradict each other**, see below | An explosion, and nothing | **Missing** |
+| Loot from ordinary enemies | Small parts, in a locker of their own (decided) | An explosion, and nothing | **Planned** |
 | Dividing the loot | Everybody gets their own find (decided) | The same | **Left out** |
 | Hunting, gathering, buying materials | Four materials: metal, ice, cells, relics | None | **Planned** |
 | Making things in steps | A workshop that builds from blueprints. No parts in between | None | **Planned** |
@@ -174,7 +174,7 @@ The rows are not equally heavy, so read the pattern and not the sum: of pages 2 
 
 The guide brings these out, and each needs an answer before the part it is about can be built.
 
-1. **Do ordinary Raiders leave something?** [22-EverQuest-Gap.md](22-EverQuest-Gap.md) wants a wreck with something in it from every Raider. The design for finds (PR 30) says that ordinary Raiders leave nothing, *or the junk is back*. The errand on page 2 of the guide rests on a fang.
+1. **Do ordinary Raiders leave something?** *Decided by Stefan on 31 December: yes, small parts, as advised here and under 2.* [22-EverQuest-Gap.md](22-EverQuest-Gap.md) wants a wreck with something in it from every Raider. The design for finds (PR 30) says that ordinary Raiders leave nothing, *or the junk is back*. The errand on page 2 of the guide rests on a fang.
    *My advice:* parts, but few kinds, and each wanted by a person or a recipe. Nothing exists only to be sold.
 2. **Where do parts go?** The decided hold has four places and each costs a quarter of your shield. That is right for a find and absurd for a fang.
    *My advice:* a small locker beside the hold, for parts, without a price in shield. The guide has the same split: weight and room are two problems.
@@ -222,7 +222,7 @@ Levels 1 to 5 and then the finds are decided, and stay first.
 ## To choose
 
 1. **Is step A the next thing to design, after the finds?** Or first what players do for each other?
-2. **Do ordinary Raiders leave parts?** Step A needs a yes. I would say yes, in a locker of their own.
+2. **Do ordinary Raiders leave parts?** *Decided on 31 December: yes, in a locker of their own.*
 3. **When you are alone, is Pim your party?** Not needed before step B.
 
 ## Sources

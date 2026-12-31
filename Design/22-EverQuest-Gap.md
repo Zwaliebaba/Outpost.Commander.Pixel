@@ -149,7 +149,7 @@ Three playtests in total. Each step has to pass its own checks first, and only t
 | Step | What | It passes when | You play to find out |
 |---|---|---|---|
 | **1. An enemy that stands and fights** | All four repairs together, a number at each hit, fleeing. The log and the reason for silence are in pull request 24 | See below | Is a fight with one Raider good? Is it calm or dull? |
-| **2. A reason to choose your fight** | Raiders that call each other unless a rock is in between. A Raider that flees brings its friend. The window says who will hear it. Every Raider leaves a wreck with something in it | Pilots that pull one at a time win clearly more than pilots that charge in. Fleeing Raiders are caught about half the time | Do you wait and plan before you press 1? |
+| **2. A reason to choose your fight** | Raiders that call each other unless a rock is in between. A Raider that flees brings its friend. The window says who will hear it. Every Raider leaves small parts, in a locker of their own (decided on 31 December, see [24-Finds-and-Fitting.md](24-Finds-and-Fitting.md)). Finds you can put on the ship do not come from them | Pilots that pull one at a time win clearly more than pilots that charge in. Fleeing Raiders are caught about half the time | Do you wait and plan before you press 1? |
 | **3. Others** | Threat by heat with two commanders, and asking about words | Works at 100 and 200 ms delay. Heat changes whom a Raider goes for | Is it better together? |
 
 **The checks of step 1**, for every kind of Raider alone and with five simulated players: half a second and 0.8 seconds, each with and without abilities, and the old pilot.
