@@ -27,7 +27,7 @@ float TeachingFactor(int _levelsAbove) noexcept
   };
   constexpr std::array<Step, 5> STEPS{{{3, 1.5F}, {1, 1.2F}, {0, 1.0F}, {-2, 0.8F}, {-4, 0.5F}}};
   constexpr float FAR_BELOW = 0.1F;
-  const auto* const step = std::ranges::find_if(STEPS, [_levelsAbove](const Step& _step) { return _levelsAbove >= _step.fromLevelsAbove; });
+  const auto step = std::ranges::find_if(STEPS, [_levelsAbove](const Step& _step) { return _levelsAbove >= _step.fromLevelsAbove; });
   return step != STEPS.end() ? step->factor : FAR_BELOW;
 }
 

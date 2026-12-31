@@ -7,8 +7,10 @@
 
 #include <fstream>
 #include <iterator>
+#include <optional>
 #include <string>
 #include <system_error>
+#include <vector>
 
 CommanderFile::CommanderFile()
 {

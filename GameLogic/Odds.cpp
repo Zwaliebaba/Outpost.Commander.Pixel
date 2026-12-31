@@ -27,7 +27,7 @@ Odds OddsAgainst(const Raider& _raider, const CombatShip& _ship) noexcept
     Odds odds;
   };
   constexpr std::array<Step, 4> STEPS{{{-2.5F, Odds::Easy}, {-0.5F, Odds::Good}, {2.5F, Odds::Even}, {4.5F, Odds::Bad}}};
-  const auto* const step = std::ranges::find_if(STEPS, [levelsAbove](const Step& _step) { return levelsAbove < _step.belowLevels; });
+  const auto step = std::ranges::find_if(STEPS, [levelsAbove](const Step& _step) { return levelsAbove < _step.belowLevels; });
   return step != STEPS.end() ? step->odds : Odds::LeaveNow;
 }
 
