@@ -2,6 +2,8 @@
 
 Status: 31 December 2026. **Analysis and proposal. Nothing here is decided, and nothing is built from it.** Stefan wrote a five-page guide to classic EverQuest, which follows one party from Qeynos to the gnolls of Blackburrow and back. This document turns that trip into one of ours, and compares it with what we planned and what is coded.
 
+**The story has moved on since.** [26-Abandoned-Station.md](26-Abandoned-Station.md) took over the Warren and the caller, and gave them another reason: finding the crew. Where the two differ, 26 is right. The errand with Marrow and Captain Vos below is only an example, and the comparison is with the game and the plans before 26.
+
 [22-EverQuest-Gap.md](22-EverQuest-Gap.md) compared the *fight*. This compares everything around it, and repeats the fight only where the guide adds something.
 
 *Coded* means `main` plus levels 1 to 5 in [pull request 29](https://github.com/Zwaliebaba/Outpost.Commander.Pixel/pull/29). *Planned* includes the settled fight in [27](https://github.com/Zwaliebaba/Outpost.Commander.Pixel/pull/27) and carrying finds in [30](https://github.com/Zwaliebaba/Outpost.Commander.Pixel/pull/30). All three were open when this was written.

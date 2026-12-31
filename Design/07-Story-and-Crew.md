@@ -1,10 +1,10 @@
 # Story and crew
 
-Status: 30 December 2026. **Decided by Stefan:** Farshield, the lost outpost, the evil Raiders, an old race the player does not know exists, the unknown device found after several assignments, the jump to a completely different part of the galaxy where you are stranded for a while, Halden as a prisoner who kept the device's secret, a length of 10 to 15 hours, and the old race's fate staying a mystery. Everything marked *proposed* is an addition. All names are provisional. **This document contains the whole plot.**
+Status: 30 December 2026. **Decided by Stefan:** Farshield, the lost outpost, the evil Raiders, an old race the player does not know exists, the unknown device found after several assignments, the jump to a completely different part of the galaxy where you are stranded for a while, Halden as a prisoner of the Raiders, a length of 10 to 15 hours, and the old race's fate staying a mystery. Everything marked *proposed* is an addition. All names are provisional. **This document contains the whole plot.**
 
 ## The story in short
 
-You command for Farshield, the military organisation that protects Earth. Your order is to recover an outpost that was abandoned long ago, for reasons nobody knows. It turns out the Raiders raided it, and they are preparing an attack on Earth. You rebuild the outpost, assignment by assignment, and take the fight to them.
+You command for Farshield, the military organisation that protects Earth. Your order is to recover an outpost that went silent ten months ago, for reasons nobody knows. It turns out the Raiders raided it and took its people. They were beaten by Earth once, and are getting strong enough to try again. You rebuild the outpost, assignment by assignment, and take the fight to them.
 
 Then you find a device nobody recognises. It looks as if you could travel with it, but you are not sure. You try it, and the stars around you are the wrong stars.
 
@@ -23,7 +23,7 @@ What is ours: you do not only have a ship, you have a **home** that you built yo
 ## Rules for the mystery
 
 1. **The player does not know there is anything to look for.** Before the device there is not a single mention of an old race: no legend, no strange ruins, no hints from the crew.
-2. **Nothing before it is a lie.** On a second playthrough a few things look different, such as what exactly the Raiders carried away from the outpost.
+2. **Nothing before it is a lie.** On a second playthrough a few things look different, such as what stood beside the furnace of the Raiders.
 3. **Their fate stays open.** Each find supports at least two explanations, and the crew disagrees about them. The game never confirms who is right.
 4. **What the devices do is learned by using them.** No text explains it.
 
@@ -37,7 +37,7 @@ That fulfils the second rule of the mystery without giving anything away early. 
 
 ## Part 1: the outpost *(assignments proposed)*
 
-Worked out in full in [10-Part-1.md](10-Part-1.md).
+Worked out in full in [10-Part-1.md](10-Part-1.md), which has been rewritten since and is right where this table differs: the Raiders want Earth and the station was only in their way, they took its people for what they know. The crew is alive and still missing when you jump.
 
 | # | Assignment | What it brings |
 |---|---|---|
@@ -45,9 +45,9 @@ Worked out in full in [10-Part-1.md](10-Part-1.md).
 | 2 | **Escort the supply ship** | People, parts and months-old news from Earth |
 | 3 | **Find the missing courier.** The last commander, Halden, sent a warning that never arrived | Proof that it was the Raiders, and the start of the hunt for them |
 | 4 | **Break the blockade.** The Raiders cut off your supply route | The first large battle, and a captured Raider chart |
-| 5 | **The Raider outpost.** Open to attack since you found it, and won by knowing its weaknesses | Their plans for Earth. And in the deepest hold, under guard, the device they took from your outpost |
+| 5 | **The Raider outpost.** Open to attack since you found it, and won by knowing its weaknesses | Their plans for Earth. And on the scrap heap, a device they take for metal |
 
-This answers the question from the first minute, why anyone would raid this place, with a new and better question. The Raiders never managed to make it work.
+This answers the question from the first minute, why anyone would raid this place. It was on the way to Earth. And it leaves a new one: where is the crew?
 
 ## The turning point: the device *(steps proposed)*
 
@@ -59,13 +59,15 @@ The laboratory connects the power first, so each of the three works in any order
 - **Compare its markings.** Suri recognises a star chart, but none of the stars is on any map.
 - **Send a probe through.** It is gone for three seconds. When it returns it is warm, as if a sun had shone on it, and its only photo shows a sky nobody knows.
 
-The crew argues. Ines wants to bury it. Renn wants to use it as a weapon. You decide who comes along, what you take in the hold and who commands the outpost while you are gone. Then you fly in, and **you do not know whether there is a way back**.
+The crew argues. Ines wants to bury it. Renn wants to use it as a weapon. You decide who comes along, what you take in the hold and who commands the outpost while you are gone. Then you fly in, and **you do not know whether there is a way back**. Why you go is worked out in [10-Part-1.md](10-Part-1.md#the-device-and-the-jump).
 
 *How it works, for the makers only:* a device connects to the last place it was set to and stays open for a few seconds. Something small comes back before it closes. A ship uses up all its power, so it closes behind you and must be charged and set again on the far side. The player learns this in assignment 10 by doing it, and can then see that the probe had already shown it.
 
 This is the best moment in the game, so nothing may give it away: not the trailer, not the map screen, not an empty slot in the menu.
 
 ## Part 2: the wrong stars *(proposed)*
+
+**The table is the older outline.** The new version, in which you come home earlier, is in [27-Part-2.md](27-Part-2.md), and that one is right where they differ.
 
 | # | Assignment | What it brings |
 |---|---|---|
@@ -129,7 +131,7 @@ You control only the ship, so these five carry the Fantasy. Each runs a station,
 | **Old Marrow**, quartermaster | Cargo | To be left in peace | Says he has never been here before | Is none of our business |
 | **Pim**, cadet, arrives with the supply ship | Escorts | To fly | Thinks courage is enough | Went somewhere better |
 
-Marrow served here under Halden. An attentive player notices long before he admits it.
+Marrow served here under Halden. An attentive player notices long before he admits it. **Halden**, freed in part 3 with the rest of the crew, is the sixth voice.
 
 **How they speak.** One or two lines at a time, during flight, never while the player has to react within a second. They comment on what the player really did, and they can disagree about a signal so the player finds out who was right.
 
