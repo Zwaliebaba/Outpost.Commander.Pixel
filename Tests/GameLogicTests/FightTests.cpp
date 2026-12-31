@@ -2,6 +2,7 @@
 
 #include "Abilities.h"
 #include "Battle.h"
+#include "Newcomer.h"
 #include "Pilot.h"
 #include "RandomSequence.h"
 
@@ -50,6 +51,68 @@ Result PlayFights(KeyStyle _style, std::uint32_t _count)
     result.wonCount += state.outcome == Game::Outcome::Won ? 1 : 0;
     result.seconds += state.elapsedSeconds;
   }
+  return result;
+}
+
+/// How fights go for somebody who plays for the first time.
+struct NewcomerResult
+{
+  int wonCount = 0;
+  float canFireFraction = 0.0F;      // From the first hit on a Raider until it is gone, except while it flees.
+  float medianSilenceSeconds = 0.0F; // The longest one of each fight.
+};
+
+NewcomerResult PlayAsNewcomer(std::optional<std::size_t> _onlyRaider, float _reactionSeconds, bool _usesAbilities, std::uint32_t _count)
+{
+  constexpr std::uint32_t LIMIT_TICKS = 240 * Game::TICKS_PER_SECOND;
+  const std::vector<Game::Rock> rocks = Game::BuildRockField();
+  NewcomerResult result;
+  std::uint32_t fightingTicks = 0;
+  std::uint32_t canFireTicks = 0;
+  std::vector<float> silences;
+  for (std::uint32_t i = 0; i < _count; ++i)
+  {
+    Game::Battle battle(Game::Scenario::FightOnly, _onlyRaider);
+    Assert::IsTrue(battle.Join().has_value());
+    Newcomer newcomer(i + 11, _reactionSeconds, _usesAbilities);
+    std::array<bool, Game::RAIDER_COUNT> isFighting{};
+    float silentSeconds = 0.0F;
+    float longestSeconds = 0.0F;
+    Game::BattleSnapshot state = battle.Snapshot(0);
+    for (std::uint32_t tick = 0; tick < LIMIT_TICKS && state.outcome <= Game::Outcome::Fighting; ++tick)
+    {
+      const Game::BattleCommand command = newcomer.Decide(state, rocks);
+      battle.Step(Commands{command});
+      state = battle.Snapshot(0);
+      if (command.targetIndex >= Game::RAIDER_COUNT)
+      {
+        continue;
+      }
+      const Game::Contact& target = state.contacts[command.targetIndex];
+      bool& isEngaged = isFighting[command.targetIndex];
+      isEngaged = isEngaged || target.sinceHitSeconds < 1.0F;
+      if (!isEngaged || target.isFleeing || target.state == Game::ContactState::Destroyed)
+      {
+        silentSeconds = 0.0F;
+        continue;
+      }
+      std::optional<Game::AimTarget> aim;
+      if (target.state == Game::ContactState::Seen)
+      {
+        aim = {.position = target.position, .velocity = target.velocity};
+      }
+      const bool canFire = Game::FindTargetProblem(state.ship, aim) == Game::TargetProblem::None;
+      ++fightingTicks;
+      canFireTicks += canFire ? 1 : 0;
+      silentSeconds = canFire ? 0.0F : silentSeconds + Game::TICK_SECONDS;
+      longestSeconds = std::max(longestSeconds, silentSeconds);
+    }
+    result.wonCount += state.outcome == Game::Outcome::Won ? 1 : 0;
+    silences.push_back(longestSeconds);
+  }
+  std::ranges::sort(silences);
+  result.medianSilenceSeconds = silences[silences.size() / 2];
+  result.canFireFraction = static_cast<float>(canFireTicks) / static_cast<float>(std::max(fightingTicks, 1U));
   return result;
 }
 
@@ -102,9 +165,39 @@ public:
     const Result pressesAll = PlayFights(KeyStyle::PressesAll, FIGHTS);
     const Result onlyAttack = PlayFights(KeyStyle::OnlyAttack, FIGHTS);
     Assert::IsTrue(chooses.wonCount >= 21);
-    Assert::IsTrue(chooses.wonCount > onlyAttack.wonCount);
+    // A pilot that never makes a mistake also wins with the attack alone, but slowly. For whether a person does, see the Newcomer.
+    Assert::IsTrue(chooses.seconds * 2.5F < onlyAttack.seconds);
+    Assert::IsTrue(chooses.hitCount < onlyAttack.hitCount);
     Assert::IsTrue(chooses.seconds * 1.2F < pressesAll.seconds);
     Assert::IsTrue(chooses.hitCount * 2 < pressesAll.hitCount);
+  }
+
+  TEST_METHOD(SomebodyWhoPlaysForTheFirstTimeCanAttack)
+  {
+    // The Pilot could, and the first person who played it could not. Each kind of Raider alone, and all three.
+    constexpr std::uint32_t FIGHTS = 8;
+    constexpr std::array<std::optional<std::size_t>, 3> RAIDERS{0, 1, std::nullopt};
+    for (const std::optional<std::size_t> raider : RAIDERS)
+    {
+      for (const float reactionSeconds : {0.5F, 0.8F})
+      {
+        for (const bool usesAbilities : {false, true})
+        {
+          const NewcomerResult result = PlayAsNewcomer(raider, reactionSeconds, usesAbilities, FIGHTS);
+          Assert::IsTrue(result.canFireFraction > 0.75F);
+          Assert::IsTrue(result.medianSilenceSeconds < 3.0F);
+          Assert::IsTrue(!usesAbilities || result.wonCount == static_cast<int>(FIGHTS));
+        }
+      }
+    }
+  }
+
+  TEST_METHOD(TheAutomaticAttackAloneIsNotEnoughAgainstAllThree)
+  {
+    constexpr std::uint32_t FIGHTS = 24;
+    const int wonCount =
+      PlayAsNewcomer(std::nullopt, 0.5F, false, FIGHTS).wonCount + PlayAsNewcomer(std::nullopt, 0.8F, false, FIGHTS).wonCount;
+    Assert::IsTrue(wonCount > 4 && wonCount < 36);
   }
 
   TEST_METHOD(AJamStopsAVolleyAndOpensTheRaider)

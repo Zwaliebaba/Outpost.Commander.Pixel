@@ -239,6 +239,8 @@ void BattleView::Follow(const BattleSnapshot& _state, const XMINT2& _mousePixel,
   m_shake = {WholePixel(std::sin(_state.ship.sinceHurtSeconds * 95.0F) * shake),
              WholePixel(std::cos(_state.ship.sinceHurtSeconds * 70.0F) * shake)};
 
+  NoteHits(_state, _frameSeconds);
+
   // Whatever is said stays long enough to be read.
   constexpr float CALLOUT_SECONDS = 1.4F;
   m_calloutSeconds -= _frameSeconds;
@@ -292,6 +294,7 @@ std::span<const Neuron::Sprite> BattleView::Build(const BattleSnapshot& _state, 
   {
     AddContact(_state, i);
   }
+  AddHitNumbers();
   AddPlaces(_state);
   AddWork(_state);
   AddPreparations(_state);
@@ -824,6 +827,42 @@ void BattleView::AddContact(const BattleSnapshot& _state, std::size_t _index)
   AddNotice(contact, {place.x - HALF, place.y + HALF + 2}, _state.elapsedSeconds);
   AddBar({place.x - HALF, top}, BAR_WIDTH, 3, EMPTY_BAR_COLOR);
   AddBar({place.x - HALF, top}, WholePixel(contact.hullFraction * static_cast<float>(BAR_WIDTH)), 3, ENEMY_COLOR);
+}
+
+void BattleView::NoteHits(const BattleSnapshot& _state, float _frameSeconds)
+{
+  constexpr float NUMBER_SECONDS = 0.9F;
+  for (HitNumber& number : m_hitNumbers)
+  {
+    number.ageSeconds += _frameSeconds;
+  }
+  std::erase_if(m_hitNumbers, [](const HitNumber& _number) { return _number.ageSeconds > NUMBER_SECONDS; });
+  for (std::size_t i = 0; i < RAIDER_COUNT; ++i)
+  {
+    const Contact& now = _state.contacts[i];
+    const Contact& before = m_contactsBefore[i];
+    const bool isDestroyed = now.state == ContactState::Destroyed;
+    // What burns loses hull all the time. Only a hit starts the clock again.
+    const bool isHit = now.state == ContactState::Seen && now.sinceHitSeconds < before.sinceHitSeconds;
+    const float lost = (before.hullFraction - (isDestroyed ? 0.0F : now.hullFraction)) * FullHullOf(before.kind);
+    if (before.state == ContactState::Seen && (isHit || isDestroyed) && lost >= 1.0F)
+    {
+      m_hitNumbers.push_back({.position = before.position, .damage = WholePixel(lost)});
+    }
+    m_contactsBefore[i] = now;
+  }
+}
+
+void BattleView::AddHitNumbers()
+{
+  constexpr float RISE_PIXELS_PER_SECOND = 26.0F;
+  constexpr std::int32_t BESIDE = 14;
+  for (const HitNumber& number : m_hitNumbers)
+  {
+    const XMINT2 place = OnScreen(number.position);
+    const std::int32_t rise = WholePixel(number.ageSeconds * RISE_PIXELS_PER_SECOND);
+    AddText(m_large, std::format("{}", number.damage), {place.x + BESIDE, place.y - 6 - rise}, QUEST_COLOR);
+  }
 }
 
 void BattleView::AddNotice(const Contact& _contact, const XMINT2& _place, float _elapsedSeconds)

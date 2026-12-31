@@ -94,6 +94,8 @@ void StepShipFlight(CombatShip& _ship, const BattleCommand& _command, std::span<
 {
   constexpr float TOO_CLOSE_UNITS = 6.0F; // The place is the ship itself, which says nothing about a direction.
   FlightInput input = _command.input;
+  // Without a key it stands still within a second. A fight needs a ship that keeps something in front of it.
+  input.brake = input.brake || !(input.thrust || input.reverse || input.slideLeft || input.slideRight);
   if (_command.work)
   {
     input = {.brake = true};

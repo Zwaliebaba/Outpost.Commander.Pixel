@@ -26,6 +26,12 @@ enum class RaiderKind : std::uint8_t
 
 inline constexpr std::size_t RAIDER_KIND_COUNT = 3; // With Unknown.
 
+/// The hull of a whole one. Nothing misses, and the action bar needs time to play its part.
+[[nodiscard]] constexpr float FullHullOf(RaiderKind _kind) noexcept
+{
+  return _kind == RaiderKind::Ram ? 480.0F : 300.0F;
+}
+
 /// How much the commander knows about a Raider.
 enum class ContactState : std::uint8_t
 {
@@ -86,7 +92,8 @@ struct Contact
   float headingRadians = 0.0F;
   float hullFraction = 0.0F;
   bool isThrusting = false;
-  bool isOpen = false; // It has just attacked and cannot do anything. Every hit counts for more.
+  bool isOpen = false;    // It has just attacked and cannot do anything. Every hit counts for more.
+  bool isFleeing = false; // Badly damaged. It turns back after a while.
   float sinceHitSeconds = 1000.0F;
   float castFraction = 0.0F; // How far it is with an attack that can be jammed. 0 when it prepares none.
   float burnSeconds = 0.0F;  // How long the burner still burns on it.

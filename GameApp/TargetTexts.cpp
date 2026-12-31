@@ -32,7 +32,7 @@ Tone ToneOf(Odds _odds) noexcept
 
 std::string_view WeaknessOf(RaiderKind _kind) noexcept
 {
-  return _kind == RaiderKind::Ram ? "Armored in front" : "Lies open after its shots";
+  return _kind == RaiderKind::Ram ? "Open after its charge" : "Lies open after its shots";
 }
 
 /// The traits that are known, such as "Warm, under power".
@@ -182,7 +182,7 @@ std::optional<TargetText> DescribeSelected(const BattleSnapshot& _state, const S
 
 std::string_view AdviceAgainst(RaiderKind _kind) noexcept
 {
-  return _kind == RaiderKind::Ram ? "Renn: Its nose is armor. Get beside it" : "Renn: Let it shoot. Then it lies open";
+  return _kind == RaiderKind::Ram ? "Renn: Out of the red. Then it lies open" : "Renn: Let it shoot. Then it lies open";
 }
 
 } // namespace Game

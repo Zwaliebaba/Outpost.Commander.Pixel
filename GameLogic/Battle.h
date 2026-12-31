@@ -22,7 +22,8 @@ namespace Game
 class Battle
 {
 public:
-  explicit Battle(Scenario _scenario = Scenario::Salvage);
+  /// With only one of the Raiders, by its number, to look at how one kind fights.
+  explicit Battle(Scenario _scenario = Scenario::Salvage, std::optional<std::size_t> _onlyRaider = std::nullopt);
 
   /// Gives a new commander a ship. Returns their place in the list of commands, or nothing when the fight is full.
   [[nodiscard]] std::optional<std::size_t> Join();
@@ -101,6 +102,7 @@ private:
 
   std::vector<Rock> m_rocks;
   Scenario m_scenario;
+  std::optional<std::size_t> m_onlyRaider;
   std::vector<Raider> m_raiders; // Those that came so far, always in the same order.
   std::array<Commander, MAX_COMMANDERS> m_commanders{};
   std::vector<LiveShot> m_shots;

@@ -37,13 +37,12 @@ constexpr XMFLOAT2 LURKER_START{-190.0F, 330.0F};
 constexpr XMFLOAT2 SECOND_LURKER_START{-420.0F, -300.0F};
 
 constexpr float LANCE_PUSH_UNITS_PER_SECOND = 90.0F;
-constexpr float ARMOR_GLANCE = 0.25F; // What a cannon shot still does on armor.
-constexpr float OPEN_FACTOR = 1.6F;   // What a hit on an open Raider counts for.
+constexpr float OPEN_FACTOR = 1.6F; // What a hit on an open Raider counts for.
 constexpr float SHOT_RADIUS_UNITS = 5.0F;
 
-constexpr float RAIDER_SHOT_DAMAGE = 10.0F; // It follows its target.
+constexpr float RAIDER_SHOT_DAMAGE = 6.0F; // It follows its target.
 constexpr float RAIDER_SHOT_SECONDS = 1.3F;
-constexpr float RAM_DAMAGE = 45.0F;
+constexpr float RAM_DAMAGE = 18.0F;
 constexpr float DAZED_AFTER_HIT_SECONDS = 1.5F;
 // Two attacks may overlap, but never begin together. Otherwise no answer is right.
 constexpr std::ptrdiff_t ATTACKERS_AT_ONCE = 2;
@@ -96,9 +95,10 @@ bool IsHiddenAtDock(const CombatShip& _ship) noexcept
 
 } // namespace
 
-Battle::Battle(Scenario _scenario)
+Battle::Battle(Scenario _scenario, std::optional<std::size_t> _onlyRaider)
   : m_rocks(BuildRockField()),
-    m_scenario(_scenario)
+    m_scenario(_scenario),
+    m_onlyRaider(_onlyRaider)
 {
   Restart();
 }
@@ -139,6 +139,13 @@ void Battle::Restart()
   {
     m_raiders.emplace_back(RaiderKind::Ram, RAM_START);
     CallLurkers();
+  }
+  for (std::size_t i = 0; m_onlyRaider.has_value() && i < m_raiders.size(); ++i)
+  {
+    if (i != *m_onlyRaider)
+    {
+      m_raiders[i].Hurt(m_raiders[i].Hull(), {});
+    }
   }
   m_shots.clear();
   m_bursts.clear();
@@ -497,7 +504,9 @@ void Battle::UpdateTracks(Commander& _commander) const noexcept
     const bool isScanned =
       _commander.ship.hasScanner && distance < SCANNER_UNITS &&
       std::abs(TurnTowards(_commander.ship.flight.headingRadians, XMVectorSubtract(there, here))) < SCANNER_HALF_ARC_RADIANS;
-    const bool isInSight = rock == nullptr && (isScanned || distance < (raider.IsCold() ? SEEN_COLD_UNITS : SEEN_HOT_UNITS));
+    // Whoever is in a fight is not hiding, also when its engine is off for a moment.
+    const bool isQuiet = raider.IsCold() && raider.NoticeFraction() < 1.0F;
+    const bool isInSight = rock == nullptr && (isScanned || distance < (isQuiet ? SEEN_COLD_UNITS : SEEN_HOT_UNITS));
     if (isInSight)
     {
       track.state = ContactState::Seen;
@@ -609,12 +618,9 @@ bool Battle::Hit(const LiveShot& _live)
     {
       continue;
     }
-    // Where the shot came from decides about armor, not where it ended up.
-    const XMVECTOR source = XMVectorSubtract(position, XMLoadFloat2(&shot.velocity));
-    const bool isGlancing = shot.kind == ShotKind::Cannon && raider.IsArmoredAgainst(source);
-    const float factor = (isGlancing ? ARMOR_GLANCE : 1.0F) * (raider.IsOpen() ? OPEN_FACTOR : 1.0F);
+    const float factor = raider.IsOpen() ? OPEN_FACTOR : 1.0F; // From every side the same. It keeps its front to whoever fights it.
     const bool isHeavy = shot.kind != ShotKind::Cannon;
-    m_bursts.push_back({shot.position, isGlancing ? SPARK_UNITS : HIT_UNITS * (isHeavy ? 2.0F : 1.0F), 0.0F});
+    m_bursts.push_back({shot.position, HIT_UNITS * (isHeavy ? 2.0F : 1.0F), 0.0F});
     if (shot.kind == ShotKind::Burner)
     {
       raider.Ignite();
@@ -729,6 +735,7 @@ BattleSnapshot Battle::Snapshot(std::size_t _index) const
       contact.hullFraction = raider.HullFraction();
       contact.isThrusting = raider.Ship().isThrusting;
       contact.isOpen = raider.IsOpen();
+      contact.isFleeing = raider.IsFleeing();
       contact.sinceHitSeconds = raider.SinceHitSeconds();
       contact.castFraction = raider.CastFraction();
       contact.burnSeconds = raider.BurnSeconds();
