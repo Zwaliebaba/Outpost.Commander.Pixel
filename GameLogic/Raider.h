@@ -38,6 +38,8 @@ public:
 
   /// Takes damage and remembers where it came from.
   void Hurt(float _damage, const DirectX::XMFLOAT2& _shooter) noexcept;
+  /// Something happened there, and it goes to look.
+  void Hear(const DirectX::XMFLOAT2& _place) noexcept;
   /// Whatever it was doing, it is open now.
   void Daze(float _seconds) noexcept;
   /// A heavy hit moves it, unless it is attacking: a mark must stay true.

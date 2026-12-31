@@ -77,6 +77,7 @@
     </ClCompile>
     <ClCompile Include="FlightModel.cpp" />
     <ClCompile Include="RockField.cpp" />
+    <ClCompile Include="Salvage.cpp" />
     <ClCompile Include="BattleWire.cpp" />
     <ClCompile Include="Prediction.cpp" />
     <ClCompile Include="CombatShip.cpp" />
@@ -86,6 +87,7 @@
     <ClInclude Include="pch.h" />
     <ClInclude Include="FlightModel.h" />
     <ClInclude Include="RockField.h" />
+    <ClInclude Include="Salvage.h" />
     <ClInclude Include="BattleMessages.h" />
     <ClInclude Include="BattleWire.h" />
     <ClInclude Include="Prediction.h" />

@@ -4,6 +4,7 @@
 #include "CombatShip.h"
 #include "Raider.h"
 #include "RockField.h"
+#include "SalvageRun.h"
 
 #include <DirectXMath.h>
 
@@ -16,11 +17,12 @@
 namespace Game
 {
 
-/// The fight of the first test: up to four commanders and three Raiders between the rocks.
+/// The first test: up to four commanders between the rocks, a wreck to empty, and three Raiders. One comes when the first find is taken,
+/// the other two when it is fitted. Without the salvage, all three are there from the start.
 class Battle
 {
 public:
-  Battle();
+  explicit Battle(Scenario _scenario = Scenario::Salvage);
 
   /// Gives a new commander a ship. Returns their place in the list of commands, or nothing when the fight is full.
   [[nodiscard]] std::optional<std::size_t> Join();
@@ -44,6 +46,7 @@ private:
   struct Commander
   {
     CombatShip ship;
+    SalvageRun salvage;
     std::array<Track, RAIDER_COUNT> tracks{};
     bool isPresent = false; // Somebody sits here.
     bool isLost = false;
@@ -63,6 +66,10 @@ private:
   void AnswerRestart(std::size_t _index);
   void GiveNewShip(std::size_t _index);
   void EndIfOver();
+  /// The cable, the bench, and which Raiders that calls.
+  void StepSalvage(std::size_t _index, const BattleCommand& _command);
+  void CallRam(const DirectX::XMFLOAT2& _place);
+  void CallLurkers();
   void StepGuns(std::size_t _index, const BattleCommand& _command);
   /// The Raider in sight that is nearest to a place, or RAIDER_COUNT.
   [[nodiscard]] std::size_t NearestSeen(const Commander& _commander, const DirectX::XMFLOAT2& _place) const noexcept;
@@ -85,7 +92,8 @@ private:
   }
 
   std::vector<Rock> m_rocks;
-  std::vector<Raider> m_raiders;
+  Scenario m_scenario;
+  std::vector<Raider> m_raiders; // Those that came so far, always in the same order.
   std::array<Commander, MAX_COMMANDERS> m_commanders{};
   std::vector<LiveShot> m_shots;
   std::vector<Burst> m_bursts;

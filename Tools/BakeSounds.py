@@ -74,6 +74,18 @@ def attack_warning():
     return np.concatenate([beep, np.zeros(int(0.04 * RATE)), beep])
 
 
+def clank(pitch, seed):
+    """Metal that locks onto metal."""
+    ring = sum(sweep(0.5, pitch * k, pitch * k) / k for k in (1, 2.76, 5.4))
+    return (ring + noise(0.5, 800, 9000, seed) * 0.8 * fall(0.5, 25)) * fall(0.5, 7)
+
+
+def fitted():
+    # Two clanks, and then a hum that rises: it has power.
+    hum = sweep(0.9, 110, 440, soft_square) * 0.5 * np.minimum(seconds(0.9) / 0.3, 1) * fall(0.9, 2)
+    return np.concatenate([clank(300, 14)[: int(0.22 * RATE)], clank(380, 15)[: int(0.3 * RATE)], hum])
+
+
 SOUNDS = {
     "SpaceBackground": space_background,
     "Engine": engine,
@@ -88,6 +100,8 @@ SOUNDS = {
     "ShipHit": lambda: (sweep(0.35, 130, 42) + noise(0.35, 30, 500, 10, -0.7) * 0.6) * fall(0.35, 5),
     "Impact": lambda: (noise(0.14, 700, 8000, 11, -0.4) + sweep(0.14, 600, 150) * 0.4) * fall(0.14, 6),
     "Explosion": lambda: (noise(1.4, 25, 2200, 12, -0.9) + sweep(1.4, 80, 28) * 0.5) * fall(1.4, 5),
+    "Taken": lambda: clank(240, 13),
+    "Fitted": fitted,
 }
 
 

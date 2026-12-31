@@ -60,6 +60,13 @@ private:
   /// Points at a place outside the picture, with its name. Returns true, and draws nothing, when the place is inside.
   bool AddEdgeArrow(const DirectX::XMINT2& _place, std::string_view _name, Neuron::Tint _tint);
   void AddContact(const BattleSnapshot& _state, std::size_t _index);
+  /// The dock, the signal and the finds: their names, or arrows to them.
+  void AddPlaces(const BattleSnapshot& _state);
+  void AddDockLights(const BattleSnapshot& _state);
+  /// How far to the side the focused scanner looks.
+  void AddScannerArc(const BattleSnapshot& _state);
+  /// What the key F does here, how far it is, and what the find in front of the ship is good for.
+  void AddWork(const BattleSnapshot& _state);
   void AddShipBars(const BattleSnapshot& _state);
   /// The crosshair, and around it everything about the guns. The eyes are there already.
   void AddPointer(const BattleSnapshot& _state, const DirectX::XMINT2& _pixel);
@@ -78,7 +85,8 @@ private:
   DirectX::XMFLOAT2 m_lead{}; // How far the camera looks from the ship towards the mouse, in pixels.
   DirectX::XMINT2 m_shake{};  // Moves the world for a moment after a hit, but not the aim.
   std::vector<std::string> m_notes;
-  std::string_view m_callout; // What the crew says.
+  std::vector<DirectX::XMINT2> m_arrowNames; // Where the names beside the arrows of this frame are.
+  std::string_view m_callout;                // What the crew says.
   float m_calloutSeconds = 0.0F;
 };
 

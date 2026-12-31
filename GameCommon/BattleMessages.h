@@ -2,6 +2,7 @@
 
 #include "CombatShip.h"
 #include "FlightModel.h"
+#include "Salvage.h"
 
 #include <DirectXMath.h>
 
@@ -83,11 +84,14 @@ struct Friend
   float headingRadians = 0.0F;
   float hullFraction = 0.0F;
   bool isThrusting = false;
+  bool hasScanner = false;
+  bool hasRadiator = false;
 };
 
 /// Everything the server tells one commander about one moment. The client draws this and decides nothing.
 struct BattleSnapshot
 {
+  Scenario scenario = Scenario::Salvage;
   Outcome outcome = Outcome::Waiting;
   float elapsedSeconds = 0.0F;
 
@@ -96,6 +100,8 @@ struct BattleSnapshot
 
   std::array<Contact, RAIDER_COUNT> contacts{};
   std::vector<Friend> friends;
+  FindList finds{};
+  float workFraction = 0.0F; // How far the cable or the bench is.
 
   std::vector<DangerMark> marks;
   std::vector<Shot> shots;

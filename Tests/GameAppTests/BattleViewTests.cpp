@@ -3,6 +3,7 @@
 #include "BattleView.h"
 #include "FrameCapture.h"
 #include "GameTextures.h"
+#include "SalvageTexts.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -106,6 +107,33 @@ public:
     Assert::IsTrue(view.Build(state, {}).size() > emptyCount);
     state.contacts[1].state = Game::ContactState::Unknown;
     Assert::AreEqual(emptyCount, view.Build(state, {}).size());
+  }
+
+  TEST_METHOD(EveryTextOfTheSalvageFitsOnTheScreen)
+  {
+    constexpr std::size_t PANEL_CHARACTERS = 380 / 6;
+    for (const Game::FindKind kind : {Game::FindKind::Scanner, Game::FindKind::Radiator})
+    {
+      const Game::FindText& text = Game::TextOf(kind);
+      Assert::IsTrue(!text.name.empty() && text.gain.size() <= PANEL_CHARACTERS && text.cost.size() <= PANEL_CHARACTERS);
+    }
+  }
+
+  TEST_METHOD(ThePromptFollowsWhatTheKeyWouldDo)
+  {
+    Game::BattleSnapshot state;
+    state.outcome = Game::Outcome::Fighting;
+    Assert::IsTrue(Game::WorkPrompt(state).empty());
+    state.ship.flight.position = Game::FIND_PLACES[0];
+    Assert::IsTrue(Game::WorkPrompt(state).empty()); // Nobody has seen it yet.
+    state.finds[0] = {.state = Game::FindState::Floating, .position = Game::FIND_PLACES[0]};
+    Assert::IsTrue(Game::WorkPrompt(state) == "HOLD F: TAKE IT");
+    Assert::IsTrue(Game::FindToExplain(state) == std::optional{Game::FindKind::Scanner});
+    state.ship.isLoaded = true;
+    Assert::IsTrue(Game::WorkPrompt(state) == "HOLD F: SWAP");
+    state.ship.flight.position = Game::DOCK_PLACE;
+    Assert::IsTrue(Game::WorkPrompt(state) == "HOLD F: FIT IT");
+    Assert::IsTrue(Game::QuestText(state) == "BRING IT HOME");
   }
 
   TEST_METHOD(AnExplosionGivesLightUntilItIsOver)

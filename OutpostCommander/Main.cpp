@@ -65,6 +65,7 @@ Game::BattleCommand ReadHeld(const Neuron::Window& _window, const DirectX::XMFLO
   command.fire = _window.IsKeyDown(VK_LBUTTON);
   command.chargeLance = _window.IsKeyDown(VK_RBUTTON);
   command.useSlot = _window.IsKeyDown('E');
+  command.work = _window.IsKeyDown('F');
   return command;
 }
 
@@ -77,6 +78,8 @@ void AddPresses(const Neuron::Window& _window, const Game::BattleCommand& _held,
   _command.chargeLance = _command.chargeLance || _held.chargeLance || _window.WasKeyPressed(VK_RBUTTON);
   _command.useSlot = _command.useSlot || _held.useSlot || _window.WasKeyPressed('E');
   _command.burst = _command.burst || _window.WasKeyPressed(VK_SPACE);
+  _command.work = _held.work;
+  _command.drop = _command.drop || _window.WasKeyPressed('Q');
   _command.restart = _command.restart || _window.WasKeyPressed('R');
 }
 
@@ -111,7 +114,11 @@ void ChangeSession(const Neuron::Window& _window, Session& _session)
 {
   if (_window.WasKeyPressed(VK_F1))
   {
-    _session.PlayAlone();
+    _session.PlayAlone(Game::Scenario::Salvage);
+  }
+  if (_window.WasKeyPressed(VK_F4))
+  {
+    _session.PlayAlone(Game::Scenario::FightOnly);
   }
   if (_window.WasKeyPressed(VK_F2))
   {
@@ -137,7 +144,7 @@ void ChangeSession(const Neuron::Window& _window, Session& _session)
 
 void Play(HINSTANCE _instance)
 {
-  Neuron::Window window(_instance, L"Outpost:Commander - fighting test");
+  Neuron::Window window(_instance, L"Outpost:Commander - salvage test");
   Neuron::GraphicsDevice graphics(Neuron::AdapterKind::Hardware);
   Neuron::SceneTarget scene(graphics.Device());
   Neuron::Presenter presenter(graphics, window.Handle(), scene);

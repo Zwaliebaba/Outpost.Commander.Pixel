@@ -24,6 +24,8 @@ struct BattleCommand
   bool chargeLance = false;        // Held: the lance charges. Let go: it fires.
   bool burst = false;              // Out of the way, to the side the ship is told to go.
   bool useSlot = false;            // What is built into the special slot. In this test a missile.
+  bool work = false;               // Held: the ship brakes, and the crew takes or fits what is in reach.
+  bool drop = false;               // What is on board. At once.
   bool restart = false;
 };
 
@@ -72,6 +74,9 @@ struct CombatShip
   float sinceBurstSeconds = 1000.0F;
   DirectX::XMFLOAT2 burstVelocity{};
   float sinceHurtSeconds = 1000.0F;
+  bool isLoaded = false;    // Something heavy is on board.
+  bool hasScanner = false;  // On the nose. The cannon sits on the flank then, and loads slower.
+  bool hasRadiator = false; // On the spine. It cools, and it shows from far away.
 
   [[nodiscard]] float HullFraction() const noexcept;
   [[nodiscard]] float ShieldFraction() const noexcept;

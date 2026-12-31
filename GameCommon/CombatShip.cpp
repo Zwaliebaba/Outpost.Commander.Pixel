@@ -58,6 +58,17 @@ constexpr float SLOT_SECONDS = 7.0F;
 constexpr float MISSILE_DAMAGE = 30.0F;
 constexpr float MISSILE_UNITS_PER_SECOND = 260.0F;
 
+// What the two finds change.
+constexpr float RADIATOR_COOLING_PER_SECOND = 44.0F;
+constexpr float RADIATOR_COOLING_WHILE_FIRING_PER_SECOND = 13.0F;
+constexpr float FLANK_CANNON_SECONDS = 0.19F;
+constexpr float FLANK_UNITS = 7.0F;
+
+// With something heavy on board. Just faster than a Ram, so running stays possible. The burst stays as it is, or no mark could be left.
+constexpr float LOADED_SPEED = 0.7F;
+constexpr float LOADED_THRUST = 0.55F;
+constexpr float LOADED_TURNING = 0.75F;
+
 constexpr float BURST_LASTS_SECONDS = 0.2F;
 constexpr float BURST_AGAIN_SECONDS = 0.5F;
 constexpr float BURST_UNITS_PER_SECOND = 420.0F;
@@ -122,9 +133,25 @@ FiredShot XM_CALLCONV Fire(const CombatShip& _ship, ShotKind _kind, FXMVECTOR _d
   FiredShot fired;
   fired.shot.kind = _kind;
   fired.damage = _damage;
-  XMStoreFloat2(&fired.shot.position, XMVectorMultiplyAdd(_direction, XMVectorReplicate(CombatShip::RADIUS_UNITS), here));
+  const float aside = _kind == ShotKind::Cannon && _ship.hasScanner ? FLANK_UNITS : 0.0F;
+  const XMVECTOR gun = XMVectorMultiplyAdd(XMVector2Orthogonal(_direction), XMVectorReplicate(aside), here);
+  XMStoreFloat2(&fired.shot.position, XMVectorMultiplyAdd(_direction, XMVectorReplicate(CombatShip::RADIUS_UNITS), gun));
   XMStoreFloat2(&fired.shot.velocity, XMVectorScale(_direction, unitsPerSecond));
   return fired;
+}
+
+FlightTuning TuningOf(const CombatShip& _ship) noexcept
+{
+  FlightTuning tuning;
+  if (_ship.isLoaded)
+  {
+    tuning.maxSpeedUnitsPerSecond *= LOADED_SPEED;
+    tuning.slideUnitsPerSecond *= LOADED_SPEED;
+    tuning.thrustUnitsPerSecondSquared *= LOADED_THRUST;
+    tuning.slideUnitsPerSecondSquared *= LOADED_THRUST;
+    tuning.turnRadiansPerSecond *= LOADED_TURNING;
+  }
+  return tuning;
 }
 
 } // namespace
@@ -133,6 +160,10 @@ void StepShipFlight(CombatShip& _ship, const BattleCommand& _command, std::span<
 {
   constexpr float TOO_CLOSE_UNITS = 6.0F; // The mouse is on the ship itself, which says nothing about a direction.
   FlightInput input = _command.input;
+  if (_command.work)
+  {
+    input = {.brake = true};
+  }
   const XMVECTOR toMouse = XMVectorSubtract(XMLoadFloat2(&_command.aimPosition), XMLoadFloat2(&_ship.flight.position));
   const bool hasDirection = XMVectorGetX(XMVector2Length(toMouse)) > TOO_CLOSE_UNITS;
   input.turn = hasDirection ? TurnFor(TurnTowards(_ship.flight.headingRadians, toMouse)) : 0.0F;
@@ -143,7 +174,7 @@ void StepShipFlight(CombatShip& _ship, const BattleCommand& _command, std::span<
   {
     StartBurst(_ship, _command.input);
   }
-  StepFlight(_ship.flight, input, FlightTuning{}, TICK_SECONDS);
+  StepFlight(_ship.flight, input, TuningOf(_ship), TICK_SECONDS);
   if (_ship.burstSeconds > 0.0F)
   {
     _ship.burstSeconds -= TICK_SECONDS;
@@ -168,7 +199,9 @@ void StepShipFlight(CombatShip& _ship, const BattleCommand& _command, std::span<
 void StepShipGuns(CombatShip& _ship, const BattleCommand& _command, std::span<const AimTarget> _targets, std::vector<FiredShot>& _fired)
 {
   _ship.sinceShotSeconds += TICK_SECONDS;
-  const float cooling = _ship.sinceShotSeconds > COOLING_AFTER_SECONDS ? COOLING_PER_SECOND : COOLING_WHILE_FIRING_PER_SECOND;
+  const float restCooling = _ship.hasRadiator ? RADIATOR_COOLING_PER_SECOND : COOLING_PER_SECOND;
+  const float fireCooling = _ship.hasRadiator ? RADIATOR_COOLING_WHILE_FIRING_PER_SECOND : COOLING_WHILE_FIRING_PER_SECOND;
+  const float cooling = _ship.sinceShotSeconds > COOLING_AFTER_SECONDS ? restCooling : fireCooling;
   _ship.heat = std::max(0.0F, _ship.heat - cooling * TICK_SECONDS);
   _ship.isOverheated = _ship.isOverheated && _ship.heat > RECOVERED_BELOW;
 
@@ -197,7 +230,8 @@ void StepShipGuns(CombatShip& _ship, const BattleCommand& _command, std::span<co
   }
   if (_command.fire && _ship.cannonSeconds <= 0.0F)
   {
-    _ship.cannonSeconds = _ship.isOverheated ? STUTTER_SECONDS : CANNON_SECONDS;
+    const float loadSeconds = _ship.hasScanner ? FLANK_CANNON_SECONDS : CANNON_SECONDS;
+    _ship.cannonSeconds = _ship.isOverheated ? STUTTER_SECONDS : loadSeconds;
     _ship.sinceShotSeconds = 0.0F;
     _fired.push_back(Fire(_ship, ShotKind::Cannon, AimAlongNose(_ship.flight, _targets, CANNON_UNITS_PER_SECOND), CANNON_DAMAGE));
     AddHeat(_ship, _ship.isOverheated ? 0.0F : CANNON_HEAT);

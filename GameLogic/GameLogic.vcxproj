@@ -77,12 +77,14 @@
     </ClCompile>
     <ClCompile Include="Battle.cpp" />
     <ClCompile Include="Raider.cpp" />
+    <ClCompile Include="SalvageRun.cpp" />
     <ClCompile Include="BattleServer.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="pch.h" />
     <ClInclude Include="Battle.h" />
     <ClInclude Include="Raider.h" />
+    <ClInclude Include="SalvageRun.h" />
     <ClInclude Include="BattleServer.h" />
   </ItemGroup>
   <ItemGroup>

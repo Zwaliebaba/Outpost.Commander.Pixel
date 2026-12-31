@@ -15,6 +15,8 @@ namespace Game
 class BattleServer
 {
 public:
+  explicit BattleServer(Scenario _scenario = Scenario::Salvage);
+
   /// Lets somebody in. When the fight is full the connection is closed.
   void Add(std::unique_ptr<Neuron::Link> _link);
   /// Plays one tick.

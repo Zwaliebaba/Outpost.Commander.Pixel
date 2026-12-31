@@ -26,7 +26,7 @@ namespace
 {
 
 constexpr std::size_t MAX_WAITING_MESSAGES = 256; // Whoever sends more than anybody reads loses the oldest.
-constexpr std::string_view PROTOCOL = "outpost-battle-1";
+constexpr std::string_view PROTOCOL = "outpost-battle-2";
 
 QUIC_BUFFER ProtocolBuffer() noexcept
 {

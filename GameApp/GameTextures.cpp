@@ -4,6 +4,7 @@
 
 #include "DdsFile.h"
 #include "RockField.h"
+#include "Salvage.h"
 
 #include <array>
 #include <format>
@@ -24,10 +25,13 @@ GameTextures LoadGameTextures(const std::filesystem::path& _directory)
   constexpr std::array<File, TEXTURE_COUNT> FILES{{
     {"Interface", 1},
     {"Planet", 1},
-    {"Wren", 3 * FACINGS}, // Engines off, a small flame and a full one.
+    {"Wren", static_cast<std::uint32_t>(FIT_COUNT * FLAME_COUNT) * FACINGS},
     {"Ram", 2 * FACINGS},
     {"Lurker", 2 * FACINGS},
     {"Rock", ROCK_SHAPE_COUNT},
+    {"Outpost", 1},
+    {"Wreck", 1},
+    {"Finds", static_cast<std::uint32_t>(FIND_COUNT)},
   }};
 
   GameTextures textures;

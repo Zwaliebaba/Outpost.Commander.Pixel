@@ -79,10 +79,23 @@ XMVECTOR XM_CALLCONV TurnedTowards(FXMVECTOR _velocity, FXMVECTOR _wanted, float
   return XMVectorMultiply(DirectionOf(heading + turn), XMVector2Length(_velocity));
 }
 
+/// How much further a ship shows with a radiator on its back.
+constexpr float RADIATOR_SHOWS = 1.35F;
+constexpr float SCANNER_UNITS = 620.0F;
+constexpr float DOCK_REPAIR_PER_SECOND = 30.0F;
+constexpr float DOCK_QUIET_SECONDS = 1.5F; // Without a shot. Then nobody sees a ship at the dock.
+constexpr float RAM_AWAY_UNITS = 450.0F;   // It never appears on the screen.
+
+bool IsHiddenAtDock(const CombatShip& _ship) noexcept
+{
+  return IsAtDock(_ship.flight) && _ship.sinceShotSeconds > DOCK_QUIET_SECONDS;
+}
+
 } // namespace
 
-Battle::Battle()
-  : m_rocks(BuildRockField())
+Battle::Battle(Scenario _scenario)
+  : m_rocks(BuildRockField()),
+    m_scenario(_scenario)
 {
   Restart();
 }
@@ -119,9 +132,11 @@ void Battle::GiveNewShip(std::size_t _index)
 void Battle::Restart()
 {
   m_raiders.clear();
-  m_raiders.emplace_back(RaiderKind::Ram, RAM_START);
-  m_raiders.emplace_back(RaiderKind::Lurker, LURKER_START);
-  m_raiders.emplace_back(RaiderKind::Lurker, SECOND_LURKER_START);
+  if (m_scenario == Scenario::FightOnly)
+  {
+    m_raiders.emplace_back(RaiderKind::Ram, RAM_START);
+    CallLurkers();
+  }
   m_shots.clear();
   m_bursts.clear();
   m_outcome = Outcome::Waiting;
@@ -132,13 +147,76 @@ void Battle::Restart()
     if (m_commanders[i].isPresent)
     {
       m_commanders[i].tracks = {}; // Whatever it remembers of the Raiders is about other ones.
+      m_commanders[i].salvage = {};
       GiveNewShip(i);
     }
   }
 }
 
+void Battle::CallRam(const XMFLOAT2& _place)
+{
+  if (!m_raiders.empty())
+  {
+    return;
+  }
+  // From the nearest of these places that nobody can see, so it is always between the wreck and home.
+  constexpr std::array<XMFLOAT2, 3> ENTRANCES{{RAM_START, {-60.0F, 430.0F}, {-330.0F, -120.0F}}};
+  XMFLOAT2 entrance = ENTRANCES.back();
+  for (const XMFLOAT2& candidate : ENTRANCES)
+  {
+    const auto isNear = [&](const Commander& _commander)
+    {
+      return _commander.isPresent &&
+             DistanceBetween(XMLoadFloat2(&candidate), XMLoadFloat2(&_commander.ship.flight.position)) < RAM_AWAY_UNITS;
+    };
+    if (std::ranges::none_of(m_commanders, isNear))
+    {
+      entrance = candidate;
+      break;
+    }
+  }
+  m_raiders.emplace_back(RaiderKind::Ram, entrance);
+  m_raiders.back().Hear(_place);
+}
+
+void Battle::CallLurkers()
+{
+  if (m_raiders.size() < RAIDER_COUNT)
+  {
+    m_raiders.emplace_back(RaiderKind::Lurker, LURKER_START);
+    m_raiders.emplace_back(RaiderKind::Lurker, SECOND_LURKER_START);
+  }
+}
+
+void Battle::StepSalvage(std::size_t _index, const BattleCommand& _command)
+{
+  Commander& commander = m_commanders[_index];
+  if (IsHiddenAtDock(commander.ship))
+  {
+    commander.ship.hull = std::min(CombatShip::FULL_HULL, commander.ship.hull + DOCK_REPAIR_PER_SECOND * TICK_SECONDS);
+  }
+  const SalvageEvent event = commander.salvage.Step(commander.ship, _command, m_rocks);
+  if (event == SalvageEvent::Taken)
+  {
+    CallRam(commander.ship.flight.position);
+  }
+  else if (event == SalvageEvent::FittedOne)
+  {
+    CallLurkers();
+  }
+}
+
 void Battle::AnswerRestart(std::size_t _index)
 {
+  if (m_scenario == Scenario::Salvage && m_outcome != Outcome::Won)
+  {
+    // A lost ship is not the end here: the finds wait where it fell.
+    if (m_commanders[_index].isLost)
+    {
+      GiveNewShip(_index);
+    }
+    return;
+  }
   bool isAnybodyFighting = false;
   for (std::size_t i = 0; i < MAX_COMMANDERS; ++i)
   {
@@ -212,6 +290,10 @@ void Battle::Step(std::span<const BattleCommand, MAX_COMMANDERS> _commands)
     if (IsFlying(i))
     {
       StepGuns(i, _commands[i]);
+      if (m_scenario == Scenario::Salvage)
+      {
+        StepSalvage(i, _commands[i]);
+      }
     }
   }
   StepShots();
@@ -226,15 +308,16 @@ void Battle::EndIfOver()
     if (IsFlying(i) && m_commanders[i].ship.hull <= 0.0F)
     {
       m_commanders[i].isLost = true;
+      m_commanders[i].salvage.LoseShip(m_commanders[i].ship.flight.position);
       m_bursts.push_back({m_commanders[i].ship.flight.position, EXPLOSION_UNITS, 0.0F});
     }
     isAnybodyFlying = isAnybodyFlying || IsFlying(i);
   }
   if (!isAnybodyFlying)
   {
-    m_outcome = Outcome::Lost;
+    m_outcome = m_scenario == Scenario::FightOnly ? Outcome::Lost : m_outcome;
   }
-  else if (std::ranges::none_of(m_raiders, &Raider::IsAlive))
+  else if (m_raiders.size() == RAIDER_COUNT && std::ranges::none_of(m_raiders, &Raider::IsAlive))
   {
     m_outcome = Outcome::Won;
     for (Commander& commander : m_commanders)
@@ -251,7 +334,7 @@ void Battle::StepGuns(std::size_t _index, const BattleCommand& _command)
 {
   Commander& commander = m_commanders[_index];
   std::vector<AimTarget> targets;
-  for (std::size_t i = 0; i < RAIDER_COUNT; ++i)
+  for (std::size_t i = 0; i < m_raiders.size(); ++i)
   {
     if (commander.tracks[i].state == ContactState::Seen)
     {
@@ -271,7 +354,7 @@ std::size_t Battle::NearestSeen(const Commander& _commander, const XMFLOAT2& _pl
 {
   std::size_t best = RAIDER_COUNT;
   float bestDistance = std::numeric_limits<float>::max();
-  for (std::size_t i = 0; i < RAIDER_COUNT; ++i)
+  for (std::size_t i = 0; i < m_raiders.size(); ++i)
   {
     const float distance = DistanceBetween(XMLoadFloat2(&_place), XMLoadFloat2(&m_raiders[i].Ship().position));
     if (_commander.tracks[i].state == ContactState::Seen && distance < bestDistance)
@@ -291,6 +374,7 @@ bool Battle::Sees(const Raider& _raider, const CombatShip& _ship) const noexcept
   {
     range = SEEN_COLD_UNITS;
   }
+  range *= _ship.hasRadiator ? RADIATOR_SHOWS : 1.0F;
   const XMVECTOR eye = XMLoadFloat2(&_raider.Ship().position);
   const XMVECTOR ship = XMLoadFloat2(&_ship.flight.position);
   return DistanceBetween(eye, ship) < range && FindRockBetween(eye, ship, m_rocks) == nullptr;
@@ -303,7 +387,8 @@ RaiderSenses Battle::LookAround(const Raider& _raider) noexcept
   float bestDistance = std::numeric_limits<float>::max();
   for (std::size_t i = 0; i < MAX_COMMANDERS; ++i)
   {
-    if (!IsFlying(i) || !Sees(_raider, m_commanders[i].ship))
+    const bool isHidden = m_scenario == Scenario::Salvage && IsHiddenAtDock(m_commanders[i].ship);
+    if (!IsFlying(i) || isHidden || !Sees(_raider, m_commanders[i].ship))
     {
       continue;
     }
@@ -393,7 +478,7 @@ void Battle::HurtRaider(Raider& _raider, float _damage, const XMFLOAT2& _shooter
 void Battle::UpdateTracks(Commander& _commander) const noexcept
 {
   const XMVECTOR here = XMLoadFloat2(&_commander.ship.flight.position);
-  for (std::size_t i = 0; i < RAIDER_COUNT; ++i)
+  for (std::size_t i = 0; i < m_raiders.size(); ++i)
   {
     const Raider& raider = m_raiders[i];
     Track& track = _commander.tracks[i];
@@ -405,13 +490,17 @@ void Battle::UpdateTracks(Commander& _commander) const noexcept
     const XMVECTOR there = XMLoadFloat2(&raider.Ship().position);
     const float distance = DistanceBetween(here, there);
     const Rock* rock = FindRockBetween(there, here, m_rocks); // The one next to the Raider, not the one next to the ship.
-    const bool isInSight = rock == nullptr && distance < (raider.IsCold() ? SEEN_COLD_UNITS : SEEN_HOT_UNITS);
+    // The focused scanner sees further along the nose, and there it makes no difference how cold something is.
+    const bool isScanned =
+      _commander.ship.hasScanner && distance < SCANNER_UNITS &&
+      std::abs(TurnTowards(_commander.ship.flight.headingRadians, XMVectorSubtract(there, here))) < SCANNER_HALF_ARC_RADIANS;
+    const bool isInSight = rock == nullptr && (isScanned || distance < (raider.IsCold() ? SEEN_COLD_UNITS : SEEN_HOT_UNITS));
     if (isInSight)
     {
       track = {.state = ContactState::Seen, .position = raider.Ship().position, .isIdentified = true, .hasPosition = true};
       continue;
     }
-    if (!raider.IsCold() && distance < TRACE_UNITS)
+    if (isScanned || (!raider.IsCold() && distance < TRACE_UNITS))
     {
       // Warm things show through rocks and from far away, but only roughly: as the rock they are behind, or as a place nearby.
       const XMVECTOR rough = XMVectorScale(XMVectorRound(XMVectorScale(there, 1.0F / TRACE_CELL_UNITS)), TRACE_CELL_UNITS);
@@ -537,6 +626,9 @@ BattleSnapshot Battle::Snapshot(std::size_t _index) const
 {
   BattleSnapshot snapshot;
   const Commander& commander = m_commanders[_index];
+  snapshot.scenario = m_scenario;
+  snapshot.finds = commander.salvage.Finds();
+  snapshot.workFraction = commander.salvage.WorkFraction();
   snapshot.outcome = m_outcome == Outcome::Fighting && commander.isLost ? Outcome::Lost : m_outcome;
   snapshot.elapsedSeconds = m_elapsedSeconds;
   snapshot.ship = commander.ship;
@@ -550,10 +642,12 @@ BattleSnapshot Battle::Snapshot(std::size_t _index) const
                                   .velocity = ship.flight.velocity,
                                   .headingRadians = ship.flight.headingRadians,
                                   .hullFraction = ship.HullFraction(),
-                                  .isThrusting = ship.flight.isThrusting});
+                                  .isThrusting = ship.flight.isThrusting,
+                                  .hasScanner = ship.hasScanner,
+                                  .hasRadiator = ship.hasRadiator});
     }
   }
-  for (std::size_t i = 0; i < RAIDER_COUNT; ++i)
+  for (std::size_t i = 0; i < m_raiders.size(); ++i)
   {
     const Track& track = commander.tracks[i];
     Contact& contact = snapshot.contacts[i];

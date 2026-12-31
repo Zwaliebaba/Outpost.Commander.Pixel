@@ -27,7 +27,13 @@
     <ClInclude Include="Raider.h">
       <Filter>Battle</Filter>
     </ClInclude>
+    <ClInclude Include="SalvageRun.h">
+      <Filter>Battle</Filter>
+    </ClInclude>
     <ClCompile Include="Raider.cpp">
+      <Filter>Battle</Filter>
+    </ClCompile>
+    <ClCompile Include="SalvageRun.cpp">
       <Filter>Battle</Filter>
     </ClCompile>
   </ItemGroup>

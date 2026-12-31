@@ -1,7 +1,7 @@
 #include "pch.h"
 
 #include "Battle.h"
-#include "Obstacles.h"
+#include "Pilot.h"
 #include "RandomSequence.h"
 
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
@@ -12,128 +12,9 @@ namespace GameLogicTests
 namespace
 {
 
-using DirectX::XMFLOAT2;
-using DirectX::XMLoadFloat2;
 using DirectX::XMVECTOR;
 
 constexpr std::uint32_t SECOND = Game::TICKS_PER_SECOND;
-
-float DistanceBetween(const XMFLOAT2& _a, const XMFLOAT2& _b)
-{
-  return DirectX::XMVectorGetX(DirectX::XMVector2Length(DirectX::XMVectorSubtract(XMLoadFloat2(&_a), XMLoadFloat2(&_b))));
-}
-
-/// How far a place is from the middle line of a mark, to the right of it. Nothing when it is before or past the mark.
-std::optional<float> AsideOf(const Game::DangerMark& _mark, const XMFLOAT2& _place, float _marginUnits)
-{
-  const XMVECTOR offset = DirectX::XMVectorSubtract(XMLoadFloat2(&_place), XMLoadFloat2(&_mark.from));
-  const XMVECTOR nose = Game::DirectionOf(_mark.headingRadians);
-  const float along = DirectX::XMVectorGetX(DirectX::XMVector2Dot(offset, nose));
-  if (along < -_marginUnits || along > _mark.lengthUnits + _marginUnits)
-  {
-    return std::nullopt;
-  }
-  return DirectX::XMVectorGetX(DirectX::XMVector2Dot(offset, DirectX::XMVector2Orthogonal(nose)));
-}
-
-/// A plain commander who sees only the snapshot. If it can win, the fight can be won, and by what a client is told.
-class Pilot
-{
-public:
-  Game::BattleCommand Decide(const Game::BattleSnapshot& _state, std::span<const Game::Rock> _rocks)
-  {
-    Game::BattleCommand command;
-    const Game::Contact* target = nullptr;
-    float bestScore = std::numeric_limits<float>::max();
-    for (const Game::Contact& contact : _state.contacts)
-    {
-      const bool isKnown = contact.state != Game::ContactState::Unknown && contact.state != Game::ContactState::Destroyed;
-      const float score = DistanceBetween(contact.position, _state.ship.flight.position) +
-                          (contact.state == Game::ContactState::Seen ? 0.0F : 1000.0F) - (contact.isOpen ? 200.0F : 0.0F);
-      if (isKnown && score < bestScore)
-      {
-        target = &contact;
-        bestScore = score;
-      }
-    }
-    if (target == nullptr)
-    {
-      constexpr std::array<XMFLOAT2, 4> ROUTE{{{300.0F, -200.0F}, {300.0F, 300.0F}, {-200.0F, 300.0F}, {-250.0F, -150.0F}}};
-      m_routeIndex =
-        DistanceBetween(ROUTE[m_routeIndex], _state.ship.flight.position) < 60.0F ? (m_routeIndex + 1) % ROUTE.size() : m_routeIndex;
-      Go(command, _state, XMLoadFloat2(&ROUTE[m_routeIndex]), _rocks);
-    }
-    else if (target->state != Game::ContactState::Seen)
-    {
-      Go(command, _state, XMLoadFloat2(&target->position), _rocks);
-    }
-    else
-    {
-      Fight(command, _state, *target, _rocks);
-    }
-    Dodge(command, _state);
-    return command;
-  }
-
-private:
-  static void Go(Game::BattleCommand& _command, const Game::BattleSnapshot& _state, DirectX::FXMVECTOR _goal,
-                 std::span<const Game::Rock> _rocks)
-  {
-    const XMVECTOR here = XMLoadFloat2(&_state.ship.flight.position);
-    const XMVECTOR way = Game::DirectionAround(here, _goal, 13.0F, _rocks);
-    DirectX::XMStoreFloat2(&_command.aimPosition, DirectX::XMVectorMultiplyAdd(way, DirectX::XMVectorReplicate(100.0F), here));
-    _command.input.thrust = true;
-  }
-
-  void Fight(Game::BattleCommand& _command, const Game::BattleSnapshot& _state, const Game::Contact& _target,
-             std::span<const Game::Rock> _rocks)
-  {
-    const XMVECTOR here = XMLoadFloat2(&_state.ship.flight.position);
-    const XMVECTOR there = XMLoadFloat2(&_target.position);
-    const float distance = DistanceBetween(_target.position, _state.ship.flight.position);
-    if (Game::FindRockBetween(here, there, _rocks) != nullptr || distance > 260.0F)
-    {
-      Go(_command, _state, there, _rocks);
-      return;
-    }
-    // Fire until it gets hot, then let it cool.
-    m_isResting = _state.ship.HeatFraction() > (m_isResting ? 0.35F : 0.85F);
-    _command.aimPosition = _target.position;
-    _command.input.thrust = distance > 150.0F;
-    _command.input.brake = distance < 90.0F;
-    _command.useSlot = !_state.marks.empty();
-    _command.chargeLance = _target.isOpen && _state.ship.LanceFraction() < 1.0F;
-    _command.fire = !m_isResting;
-  }
-
-  static void Dodge(Game::BattleCommand& _command, const Game::BattleSnapshot& _state)
-  {
-    constexpr float SAFE_UNITS = 13.0F + 5.0F;
-    for (const Game::DangerMark& mark : _state.marks)
-    {
-      const std::optional<float> aside = AsideOf(mark, _state.ship.flight.position, SAFE_UNITS);
-      if (!aside.has_value() || std::abs(*aside) > mark.halfWidthUnits + SAFE_UNITS)
-      {
-        continue;
-      }
-      // Out on the nearest side, with the slide that goes there, and with a burst when there is little time.
-      XMVECTOR out = DirectX::XMVector2Orthogonal(Game::DirectionOf(mark.headingRadians));
-      out = *aside < 0.0F ? DirectX::XMVectorNegate(out) : out;
-      const XMVECTOR nose = Game::DirectionOf(_state.ship.flight.headingRadians);
-      const float right = DirectX::XMVectorGetX(DirectX::XMVector2Dot(out, DirectX::XMVector2Orthogonal(nose)));
-      const float forward = DirectX::XMVectorGetX(DirectX::XMVector2Dot(out, nose));
-      _command.input.slideRight = right > 0.3F;
-      _command.input.slideLeft = right < -0.3F;
-      _command.input.thrust = forward > 0.3F;
-      _command.input.brake = forward < -0.3F;
-      _command.burst = mark.progress > 0.3F;
-      return;
-    }
-  }
-
-  std::size_t m_routeIndex = 0;
-  bool m_isResting = false;
-};
 
 /// A fight with one commander.
 class SoloBattle
@@ -154,7 +35,7 @@ public:
   }
 
 private:
-  Game::Battle m_battle;
+  Game::Battle m_battle{Game::Scenario::FightOnly};
 };
 
 /// Plays with the same command until something is true, or until time is up.

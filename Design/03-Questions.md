@@ -4,7 +4,7 @@ Status: 30 December 2026
 
 ## Decide next
 
-No question is open. The next one comes from playing: **at which delay does flying and fighting stop feeling good?** ([13-First-Test.md](13-First-Test.md)). What is marked *proposed* in the other documents can still be changed.
+No question is open. The next ones come from playing: **at which delay does flying and fighting stop feeling good**, and **is carrying a find home exciting or slow?** ([13-First-Test.md](13-First-Test.md)). What is marked *proposed* in the other documents can still be changed.
 
 ## Decision log
 
@@ -67,3 +67,4 @@ No question is open. The next one comes from playing: **at which delay does flyi
 | 30-12-2026 | **Windows 11 and Windows Server 2022 or newer**, for the game and for the server. No Windows 10, no Linux | Stefan's choice; that is what msQUIC with Windows' own encryption needs |
 | 30-12-2026 | **What sharing the world gives on day one.** Traces of others, such as beacons and wrecks, and fighting side by side. Everyone gets their own find | Stefan's choice. Refines "not on day one" above. See [15-Shared-World.md](15-Shared-World.md) |
 | 30-12-2026 | **After the story: a frontier that shifts.** Raiders take and lose regions, signals move, and all commanders push the front together | Stefan's choice |
+| 30-12-2026 | **The next step** is salvaging and fitting: a wreck, two finds with room for one, the trip home, and the find on the Wren | Stefan's choice. How it works is proposed, see [08-First-Hour.md](08-First-Hour.md) and [13-First-Test.md](13-First-Test.md) |

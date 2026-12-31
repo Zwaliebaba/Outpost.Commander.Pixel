@@ -19,7 +19,7 @@ public:
 
   Session();
 
-  void PlayAlone();
+  void PlayAlone(Game::Scenario _scenario);
   /// Goes on alone, but others can join. Says why in the notes when that is impossible.
   void BeServer();
   void Join(const std::string& _address);
@@ -46,6 +46,7 @@ private:
   void ApplyTrouble() noexcept;
 
   Place m_place = Place::Alone;
+  Game::Scenario m_scenario = Game::Scenario::Salvage;
   Neuron::TickClock m_clock;
   Neuron::LinkTrouble m_trouble;
   bool m_isPredicting = true;

@@ -27,7 +27,13 @@
     <ClInclude Include="BattleView.h">
       <Filter>View</Filter>
     </ClInclude>
+    <ClInclude Include="SalvageTexts.h">
+      <Filter>View</Filter>
+    </ClInclude>
     <ClCompile Include="BattleView.cpp">
+      <Filter>View</Filter>
+    </ClCompile>
+    <ClCompile Include="SalvageTexts.cpp">
       <Filter>View</Filter>
     </ClCompile>
     <ClInclude Include="GameTextures.h">

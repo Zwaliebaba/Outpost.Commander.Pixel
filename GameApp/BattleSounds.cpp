@@ -143,6 +143,14 @@ void BattleSounds::AddOwnShip(const BattleSnapshot& _state, const BattleSnapshot
   {
     Add(before.lanceSeconds > 0.0F ? SoundId::LanceShot : SoundId::CannonShot, here);
   }
+  for (std::size_t i = 0; i < FIND_COUNT; ++i)
+  {
+    const FindState state = _state.finds[i].state;
+    if (state != _before.finds[i].state && (state == FindState::Carried || state == FindState::Fitted))
+    {
+      Add(state == FindState::Carried ? SoundId::Taken : SoundId::Fitted, here);
+    }
+  }
   constexpr float RELOADED_SECONDS = 1.0F; // A correction does not add this much.
   if (ship.slotSeconds > before.slotSeconds + RELOADED_SECONDS)
   {

@@ -24,9 +24,11 @@ enum class SoundId : std::uint8_t
   AttackWarning,
   ShipHit,
   Impact,
-  Explosion
+  Explosion,
+  Taken,
+  Fitted
 };
-inline constexpr std::size_t SOUND_COUNT = 13;
+inline constexpr std::size_t SOUND_COUNT = 15;
 
 /// The sounds in the order of SoundId. Throws std::runtime_error when Audio.json or a .wav file is missing or makes no sense, or when a
 /// sound loops that should not, or the other way around.
