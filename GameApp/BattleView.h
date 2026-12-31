@@ -29,6 +29,9 @@ public:
   /// Moves the camera. Call once per frame, before Build.
   void Follow(const BattleSnapshot& _state, const DirectX::XMINT2& _mousePixel, float _frameSeconds);
   [[nodiscard]] std::span<const Neuron::Sprite> Build(const BattleSnapshot& _state, const DirectX::XMINT2& _mousePixel);
+  /// Native-scale in-game art inspection, including textures whose gameplay is still being built.
+  [[nodiscard]] std::span<const Neuron::Sprite> BuildArtPreview(TextureId _texture, std::uint32_t _slice, bool _lightsOn);
+  [[nodiscard]] std::span<const Neuron::Sprite> BuildArtLineup(bool _lightsOn);
   /// What shines on the ships and rocks of the frame that Build made last.
   [[nodiscard]] std::span<const Neuron::Light> Lights() const noexcept
   {

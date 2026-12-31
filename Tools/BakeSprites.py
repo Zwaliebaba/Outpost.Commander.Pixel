@@ -5,6 +5,8 @@ Both hold plain colors. The layout of the interface is fixed and GameApp/GameTex
 other. Needs numpy and scipy; neither of them ships with the game.
 
     python Tools/BakeSprites.py
+
+For the authored MVP UI, portrait and effect atlases, run Tools/BakeMvpAtlases.py.
 """
 from pathlib import Path
 

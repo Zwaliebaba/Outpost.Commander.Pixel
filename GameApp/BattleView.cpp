@@ -315,6 +315,72 @@ std::span<const Neuron::Sprite> BattleView::Build(const BattleSnapshot& _state, 
   return m_sprites;
 }
 
+std::span<const Neuron::Sprite> BattleView::BuildArtPreview(TextureId _texture, std::uint32_t _slice, bool _lightsOn)
+{
+  m_sprites.clear();
+  m_lights.clear();
+  m_camera = {};
+  m_shake = {};
+  AddBackground();
+  const TextureDescription& description = DescribeTexture(_texture);
+  const XMINT2& size = m_pictureSizes[static_cast<std::size_t>(_texture)];
+  AddPicture(_texture, _slice, {CENTER_X - size.x / 2, CENTER_Y - size.y / 2});
+  if (_lightsOn && description.isSurface)
+  {
+    const float reach = std::max(64.0F, static_cast<float>(std::max(size.x, size.y)) * 0.7F);
+    m_lights.push_back({.position = {CENTER_X - reach * 0.35F, CENTER_Y + reach * 0.25F},
+                        .reachPixels = reach,
+                        .strength = 0.85F,
+                        .color = {1.0F, 0.65F, 0.32F}});
+  }
+  AddBar({0, 0}, SCREEN_WIDTH, 32, PANEL_COLOR);
+  AddTextCentered(m_large, std::format("MVP Art: {}", description.name), 5, TEXT_COLOR);
+  AddTextCentered(m_small,
+                  std::format("{} x {} | picture {} of {} | {}", size.x, size.y, _slice + 1, description.sliceCount,
+                              description.isSurface ? "surface" : "plain color"),
+                  21, QUEST_COLOR);
+  AddBar({0, SCREEN_HEIGHT - 32}, SCREEN_WIDTH, 32, PANEL_COLOR);
+  AddTextCentered(m_small, "Up/Down: texture    Left/Right: picture    Space: animate    L: light", SCREEN_HEIGHT - 25, TEXT_COLOR);
+  AddTextCentered(m_small, "Home: fleet lineup    Esc: close    F11: display size", SCREEN_HEIGHT - 13, TEXT_COLOR);
+  return m_sprites;
+}
+
+std::span<const Neuron::Sprite> BattleView::BuildArtLineup(bool _lightsOn)
+{
+  m_sprites.clear();
+  m_lights.clear();
+  m_camera = {};
+  m_shake = {};
+  AddBackground();
+  const auto show = [this](TextureId _texture, std::uint32_t _slice, const XMINT2& _center, std::string_view _name, std::int32_t _labelY)
+  {
+    const XMINT2& size = m_pictureSizes[static_cast<std::size_t>(_texture)];
+    AddPicture(_texture, _slice, {_center.x - size.x / 2, _center.y - size.y / 2});
+    AddText(m_small, _name, {_center.x - TextWidth(m_small, _name) / 2, _labelY}, TEXT_COLOR);
+  };
+  show(TextureId::Outpost, 2, {176, 108}, "Supplied outpost", 194);
+  show(TextureId::Freighter, 24, {465, 107}, "Supply freighter", 173);
+  show(TextureId::Wren, 8, {66, 228}, "Wren", 265);
+  show(TextureId::Ram, 8, {193, 228}, "Ram", 265);
+  show(TextureId::Lurker, 8, {320, 228}, "Lurker", 265);
+  show(TextureId::Scout, 8, {447, 228}, "Scout", 265);
+  show(TextureId::EscapePod, 8, {574, 228}, "Escape pod", 265);
+  show(TextureId::Beacon, 1, {113, 299}, "Beacon", 326);
+  show(TextureId::CargoCrate, 0, {245, 299}, "Cargo", 326);
+  show(TextureId::AccessCard, 0, {382, 299}, "Access card", 326);
+  show(TextureId::WrenWreck, 8, {518, 299}, "Wren wreck", 326);
+  if (_lightsOn)
+  {
+    m_lights.push_back({.position = {47.0F, 218.0F}, .reachPixels = 115.0F, .strength = 0.9F, .color = {1.0F, 0.65F, 0.32F}});
+    m_lights.push_back({.position = {431.0F, 115.0F}, .reachPixels = 95.0F, .strength = 0.7F, .color = {0.32F, 0.85F, 1.0F}});
+  }
+  AddBar({0, 0}, SCREEN_WIDTH, 24, PANEL_COLOR);
+  AddTextCentered(m_large, "MVP art | Native-scale fleet and props", 7, TEXT_COLOR);
+  AddBar({0, SCREEN_HEIGHT - 21}, SCREEN_WIDTH, 21, PANEL_COLOR);
+  AddTextCentered(m_small, "Up/Down: inspect textures    L: lights    Esc: close", SCREEN_HEIGHT - 15, QUEST_COLOR);
+  return m_sprites;
+}
+
 XMFLOAT2 BattleView::WorldBelow(const XMINT2& _scenePixel) const noexcept
 {
   const auto x = static_cast<float>(_scenePixel.x - CENTER_X + m_camera.x);
@@ -358,7 +424,7 @@ void BattleView::AddPicture(TextureId _texture, std::uint32_t _slice, const XMIN
     Neuron::Sprite& sprite = m_sprites.back();
     sprite.textureIndex = static_cast<std::uint32_t>(_texture);
     sprite.slice = _slice;
-    sprite.isSurface = _texture == TextureId::Planet ? 0 : 1; // The planet has more colors than the palette.
+    sprite.isSurface = DescribeTexture(_texture).isSurface ? 1U : 0U;
   }
 }
 

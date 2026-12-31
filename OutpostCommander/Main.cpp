@@ -13,7 +13,9 @@
 #include <filesystem>
 #include <format>
 #include <iterator>
+#include <sstream>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -205,6 +207,103 @@ void ChangeSession(const Neuron::Window& _window, Session& _session)
   }
 }
 
+/// Read-only art validation with the same window, textures and renderer as the game.
+void PreviewArt(HINSTANCE _instance, std::wstring_view _arguments)
+{
+  Neuron::Window window(_instance, L"Outpost:Commander - MVP art preview");
+  Neuron::GraphicsDevice graphics(Neuron::AdapterKind::Hardware);
+  Neuron::SceneTarget scene(graphics.Device());
+  Neuron::Presenter presenter(graphics, window.Handle(), scene);
+  const Game::GameTextures textures = Game::LoadGameTextures(ModuleDirectory(_instance) / L"Assets" / L"Textures");
+  Neuron::SpriteRenderer sprites(graphics, textures.images, textures.palette);
+  Game::BattleView view(textures);
+
+  std::wistringstream options{std::wstring(_arguments)};
+  std::wstring requestedTexture;
+  std::uint32_t slice = 0;
+  std::wstring lighting;
+  options >> requestedTexture >> slice >> lighting;
+  bool showLineup = requestedTexture.empty();
+  bool lightsOn = lighting == L"lit";
+  std::size_t selected = static_cast<std::size_t>(Game::TextureId::Wren);
+  if (!showLineup)
+  {
+    for (std::size_t i = 0; i < Game::TEXTURE_COUNT; ++i)
+    {
+      const auto texture = static_cast<Game::TextureId>(i);
+      const std::string_view name = Game::DescribeTexture(texture).name;
+      if (requestedTexture == std::wstring(name.begin(), name.end()))
+      {
+        selected = i;
+        break;
+      }
+    }
+  }
+  bool isAnimating = false;
+  float frameAge = 0.0F;
+  auto previous = std::chrono::steady_clock::now();
+  while (window.ProcessMessages())
+  {
+    const auto now = std::chrono::steady_clock::now();
+    frameAge += std::chrono::duration<float>(now - previous).count();
+    previous = now;
+    if (window.IsMinimized())
+    {
+      Sleep(5);
+      continue;
+    }
+    if (window.WasKeyPressed(VK_ESCAPE))
+    {
+      window.Close();
+      continue;
+    }
+    if (window.WasKeyPressed(VK_HOME))
+    {
+      showLineup = true;
+    }
+    if (window.WasKeyPressed(VK_UP) || window.WasKeyPressed(VK_DOWN))
+    {
+      selected = (selected + (window.WasKeyPressed(VK_DOWN) ? 1 : Game::TEXTURE_COUNT - 1)) % Game::TEXTURE_COUNT;
+      slice = 0;
+      showLineup = false;
+    }
+    const auto texture = static_cast<Game::TextureId>(selected);
+    const std::uint32_t count = Game::DescribeTexture(texture).sliceCount;
+    slice %= count;
+    if (window.WasKeyPressed(VK_LEFT) || window.WasKeyPressed(VK_RIGHT))
+    {
+      slice = (slice + (window.WasKeyPressed(VK_RIGHT) ? 1 : count - 1)) % count;
+      showLineup = false;
+    }
+    if (window.WasKeyPressed(VK_SPACE))
+    {
+      isAnimating = !isAnimating;
+    }
+    constexpr float ANIMATION_STEP_SECONDS = 0.16F;
+    if (isAnimating && !showLineup && frameAge >= ANIMATION_STEP_SECONDS)
+    {
+      slice = (slice + 1) % count;
+      frameAge = 0.0F;
+    }
+    if (window.WasKeyPressed('L'))
+    {
+      lightsOn = !lightsOn;
+    }
+    presenter.Resize(window.WidthPixels(), window.HeightPixels());
+    const std::uint32_t slot = graphics.FrameSlot();
+    ID3D12GraphicsCommandList* commands = graphics.BeginFrame();
+    scene.Begin(commands);
+    const std::span<const Neuron::Sprite> frame =
+      showLineup ? view.BuildArtLineup(lightsOn) : view.BuildArtPreview(texture, slice, lightsOn);
+    sprites.Draw(commands, slot, frame, view.Lights());
+    scene.End(commands);
+    presenter.Draw(commands);
+    graphics.EndFrame();
+    presenter.Present();
+  }
+  graphics.WaitUntilIdle();
+}
+
 void Play(HINSTANCE _instance)
 {
   Neuron::Window window(_instance, L"Outpost:Commander - salvage test");
@@ -336,14 +435,23 @@ void Play(HINSTANCE _instance)
 
 } // namespace
 
-int WINAPI wWinMain(_In_ HINSTANCE _instance, _In_opt_ HINSTANCE /*_previous*/, _In_ PWSTR /*_commandLine*/, _In_ int /*_showCommand*/)
+int WINAPI wWinMain(_In_ HINSTANCE _instance, _In_opt_ HINSTANCE /*_previous*/, _In_ PWSTR _commandLine, _In_ int /*_showCommand*/)
 {
   try
   {
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     // For XAudio2. It is never undone, because the thread ends together with the program.
     Neuron::ThrowIfFailed(CoInitializeEx(nullptr, COINIT_MULTITHREADED), "Starting COM");
-    Play(_instance);
+    constexpr std::wstring_view ART_PREVIEW = L"--art-preview";
+    const std::wstring_view command(_commandLine);
+    if (command.starts_with(ART_PREVIEW))
+    {
+      PreviewArt(_instance, command.substr(ART_PREVIEW.size()));
+    }
+    else
+    {
+      Play(_instance);
+    }
     return 0;
   }
   catch (const std::exception& error)

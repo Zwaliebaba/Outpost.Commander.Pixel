@@ -28,9 +28,32 @@ enum class TextureId : std::uint8_t
   Rock,
   Outpost,
   Wreck,
-  Finds
+  Finds,
+  Freighter,
+  Scout,
+  EscapePod,
+  ScoutWreck,
+  Beacon,
+  CargoCrate,
+  AccessCard,
+  WrenWreck,
+  RamWreck,
+  LurkerWreck,
+  MvpUi,
+  CrewPortraits,
+  MvpEffects
 };
-inline constexpr std::size_t TEXTURE_COUNT = 9;
+inline constexpr std::size_t TEXTURE_COUNT = 22;
+
+/// The on-disk contract of one game texture (ADR-008).
+struct TextureDescription
+{
+  std::string_view name;
+  std::uint32_t sliceCount;
+  bool isSurface;
+};
+
+[[nodiscard]] const TextureDescription& DescribeTexture(TextureId _texture) noexcept;
 
 /// Everything the renderer needs, with the textures in the order of TextureId.
 struct GameTextures
@@ -61,7 +84,7 @@ struct Alphabet
 [[nodiscard]] Alphabet MeasureAlphabet(const Neuron::Image& _interface, const Neuron::SpriteRect& _first, std::int32_t _spacePixels);
 [[nodiscard]] std::int32_t TextWidth(const Alphabet& _alphabet, std::string_view _text) noexcept;
 
-/// Throws std::runtime_error when a file is missing or has fewer pictures than the game shows.
+/// Throws std::runtime_error when a file is missing or its picture count does not match the game.
 [[nodiscard]] GameTextures LoadGameTextures(const std::filesystem::path& _directory);
 
 } // namespace Game

@@ -17,28 +17,46 @@
 namespace Game
 {
 
+namespace
+{
+
+constexpr auto FACINGS = static_cast<std::uint32_t>(FACING_COUNT);
+constexpr std::array<TextureDescription, TEXTURE_COUNT> FILES{{
+  {"Interface", 1, false},
+  {"Planet", 1, false},
+  {"Wren", static_cast<std::uint32_t>(FIT_COUNT* FLAME_COUNT) * FACINGS, true},
+  {"Ram", 2 * FACINGS, true},
+  {"Lurker", 2 * FACINGS, true},
+  {"Rock", ROCK_SHAPE_COUNT, true},
+  {"Outpost", 3, true},
+  {"Wreck", 1, true},
+  {"Finds", static_cast<std::uint32_t>(FIND_COUNT), true},
+  {"Freighter", 2 * FACINGS, true},
+  {"Scout", 2 * FACINGS, true},
+  {"EscapePod", 2 * FACINGS, true},
+  {"ScoutWreck", FACINGS, true},
+  {"Beacon", 3, true},
+  {"CargoCrate", 2, true},
+  {"AccessCard", 1, true},
+  {"WrenWreck", FACINGS, true},
+  {"RamWreck", FACINGS, true},
+  {"LurkerWreck", FACINGS, true},
+  {"MvpUi", 1, false},
+  {"CrewPortraits", 1, false},
+  {"MvpEffects", 1, false},
+}};
+
+} // namespace
+
+const TextureDescription& DescribeTexture(TextureId _texture) noexcept
+{
+  return FILES[static_cast<std::size_t>(_texture)];
+}
+
 GameTextures LoadGameTextures(const std::filesystem::path& _directory)
 {
-  struct File
-  {
-    std::string_view name;
-    std::uint32_t sliceCount;
-  };
-  constexpr auto FACINGS = static_cast<std::uint32_t>(FACING_COUNT);
-  constexpr std::array<File, TEXTURE_COUNT> FILES{{
-    {"Interface", 1},
-    {"Planet", 1},
-    {"Wren", static_cast<std::uint32_t>(FIT_COUNT * FLAME_COUNT) * FACINGS},
-    {"Ram", 2 * FACINGS},
-    {"Lurker", 2 * FACINGS},
-    {"Rock", ROCK_SHAPE_COUNT},
-    {"Outpost", 1},
-    {"Wreck", 1},
-    {"Finds", static_cast<std::uint32_t>(FIND_COUNT)},
-  }};
-
   GameTextures textures;
-  for (const File& file : FILES)
+  for (const TextureDescription& file : FILES)
   {
     textures.images.push_back(Neuron::ReadDdsFile(_directory / std::format("{}.dds", file.name)));
     if (textures.images.back().sliceCount != file.sliceCount)

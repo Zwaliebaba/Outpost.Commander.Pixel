@@ -80,6 +80,71 @@
       <Link>Assets\Textures\Wren.dds</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <Content Include="..\..\OutpostCommander\Assets\Textures\Freighter.dds">
+      <Filter>Assets</Filter>
+      <Link>Assets\Textures\Freighter.dds</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\OutpostCommander\Assets\Textures\Scout.dds">
+      <Filter>Assets</Filter>
+      <Link>Assets\Textures\Scout.dds</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\OutpostCommander\Assets\Textures\EscapePod.dds">
+      <Filter>Assets</Filter>
+      <Link>Assets\Textures\EscapePod.dds</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\OutpostCommander\Assets\Textures\ScoutWreck.dds">
+      <Filter>Assets</Filter>
+      <Link>Assets\Textures\ScoutWreck.dds</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\OutpostCommander\Assets\Textures\Beacon.dds">
+      <Filter>Assets</Filter>
+      <Link>Assets\Textures\Beacon.dds</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\OutpostCommander\Assets\Textures\CargoCrate.dds">
+      <Filter>Assets</Filter>
+      <Link>Assets\Textures\CargoCrate.dds</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\OutpostCommander\Assets\Textures\AccessCard.dds">
+      <Filter>Assets</Filter>
+      <Link>Assets\Textures\AccessCard.dds</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\OutpostCommander\Assets\Textures\WrenWreck.dds">
+      <Filter>Assets</Filter>
+      <Link>Assets\Textures\WrenWreck.dds</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\OutpostCommander\Assets\Textures\RamWreck.dds">
+      <Filter>Assets</Filter>
+      <Link>Assets\Textures\RamWreck.dds</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\OutpostCommander\Assets\Textures\LurkerWreck.dds">
+      <Filter>Assets</Filter>
+      <Link>Assets\Textures\LurkerWreck.dds</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\OutpostCommander\Assets\Textures\MvpUi.dds">
+      <Filter>Assets</Filter>
+      <Link>Assets\Textures\MvpUi.dds</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\OutpostCommander\Assets\Textures\CrewPortraits.dds">
+      <Filter>Assets</Filter>
+      <Link>Assets\Textures\CrewPortraits.dds</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\OutpostCommander\Assets\Textures\MvpEffects.dds">
+      <Filter>Assets</Filter>
+      <Link>Assets\Textures\MvpEffects.dds</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <Content Include="..\..\OutpostCommander\Assets\Audio.json">
       <Filter>Assets</Filter>
       <Link>Assets\Audio.json</Link>

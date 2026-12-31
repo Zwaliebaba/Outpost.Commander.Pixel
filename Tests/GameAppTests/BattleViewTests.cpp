@@ -74,11 +74,15 @@ public:
                         pixels[Neuron::SCENE_HEIGHT_PIXELS / 2 * Neuron::SCENE_WIDTH_PIXELS + Neuron::SCENE_WIDTH_PIXELS / 2]);
   }
 
-  TEST_METHOD(EveryMaterialOfAShipIsInThePalette)
+  TEST_METHOD(EveryMaterialOfASurfaceTextureIsInThePalette)
   {
     const Game::GameTextures textures = LoadTextures();
-    for (std::size_t i = static_cast<std::size_t>(Game::TextureId::Wren); i < Game::TEXTURE_COUNT; ++i)
+    for (std::size_t i = 0; i < Game::TEXTURE_COUNT; ++i)
     {
+      if (!Game::DescribeTexture(static_cast<Game::TextureId>(i)).isSurface)
+      {
+        continue;
+      }
       const std::vector<std::byte>& bytes = textures.images[i].bytes;
       std::uint32_t highest = 0;
       for (std::size_t texel = 0; texel < bytes.size(); texel += 4)
@@ -87,6 +91,67 @@ public:
       }
       Assert::IsTrue(highest > 0);
       Assert::IsTrue(highest < textures.palette.heightPixels);
+    }
+  }
+
+  TEST_METHOD(TheArtPreviewUsesTheRightTypeAndSliceOfEveryTexture)
+  {
+    const Game::GameTextures textures = LoadTextures();
+    Assert::AreEqual(Game::TEXTURE_COUNT, textures.images.size());
+    Assert::AreEqual(5U, textures.palette.widthPixels);
+    Game::BattleView view(textures);
+    for (std::size_t i = 0; i < Game::TEXTURE_COUNT; ++i)
+    {
+      const auto texture = static_cast<Game::TextureId>(i);
+      const Game::TextureDescription& description = Game::DescribeTexture(texture);
+      Assert::AreEqual(description.sliceCount, textures.images[i].sliceCount);
+      for (const std::uint32_t slice : {0U, description.sliceCount - 1})
+      {
+        const auto frame = view.BuildArtPreview(texture, slice, true);
+        // The planet and interface also appear in the background or text, so check the full asset rectangle.
+        const auto width = static_cast<std::int32_t>(textures.images[i].widthPixels);
+        const auto height = static_cast<std::int32_t>(textures.images[i].heightPixels);
+        const auto expectedX = static_cast<std::int32_t>(Neuron::SCENE_WIDTH_PIXELS) / 2 - width / 2;
+        const auto expectedY = static_cast<std::int32_t>(Neuron::SCENE_HEIGHT_PIXELS) / 2 - height / 2;
+        const auto found = std::ranges::find_if(frame,
+                                                [&](const Neuron::Sprite& _sprite)
+                                                {
+                                                  return _sprite.textureIndex == i && _sprite.slice == slice && _sprite.x == expectedX &&
+                                                         _sprite.y == expectedY && _sprite.source.width == width &&
+                                                         _sprite.source.height == height;
+                                                });
+        Assert::IsTrue(found != frame.end());
+        Assert::AreEqual(description.isSurface ? 1U : 0U, found->isSurface);
+        Assert::AreEqual(description.isSurface, !view.Lights().empty());
+      }
+    }
+  }
+
+  TEST_METHOD(TheMvpArtLineupAndAllNewTexturesRender)
+  {
+    Neuron::GraphicsDevice graphics(Neuron::AdapterKind::Software);
+    Neuron::SceneTarget scene(graphics.Device());
+    const Game::GameTextures textures = LoadTextures();
+    Neuron::SpriteRenderer sprites(graphics, textures.images, textures.palette);
+    Game::BattleView view(textures);
+    const auto lineup = view.BuildArtLineup(true);
+    const auto pixels = NeuronClientTests::RenderFrame(graphics, scene, sprites, lineup, view.Lights());
+    const std::set<std::uint32_t> colors(pixels.begin(), pixels.end());
+    Assert::IsTrue(colors.size() > 60);
+    const auto unlitLineup = view.BuildArtLineup(false);
+    const auto unlitPixels = NeuronClientTests::RenderFrame(graphics, scene, sprites, unlitLineup, view.Lights());
+    Assert::IsTrue(pixels != unlitPixels);
+
+    // The preview has stars, a planet and text. Remove its asset to prove that the loaded texture itself is drawn.
+    for (std::size_t i = static_cast<std::size_t>(Game::TextureId::Freighter); i < Game::TEXTURE_COUNT; ++i)
+    {
+      const auto texture = static_cast<Game::TextureId>(i);
+      const auto preview = view.BuildArtPreview(texture, 0, true);
+      const auto assetPixels = NeuronClientTests::RenderFrame(graphics, scene, sprites, preview, view.Lights());
+      std::vector<Neuron::Sprite> background(preview.begin(), preview.end());
+      std::erase_if(background, [i](const Neuron::Sprite& _sprite) { return _sprite.textureIndex == i; });
+      const auto backgroundPixels = NeuronClientTests::RenderFrame(graphics, scene, sprites, background, view.Lights());
+      Assert::IsTrue(assetPixels != backgroundPixels);
     }
   }
 

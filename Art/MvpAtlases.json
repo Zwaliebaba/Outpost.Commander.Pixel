@@ -1,0 +1,1031 @@
+{
+  "version": 1,
+  "sourceGenerator": "Art/Source/GenerateMvpAtlases.py",
+  "atlases": [
+    {
+      "source": "Art/MvpUi.png",
+      "texture": "MvpUi.dds",
+      "format": "plain RGBA",
+      "width": 128,
+      "height": 128,
+      "columns": 8,
+      "rows": 8,
+      "cellWidth": 16,
+      "cellHeight": 16,
+      "slices": 1,
+      "entries": [
+        {
+          "name": "LightCannon",
+          "x": 0,
+          "y": 0,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "SmallShield",
+          "x": 16,
+          "y": 0,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "FocusedScanner",
+          "x": 32,
+          "y": 0,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "HeatRadiator",
+          "x": 48,
+          "y": 0,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "Blueprint",
+          "x": 64,
+          "y": 0,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "Metal",
+          "x": 80,
+          "y": 0,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "Ice",
+          "x": 96,
+          "y": 0,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "Cell",
+          "x": 112,
+          "y": 0,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "HaldenCard",
+          "x": 0,
+          "y": 16,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "Cargo",
+          "x": 16,
+          "y": 16,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "Docking",
+          "x": 32,
+          "y": 16,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "Repair",
+          "x": 48,
+          "y": 16,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "Beacon",
+          "x": 64,
+          "y": 16,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "Quest",
+          "x": 80,
+          "y": 16,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "Wreck",
+          "x": 96,
+          "y": 16,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "OwnTrace",
+          "x": 112,
+          "y": 16,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "PlayerMarker",
+          "x": 0,
+          "y": 32,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "FriendMarker",
+          "x": 16,
+          "y": 32,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "EnemyMarker",
+          "x": 32,
+          "y": 32,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "UnknownMarker",
+          "x": 48,
+          "y": 32,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "SelectedMarker",
+          "x": 64,
+          "y": 32,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "Consider",
+          "x": 80,
+          "y": 32,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "Hail",
+          "x": 96,
+          "y": 32,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "Use",
+          "x": 112,
+          "y": 32,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "GunsSafeCursor",
+          "x": 0,
+          "y": 48,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "GunsLiveCursor",
+          "x": 16,
+          "y": 48,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "HeatCold",
+          "x": 32,
+          "y": 48,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "HeatWarm",
+          "x": 48,
+          "y": 48,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "HeatHot",
+          "x": 64,
+          "y": 48,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "Overheated",
+          "x": 80,
+          "y": 48,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "TraitMetallic",
+          "x": 96,
+          "y": 48,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "TraitStill",
+          "x": 112,
+          "y": 48,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "TraitCold",
+          "x": 0,
+          "y": 64,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "SignalLive",
+          "x": 16,
+          "y": 64,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "SignalCharted",
+          "x": 32,
+          "y": 64,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "ScannerNoise",
+          "x": 48,
+          "y": 64,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "NeutralNoReading",
+          "x": 64,
+          "y": 64,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "ScannerJammed",
+          "x": 80,
+          "y": 64,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "ScannerOff",
+          "x": 96,
+          "y": 64,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "ScannerPulse",
+          "x": 112,
+          "y": 64,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "SlotWorking",
+          "x": 0,
+          "y": 80,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "SlotDamaged",
+          "x": 16,
+          "y": 80,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "SlotOff",
+          "x": 32,
+          "y": 80,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "SlotEmpty",
+          "x": 48,
+          "y": 80,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "PanelCorner",
+          "x": 64,
+          "y": 80,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "PanelEdge",
+          "x": 80,
+          "y": 80,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "PanelFill",
+          "x": 96,
+          "y": 80,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "PanelDivider",
+          "x": 112,
+          "y": 80,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "Dialogue",
+          "x": 0,
+          "y": 96,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "Loot",
+          "x": 16,
+          "y": 96,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "Hangar",
+          "x": 32,
+          "y": 96,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "Rescue",
+          "x": 48,
+          "y": 96,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "Keyword",
+          "x": 64,
+          "y": 96,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "OwnCargo",
+          "x": 80,
+          "y": 96,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "Route",
+          "x": 96,
+          "y": 96,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "ClearRoute",
+          "x": 112,
+          "y": 96,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "Visible",
+          "x": 0,
+          "y": 112,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "Unseen",
+          "x": 16,
+          "y": 112,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "Threat1",
+          "x": 32,
+          "y": 112,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "Threat2",
+          "x": 48,
+          "y": 112,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "Threat3",
+          "x": 64,
+          "y": 112,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "Threat4",
+          "x": 80,
+          "y": 112,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "Threat5",
+          "x": 96,
+          "y": 112,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "PanelButton",
+          "x": 112,
+          "y": 112,
+          "width": 16,
+          "height": 16
+        }
+      ],
+      "pageLabels": [
+        "Equipment and materials",
+        "World and mission objects",
+        "Affiliation and interaction",
+        "Combat and traits",
+        "Scanner and chart states",
+        "Slots and panels",
+        "Noncombat panels and routes",
+        "Visibility, threat and controls"
+      ],
+      "notes": {
+        "PanelCorner": "Top-left nine-slice corner, rotate/mirror for other corners if desired.",
+        "PanelEdge": "Top nine-slice edge, tile or rotate. PanelFill is the center.",
+        "PanelDivider": "Two-pixel rule centered in its tile.",
+        "GunsSafeCursor": "Cursor hotspot at (1, 1), selection and interaction.",
+        "GunsLiveCursor": "Cursor hotspot at (7, 7), aim/fire mode.",
+        "Threat1--Threat5": "Count/height cues remain meaningful without color.",
+        "NeutralNoReading": "Ordinary scanner noise surrounding an empty spot; no pre-reveal identifier."
+      }
+    },
+    {
+      "source": "Art/CrewPortraits.png",
+      "texture": "CrewPortraits.dds",
+      "format": "plain RGBA",
+      "width": 192,
+      "height": 96,
+      "columns": 4,
+      "rows": 2,
+      "cellWidth": 48,
+      "cellHeight": 48,
+      "slices": 1,
+      "entries": [
+        {
+          "name": "Ines",
+          "x": 0,
+          "y": 0,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "name": "Renn",
+          "x": 48,
+          "y": 0,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "name": "Suri",
+          "x": 96,
+          "y": 0,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "name": "Marrow",
+          "x": 144,
+          "y": 0,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "name": "Pim",
+          "x": 0,
+          "y": 48,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "name": "CommanderA",
+          "x": 48,
+          "y": 48,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "name": "CommanderB",
+          "x": 96,
+          "y": 48,
+          "width": 48,
+          "height": 48
+        },
+        {
+          "name": "CommanderC",
+          "x": 144,
+          "y": 48,
+          "width": 48,
+          "height": 48
+        }
+      ],
+      "pageLabels": [
+        "Crew members and selectable commander portraits"
+      ],
+      "notes": {
+        "backing": "All portraits have alpha around their silhouettes. A dark panel backing can be supplied by the UI."
+      }
+    },
+    {
+      "source": "Art/MvpEffects.png",
+      "texture": "MvpEffects.dds",
+      "format": "plain RGBA",
+      "width": 256,
+      "height": 192,
+      "columns": 8,
+      "rows": 6,
+      "cellWidth": 32,
+      "cellHeight": 32,
+      "slices": 1,
+      "entries": [
+        {
+          "name": "ShieldImpact0",
+          "x": 0,
+          "y": 0,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "name": "ShieldImpact1",
+          "x": 32,
+          "y": 0,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "name": "ShieldImpact2",
+          "x": 64,
+          "y": 0,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "name": "ShieldImpact3",
+          "x": 96,
+          "y": 0,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "name": "ShieldImpact4",
+          "x": 128,
+          "y": 0,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "name": "ShieldImpact5",
+          "x": 160,
+          "y": 0,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "name": "ShieldImpact6",
+          "x": 192,
+          "y": 0,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "name": "ShieldImpact7",
+          "x": 224,
+          "y": 0,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "name": "ScanPulse0",
+          "x": 0,
+          "y": 32,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "name": "ScanPulse1",
+          "x": 32,
+          "y": 32,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "name": "ScanPulse2",
+          "x": 64,
+          "y": 32,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "name": "ScanPulse3",
+          "x": 96,
+          "y": 32,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "name": "ScanPulse4",
+          "x": 128,
+          "y": 32,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "name": "ScanPulse5",
+          "x": 160,
+          "y": 32,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "name": "ScanPulse6",
+          "x": 192,
+          "y": 32,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "name": "ScanPulse7",
+          "x": 224,
+          "y": 32,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "name": "PickupPulse0",
+          "x": 0,
+          "y": 64,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "name": "PickupPulse1",
+          "x": 32,
+          "y": 64,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "name": "PickupPulse2",
+          "x": 64,
+          "y": 64,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "name": "PickupPulse3",
+          "x": 96,
+          "y": 64,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "name": "PickupPulse4",
+          "x": 128,
+          "y": 64,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "name": "PickupPulse5",
+          "x": 160,
+          "y": 64,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "name": "PickupPulse6",
+          "x": 192,
+          "y": 64,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "name": "PickupPulse7",
+          "x": 224,
+          "y": 64,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "name": "RepairPulse0",
+          "x": 0,
+          "y": 96,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "name": "RepairPulse1",
+          "x": 32,
+          "y": 96,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "name": "RepairPulse2",
+          "x": 64,
+          "y": 96,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "name": "RepairPulse3",
+          "x": 96,
+          "y": 96,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "name": "RepairPulse4",
+          "x": 128,
+          "y": 96,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "name": "RepairPulse5",
+          "x": 160,
+          "y": 96,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "name": "RepairPulse6",
+          "x": 192,
+          "y": 96,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "name": "RepairPulse7",
+          "x": 224,
+          "y": 96,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "name": "BoostSpark0",
+          "x": 0,
+          "y": 128,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "name": "BoostSpark1",
+          "x": 32,
+          "y": 128,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "name": "BoostSpark2",
+          "x": 64,
+          "y": 128,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "name": "BoostSpark3",
+          "x": 96,
+          "y": 128,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "name": "BoostSpark4",
+          "x": 128,
+          "y": 128,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "name": "BoostSpark5",
+          "x": 160,
+          "y": 128,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "name": "BoostSpark6",
+          "x": 192,
+          "y": 128,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "name": "BoostSpark7",
+          "x": 224,
+          "y": 128,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "name": "DockingCue0",
+          "x": 0,
+          "y": 160,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "name": "DockingCue1",
+          "x": 32,
+          "y": 160,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "name": "DockingCue2",
+          "x": 64,
+          "y": 160,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "name": "DockingCue3",
+          "x": 96,
+          "y": 160,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "name": "DockingCue4",
+          "x": 128,
+          "y": 160,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "name": "DockingCue5",
+          "x": 160,
+          "y": 160,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "name": "DockingCue6",
+          "x": 192,
+          "y": 160,
+          "width": 32,
+          "height": 32
+        },
+        {
+          "name": "DockingCue7",
+          "x": 224,
+          "y": 160,
+          "width": 32,
+          "height": 32
+        }
+      ],
+      "pageLabels": [
+        "ShieldImpact",
+        "ScanPulse",
+        "PickupPulse",
+        "RepairPulse",
+        "BoostSpark",
+        "DockingCue"
+      ],
+      "sequences": [
+        {
+          "name": "ShieldImpact",
+          "frames": [
+            "ShieldImpact0",
+            "ShieldImpact1",
+            "ShieldImpact2",
+            "ShieldImpact3",
+            "ShieldImpact4",
+            "ShieldImpact5",
+            "ShieldImpact6",
+            "ShieldImpact7"
+          ],
+          "anchor": [
+            15,
+            16
+          ]
+        },
+        {
+          "name": "ScanPulse",
+          "frames": [
+            "ScanPulse0",
+            "ScanPulse1",
+            "ScanPulse2",
+            "ScanPulse3",
+            "ScanPulse4",
+            "ScanPulse5",
+            "ScanPulse6",
+            "ScanPulse7"
+          ],
+          "anchor": [
+            15,
+            16
+          ]
+        },
+        {
+          "name": "PickupPulse",
+          "frames": [
+            "PickupPulse0",
+            "PickupPulse1",
+            "PickupPulse2",
+            "PickupPulse3",
+            "PickupPulse4",
+            "PickupPulse5",
+            "PickupPulse6",
+            "PickupPulse7"
+          ],
+          "anchor": [
+            15,
+            16
+          ]
+        },
+        {
+          "name": "RepairPulse",
+          "frames": [
+            "RepairPulse0",
+            "RepairPulse1",
+            "RepairPulse2",
+            "RepairPulse3",
+            "RepairPulse4",
+            "RepairPulse5",
+            "RepairPulse6",
+            "RepairPulse7"
+          ],
+          "anchor": [
+            15,
+            16
+          ]
+        },
+        {
+          "name": "BoostSpark",
+          "frames": [
+            "BoostSpark0",
+            "BoostSpark1",
+            "BoostSpark2",
+            "BoostSpark3",
+            "BoostSpark4",
+            "BoostSpark5",
+            "BoostSpark6",
+            "BoostSpark7"
+          ],
+          "anchor": [
+            15,
+            16
+          ]
+        },
+        {
+          "name": "DockingCue",
+          "frames": [
+            "DockingCue0",
+            "DockingCue1",
+            "DockingCue2",
+            "DockingCue3",
+            "DockingCue4",
+            "DockingCue5",
+            "DockingCue6",
+            "DockingCue7"
+          ],
+          "anchor": [
+            15,
+            16
+          ]
+        }
+      ],
+      "notes": {
+        "ShieldImpact": "Local right-side shield ripple; orient to the impact event.",
+        "ScanPulse": "Expanding 2:1 ellipse independent of the authoritative scan radius.",
+        "BoostSpark": "Decorative exhaust toward screen-right; orient to ship heading or movement.",
+        "gameplay": "Timing, damage boundaries and scan ranges remain authoritative in game state."
+      }
+    }
+  ]
+}
