@@ -39,6 +39,24 @@
     <ClCompile Include="TargetLock.cpp">
       <Filter>View</Filter>
     </ClCompile>
+    <ClInclude Include="TargetTexts.h">
+      <Filter>View</Filter>
+    </ClInclude>
+    <ClCompile Include="TargetTexts.cpp">
+      <Filter>View</Filter>
+    </ClCompile>
+    <ClInclude Include="Selection.h">
+      <Filter>View</Filter>
+    </ClInclude>
+    <ClCompile Include="Selection.cpp">
+      <Filter>View</Filter>
+    </ClCompile>
+    <ClInclude Include="Helm.h">
+      <Filter>View</Filter>
+    </ClInclude>
+    <ClCompile Include="Helm.cpp">
+      <Filter>View</Filter>
+    </ClCompile>
     <ClInclude Include="SalvageTexts.h">
       <Filter>View</Filter>
     </ClInclude>

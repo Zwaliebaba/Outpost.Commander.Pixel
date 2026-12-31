@@ -20,6 +20,7 @@ struct RaiderSenses
   bool isTargetSeen = false;
   DirectX::XMFLOAT2 targetPosition{};
   DirectX::XMFLOAT2 targetVelocity{};
+  bool isTargetHot = false;
   std::size_t commanderIndex = 0; // Whose ship that is. Only for what the shots follow.
 };
 
@@ -33,7 +34,8 @@ public:
   static constexpr float BOLT_UNITS_PER_SECOND = 300.0F;
 
   /// In a locked fight the bolts of a Lurker follow their target, so it takes longer to prepare them and everybody can see it do so.
-  Raider(RaiderKind _kind, const DirectX::XMFLOAT2& _position, bool _isLockedFight = false);
+  /// Against a ship with gunners it is patient: it stays near its post, and watches whoever it sees for a while before it attacks.
+  Raider(RaiderKind _kind, const DirectX::XMFLOAT2& _position, Scenario _scenario = Scenario::FightOnly);
 
   /// Plays one tick. Returns true when it fires a bolt along its nose. It begins an attack only when it may.
   [[nodiscard]] bool Step(const RaiderSenses& _senses, std::span<const Rock> _rocks, bool _mayAttack);
@@ -63,6 +65,10 @@ public:
     return m_hull > 0.0F;
   }
   [[nodiscard]] float HullFraction() const noexcept;
+  [[nodiscard]] float Hull() const noexcept
+  {
+    return m_hull;
+  }
   [[nodiscard]] bool IsCold() const noexcept
   {
     return m_warmSeconds <= 0.0F;
@@ -78,6 +84,11 @@ public:
   [[nodiscard]] float SinceHitSeconds() const noexcept
   {
     return m_sinceHitSeconds;
+  }
+  /// How sure it is that somebody is there. At one it attacks. One that is not patient always is.
+  [[nodiscard]] float NoticeFraction() const noexcept
+  {
+    return m_noticeFraction;
   }
   /// How far it is with preparing an attack, or 0.
   [[nodiscard]] float CastFraction() const noexcept;
@@ -107,6 +118,14 @@ private:
   };
 
   void Enter(Mode _mode) noexcept;
+  [[nodiscard]] bool IsRoused() const noexcept
+  {
+    return m_noticeFraction >= 1.0F;
+  }
+  /// Grows sure of what it sees, or forgets it. Returns true while it only watches.
+  [[nodiscard]] bool StepNotice(const RaiderSenses& _senses) noexcept;
+  /// Where it goes when it is after nobody.
+  [[nodiscard]] DirectX::XMFLOAT2 PatrolPlace() const noexcept;
   [[nodiscard]] bool HasGuidedBolts() const noexcept
   {
     return m_isLockedFight && m_kind == RaiderKind::Lurker;
@@ -122,6 +141,8 @@ private:
 
   RaiderKind m_kind;
   bool m_isLockedFight;
+  bool m_isPatient;
+  DirectX::XMFLOAT2 m_post; // Where it started.
   FlightTuning m_tuning;
   ShipState m_ship;
   Mode m_mode = Mode::Search;
@@ -134,6 +155,9 @@ private:
   int m_shotsLeft = 0;
   int m_volleysLeft = 0;
   float m_sinceHitSeconds = 1000.0F;
+  float m_noticeFraction;
+  float m_unseenSeconds = 0.0F; // Since it last saw anybody.
+  bool m_hasHeard = false;      // It knows that somebody is about, and is sure sooner.
   bool m_hasMemory = false;
   DirectX::XMFLOAT2 m_memory{}; // Where it last knew the target to be.
   std::size_t m_patrolIndex = 0;

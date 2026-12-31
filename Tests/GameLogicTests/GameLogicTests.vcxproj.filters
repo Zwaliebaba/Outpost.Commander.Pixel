@@ -30,6 +30,12 @@
     <ClCompile Include="SalvageTests.cpp">
       <Filter>Battle</Filter>
     </ClCompile>
+    <ClCompile Include="ConsiderTests.cpp">
+      <Filter>Battle</Filter>
+    </ClCompile>
+    <ClCompile Include="HuntTests.cpp">
+      <Filter>Battle</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="BattleServerTests.cpp">

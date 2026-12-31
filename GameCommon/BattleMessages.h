@@ -24,6 +24,8 @@ enum class RaiderKind : std::uint8_t
   Lurker
 };
 
+inline constexpr std::size_t RAIDER_KIND_COUNT = 3; // With Unknown.
+
 /// How much the commander knows about a Raider.
 enum class ContactState : std::uint8_t
 {
@@ -32,6 +34,46 @@ enum class ContactState : std::uint8_t
   LastKnown, // It was here when it was last seen.
   Seen,
   Destroyed
+};
+
+// What considering something out of sight tells, trait by trait. Unknown until then (Design/11-Rules.md).
+enum class HeatTrait : std::uint8_t
+{
+  Unknown,
+  Cold,
+  Warm
+};
+enum class MotionTrait : std::uint8_t
+{
+  Unknown,
+  Still,
+  Drifting,
+  Turning,
+  UnderPower
+};
+enum class MaterialTrait : std::uint8_t
+{
+  Unknown,
+  Metallic
+};
+enum class RhythmTrait : std::uint8_t
+{
+  Unknown,
+  Steady,
+  Irregular
+};
+inline constexpr std::uint8_t TRAIT_COUNT = 4;
+inline constexpr float CONSIDER_SECONDS = 4.0F; // For each trait, and for how a kind of Raider fights.
+
+/// How a fight with one Raider would go, with the ship as it is now. Only for a kind that the commander understands.
+enum class Odds : std::uint8_t
+{
+  Unknown,
+  LeaveNow,
+  Bad,
+  Even,
+  Good,
+  Easy
 };
 
 /// What the scanner knows about one Raider. Whatever the commander cannot know is left at its default, so no client can show it.
@@ -48,6 +90,16 @@ struct Contact
   float sinceHitSeconds = 1000.0F;
   float castFraction = 0.0F; // In a locked fight: how far it is with an attack that can be jammed. 0 when it prepares none.
   float burnSeconds = 0.0F;  // How long the burner still burns on it.
+
+  HeatTrait heat = HeatTrait::Unknown;
+  MotionTrait motion = MotionTrait::Unknown;
+  MaterialTrait material = MaterialTrait::Unknown;
+  RhythmTrait rhythm = RhythmTrait::Unknown;
+  float considerFraction = 0.0F; // How far the scanner is with the next thing there is to learn.
+  bool isSeeingYou = false;      // Only known while the commander sees it too.
+  float noticeFraction = 0.0F;   // One when it attacks. Below that it only watches, and a patient Raider still lets you go.
+  bool isUnderstood = false;     // The commander knows how its kind fights.
+  Odds odds = Odds::Unknown;
 };
 
 // How long a Raider prepares an attack in a locked fight, from the first moment that it can be jammed.

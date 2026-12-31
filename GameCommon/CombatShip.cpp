@@ -47,6 +47,12 @@ constexpr float CANNON_DAMAGE = 7.0F;
 constexpr float CANNON_UNITS_PER_SECOND = 470.0F;
 constexpr float HELP_ARC_RADIANS = 0.2F; // So close to the nose, a shot goes to the Raider instead.
 
+// The gunners fire slower and hit almost always. The ship loses most of this heat between two shots, so it is above all the lance and the
+// burst that bring other Raiders.
+constexpr float GUNNER_SECONDS = 0.8F;
+constexpr float GUNNER_HEAT = 14.0F;
+constexpr float GUNNER_DAMAGE = 18.0F;
+
 constexpr float LANCE_SECONDS = 0.9F;
 constexpr float LANCE_HEAT = 30.0F;
 constexpr float LANCE_DAMAGE = 48.0F;
@@ -93,19 +99,24 @@ void StartBurst(CombatShip& _ship, const FlightInput& _input) noexcept
   AddHeat(_ship, BURST_HEAT);
 }
 
+/// To where it will be. The commander points, the gunner does the rest.
+XMVECTOR LeadOn(const ShipState& _flight, const AimTarget& _target, float _unitsPerSecond) noexcept
+{
+  const XMVECTOR here = XMLoadFloat2(&_flight.position);
+  const XMVECTOR there = XMLoadFloat2(&_target.position);
+  const float seconds = DistanceBetween(here, there) / _unitsPerSecond;
+  const XMVECTOR meeting = XMVectorMultiplyAdd(XMLoadFloat2(&_target.velocity), XMVectorReplicate(seconds), there);
+  return XMVectorSubtract(meeting, here);
+}
+
 /// The nose, or the Raider that is almost in front of it.
 XMVECTOR AimAlongNose(const ShipState& _flight, std::span<const AimTarget> _targets, float _unitsPerSecond) noexcept
 {
-  const XMVECTOR here = XMLoadFloat2(&_flight.position);
   XMVECTOR best = DirectionOf(_flight.headingRadians);
   float bestTurn = HELP_ARC_RADIANS;
   for (const AimTarget& target : _targets)
   {
-    // To where it will be. The commander points, the gunner does the rest.
-    const XMVECTOR there = XMLoadFloat2(&target.position);
-    const float seconds = DistanceBetween(here, there) / _unitsPerSecond;
-    const XMVECTOR meeting = XMVectorMultiplyAdd(XMLoadFloat2(&target.velocity), XMVectorReplicate(seconds), there);
-    const XMVECTOR direction = XMVectorSubtract(meeting, here);
+    const XMVECTOR direction = LeadOn(_flight, target, _unitsPerSecond);
     const float turn = std::abs(TurnTowards(_flight.headingRadians, direction));
     if (turn < bestTurn)
     {
@@ -132,6 +143,40 @@ FiredShot XM_CALLCONV Fire(const CombatShip& _ship, ShotKind _kind, FXMVECTOR _d
   XMStoreFloat2(&fired.shot.position, XMVectorMultiplyAdd(_direction, XMVectorReplicate(CombatShip::RADIUS_UNITS), gun));
   XMStoreFloat2(&fired.shot.velocity, XMVectorScale(_direction, unitsPerSecond));
   return fired;
+}
+
+/// The heat, the special slot and the lance. Returns true when the lance keeps the cannon from firing.
+bool StepHeavyGuns(CombatShip& _ship, const BattleCommand& _command, std::span<const AimTarget> _targets, std::vector<FiredShot>& _fired)
+{
+  _ship.sinceShotSeconds += TICK_SECONDS;
+  const float restCooling = _ship.hasRadiator ? RADIATOR_COOLING_PER_SECOND : COOLING_PER_SECOND;
+  const float fireCooling = _ship.hasRadiator ? RADIATOR_COOLING_WHILE_FIRING_PER_SECOND : COOLING_WHILE_FIRING_PER_SECOND;
+  Cool(_ship, _ship.sinceShotSeconds > COOLING_AFTER_SECONDS ? restCooling : fireCooling);
+
+  _ship.slotSeconds = std::max(0.0F, _ship.slotSeconds - TICK_SECONDS);
+  if (_command.useSlot && _ship.slotSeconds <= 0.0F)
+  {
+    _ship.slotSeconds = SLOT_SECONDS;
+    _fired.push_back(Fire(_ship, ShotKind::Missile, DirectionOf(_ship.flight.headingRadians), MISSILE_DAMAGE));
+  }
+
+  _ship.cannonSeconds = std::max(0.0F, _ship.cannonSeconds - TICK_SECONDS);
+  if (_command.chargeLance)
+  {
+    _ship.lanceSeconds = std::min(LANCE_SECONDS, _ship.lanceSeconds + TICK_SECONDS);
+    return true;
+  }
+  if (_ship.lanceSeconds > 0.0F)
+  {
+    const float charge = std::max(_ship.lanceSeconds / LANCE_SECONDS, LANCE_WEAKEST);
+    _ship.lanceSeconds = 0.0F;
+    _ship.sinceShotSeconds = 0.0F;
+    _fired.push_back(
+      Fire(_ship, ShotKind::Lance, AimAlongNose(_ship.flight, _targets, LANCE_UNITS_PER_SECOND), LANCE_DAMAGE * charge * charge));
+    AddHeat(_ship, LANCE_HEAT * charge);
+    return true;
+  }
+  return false;
 }
 
 FlightTuning TuningOf(const CombatShip& _ship) noexcept
@@ -204,32 +249,8 @@ void StepShipFlight(CombatShip& _ship, const BattleCommand& _command, std::span<
 
 void StepShipGuns(CombatShip& _ship, const BattleCommand& _command, std::span<const AimTarget> _targets, std::vector<FiredShot>& _fired)
 {
-  _ship.sinceShotSeconds += TICK_SECONDS;
-  const float restCooling = _ship.hasRadiator ? RADIATOR_COOLING_PER_SECOND : COOLING_PER_SECOND;
-  const float fireCooling = _ship.hasRadiator ? RADIATOR_COOLING_WHILE_FIRING_PER_SECOND : COOLING_WHILE_FIRING_PER_SECOND;
-  Cool(_ship, _ship.sinceShotSeconds > COOLING_AFTER_SECONDS ? restCooling : fireCooling);
-
-  _ship.slotSeconds = std::max(0.0F, _ship.slotSeconds - TICK_SECONDS);
-  if (_command.useSlot && _ship.slotSeconds <= 0.0F)
+  if (StepHeavyGuns(_ship, _command, _targets, _fired))
   {
-    _ship.slotSeconds = SLOT_SECONDS;
-    _fired.push_back(Fire(_ship, ShotKind::Missile, DirectionOf(_ship.flight.headingRadians), MISSILE_DAMAGE));
-  }
-
-  _ship.cannonSeconds = std::max(0.0F, _ship.cannonSeconds - TICK_SECONDS);
-  if (_command.chargeLance)
-  {
-    _ship.lanceSeconds = std::min(LANCE_SECONDS, _ship.lanceSeconds + TICK_SECONDS);
-    return;
-  }
-  if (_ship.lanceSeconds > 0.0F)
-  {
-    const float charge = std::max(_ship.lanceSeconds / LANCE_SECONDS, LANCE_WEAKEST);
-    _ship.lanceSeconds = 0.0F;
-    _ship.sinceShotSeconds = 0.0F;
-    _fired.push_back(
-      Fire(_ship, ShotKind::Lance, AimAlongNose(_ship.flight, _targets, LANCE_UNITS_PER_SECOND), LANCE_DAMAGE * charge * charge));
-    AddHeat(_ship, LANCE_HEAT * charge);
     return;
   }
   if (_command.fire && _ship.cannonSeconds <= 0.0F)
@@ -240,6 +261,40 @@ void StepShipGuns(CombatShip& _ship, const BattleCommand& _command, std::span<co
     _fired.push_back(Fire(_ship, ShotKind::Cannon, AimAlongNose(_ship.flight, _targets, CANNON_UNITS_PER_SECOND), CANNON_DAMAGE));
     AddHeat(_ship, _ship.isOverheated ? 0.0F : CANNON_HEAT);
   }
+}
+
+GunBearing BearingOf(const ShipState& _ship, const XMFLOAT2& _place) noexcept
+{
+  const XMVECTOR offset = XMVectorSubtract(XMLoadFloat2(&_place), XMLoadFloat2(&_ship.position));
+  if (XMVectorGetX(XMVector2Length(offset)) > GUNNER_REACH_UNITS)
+  {
+    return GunBearing::TooFar;
+  }
+  return std::abs(TurnTowards(_ship.headingRadians, offset)) > GUNNER_HALF_ARC_RADIANS ? GunBearing::OutsideArc : GunBearing::Ready;
+}
+
+void StepShipGunners(CombatShip& _ship, const BattleCommand& _command, const std::optional<AimTarget>& _target,
+                     std::vector<FiredShot>& _fired)
+{
+  if (!_command.fire)
+  {
+    _ship.lanceSeconds = 0.0F; // Safe guns let nothing go, also not what was already charged.
+  }
+  BattleCommand command = _command;
+  command.chargeLance = _command.chargeLance && _command.fire;
+  const std::span<const AimTarget> targets = _target.has_value() ? std::span<const AimTarget>(&*_target, 1) : std::span<const AimTarget>{};
+  if (StepHeavyGuns(_ship, command, targets, _fired) || !_command.fire || !_target.has_value() || _ship.cannonSeconds > 0.0F ||
+      BearingOf(_ship.flight, _target->position) != GunBearing::Ready)
+  {
+    return;
+  }
+  constexpr float FLANK_FACTOR = FLANK_CANNON_SECONDS / CANNON_SECONDS;
+  const float loadSeconds = GUNNER_SECONDS * (_ship.hasScanner ? FLANK_FACTOR : 1.0F);
+  _ship.cannonSeconds = _ship.isOverheated ? 2.0F * loadSeconds : loadSeconds;
+  _ship.sinceShotSeconds = 0.0F;
+  const XMVECTOR direction = XMVector2Normalize(LeadOn(_ship.flight, *_target, CANNON_UNITS_PER_SECOND));
+  _fired.push_back(Fire(_ship, ShotKind::Cannon, direction, GUNNER_DAMAGE));
+  AddHeat(_ship, _ship.isOverheated ? 0.0F : GUNNER_HEAT);
 }
 
 bool HasAnyKey(const BattleCommand& _command) noexcept

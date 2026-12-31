@@ -31,6 +31,12 @@ Game::SnapshotPacket FullPacket()
   state.contacts[1].position = {-4900.0F, 1200.0F};
   state.contacts[1].castFraction = 0.5F;
   state.contacts[1].burnSeconds = 3.0F;
+  state.contacts[1].motion = Game::MotionTrait::Turning;
+  state.contacts[1].rhythm = Game::RhythmTrait::Steady;
+  state.contacts[1].considerFraction = 0.75F;
+  state.contacts[1].noticeFraction = 0.25F;
+  state.contacts[1].isUnderstood = true;
+  state.contacts[1].odds = Game::Odds::Bad;
   state.ship.abilities = {.sharedSeconds = 0.5F, .jamSeconds = 7.0F, .aimPoints = 2, .last = Game::Ability::Lance};
   state.friends.push_back(
     {.position = {-5010.0F, 1300.0F}, .velocity = {}, .headingRadians = 1.0F, .hullFraction = 0.5F, .isThrusting = true});
@@ -57,6 +63,7 @@ public:
     packet.commands[2].work = true;
     packet.commands[0].drop = true;
     packet.commands[0].targetIndex = 2;
+    packet.commands[0].isConsidering = true;
     packet.commands[0].heldAbilities = Game::BitOf(Game::Ability::Vent);
     packet.commands[0].pressedAbility = Game::Ability::Jam;
     Game::CommandPacket read;
@@ -67,6 +74,7 @@ public:
     Assert::IsTrue(read.commands[2].work && !read.commands[2].drop && read.commands[0].drop && !read.commands[0].work);
     Assert::AreEqual(-3.25F, read.commands[2].aimPosition.y, 0.0F);
     Assert::IsTrue(read.commands[0].targetIndex == 2 && read.commands[1].targetIndex == Game::NO_TARGET);
+    Assert::IsTrue(read.commands[0].isConsidering && !read.commands[1].isConsidering);
     Assert::IsTrue(read.commands[0].heldAbilities == Game::BitOf(Game::Ability::Vent));
     Assert::IsTrue(read.commands[0].pressedAbility == Game::Ability::Jam);
   }
@@ -89,6 +97,10 @@ public:
     Assert::IsTrue(state.contacts[1].kind == Game::RaiderKind::Lurker);
     Assert::AreEqual(0.5F, state.contacts[1].castFraction, 0.0F);
     Assert::AreEqual(3.0F, state.contacts[1].burnSeconds, 0.0F);
+    Assert::IsTrue(state.contacts[1].motion == Game::MotionTrait::Turning && state.contacts[1].rhythm == Game::RhythmTrait::Steady);
+    Assert::AreEqual(0.75F, state.contacts[1].considerFraction, 0.0F);
+    Assert::AreEqual(0.25F, state.contacts[1].noticeFraction, 0.0F);
+    Assert::IsTrue(state.contacts[1].isUnderstood && !state.contacts[1].isSeeingYou && state.contacts[1].odds == Game::Odds::Bad);
     Assert::AreEqual(7.0F, state.ship.abilities.jamSeconds, 0.0F);
     Assert::IsTrue(state.ship.abilities.aimPoints == 2 && state.ship.abilities.last == Game::Ability::Lance);
     Assert::IsTrue(state.friends.size() == 1 && state.friends[0].isThrusting);
@@ -140,6 +152,7 @@ public:
   TEST_METHOD(AKeyWorksInThePictureBeforeTheServerHeardIt)
   {
     Game::BattleSnapshot state;
+    state.scenario = Game::Scenario::FightOnly;
     std::vector<Game::BattleCommand> commands(12);
     for (Game::BattleCommand& command : commands)
     {

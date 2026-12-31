@@ -41,6 +41,9 @@ private:
     DirectX::XMFLOAT2 position{};
     bool isIdentified = false;
     bool hasPosition = false;
+    std::uint8_t traitCount = 0;  // How many traits the commander knows.
+    float considerSeconds = 0.0F; // How long the scanner has looked for the next thing to learn.
+    bool isSeeingYou = false;
   };
 
   struct Commander
@@ -48,7 +51,8 @@ private:
     CombatShip ship;
     SalvageRun salvage;
     std::array<Track, RAIDER_COUNT> tracks{};
-    bool isPresent = false; // Somebody sits here.
+    std::array<bool, RAIDER_KIND_COUNT> understands{}; // For each RaiderKind. A new ship or a new fight does not change it.
+    bool isPresent = false;                            // Somebody sits here.
     bool isLost = false;
     bool isSeen = false; // By a Raider.
   };
@@ -72,6 +76,8 @@ private:
   void CallRam(const DirectX::XMFLOAT2& _place);
   void CallLurkers();
   void StepGuns(std::size_t _index, const BattleCommand& _command);
+  /// The Raider that the commander selected, when they see it.
+  [[nodiscard]] std::optional<AimTarget> SelectedTarget(const Commander& _commander, const BattleCommand& _command) const noexcept;
   /// The same for the action bar of a locked fight.
   void StepAbilities(std::size_t _index, const BattleCommand& _command);
   /// The Raider in sight that is nearest to a place, or RAIDER_COUNT.
@@ -79,13 +85,15 @@ private:
   void StepRaider(Raider& _raider);
   void Collide(Raider& _raider, CombatShip& _ship);
   void UpdateTracks(Commander& _commander) const noexcept;
+  /// The scanner looks closer at what the commander selected.
+  void StepConsider(Commander& _commander, const BattleCommand& _command) const noexcept;
   void StepShots();
   void GuideMissile(LiveShot& _missile) const noexcept;
   /// In a locked fight every shot goes to its target, and only a rock stops it.
   void PointAtTarget(LiveShot& _live) const noexcept;
   [[nodiscard]] bool Hit(const LiveShot& _live);
   void HurtRaider(Raider& _raider, float _damage, const DirectX::XMFLOAT2& _shooter);
-  static void HurtShip(CombatShip& _ship, float _damage) noexcept;
+  void HurtShip(CombatShip& _ship, float _damage) const noexcept;
   void StepBursts();
   [[nodiscard]] bool Sees(const Raider& _raider, const CombatShip& _ship) const noexcept;
   /// What a Raider notices. Whoever it sees is told so.

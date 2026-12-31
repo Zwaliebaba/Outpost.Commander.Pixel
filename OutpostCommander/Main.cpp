@@ -4,6 +4,8 @@
 #include "GameSounds.h"
 #include "GameTextures.h"
 #include "GraphicsHelpers.h"
+#include "Helm.h"
+#include "Selection.h"
 #include "Session.h"
 #include "SoundEngine.h"
 #include "TargetLock.h"
@@ -58,29 +60,36 @@ DirectX::XMINT2 ScenePixelBelowMouse(const Neuron::Window& _window) noexcept
 }
 
 /// What is held down, without what was pressed only once.
-Game::BattleCommand ReadHeld(const Neuron::Window& _window, const DirectX::XMFLOAT2& _aimPosition) noexcept
+Game::BattleCommand ReadHeld(const Neuron::Window& _window, const Game::Helm& _helm, const Game::Selection& _selection) noexcept
 {
   Game::BattleCommand command;
   command.input = ReadInput(_window);
-  command.aimPosition = _aimPosition;
-  command.fire = _window.IsKeyDown(VK_LBUTTON);
-  command.chargeLance = _window.IsKeyDown(VK_RBUTTON);
-  command.useSlot = _window.IsKeyDown('E');
+  command.aimPosition = _helm.AimPosition();
+  const bool isAimedByHand = _helm.AreGunsLive() && !_helm.IsMouseFree();
+  command.fire = isAimedByHand ? _window.IsKeyDown(VK_LBUTTON) : _helm.AreGunsLive();
+  command.chargeLance = isAimedByHand ? _window.IsKeyDown(VK_RBUTTON) : _helm.IsCharging();
+  command.targetIndex = _selection.ContactIndex();
+  command.isConsidering = _selection.IsConsidering();
+  command.useSlot = _helm.AreGunsLive() && _window.IsKeyDown('E');
   command.work = _window.IsKeyDown('F');
   return command;
 }
 
 /// What is held now, on top of what was pressed since the last tick.
-void AddPresses(const Neuron::Window& _window, const Game::BattleCommand& _held, Game::BattleCommand& _command) noexcept
+void AddPresses(const Neuron::Window& _window, const Game::Helm& _helm, const Game::BattleCommand& _held,
+                Game::BattleCommand& _command) noexcept
 {
+  const bool isAimedByHand = _helm.AreGunsLive() && !_helm.IsMouseFree();
   _command.input = _held.input;
   _command.aimPosition = _held.aimPosition;
-  _command.fire = _command.fire || _held.fire || _window.WasKeyPressed(VK_LBUTTON);
-  _command.chargeLance = _command.chargeLance || _held.chargeLance || _window.WasKeyPressed(VK_RBUTTON);
-  _command.useSlot = _command.useSlot || _held.useSlot || _window.WasKeyPressed('E');
+  _command.targetIndex = _held.targetIndex;
+  _command.isConsidering = _held.isConsidering;
+  _command.fire = _command.fire || _held.fire || (isAimedByHand && _window.WasKeyPressed(VK_LBUTTON));
+  _command.chargeLance = _command.chargeLance || _held.chargeLance || (isAimedByHand && _window.WasKeyPressed(VK_RBUTTON));
+  _command.useSlot = _command.useSlot || _held.useSlot || (_helm.AreGunsLive() && _window.WasKeyPressed('E'));
   _command.burst = _command.burst || _window.WasKeyPressed(VK_SPACE);
   _command.work = _held.work;
-  _command.drop = _command.drop || _window.WasKeyPressed('Q');
+  _command.drop = _command.drop || _window.WasKeyPressed('G');
   _command.restart = _command.restart || _window.WasKeyPressed('R');
 }
 
@@ -166,6 +175,10 @@ void ChangeSession(const Neuron::Window& _window, Session& _session)
   {
     _session.PlayAlone(Game::Scenario::FightOnly);
   }
+  if (_window.WasKeyPressed(VK_F10))
+  {
+    _session.PlayAlone(Game::Scenario::Hunt);
+  }
   if (_window.WasKeyPressed(VK_F9))
   {
     _session.PlayAlone(Game::Scenario::LockedFight);
@@ -207,6 +220,9 @@ void Play(HINSTANCE _instance)
   Game::BattleView view(textures);
   Game::BattleSounds sounds;
   Game::TargetLock lock;
+  Game::Helm helm;
+  Game::Selection selection;
+  float leavingSeconds = 0.0F;   // As long as this lasts, a second Esc closes the game.
   Game::BattleSnapshot snapshot; // As it was drawn last, because that is what the commander answers to.
   Game::BattleCommand command;
   std::string address = "127.0.0.1"; // This computer, for two copies on one desk.
@@ -233,8 +249,16 @@ void Play(HINSTANCE _instance)
     Game::BattleCommand held;
     held.aimPosition = view.WorldBelow(mousePixel);
     std::vector<std::string> notes;
+    leavingSeconds = std::max(0.0F, leavingSeconds - frameSeconds);
+    const bool isLocked = snapshot.scenario == Game::Scenario::LockedFight;
+    helm.Step(snapshot, {.switchesGuns = !isTyping && window.WasKeyPressed('Q'),
+                         .holdsRight = !isTyping && window.IsKeyDown(VK_RBUTTON),
+                         .wantsHeavyShot = !isTyping && window.WasKeyPressed('1'),
+                         .targetIndex = selection.ContactIndex(),
+                         .mousePlace = held.aimPosition});
     if (isTyping)
     {
+      held.aimPosition = helm.AimPosition();
       TypeAddress(window, address);
       command = held;
       notes.push_back(std::format("JOIN {}_   ENTER, OR ESC", address));
@@ -246,22 +270,46 @@ void Play(HINSTANCE _instance)
     }
     else
     {
-      if (snapshot.scenario == Game::Scenario::LockedFight)
+      if (isLocked)
       {
+        selection.Clear();
         held = ReadHeldLocked(window, held.aimPosition, snapshot, lock);
         AddPressesLocked(window, held, command);
       }
       else
       {
         lock.Release();
-        held = ReadHeld(window, held.aimPosition);
-        AddPresses(window, held, command);
+        Game::SelectionInput wish{.wantsNext = window.WasKeyPressed(VK_TAB), .wantsCloserLook = window.WasKeyPressed('C')};
+        wish.wantsNearest = helm.IsMouseFree() && helm.AreGunsLive() && window.WasKeyPressed('Q');
+        if (helm.IsMouseFree() && window.WasKeyPressed(VK_LBUTTON))
+        {
+          wish.clickPlace = view.PlaceClicked(mousePixel);
+        }
+        selection.Step(snapshot, wish);
+        held = ReadHeld(window, helm, selection);
+        AddPresses(window, helm, held, command);
       }
       isTyping = window.WasKeyPressed(VK_F3);
       if (window.WasKeyPressed(VK_ESCAPE))
       {
-        window.Close();
+        constexpr float DOUBT_SECONDS = 3.0F;
+        if (selection.Kind() != Game::SelectedKind::Nothing)
+        {
+          selection.Clear();
+        }
+        else if (leavingSeconds > 0.0F)
+        {
+          window.Close();
+        }
+        else
+        {
+          leavingSeconds = DOUBT_SECONDS;
+        }
       }
+    }
+    if (leavingSeconds > 0.0F)
+    {
+      notes.emplace_back("Esc again leaves the game");
     }
     session.Advance(frameSeconds, command, held);
     snapshot = session.Picture(frameSeconds);
@@ -271,6 +319,7 @@ void Play(HINSTANCE _instance)
     soundEngine.Play(sounds.Listen(snapshot, frameSeconds), Game::BattleSounds::ListenerOf(snapshot), frameSeconds);
     presenter.Resize(window.WidthPixels(), window.HeightPixels());
     view.SetLock(lock.Index());
+    view.SetHelm(helm.AreGunsLive(), helm.IsSteering(), selection);
     view.Follow(snapshot, mousePixel, frameSeconds);
     const std::uint32_t slot = graphics.FrameSlot();
     ID3D12GraphicsCommandList* commands = graphics.BeginFrame();

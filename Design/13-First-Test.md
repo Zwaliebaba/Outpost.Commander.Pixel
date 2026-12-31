@@ -103,7 +103,7 @@ You fly to a signal between the rocks, take one of two finds, carry it home whil
 | Key | What it does |
 |---|---|
 | F, held | The ship brakes. The crew takes the find in reach (2.5 seconds), or fits it at home (2 seconds). A hit makes it start over |
-| Q | Drops what is on board, at once. It floats there until somebody fetches it |
+| G | Drops what is on board, at once. It floats there until somebody fetches it |
 | R | After losing the ship: a new Wren at home. What the old one carried or had fitted floats where it fell |
 | F1 | Starts over |
 | F4 | Only the fight, as it was before |
@@ -129,6 +129,68 @@ What to look for while playing:
 2. Was the way home exciting, or only slow?
 3. Did the ship feel different after fitting, before you read what had changed?
 4. Did you go back for the other one?
+
+**Step 5 is built: select, look closer, and guns safe or live.** This is the first step of [20-EverQuest-Interaction.md](20-EverQuest-Interaction.md). Stefan played its first version, liked the interaction, and died within 30 seconds. What changed after that is step 6, below.
+
+![A Raider that watches you. The yellow bar fills, and when it is full it attacks](Images/select-test.png)
+
+The mouse is free and the ship keeps its course. In the fight with the mouse, F4, that is only so with **safe** guns, and with **live** ones it is the fight as it was.
+
+| Key | What it does |
+|---|---|
+| Q | Guns safe or live. With nothing selected, live also selects the nearest Raider |
+| Left button | Selects a Raider, a find, the wreck or home, also by the arrow at the edge |
+| Tab | Selects the next Raider |
+| Right button held | The nose follows the mouse |
+| C | Looks closer at the selected Raider, 4 seconds for each thing learned |
+| Esc | Lets go of the selection. Twice with nothing selected leaves the game |
+| 1 | Charges the heavy shot. It goes off when the target is in front of the guns, and a hit makes it start over |
+| E | Missile at the selected Raider |
+| G | Drops the load. That was Q |
+
+The window tells only what your commander knows. Of a trace that is one trait, and looking closer adds up to three: heat, movement, material, rhythm. Of a Raider in sight it is whether it has seen you. The odds and the advice come after you have looked closer at its kind, seen one open after its attack, or destroyed one you had recognized.
+
+**The odds are a rule of thumb, in five steps.** They weigh your hull, your shield, what you fitted and whether you carry a load against what is left of the Raider. They know nothing of your heat, of how well you fly or of other Raiders nearby, and nobody has compared them with fights that were really won or lost.
+
+Not in this step: Raiders that call each other, so the window cannot say who would hear it. Also no loot window, words, log or selecting friends.
+
+What to look for while playing:
+
+1. Do you still read the window after ten minutes?
+2. Did you look closer because you wanted to know something, or because the key was there?
+3. Does the ship feel right when it keeps its course by itself?
+
+**Step 6 is built: guns that fire by themselves, and Raiders that watch first.** It is how the game with the wreck plays now, and F10 starts only the fight. F4 is still the fight with the mouse, to compare.
+
+![The guns fire at the selected Ram by themselves, between the dotted lines](Images/hunt-test.png)
+
+**Why everybody came at once.** In the first version the Raiders did not call each other, but your heat did it for them. A warm ship is seen from 240 units and a hot one from 420, and a few seconds of the cannon make you hot. In 180 fights played by the automatic pilot, a second Raider joined 833 times, and only twice was the ship cold. They also wandered over the whole map. A pilot that did not dodge played for 33 seconds on average before the fight was over.
+
+**What changed:**
+
+- **The guns fire by themselves** at the selected Raider, when it is within 270 units and within 40 degrees of the nose. You fly, choose, and decide when to use the heavy shot. The window says why the guns are silent.
+- **Firing hardly heats the ship.** Heavy shots and bursts do, so being loud is a choice.
+- **A Raider watches for 4 seconds before it attacks**, or 2 when you are hot or when it already heard you. Leave its sight and it slowly forgets. A hit wakes it at once.
+- **Raiders stay near their post.** One that has not seen you for ten seconds goes back to it.
+
+The automatic pilot fought 40 times in each way:
+
+| The pilot | Won | Average time to win | Two attackers at once |
+|---|---|---|---|
+| Careful, answers every mark | 40 | 49 seconds | Never |
+| Careful, answers half of them | 38 | 43 | Never |
+| Careful, never dodges | 25 | 45 | Never |
+| Careless, answers every mark | 40 | 39 | In 1 fight |
+| Careless, never dodges | 32 | 41 | Never |
+
+**Two weak points.** It may now be too easy: careless wins as often as careful, and faster. So being careful is not rewarded yet, and that is what Raiders that call each other have to bring. And the guns do the work, so if flying is not interesting enough by itself, this gets dull after a few fights.
+
+What to look for while playing:
+
+1. Did you ever feel that you chose which Raider to fight?
+2. Did you once back off while one was watching, and did that work?
+3. What did your hands do during a fight, and was it enough?
+4. After F10, play F4. Which one makes you press R again?
 
 **Beside it: another way to fight.** F9 starts the same fight with a locked target and an action bar. See [19-Locked-Fight.md](19-Locked-Fight.md).
 
