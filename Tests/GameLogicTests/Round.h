@@ -45,8 +45,7 @@ inline RoundResult PlayRound(const Game::Progress& _progress, const Game::Battle
   const float reactionSeconds =
     FASTEST_SECONDS + SLOWER_SECONDS * static_cast<float>(_seed * STEP % PART_COUNT) / static_cast<float>(PART_COUNT - 1);
   Game::Battle battle(Game::Scenario::FightOnly, std::nullopt, _levelsAbove);
-  const std::optional<std::size_t> index = battle.Join();
-  battle.Introduce(index.value(), _progress);
+  battle.Introduce(battle.Join().value_or(0), _progress);
   Newcomer newcomer(_seed + 11, reactionSeconds, _habit == KeyHabit::Chooses);
   Game::BattleSnapshot state = battle.Snapshot(0);
   for (std::uint32_t tick = 0; tick < LIMIT_TICKS && state.outcome <= Game::Outcome::Fighting; ++tick)

@@ -207,9 +207,9 @@ public:
     state.ship.progress.skills.fill({.points = 25});
     Game::BattleView view(LoadTextures());
     view.Follow(state, {320, 180}, 0.0F);
-    const std::size_t usualCount = view.Build(state, {}).size();
+    const std::size_t usualCount = view.Build(state, {320, 180}).size(); // In the corner a part of the pointer is outside.
     view.ShowSkills(true);
-    const std::span<const Neuron::Sprite> frame = view.Build(state, {});
+    const std::span<const Neuron::Sprite> frame = view.Build(state, {320, 180});
     Assert::IsTrue(frame.size() > usualCount);
     for (const Neuron::Sprite& sprite : frame.subspan(usualCount))
     {
