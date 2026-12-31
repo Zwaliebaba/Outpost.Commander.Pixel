@@ -14,9 +14,8 @@ The story depends on **what the player knows**, not on which mission they finish
 | **Halden's warning** | The courier in the Graveyard | Its copy in the radio room | Understanding, not progress |
 | **Raider chart** | Boarding a disabled ship | A Raider navigation buoy on the Graveyard route | Assignment 5, unless you already found the outpost |
 | **The Raiders' plans** | The Raider outpost | — | Part 3 |
-| **They were kept alive** | The blankets, on the blockade | Raider lines in Suri's log, or the prisoner | Understanding, not progress |
-| **They went through the device** | The marks behind the bunks at the Raider outpost | Your own probe | The reason to jump |
-| **Somebody is calling** | Your own probe | — | The reason to jump |
+| **The crew is alive** | *Food for forty*, on the blockade | Raider lines in Suri's log, or the prisoner | Understanding, not progress |
+| **Halden is talking** | The plan, in Halden's handwriting | Suri's first line, or the prisoner | Understanding, not progress |
 | **The device** | The Raider outpost | — | Part 2 |
 
 ## Assignment 2: every route and both answers
@@ -32,7 +31,7 @@ The story depends on **what the player knows**, not on which mission they finish
 | Your answer | What it gives |
 |---|---|
 | **Send it to Earth** | Farshield knows earlier. In assignment 12, help is already on its way |
-| **Keep it** | It opens the stores, with one piece of equipment, and Halden's torn rooms. If it was sent, Ines gets them open once she has read the codes of the courier |
+| **Keep it** | It opens the stores, with one piece of equipment, and Halden's rooms. If it was sent, Ines gets them open once she has read the codes of the courier |
 
 Changing the locks is possible either way. It means the Raiders' own cards stop working when they attack the outpost later.
 
@@ -58,27 +57,27 @@ It can be found from assignment 3, and a good player will try. That must feel li
 
 The laboratory is built as soon as the device is home, whatever else is finished. The jump is available when the device is in the laboratory. The game then names what is still open in part 1, once, and leaves the choice to the player.
 
-## What Vos takes to Earth
+## What Vos says to Earth about the plan
 
 | Your answer | What it gives |
 |---|---|
-| **Lost** | The families mourn. In part 3 you have to tell them that it was not true for one |
-| **Still missing** | The families hope. In part 3 you have to tell them that it was in vain for thirty-nine |
+| **It is Halden's handwriting** | Farshield takes the plan seriously, and Halden is a traitor there. In part 3 you have to clear Halden's name |
+| **You don't know whose it is** | Farshield doubts the plan, and prepares more slowly. Nobody has to be cleared |
 
 ## Setups and their payoffs
 
 | Setup | Paid off in |
 |---|---|
 | Burn marks inside the hangar | 3: "They know the codes." The locks let the Raiders in, with codes from a supply ship they had taken earlier |
-| Marrow finds the light switch | 3: he recognises the pilot's handwriting. 4: he tells what he saw. 5: he reads the marks of the builders. 11: he and Halden meet |
-| Halden's card, thirty years old | 5: taken from Halden as a prisoner. 9: you can give it back |
+| Marrow finds the light switch | 3: he recognises the pilot's handwriting. 4: he tells what he saw. 11: he goes in to get them out |
+| Halden's card | 11: you give it back |
 | "They are not here for us" | 4: the chart. They want Earth |
-| Forty made beds | 5: the last picture before the jump. 11: one of them is slept in again |
-| The first line Suri wrote down | 5: *The builders are still in the walls* |
-| The guns left, the tools taken | 4: they needed builders |
-| Faults in the Raider outpost | 5: built in by the prisoners |
+| Forty made beds | 11: they are slept in again |
+| The first line Suri wrote down | 5: *Their commander is talking* |
+| The missing pages | 4: they want to know where Earth is weak |
+| A station in the plan that no longer exists | 11: Halden has been lying to them all along |
 | A quiet patch beside the outpost | After the device |
-| Who you left in command | 11: how the outpost held out |
+| Who you left in command, for three seconds | 9: how the outpost held out |
 
 ## What each crew member adds
 

@@ -1,6 +1,6 @@
 # Part 1: the outpost
 
-Status: 31 December 2026, rewritten around the mechanics of EverQuest ([26-Abandoned-Station.md](26-Abandoned-Station.md)). **Decided:** the Raiders want to conquer Earth, and this station was only in their way. They looked for nothing. They took all its people. The station is a safe home, and part 1 ends with the jump, **before you know what became of the crew**. That only Commander Halden is still alive comes out in part 2. The rest is proposed. Works out assignments 1 to 5 of [07-Story-and-Crew.md](07-Story-and-Crew.md). **Full spoilers.**
+Status: 31 December 2026, rewritten around the mechanics of EverQuest ([26-Abandoned-Station.md](26-Abandoned-Station.md)). **Decided:** the Raiders want to conquer Earth, and this station was only in their way. They looked for nothing. They were beaten by Earth before, are not strong enough yet, and took the people for what they know. The raid was months ago. The station is a safe home, and part 1 ends with the jump, **while the crew is still missing**. The rest is proposed. Works out assignments 1 to 5 of [07-Story-and-Crew.md](07-Story-and-Crew.md). **Full spoilers.**
 
 ## Overview
 
@@ -11,7 +11,7 @@ An assignment is no longer a mission that you start and finish. It is a question
 | 1 | What happened here? | 1 | Home, and the wreck nearby | A find, and a caller | Generator, hangar, first windows |
 | 2 | Who had our card? | 1 to 3 | The Warren, with the supply ship | Halden's card | The stores, the workshop, people in the quarters |
 | 3 | Did anybody know? | 3 to 4 | The Graveyard | The courier's letter and its receiver | The radio room, a second berth |
-| 4 | What did they want people for? | 4 to 5 | The blockade | A Raider chart | The brig, if you take a prisoner |
+| 4 | What do they want people for? | 4 to 5 | The blockade | A Raider chart | The brig, if you take a prisoner |
 | 5 | Where are they now? | 5 to 6 | The Raider outpost, and then the device | The device | The laboratory, and the jump |
 
 The levels say where you are comfortable. **No door asks for a level, only for a thing.** The aim is still that the jump comes around hour five. With levels that has to be measured again.
@@ -23,10 +23,10 @@ There is always at least one signal that has nothing to do with the story, and n
 | After | |
 |---|---|
 | 1 | They left, in good order, and somebody made a fire. An evacuation? |
-| 2 | It was the Raiders, and our own codes let them in. They left the guns, and took the people, the tools and every chart of the way to Earth |
+| 2 | It was the Raiders, and our own codes let them in. They took the guns, as Raiders do. They also took forty people, and every record about Earth's defenses |
 | 3 | We were only in the way. Halden saw that, and the warning never reached Earth |
-| 4 | They were kept alive, as builders |
-| 5 | They built the Raiders' base, built its faults into it, and then vanished from a room with one door |
+| 4 | They are alive, and are being asked about Earth's defenses |
+| 5 | They were here until a few days ago. **And somebody is telling the Raiders what they want to know** |
 
 ---
 
@@ -34,7 +34,7 @@ There is always at least one signal that has nothing to do with the story, and n
 
 *Home. Level 1. Minute by minute in [08-First-Hour.md](08-First-Hour.md).*
 
-**Order.** Farshield has a list of lost outposts and too few people. This one gets one small ship and a few people. Thirty years ago the messages from here simply stopped.
+**Order.** Farshield has a list of lost outposts and too few people. This one gets one small ship and a few people. The last message from here is ten months old. It took four months to notice, and you needed the rest to get here.
 
 **What you find.** The station is dark and quiet, and nobody attacks you. The hangar was burnt from within. The doors were not forced. Forty beds, every one of them made, and a duty list with forty names. Marrow finds the light switch in the dark without looking for it. Three doors stay shut.
 
@@ -62,9 +62,9 @@ There is always at least one signal that has nothing to do with the story, and n
 
 **What you give.** Vos can take the card to Earth, and Farshield knows something in four months. Or Ines uses it now, and **the stores** open.
 
-**Behind that door:** racks of weapons, all still there. The tools are gone, to the last wrench. *Who robs a military station, and leaves the guns?* The same card opens **Halden's rooms**. One thing is missing there: every chart that shows the way to Earth. If the card went to Earth, both stay shut until somebody else can open them.
+**Behind that door:** empty racks. The guns, the fuel and the metal are gone, and that is what one expects of Raiders. The same card opens **Halden's rooms**. The bottles are still there, and the money. What is gone is every page about the defenses of Earth. If the card went to Earth, both stay shut until somebody else can open them.
 
-**Words:** *Halden, the card, the courier, the tools, the charts.* Marrow answers every question about Halden with a question.
+**Words:** *Halden, the card, the courier, the empty racks, the missing pages.* Marrow answers every question about Halden with a question.
 
 ## 3. Did anybody know?
 
@@ -74,15 +74,15 @@ There is always at least one signal that has nothing to do with the story, and n
 
 **What you find.** The courier was shot from behind, on its way out. It never got further than this. The pilot wrote Halden's warning down by hand: *They know the codes. They are not here for us. We are only in the way. Warn Earth.*
 
-That letter is thirty years old, and you are the first to read it. **Earth has never been warned.** Vos takes it along on her next run, and that takes four months.
+That letter is ten months old, and you are the first to read it. **Earth has not been warned.** Vos takes it along on her next run. Four months there, four months back: until then you are alone out here.
 
 **What you choose.** The wreck is a **Lantern**, a hull you do not have. Tow it home, slowly and visibly, or take only its blueprint and relic, and build one later.
 
-**Behind the next door.** Its receiver fits in **the radio room**. That holds thirty years of recorded noise, and Suri gets more to learn from in one evening than in a week outside.
+**Behind the next door.** Its receiver fits in **the radio room**. That holds ten months of recorded noise, and Suri gets more to learn from in one evening than in a week outside.
 
 **Words:** *the warning, in the way, the metal.* The crew decides where the pilot's name goes.
 
-## 4. What did they want people for?
+## 4. What do they want people for?
 
 *Between the Belt and Raider Reach. Levels 4 to 5.*
 
@@ -90,11 +90,13 @@ That letter is thirty years old, and you are the first to read it. **Earth has n
 
 **The way in is up to you:** lure the Rams away with a false convoy, drift in cold and take out the Static first, or leave the blockade alone and find a way round through the Graveyard.
 
-**What you find.** A chart, in a disabled ship or in a buoy on the way round. It shows their outpost, yours, and a line to Earth. Along that line lie the other stations that Farshield has lost. Yours was the first. Whichever way you go, you also find a crate that Marrow, who knows cargo, does not want to open. *Forty blankets. Ours. Worn through, and mended. Somebody used these for years.*
+**What you find.** A chart, in a disabled ship or in a buoy on the way round. It shows their outpost, yours, and a line to Earth. Along that line stand small numbers, crossed out and made larger, again and again: how many ships they have, and how many they need. Whichever way you go, you also find a crate that Marrow, who knows cargo, does not want to open. *Food for forty, for a month. Ours. They're alive, Commander.*
 
 **What you choose.** The pilot of the disabled ship is alive. Take them prisoner, let them go, or do what Renn proposes. He will not forget your answer.
 
-**Words:** *the blankets, the chart, their outpost.* **From here on Marrow can no longer avoid you.** Ask him about the blankets and the light switch, and he tells it: he was away with a load, came back while they were being taken on board, and turned round. He has never told anybody.
+**Now you know what the race is about.** Renn knows the old war: *We beat them once, at Earth's own door. They won't come again before they're sure.* They need ships, metal, and somebody who can tell them where the door is weak.
+
+**Words:** *food for forty, the old war, the numbers, their outpost.* **From here on Marrow can no longer avoid you.** Ask him about the food and the light switch, and he tells it: he was away with a load, came back while they were being taken on board, and turned round. When Farshield asked for somebody who knew the area, he signed on, and told nobody why.
 
 ## 5. Where are they now?
 
@@ -111,46 +113,59 @@ The outpost has been on the map since you first saw it, and can be attacked at a
 
 One makes it nearly impossible, two hard, four a triumph. Without any it fails. **No particular one is required.**
 
-**These are not accidents.** Forty prisoners built this place, and built it badly on purpose. The shield fails in one spot, the rock was hollowed out so that it turns, a hangar door sticks. Beside each fault stands a row of marks that Marrow can read. It is how loaders at the old station marked their crates: *hit here.* So somebody has been helping you for hours before you know who.
+Freeing people is not one of the four, and the crew asks you about it before you go in: *if they are in there, what do we do when it starts to burn?*
 
 **The fight** has three phases: the approach, breaking through, and their commander, who has an answer to what you did most.
 
-**What you find.** The plans for the attack on Earth: real, large, and further away than you feared. And a deck with one door and forty places, all of them empty and long unused. On the wall are scratches, one for every day. They stop after four years.
+**What you find.**
 
-**By now Suri can read the line she wrote down on your first evening.** Raiders who fly guard here tell it to each other: *The builders are still in the walls.* Things keep breaking, and they never found out where forty people went.
+- **A deck with forty places. All empty, and the lamps are still warm.** They were moved a few days ago, because of you. On the wall are forty names in forty hands, and the date of last week.
+- **The plan for the attack on Earth.** It is real and large, and not ready. It names the place where they will break through. **The notes in the margin are in Halden's handwriting.**
+- **The scrap heap.** The Raiders melt down everything they can carry, because they need metal. In front of the furnace stands a thing the size of a cargo crate, without seams. It is black with soot, and not even warm. They have used it to hold a door open.
 
-Marrow finds it. The marks go on behind the bunks, and the last one says *not a wall.* Behind it is a hollow in the rock that is much older than the base. In it stands a thing the size of a cargo crate, without seams. There is nobody there. A tug that belongs to the dock above is missing, and has been for twenty-six years.
+By now Suri can read the line she wrote down on your first evening: *Their commander is talking.*
 
-## The device, and why you go
+**So the last words of part 1 about Halden sound like treason.** Renn wants the plan sent to Earth with the name on it. Marrow leaves the room. Suri keeps looking at one number: a station in the plan that Farshield took down years ago. *Why would Halden write that?* She says it once, and nobody answers. It is a true clue, and most players will hear it only the second time.
 
-The Raiders never knew that it was there. You bring it home. The laboratory connects the power, and the three things you can try are in [07-Story-and-Crew.md](07-Story-and-Crew.md#the-turning-point-the-device-steps-proposed). One of them touches the crew:
+**What you give.** Vos takes the plan to Earth. **Do you say whose handwriting it is?**
 
-**Your probe comes back.** It is warm, with a photo of a sky nobody knows. And it recorded three seconds of radio: short, short, long. Suri knows it from the oldest pages of the book. It is Farshield's call for help.
+## The device, and the jump
 
-*"A beacon needs nobody, Commander,"* says Ines. *"It could have been calling for years."*
+You bring the thing home, because it does not burn and nobody knows why. The laboratory connects the power, and the three things you can try are in [07-Story-and-Crew.md](07-Story-and-Crew.md#the-turning-point-the-device-steps-proposed). The last one is a probe. It is gone for three seconds, and it comes back.
 
-*"Then somebody switched it on,"* says Renn.
+**That is a way past every Raider between you and forty people.** If you knew how to aim it. The base has fallen, the Raiders need time, and Vos is on her way. There will not be a quieter week.
 
-**So you do not jump because you wonder what it does. You jump because forty people went before you, and one of them switched that on.** Nobody can tell you whether there is a way back. Nobody who went ever returned.
+So you take a ship in, for three seconds, to measure. **You choose who sits beside you, and who watches the station until you are back.** The game asks it in one line, as if it were nothing.
 
-**What you choose, and nothing here is wrong:**
+It closes behind you.
 
-- **Who comes along, and who commands at home.** Marrow asks to come. He was not there the last time.
-- **What Vos takes to Earth.** Forty names as *lost*, or as *still missing*. Thirty years ago the families were told nothing. If you do not return, this is all they will ever hear.
+**It is an accident, and it was fair.** The probe was small and came back before the door closed. A ship is not small. Whoever looks closely could have known.
 
-**The last picture of part 1** is the row of forty made beds, with the lights left on.
+**The last picture of part 1** is the station, with the lights on, and somebody at the window who counts to three. And then goes on counting.
 
 ## What part 1 answers, and what it leaves open
 
 | Answered | Still open |
 |---|---|
-| Who did it, and how they got in | Is anybody alive? |
-| What they wanted: Earth | Who switched on the beacon, and when? |
-| Why they took people, and left the guns | Why did nobody come back? |
-| What Marrow is hiding | What did Halden know, and not tell? |
-| Why Earth has had thirty years | What is this thing? |
+| Who did it, and how they got in | Where is the crew now? |
+| What the Raiders want: Earth, once they are strong enough | Is Halden helping them? |
+| Why they took the people | Can they be stopped in time? |
+| What Marrow is hiding | What is this thing, and where are you? |
 
-The left side matters as much as the right one. A mystery that only gets longer feels like a trick, so every question of the first evening except one gets its answer here.
+The left side matters as much as the right one. A mystery that only gets longer feels like a trick, so every question of the first evening gets its answer here, except the one that you came for.
+
+## The race
+
+**Two sides grow, and you see both on the chart.** This is what the outpost is for.
+
+| | Grows with | Is set back by |
+|---|---|---|
+| **The Raiders** | Metal, captured ships, stations they take, what the prisoners tell them | Transports you stop, places you clear, prisoners you free |
+| **Your outpost** | Finds, rooms, people, commanders who fight beside you | Nothing. What you built stays |
+
+- **No clock.** Their number moves only when you finish something or walk away from something, and never while you sleep. Otherwise exploring is punished, and exploring is the point.
+- **It is shown in words and ships,** not in percent. In the chart room a few models stand on each side.
+- **It decides how the end goes, not whether.** The attack on Earth is always stopped (decided). A weak outpost stops it late and at a price. A strong one may stop it before it begins.
 
 ---
 
@@ -181,16 +196,17 @@ There is one in every area of part 1, and nobody mentions them: beside the first
 
 **What changed, and why.**
 
-- *The choice between the device and the archive* is dropped. Nobody would leave the device behind once it is the only trail to forty people. What you tell Earth takes its place.
+- *The choice between the device and the archive* is dropped. What you tell Earth about Halden takes its place.
 - *Escorting the supply ship* is no longer a mission of its own, but the first reason to go into the Warren.
-- *The Raiders look for nothing.* Every trace of a search is gone, and so is the thing they were said to have come for. In the Graveyard they collect metal, because they are building.
-- *The four weaknesses of their outpost* now have a cause: the prisoners built them in.
+- *The Raiders look for nothing.* The device is scrap to them. They have it because they collect metal, so finding it needs no coincidence and gives nothing away.
+- *The raid was ten months ago and not thirty years.* So the crew can be alive, codes that nobody changed make sense, and Marrow's silence is still fresh.
 - *Five hulls in part 1 are too many.* There are two, Wren and Lantern, and Shrike as a blueprint in the Graveyard.
 
 **Risks that remain.**
 
-- **Going in is reckless.** You leave the outpost you built, for people who may have been dead for twenty-six years. Their base has just fallen, so the attack has lost its starting point, and the warning to Earth is on its way. Nothing you can do at home is urgent. That and the call have to make it a choice that a sane commander could make. If testers say *I would never do that*, this ending is broken.
-- **The surprise of the jump gets smaller.** You now expect to come out somewhere. What stays a surprise is where, and that is the larger half.
-- **The long wait.** The answer about the crew comes hours later. Part 2 has to give a piece of it in every assignment.
+- **You came for the crew, and part 1 ends without them.** Arriving a few days late is a disappointment by design. The empty deck must feel like *so close*, and the names on the wall have to do that. If it feels like a trick, one of the forty should be left behind there, and come home.
+- **Forty prisoners, and you play with an unknown machine.** The reason has to be the crew: this could be the way to them. If testers say *I would never do that now*, the jump is broken.
+- **A station that was full ten months ago** is less mysterious than one that has been dark for a generation. It has to look left behind, and not old: a cup on a table, a game of cards.
+- **The race can become a chore** if the Raiders grow whenever you do something you like. Only leaving things undone may help them.
 - **Assignment 4 asks for a lot at once:** Pim, disabling, and a scanner that fails.
 - **A commander who adapts to you** is the most difficult promise in this document. Responding only to whether you usually come in hot or cold is enough.

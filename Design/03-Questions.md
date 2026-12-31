@@ -30,7 +30,7 @@ Status: 31 December 2026
 | 30-12-2026 | **Q12.** The reference is a book series, Vaughn Heppner's The Lost Starship and its sequels, not a game | Stefan's choice |
 | 30-12-2026 | **Q15.** The old race is called the Quiet. Rejected: the Wayrights; the Lamplighters | Stefan's choice. The Raider jammer Hush is renamed Static to avoid confusion |
 | 30-12-2026 | **Q16.** StarWatch is now called Farshield. Older entries in this log keep the old name. Rejected: StarShield (SpaceX's military network); Outer Watch | Stefan's choice. No trademark check done yet |
-| 30-12-2026 | **Halden** was a prisoner of the Raiders and kept the device's secret. Rejected: died in the raid; fate unknown | Stefan's choice |
+| 30-12-2026 | **Halden** was a prisoner of the Raiders and kept the device's secret. *(The second half ended on 31 December: the Raiders never looked for the device.)* Rejected: died in the raid; fate unknown | Stefan's choice |
 | 30-12-2026 | **After the first jump** you are stranded for a while. Rejected: travelling back and forth at once | Stefan's choice; trying the device is a real risk |
 | 30-12-2026 | **Q8.** The game is 10 to 15 hours long. Rejected: 5 to 6 hours; 25 hours or more | Stefan's choice |
 | 30-12-2026 | **Light and shade** are only for the looks. Rejected: a rule of play | Stefan's choice. Replaced by heat and cover, see below |
@@ -80,6 +80,9 @@ Status: 31 December 2026
 | 31-12-2026 | **The next step** is skills through use, with a design first. Whether they may make a ship stronger is open, because it touches Q17 | Stefan's choice. See [23-Skills.md](23-Skills.md) |
 | 31-12-2026 | **The people of the station** were all taken by the Raiders. Rejected: they left through the device; they died defending it | Stefan's choice. What follows from it is proposed in [26-Abandoned-Station.md](26-Abandoned-Station.md) |
 | 31-12-2026 | **The station is a safe home.** The danger is in the Belt and beyond, and you bring home what you find. Rejected: the station itself as the first dungeon | Stefan's choice. See [26-Abandoned-Station.md](26-Abandoned-Station.md) |
-| 31-12-2026 | **Only Halden is still alive** after thirty years, and has to explain the lie face to face. Rejected: a few people and their children; nobody | Stefan's choice. Worked out in [10-Part-1.md](10-Part-1.md) |
+| 31-12-2026 | **Only Halden is still alive** *(ended the same day: the crew can be freed, see below)* after thirty years, and has to explain the lie face to face. Rejected: a few people and their children; nobody | Stefan's choice. Worked out in [10-Part-1.md](10-Part-1.md) |
 | 31-12-2026 | **You do not find Halden in part 1**, and do not learn what became of the crew. Part 1 ends with the jump. Rejected: finding Halden at the Raider outpost | Stefan's idea; it keeps the suspense for longer. See [10-Part-1.md](10-Part-1.md) |
 | 31-12-2026 | **What the Raiders want is Earth.** The station was only in their way, and they looked for nothing there. Rejected: a raid to get the device | Stefan's choice. See [26-Abandoned-Station.md](26-Abandoned-Station.md) |
+| 31-12-2026 | **The Raiders are not strong enough yet.** Earth pushed them back before, so they first want to grow stronger. A stronger outpost keeps them from attacking | Stefan. Worked out in [10-Part-1.md](10-Part-1.md) |
+| 31-12-2026 | **The crew was taken for what it knows, months ago, and can be freed later.** Ends *only Halden is still alive* | Stefan |
+| 31-12-2026 | **You come back during part 2,** stronger and with something the Raiders do not have | Proposed by Claude, agreed by Stefan. Outlined in [26-Abandoned-Station.md](26-Abandoned-Station.md) |

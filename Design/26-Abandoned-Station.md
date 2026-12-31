@@ -1,6 +1,6 @@
 # The abandoned station, told the EverQuest way
 
-Status: 31 December 2026. **Decided by Stefan: the Raiders want Earth and the station was only in their way, they looked for nothing, they took its people, only their commander Halden is still alive, you do not find out before the jump, and the station is a safe home, not a dungeon.** Everything else is a proposal to talk about. He asked to go back to the original storyline: you arrive at an abandoned station and have to find out what happened. How does that story change when it is told with the mechanics of EverQuest? **This document gives away the whole plot.**
+Status: 31 December 2026. **Decided by Stefan: the Raiders want Earth, and the station was only in their way. They lost to Earth before and are not strong enough yet. They took the crew for what it knows, months ago, and the crew can be freed later. You do not find them before the jump. A strong outpost keeps the Raiders from attacking. And the station is a safe home, not a dungeon.** Everything else is a proposal to talk about. He asked to go back to the original storyline: you arrive at an abandoned station and have to find out what happened. How does that story change when it is told with the mechanics of EverQuest? **This document gives away the whole plot.**
 
 It keeps everything decided in [03-Questions.md](03-Questions.md), and explains the reasons behind the new part 1. **What happens in each place is in [10-Part-1.md](10-Part-1.md).**
 
@@ -19,38 +19,29 @@ Four changes follow:
 
 We knew why the station was raided and what became of Halden. **We never said what became of everybody else.** The beds are made, there are no bodies, and nobody in the story asked. It is the first question a player will have.
 
-**Decided:** the Raiders want to conquer Earth, and this station was simply in their way. They looked for nothing. They took everybody. Only Halden is still alive, and you do not learn that before the jump.
+**Decided:** the Raiders want to conquer Earth, and this station was simply in their way. They have tried before and were beaten back, so this time they first want to be strong enough. The crew knows how Earth is defended, and that is why they were taken alive. It was months ago, so they can still be freed.
 
-That leaves two questions, and the answers are proposed. They turn out to be one answer.
+What happened, in order. The details are proposed:
 
-**Why did they take the people alive? As builders.** Whoever wants Earth from this far needs a base on the way. So they left the guns, and took forty people, every tool, and every chart of the road.
+1. **The raid, ten months ago.** Halden saw what they were after and sent a courier: *we are only in the way, warn Earth.* It was shot down. The Raiders had the codes, so the doors opened. Halden burned the hangar, so that they would not get the ships. They took the guns, the metal, every page about Earth's defenses, and all forty people.
+2. **Since then** the Raiders ask them questions.
+3. **Halden answers.** Pages full, in Halden's own handwriting, with the place where Earth is weakest.
+4. **And it is false.** Halden has been sending them, page by page, to the place where Earth is strongest. Only Halden knows. Not even the other thirty-nine do, because whoever is asked could give it away.
 
-**Why has Earth had thirty years? Because of those forty.** The road is long, and the Raiders take it station by station. And the base from which it had to start never worked properly, because its builders saw to that. **The forty were never only victims. They held the line for thirty years, and nobody at home knows.**
+**That lie is the dark secret, and it is Halden's best weapon.** At the end of part 1 it looks like treason. In part 3 it wins the war. In between, forty people live beside a commander they believe has sold out Earth.
 
-What happened, in order:
+**What this does for the story:**
 
-1. **The raid.** Halden saw what they were after and sent a courier: *we are only in the way, warn Earth.* It was shot down. The Raiders had the codes. Halden burned the hangar, so that they would not get the ships.
-2. **Four years.** The prisoners hollowed out a rock for the Raiders, and built its faults into it. In the deepest tunnel they broke into a hollow that was already there, with a thing in it that nobody recognized. Halden had it walled up again and told no Raider. That is the secret Halden kept.
-3. **The way out.** One night they stole a tug and went in, all forty. It closed behind them. The Raiders have never understood it.
-4. **The far side.** They lived there for twenty-six years, among friendly strangers, with a beacon that kept calling. They grew old, and one after another they died. Halden is the last.
-5. **The lie.** Halden had found out how to go home, long ago, and told the others that it could not be done. The door came out in the middle of the Raiders' base. Opening it would have given them the one thing they did not know they had, and with it Earth.
-
-**So Halden kept Earth safe by letting thirty-nine people believe that there was no way home.** That is the dark side of a hopeful story. And it ends with something Halden could not know: **you moved the device.** The door comes out at home now.
-
-**Why this order is better than finding Halden first** (Stefan's idea):
-
-- **The crew becomes the reason to jump.** Before, you had to be curious enough to try an unknown thing. Now you follow somebody.
-- **Part 2 gets the question it did not have.**
-- **The lie gets heavier, and kinder.** The others had a life there, and it was not the one they wanted.
-- **All your words are still waiting for one person.** The list you began on the first evening ends with Halden, hours later.
+- **The outpost has a purpose.** It is a race: who is strong enough first? How it works is in [10-Part-1.md](10-Part-1.md#the-race).
+- **The crew is worth more than pity.** As long as they are held, the Raiders learn. Free them, and that stops.
+- **The suspense has two threads.** *Where are they* and *is Halden a traitor* both stay open past the jump.
+- **It explains why nobody came.** A message needs four months. Earth noticed late, and you had to travel.
 
 **Where it is weak.**
 
-- **The first guess is right.** Raiders attack and people are gone, so the Raiders have them. *Who* is no mystery for long. *What for*, and then *where are they now*, have to carry part 1.
-- **It is close to something Stefan rejected.** *They left through the device* was one of the first three answers. There they never were prisoners at all. Here they were, and escaped. Whether that is different enough is his choice, see below.
-- **Finding the device behind the wall is a coincidence.** The Quiet left more of them, and both the base and the hollow want a large rock, but it stays the largest coincidence in the story.
-- **Part 1 loses its great conversation.** It has to end on the jump alone, so everything else the first evening asked must be answered by then. The list is in [10-Part-1.md](10-Part-1.md#what-part-1-answers-and-what-it-leaves-open).
-- **Hope grows for ten hours, and thirty-nine are dead.** So part 2 must not save that for the end. You learn it name by name.
+- **The first guess is right.** Raiders attack and people are gone, so the Raiders have them. *What for*, and then *who is talking*, have to carry part 1.
+- **The brave commander who only seems a traitor** is a known story. The clue in part 1, a station in the plan that no longer exists, must be fair, so that whoever guesses it feels clever and not bored.
+- **The far side has little to do with the crew.** While you are stranded, nothing you do helps them. So that part must be short, and what you bring back must be what frees them.
 
 ## The station: a safe home with closed rooms
 
@@ -59,12 +50,12 @@ Nothing attacks you there while you look around, and it stays a set of screens, 
 | Room | What opens it | What it tells | What it gives |
 |---|---|---|---|
 | **Hangar and quarters** | Open from the start | Burn marks on the inside. Forty beds, all made. A list with forty names | Your home |
-| **The stores** | Halden's card | The guns are still there. Every tool is gone | Equipment |
-| **Halden's rooms** | The same card | Every chart of the way to Earth is gone | A place to live, later, for somebody |
-| **The radio room** | The courier's receiver | The last thirty years of noise, recorded. Some of it is Raider speech | The Tower: Suri hears further |
-| **The laboratory** | The device | Where the forty went | The jump |
+| **The stores** | Halden's card | Emptied. That is what Raiders do | Equipment |
+| **Halden's rooms** | The same card | Every page about Earth's defenses is gone | A place to live, later, for somebody |
+| **The radio room** | The courier's receiver | The last ten months of noise, recorded. Some of it is Raider speech | The Tower: Suri hears further |
+| **The laboratory** | The device | What the furnace could not melt | The jump |
 
-**You go out for a key and come back for the next door.** And the forty made beds stay as they are, from the first evening to the last. The game never asks you to use them for anything else, and people who arrive get other rooms.
+**You go out for a key and come back for the next door.** And the forty made beds stay as they are. People who arrive get other rooms, until the crew comes home.
 
 **What this costs, compared with a station you fly into:** the best moments of the search are screens and words, not flying. The danger is that a room is only a page of text. So each room also gives something you use on the next trip, and what is *in* it is a picture first.
 
@@ -74,8 +65,8 @@ Nothing attacks you there while you look around, and it stays a set of screens, 
 |---|---|---|---|
 | **The Warren,** a knot of rocks at the edge of the Belt | 1 to 3 | The first Raiders. They stand close enough to help each other | A caller, the box they talk with. Halden's card |
 | **The Graveyard** | 3 to 4 | Farshield wrecks. Raiders who do not guard anything: they collect metal | The courier's letter, and its receiver |
-| **The blockade** | 4 to 5 | Groups that cover each other | A chart, and forty worn blankets |
-| **The Raider outpost** | 5 to 6 | Everything together, best with friends | The device, and the trail of the forty |
+| **The blockade** | 4 to 5 | Groups that cover each other | A chart, and *food for forty* |
+| **The Raider outpost** | 5 to 6 | Everything together, best with friends | The plan, and the device |
 
 You see the Raider outpost long before you can take it. That is what a level is for: *last week we could not get past the first rock, and now we can*.
 
@@ -88,22 +79,22 @@ You see the Raider outpost long before you can take it. That is what a level is 
 | **Consider** | Not only *can I win*. *It has not seen you. It is not guarding anything. It is collecting metal.* |
 | **Languages** | See below |
 | **Places with depth** | They set the pace of the mystery |
-| **Enemies that come back** | They have a reason: this is their road to Earth, and they keep it open |
+| **Enemies that come back** | They have a reason: they need metal and ships, and this is their road to Earth |
 | **Named enemies** | One Raider with a name in each deeper place, who carries what the next door needs |
-| **Your ship stays where you lost it** | The courier in the Graveyard is exactly that, thirty years on, and nobody came for it |
+| **Your ship stays where you lost it** | The courier in the Graveyard is exactly that, and nobody came for it |
 | **Standing with a group** | [Every player has their own](https://wiki.project1999.com/Faction). Little use in part 1, where Farshield is good and the Raiders are evil. After the jump the strangers are friendly, but first want to know who you are |
-| **A raid** | The Raider outpost, and the attack on Earth |
+| **A raid** | The Raider outpost, freeing the crew, and the attack on Earth |
 
 **The Raiders' language is my favorite.** In EverQuest you see [*an unknown tongue* until you have learned enough of it](https://wiki.project1999.com/Languages), and you learn it by hearing it. Here Suri writes down whatever Raiders say within reach of a cold, silent ship:
 
 | Raider speech | What you read, always the same line |
 |---|---|
-| 0 | `~~~ ~~~~~~~~ ~~~ ~~~~~ ~~ ~~~ ~~~~~` |
-| 10 | `~~~ ~~~~~~~~ are still ~~ ~~~ ~~~~~` |
-| 20 | `The ~~~~~~~~ are still in the walls` |
-| 30 | *The builders are still in the walls.* |
+| 0 | `~~~~~ ~~~~~~~~~ ~~ ~~~~~~~` |
+| 10 | `~~~~~ ~~~~~~~~~ is ~~~~~~~` |
+| 20 | `~~~~~ commander is ~~~~~~~` |
+| 30 | *Their commander is talking.* |
 
-Old lines stay in the log and become readable as she gets better. **So the first line, from your first evening, turns out to be about the crew.** It also gives a reason to lie still beside Raiders instead of shooting them.
+Old lines stay in the log and become readable as she gets better. **So the first line, from your first evening, turns out to be about Halden.** It also gives a reason to lie still beside Raiders instead of shooting them.
 
 Players of EverQuest learned languages by repeating lines to each other, and that page explains how. So here only a line you have never heard teaches anything. And nothing in the story depends on it alone.
 
@@ -121,21 +112,28 @@ Suri has a signal, metallic, cold and still. From here on it is [the first hour]
 
 That night Suri plays you the first line. It is noise. She keeps it.
 
-## Part 2, the search
+## Parts 2 and 3, an outline
 
-An outline. It follows the assignments in [07-Story-and-Crew.md](07-Story-and-Crew.md#part-2-the-wrong-stars-proposed), and gives a piece of the answer in each.
+**Being stranded is how you win the race.** Stefan agreed that you come home during part 2, stronger, and with something the Raiders do not have. That moves the way home forward, compared with [07-Story-and-Crew.md](07-Story-and-Crew.md#part-2-the-wrong-stars-proposed).
 
-| # | Where | What you find | What you now believe |
-|---|---|---|---|
-| 6 | The beacon | An empty tug, much too small for forty. **The beacon's cell has been replaced, more than once** | They survived the jump |
-| 7 | The camp, in the wreck beside it | Tools worn from years of use, with the marks of the old station, and a calendar kept for eleven years | They lived here, and then went somewhere |
-| 8 | The friendly strangers | A field of lights, one for each who died. Thirty-nine. The last is a few years old | One is left |
-| 9 | The device that carries voices | Halden, who has listened there for years, to the Raiders and to an empty station. Until somebody switched the lights on | Halden heard you arrive |
-| 10 | The way home | The door can be set. Halden always knew | The lie. And that the door now leads home |
+| # | What | What it brings |
+|---|---|---|
+| 6 | **Where are we?** Three seconds, and it closes. Wrong stars, no outpost, only your hold | Discovery from zero |
+| 7 | **A camp,** in a drifting wreck | The feeling of the first hour again |
+| 8 | **Somebody lives here.** Friendly strangers, who use the old devices without understanding them | They show you how a door is set, for something you know |
+| 9 | **The way home.** You set it yourself. The station has been attacked, and held out with what you built and whom you left there | **A road the Raiders cannot see.** From now on you travel both ways |
+| 10 | **The voice.** On the far side stands a second device, which carries sound. You bring it home | **Words without delay.** Earth is four months away, and answers at once. And between the voices of the Raiders you hear one that counts names, up to forty |
+| 11 | **Free the crew.** The voice tells you where they are, the door brings you past the front. Best with friends | Forty beds are slept in again, and Halden explains the plan. Marrow goes in first |
+| 12 | **Two sides.** With Earth on the line and the crew at their posts, the outpost becomes what it was meant to be | You choose where to be strong |
+| 13 | **The attack.** The Raiders come where Halden sent them | How strong you became decides what it costs, and whether it gets as far as Earth |
 
-In 9 you also hear your own outpost under attack, so Halden's reason and yours collide in one scene: **the only way to help them is to do what Halden refused for twenty-six years.**
+**What the Raiders do not have is what you originally asked for:** travel to the other side of the galaxy, and talking faster than light. They held both in their hands and tried to melt it down.
 
-In 11 Marrow and Halden stand in one room. One of forty beds is slept in again.
+**The race stands still while you are stranded.** Nothing gets worse because you explore. When you come home in 9, the attack on the station is decided by what you had built.
+
+**What is new here and weak:** once you can talk to Earth, you are no longer alone, and being alone was half of the mood. So Earth can answer, but its ships still need four months.
+
+**After the story** the race goes on for everybody together, as the frontier that shifts. Other stations have lost their people too.
 
 ## What happens in a world with others
 
@@ -163,10 +161,9 @@ In 11 Marrow and Halden stand in one room. One of forty beds is slept in again.
 
 ## To choose
 
-1. **Did the crew go through the device?** Proposed is yes. The other way is that the jump is an accident, as in the first storyline: you try an unknown thing and are stranded. Then the crew is somewhere on this side, and you find Halden only after you return, in part 3. That keeps the longest suspense, but part 2 says nothing about the station for hours.
-2. Later: the Raiders' language, and what Marrow did.
+Nothing that holds up the next step. The proposals that matter most are Halden's false plan, the device as scrap, and the new order of part 2.
 
-**Rejected by Stefan:** the people left through the device, or died defending the station. A few survivors with children, or nobody alive. And the station as the first dungeon, with old sentries that shoot at you.
+**No longer in the story:** the people left through the device, died defending the station, or were taken as builders. Only Halden still alive after thirty years. The Raiders searching for the device. And the station as the first dungeon, with old sentries that shoot at you.
 
 ## Sources
 
