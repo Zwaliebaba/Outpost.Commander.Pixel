@@ -12,7 +12,7 @@ This decision came after most of the design. The rest was made for one player, s
 
 ## What holds
 
-The Wren and its steering, the look, the interface in flight, equipment slots on fixed hulls, heat and cover, no experience points, Farshield, the Raiders and the Quiet. Heat and cover gain something new: one commander can run hot to draw the Raiders while another comes in cold. Losing a ship as a wreck also fits, provided that nobody else can empty it.
+The Wren and its steering, the look, the interface in flight, equipment slots on fixed hulls, heat and cover, Farshield, the Raiders and the Quiet. Heat and cover gain something new: one commander can run hot to draw the Raiders while another comes in cold. Losing a ship as a wreck also fits, provided that nobody else can empty it.
 
 ## What breaks
 
@@ -31,7 +31,7 @@ The Wren and its steering, the look, the interface in flight, equipment slots on
 
 **Discovery takes the hardest hit, and it is the lead.** One player finds the device and by the evening everybody has read about it. Hand-made secrets are used up once for all players together. What survives is what differs from player to player or changes over time: signals that move, wrecks of others, regions that shift. The full story is also readable in this public repository.
 
-**Challenge** gains, but only if a better decision keeps beating a bigger ship. A new Wren must be able to do something useful next to a commander of a hundred hours.
+**Challenge** gains, but only if a better decision keeps beating a bigger ship. A new Wren must be able to do something useful next to a commander of a hundred hours. *(Since there are levels this holds in a group, where the stronger one is lowered, and no longer everywhere: [23-Levels-and-Skills.md](23-Levels-and-Skills.md).)*
 
 **Fantasy** changes. "This is my command" is weaker when a hundred commanders are waiting at the same dock.
 

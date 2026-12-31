@@ -4,7 +4,7 @@ Ideas that are wanted but not planned. **Nothing here is decided or designed**, 
 
 | Idea | From | Settle first |
 |---|---|---|
-| [Skills that improve through use](#skills-that-improve-through-use) | Stefan, 31 December 2026 | **Picked up:** the design is in [23-Skills.md](23-Skills.md). The entry below stays as the source |
+| [Skills that improve through use](#skills-that-improve-through-use) | Stefan, 31 December 2026 | **Picked up:** the design is in [23-Levels-and-Skills.md](23-Levels-and-Skills.md). The entry below stays as the source |
 
 ---
 

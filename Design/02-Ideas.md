@@ -55,7 +55,7 @@ The full plot is in [07-Story-and-Crew.md](07-Story-and-Crew.md).
 | Character class | The hull you fly |
 | Experience points | None. You advance through blueprints, crew and charted territory |
 
-Leaving out experience points is deliberate. If fighting raises your level, the best strategy is to grind, and Challenge is lost.
+*(Since 31 December there are levels, see [23-Levels-and-Skills.md](23-Levels-and-Skills.md). The danger named here still counts.)* Leaving out experience points is deliberate. If fighting raises your level, the best strategy is to grind, and Challenge is lost.
 
 You control only the ship (decided, Q1), so the crew has to carry the Fantasy. Each crew member speaks during flight, has an opinion on the risks you take, and sees something others miss: the engineer hears a failing reactor, the scanner operator doubts a signal. They warn, disagree and are sometimes wrong. The outpost is one isometric screen that you click through, and it changes with everything you bring home.
 
