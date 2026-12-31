@@ -1,6 +1,6 @@
 # Rules of play
 
-Status: proposed, 30 December 2026. That heat and cover drive the tactics is decided, the details are not. Written in answer to the design review. This is the one place where the working rules are stated; the other documents explain why. Numbers are starting values for a first test.
+Status: proposed, 30 December 2026. That heat and cover drive the tactics is decided, and so is [the way of fighting](13-First-Test.md#what-is-settled). The other details are not. Written in answer to the design review. This is the one place where the working rules are stated; the other documents explain why. Numbers are starting values for a first test.
 
 ## Time
 
@@ -33,7 +33,7 @@ Going from hot to cold takes about six seconds. Large bodies block both shots an
 
 ## Orders and stations
 
-In the fighting test the crew takes no orders; see the note in [04-Combat.md](04-Combat.md). The first three rules below wait for that answer.
+**The crew takes no orders in a fight (decided).** The first three rules below are for work outside a fight, such as repairs and salvage, and are proposed.
 
 - Each crewed station carries out **one order at a time**. An order is waiting, running, done or cancelled.
 - Replacing a running order loses its progress. So does losing the equipment it needs.
@@ -41,12 +41,16 @@ In the fighting test the crew takes no orders; see the note in [04-Combat.md](04
 - The attack is switched on and off, and the cannon then fires by itself at the selected target, forward and within reach. Abilities are pressed one at a time and share a cooldown, and one special slot has its own key. The cannon never falls silent, however hot the ship is.
 - Guns cost heat, not ammunition. The burst out of the way costs heat too.
 - An attack of a Raider is announced before it comes: a mark in space, outside of which nothing of that attack hits you, or a bar that fills while it takes aim and can be stopped. After it, the Raider is open for a moment.
+- A Raider watches before it attacks. In a fight it comes close, stays, and faces you. Below a quarter of its hull it runs once.
+- The ship stops within a second when no key moves it.
 
 ## Damage
 
+The slots and sides below are for your own ship, and are not built. In the test a ship has one shield and one hull.
+
 1. The side that is hit is the side facing the shot.
 2. The shield takes it first, as one pool around the ship.
-3. Armour, where a ship has it, takes three quarters of the damage of light weapons from that side.
+3. No Raider has armour. A Ram had it on its front, and since a Raider always faces you, it only made hits count less. Armour can come back where a Raider cannot turn to everybody, such as with two commanders.
 4. What is left damages the hull and the slot on that side. A slot is **working**, **damaged** (half effect) or **off**.
 5. Hull at zero: the ship is lost, and becomes a wreck.
 

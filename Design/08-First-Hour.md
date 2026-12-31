@@ -11,7 +11,7 @@ This hour has to prove the whole game with one hull, a few finds, two armed enem
 | 12–20 | A Farshield wreck between rocks that you have to pass slowly. Two finds float beside it and you have room for one. You hold a key and lie still until it is on board. | Choosing hurts. Lying still is a risk, and here it is still free |
 | 20–27 | Something heard you. With the load on board you are only just faster than the Ram that comes to look, and it comes from the side of your home. | Run, hide cold behind a rock, or drop the load and fight. Your own solution |
 | 27–35 | Back home: Ines fits the find, and you see it on the hull. The outpost's old beacon starts working again. | Finds become equipment, and equipment changes how you fight |
-| 35–45 | The Raiders come for the beacon. The first fight that you chose the ship for. | Read the mark, slide out of it, hit back while they are open. Whether you chose well |
+| 35–45 | The Raiders come for the beacon. The first fight that you chose the ship for. | Read the mark, get out of it, hit back while they are open. Whether you chose well |
 | 45–55 | "Escort the supply ship". Three possible routes, and a Lurker behind the rocks on one of them. | Planning, before the fight instead of during it |
 | 55–60 | People arrive and a row of windows lights up. In the Lurker's wreck, or in its abandoned hiding place, lies a Farshield access card from this outpost, issued to its last commander. | A reason to go on |
 

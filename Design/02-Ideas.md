@@ -4,7 +4,7 @@ Status: proposed, 30 December 2026
 
 ## 1. Space first, the grid second
 
-The game takes place in open space (decided, Q3), at one level. In flight you see stars, planets and ships, with at most a very faint grid close to your own ship. The command pause keeps exactly the same picture and adds lines only around the selected ship: its weapon arc and its route. Versions with a full-screen grid and with outlines around the shade were tried and rejected, because they covered space again.
+The game takes place in open space (decided, Q3), at one level. In flight you see stars, planets and ships, with at most a very faint grid close to your own ship. The command pause, which is no longer in the game, kept exactly the same picture and added lines only around the selected ship: its weapon arc and its route. Versions with a full-screen grid and with outlines around the shade were tried and rejected, because they covered space again.
 
 | In flight | In the command pause |
 |---|---|
@@ -83,7 +83,7 @@ Fixed hulls with equipment slots (decided, Q5). A hull is built from found bluep
 
 ## 7. Combat
 
-Real time with a command pause (decided, Q2). Challenge comes from position, cover, heat and firing arcs. See [04-Combat.md](04-Combat.md).
+Real time without a pause (decided). You turn the ship to a selected Raider and the cannon fires by itself ([settled](13-First-Test.md#what-is-settled)). Challenge comes from whom you attack and when, from cover and heat. See [04-Combat.md](04-Combat.md).
 
 ## 8. Losing
 

@@ -19,7 +19,7 @@ It belongs with [20-EverQuest-Interaction.md](20-EverQuest-Interaction.md), whic
 1. **Does this reopen Q17?** Decided is *no experience points or levels*, and the [decision log](03-Questions.md) names *levels for the crew only* among what was rejected. A number that rises by practice comes close to that. Either skills by use are something else, and we say why, or Q17 is reopened. Only Stefan can choose.
 2. **What sets the limit without levels?** The description ties the highest skill to the character's level. Take levels out and that limit has nothing to stand on.
 3. **How does a new Wren stay useful** beside a commander of a hundred hours ([15-Shared-World.md](15-Shared-World.md))? In the example below the practiced fighter does three and a half times the damage with the same weapon. That breaks the rule.
-4. **What would a skill change?** Chances to hit, dodge and parry need dice. In the fight with the mouse you aim and dodge yourself, and in the [locked fight](19-Locked-Fight.md) nothing misses. A dice roll would make a well-aimed shot miss, or save a pilot who did not dodge.
+4. **What would a skill change?** Chances to hit, dodge and parry need dice. In [the fight](13-First-Test.md#what-is-settled) nothing misses once the nose points at the Raider, and you get out of a marked attack yourself. A dice roll would make a well-aimed shot miss, or save a pilot who did not move.
 5. **How do we avoid repetition for its own sake?** If doing something makes you better, the best way to play is to do it over and over, also when it is dull. The rules below stop the crudest forms, not the pull itself.
 6. **Who learns: you, the crew or the ship?** You control only the ship, and the crew is never lost. If a ship learned, losing it would cost practice too.
 
