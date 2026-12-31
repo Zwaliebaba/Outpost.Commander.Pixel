@@ -24,13 +24,12 @@ struct RaiderSenses
   std::size_t commanderIndex = 0; // Whose ship that is. Only for what the shots follow.
 };
 
-/// One enemy. A Ram looks for you and charges; a Lurker waits cold behind a rock and fires a volley
-/// that follows its target. Both show first what they are about to do, and cannot do anything for a while after it.
+/// One enemy. A Ram looks for you and charges; a Lurker waits cold behind a rock, comes close, and fires
+/// volleys that follow its target. Whoever fights one keeps it in reach, until it is badly damaged and flees for a while. Both show first what they are about to do, and cannot do anything for a while after it.
 class Raider
 {
 public:
   static constexpr float RADIUS_UNITS = 14.0F;
-  static constexpr float ARMOR_HALF_ARC_RADIANS = 1.05F; // 60 degrees to either side of the nose of a Ram.
   static constexpr float BOLT_UNITS_PER_SECOND = 300.0F;
 
   /// It stays near its post, and watches whoever it sees for a while before it attacks.
@@ -76,6 +75,10 @@ public:
   {
     return m_mode == Mode::WindUp || m_mode == Mode::Charge || m_mode == Mode::Volley;
   }
+  [[nodiscard]] bool IsFleeing() const noexcept
+  {
+    return m_mode == Mode::Flee;
+  }
   [[nodiscard]] bool IsOpen() const noexcept
   {
     return m_mode == Mode::Dazed;
@@ -101,8 +104,6 @@ public:
   {
     return m_mode == Mode::Charge;
   }
-  /// Whether armor stops a shot that comes from this place.
-  [[nodiscard]] bool XM_CALLCONV IsArmoredAgainst(DirectX::FXMVECTOR _from) const noexcept;
 
 private:
   enum class Mode : std::uint8_t
@@ -113,7 +114,7 @@ private:
     Charge, // Of a Ram.
     Volley, // Of a Lurker.
     Dazed,
-    Hide
+    Flee
   };
 
   void Enter(Mode _mode) noexcept;
@@ -134,6 +135,9 @@ private:
   [[nodiscard]] bool IsAimFixed() const noexcept;
   [[nodiscard]] FlightInput StepRam(const RaiderSenses& _senses, std::span<const Rock> _rocks, bool _mayAttack) noexcept;
   [[nodiscard]] FlightInput StepLurker(const RaiderSenses& _senses, std::span<const Rock> _rocks, bool _mayAttack, bool& _fires) noexcept;
+  [[nodiscard]] bool WantsToFlee() const noexcept;
+  [[nodiscard]] bool WaitsForTarget(const RaiderSenses& _senses) const noexcept;
+  [[nodiscard]] FlightInput StepFlee(std::span<const Rock> _rocks) noexcept;
   [[nodiscard]] FlightInput StepWindUp(const RaiderSenses& _senses) noexcept;
   [[nodiscard]] FlightInput StepBehindRock(std::span<const Rock> _rocks) const noexcept;
   void ChooseRock(std::span<const Rock> _rocks) noexcept;
@@ -150,7 +154,9 @@ private:
   float m_shotSeconds = 0.0F;
   float m_burnSeconds = 0.0F;
   int m_shotsLeft = 0;
-  int m_volleysLeft = 0;
+  float m_chargeUnits = 0.0F; // How far this charge goes.
+  bool m_isClose = false;     // It has come as near as it wants to.
+  bool m_hasFled = false;     // Only once.
   float m_sinceHitSeconds = 1000.0F;
   float m_noticeFraction = 0.0F;
   float m_unseenSeconds = 0.0F; // Since it last saw anybody.

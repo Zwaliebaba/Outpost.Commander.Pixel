@@ -162,6 +162,8 @@ Three playtests in total. Each step has to pass its own checks first, and only t
 - A Ram that starts at any distance, in any direction, attacks within 5 seconds.
 - A script with real keys in the real game, the same as in pull request 24, reaches 80% as well. Only this one also covers the screen, the keys and the selection.
 
+**Step 1 is built,** without the bonus from behind, because a Raider that always faces you hardly ever shows its back. What it measured, and which checks it does not pass, is in [13-First-Test.md](13-First-Test.md). The rest of this section is from before.
+
 A trial version with the numbers above, and with fleeing, already comes close. The cannon could fire 82 to 97% of the time against either kind, and in the usual fight it was silent for 1.3 seconds at most. The automatic attack alone won 20 to 26 of 60 against a Ram and 18 to 20 of 60 against all three. **One thing is off:** it won all 60 against a lone Lurker, so the Lurker is too easy now. **Not tried:** the bonus from behind, the network delay, the longest single fight, and the script.
 
 If you play step 1 and it is not good, the log shows which rule failed. If it is good, step 2 needs no change to the fight itself.

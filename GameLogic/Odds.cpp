@@ -7,18 +7,18 @@ namespace Game
 
 Odds OddsAgainst(const Raider& _raider, const CombatShip& _ship) noexcept
 {
-  // In a whole fight, with the time in which nobody can shoot. Starting values, after the automatic pilot.
-  constexpr float SHIP_DAMAGE_PER_SECOND = 28.0F;
+  // For somebody who only lets the cannon fire and dodges nothing, as measured with the Newcomer of the tests. Whoever uses the
+  // action bar does better than this says.
+  constexpr float SHIP_DAMAGE_PER_SECOND = 14.0F;
   constexpr float FITTED_FACTOR = 1.2F; // The pilot needs about a fifth less time with either find.
-  constexpr float RAM_DAMAGE_PER_SECOND = 10.0F;
-  constexpr float LURKER_DAMAGE_PER_SECOND = 16.0F; // Both as if every attack hits.
-  constexpr float HIT_FRACTION = 0.5F;
-  constexpr float LOADED_HIT_FRACTION = 0.75F; // Out of the way takes longer.
+  constexpr float RAM_DAMAGE_PER_SECOND = 4.0F;
+  constexpr float LURKER_DAMAGE_PER_SECOND = 4.0F;
+  constexpr float LOADED_FACTOR = 1.5F; // Turning and getting away take longer.
 
   const float gunFactor = (_ship.hasScanner ? FITTED_FACTOR : 1.0F) * (_ship.hasRadiator ? FITTED_FACTOR : 1.0F);
   const float neededSeconds = _raider.Hull() / (SHIP_DAMAGE_PER_SECOND * gunFactor);
-  const float hurtPerSecond = (_raider.Kind() == RaiderKind::Ram ? RAM_DAMAGE_PER_SECOND : LURKER_DAMAGE_PER_SECOND) *
-                              (_ship.isLoaded ? LOADED_HIT_FRACTION : HIT_FRACTION);
+  const float hurtPerSecond =
+    (_raider.Kind() == RaiderKind::Ram ? RAM_DAMAGE_PER_SECOND : LURKER_DAMAGE_PER_SECOND) * (_ship.isLoaded ? LOADED_FACTOR : 1.0F);
   const float lastingSeconds = (_ship.hull + _ship.shield) / hurtPerSecond;
   const float ratio = lastingSeconds / std::max(neededSeconds, TICK_SECONDS);
 

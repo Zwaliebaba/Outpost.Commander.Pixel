@@ -16,7 +16,7 @@ namespace
 {
 
 // A change in anything below needs a new version. Two versions do not understand each other, and say so by staying silent.
-constexpr std::uint8_t VERSION = 7;
+constexpr std::uint8_t VERSION = 8;
 
 enum class MessageKind : std::uint8_t
 {
@@ -183,6 +183,7 @@ void WriteContact(ByteWriter& _writer, const Contact& _contact)
   _writer.Write(_contact.sinceHitSeconds);
   _writer.Write(_contact.isThrusting);
   _writer.Write(_contact.isOpen);
+  _writer.Write(_contact.isFleeing);
   _writer.Write(_contact.castFraction);
   _writer.Write(_contact.burnSeconds);
   _writer.Write(_contact.heat);
@@ -208,6 +209,7 @@ Contact ReadContact(ByteReader& _reader) noexcept
   contact.sinceHitSeconds = _reader.Read<float>();
   contact.isThrusting = _reader.Read<bool>();
   contact.isOpen = _reader.Read<bool>();
+  contact.isFleeing = _reader.Read<bool>();
   contact.castFraction = _reader.Read<float>();
   contact.burnSeconds = _reader.Read<float>();
   contact.heat = _reader.ReadUpTo(HeatTrait::Warm);

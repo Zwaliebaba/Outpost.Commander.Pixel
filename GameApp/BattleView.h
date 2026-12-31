@@ -79,6 +79,9 @@ private:
   void AddWork(const BattleSnapshot& _state);
   void AddShipBars(const BattleSnapshot& _state);
   /// Below the ship, because that is where the commander looks: why the cannon is silent.
+  /// Notes the hits since the frame before, for the numbers that rise from whoever was hit.
+  void NoteHits(const BattleSnapshot& _state, float _frameSeconds);
+  void AddHitNumbers();
   void AddSilence(const BattleSnapshot& _state);
   /// An arrow to select things, or a crosshair while the mouse turns the ship.
   void AddPointer(const DirectX::XMINT2& _pixel);
@@ -108,7 +111,15 @@ private:
   std::vector<Rock> m_rocks;
   DirectX::XMINT2 m_camera{}; // The world pixel in the middle of the screen.
   DirectX::XMFLOAT2 m_lead{}; // How far the camera looks from the ship towards the mouse, in pixels.
-  DirectX::XMINT2 m_shake{};  // Moves the world for a moment after a hit, but not the aim.
+  struct HitNumber
+  {
+    DirectX::XMFLOAT2 position{};
+    std::int32_t damage = 0;
+    float ageSeconds = 0.0F;
+  };
+  std::vector<HitNumber> m_hitNumbers;
+  std::array<Contact, RAIDER_COUNT> m_contactsBefore{};
+  DirectX::XMINT2 m_shake{}; // Moves the world for a moment after a hit, but not the aim.
   bool m_isAttacking = false;
   bool m_isSteering = false;
   Selection m_selection;

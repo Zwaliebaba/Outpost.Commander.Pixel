@@ -100,7 +100,7 @@ public:
     selection.Step(state, {.wantsNext = true});
     const Game::TargetText stranger = Describe(state, selection);
     Assert::IsTrue(stranger.title == "Ram" && Says(stranger, "Has not seen you") && Says(stranger, "C: look closer"));
-    Assert::IsTrue(!Says(stranger, "Armored in front") && stranger.odds == Game::Odds::Unknown);
+    Assert::IsTrue(!Says(stranger, "Open after its charge") && stranger.odds == Game::Odds::Unknown);
     state.contacts[0].isUnderstood = true;
     state.contacts[0].isSeeingYou = true;
     state.contacts[0].noticeFraction = 0.5F;
@@ -108,7 +108,7 @@ public:
     state.contacts[0].noticeFraction = 1.0F;
     state.contacts[0].odds = Game::Odds::Even;
     const Game::TargetText known = Describe(state, selection);
-    Assert::IsTrue(Says(known, "Sees you") && Says(known, "Armored in front") && Says(known, "Even fight"));
+    Assert::IsTrue(Says(known, "Sees you") && Says(known, "Open after its charge") && Says(known, "Even fight"));
     selection.Step(state, {.wantsNext = true});
     const Game::TargetText trace = Describe(state, selection);
     Assert::IsTrue(trace.title == "Something" && Says(trace, "Warm") && !trace.hullFraction.has_value());

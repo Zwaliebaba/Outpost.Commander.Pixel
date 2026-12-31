@@ -108,6 +108,26 @@ public:
     Assert::AreEqual(0.0F, ship.turnRateRadiansPerSecond, 0.1F);
   }
 
+  TEST_METHOD(TheShipStopsWithinASecondWithoutAKey)
+  {
+    SoloBattle battle;
+    for (std::uint32_t i = 0; i < 2 * SECOND; ++i)
+    {
+      battle.Step({.input = {.thrust = true}, .aimPosition = {1000.0F, -1000.0F}});
+    }
+    const auto speed = [&battle]
+    {
+      const DirectX::XMFLOAT2 velocity = battle.Snapshot().ship.flight.velocity;
+      return DirectX::XMVectorGetX(DirectX::XMVector2Length(DirectX::XMLoadFloat2(&velocity)));
+    };
+    Assert::IsTrue(speed() > 100.0F);
+    for (std::uint32_t i = 0; i < SECOND; ++i)
+    {
+      battle.Step({.input = {}, .aimPosition = {1000.0F, -1000.0F}});
+    }
+    Assert::IsTrue(speed() < 3.0F);
+  }
+
   TEST_METHOD(ABurstGoesAsideAndCostsHeat)
   {
     SoloBattle battle;
@@ -171,15 +191,43 @@ public:
 TEST_CLASS(RaiderTests)
 {
 public:
-  TEST_METHOD(ArmorCoversOnlyTheFrontOfARam)
+  TEST_METHOD(ARamAttacksFromEveryDistanceAndDirection)
   {
-    const Game::Raider ram(Game::RaiderKind::Ram, {0.0F, 0.0F}); // Looks along -X.
-    Assert::IsTrue(ram.IsArmoredAgainst(DirectX::XMVectorSet(-100.0F, 0.0F, 0.0F, 0.0F)));
-    Assert::IsTrue(ram.IsArmoredAgainst(DirectX::XMVectorSet(-100.0F, 90.0F, 0.0F, 0.0F)));
-    Assert::IsFalse(ram.IsArmoredAgainst(DirectX::XMVectorSet(0.0F, 100.0F, 0.0F, 0.0F)));
-    Assert::IsFalse(ram.IsArmoredAgainst(DirectX::XMVectorSet(100.0F, 0.0F, 0.0F, 0.0F)));
-    const Game::Raider lurker(Game::RaiderKind::Lurker, {0.0F, 0.0F});
-    Assert::IsFalse(lurker.IsArmoredAgainst(DirectX::XMVectorSet(-100.0F, 0.0F, 0.0F, 0.0F)));
+    // It once circled a ship that was near, and never pointed at it.
+    for (int step = 1; step <= 11; ++step)
+    {
+      const float distance = 30.0F * static_cast<float>(step);
+      for (int direction = 0; direction < 12; ++direction)
+      {
+        Game::RaiderSenses senses{.isTargetSeen = true};
+        DirectX::XMStoreFloat2(&senses.targetPosition,
+                               DirectX::XMVectorScale(Game::DirectionOf(static_cast<float>(direction) * DirectX::XM_PI / 6.0F), distance));
+        Game::Raider ram(Game::RaiderKind::Ram, {0.0F, 0.0F});
+        ram.Hurt(1.0F, senses.targetPosition);
+        std::uint32_t ticks = 0;
+        for (; ticks < 5 * SECOND && !ram.IsAttacking(); ++ticks)
+        {
+          static_cast<void>(ram.Step(senses, {}, true));
+        }
+        Assert::IsTrue(ram.IsAttacking());
+      }
+    }
+  }
+
+  TEST_METHOD(ABadlyDamagedRaiderRunsOnceAndSlowly)
+  {
+    const Game::RaiderSenses senses{.isTargetSeen = true, .targetPosition = {-100.0F, 0.0F}};
+    Game::Raider ram(Game::RaiderKind::Ram, {0.0F, 0.0F});
+    ram.Hurt(ram.Hull() * 0.8F, senses.targetPosition);
+    std::uint32_t fleeingTicks = 0;
+    for (std::uint32_t i = 0; i < 20 * SECOND; ++i)
+    {
+      static_cast<void>(ram.Step(senses, {}, true));
+      fleeingTicks += ram.IsFleeing() ? 1 : 0;
+      const float speed = DirectX::XMVectorGetX(DirectX::XMVector2Length(DirectX::XMLoadFloat2(&ram.Ship().velocity)));
+      Assert::IsTrue(!ram.IsFleeing() || speed < 75.0F);
+    }
+    Assert::IsTrue(fleeingTicks > 5 * SECOND && fleeingTicks < 7 * SECOND);
   }
 
   TEST_METHOD(ARamWarnsBeforeItChargesAndHurtsItselfOnARock)

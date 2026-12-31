@@ -112,7 +112,7 @@ This is the only way to fight, in the game with the wreck, alone and over the ne
 
 | Key | What it does |
 |---|---|
-| W, S | Forward, and back. S brakes first, and backwards is slower than any Raider |
+| W, S | Forward, and back. Without either the ship stops within a second. S brakes first, and backwards is slower than any Raider |
 | A, D | Turn the ship. It keeps its course when you let go, and it never turns to the target by itself |
 | Right button, held | The nose follows the mouse |
 | Space | Bursts out of the way, with A or D to that side |
@@ -130,7 +130,7 @@ This is the only way to fight, in the game with the wreck, alone and over the ne
 
 ![A Lurker prepares a volley, which follows the ship. E stops it](Images/fight-lurker-test.png)
 
-**The Raiders.** The Ram marks the path of its charge in red, and whoever is outside it is safe. The volley of a Lurker follows you, so stepping aside does not help: jam it, or put a rock between you. After an attack a Raider is OPEN, its armor does not count and every hit does 1.6 times the damage.
+**The Raiders come to you and stay.** A Lurker comes to 140 units and shoots from there. A Ram turns on the spot, charges just past you and comes back. The Ram marks the path of its charge in red, and whoever is outside it is safe. The volley of a Lurker follows you, so stepping aside does not help: jam it, or put a rock between you. After an attack a Raider is OPEN and every hit does 1.6 times the damage. No Raider has armor: from every side a hit counts in full, and its damage rises from it as a number. Below a quarter of its hull a Raider runs once, for six seconds, slower than you.
 
 **A Raider watches for 4 seconds before it attacks**, or 2 when you are hot or when it already heard you. Leave its sight and it slowly forgets. A hit wakes it at once. It stays near its post, and goes back when it has not seen you for ten seconds. The first version had none of this, and your own heat drew all three together.
 
@@ -138,33 +138,54 @@ This is the only way to fight, in the game with the wreck, alone and over the ne
 
 ### Why the cannon is silent
 
-Stefan could not attack in the first version of this fight. Three things were wrong:
+Stefan could not attack in the first version of this fight. Three things were wrong, and all three are repaired:
 
-- **Raiders move out of reach.** A Lurker goes behind another rock after every two volleys, and a Ram charges 360 units, far past the ship. An automatic pilot that needs 0.6 seconds to react could fire during 59% of a fight, against 81% for one that needs 0.25. A clumsy one that pressed real keys in the real game got to 44%, with the target behind a rock for 31% of the time. A ship that lies still and turns after half a second could fire at a lone Ram 24% of the time. **This is not repaired yet**, because what is missing from EverQuest is being looked at as a whole first.
-- **A second press on 1 switched the attack off again,** also while it was only waiting for its target. Repaired.
-- **Nothing said that there was nobody to attack.** In the game with the wreck no Raider is there until you take a find. Repaired.
+- **Raiders moved out of reach.** A Lurker went behind another rock after every two volleys, and a Ram charged 360 units, far past the ship. Your own ship glided on as well, and the armor of a Ram took three quarters of most hits. A clumsy script that pressed real keys in the real game had its target in reach for 44% of the time. Repairing one of these alone changed little, so Stefan chose to repair them together (31 December 2026).
+- **A second press on 1 switched the attack off again,** also while it was only waiting for its target.
+- **Nothing said that there was nobody to attack.** In the game with the wreck no Raider is there until you take a find.
+
+The same script now has its target in reach for 70% of the time, on the way from one Raider to the next included, and for 94% from the first hit on a Raider until it is gone. In 100 seconds it destroyed two of the three with nothing but the automatic attack.
 
 The reason now stands in large letters below the ship, with what to do: *D: turn right to it*, *Too far: fly closer*, *Behind a rock: fly around it*.
 
 **The log** has every key, what was selected, whether the attack was on, each shot and hit, and each time that the cannon fell silent, the reason. Once a second it adds where everything was, and at the end how the time was spent. It is `fight-log.txt` in the folder `OutpostCommander` of your documents, with the one of the time before beside it. It also has a line when the cannon is silent although nothing stands in its way, which would be a defect. How it works is in [ADR-015](ADR/ADR-015-fight-log.md).
 
-### What the automatic pilot says
+### What the automatic pilots say
 
-80 fights for each way of pressing keys, flying with the keyboard and reacting after 0.2 to 0.33 seconds. The flying is the same in all of them.
+60 fights in each row. **The newcomer** stands for somebody who plays for the first time: sees everything 0.5 or 0.8 seconds late, holds A or D a little too long or too short, flies up to a Raider, lets go of W and never dodges. "Can fire" is counted from the first hit on a Raider until it is gone, except while it flees. The silence is the longest one of a fight, in the middle fight of the 60.
+
+| Newcomer | Against | Won | Average length | Can fire | Silence |
+|---|---|---|---|---|---|
+| Only 1, 0.5 s | A Ram | 60 | 35 seconds | 99% | 0.0 s |
+| Only 1, 0.8 s | A Ram | 60 | 35 | 98% | 0.2 s |
+| Only 1, 0.5 s | A Lurker | 60 | 22 | 95% | 0.9 s |
+| Only 1, 0.8 s | A Lurker | 60 | 23 | 93% | 1.3 s |
+| Only 1, 0.5 s | All three | 26 | 85 | 97% | 1.1 s |
+| Only 1, 0.8 s | All three | 36 | 89 | 95% | 1.5 s |
+| With 2, 3, 4 and E, 0.5 s | A Ram | 60 | 12 | 100% | 0.0 s |
+| With 2, 3, 4 and E, 0.8 s | A Ram | 60 | 18 | 100% | 0.0 s |
+| With 2, 3, 4 and E, 0.5 s | A Lurker | 60 | 7 | 78% | 0.9 s |
+| With 2, 3, 4 and E, 0.8 s | A Lurker | 60 | 10 | 78% | 1.3 s |
+| With 2, 3, 4 and E, 0.5 s | All three | 60 | 35 | 93% | 0.9 s |
+| With 2, 3, 4 and E, 0.8 s | All three | 60 | 49 | 87% | 1.4 s |
+
+The older pilot reacts after 0.25 seconds and steps out of every red mark. Against all three:
 
 | How it presses | Won | Average length | Times hit |
 |---|---|---|---|
-| Chooses | 80 | 39 seconds | 0.0 |
-| A fixed order, without looking | 80 | 40 | 3.6 |
-| Chooses, but never jams | 80 | 43 | 10.0 |
-| Presses everything, all the time | 76 | 68 | 16.7 |
-| Only 1, the automatic attack | 24 | 65 | 19.1 |
+| Chooses | 60 | 29 seconds | 0.0 |
+| A fixed order, without looking | 60 | 33 | 10.0 |
+| Chooses, but never jams | 60 | 32 | 10.0 |
+| Presses everything, all the time | 60 | 75 | 12.8 |
+| Only 1, the automatic attack | 60 | 110 | 20.0 |
 
-When it chooses and reacts after 0.35 to 0.48 seconds it still wins 80, and 75 when it does not see the red marks at all.
+**The weak point is that it is now easy.** Attacking works, and what was given for it is danger:
 
-**The automatic attack does not win the fight for you**, and that was the danger of it. A test guards it.
+- One Raider alone never wins from the automatic attack. The plan was 30 to 70% against a Ram. It has no middle: at 18 damage a charge the newcomer wins all 60 with a third of the hull left, at 20 it wins 6 to 13. One charge more or less decides, and these fights are nearly all the same.
+- Whoever uses the action bar wins everything, in any order. How you press decides how long it takes and how often you are hit, not whether you win.
+- The fights against all three with only the automatic attack can take 115 seconds. The plan was 90.
 
-**The weak point is the second row.** Choosing costs fewer hits, but no longer wins more fights than a learned order. In F9 that was 381 against 354 of 400. The Raiders come one at a time now, so there is time to do it wrong. Making them hit harder does not repair that: it makes the automatic attack hopeless before it troubles the learned order. What should repair it is Raiders that call each other, because then two ask for the Jam at once.
+What should make it harder again is Raiders that call each other, not Raiders that hit harder or run away. First Stefan plays this.
 
 A person is not this pilot. It never forgets a key and never looks for one.
 

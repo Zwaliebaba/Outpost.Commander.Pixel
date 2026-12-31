@@ -15,6 +15,9 @@
     <ClCompile Include="FightTests.cpp">
       <Filter>Battle</Filter>
     </ClCompile>
+    <ClInclude Include="Newcomer.h">
+      <Filter>Battle</Filter>
+    </ClInclude>
     <ClInclude Include="Pilot.h">
       <Filter>Battle</Filter>
     </ClInclude>
