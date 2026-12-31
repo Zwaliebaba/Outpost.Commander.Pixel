@@ -33,6 +33,12 @@
     <ClCompile Include="Raider.cpp">
       <Filter>Battle</Filter>
     </ClCompile>
+    <ClInclude Include="Odds.h">
+      <Filter>Battle</Filter>
+    </ClInclude>
+    <ClCompile Include="Odds.cpp">
+      <Filter>Battle</Filter>
+    </ClCompile>
     <ClCompile Include="SalvageRun.cpp">
       <Filter>Battle</Filter>
     </ClCompile>

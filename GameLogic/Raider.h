@@ -63,6 +63,10 @@ public:
     return m_hull > 0.0F;
   }
   [[nodiscard]] float HullFraction() const noexcept;
+  [[nodiscard]] float Hull() const noexcept
+  {
+    return m_hull;
+  }
   [[nodiscard]] bool IsCold() const noexcept
   {
     return m_warmSeconds <= 0.0F;

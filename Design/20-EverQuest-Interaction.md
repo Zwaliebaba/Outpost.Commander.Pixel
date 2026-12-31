@@ -166,6 +166,8 @@ The full EverQuest fight, as a third one to play beside F4 and F9. It would not 
 
 ## Building it
 
+**Step 1 is built.** Keys and what to look for are in [13-First-Test.md](13-First-Test.md), the engineering in [ADR-012](ADR/ADR-012-select-and-consider.md).
+
 What it asks of the code: the selection lives in the client, and the client decides nothing with it. *Consider* is a question to the server, which answers only what this commander may know. Otherwise a changed client reads the whole camp through the rocks. The call, the threat and the way home of Raiders belong to `GameLogic`, the words to the story data.
 
 | Step | What | Wrong if |

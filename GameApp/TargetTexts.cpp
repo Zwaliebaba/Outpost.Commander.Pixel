@@ -1,0 +1,158 @@
+#include "pch.h"
+
+#include "TargetTexts.h"
+
+#include "SalvageTexts.h"
+
+#include <format>
+
+namespace Game
+{
+
+using Tone = TargetText::Tone;
+
+namespace
+{
+
+std::string_view OddsText(Odds _odds) noexcept
+{
+  constexpr std::array<std::string_view, 6> TEXTS{"", "Leave now", "Bad odds", "Even fight", "Good odds", "Easy"};
+  return TEXTS[static_cast<std::size_t>(_odds)];
+}
+
+Tone ToneOf(Odds _odds) noexcept
+{
+  if (_odds <= Odds::Bad)
+  {
+    return Tone::Danger;
+  }
+  return _odds == Odds::Even ? Tone::Plain : Tone::Good;
+}
+
+std::string_view WeaknessOf(RaiderKind _kind) noexcept
+{
+  return _kind == RaiderKind::Ram ? "Armored in front" : "Lies open after its shots";
+}
+
+/// The traits that are known, such as "Warm, under power".
+std::string TraitsText(const Contact& _contact)
+{
+  constexpr std::array<std::string_view, 3> HEATS{"", "cold", "warm"};
+  constexpr std::array<std::string_view, 5> MOTIONS{"", "still", "drifting", "turning", "under power"};
+  constexpr std::array<std::string_view, 2> MATERIALS{"", "metallic"};
+  constexpr std::array<std::string_view, 3> RHYTHMS{"", "steady", "irregular"};
+  std::string text;
+  for (const std::string_view trait :
+       {HEATS[static_cast<std::size_t>(_contact.heat)], MOTIONS[static_cast<std::size_t>(_contact.motion)],
+        MATERIALS[static_cast<std::size_t>(_contact.material)], RHYTHMS[static_cast<std::size_t>(_contact.rhythm)]})
+  {
+    if (!trait.empty())
+    {
+      text += text.empty() ? "" : ", ";
+      text += trait;
+    }
+  }
+  if (!text.empty())
+  {
+    text[0] = static_cast<char>(text[0] - 'a' + 'A');
+  }
+  return text;
+}
+
+void AddLook(TargetText& _text, const Contact& _contact, bool _isConsidering)
+{
+  if (_isConsidering)
+  {
+    _text.lookFraction = _contact.considerFraction;
+    _text.lines.push_back({"Looking closer", Tone::Quiet});
+  }
+  else
+  {
+    _text.lines.push_back({"C: look closer", Tone::Quiet});
+  }
+}
+
+TargetText DescribeRaider(const Contact& _contact, bool _isConsidering)
+{
+  constexpr std::array<std::string_view, RAIDER_KIND_COUNT> NAMES{"Something", "Ram", "Lurker"};
+  TargetText text;
+  text.title = NAMES[static_cast<std::size_t>(_contact.kind)];
+  if (_contact.state == ContactState::Seen)
+  {
+    text.hullFraction = _contact.hullFraction;
+    text.lines.push_back(_contact.isSeeingYou ? TargetText::Line{"Sees you", Tone::Danger}
+                                              : TargetText::Line{"Has not seen you", Tone::Good});
+    if (_contact.isUnderstood)
+    {
+      text.odds = _contact.odds;
+      text.lines.push_back({std::string(OddsText(_contact.odds)), ToneOf(_contact.odds)});
+      text.lines.push_back({std::string(WeaknessOf(_contact.kind)), Tone::Plain});
+    }
+    else
+    {
+      text.lines.push_back({"Never fought one of these", Tone::Plain});
+      AddLook(text, _contact, _isConsidering);
+    }
+    return text;
+  }
+  if (const std::string traits = TraitsText(_contact); !traits.empty())
+  {
+    text.lines.push_back({traits, Tone::Plain});
+  }
+  if (_contact.state == ContactState::LastKnown)
+  {
+    text.lines.push_back({"It was here. Now nobody knows", Tone::Quiet});
+  }
+  else if (_contact.rhythm == RhythmTrait::Unknown)
+  {
+    AddLook(text, _contact, _isConsidering);
+  }
+  else
+  {
+    text.lines.push_back({"Only your eyes can tell more", Tone::Quiet});
+  }
+  return text;
+}
+
+} // namespace
+
+std::optional<TargetText> DescribeSelected(const BattleSnapshot& _state, const Selection& _selection)
+{
+  TargetText text;
+  switch (_selection.Kind())
+  {
+  case SelectedKind::Raider:
+    return DescribeRaider(_state.contacts[_selection.Index()], _selection.IsConsidering());
+  case SelectedKind::Find:
+  {
+    const auto kind = static_cast<FindKind>(_selection.Index());
+    text.title = TextOf(kind).name;
+    text.lines = {{kind == FindKind::Scanner ? "Fits on the nose" : "Fits on the spine", Tone::Plain},
+                  {_state.ship.isLoaded ? "Your hold is full" : "Your hold has room", Tone::Quiet}};
+    return text;
+  }
+  case SelectedKind::Wreck:
+  {
+    const bool isKnown = std::ranges::any_of(_state.finds, [](const Find& _find) { return _find.state != FindState::Unknown; });
+    const auto leftCount = std::ranges::count(_state.finds, FindState::Floating, &Find::state);
+    text.title = isKnown ? "Farshield wreck" : "Signal";
+    text.lines.push_back({"Metallic, cold, still", Tone::Plain});
+    text.lines.push_back(
+      {isKnown ? std::format("{} of {} finds left", leftCount, FIND_COUNT) : "Only your eyes can tell more", Tone::Quiet});
+    return text;
+  }
+  case SelectedKind::Outpost:
+    text.title = "Your outpost";
+    text.lines = {{"Repairs you while you lie still", Tone::Good}, {"Fits what you bring home", Tone::Plain}};
+    return text;
+  default:
+    return std::nullopt;
+  }
+}
+
+std::string_view AdviceAgainst(RaiderKind _kind) noexcept
+{
+  return _kind == RaiderKind::Ram ? "Renn: Its nose is armor. Get beside it" : "Renn: Let it shoot. Then it lies open";
+}
+
+} // namespace Game

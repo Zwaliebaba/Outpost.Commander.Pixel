@@ -92,6 +92,7 @@
     </ClCompile>
     <ClCompile Include="BattleTests.cpp" />
     <ClCompile Include="SalvageTests.cpp" />
+    <ClCompile Include="ConsiderTests.cpp" />
     <ClCompile Include="LockedFightTests.cpp" />
     <ClCompile Include="BattleServerTests.cpp" />
   </ItemGroup>

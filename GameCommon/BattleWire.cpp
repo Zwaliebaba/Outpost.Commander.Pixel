@@ -16,7 +16,7 @@ namespace
 {
 
 // A change in anything below needs a new version. Two versions do not understand each other, and say so by staying silent.
-constexpr std::uint8_t VERSION = 3;
+constexpr std::uint8_t VERSION = 4;
 
 enum class MessageKind : std::uint8_t
 {
@@ -81,10 +81,10 @@ float ReadAge(ByteReader& _reader) noexcept
 
 void WriteCommand(ByteWriter& _writer, const BattleCommand& _command)
 {
-  const std::array<bool, 11> keys{
-    _command.input.thrust, _command.input.brake, _command.input.slideLeft, _command.input.slideRight, _command.fire,
-    _command.chargeLance,  _command.burst,       _command.useSlot,         _command.restart,          _command.work,
-    _command.drop};
+  const std::array<bool, 12> keys{
+    _command.input.thrust, _command.input.brake,  _command.input.slideLeft, _command.input.slideRight, _command.fire,
+    _command.chargeLance,  _command.burst,        _command.useSlot,         _command.restart,          _command.work,
+    _command.drop,         _command.isConsidering};
   std::uint32_t bits = 0;
   for (std::size_t i = 0; i < keys.size(); ++i)
   {
@@ -113,6 +113,7 @@ BattleCommand ReadCommand(ByteReader& _reader) noexcept
   command.restart = isSet(8);
   command.work = isSet(9);
   command.drop = isSet(10);
+  command.isConsidering = isSet(11);
   command.aimPosition = ReadPair(_reader);
   command.targetIndex = _reader.Read<std::uint8_t>();
   command.heldAbilities = _reader.Read<std::uint8_t>();
@@ -180,6 +181,14 @@ void WriteContact(ByteWriter& _writer, const Contact& _contact)
   _writer.Write(_contact.isOpen);
   _writer.Write(_contact.castFraction);
   _writer.Write(_contact.burnSeconds);
+  _writer.Write(_contact.heat);
+  _writer.Write(_contact.motion);
+  _writer.Write(_contact.material);
+  _writer.Write(_contact.rhythm);
+  _writer.Write(_contact.considerFraction);
+  _writer.Write(_contact.isSeeingYou);
+  _writer.Write(_contact.isUnderstood);
+  _writer.Write(_contact.odds);
 }
 
 Contact ReadContact(ByteReader& _reader) noexcept
@@ -196,6 +205,14 @@ Contact ReadContact(ByteReader& _reader) noexcept
   contact.isOpen = _reader.Read<bool>();
   contact.castFraction = _reader.Read<float>();
   contact.burnSeconds = _reader.Read<float>();
+  contact.heat = _reader.ReadUpTo(HeatTrait::Warm);
+  contact.motion = _reader.ReadUpTo(MotionTrait::UnderPower);
+  contact.material = _reader.ReadUpTo(MaterialTrait::Metallic);
+  contact.rhythm = _reader.ReadUpTo(RhythmTrait::Irregular);
+  contact.considerFraction = _reader.Read<float>();
+  contact.isSeeingYou = _reader.Read<bool>();
+  contact.isUnderstood = _reader.Read<bool>();
+  contact.odds = _reader.ReadUpTo(Odds::Easy);
   return contact;
 }
 

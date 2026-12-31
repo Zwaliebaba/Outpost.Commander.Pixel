@@ -4,6 +4,7 @@
 #include "GameTextures.h"
 #include "Light.h"
 #include "RockField.h"
+#include "Selection.h"
 #include "Sprite.h"
 
 #include <DirectXMath.h>
@@ -40,6 +41,10 @@ public:
   {
     m_targetIndex = _targetIndex;
   }
+  /// What the mouse is for now, and what is selected, outside a locked fight. Call before Follow.
+  void SetHelm(bool _areGunsLive, bool _isSteering, const Selection& _selection) noexcept;
+  /// What a click on this pixel means: the place below it, or the place that an arrow at the edge points to. Call after Build.
+  [[nodiscard]] DirectX::XMFLOAT2 PlaceClicked(const DirectX::XMINT2& _scenePixel) const noexcept;
   /// The place in the world below a pixel of the scene. Call after Follow.
   [[nodiscard]] DirectX::XMFLOAT2 WorldBelow(const DirectX::XMINT2& _scenePixel) const noexcept;
 
@@ -63,7 +68,7 @@ private:
   void AddLights(const BattleSnapshot& _state);
   void AddLight(const DirectX::XMFLOAT2& _place, float _reachPixels, float _strength, Neuron::Tint _color);
   /// Points at a place outside the picture, with its name. Returns true, and draws nothing, when the place is inside.
-  bool AddEdgeArrow(const DirectX::XMINT2& _place, std::string_view _name, Neuron::Tint _tint);
+  bool AddEdgeArrow(const DirectX::XMFLOAT2& _place, std::string_view _name, Neuron::Tint _tint);
   void AddContact(const BattleSnapshot& _state, std::size_t _index);
   /// The dock, the signal and the finds: their names, or arrows to them.
   void AddPlaces(const BattleSnapshot& _state);
@@ -77,6 +82,9 @@ private:
   void AddPointer(const BattleSnapshot& _state, const DirectX::XMINT2& _pixel);
   /// Around the target of a locked fight, and what the Raiders are preparing.
   void AddLock(const BattleSnapshot& _state);
+  void AddCorners(const DirectX::XMINT2& _center, const DirectX::XMINT2& _half, Neuron::Tint _tint);
+  /// Around what is selected, and the window that says what is known about it.
+  void AddSelected(const BattleSnapshot& _state);
   void AddActionBar(const BattleSnapshot& _state);
   void AddAbility(const BattleSnapshot& _state, Ability _ability, const DirectX::XMINT2& _topLeft);
   void AddRing(const DirectX::XMINT2& _center, float _radiusPixels, float _fraction, Neuron::Tint _tint);
@@ -96,9 +104,21 @@ private:
   DirectX::XMFLOAT2 m_lead{}; // How far the camera looks from the ship towards the mouse, in pixels.
   DirectX::XMINT2 m_shake{};  // Moves the world for a moment after a hit, but not the aim.
   std::uint8_t m_targetIndex = NO_TARGET;
+  bool m_areGunsLive = true;
+  bool m_isSteering = true;
+  Selection m_selection;
+  RaiderKind m_puzzlingKind = RaiderKind::Unknown; // Is selected and in sight, but not understood yet.
+  RaiderKind m_learnedKind = RaiderKind::Unknown;  // Renn explains it, until the time is up.
+  float m_learnedSeconds = 0.0F;
   std::vector<std::string> m_notes;
   std::vector<DirectX::XMINT2> m_arrowNames; // Where the names beside the arrows of this frame are.
-  std::string_view m_callout;                // What the crew says.
+  struct EdgeArrow
+  {
+    DirectX::XMINT2 pixel;
+    DirectX::XMFLOAT2 place; // Where it points to.
+  };
+  std::vector<EdgeArrow> m_arrows; // Of this frame.
+  std::string_view m_callout;      // What the crew says.
   float m_calloutSeconds = 0.0F;
 };
 

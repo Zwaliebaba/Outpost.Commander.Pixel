@@ -103,7 +103,7 @@ You fly to a signal between the rocks, take one of two finds, carry it home whil
 | Key | What it does |
 |---|---|
 | F, held | The ship brakes. The crew takes the find in reach (2.5 seconds), or fits it at home (2 seconds). A hit makes it start over |
-| Q | Drops what is on board, at once. It floats there until somebody fetches it |
+| G | Drops what is on board, at once. It floats there until somebody fetches it |
 | R | After losing the ship: a new Wren at home. What the old one carried or had fitted floats where it fell |
 | F1 | Starts over |
 | F4 | Only the fight, as it was before |
@@ -129,6 +129,35 @@ What to look for while playing:
 2. Was the way home exciting, or only slow?
 3. Did the ship feel different after fitting, before you read what had changed?
 4. Did you go back for the other one?
+
+**Step 5 is built: select, look closer, and guns safe or live.** This is the first step of [20-EverQuest-Interaction.md](20-EverQuest-Interaction.md). It has to answer one question: do you mix up safe and live?
+
+![A Ram that has not seen you, after looking closer. The guns are safe, so the mouse is an arrow](Images/select-test.png)
+
+With the guns **safe** the mouse is free and the ship keeps its course. With the guns **live** it is the fight as it was. The wreck starts safe, the fight of F4 starts live.
+
+| Key | What it does |
+|---|---|
+| Q | Guns safe or live. Safe also holds the missile |
+| Left button, guns safe | Selects a Raider, a find, the wreck or home, also by the arrow at the edge |
+| Tab | Selects the next Raider, also with live guns |
+| Right button held, guns safe | The nose follows the mouse |
+| C | Looks closer at the selected Raider, 4 seconds for each thing learned |
+| Esc | Lets go of the selection. Twice with nothing selected leaves the game |
+| G | Drops the load. That was Q |
+
+The window tells only what your commander knows. Of a trace that is one trait, and looking closer adds up to three: heat, movement, material, rhythm. Of a Raider in sight it is whether it has seen you. The odds and the advice come after you have looked closer at its kind, seen one open after its attack, or destroyed one you had recognized.
+
+**The odds are a rule of thumb, in five steps.** They weigh your hull, your shield, what you fitted and whether you carry a load against what is left of the Raider. They know nothing of your heat, of how well you fly or of other Raiders nearby, and nobody has compared them with fights that were really won or lost.
+
+Not in this step: Raiders that call each other, so there is nothing to pull yet and the window cannot say who would hear it. Also no loot window, words, log or selecting friends.
+
+What to look for while playing:
+
+1. Did you ever shoot when you meant to select, or select when you meant to shoot?
+2. Do you still read the window after ten minutes?
+3. Did you look closer because you wanted to know something, or because the key was there?
+4. Does the ship feel right when it keeps its course by itself?
 
 **Beside it: another way to fight.** F9 starts the same fight with a locked target and an action bar. See [19-Locked-Fight.md](19-Locked-Fight.md).
 

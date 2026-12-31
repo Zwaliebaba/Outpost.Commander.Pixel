@@ -4,6 +4,7 @@
 
 #include "Abilities.h"
 #include "Obstacles.h"
+#include "Odds.h"
 
 namespace Game
 {
@@ -87,6 +88,22 @@ constexpr float SCANNER_UNITS = 620.0F;
 constexpr float DOCK_REPAIR_PER_SECOND = 30.0F;
 constexpr float DOCK_QUIET_SECONDS = 1.5F; // Without a shot. Then nobody sees a ship at the dock.
 constexpr float RAM_AWAY_UNITS = 450.0F;   // It never appears on the screen.
+
+MotionTrait MotionOf(const ShipState& _ship) noexcept
+{
+  constexpr float TURNING_RADIANS_PER_SECOND = 0.1F;
+  constexpr float DRIFTING_UNITS_PER_SECOND = 4.0F;
+  if (_ship.isThrusting)
+  {
+    return MotionTrait::UnderPower;
+  }
+  if (std::abs(_ship.turnRateRadiansPerSecond) > TURNING_RADIANS_PER_SECOND)
+  {
+    return MotionTrait::Turning;
+  }
+  const bool isDrifting = XMVectorGetX(XMVector2Length(XMLoadFloat2(&_ship.velocity))) > DRIFTING_UNITS_PER_SECOND;
+  return isDrifting ? MotionTrait::Drifting : MotionTrait::Still;
+}
 
 bool IsHiddenAtDock(const CombatShip& _ship) noexcept
 {
@@ -292,6 +309,7 @@ void Battle::Step(std::span<const BattleCommand, MAX_COMMANDERS> _commands)
     }
     if (IsFlying(i))
     {
+      StepConsider(m_commanders[i], _commands[i]);
       if (m_scenario == Scenario::LockedFight)
       {
         StepAbilities(i, _commands[i]);
@@ -514,8 +532,11 @@ void Battle::UpdateTracks(Commander& _commander) const noexcept
   {
     const Raider& raider = m_raiders[i];
     Track& track = _commander.tracks[i];
+    bool& isUnderstood = _commander.understands[static_cast<std::size_t>(raider.Kind())];
+    track.isSeeingYou = false;
     if (!raider.IsAlive())
     {
+      isUnderstood = isUnderstood || track.isIdentified;
       track.state = ContactState::Destroyed;
       continue;
     }
@@ -529,7 +550,12 @@ void Battle::UpdateTracks(Commander& _commander) const noexcept
     const bool isInSight = rock == nullptr && (isScanned || distance < (raider.IsCold() ? SEEN_COLD_UNITS : SEEN_HOT_UNITS));
     if (isInSight)
     {
-      track = {.state = ContactState::Seen, .position = raider.Ship().position, .isIdentified = true, .hasPosition = true};
+      track.state = ContactState::Seen;
+      track.position = raider.Ship().position;
+      track.isIdentified = true;
+      track.hasPosition = true;
+      track.isSeeingYou = Sees(raider, _commander.ship) && !(m_scenario == Scenario::Salvage && IsHiddenAtDock(_commander.ship));
+      isUnderstood = isUnderstood || raider.IsOpen(); // It has just shown how it attacks.
       continue;
     }
     if (isScanned || (!raider.IsCold() && distance < TRACE_UNITS))
@@ -537,6 +563,7 @@ void Battle::UpdateTracks(Commander& _commander) const noexcept
       // Warm things show through rocks and from far away, but only roughly: as the rock they are behind, or as a place nearby.
       const XMVECTOR rough = XMVectorScale(XMVectorRound(XMVectorScale(there, 1.0F / TRACE_CELL_UNITS)), TRACE_CELL_UNITS);
       track.state = ContactState::Trace;
+      track.traitCount = std::max<std::uint8_t>(track.traitCount, 1); // Its heat. That is how it was found.
       XMStoreFloat2(&track.position, rock != nullptr ? XMLoadFloat2(&rock->position) : rough);
       track.hasPosition = true;
       continue;
@@ -546,6 +573,34 @@ void Battle::UpdateTracks(Commander& _commander) const noexcept
     const bool isEmpty = DistanceBetween(here, last) < SEEN_COLD_UNITS && FindRockBetween(here, last, m_rocks) == nullptr;
     track.hasPosition = track.hasPosition && !isEmpty;
     track.state = track.hasPosition ? ContactState::LastKnown : ContactState::Unknown;
+  }
+}
+
+void Battle::StepConsider(Commander& _commander, const BattleCommand& _command) const noexcept
+{
+  for (std::size_t i = 0; i < m_raiders.size(); ++i)
+  {
+    Track& track = _commander.tracks[i];
+    if (!_command.isConsidering || _command.targetIndex != i)
+    {
+      track.considerSeconds = 0.0F;
+      continue;
+    }
+    // By eye it learns how this kind fights, and without seeing it one trait after the other.
+    bool& isUnderstood = _commander.understands[static_cast<std::size_t>(m_raiders[i].Kind())];
+    const bool isSeen = track.state == ContactState::Seen;
+    const bool isTrace = track.state == ContactState::Trace;
+    if (!(isSeen && !isUnderstood) && !(isTrace && track.traitCount < TRAIT_COUNT))
+    {
+      continue;
+    }
+    track.considerSeconds += TICK_SECONDS;
+    if (track.considerSeconds >= CONSIDER_SECONDS)
+    {
+      track.considerSeconds = 0.0F;
+      isUnderstood = isUnderstood || isSeen;
+      track.traitCount = static_cast<std::uint8_t>(track.traitCount + (isTrace ? 1 : 0));
+    }
   }
 }
 
@@ -725,9 +780,24 @@ BattleSnapshot Battle::Snapshot(std::size_t _index) const
     {
       contact.position = track.position;
     }
+    const Raider& raider = m_raiders[i];
+    contact.considerFraction = track.considerSeconds / CONSIDER_SECONDS;
+    contact.isUnderstood = track.isIdentified && commander.understands[static_cast<std::size_t>(raider.Kind())];
+    if (track.state == ContactState::Trace)
+    {
+      // As it is now. Of something that is gone nobody knows how warm it is or how it moves.
+      contact.heat = raider.IsCold() ? HeatTrait::Cold : HeatTrait::Warm;
+      contact.motion = track.traitCount > 1 ? MotionOf(raider.Ship()) : MotionTrait::Unknown;
+    }
+    contact.material = track.traitCount > 2 ? MaterialTrait::Metallic : MaterialTrait::Unknown;
+    if (track.traitCount > 3)
+    {
+      contact.rhythm = raider.Kind() == RaiderKind::Ram ? RhythmTrait::Irregular : RhythmTrait::Steady;
+    }
     if (track.state == ContactState::Seen)
     {
-      const Raider& raider = m_raiders[i];
+      contact.isSeeingYou = track.isSeeingYou;
+      contact.odds = contact.isUnderstood ? OddsAgainst(raider, commander.ship) : Odds::Unknown;
       contact.velocity = raider.Ship().velocity;
       contact.headingRadians = raider.Ship().headingRadians;
       contact.hullFraction = raider.HullFraction();

@@ -104,7 +104,7 @@ std::string_view SalvageCallout(const BattleSnapshot& _state) noexcept
       return "Ines: Into the lights and stop. I will fit it";
     }
     return _state.contacts[0].state == ContactState::Destroyed ? "Ines: She flies like a brick with that on board"
-                                                               : "Suri: Something heard us. It is coming. Q drops the load";
+                                                               : "Suri: Something heard us. It is coming. G drops the load";
   }
   if (HasFitted(_state))
   {

@@ -49,8 +49,10 @@ struct BattleCommand
   bool drop = false;               // What is on board. At once.
   bool restart = false;
 
+  std::uint8_t targetIndex = NO_TARGET; // The number of the contact that is selected, or locked in a locked fight.
+  bool isConsidering = false;           // The scanner looks closer at the selected contact.
+
   // Only in a locked fight.
-  std::uint8_t targetIndex = NO_TARGET;   // The number of the contact that is locked.
   std::uint32_t heldAbilities = 0;        // A bit for each.
   Ability pressedAbility = Ability::None; // In this tick. It is remembered for a moment when it comes a little early.
 };
