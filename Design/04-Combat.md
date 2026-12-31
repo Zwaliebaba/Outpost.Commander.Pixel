@@ -38,7 +38,8 @@ Numbers never decided this fight. Noticing the trace, choosing whom to attack fi
 | **Lurker** waits cold behind a rock | Did you look for traces of heat? | Focused scan, or approach from the other side |
 | **Ram** charges along a line it marks in red | Do you see where it will go? | Step out of the red, and hit it while it lies open |
 | **Magpie** takes cargo and flees | What do you value? | Drop cheap cargo as bait |
-| **Moth**, an old machine, only after the jump, follows heat | Can you stay cool? | Drift cold, or lead it to another enemy |
+| **Moth**, an old machine, only after the jump, goes to heat and never leaves its place | Can you stay cool? | Vent and let go, or let a friend run hot. See [27-Part-2.md](27-Part-2.md) |
+| **Warden**, an old machine that stands still, with a beam that turns | Do you have patience? | Count along, and use the pillars |
 | **Static** jams the scanner | Can you fight without seeing the others on your scanner? | Watch the hulls themselves |
 
 The Raiders are an alien race preparing an invasion of Earth, and they are the enemy without a twist (decided, Q13 revised). Each type has a military role, so a sharp player can read what they are planning:
@@ -47,9 +48,9 @@ The Raiders are an alien race preparing an invasion of Earth, and they are the e
 |---|---|---|
 | **Lurker** | Cuts off supply routes | A supply ship is expected |
 | **Ram** | Breaks beacons and outposts | An attack is coming |
-| **Magpie** | Carries off odd, seemingly worthless parts | They are looking for something |
+| **Magpie** | Carries off metal | They are building ships |
 | **Static** | Covers a larger force | Something is hiding behind it |
-| **Moth** | None, it is not a Raider | An old device is nearby |
+| **Moth, Warden** | None, they are not Raiders | Something old is nearby |
 
 **Disabling** a ship instead of destroying it is harder and pays in information: orders, routes, the weak spot of their outpost.
 
