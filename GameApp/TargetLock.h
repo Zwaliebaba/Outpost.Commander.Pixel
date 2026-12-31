@@ -13,9 +13,9 @@ namespace Game
 /// What the commander does about the lock in one frame.
 struct LockInput
 {
-  bool wantsNext = false;                      // The next Raider in sight.
-  std::optional<DirectX::XMFLOAT2> clickPlace; // In the world. Beside every Raider it lets go.
-  bool wantsAny = false;                       // An ability is used, so when nothing is locked the nearest will do.
+  bool wantsNext = false;                                     // The next Raider in sight.
+  std::optional<DirectX::XMFLOAT2> clickPlace = std::nullopt; // In the world. Beside every Raider it lets go.
+  bool wantsAny = false;                                      // An ability is used, so when nothing is locked the nearest will do.
 };
 
 /// Which Raider the commander has locked. It only says what the commander wants; what an ability may hit is for the server to decide.

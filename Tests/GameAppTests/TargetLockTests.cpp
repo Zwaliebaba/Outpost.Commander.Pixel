@@ -45,7 +45,7 @@ public:
     Game::TargetLock lock;
     lock.Step(state, {.clickPlace = DirectX::XMFLOAT2{15.0F, 190.0F}});
     Assert::IsTrue(lock.Index() == 1);
-    Assert::AreEqual(200.0F, lock.Place(state).value().y);
+    Assert::AreEqual(200.0F, lock.Place(state).value_or(DirectX::XMFLOAT2{}).y);
     lock.Step(state, {.clickPlace = DirectX::XMFLOAT2{-300.0F, 0.0F}});
     Assert::IsTrue(lock.Index() == Game::NO_TARGET && !lock.Place(state).has_value());
   }

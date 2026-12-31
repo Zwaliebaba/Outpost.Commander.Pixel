@@ -19,11 +19,15 @@ public:
   /// Holds and presses for one tick.
   void Step(std::uint32_t _held, Ability _pressed = Ability::None)
   {
-    m_isJamming = Game::StepShipAbilities(ship, {.heldAbilities = _held, .pressedAbility = _pressed}, target, fired);
+    Game::BattleCommand command;
+    command.heldAbilities = _held;
+    command.pressedAbility = _pressed;
+    m_isJamming = Game::StepShipAbilities(ship, command, target, fired);
   }
   void Wait(float _seconds)
   {
-    for (float time = 0.0F; time < _seconds; time += Game::TICK_SECONDS)
+    const auto tickCount = static_cast<std::uint32_t>(std::ceil(_seconds * static_cast<float>(Game::TICKS_PER_SECOND)));
+    for (std::uint32_t i = 0; i < tickCount; ++i)
     {
       Step(0);
     }
