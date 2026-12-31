@@ -18,7 +18,7 @@ Status: 31 December 2026. **Decided by Stefan: carry four finds and use three, w
 | Keeping | A bank | Storage at the outpost, without a limit |
 | Using | One item for each place on your body | One find for each place on the ship |
 | Changing | Spells: [8 ready out of a whole book](https://almarsguides.com/eq/general/spells.php) | Three of nine, changed at home |
-| Left out | Bags full of things to sell | No junk: whatever takes room in the hold is a find you can use |
+| Left out | Bags full of things to sell | No junk: whatever takes room in the hold is a find you can use. Small parts from Raiders have a locker of their own |
 
 ## The hold
 
@@ -113,7 +113,7 @@ The rules that keep them apart:
 - **Two wrecks: six finds in the near one, three in the far one.** The near one holds more than you can carry, so you always leave something behind and have to come back.
 - **The signal tells what is there,** once you can read it. A radiator is warm, a scanner pulses, a plate is cold metal. So looking closer with C gets a second use: choosing where to go.
 - **You always find all nine.** No luck, and everybody gets their own, as decided in [15-Shared-World.md](15-Shared-World.md).
-- **Later, Raiders carry them too:** one that stands above you, and whose window says that it carries something. Ordinary Raiders give experience and nothing to pick up, or the junk is back.
+- **Later, Raiders carry them too:** one that stands above you, and whose window says that it carries something. Ordinary Raiders carry no finds. They do leave small parts (decided by Stefan on 31 December): those go into a separate locker, take nothing from your shield and cannot be put on the ship. They are for errands and later for making things. Not built yet; it comes with the first errand that asks for them.
 - **Blueprints wait.** Taking a find apart to learn how to build it only means something when there is something to build and a second copy to take apart.
 
 ## Weak points
