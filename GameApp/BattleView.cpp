@@ -8,6 +8,7 @@
 #include "SalvageTexts.h"
 #include "SceneTarget.h"
 #include "SkillTexts.h"
+#include "StoryTexts.h"
 #include "TargetTexts.h"
 
 #include <format>
@@ -135,7 +136,7 @@ std::string_view CalloutFor(const BattleSnapshot& _state, std::uint8_t _targetIn
   constexpr float JUST_HIT_SECONDS = 3.0F;
   constexpr float LOW_HULL = 0.3F;
   constexpr float WARN_FROM_HEAT = 0.85F;
-  if (_state.outcome != Outcome::Fighting)
+  if (!IsPlaying(_state))
   {
     return {};
   }
@@ -169,7 +170,12 @@ std::string_view CalloutFor(const BattleSnapshot& _state, std::uint8_t _targetIn
   {
     return "Suri: It is open. Hit it now!";
   }
-  return _state.ship.HullFraction() < LOW_HULL ? "Engine room: The hull will not take much more" : SalvageCallout(_state);
+  if (_state.ship.HullFraction() < LOW_HULL)
+  {
+    return "Engine room: The hull will not take much more";
+  }
+  const std::string_view callout = StoryCallout(_state);
+  return callout.empty() ? SalvageCallout(_state) : callout;
 }
 
 } // namespace
@@ -223,6 +229,14 @@ void BattleView::Follow(const BattleSnapshot& _state, const XMINT2& _mousePixel,
   constexpr float CALLOUT_SECONDS = 1.4F;
   m_calloutSeconds -= _frameSeconds;
   m_nobodySeconds = std::max(0.0F, m_nobodySeconds - _frameSeconds);
+  m_heardSeconds = std::max(0.0F, m_heardSeconds - _frameSeconds);
+  if (_state.story.lineCount > m_lineCount && m_lineCount > 0) // The first one is heard in the station.
+  {
+    constexpr float READ_SECONDS = 6.0F;
+    m_heard = std::format("Suri: I have a line.  {}", RaiderLine(_state.story.lineCount - 1U, RaiderSpeech(_state.story)));
+    m_heardSeconds = READ_SECONDS;
+  }
+  m_lineCount = _state.story.lineCount;
   std::string_view callout = CalloutFor(_state, targetIndex, m_isAttacking);
   const RaiderKind before = m_puzzlingKind;
   m_puzzlingKind = RaiderKind::Unknown;
@@ -244,7 +258,7 @@ void BattleView::Follow(const BattleSnapshot& _state, const XMINT2& _mousePixel,
   }
   // A volley is about a key to press now, so it does not wait for its turn.
   const bool isUrgent = !callout.empty() && callout == VolleyCallout(_state, targetIndex);
-  if (callout != m_callout && (isUrgent || m_calloutSeconds <= 0.0F || _state.outcome != Outcome::Fighting))
+  if (callout != m_callout && (isUrgent || m_calloutSeconds <= 0.0F || !IsPlaying(_state)))
   {
     m_callout = callout;
     m_calloutSeconds = CALLOUT_SECONDS;
@@ -275,6 +289,7 @@ std::span<const Neuron::Sprite> BattleView::Build(const BattleSnapshot& _state, 
   AddHitNumbers();
   AddPlaces(_state);
   AddWork(_state);
+  AddListening(_state);
   AddPreparations(_state);
   AddActionBar(_state);
   AddSelected(_state);
@@ -456,14 +471,18 @@ void BattleView::AddObjects(const BattleSnapshot& _state)
     Tint tint{};
   };
   std::vector<Object> objects;
-  objects.reserve(m_rocks.size() + RAIDER_COUNT + MAX_COMMANDERS + FIND_COUNT + 2);
+  objects.reserve(m_rocks.size() + RAIDER_COUNT + MAX_COMMANDERS + FIND_COUNT + 3);
   for (const Rock& rock : m_rocks)
   {
     objects.push_back({rock.position, TextureId::Rock, rock.shapeIndex});
   }
   if (_state.scenario == Scenario::Salvage)
   {
-    objects.push_back({OUTPOST_PLACE, TextureId::Outpost, 0});
+    objects.push_back({OUTPOST_PLACE, TextureId::Outpost, _state.story.isPowered ? 0U : 1U}); // Its first window, or none.
+    if (_state.story.caller == CallerState::Floating)
+    {
+      objects.push_back({_state.callerPlace, TextureId::CargoCrate, 0, ENEMY_COLOR});
+    }
     objects.push_back({WRECK_PLACE, TextureId::Wreck, 0});
     for (std::uint32_t i = 0; i < FIND_COUNT; ++i)
     {
@@ -877,15 +896,32 @@ void BattleView::AddScannerArc(const BattleSnapshot& _state)
 
 void BattleView::AddPlaces(const BattleSnapshot& _state)
 {
-  if (!HasSalvage(_state.scenario) || _state.outcome != Outcome::Fighting)
+  if (!HasSalvage(_state.scenario) || !IsPlaying(_state))
   {
     return;
+  }
+  if (!_state.story.isPowered)
+  {
+    static_cast<void>(AddEdgeArrow(DOCK_PLACE, "Outpost", QUEST_COLOR)); // Suri hears the signal only when there is power.
+    return;
+  }
+  const bool isStoryAtHome = _state.story.caller == CallerState::Aboard;
+  const bool isStoryOutside = _state.story.caller == CallerState::Floating;
+  if (isStoryOutside)
+  {
+    constexpr std::int32_t BELOW_CALLER = 18;
+    constexpr std::string_view NAME = "Left behind";
+    const XMINT2 place = OnScreen(_state.callerPlace);
+    if (AddEdgeArrow(_state.callerPlace, NAME, QUEST_COLOR))
+    {
+      AddText(Small(), NAME, {place.x - TextWidth(Small(), NAME) / 2, place.y + BELOW_CALLER}, QUEST_COLOR);
+    }
   }
   // Yellow is where the task is. The rest stays quiet, but it is always there to go back to.
   const bool isLoaded = _state.ship.isLoaded;
   const bool isTaskDone = _state.ship.hasScanner || _state.ship.hasRadiator;
-  static_cast<void>(AddEdgeArrow(DOCK_PLACE, "Home", isLoaded ? QUEST_COLOR : QUIET_TEXT_COLOR));
-  const Tint tint = isLoaded || isTaskDone ? QUIET_TEXT_COLOR : QUEST_COLOR;
+  static_cast<void>(AddEdgeArrow(DOCK_PLACE, "Home", isLoaded || isStoryAtHome ? QUEST_COLOR : QUIET_TEXT_COLOR));
+  const Tint tint = isLoaded || isTaskDone || isStoryAtHome || isStoryOutside ? QUIET_TEXT_COLOR : QUEST_COLOR;
   if (std::ranges::all_of(_state.finds, [](const Find& _find) { return _find.state == FindState::Unknown; }))
   {
     static_cast<void>(AddEdgeArrow(WRECK_PLACE, "Signal", tint));
@@ -909,7 +945,7 @@ void BattleView::AddPlaces(const BattleSnapshot& _state)
 
 void BattleView::AddWork(const BattleSnapshot& _state)
 {
-  if (_state.outcome != Outcome::Fighting || !HasSalvage(_state.scenario))
+  if (!IsPlaying(_state) || !HasSalvage(_state.scenario))
   {
     return;
   }
@@ -926,7 +962,9 @@ void BattleView::AddWork(const BattleSnapshot& _state)
     AddTextCentered(Small(), text.cost, TOP + 26, HOT_COLOR);
   }
 
-  const std::string_view prompt = WorkPrompt(_state);
+  // The crew takes a find first, and has time for the rest after that.
+  const std::string_view work = WorkPrompt(_state);
+  const std::string_view prompt = work.empty() ? StoryPrompt(_state) : work;
   if (prompt.empty())
   {
     return;
@@ -1144,7 +1182,7 @@ void BattleView::AddAbility(const BattleSnapshot& _state, Ability _ability, cons
 
 void BattleView::AddActionBar(const BattleSnapshot& _state)
 {
-  if (_state.outcome == Outcome::Lost || _state.outcome == Outcome::Won)
+  if (_state.outcome == Outcome::Lost || (_state.outcome == Outcome::Won && !IsPlaying(_state)))
   {
     return;
   }
@@ -1157,6 +1195,23 @@ void BattleView::AddActionBar(const BattleSnapshot& _state)
   {
     const auto ability = static_cast<Ability>(i + 1);
     AddAbility(_state, ability, {LEFT + i * PITCH + (ability == Ability::Jam ? JAM_GAP : 0), ACTION_BAR_TOP});
+  }
+  if (_state.story.caller == CallerState::WithRenn)
+  {
+    constexpr XMINT2 CALL{LEFT + WIDTH + PANEL_MARGIN + 6, ACTION_BAR_TOP + 7};
+    const bool isReady = _state.callSeconds <= 0.0F;
+    const std::string call = isReady ? "T: call it here" : std::format("T: again in {:.0f}", std::ceil(_state.callSeconds));
+    AddBar({CALL.x - 4, CALL.y - 4}, TextWidth(Large(), call) + 8, 15, PANEL_COLOR);
+    AddText(Large(), call, CALL, isReady ? TEXT_COLOR : QUIET_TEXT_COLOR);
+  }
+}
+
+void BattleView::AddListening(const BattleSnapshot& _state)
+{
+  constexpr float RADIUS_PIXELS = 30.0F;
+  if (_state.hearing == Hearing::Listening)
+  {
+    AddRing(OnScreen(_state.ship.flight.position), RADIUS_PIXELS, _state.listenFraction, SCANNER_COLOR);
   }
 }
 
@@ -1233,7 +1288,8 @@ void BattleView::AddNotes()
 void BattleView::AddCrew()
 {
   const bool isNewLevel = !m_growth.Headline().empty();
-  const std::string_view text = isNewLevel ? std::string_view(m_growth.Headline()) : m_callout;
+  const std::string_view said = m_heardSeconds > 0.0F ? std::string_view(m_heard) : m_callout;
+  const std::string_view text = isNewLevel ? std::string_view(m_growth.Headline()) : said;
   if (!text.empty())
   {
     constexpr std::int32_t TOP = 6;
@@ -1347,7 +1403,8 @@ void BattleView::AddSkill(const Progress& _progress, Skill _skill, std::int32_t 
 
 void BattleView::AddQuest(const BattleSnapshot& _state)
 {
-  const std::string quest = QuestText(_state);
+  const std::string_view story = StoryQuest(_state);
+  const std::string quest = story.empty() ? QuestText(_state) : std::string(story);
   AddBar({0, 0}, TextWidth(Large(), quest) + 2 * PANEL_MARGIN, 28, PANEL_COLOR);
   AddText(Large(), quest, {6, 5}, QUEST_COLOR);
   // Who is seen, and why, is the heart of this fight. So it is always on the screen.
@@ -1359,7 +1416,7 @@ void BattleView::AddQuest(const BattleSnapshot& _state)
 
 void BattleView::AddMessage(const BattleSnapshot& _state)
 {
-  if (_state.outcome == Outcome::Fighting)
+  if (IsPlaying(_state))
   {
     return;
   }
@@ -1373,8 +1430,9 @@ void BattleView::AddMessage(const BattleSnapshot& _state)
   if (_state.outcome == Outcome::Waiting)
   {
     lines = {
-      {isSalvage ? "Something of ours is drifting out there. See what is left of it"
-                 : "Three Raiders are between these rocks. Take them one by one",
+      {!isSalvage               ? "Three Raiders are between these rocks. Take them one by one"
+       : _state.story.isPowered ? "Something of ours is drifting out there. See what is left of it"
+                                : "This outpost went silent ten months ago. Nobody knows why",
        QUEST_COLOR},
       {"W: forward   S: back   A D: turn   Hold right: turn with the mouse", TEXT_COLOR},
       {"Click, or Tab for a Raider: select   C: look closer   Esc: let go", TEXT_COLOR},
@@ -1386,10 +1444,11 @@ void BattleView::AddMessage(const BattleSnapshot& _state)
     };
     if (isSalvage)
     {
-      lines.push_back({"Hold F: take what is in reach, or fit it at home   G: drop it", TEXT_COLOR});
+      lines.push_back({"Hold F: take what is in reach. At home: fit it, or go inside   G: drop it", TEXT_COLOR});
     }
     lines.push_back({"K: what your crew has learned. They get better by doing it", TEXT_COLOR});
-    lines.push_back({"F1: start over   F2: be the server   F3: join   F5 F6: delay   F7: loss", QUIET_TEXT_COLOR});
+    lines.push_back(
+      {"F1: new round   F4 twice: the story from the start   F2: be the server   F3: join   F5 F6: delay   F7: loss", QUIET_TEXT_COLOR});
     lines.push_back({"F9: fight log   F11: window   Esc twice: quit   W to start", QUIET_TEXT_COLOR});
   }
   else if (_state.outcome == Outcome::Lost && isSalvage)
@@ -1408,7 +1467,7 @@ void BattleView::AddMessage(const BattleSnapshot& _state)
       {hasWon ? "All Raiders destroyed" : "Your ship is lost", hasWon ? QUEST_COLOR : ENEMY_COLOR},
       {std::format("{:.0f} seconds, hull {:.0f}%", _state.elapsedSeconds, _state.ship.HullFraction() * 100.0F), TEXT_COLOR},
       {"The next three: one of your level, one 2 above and one 4 above", TEXT_COLOR},
-      {isSalvage ? "R: from the start, and perhaps the other find   K: skills" : "R: fight again   K: skills", QUIET_TEXT_COLOR},
+      {"R: fight again   K: skills", QUIET_TEXT_COLOR},
     };
   }
   constexpr std::int32_t LINE_HEIGHT = 13;

@@ -77,7 +77,9 @@
     </ClCompile>
     <ClCompile Include="BattleView.cpp" />
     <ClCompile Include="Canvas.cpp" />
+    <ClCompile Include="StationView.cpp" />
     <ClCompile Include="SalvageTexts.cpp" />
+    <ClCompile Include="StoryTexts.cpp" />
     <ClCompile Include="AbilityTexts.cpp" />
     <ClCompile Include="TargetTexts.cpp" />
     <ClCompile Include="Selection.cpp" />
@@ -85,6 +87,7 @@
     <ClCompile Include="SkillTexts.cpp" />
     <ClCompile Include="GrowthLines.cpp" />
     <ClCompile Include="ProgressText.cpp" />
+    <ClCompile Include="StoryRecord.cpp" />
     <ClCompile Include="Helm.cpp" />
     <ClCompile Include="GameTextures.cpp" />
     <ClCompile Include="BattleClient.cpp" />
@@ -95,7 +98,9 @@
     <ClInclude Include="pch.h" />
     <ClInclude Include="BattleView.h" />
     <ClInclude Include="Canvas.h" />
+    <ClInclude Include="StationView.h" />
     <ClInclude Include="SalvageTexts.h" />
+    <ClInclude Include="StoryTexts.h" />
     <ClInclude Include="AbilityTexts.h" />
     <ClInclude Include="TargetTexts.h" />
     <ClInclude Include="Selection.h" />
@@ -103,6 +108,7 @@
     <ClInclude Include="SkillTexts.h" />
     <ClInclude Include="GrowthLines.h" />
     <ClInclude Include="ProgressText.h" />
+    <ClInclude Include="StoryRecord.h" />
     <ClInclude Include="Helm.h" />
     <ClInclude Include="GameTextures.h" />
     <ClInclude Include="BattleClient.h" />

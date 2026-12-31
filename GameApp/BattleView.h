@@ -96,6 +96,8 @@ private:
   void AddAbility(const BattleSnapshot& _state, Ability _ability, const DirectX::XMINT2& _topLeft);
   void AddRing(const DirectX::XMINT2& _center, float _radiusPixels, float _fraction, Neuron::Tint _tint);
   void AddCrew();
+  /// How far Suri is with the line that she listens to, around the ship.
+  void AddListening(const BattleSnapshot& _state);
   /// The level, and what was learned just now.
   void AddGrowth(const BattleSnapshot& _state);
   /// The height at which what was learned begins. What points out of the picture stays above it.
@@ -138,6 +140,9 @@ private:
   std::vector<EdgeArrow> m_arrows; // Of this frame.
   std::string_view m_callout;      // What the crew says.
   float m_calloutSeconds = 0.0F;
+  std::uint8_t m_lineCount = 0; // Of the Raiders, in the frame before.
+  std::string m_heard;          // The line that Suri wrote down just now.
+  float m_heardSeconds = 0.0F;
   float m_nobodySeconds = 0.0F; // How long it still says that there is nobody to attack.
 };
 

@@ -16,7 +16,7 @@ namespace
 {
 
 // A change in anything below needs a new version. Two versions do not understand each other, and say so by staying silent.
-constexpr std::uint8_t VERSION = 10;
+constexpr std::uint8_t VERSION = 11;
 
 enum class MessageKind : std::uint8_t
 {
@@ -440,6 +440,8 @@ std::vector<std::byte> WriteSnapshot(const SnapshotPacket& _packet)
   writer.Write(snapshot.isDocked);
   WritePair(writer, snapshot.callerPlace);
   writer.Write(snapshot.callSeconds);
+  writer.Write(snapshot.hearing);
+  writer.Write(snapshot.listenFraction);
   writer.Write(static_cast<std::uint8_t>(snapshot.friends.size()));
   for (const Friend& other : snapshot.friends)
   {
@@ -506,6 +508,8 @@ bool ReadSnapshot(std::span<const std::byte> _bytes, SnapshotPacket& _packet)
   snapshot.isDocked = reader.Read<bool>();
   snapshot.callerPlace = ReadPair(reader);
   snapshot.callSeconds = reader.Read<float>();
+  snapshot.hearing = reader.ReadUpTo(Hearing::Listening);
+  snapshot.listenFraction = reader.Read<float>();
   for (std::size_t count = reader.Read<std::uint8_t>(); count > 0 && !reader.IsBroken(); --count)
   {
     snapshot.friends.push_back(ReadFriend(reader));

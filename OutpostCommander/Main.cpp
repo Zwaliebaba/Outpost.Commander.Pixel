@@ -11,6 +11,8 @@
 #include "Selection.h"
 #include "Session.h"
 #include "SoundEngine.h"
+#include "StationView.h"
+#include "StoryFile.h"
 
 #include <filesystem>
 #include <format>
@@ -101,6 +103,17 @@ void AddPresses(const Neuron::Window& _window, const Game::Helm& _helm, const Ga
   _command.work = _held.work;
   _command.drop = _command.drop || _window.WasKeyPressed('G');
   _command.restart = _command.restart || _window.WasKeyPressed('R');
+  _command.callsRaider = _command.callsRaider || _window.WasKeyPressed('T');
+}
+
+/// In the station nobody flies. What was chosen there waits until a tick has heard it.
+void AddStationWish(const Neuron::Window& _window, const Game::StoryCommand& _wish, Game::BattleCommand& _command) noexcept
+{
+  const bool isLeaving = _window.WasKeyPressed('W') || _window.WasKeyPressed(VK_UP) || _window.WasKeyPressed(VK_ESCAPE);
+  Game::StoryCommand story = _wish.action != Game::StoryAction::None ? _wish : _command.story;
+  story.action = isLeaving ? Game::StoryAction::Leave : story.action;
+  _command = {};
+  _command.story = story;
 }
 
 /// Every key that went down in this frame, for the log. Also those that do nothing, because then somebody expected something of them.
@@ -328,14 +341,21 @@ void Play(HINSTANCE _instance)
   {
     log.Note("NOTE     What the crew had learned could not be read. It is kept beside this file, and a new commander begins");
   }
-  Session session(commanderFile.Loaded());
+  StoryFile storyFile;
+  if (storyFile.IsStartingOver())
+  {
+    log.Note("NOTE     The story so far could not be read. It is kept beside this file, and the first evening begins again");
+  }
+  Session session(commanderFile.Loaded(), storyFile.Loaded());
   Game::BattleView view(textures);
+  Game::StationView station(textures);
   Game::BattleSounds sounds;
   Game::Helm helm;
   Game::Selection selection;
-  float logNoteSeconds = 0.0F;   // As long as this lasts, it says where the log is.
-  float leavingSeconds = 0.0F;   // As long as this lasts, a second Esc closes the game.
-  Game::BattleSnapshot snapshot; // As it was drawn last, because that is what the commander answers to.
+  float logNoteSeconds = 0.0F;      // As long as this lasts, it says where the log is.
+  float leavingSeconds = 0.0F;      // As long as this lasts, a second Esc closes the game.
+  float startingOverSeconds = 0.0F; // As long as this lasts, a second F4 begins the story again.
+  Game::BattleSnapshot snapshot;    // As it was drawn last, because that is what the commander answers to.
   Game::BattleCommand command;
   std::string address = "127.0.0.1"; // This computer, for two copies on one desk.
   bool isTyping = false;
@@ -358,6 +378,16 @@ void Play(HINSTANCE _instance)
     }
 
     ChangeSession(window, session);
+    startingOverSeconds = std::max(0.0F, startingOverSeconds - frameSeconds);
+    if (window.WasKeyPressed(VK_F4))
+    {
+      constexpr float DOUBT_SECONDS = 3.0F;
+      if (startingOverSeconds > 0.0F)
+      {
+        session.StartStoryOver();
+      }
+      startingOverSeconds = startingOverSeconds > 0.0F ? 0.0F : DOUBT_SECONDS;
+    }
     const std::string pressedKeys = isTyping ? std::string{} : PressedKeys(window); // Never what somebody types.
     const DirectX::XMINT2 mousePixel = ScenePixelBelowMouse(window);
     Game::BattleCommand held;
@@ -371,6 +401,7 @@ void Play(HINSTANCE _instance)
                          .keys = isTyping ? Game::FlightInput{} : ReadInput(window),
                          .targetIndex = selection.ContactIndex(),
                          .mousePlace = held.aimPosition});
+    const Game::StoryCommand wish = station.Step(snapshot, mousePixel, !isTyping && window.WasKeyPressed(VK_LBUTTON));
     if (isTyping)
     {
       held.aimPosition = helm.AimPosition();
@@ -383,18 +414,25 @@ void Play(HINSTANCE _instance)
       }
       isTyping = !window.WasKeyPressed(VK_RETURN) && !window.WasKeyPressed(VK_ESCAPE);
     }
+    else if (snapshot.isDocked)
+    {
+      held = {};
+      showsSkills = false;
+      AddStationWish(window, wish, command);
+    }
     else
     {
       // Whoever wants to fight and has selected nobody means the nearest one.
-      Game::SelectionInput wish{.wantsNext = window.WasKeyPressed(VK_TAB),
-                                .wantsNearest = usesWeapon || window.WasKeyPressed('1') || window.WasKeyPressed('E'),
-                                .wantsCloserLook = window.WasKeyPressed('C')};
+      Game::SelectionInput choice{.wantsNext = window.WasKeyPressed(VK_TAB),
+                                  .wantsNearest =
+                                    usesWeapon || window.WasKeyPressed('1') || window.WasKeyPressed('E') || window.WasKeyPressed('T'),
+                                  .wantsCloserLook = window.WasKeyPressed('C')};
       if (window.WasKeyPressed(VK_LBUTTON))
       {
-        wish.clickPlace = view.PlaceClicked(mousePixel);
+        choice.clickPlace = view.PlaceClicked(mousePixel);
       }
-      selection.Step(snapshot, wish);
-      if (wish.wantsNearest && selection.ContactIndex() == Game::NO_TARGET)
+      selection.Step(snapshot, choice);
+      if (choice.wantsNearest && selection.ContactIndex() == Game::NO_TARGET)
       {
         view.SayNobodyIsThere();
       }
@@ -423,6 +461,10 @@ void Play(HINSTANCE _instance)
         }
       }
     }
+    if (startingOverSeconds > 0.0F)
+    {
+      notes.emplace_back("F4 again: the story from the start");
+    }
     if (leavingSeconds > 0.0F)
     {
       notes.emplace_back("Esc again leaves the game");
@@ -430,6 +472,7 @@ void Play(HINSTANCE _instance)
     session.Advance(frameSeconds, command, held);
     snapshot = session.Picture(frameSeconds);
     commanderFile.Keep(session.Learned());
+    storyFile.Keep(session.Known());
     std::ranges::move(session.Notes(), std::back_inserter(notes));
     log.Step(snapshot, {.pressed = pressedKeys,
                         .held = HeldKeys(window),
@@ -462,8 +505,9 @@ void Play(HINSTANCE _instance)
     const std::uint32_t slot = graphics.FrameSlot();
     ID3D12GraphicsCommandList* commands = graphics.BeginFrame();
     scene.Begin(commands);
-    const std::span<const Neuron::Sprite> frame = view.Build(snapshot, mousePixel);
-    sprites.Draw(commands, slot, frame, view.Lights());
+    const std::span<const Neuron::Sprite> frame =
+      snapshot.isDocked ? station.Build(snapshot, mousePixel) : view.Build(snapshot, mousePixel);
+    sprites.Draw(commands, slot, frame, snapshot.isDocked ? std::span<const Neuron::Light>{} : view.Lights());
     scene.End(commands);
     presenter.Draw(commands);
     graphics.EndFrame();

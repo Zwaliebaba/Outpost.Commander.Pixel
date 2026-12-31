@@ -36,6 +36,9 @@ inline constexpr Neuron::Tint COLD_COLOR{92, 140, 255, 255};
 inline constexpr Neuron::Tint WARM_COLOR{255, 206, 84, 255};
 inline constexpr Neuron::Tint HOT_COLOR{255, 112, 48, 255};
 
+/// Breaks a text into lines that are no wider than this, between its words.
+[[nodiscard]] std::vector<std::string_view> WrapText(const Alphabet& _alphabet, std::string_view _text, std::int32_t _widthPixels);
+
 /// The sprites of one frame, and how to add pictures, bars and letters to them. Every screen of the game is drawn on one.
 class Canvas
 {
@@ -68,6 +71,8 @@ public:
 
   /// One picture of a texture other than the interface.
   void AddPicture(TextureId _texture, std::uint32_t _slice, const DirectX::XMINT2& _topLeft, Neuron::Tint _tint = {});
+  /// A part of a texture with one picture that is no surface.
+  void AddPart(TextureId _texture, const Neuron::SpriteRect& _source, const DirectX::XMINT2& _topLeft);
   /// A part of the interface texture.
   void Add(const Neuron::SpriteRect& _source, const DirectX::XMINT2& _topLeft, Neuron::Tint _tint = {});
   void AddCentered(const Neuron::SpriteRect& _source, const DirectX::XMINT2& _center, Neuron::Tint _tint = {});

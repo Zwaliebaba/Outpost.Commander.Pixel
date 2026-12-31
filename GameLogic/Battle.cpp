@@ -282,21 +282,25 @@ void Battle::StepSalvage(std::size_t _index, const BattleCommand& _command)
 
 void Battle::StepStory(std::size_t _index, const BattleCommand& _command)
 {
-  constexpr float HEARD_UNITS = 350.0F;
   constexpr float SILENT_UNITS_PER_SECOND = 20.0F;
   Commander& commander = m_commanders[_index];
   commander.story.Step(commander.ship, _command, commander.salvage.WorkFraction() > 0.0F);
 
   // Raiders talk as long as they feel alone, and only a ship that lies cold and still can hear them.
   const XMVECTOR here = XMLoadFloat2(&commander.ship.flight.position);
-  const bool isSilent = !commander.story.IsDocked() && !commander.isSeen && commander.ship.Heat() == HeatState::Cold &&
+  const bool isSilent = !commander.isSeen && commander.ship.Heat() == HeatState::Cold &&
                         XMVectorGetX(XMVector2Length(XMLoadFloat2(&commander.ship.flight.velocity))) < SILENT_UNITS_PER_SECOND;
-  for (std::size_t i = 0; i < m_raiders.size(); ++i)
+  std::array<float, RAIDER_COUNT> distances{};
+  distances.fill(std::numeric_limits<float>::max());
+  for (std::size_t i = 0; i < m_raiders.size() && !commander.story.IsDocked(); ++i)
   {
     const Raider& raider = m_raiders[i];
-    commander.story.Listen(i, isSilent && raider.IsAlive() && raider.NoticeFraction() < 1.0F &&
-                                DistanceBetween(here, XMLoadFloat2(&raider.Ship().position)) < HEARD_UNITS);
+    if (raider.IsAlive() && raider.NoticeFraction() < 1.0F)
+    {
+      distances[i] = DistanceBetween(here, XMLoadFloat2(&raider.Ship().position));
+    }
   }
+  commander.story.Listen(distances, isSilent);
 
   // One that is fighting already has something better to do.
   const std::size_t target = _command.targetIndex;
@@ -348,12 +352,7 @@ void Battle::Step(std::span<const BattleCommand, MAX_COMMANDERS> _commands)
   std::array<BattleCommand, MAX_COMMANDERS> commands{};
   for (std::size_t i = 0; i < MAX_COMMANDERS; ++i)
   {
-    commands[i] = _commands[i];
-    if (m_commanders[i].story.IsDocked())
-    {
-      // Nobody is at the controls.
-      commands[i] = {.input = {}, .aimPosition = m_commanders[i].ship.flight.position, .story = _commands[i].story};
-    }
+    commands[i] = m_commanders[i].story.IsDocked() ? CommandInStation(_commands[i], m_commanders[i].ship.flight) : _commands[i];
   }
   for (std::size_t i = 0; i < MAX_COMMANDERS; ++i)
   {
@@ -885,13 +884,15 @@ BattleSnapshot Battle::Snapshot(std::size_t _index) const
   snapshot.isDocked = commander.story.IsDocked();
   snapshot.callerPlace = commander.story.CallerPlace();
   snapshot.callSeconds = commander.story.CallSeconds();
+  snapshot.hearing = commander.story.Heard();
+  snapshot.listenFraction = commander.story.ListenFraction();
   snapshot.outcome = m_outcome == Outcome::Fighting && commander.isLost ? Outcome::Lost : m_outcome;
   snapshot.elapsedSeconds = m_elapsedSeconds;
   snapshot.ship = commander.ship;
   snapshot.isSeen = commander.isSeen;
   for (std::size_t i = 0; i < MAX_COMMANDERS; ++i)
   {
-    if (i != _index && IsFlying(i))
+    if (i != _index && IsOutside(i))
     {
       const CombatShip& ship = m_commanders[i].ship;
       snapshot.friends.push_back({.position = ship.flight.position,

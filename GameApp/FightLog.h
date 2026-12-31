@@ -41,6 +41,7 @@ public:
 private:
   void StepContacts(const BattleSnapshot& _state);
   void StepProgress(const BattleSnapshot& _state);
+  void StepStory(const BattleSnapshot& _state);
   void StepShip(const BattleSnapshot& _state);
   void StepSilence(const BattleSnapshot& _state, const LogFrame& _frame);
   void AddState(const BattleSnapshot& _state, const LogFrame& _frame);

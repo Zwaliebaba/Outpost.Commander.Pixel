@@ -7,6 +7,7 @@
 
 #include <array>
 #include <cstddef>
+#include <span>
 
 namespace Game
 {
@@ -25,8 +26,9 @@ public:
   void Step(CombatShip& _ship, const BattleCommand& _command, bool _isCrewBusy) noexcept;
   /// A Raider that this commander hit is destroyed. The first one leaves its caller there.
   void LeaveCaller(const DirectX::XMFLOAT2& _place) noexcept;
-  /// Whether this Raider could be heard in this tick. It has to go on for a while, and each Raider says one thing in a round.
-  void Listen(std::size_t _raiderIndex, bool _isInReach) noexcept;
+  /// How far away each Raider is that talks now, and whether the ship is so silent that Suri can listen. It has to go on for a while, and
+  /// each Raider says one thing in a round.
+  void Listen(std::span<const float> _distancesUnits, bool _isSilent) noexcept;
   /// Renn calls. Returns false when he has nothing to call with, or has to wait.
   [[nodiscard]] bool Call() noexcept;
 
@@ -48,6 +50,15 @@ public:
   {
     return m_workFraction;
   }
+  [[nodiscard]] Hearing Heard() const noexcept
+  {
+    return m_hearing;
+  }
+  /// From zero to one, while Suri listens to a line.
+  [[nodiscard]] float ListenFraction() const noexcept
+  {
+    return m_listenFraction;
+  }
   /// Until Renn can call again.
   [[nodiscard]] float CallSeconds() const noexcept
   {
@@ -66,6 +77,8 @@ private:
   DirectX::XMFLOAT2 m_callerPlace{};
   float m_workFraction = 0.0F;
   float m_callSeconds = 0.0F;
+  Hearing m_hearing = Hearing::Nothing;
+  float m_listenFraction = 0.0F;
   std::array<float, VOICE_COUNT> m_listenSeconds{}; // Below zero: it has said its line.
 };
 

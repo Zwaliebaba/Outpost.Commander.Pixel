@@ -53,6 +53,15 @@ enum class CallerState : std::uint8_t
   WithRenn  // He speaks with it.
 };
 
+/// What Suri hears with the caller at the moment, from the least to the most.
+enum class Hearing : std::uint8_t
+{
+  Nothing,
+  Far,       // One of them talks, but the ship is not near enough to make out words.
+  Disturbed, // Near enough, but the ship moves, is warm, or was seen.
+  Listening
+};
+
 /// How many different lines there are to hear. They always come in the same order.
 inline constexpr std::uint8_t LINE_COUNT = 6;
 

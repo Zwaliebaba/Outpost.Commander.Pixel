@@ -21,6 +21,8 @@ constexpr float GENERATOR_SECONDS = 2.5F;
 constexpr float DOCK_SECONDS = 0.8F;
 constexpr float TAKE_SECONDS = 1.5F;
 constexpr float LISTEN_SECONDS = 3.0F;
+constexpr float HEARD_UNITS = 350.0F;
+constexpr float AUDIBLE_UNITS = 700.0F;  // That somebody talks, and no more.
 constexpr float STARTLED_SECONDS = 0.5F; // After a hit the crew starts over.
 
 float SpeedOf(const CombatShip& _ship) noexcept
@@ -66,8 +68,8 @@ void StoryRun::Step(CombatShip& _ship, const BattleCommand& _command, bool _isCr
     StepInStation(_command.story);
     return;
   }
-  const bool isWorking = _command.work && !_isCrewBusy && SpeedOf(_ship) < WORK_SPEED_UNITS_PER_SECOND &&
-                         _ship.sinceHurtSeconds > STARTLED_SECONDS;
+  const bool isWorking =
+    _command.work && !_isCrewBusy && SpeedOf(_ship) < WORK_SPEED_UNITS_PER_SECOND && _ship.sinceHurtSeconds > STARTLED_SECONDS;
   const float toCaller =
     XMVectorGetX(XMVector2Length(XMVectorSubtract(XMLoadFloat2(&m_callerPlace), XMLoadFloat2(&_ship.flight.position))));
   if (isWorking && m_story.caller == CallerState::Floating && toCaller < CALLER_REACH_UNITS)
@@ -141,19 +143,33 @@ void StoryRun::LeaveCaller(const XMFLOAT2& _place) noexcept
   }
 }
 
-void StoryRun::Listen(std::size_t _raiderIndex, bool _isInReach) noexcept
+void StoryRun::Listen(std::span<const float> _distancesUnits, bool _isSilent) noexcept
 {
-  if (_raiderIndex >= VOICE_COUNT || m_listenSeconds[_raiderIndex] < 0.0F)
+  m_hearing = Hearing::Nothing;
+  m_listenFraction = 0.0F;
+  for (std::size_t i = 0; i < std::min(_distancesUnits.size(), VOICE_COUNT); ++i)
   {
-    return;
-  }
-  float& seconds = m_listenSeconds[_raiderIndex];
-  const bool isListening = _isInReach && m_story.caller == CallerState::WithSuri && m_story.lineCount < LINE_COUNT;
-  seconds = isListening ? seconds + TICK_SECONDS : 0.0F;
-  if (seconds >= LISTEN_SECONDS)
-  {
-    seconds = -1.0F;
-    ++m_story.lineCount;
+    float& seconds = m_listenSeconds[i];
+    const bool canLearn = m_story.caller == CallerState::WithSuri && m_story.lineCount < LINE_COUNT;
+    if (seconds < 0.0F || !canLearn || _distancesUnits[i] > AUDIBLE_UNITS)
+    {
+      seconds = std::min(seconds, 0.0F);
+      continue;
+    }
+    if (_distancesUnits[i] > HEARD_UNITS || !_isSilent)
+    {
+      seconds = 0.0F;
+      m_hearing = std::max(m_hearing, _distancesUnits[i] > HEARD_UNITS ? Hearing::Far : Hearing::Disturbed);
+      continue;
+    }
+    seconds += TICK_SECONDS;
+    m_hearing = Hearing::Listening;
+    m_listenFraction = std::max(m_listenFraction, std::min(seconds / LISTEN_SECONDS, 1.0F));
+    if (seconds >= LISTEN_SECONDS)
+    {
+      seconds = -1.0F;
+      ++m_story.lineCount;
+    }
   }
 }
 

@@ -12,6 +12,11 @@ namespace
 
 constexpr std::uint32_t SECOND = Game::TICKS_PER_SECOND;
 
+constexpr std::uint32_t TicksOf(float _seconds) noexcept
+{
+  return static_cast<std::uint32_t>(_seconds * static_cast<float>(SECOND)) + 1;
+}
+
 /// The story of somebody who has given the caller away.
 Game::Story StoryAfterGiving(Game::CallerState _receiver)
 {
@@ -43,7 +48,7 @@ public:
   }
   void Hold(float _seconds, const Game::BattleCommand& _command)
   {
-    for (float seconds = 0.0F; seconds < _seconds; seconds += Game::TICK_SECONDS)
+    for (std::uint32_t tick = 0; tick < TicksOf(_seconds); ++tick)
     {
       Step(_command);
     }
@@ -113,7 +118,11 @@ public:
       SoloStory game;
       EveningPlayer player(i, i % 2 == 0 ? Game::Person::Suri : Game::Person::Renn);
       const auto isDone = [](const Game::BattleSnapshot& _s)
-      { return !_s.isDocked && _s.story.lineCount > 0 && _s.story.asked == std::array<std::uint8_t, 4>{63, 63, 63, 63}; };
+      {
+        const bool isPeaceful = std::ranges::none_of(_s.finds, [](const Game::Find& _f) { return _f.state >= Game::FindState::Carried; });
+        Assert::IsTrue(!isPeaceful || (!_s.isSeen && _s.marks.empty()) || _s.story.caller != Game::CallerState::Nowhere);
+        return !_s.isDocked && _s.story.lineCount > 0 && _s.story.asked == std::array<std::uint8_t, 4>{63, 63, 63, 63};
+      };
       doneCount += game.PlayUntil(player, LIMIT_SECONDS, isDone) ? 1U : 0U;
       Assert::IsTrue(Game::IsPossible(game.Story()));
       report += std::to_wstring(static_cast<int>(game.Snapshot().elapsedSeconds)) + L" ";
@@ -225,7 +234,8 @@ public:
     game.Hold(15.0F, command); // Until both have found a rock to hide behind.
     const DirectX::XMFLOAT2 other = game.Snapshot().contacts[2].position;
     const Game::ContactState found = game.Snapshot().contacts[1].state;
-    Assert::IsTrue(found == Game::ContactState::Seen || found == Game::ContactState::Trace, std::to_wstring(static_cast<int>(found)).c_str());
+    Assert::IsTrue(found == Game::ContactState::Seen || found == Game::ContactState::Trace,
+                   std::to_wstring(static_cast<int>(found)).c_str());
     command.callsRaider = true;
     game.Step(command);
     const Game::BattleSnapshot called = game.Snapshot();
@@ -239,6 +249,19 @@ public:
     }
     Assert::IsTrue(nearest < 150.0F, std::to_wstring(nearest).c_str());
     Assert::AreEqual(0.0F, DistanceBetween(other, game.Snapshot().contacts[2].position), 60.0F);
+  }
+
+  TEST_METHOD(AfterTheLastRaiderTheStationIsStillThere)
+  {
+    Game::Story known;
+    known.isPowered = true;
+    SoloStory game(known);
+    SalvagePilot pilot(Game::FindKind::Radiator);
+    Assert::IsTrue(game.PlayUntil(pilot, 420, [](const Game::BattleSnapshot& _s) { return _s.outcome == Game::Outcome::Won; }));
+    EveningPlayer player(2, Game::Person::Renn);
+    const auto isGiven = [](const Game::BattleSnapshot& _s) { return _s.story.caller == Game::CallerState::WithRenn && !_s.isDocked; };
+    Assert::IsTrue(game.PlayUntil(player, 120, isGiven));
+    Assert::IsTrue(game.Snapshot().outcome == Game::Outcome::Won);
   }
 
   TEST_METHOD(ACallerThatFloatedIsLeftByTheNextRaiderAgain)
@@ -255,17 +278,26 @@ public:
 
   TEST_METHOD(SuriHearsEachRaiderOnceInARoundAndOnlyWithTheCaller)
   {
+    constexpr float NEAR_UNITS = 200.0F;
+    constexpr float FAR_UNITS = 500.0F;
+    constexpr float AWAY_UNITS = 5000.0F;
     const auto listen = [](Game::StoryRun& _run, std::size_t _raider, float _seconds)
     {
-      for (float seconds = 0.0F; seconds < _seconds; seconds += Game::TICK_SECONDS)
+      std::array<float, Game::RAIDER_COUNT> distances{AWAY_UNITS, AWAY_UNITS, AWAY_UNITS};
+      distances[_raider] = NEAR_UNITS;
+      for (std::uint32_t tick = 0; tick < TicksOf(_seconds); ++tick)
       {
-        _run.Listen(_raider, true);
+        _run.Listen(distances, true);
       }
     };
     Game::StoryRun run;
     run.Continue(StoryAfterGiving(Game::CallerState::WithSuri));
     listen(run, 1, 2.5F);
-    run.Listen(1, false); // It has to go on without a break.
+    Assert::IsTrue(run.Heard() == Game::Hearing::Listening && run.ListenFraction() > 0.7F);
+    run.Listen(std::array{AWAY_UNITS, NEAR_UNITS}, false); // It has to go on without a break.
+    Assert::IsTrue(run.Heard() == Game::Hearing::Disturbed);
+    run.Listen(std::array{AWAY_UNITS, FAR_UNITS}, true);
+    Assert::IsTrue(run.Heard() == Game::Hearing::Far);
     listen(run, 1, 2.5F);
     Assert::AreEqual(1, static_cast<int>(run.Known().lineCount));
     listen(run, 1, 20.0F);

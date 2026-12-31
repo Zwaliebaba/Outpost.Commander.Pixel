@@ -174,6 +174,8 @@ struct BattleSnapshot
   bool isDocked = false;           // In the station. Nothing outside can reach the ship.
   DirectX::XMFLOAT2 callerPlace{}; // Only while the caller floats.
   float callSeconds = 0.0F;        // Until Renn can call again.
+  Hearing hearing = Hearing::Nothing;
+  float listenFraction = 0.0F; // One when Suri has a whole line.
 
   std::vector<DangerMark> marks;
   std::vector<Shot> shots;

@@ -122,6 +122,8 @@ struct CombatShip
 
 /// True when the commander does anything at all. The first time, the fight begins.
 [[nodiscard]] bool HasAnyKey(const BattleCommand& _command) noexcept;
+/// What is left of a command while its commander is in the station and nobody is at the controls.
+[[nodiscard]] BattleCommand CommandInStation(const BattleCommand& _command, const ShipState& _ship) noexcept;
 
 /// What the guns fire at.
 struct AimTarget

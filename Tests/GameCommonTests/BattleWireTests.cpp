@@ -36,6 +36,8 @@ Game::SnapshotPacket FullPacket()
   state.isDocked = true;
   state.callerPlace = {900.0F, -800.0F};
   state.callSeconds = 4.0F;
+  state.hearing = Game::Hearing::Listening;
+  state.listenFraction = 0.75F;
   state.contacts[1].kind = Game::RaiderKind::Lurker;
   state.contacts[1].state = Game::ContactState::Seen;
   state.contacts[1].level = 7;
@@ -116,6 +118,8 @@ public:
     Assert::IsTrue(state.story == packet.snapshot.story && state.isDocked);
     Assert::AreEqual(-800.0F, state.callerPlace.y, 0.0F);
     Assert::AreEqual(4.0F, state.callSeconds, 0.0F);
+    Assert::IsTrue(state.hearing == Game::Hearing::Listening);
+    Assert::AreEqual(0.75F, state.listenFraction, 0.0F);
     Assert::IsTrue(state.contacts[1].kind == Game::RaiderKind::Lurker);
     Assert::AreEqual(0.5F, state.contacts[1].castFraction, 0.0F);
     Assert::AreEqual(3.0F, state.contacts[1].burnSeconds, 0.0F);
@@ -189,6 +193,18 @@ public:
     Assert::IsTrue(state.ship.flight.position.x > 0.5F);
     Assert::IsTrue(state.shots.size() == 1);
     Assert::IsTrue(state.ship.heat > 0.0F);
+  }
+
+  TEST_METHOD(InTheStationTimePassesAndTheKeysDoNothing)
+  {
+    Game::BattleSnapshot state;
+    state.outcome = Game::Outcome::Fighting;
+    state.isDocked = true;
+    state.ship.sinceHurtSeconds = 5.0F;
+    const std::vector<Game::BattleCommand> commands(12, {.input = {.thrust = true}, .aimPosition = {100.0F, 0.0F}, .burst = true});
+    Game::PlayOn(state, commands, {});
+    Assert::AreEqual(0.0F, state.ship.flight.position.x, 0.001F);
+    Assert::IsTrue(state.ship.sinceHurtSeconds > 5.05F); // Or it would look as if the ship was just hit.
   }
 };
 
