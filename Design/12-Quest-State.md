@@ -15,7 +15,6 @@ The story depends on **what the player knows**, not on which mission they finish
 | **Raider chart** | Boarding a disabled ship | A Raider navigation buoy on the Graveyard route | Assignment 5, unless you already found the outpost |
 | **The Raiders' plans** | The Raider outpost | — | Part 3 |
 | **The crew is alive** | *Food for forty*, on the blockade | Raider lines in Suri's log, or the prisoner | Understanding, not progress |
-| **Halden is talking** | The plan, in Halden's handwriting | Suri's first line, or the prisoner | Understanding, not progress |
 | **The device** | The Raider outpost | — | Part 2 |
 
 ## Assignment 2: every route and both answers
@@ -57,13 +56,6 @@ It can be found from assignment 3, and a good player will try. That must feel li
 
 The laboratory is built as soon as the device is home, whatever else is finished. The jump is available when the device is in the laboratory. The game then names what is still open in part 1, once, and leaves the choice to the player.
 
-## What Vos says to Earth about the plan
-
-| Your answer | What it gives |
-|---|---|
-| **It is Halden's handwriting** | Farshield takes the plan seriously, and Halden is a traitor there. In part 3 you have to clear Halden's name |
-| **You don't know whose it is** | Farshield doubts the plan, and prepares more slowly. Nobody has to be cleared |
-
 ## Setups and their payoffs
 
 | Setup | Paid off in |
@@ -73,9 +65,8 @@ The laboratory is built as soon as the device is home, whatever else is finished
 | Halden's card | 11: you give it back |
 | "They are not here for us" | 4: the chart. They want Earth |
 | Forty made beds | 11: they are slept in again |
-| The first line Suri wrote down | 5: *Their commander is talking* |
+| The first line Suri wrote down | 5: *The prisoners are still here* |
 | The missing pages | 4: they want to know where Earth is weak |
-| A station in the plan that no longer exists | 11: Halden has been lying to them all along |
 | A quiet patch beside the outpost | After the device |
 | Who you left in command, for three seconds | 9: how the outpost held out |
 
@@ -91,4 +82,4 @@ The laboratory is built as soon as the device is home, whatever else is finished
 
 ## Later parts
 
-Assignments 6 to 13 are still outlines. They get tables like these after the first hour has been tested, because the test can change what they need. What is already fixed is the arrival after the jump, in [07-Story-and-Crew.md](07-Story-and-Crew.md).
+Assignments 6 to 13 are still outlines. Part 2 is written out in [27-Part-2.md](27-Part-2.md). Tables like these follow after the first hour has been tested, because the test can change what they need.

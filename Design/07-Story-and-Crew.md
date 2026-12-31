@@ -47,7 +47,7 @@ Worked out in full in [10-Part-1.md](10-Part-1.md), which has been rewritten sin
 | 4 | **Break the blockade.** The Raiders cut off your supply route | The first large battle, and a captured Raider chart |
 | 5 | **The Raider outpost.** Open to attack since you found it, and won by knowing its weaknesses | Their plans for Earth. And on the scrap heap, a device they take for metal |
 
-This answers the question from the first minute, why anyone would raid this place. It was on the way to Earth. And it leaves two new ones: where is the crew, and is Halden helping the Raiders?
+This answers the question from the first minute, why anyone would raid this place. It was on the way to Earth. And it leaves a new one: where is the crew?
 
 ## The turning point: the device *(steps proposed)*
 
@@ -67,7 +67,7 @@ This is the best moment in the game, so nothing may give it away: not the traile
 
 ## Part 2: the wrong stars *(proposed)*
 
-**The table is the older outline.** The new order, in which you come home earlier, is in [26-Abandoned-Station.md](26-Abandoned-Station.md#parts-2-and-3-an-outline), and that one is right where they differ.
+**The table is the older outline.** The new version, in which you come home earlier, is in [27-Part-2.md](27-Part-2.md), and that one is right where they differ.
 
 | # | Assignment | What it brings |
 |---|---|---|
@@ -131,7 +131,7 @@ You control only the ship, so these five carry the Fantasy. Each runs a station,
 | **Old Marrow**, quartermaster | Cargo | To be left in peace | Says he has never been here before | Is none of our business |
 | **Pim**, cadet, arrives with the supply ship | Escorts | To fly | Thinks courage is enough | Went somewhere better |
 
-Marrow served here under Halden. An attentive player notices long before he admits it. **Halden**, freed in part 3 with the rest of the crew, is the sixth voice: the one who seemed to help the Raiders.
+Marrow served here under Halden. An attentive player notices long before he admits it. **Halden**, freed in part 3 with the rest of the crew, is the sixth voice.
 
 **How they speak.** One or two lines at a time, during flight, never while the player has to react within a second. They comment on what the player really did, and they can disagree about a signal so the player finds out who was right.
 

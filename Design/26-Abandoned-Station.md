@@ -24,23 +24,20 @@ We knew why the station was raided and what became of Halden. **We never said wh
 What happened, in order. The details are proposed:
 
 1. **The raid, ten months ago.** Halden saw what they were after and sent a courier: *we are only in the way, warn Earth.* It was shot down. The Raiders had the codes, so the doors opened. Halden burned the hangar, so that they would not get the ships. They took the guns, the metal, every page about Earth's defenses, and all forty people.
-2. **Since then** the Raiders ask them questions.
-3. **Halden answers.** Pages full, in Halden's own handwriting, with the place where Earth is weakest.
-4. **And it is false.** Halden has been sending them, page by page, to the place where Earth is strongest. Only Halden knows. Not even the other thirty-nine do, because whoever is asked could give it away.
+2. **Since then** the Raiders ask them questions, and collect ships and metal.
+3. **You arrive,** and light the lamps again.
 
-**That lie is the dark secret, and it is Halden's best weapon.** At the end of part 1 it looks like treason. In part 3 it wins the war. In between, forty people live beside a commander they believe has sold out Earth.
+**That is all there is to it, on purpose.** Stefan wants the plot simple. There is one question, *where is the crew*, and Halden is simply one of the people you want back.
 
 **What this does for the story:**
 
 - **The outpost has a purpose.** It is a race: who is strong enough first? How it works is in [10-Part-1.md](10-Part-1.md#the-race).
 - **The crew is worth more than pity.** As long as they are held, the Raiders learn. Free them, and that stops.
-- **The suspense has two threads.** *Where are they* and *is Halden a traitor* both stay open past the jump.
 - **It explains why nobody came.** A message needs four months. Earth noticed late, and you had to travel.
 
 **Where it is weak.**
 
-- **The first guess is right.** Raiders attack and people are gone, so the Raiders have them. *What for*, and then *who is talking*, have to carry part 1.
-- **The brave commander who only seems a traitor** is a known story. The clue in part 1, a station in the plan that no longer exists, must be fair, so that whoever guesses it feels clever and not bored.
+- **The first guess is right.** Raiders attack and people are gone, so the Raiders have them. *What for*, and then *where are they*, have to carry part 1. Without a twist that is thin, so the places, the people and the finds have to be good enough by themselves.
 - **The far side has little to do with the crew.** While you are stranded, nothing you do helps them. So that part must be short, and what you bring back must be what frees them.
 
 ## The station: a safe home with closed rooms
@@ -89,12 +86,12 @@ You see the Raider outpost long before you can take it. That is what a level is 
 
 | Raider speech | What you read, always the same line |
 |---|---|
-| 0 | `~~~~~ ~~~~~~~~~ ~~ ~~~~~~~` |
-| 10 | `~~~~~ ~~~~~~~~~ is ~~~~~~~` |
-| 20 | `~~~~~ commander is ~~~~~~~` |
-| 30 | *Their commander is talking.* |
+| 0 | `~~~ ~~~~~~~~~ ~~~ ~~~~~ ~~~~` |
+| 10 | `~~~ ~~~~~~~~~ are ~~~~~ ~~~~` |
+| 20 | `The ~~~~~~~~~ are still ~~~~` |
+| 30 | *The prisoners are still here.* |
 
-Old lines stay in the log and become readable as she gets better. **So the first line, from your first evening, turns out to be about Halden.** It also gives a reason to lie still beside Raiders instead of shooting them.
+Old lines stay in the log and become readable as she gets better. **So the first line, from your first evening, turns out to be about the crew.** It also gives a reason to lie still beside Raiders instead of shooting them.
 
 Players of EverQuest learned languages by repeating lines to each other, and that page explains how. So here only a line you have never heard teaches anything. And nothing in the story depends on it alone.
 
@@ -114,7 +111,7 @@ That night Suri plays you the first line. It is noise. She keeps it.
 
 ## Parts 2 and 3, an outline
 
-**Being stranded is how you win the race.** Stefan agreed that you come home during part 2, stronger, and with something the Raiders do not have. That moves the way home forward, compared with [07-Story-and-Crew.md](07-Story-and-Crew.md#part-2-the-wrong-stars-proposed).
+**Being stranded is how you win the race.** Stefan agreed that you come home during part 2, stronger, and with something the Raiders do not have. Part 2 is written out in [27-Part-2.md](27-Part-2.md).
 
 | # | What | What it brings |
 |---|---|---|
@@ -123,11 +120,11 @@ That night Suri plays you the first line. It is noise. She keeps it.
 | 8 | **Somebody lives here.** Friendly strangers, who use the old devices without understanding them | They show you how a door is set, for something you know |
 | 9 | **The way home.** You set it yourself. The station has been attacked, and held out with what you built and whom you left there | **A road the Raiders cannot see.** From now on you travel both ways |
 | 10 | **The voice.** On the far side stands a second device, which carries sound. You bring it home | **Words without delay.** Earth is four months away, and answers at once. And between the voices of the Raiders you hear one that counts names, up to forty |
-| 11 | **Free the crew.** The voice tells you where they are, the door brings you past the front. Best with friends | Forty beds are slept in again, and Halden explains the plan. Marrow goes in first |
+| 11 | **Free the crew.** The voice tells you where they are, the door brings you past the front. Best with friends | Forty beds are slept in again. Marrow goes in first |
 | 12 | **Two sides.** With Earth on the line and the crew at their posts, the outpost becomes what it was meant to be | You choose where to be strong |
-| 13 | **The attack.** The Raiders come where Halden sent them | How strong you became decides what it costs, and whether it gets as far as Earth |
+| 13 | **The attack.** You have had their plan since part 1, and Earth has it too | How strong you became decides what it costs, and whether it gets as far as Earth |
 
-**What the Raiders do not have is what you originally asked for:** travel to the other side of the galaxy, and talking faster than light. They held both in their hands and tried to melt it down.
+**What the Raiders do not have is what you originally asked for:** travel to the other side of the galaxy, and talking faster than light. They had one of the two, and used it to hold a door open.
 
 **The race stands still while you are stranded.** Nothing gets worse because you explore. When you come home in 9, the attack on the station is decided by what you had built.
 
@@ -161,9 +158,9 @@ That night Suri plays you the first line. It is noise. She keeps it.
 
 ## To choose
 
-Nothing that holds up the next step. The proposals that matter most are Halden's false plan, the device as scrap, and the new order of part 2.
+Nothing that holds up the next step. The proposals that matter most are the device as scrap, and part 2.
 
-**No longer in the story:** the people left through the device, died defending the station, or were taken as builders. Only Halden still alive after thirty years. The Raiders searching for the device. And the station as the first dungeon, with old sentries that shoot at you.
+**No longer in the story:** the attack plan in Halden's handwriting, and the suspicion of treason. The people left through the device, died defending the station, or were taken as builders. Only Halden still alive after thirty years. The Raiders searching for the device. And the station as the first dungeon, with old sentries that shoot at you.
 
 ## Sources
 

@@ -26,7 +26,7 @@ There is always at least one signal that has nothing to do with the story, and n
 | 2 | It was the Raiders, and our own codes let them in. They took the guns, as Raiders do. They also took forty people, and every record about Earth's defenses |
 | 3 | We were only in the way. Halden saw that, and the warning never reached Earth |
 | 4 | They are alive, and are being asked about Earth's defenses |
-| 5 | They were here until a few days ago. **And somebody is telling the Raiders what they want to know** |
+| 5 | They were here until a few days ago. **Now they are somewhere else** |
 
 ---
 
@@ -120,14 +120,12 @@ Freeing people is not one of the four, and the crew asks you about it before you
 **What you find.**
 
 - **A deck with forty places. All empty, and the lamps are still warm.** They were moved a few days ago, because of you. On the wall are forty names in forty hands, and the date of last week.
-- **The plan for the attack on Earth.** It is real and large, and not ready. It names the place where they will break through. **The notes in the margin are in Halden's handwriting.**
+- **The plan for the attack on Earth.** It is real and large, and not ready. **This is what you win:** now Earth knows what is coming.
 - **The scrap heap.** The Raiders melt down everything they can carry, because they need metal. In front of the furnace stands a thing the size of a cargo crate, without seams. It is black with soot, and not even warm. They have used it to hold a door open.
 
-By now Suri can read the line she wrote down on your first evening: *Their commander is talking.*
+By now Suri can read the line she wrote down on your first evening: *The prisoners are still here.*
 
-**So the last words of part 1 about Halden sound like treason.** Renn wants the plan sent to Earth with the name on it. Marrow leaves the room. Suri keeps looking at one number: a station in the plan that Farshield took down years ago. *Why would Halden write that?* She says it once, and nobody answers. It is a true clue, and most players will hear it only the second time.
-
-**What you give.** Vos takes the plan to Earth. **Do you say whose handwriting it is?**
+Vos takes the plan to Earth. The base is gone, and the Raiders have to start again somewhere else, with the crew.
 
 ## The device, and the jump
 
@@ -148,7 +146,7 @@ It closes behind you.
 | Answered | Still open |
 |---|---|
 | Who did it, and how they got in | Where is the crew now? |
-| What the Raiders want: Earth, once they are strong enough | Is Halden helping them? |
+| What the Raiders want: Earth, once they are strong enough | How strong will they be by then? |
 | Why they took the people | Can they be stopped in time? |
 | What Marrow is hiding | What is this thing, and where are you? |
 
@@ -196,7 +194,7 @@ There is one in every area of part 1, and nobody mentions them: beside the first
 
 **What changed, and why.**
 
-- *The choice between the device and the archive* is dropped. What you tell Earth about Halden takes its place.
+- *The choice between the device and the archive* is dropped. You bring home both the device and the plan.
 - *Escorting the supply ship* is no longer a mission of its own, but the first reason to go into the Warren.
 - *The Raiders look for nothing.* The device is scrap to them. They have it because they collect metal, so finding it needs no coincidence and gives nothing away.
 - *The raid was ten months ago and not thirty years.* So the crew can be alive, codes that nobody changed make sense, and Marrow's silence is still fresh.
