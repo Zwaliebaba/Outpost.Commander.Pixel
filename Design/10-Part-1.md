@@ -1,120 +1,169 @@
 # Part 1: the outpost
 
-Status: proposed, 30 December 2026. Decided: Halden was a prisoner of the Raiders and kept the device's secret. Works out assignments 1 to 5 of [07-Story-and-Crew.md](07-Story-and-Crew.md). **Full spoilers.**
+Status: 31 December 2026, rewritten around the mechanics of EverQuest ([26-Abandoned-Station.md](26-Abandoned-Station.md)). **Decided:** the Raiders want to conquer Earth, and this station was only in their way. They looked for nothing. They were beaten by Earth before, are not strong enough yet, and took the people for what they know. The raid was months ago. The station is a safe home, and part 1 ends with the jump, **while the crew is still missing**. The rest is proposed. Works out assignments 1 to 5 of [07-Story-and-Crew.md](07-Story-and-Crew.md). **Full spoilers.**
 
 ## Overview
 
-| # | Assignment | Time | New for the player | New enemy | Outpost after it |
+An assignment is no longer a mission that you start and finish. It is a question, a place where the answer lies, and something you carry home. Nobody accepts anything, and you can be busy with two at once.
+
+| # | Question | Level | Place | You bring home | At home |
 |---|---|---|---|---|---|
-| 1 | Recover the outpost | 45 min | Flying, cover, scanning, fighting one Raider, choosing cargo | Ram | Generator, hangar, first window |
-| 2 | Escort the supply ship | 15 min | Commanding another ship, planning a route | Lurker | Living quarters, workshop |
-| 3 | The missing courier | 60 min | Beacons, reading signals, a second hull | Magpie | Tower, second berth |
-| 4 | Break the blockade | 60 min | Escorts, disabling ships | Static | Brig |
-| 5 | The Raider outpost | 75 min | Everything together | Their commander | Laboratory |
+| 1 | What happened here? | 1 | Home, and the wreck nearby | A find, and a caller | Generator, hangar, first windows |
+| 2 | Who had our card? | 1 to 3 | The Warren, with the supply ship | Halden's card | The stores, the workshop, people in the quarters |
+| 3 | Did anybody know? | 3 to 4 | The Graveyard | The courier's letter and its receiver | The radio room, a second berth |
+| 4 | What do they want people for? | 4 to 5 | The blockade | A Raider chart | The brig, if you take a prisoner |
+| 5 | Where are they now? | 5 to 6 | The Raider outpost, and then the device | The device | The laboratory, and the jump |
 
-That is 4 hours and 15 minutes, plus roughly forty-five minutes of free exploring. It puts the jump around hour five, about 40% of a game of twelve hours.
+The levels say where you are comfortable. **No door asks for a level, only for a thing.** The aim is still that the jump comes around hour five. With levels that has to be measured again.
 
-Between assignments the player is free. There is always at least one signal that has nothing to do with the story, and no assignment waits with a clock running. Every route below leads on; [12-Quest-State.md](12-Quest-State.md) shows how.
+There is always at least one signal that has nothing to do with the story, and nothing waits with a clock running. How every route leads on is in [12-Quest-State.md](12-Quest-State.md).
 
-## The question that holds part 1 together
+## What the player believes
 
-Why was this place raided? Each assignment answers it and makes the answer less satisfying.
-
-| After | What the player believes |
+| After | |
 |---|---|
-| 1 | An accident, or an attack? The burn marks are on the *inside* |
-| 2 | Raiders, and they had the commander's own access card |
-| 3 | Halden saw it coming and asked for help. Nobody came, because nobody knew |
-| 4 | The Raiders left food, fuel and weapons behind. They took one thing |
-| 5 | They took something even they do not understand |
+| 1 | They left, in good order, and somebody made a fire. An evacuation? |
+| 2 | It was the Raiders, and our own codes let them in. They took the guns, as Raiders do. They also took forty people, and every record about Earth's defenses |
+| 3 | We were only in the way. Halden saw that, and the warning never reached Earth |
+| 4 | They are alive, and are being asked about Earth's defenses |
+| 5 | They were here until a few days ago. **Now they are somewhere else** |
 
 ---
 
-## 1. Recover the outpost
+## 1. What happened here?
 
-*Outpost Orbit. Minutes 0 to 45, worked out in [08-First-Hour.md](08-First-Hour.md).*
+*Home. Level 1. Minute by minute in [08-First-Hour.md](08-First-Hour.md).*
 
-**Order.** Farshield has a list of lost outposts and too few people. This one gets one small ship, five people and a supply ship in a few days. Thirty years ago the messages from here simply stopped.
+**Order.** Farshield has a list of lost outposts and too few people. This one gets one small ship and a few people. The last message from here is ten months old. It took four months to notice, and you needed the rest to get here.
 
-**What you do.** Restart the generator, follow a cold signal to a wreck, bring home one of two items, and defend the outpost's old beacon against a Ram.
+**What you find.** The station is dark and quiet, and nobody attacks you. The hangar was burnt from within. The doors were not forced. Forty beds, every one of them made, and a duty list with forty names. Marrow finds the light switch in the dark without looking for it. Three doors stay shut.
 
-**What you find.** The hangar was burnt from within, and the doors were not forced. The beds are made. Marrow finds the light switch in the dark without looking for it.
+**Words:** *the made beds, the fire, the duty list, the light switch.*
 
-**Choice.** Focused scanner or heat radiator.
+| You ask about the made beds | |
+|---|---|
+| **Ines** | *Nobody ran, Commander. People who run leave a mess.* |
+| **Renn** | *Then somebody gave them time.* |
+| **Marrow** | *I wouldn't know. Never been here.* |
 
-**What it proves.** That flying and scanning are fun before anybody has fired a shot.
+**What you do.** The cold signal, the wreck, one of two finds, and a Ram on the way home.
 
-## 2. Escort the supply ship
+**What you give.** The Ram leaves a **caller**, the box Raiders talk with. Suri can listen with it, and from then on she writes down what they say. Renn can speak with it, and call one Raider away from the others. The next caller goes to the other.
 
-*The edge of the Belt. Minutes 45 to 60.*
+**At the end** Suri plays the first line she caught. It is noise. She keeps it.
 
-**What you do.** Bring the freighter in along one of three routes. In the open you are fast and seen from afar. Between the asteroids you are hidden and a Lurker is waiting. If you clear the route first, the freighter arrives later and the scout has time to call for help.
+## 2. Who had our card?
 
-**What you find.** On board are Pim, parts for the workshop and news from Earth that is four months old. In the wreck of the Lurker, or in its hiding place if you never fought it, lies the access card of Commander Halden. Ines reads it at once: a courier left the day before the attack.
+*The Warren, a knot of rocks at the edge of the Belt. Levels 1 to 3.*
 
-**Choice.** The freighter captain asks if you want to send the card to Earth with them. Send it, and Farshield knows something in four months. Keep it, and it opens a sealed store in the outpost. **Every lock at the outpost still uses the old codes**, and she would like to change that tonight.
+**What you do.** The supply ship has to come past the Warren, and Raiders there call each other down on it. In the open you are fast and seen from afar. Between the rocks you are hidden, and a Lurker is waiting. If you clear the mouth first, the ship comes later and safely. The place stays: later you go deeper, for its other finds.
 
-**At the outpost.** A row of windows, a workshop, and Pim, who is in everybody's way.
+**What you find.** On board are Captain Vos, Pim, parts for the workshop and news that is four months old. In the Lurker, or in its hiding place if you never fought it, lies the access card of Commander Halden. Ines reads it at once: a courier left the day before the attack. The Raiders still use the card, because nobody ever changed the codes.
 
-## 3. The missing courier
+**What you give.** Vos can take the card to Earth, and Farshield knows something in four months. Or Ines uses it now, and **the stores** open.
 
-*The Belt and the Graveyard.*
+**Behind that door:** empty racks. The guns, the fuel and the metal are gone, and that is what one expects of Raiders. The same card opens **Halden's rooms**. The bottles are still there, and the money. What is gone is every page about the defenses of Earth. If the card went to Earth, both stay shut until somebody else can open them.
 
-**What you do.** With the workshop you build beacons, and each one extends what your scanner covers. The courier's route is known from Halden's card, its end is not. You follow it by placing beacons and reading signals: *metallic, cold, turning slowly* matches eleven wrecks in the Graveyard. One of them turns too regularly.
+**Words:** *Halden, the card, the courier, the empty racks, the missing pages.* Marrow answers every question about Halden with a question.
 
-**Opposition.** Magpies are picking the Graveyard clean. They leave fuel and food and carry off measuring equipment. Leave them alone and they lead you to better wrecks; attack them and you have peace, but also less to follow.
+## 3. Did anybody know?
 
-**What you find.** The courier was shot from behind, on its way out. The pilot wrote Halden's warning down by hand, in case the memory failed: *They know the codes. They are not here for us. Do not send a fleet, send someone who can think.*
+*The Graveyard. Levels 3 to 4.*
 
-**Choice.** The wreck itself is a **Lantern**, a hull you do not have. Tow it home, slowly and visibly, with Magpies around you, or take only its blueprint and its relic, and build one later.
+**What you do.** You look for the courier among eleven wrecks that sound the same: *metallic, cold, turning slowly*. One of them turns too regularly. Raiders are here too. If you select one, the window says something new: *it is not guarding anything. It is collecting metal.* Leave them alone, and they lead you to better wrecks. Attack them, and you have peace, and less to follow.
 
-**At the outpost.** The tower, a second berth, and a name on the wall. The crew decides itself where the pilot's name goes.
+**What you find.** The courier was shot from behind, on its way out. It never got further than this. The pilot wrote Halden's warning down by hand: *They know the codes. They are not here for us. We are only in the way. Warn Earth.*
 
-## 4. Break the blockade
+That letter is ten months old, and you are the first to read it. **Earth has not been warned.** Vos takes it along on her next run. Four months there, four months back: until then you are alone out here.
 
-*Between the Belt and Raider Reach.*
+**What you choose.** The wreck is a **Lantern**, a hull you do not have. Tow it home, slowly and visibly, or take only its blueprint and relic, and build one later.
 
-**What you do.** The next supply ship does not come. The Raiders have closed the route with three groups that support each other: Lurkers behind the rocks, Rams in the open, and a Static that takes away your scanner. Together they cannot be beaten. Separated they can. You now command an escort for the first time, and Pim flies it: a ship of your own, or a Wren on loan from Farshield.
+**Behind the next door.** Its receiver fits in **the radio room**. That holds ten months of recorded noise, and Suri gets more to learn from in one evening than in a week outside.
 
-**The way in is up to you:** lure the Rams away with a false convoy, drift in cold and take out the Static first, so you can see the Lurkers, or let the blockade stand and find a new route through the Graveyard, which takes longer but shows you where the Raiders get their own supplies.
+**Words:** *the warning, in the way, the metal.* The crew decides where the pilot's name goes.
 
-**What you find.** A disabled Raider ship contains a chart, and so does a navigation buoy on the route through the Graveyard. It shows their outpost, your outpost, and a line to Earth. Your outpost is marked with a sign that Suri finds nowhere else.
+## 4. What do they want people for?
 
-**Choice.** The pilot of that ship is alive. Take them prisoner, and the brig is built and they talk, about some things. Let them go, and their commander knows you, and will speak to you later. Renn has a third proposal, and will not forget your answer.
+*Between the Belt and Raider Reach. Levels 4 to 5.*
 
-**At the outpost.** The brig, if there is a prisoner. The supply ship arrives after all, and brings the news that two other outposts have stopped reporting.
+**What you do.** The next supply ship does not come. Three groups support each other: Lurkers behind the rocks, Rams in the open, and a Static that takes away your scanner. Together they cannot be beaten. Separated they can. Pim flies along for the first time.
 
-## 5. The Raider outpost
+**The way in is up to you:** lure the Rams away with a false convoy, drift in cold and take out the Static first, or leave the blockade alone and find a way round through the Graveyard.
 
-*Raider Reach.*
+**What you find.** A chart, in a disabled ship or in a buoy on the way round. It shows their outpost, yours, and a line to Earth. Along that line stand small numbers, crossed out and made larger, again and again: how many ships they have, and how many they need. Whichever way you go, you also find a crate that Marrow, who knows cargo, does not want to open. *Food for forty, for a month. Ours. They're alive, Commander.*
 
-It has been on the map since the player first saw it, possibly as early as assignment 3, and can be attacked at any moment. A frontal attack fails, and the crew says why.
+**What you choose.** The pilot of the disabled ship is alive. Take them prisoner, let them go, or do what Renn proposes. He will not forget your answer.
 
-| Weakness | How you discover it | What it does |
-|---|---|---|
-| **Supply route** | Follow Magpies, or take the long way round in assignment 4 | Fewer ships, and none of them repaired |
-| **Shield generator** | Scan from close by with the Lantern, or ask the prisoner | The shield fails for one minute |
-| **Blind side** | Watch how their rock turns: every hour it blocks their own scanners | You arrive unseen, if you come in cold |
-| **Empty hangar** | Attack a beacon of theirs, and see how many come | Half of the fighters are gone |
+**Now you know what the race is about.** Renn knows the old war: *We beat them once, at Earth's own door. They won't come again before they're sure.* They need ships, metal, and somebody who can tell them where the door is weak.
 
-One makes it nearly impossible, two hard, four a triumph. Without any it fails. **No particular one is required**, so every player has their own way in.
+**Words:** *food for forty, the old war, the numbers, their outpost.* **From here on Marrow can no longer avoid you.** Ask him about the food and the light switch, and he tells it: he was away with a load, came back while they were being taken on board, and turned round. When Farshield asked for somebody who knew the area, he signed on, and told nobody why.
 
-| Weakness | How you use it | How long it lasts | Helps in |
+## 5. Where are they now?
+
+*Raider Reach. Levels 5 to 6, and best with friends.*
+
+The outpost has been on the map since you first saw it, and can be attacked at any moment. A frontal attack fails, and the crew says why.
+
+| Weakness | How you discover it | What it does | How you use it |
 |---|---|---|---|
-| Supply route | Stop one transport | Until the attack is over | All three phases |
-| Shield generator | Hit it once with any weapon | One minute, shown as a countdown | Breaking through |
-| Blind side | Arrive cold when the rock has turned | Until you fire | Approach |
-| Empty hangar | Attack their beacon, or send your escort | Three minutes, then they return in sight | Approach and commander |
+| **Supply route** | Follow the Raiders from the Graveyard, or take the way round in assignment 4 | Fewer ships, and none of them repaired | Stop one transport. Lasts until the attack is over |
+| **Shield generator** | Scan from close by with the Lantern, or ask the prisoner | The shield fails | Hit it once. One minute, shown as a countdown |
+| **Blind side** | Watch how their rock turns | You arrive unseen | Come in cold. Until you fire |
+| **Empty hangar** | Attack a beacon of theirs, and see how many come | Half of the fighters are gone | Attack it, or send Pim. Three minutes, then they return in sight |
 
-**The fight.** Three phases, each with a quiet moment behind cover to think: approach, breaking through, and the commander, who has watched you during the previous assignments. Whatever you did most, they have an answer to. If you always came in cold, a patrol now flies close by to find you.
+One makes it nearly impossible, two hard, four a triumph. Without any it fails. **No particular one is required.**
 
-**What you find.** The plans for the attack on Earth: real, large, and further away than you feared. And in the deepest hold, behind more guards than the armoury has, a thing the size of a cargo crate. It has no seams. The Raiders have been trying to open it for thirty years, and their notes end in the same sentence again and again.
+Freeing people is not one of the four, and the crew asks you about it before you go in: *if they are in there, what do we do when it starts to burn?*
 
-Next to it stands a chair, and in the wall is scratched a row of days. Halden was here for four years. The last line reads: *I told them it was broken. It is not broken.*
+**The fight** has three phases: the approach, breaking through, and their commander, who has an answer to what you did most.
 
-**Choice.** You can carry one thing out in time: the device, or the last commander's complete archive about the Raiders. Take the device and part 2 begins when you want. Take the archive and you learn far more about the Raiders, but the device stays behind in a drifting ruin. It cannot be lost, and the way back takes twenty minutes at most.
+**What you find.**
 
-**At the outpost.** The laboratory, and the first quiet evening. The player can sit in it for a while before touching anything.
+- **A deck with forty places. All empty, and the lamps are still warm.** They were moved a few days ago, because of you. On the wall are forty names in forty hands, and the date of last week.
+- **The plan for the attack on Earth.** It is real and large, and not ready. **This is what you win:** now Earth knows what is coming.
+- **The scrap heap.** The Raiders melt down everything they can carry, because they need metal. In front of the furnace stands a thing the size of a cargo crate, without seams. It is black with soot, and not even warm. They have used it to hold a door open.
+
+By now Suri can read the line she wrote down on your first evening: *The prisoners are still here.*
+
+Vos takes the plan to Earth. The base is gone, and the Raiders have to start again somewhere else, with the crew.
+
+## The device, and the jump
+
+You bring the thing home, because it does not burn and nobody knows why. The laboratory connects the power, and the three things you can try are in [07-Story-and-Crew.md](07-Story-and-Crew.md#the-turning-point-the-device-steps-proposed). The last one is a probe. It is gone for three seconds, and it comes back.
+
+**That is a way past every Raider between you and forty people.** If you knew how to aim it. The base has fallen, the Raiders need time, and Vos is on her way. There will not be a quieter week.
+
+So you take a ship in, for three seconds, to measure. **You choose who sits beside you, and who watches the station until you are back.** The game asks it in one line, as if it were nothing.
+
+It closes behind you.
+
+**It is an accident, and it was fair.** The probe was small and came back before the door closed. A ship is not small. Whoever looks closely could have known.
+
+**The last picture of part 1** is the station, with the lights on, and somebody at the window who counts to three. And then goes on counting.
+
+## What part 1 answers, and what it leaves open
+
+| Answered | Still open |
+|---|---|
+| Who did it, and how they got in | Where is the crew now? |
+| What the Raiders want: Earth, once they are strong enough | How strong will they be by then? |
+| Why they took the people | Can they be stopped in time? |
+| What Marrow is hiding | What is this thing, and where are you? |
+
+The left side matters as much as the right one. A mystery that only gets longer feels like a trick, so every question of the first evening gets its answer here, except the one that you came for.
+
+## The race
+
+**Two sides grow, and you see both on the chart.** This is what the outpost is for.
+
+| | Grows with | Is set back by |
+|---|---|---|
+| **The Raiders** | Metal, captured ships, stations they take, what the prisoners tell them | Transports you stop, places you clear, prisoners you free |
+| **Your outpost** | Finds, rooms, people, commanders who fight beside you | Nothing. What you built stays |
+
+- **No clock.** Their number moves only when you finish something or walk away from something, and never while you sleep. Otherwise exploring is punished, and exploring is the point.
+- **It is shown in words and ships,** not in percent. In the chart room a few models stand on each side.
+- **It decides how the end goes, not whether.** The attack on Earth is always stopped (decided). A weak outpost stops it late and at a price. A strong one may stop it before it begins.
 
 ---
 
@@ -143,14 +192,19 @@ There is one in every area of part 1, and nobody mentions them: beside the first
 
 ## What writing this out showed
 
-**Three points did not fit and have been changed.**
+**What changed, and why.**
 
-- *The access card in a Lurker after thirty years* was strange. It now has a reason: the Raiders still use it, because nobody ever changed the codes.
-- *The brig needs a prisoner*, so it is only built if you take one. An outpost that looks different for each player suits the game better than one that is always complete.
-- *Five hulls in part 1 are too many.* There are two, Wren and Lantern, and Shrike as a blueprint in the Graveyard for those who explore off the courier's route. The others follow in parts 2 and 3.
+- *The choice between the device and the archive* is dropped. You bring home both the device and the plan.
+- *Escorting the supply ship* is no longer a mission of its own, but the first reason to go into the Warren.
+- *The Raiders look for nothing.* The device is scrap to them. They have it because they collect metal, so finding it needs no coincidence and gives nothing away.
+- *The raid was ten months ago and not thirty years.* So the crew can be alive, codes that nobody changed make sense, and Marrow's silence is still fresh.
+- *Five hulls in part 1 are too many.* There are two, Wren and Lantern, and Shrike as a blueprint in the Graveyard.
 
-**Three risks remain.**
+**Risks that remain.**
 
-- **Assignment 4 asks for a lot at once:** escorts, disabling and a scanner that fails. If that is too much in a test, escorts move to assignment 3, with Pim flying along to the Graveyard.
-- **A commander who adapts to you** is the most difficult promise in this document. A simple version, one that only responds to whether you usually come in hot or cold, is enough to make the point.
-- **Taking the archive instead of the device** delays the turning point for players who choose it. The way back must be short, twenty minutes at most.
+- **You came for the crew, and part 1 ends without them.** Arriving a few days late is a disappointment by design. The empty deck must feel like *so close*, and the names on the wall have to do that. **Decided by Stefan: it stays a cliffhanger, and nobody is left behind to be freed.** So what you do win has to be plain to see: their base is gone, the race is set back, you hold their plan, and the crew was alive last week.
+- **Forty prisoners, and you play with an unknown machine.** The reason has to be the crew: this could be the way to them. If testers say *I would never do that now*, the jump is broken.
+- **A station that was full ten months ago** is less mysterious than one that has been dark for a generation. It has to look left behind, and not old: a cup on a table, a game of cards.
+- **The race can become a chore** if the Raiders grow whenever you do something you like. Only leaving things undone may help them.
+- **Assignment 4 asks for a lot at once:** Pim, disabling, and a scanner that fails.
+- **A commander who adapts to you** is the most difficult promise in this document. Responding only to whether you usually come in hot or cold is enough.

@@ -127,7 +127,7 @@ std::string_view SightOf(Room _room, const Story& _story) noexcept
   case Room::Stores:
     return "Shut. The lock wants a Farshield card, and nobody has forced it.";
   case Room::CommandersRooms:
-    return "Shut. Halden commanded this station. The lock is a better one than the others.";
+    return "Shut. Halden commanded this station, and nobody has been in here since.";
   default:
     return "Shut, and dead: this side has no power yet. Suri keeps looking at the door.";
   }
