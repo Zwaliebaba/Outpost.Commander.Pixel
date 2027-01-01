@@ -41,9 +41,9 @@ void Session::PlayAlone(Scenario _scenario)
   Start(Place::Alone, std::move(clientEnd));
 }
 
-void Session::StartStoryOver()
+void Session::StartOver()
 {
-  m_record = Record();
+  m_record = {};
   m_story = {};
   m_client.reset(); // Or what it knows would go along.
   PlayAlone(Scenario::Salvage);

@@ -379,7 +379,7 @@ namespace
     station.ShowHangar(hangar);
     float logNoteSeconds = 0.0F;      // As long as this lasts, it says where the log is.
     float leavingSeconds = 0.0F;      // As long as this lasts, a second Esc closes the game.
-    float startingOverSeconds = 0.0F; // As long as this lasts, a second F4 begins the story again.
+    float startingOverSeconds = 0.0F; // As long as this lasts, a second F4 begins everything again.
     BattleSnapshot snapshot;          // As it was drawn last, because that is what the commander answers to.
     BattleCommand command;
     std::string address = "127.0.0.1"; // This computer, for two copies on one desk.
@@ -411,7 +411,11 @@ namespace
         constexpr float DOUBT_SECONDS = 3.0F;
         if (startingOverSeconds > 0.0F)
         {
-          session.StartStoryOver();
+          commanderFile.Finish(session.Record());
+          commanderFile.PutAside();
+          storyFile.Keep(session.Known());
+          storyFile.PutAside();
+          session.StartOver();
         }
         startingOverSeconds = startingOverSeconds > 0.0F ? 0.0F : DOUBT_SECONDS;
       }

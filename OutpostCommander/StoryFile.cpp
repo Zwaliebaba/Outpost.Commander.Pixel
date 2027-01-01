@@ -12,6 +12,8 @@
 #include <system_error>
 #include <vector>
 
+using namespace Game;
+
 StoryFile::StoryFile()
 {
   constexpr const wchar_t* NAME = L"story.json";
@@ -27,7 +29,7 @@ StoryFile::StoryFile()
     const std::string text{std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
     file.close();
     m_path = folder / NAME;
-    if (const std::optional<Game::Story> story = Game::ReadStoryText(text))
+    if (const std::optional<Story> story = ReadStoryText(text))
     {
       m_loaded = *story;
     }
@@ -53,7 +55,7 @@ StoryFile::StoryFile()
   }
 }
 
-void StoryFile::Keep(const Game::Story& _story)
+void StoryFile::Keep(const Story& _story)
 {
   if (_story == m_written)
   {
@@ -68,11 +70,22 @@ void StoryFile::Keep(const Game::Story& _story)
   std::filesystem::path unfinished = m_path;
   unfinished += L".tmp";
   std::ofstream file(unfinished, std::ios::binary | std::ios::trunc);
-  file << Game::WriteStoryText(_story);
+  file << WriteStoryText(_story);
   file.close();
   if (file)
   {
     std::error_code ignored;
     std::filesystem::rename(unfinished, m_path, ignored);
   }
+}
+
+void StoryFile::PutAside() const
+{
+  if (m_path.empty() || m_written == Story{})
+  {
+    return;
+  }
+  std::error_code ignored;
+  std::filesystem::copy_file(m_path, m_path.parent_path() / L"story-before.json", std::filesystem::copy_options::overwrite_existing,
+                             ignored);
 }

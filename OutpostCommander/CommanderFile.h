@@ -25,6 +25,8 @@ public:
   void Keep(const Game::CommanderRecord& _record);
   /// At the end of the game: also the practice that is not a point yet.
   void Finish(const Game::CommanderRecord& _record);
+  /// Keeps one copy as commander-before.json, before somebody starts over. A file in which nothing has happened does not replace it.
+  void PutAside() const;
 
 private:
   void Write(const Game::CommanderRecord& _record);
