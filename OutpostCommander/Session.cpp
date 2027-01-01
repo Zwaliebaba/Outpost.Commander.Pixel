@@ -105,7 +105,7 @@ void Session::StartAtHome()
 void Session::GiveUpHome(const std::string& _reason)
 {
   PlayInside(Scenario::Salvage);
-  m_problem = FillText(TextOf(TextId::NoteInside), {{"reason", _reason}});
+  m_problem = TextOf(TextId::NoteInside);
   m_news.push_back("The game goes on without its own server. " + _reason);
 }
 
