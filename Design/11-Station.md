@@ -1,19 +1,17 @@
 # The station and the first evening
 
-Status: 31 December 2026. **Decided:** the station is a safe home, outpost and crew are screens you click through, and part 1 is being built. **Built:** the first evening, which is question 1 of [part 1](12-Part-1.md). That it starts there, and how everything below works, is our choice until Stefan has played it. **Proposed:** what opens the shut doors, and everything under *Not built yet*. Spoilers for question 1. How it is made is in [ADR-017](ADR/ADR-017-story-of-one-commander.md).
+Status: 1 January 2027. **Decided:** the station is a safe home, outpost and crew are screens you click through, part 1 is being built, and the station needs a breaker from a wreck before its lamps come on. **Built:** the first evening, which is question 1 of [part 1](12-Part-1.md). That it starts there, and how everything below works, is our choice until Stefan has played it. **Proposed:** what opens the shut doors, and everything under *Not built yet*. Spoilers for question 1. How it is made is in [ADR-017](ADR/ADR-017-story-of-one-commander.md).
 
-![The hangar of the station, with Suri](Images/first-evening-station.png)
-
-*Taken before the finds were built. The hangar now also has a button for what is on the ship.*
+![The hangar with all lamps on](Images/first-evening-station.png)
 
 ## A safe home with closed rooms
 
 Nothing attacks you here while you look around. The danger is in the Belt and beyond, and you bring home what you find. **What remains of the abandoned station are its doors.** They use the old codes, so each one waits for something from outside: you go out for a key, and come back for the next door.
 
-| Room | Now | What opens it *(proposed)* | What it tells | What it gives |
+| Room | Now | What opens it *(the shut ones are proposed)* | What it tells | What it gives |
 |---|---|---|---|---|
-| **Hangar** | Open | | Soot on the inside of the door | Fitting the ship, see [06-Finds-and-Fitting.md](06-Finds-and-Fitting.md) |
-| **Quarters** | Open | | Forty beds, all made. A list with forty names. A light switch | Your home |
+| **Hangar** | Open, at first in red light | | Soot on the inside of the door | Fitting the ship, see [06-Finds-and-Fitting.md](06-Finds-and-Fitting.md) |
+| **Quarters** | Dark, and open once the breaker is in | The breaker | Forty beds, all made. A list with forty names. A light switch | Your home |
 | **Stores** | Shut | Halden's card | Emptied. That is what Raiders do | One piece of equipment, and later the workshop |
 | **Halden's rooms** | Shut | The same card | Every page about Earth's defenses is gone | A place to live, later, for somebody |
 | **Radio room** | Shut | The courier's receiver | Ten months of recorded noise, some of it Raider speech | Suri hears further |
@@ -27,13 +25,25 @@ There is a sixth, the laboratory, that opens with the device. The game does not 
 ## The first evening, as it plays
 
 1. **You arrive.** The outpost is dark, and nothing attacks you. *Find out why the outpost is dark.*
-2. **You start the generator.** Stop in the ring and hold F for 2.5 seconds. The first window lights up, and you are inside. After this, going in takes 0.8 seconds.
-3. **You look around.** Two rooms are open, three doors are shut. Four things can be looked at, and each one gives you a word: the fire in the hangar, and the made beds, the duty list and the light switch in the quarters.
-4. **You ask.** Four people, and every one of them has an answer to every word. Not every answer is true.
-5. **You go out.** Something of yours is drifting between the rocks: the wreck, with its six finds, and a Raider for each of the first three that you take ([06-Finds-and-Fitting.md](06-Finds-and-Fitting.md)).
-6. **You bring something home.** The first Raider you destroy leaves a *caller* behind, the box that Raiders talk with. Hold F within 60 units for 1.5 seconds.
-7. **You give it away.** To Suri or to Renn. There is only one.
-8. **Suri plays the first line**, whoever got it: `~~~ ~~~~~~~~~ ~~~ ~~~~~ ~~~~.` It is noise. She keeps it.
+2. **You start the generator.** Stop in the ring and hold F for 2.5 seconds. Only red lamps come on in the hangar, and you are inside. After this, going in takes 0.8 seconds.
+3. **Something is broken.** One breaker in the switchboard is burnt through, and there is no other one here. You can look at the fire, ask all four people about it, and see beds in the dark that you cannot reach yet.
+4. **You fetch the breaker.** A ship of ours drifts between the rocks, and it has the same one. Hold F beside it for 1.5 seconds. Nobody hears that. Right next to it float the six finds, and the first three that you take bring a Raider each ([06-Finds-and-Fitting.md](06-Finds-and-Fitting.md)). Going home with only the breaker is safe. Whether you do is up to you.
+5. **You put it in.** One click on the switchboard, and all the lamps come on. Outside, the first window has light in it.
+6. **You look around and ask.** In the quarters are three more things to look at: the made beds, the duty list and the light switch. Each one gives you a word, and everybody has an answer to every word. Not every answer is true.
+7. **You bring something else home.** The first Raider you destroy leaves a *caller* behind, the box that Raiders talk with. Hold F within 60 units for 1.5 seconds.
+8. **You give it away.** To Suri or to Renn. There is only one.
+9. **Suri plays the first line**, whoever got it: `~~~ ~~~~~~~~~ ~~~ ~~~~~ ~~~~.` It is noise. She keeps it.
+
+![The hangar in red light, with the breaker in your hands](Images/first-evening-breaker.png)
+
+### The breaker
+
+Stefan's idea: the station should ask for some work before it runs. It gives you a reason to fly to the wreck, and what you bring back changes the place that you come home to.
+
+- **It is one trip,** because *the machine is broken, fetch a part* is the oldest errand in games.
+- **The hangar and all four people are there from the start.** Each of them says something about the breaker, and Marrow knows where it sits.
+- **It takes no room in the hold, and it cannot be lost.** It lies beside the wreck until you take it, and stays with you when the ship is lost.
+- **Whoever had the station running before this was built keeps the light,** and never has to look for it.
 
 ### The words
 
@@ -81,21 +91,25 @@ A simulated beginner played the whole evening twenty times. That player reacts a
 | | |
 |---|---|
 | Finished the evening within 8 minutes | 20 of 20 |
-| Time, without reading anything | 69 to 107 seconds, with one find brought home |
+| Time, without reading anything, with the breaker and one find in one trip | 73 to 80 seconds |
+| The same, going home with the breaker first | 96 to 136 seconds |
 | Attacked before a find was taken | 0 of 20 |
 | Texts that do not fit on the screen | 0 of all of them |
 
-After that the game itself was played with real key presses, from the dark station to the second line that Suri writes down. **What that does not say** is whether anybody wants to read 24 answers. Only a person can tell.
+After that the game itself was played with real key presses, from the dark station to the second line that Suri writes down, and again from the dark station to the light with the breaker. **What that does not say** is whether anybody wants to read 24 answers. Only a person can tell.
 
 ## Weak points
 
-1. **The station is a list with a picture.** You click, and do not walk. If the evening feels like a menu, it is because of this.
-2. **All answers are there at once.** After the first few, you are emptying a list. Fewer answers that react to what you asked before would be better than more of them.
-3. **Suri is the richer choice.** Her part grows for five more lines. Renn's is done after one press, and it helps most against groups, which are not there before question 2.
-4. **The caller costs nothing.** Nobody misses it, and it takes no room.
+1. **The breaker is fetched from a place where nothing happens,** unless you also take a find. Whoever goes straight home has flown there and back for a light.
+2. **The station is a list with a picture.** You click, and do not walk. If the evening feels like a menu, it is because of this.
+3. **Nearly all answers are there at once.** The breaker puts one word before the trip and three after it. From then on you are still emptying a list. Fewer answers that react to what you asked before would be better than more of them.
+4. **Suri is the richer choice.** Her part grows for five more lines. Renn's is done after one press, and it helps most against groups, which are not there before question 2.
+5. **The caller costs nothing.** Nobody misses it, and it takes no room.
 
 ## What to look at while playing
 
+- Do you go straight home with the breaker, or do you take something else along?
+- Does it feel good when the lamps come on, or were you only fetching something?
 - Do you ask everybody everything, or do you stop? After how many?
 - Do you notice that Marrow knows more than he says, without being told?
 - Whom do you give the caller, and why?

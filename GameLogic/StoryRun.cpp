@@ -19,7 +19,7 @@ namespace
 // Starting values, meant to be changed while playing.
 constexpr float GENERATOR_SECONDS = 2.5F;
 constexpr float DOCK_SECONDS = 0.8F;
-constexpr float TAKE_SECONDS = 1.5F;
+constexpr float TAKE_SECONDS = 1.5F; // The caller, or the breaker.
 constexpr float LISTEN_SECONDS = 3.0F;
 constexpr float HEARD_UNITS = 350.0F;
 constexpr float AUDIBLE_UNITS = 700.0F;  // That somebody talks, and no more.
@@ -70,9 +70,9 @@ void StoryRun::Step(CombatShip& _ship, const BattleCommand& _command, bool _isCr
   }
   const bool isWorking =
     _command.work && !_isCrewBusy && SpeedOf(_ship) < WORK_SPEED_UNITS_PER_SECOND && _ship.sinceHurtSeconds > STARTLED_SECONDS;
-  const float toCaller =
-    XMVectorGetX(XMVector2Length(XMVectorSubtract(XMLoadFloat2(&m_callerPlace), XMLoadFloat2(&_ship.flight.position))));
-  if (isWorking && m_story.caller == CallerState::Floating && toCaller < CALLER_REACH_UNITS)
+  const auto distanceTo = [&](const XMFLOAT2& _place)
+  { return XMVectorGetX(XMVector2Length(XMVectorSubtract(XMLoadFloat2(&_place), XMLoadFloat2(&_ship.flight.position)))); };
+  if (isWorking && m_story.caller == CallerState::Floating && distanceTo(m_callerPlace) < CALLER_REACH_UNITS)
   {
     if (Work(TAKE_SECONDS))
     {
@@ -81,11 +81,19 @@ void StoryRun::Step(CombatShip& _ship, const BattleCommand& _command, bool _isCr
     }
     return;
   }
+  if (isWorking && m_story.power == Power::Emergency && distanceTo(BREAKER_PLACE) < WORK_REACH_UNITS)
+  {
+    if (Work(TAKE_SECONDS))
+    {
+      m_story.power = Power::BreakerAboard;
+    }
+    return;
+  }
   if (isWorking && IsAtDock(_ship.flight))
   {
-    if (Work(m_story.isPowered ? DOCK_SECONDS : GENERATOR_SECONDS))
+    if (Work(m_story.power == Power::Dark ? GENERATOR_SECONDS : DOCK_SECONDS))
     {
-      m_story.isPowered = true;
+      m_story.power = std::max(m_story.power, Power::Emergency);
       m_isDocked = true;
       _ship.flight.velocity = {};
       _ship.burstSeconds = 0.0F;
@@ -103,7 +111,7 @@ void StoryRun::StepInStation(const StoryCommand& _command) noexcept
     m_isDocked = false;
     return;
   case StoryAction::Look:
-    if (static_cast<std::size_t>(_command.word) < THING_COUNT)
+    if (static_cast<std::size_t>(_command.word) < THING_COUNT && IsLit(RoomOf(_command.word), m_story.power))
     {
       m_story.Learn(_command.word);
     }
@@ -116,6 +124,9 @@ void StoryRun::StepInStation(const StoryCommand& _command) noexcept
     return;
   case StoryAction::Give:
     Give(_command.person);
+    return;
+  case StoryAction::Repair:
+    m_story.power = m_story.power == Power::BreakerAboard ? Power::Full : m_story.power;
     return;
   default:
     return;

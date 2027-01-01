@@ -1,13 +1,13 @@
 # Part 1: the outpost
 
-Status: 31 December 2026. **Full spoilers.** Decided: what the Raiders want, that the crew was taken for what it knows and is still missing when part 1 ends, that it ends with the jump and an empty prisoners' deck, and that the station is a safe home. Built: question 1, in the form of [the first evening](11-Station.md), with the finds. Everything else is proposed. The plot as a whole is in [10-Story.md](10-Story.md).
+Status: 1 January 2027. **Full spoilers.** Decided: what the Raiders want, that the crew was taken for what it knows and is still missing when part 1 ends, that it ends with the jump and an empty prisoners' deck, and that the station is a safe home. Built: question 1, in the form of [the first evening](11-Station.md), with the finds. Everything else is proposed. The plot as a whole is in [10-Story.md](10-Story.md).
 
 ## Overview
 
 | # | Question | Level | Place | You bring home | At home |
 |---|---|---|---|---|---|
-| 1 | What happened here? | 1 | Home, and the wreck nearby | Finds, and a caller | Generator, hangar, first window |
-| 2 | Who had our card? | 1 to 3 | The Warren, with the supply ship | Halden's card | The stores, the workshop, people in the quarters |
+| 1 | What happened here? | 1 | Home, and the wreck nearby | A breaker, finds, and a caller | Generator, hangar, first window |
+| 2 | Who had our card? | 1 to 3 | The Warren, with the supply ship | Halden's card | The stores, the workshop with its fuel, people in the quarters |
 | 3 | Did anybody know? | 3 to 4 | The Graveyard | The courier's letter and its receiver | The radio room, a second berth |
 | 4 | What do they want people for? | 4 to 5 | The blockade | A Raider chart | The brig, if you take a prisoner |
 | 5 | Where are they now? | 5 to 6 | The Raider outpost, and then the device | The device | The laboratory, and the jump |
@@ -32,9 +32,9 @@ This hour has to prove the whole game with one hull, a few finds, two kinds of a
 
 | Minutes | What happens | What the player learns, without a tutorial text | State |
 |---|---|---|---|
-| 0–5 | Orders from Farshield: recover the outpost, cause of loss unknown. It lies dark in front of you. You fly the Wren to it and start the generator. The first window lights up | Steering. What a working system looks like | **Built.** The order itself is one line |
-| 5–12 | Inside: the burnt hangar, forty made beds, a duty list, a light switch. You ask four people about them. Three doors stay shut | Words are for asking. Not everybody tells the truth | **Built** |
-| 12–20 | A Farshield wreck between rocks. Six finds float beside it, and you carry four. You hold a key and lie still until one is on board, and each one takes a quarter of your shield | The scanner gives traits, not answers. Lying still is a risk | **Built** |
+| 0–5 | Orders from Farshield: recover the outpost, cause of loss unknown. It lies dark in front of you. You fly the Wren to it and start the generator. Only red lamps come on, because a breaker is burnt through | Steering. What a working system looks like | **Built.** The order itself is one line |
+| 5–12 | Inside: the burnt hangar in red light, and four people to ask. You fetch the breaker from the wreck, and the lamps come on: forty made beds, a duty list, a light switch. Three doors stay shut | What you bring home changes the station. Words are for asking. Not everybody tells the truth | **Built** |
+| 12–20 | A Farshield wreck between rocks. You have been there for the breaker. Six finds float beside it, and you carry four. You hold a key and lie still until one is on board, and each one takes a quarter of your shield | The scanner gives traits, not answers. Lying still is a risk | **Built** |
 | 20–27 | Something heard you. A Lurker, then a Ram, then a stronger Ram, one for each find | Go home, hide cold behind a rock, or drop the load and fight | **Built** |
 | 27–35 | The first Raider you destroyed left a caller. At home you put a find on the ship and see it on the hull, and give the caller to Suri or to Renn. She plays the first line | Finds change how you fight. A thing can go to more than one person | **Built.** *Not built:* the outpost's old beacon starts working again |
 | 35–45 | The Raiders come for the beacon. The first fight that you fitted the ship for | Read the mark, get out of it, hit back while they are open. Whether you chose well | Not built, and doubtful: part 1 as written below has no beacon and no raid on it |
@@ -62,7 +62,7 @@ This hour has to prove the whole game with one hull, a few finds, two kinds of a
 
 **Order.** Farshield has a list of lost outposts and too few people. This one gets one small ship and a few people. The last message from here is ten months old. It took four months to notice, and you needed the rest to get here.
 
-**What you find.** The station is dark and quiet, and nobody attacks you. The hangar was burnt from within. The doors were not forced. Forty beds, every one of them made, and a duty list with forty names. Marrow finds the light switch in the dark without looking for it. Three doors stay shut.
+**What you find.** The station is dark and quiet, and nobody attacks you. A breaker is burnt through, and you get another one from the wreck. The hangar was burnt from within. The doors were not forced. Forty beds, every one of them made, and a duty list with forty names. Marrow finds the light switch in the dark without looking for it. Three doors stay shut.
 
 **What you do, and what you give** is in [11-Station.md](11-Station.md): the wreck, the finds, the caller, and the choice between Suri and Renn.
 
@@ -79,6 +79,13 @@ This hour has to prove the whole game with one hull, a few finds, two kinds of a
 **What you give.** Vos can take the card to Earth, and Farshield knows something in four months. Or Ines uses it now, and **the stores** open.
 
 **Behind that door:** empty racks. The guns, the fuel and the metal are gone, and that is what one expects of Raiders. One piece of equipment is left. The same card opens **Halden's rooms**. The bottles are still there, and the money. What is gone is every page about the defenses of Earth. If the card went to Earth, both stay shut until question 3.
+
+**The workshop needs fuel, once** *(decided; how is proposed)*. The Raiders took what was there. You cut ice from one of the large asteroids at the mouth of the Warren, and Ines makes fuel from it. That starts the workshop. It is the first time that you mine, and it opens something new.
+
+- **The station never burns it.** The lamps, the repairs and the doors work without it. A station that keeps asking for fuel would be a chore.
+- **The story never waits for it.** Whoever leaves the ice alone has no workshop, and misses nothing else. That is the rule for [materials](08-Expeditions-and-Loss.md#materials).
+- **Cutting makes you warm,** so you can be seen while you do it. Otherwise it is only holding a key.
+- **It takes no room among the finds.** What a block of ice costs to carry is open, with all [other materials](08-Expeditions-and-Loss.md#materials).
 
 **Words:** *Halden, the card, the courier, the empty racks, the missing pages.* Marrow answers every question about Halden with a question.
 

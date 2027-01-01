@@ -8,6 +8,8 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <format>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -23,7 +25,7 @@ namespace
 Game::Story FullStory()
 {
   Game::Story story;
-  story.isPowered = true;
+  story.power = Game::Power::Full;
   story.caller = Game::CallerState::Aboard;
   story.words = (1U << Game::WORD_COUNT) - 1U;
   return story;
@@ -54,7 +56,8 @@ public:
     for (std::size_t person = 0; person < Game::PERSON_COUNT; ++person)
     {
       const auto who = static_cast<Game::Person>(person);
-      fits(Game::GreetingOf(who), BESIDE_A_PORTRAIT);
+      fits(Game::GreetingOf(who, Game::Power::Full), BESIDE_A_PORTRAIT);
+      fits(Game::GreetingOf(who, Game::Power::Emergency), BESIDE_A_PORTRAIT);
       fits(Game::ThanksOf(who), BESIDE_A_PORTRAIT);
       for (std::size_t word = 0; word < Game::WORD_COUNT; ++word)
       {
@@ -64,7 +67,12 @@ public:
     }
     std::ranges::sort(answers);
     Assert::IsTrue(std::ranges::adjacent_find(answers) == answers.end());
-    for (const Game::Story& story : {Game::Story{}, FullStory()})
+    fits(Game::RepairText(), WHOLE_WIDTH);
+    Game::Story withoutBreaker;
+    withoutBreaker.power = Game::Power::Emergency;
+    Game::Story withBreaker;
+    withBreaker.power = Game::Power::BreakerAboard;
+    for (const Game::Story& story : {Game::Story{}, withoutBreaker, withBreaker, FullStory()})
     {
       fits(Game::WelcomeText(story), WHOLE_WIDTH);
       for (std::size_t room = 0; room < Game::ROOM_COUNT; ++room)
@@ -120,7 +128,7 @@ public:
     Game::StationView view(textures);
     Game::BattleSnapshot state;
     state.isDocked = true;
-    state.story.isPowered = true;
+    state.story.power = Game::Power::Full;
     Assert::IsTrue(view.Step(state, {0, 0}, true).action == Game::StoryAction::None);
     Assert::IsFalse(view.Text().empty());
     const auto click = [&](const Game::ScreenArea& _area) { return view.Step(state, _area.Middle(), true); };
@@ -160,6 +168,52 @@ public:
     Assert::IsTrue(click(Game::StationView::AreaOf(Game::Person::Suri)).action == Game::StoryAction::None);
   }
 
+  TEST_METHOD(WithoutTheBreakerOnlyTheHangarHasLight)
+  {
+    const Game::GameTextures textures = LoadTextures();
+    Game::StationView view(textures);
+    Game::BattleSnapshot state;
+    state.isDocked = true;
+    const auto click = [&](const Game::ScreenArea& _area) { return view.Step(state, _area.Middle(), true).action; };
+    const Game::ScreenArea board = Game::StationView::AreaOfSwitchboard();
+    for (const Game::Power power : {Game::Power::Emergency, Game::Power::BreakerAboard, Game::Power::Full})
+    {
+      state.story.power = power;
+      static_cast<void>(click(Game::StationView::AreaOf(Game::Room::Quarters)));
+      const bool isLit = power == Game::Power::Full;
+      Assert::IsTrue(click(Game::StationView::AreaOfThing(Game::Word::MadeBeds)) ==
+                     (isLit ? Game::StoryAction::Look : Game::StoryAction::None));
+      Assert::IsTrue(click(board) != Game::StoryAction::Repair); // That is in another room.
+      static_cast<void>(click(Game::StationView::AreaOf(Game::Room::Hangar)));
+      Assert::IsTrue(click(Game::StationView::AreaOfThing(Game::Word::Fire)) == Game::StoryAction::Look);
+      const bool canRepair = power == Game::Power::BreakerAboard;
+      Assert::IsTrue(click(board) == (canRepair ? Game::StoryAction::Repair : Game::StoryAction::None));
+      Assert::IsTrue((view.Text() == Game::RepairText()) == canRepair);
+      Assert::IsFalse(view.Build(state, {320, 180}).empty());
+    }
+  }
+
+  TEST_METHOD(AStoryFromBeforeTheBreakerKeepsItsLight)
+  {
+    // As the first version wrote it.
+    const auto textOf = [](int _isPowered, int _words)
+    {
+      return std::format("{{\"version\": 1, \"isPowered\": {}, \"caller\": 0, \"lineCount\": 0, \"words\": {}, \"askedInes\": {}, "
+                         "\"askedRenn\": 0, \"askedSuri\": 0, \"askedMarrow\": 0}}",
+                         _isPowered, _words, _words);
+    };
+    const std::optional<Game::Story> lit = Game::ReadStoryText(textOf(1, 5));
+    Assert::IsTrue(lit.has_value() && lit->power == Game::Power::Full && lit->HasAsked(Game::Person::Ines, Game::Word::DutyList));
+    const std::optional<Game::Story> dark = Game::ReadStoryText(textOf(0, 0));
+    Assert::IsTrue(dark.has_value() && *dark == Game::Story{});
+    for (const Game::Power power : {Game::Power::Emergency, Game::Power::BreakerAboard})
+    {
+      Game::Story story;
+      story.power = power;
+      Assert::IsTrue(Game::ReadStoryText(Game::WriteStoryText(story)) == story);
+    }
+  }
+
   TEST_METHOD(TheStorySurvivesTheFileAndABrokenOneBeginsAgain)
   {
     Game::Story story = FullStory();
@@ -179,7 +233,14 @@ public:
     Game::BattleSnapshot state;
     state.outcome = Game::Outcome::Fighting;
     Assert::IsTrue(Game::StoryQuest(state).contains("dark") && Game::StoryPrompt(state).contains("generator"));
-    state.story.isPowered = true;
+    state.story.power = Game::Power::Emergency;
+    Assert::IsTrue(Game::StoryQuest(state).contains("Find a breaker") && Game::StoryPrompt(state).contains("inside"));
+    state.ship.flight.position = Game::BREAKER_PLACE;
+    Assert::IsTrue(Game::StoryPrompt(state).contains("breaker") && Game::StoryCallout(state).contains("breaker"));
+    state.story.power = Game::Power::BreakerAboard;
+    Assert::IsTrue(Game::StoryQuest(state).contains("home") && Game::StoryPrompt(state).empty());
+    state.ship.flight.position = {};
+    state.story.power = Game::Power::Full;
     Assert::IsTrue(Game::StoryQuest(state).empty() && Game::StoryPrompt(state).contains("inside"));
     state.story.caller = Game::CallerState::Floating;
     state.callerPlace = {800.0F, 0.0F};

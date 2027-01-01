@@ -112,9 +112,16 @@ def noise(place, scale):
             + np.sin(p[:, 1] * 3.1 + p[:, 2] * 1.3)) / 3.0
 
 
-def quarters():
-    """Forty beds: ten rows, on both sides, two above each other."""
-    scene = Scene((0.12, 1.9, -1.2), [((0.0, 3.3, 3.2), 4.6), ((0.0, 3.3, 8.6), 3.6), ((0.0, 3.3, 14.0), 3.6), ((0.0, 2.6, -0.4), 2.6)], 0.12)
+def redden(picture):
+    """Red lamps, and no other light."""
+    picture[:, :, :3] = np.clip(picture[:, :, :3] * np.array([1.35, 0.5, 0.48]), 0, 255).astype(np.uint8)
+    return picture
+
+
+def quarters(is_lit=True):
+    """Forty beds: ten rows, on both sides, two above each other. Without light only the doorway is there, from the hangar behind you."""
+    lamps = [((0.0, 3.3, 3.2), 4.6), ((0.0, 3.3, 8.6), 3.6), ((0.0, 3.3, 14.0), 3.6), ((0.0, 2.6, -0.4), 2.6)]
+    scene = Scene((0.12, 1.9, -1.2), lamps if is_lit else [((0.0, 2.9, -1.0), 2.2)], 0.12 if is_lit else 0.0)
     length = 17.2
     scene.box((-9, 9), (-1, 0), (-3, length), "floor")
     scene.box((-9, 9), (3.6, 4), (-3, length), "wall")
@@ -135,21 +142,28 @@ def quarters():
             for z in (near - 0.02, near + 0.93):
                 scene.box(sorted((foot, foot + side * 0.07)), (0, 2.35), (z, z + 0.05), "frame")
     for z in (3.2, 8.6, 14.0):
-        scene.box((-0.5, 0.5), (3.5, 3.58), (z - 0.12, z + 0.12), "linen", 1.0)
+        scene.box((-0.5, 0.5), (3.5, 3.58), (z - 0.12, z + 0.12), "linen", 1.0 if is_lit else 0.0)
     # The duty list, on the left post, and on the right one the light switch behind its pipe.
-    scene.box((-2.36, -1.95), (1.45, 2.25), (1.66, 1.7), "paper", 0.95)
+    scene.box((-2.36, -1.95), (1.45, 2.25), (1.66, 1.7), "paper", 0.95 if is_lit else 0.3)
     for line in range(9):
         y = 2.13 - line * 0.075
         scene.box((-2.31, -2.11 + 0.05 * (line * 7 % 3)), (y, y + 0.03), (1.64, 1.66), "wall", 0.1)
     scene.box((2.4, 2.5), (0, 4), (1.55, 1.68), "frame")
-    scene.box((2.12, 2.32), (1.48, 1.8), (1.64, 1.7), "frame", 0.75)
-    scene.box((2.18, 2.26), (1.6, 1.72), (1.6, 1.64), "green", 1.0)
-    return scene.draw()
+    scene.box((2.12, 2.32), (1.48, 1.8), (1.64, 1.7), "frame", 0.75 if is_lit else 0.3)
+    scene.box((2.18, 2.26), (1.6, 1.72), (1.6, 1.64), "green" if is_lit else "soot", 1.0)
+    if is_lit:
+        return scene.draw()
+
+    def swallow(place, material, light):
+        return material, light * np.clip((3.6 - place[:, 2]) / 1.6, 0.0, 1.0)
+
+    return redden(scene.draw(swallow))
 
 
-def hangar():
-    """Empty, burnt, and the big door is open."""
-    scene = Scene((-0.6, 2.4, -3.0), [((2.5, 6.0, 5.0), 17.0), ((-5.0, 5.4, 11.0), 14.0), ((-3.0, 5.0, -2.0), 9.0)], 0.15)
+def hangar(is_lit=True):
+    """Empty, burnt, and the big door is open. Without the breaker there are only two red lamps, one of them over the switchboard."""
+    lamps = [((2.5, 6.0, 5.0), 17.0), ((-5.0, 5.4, 11.0), 14.0), ((-3.0, 5.0, -2.0), 9.0)]
+    scene = Scene((-0.6, 2.4, -3.0), lamps if is_lit else [((-4.3, 4.6, 4.2), 8.0), ((6.0, 5.6, 3.0), 7.0)], 0.15 if is_lit else 0.07)
     length = 15.0
     scene.box((-20, 20), (-1, 0), (-5, length), "floor")
     scene.box((-20, 20), (7.0, 8), (-5, length), "wall")
@@ -171,7 +185,15 @@ def hangar():
     scene.box((-6.4, -5.2), (0, 1.0), (4.0, 5.2), "crate")
     scene.box((-6.1, -5.3), (1.0, 1.7), (4.2, 5.0), "crate")
     scene.box((-7.2, -6.4), (0, 0.8), (6.0, 6.9), "crate")
-    scene.box((2.2, 2.8), (6.4, 6.6), (4.8, 5.2), "linen", 1.0)
+    if is_lit:
+        scene.box((2.2, 2.8), (6.4, 6.6), (4.8, 5.2), "linen", 1.0)
+    # The switchboard: three breakers, and the middle one is the one that burnt through.
+    scene.box((-5.3, -3.9), (0, 2.5), (6.0, 6.5), "frame")
+    scene.box((-5.15, -4.05), (0.35, 2.3), (5.96, 6.0), "soot", 0.8)
+    for bottom in (0.5, 1.1, 1.7):
+        if is_lit or bottom != 1.1:
+            scene.box((-4.98, -4.45), (bottom, bottom + 0.42), (5.85, 5.96), "linen", 0.72)
+        scene.box((-4.34, -4.16), (bottom + 0.12, bottom + 0.3), (5.9, 5.96), "green" if is_lit else "red", 1.0)
 
     def burn(place, material, light):
         # From a place on the floor to the right, up along the wall. It comes from within.
@@ -182,7 +204,7 @@ def hangar():
         material = np.where(black & flat, NAMES.index("soot"), material)
         return material, np.where(near & flat & ~black, light * 0.55, light)
 
-    picture = scene.draw(burn)
+    picture = scene.draw(burn) if is_lit else redden(scene.draw(burn))
     stars = np.random.default_rng(12)
     dark = np.argwhere((picture[:, :, :3].sum(axis=2) < 40) & (np.mgrid[0:HEIGHT, 0:WIDTH][0] < 110))
     inside = dark[(abs(dark[:, 1] - 165) < 34) & (dark[:, 0] > 60)]
@@ -228,7 +250,7 @@ def write_dds(path, slices):
 
 
 def main():
-    rooms = np.stack([hangar(), quarters(), shut_door()])
+    rooms = np.stack([hangar(), quarters(), shut_door(), hangar(False), quarters(False)])
     write_dds(ROOT / "OutpostCommander" / "Assets" / "Textures" / "Rooms.dds", rooms)
     if len(sys.argv) > 1:
         from PIL import Image

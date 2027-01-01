@@ -468,19 +468,23 @@ void BattleView::AddObjects(const BattleSnapshot& _state)
     FindSet fitted{}; // Of a Wren. Drawn on top of it.
   };
   std::vector<Object> objects;
-  objects.reserve(m_rocks.size() + RAIDER_COUNT + MAX_COMMANDERS + FIND_COUNT + 3);
+  objects.reserve(m_rocks.size() + RAIDER_COUNT + MAX_COMMANDERS + FIND_COUNT + 4);
   for (const Rock& rock : m_rocks)
   {
     objects.push_back({rock.position, TextureId::Rock, rock.shapeIndex});
   }
   if (_state.scenario == Scenario::Salvage)
   {
-    objects.push_back({OUTPOST_PLACE, TextureId::Outpost, _state.story.isPowered ? 0U : 1U}); // Its first window, or none.
+    objects.push_back({OUTPOST_PLACE, TextureId::Outpost, _state.story.power == Power::Full ? 0U : 1U}); // Its first window, or none.
     if (_state.story.caller == CallerState::Floating)
     {
       objects.push_back({_state.callerPlace, TextureId::CargoCrate, 0, ENEMY_COLOR});
     }
     objects.push_back({WRECK_PLACE, TextureId::Wreck, 0});
+    if (_state.story.power == Power::Emergency)
+    {
+      objects.push_back({BREAKER_PLACE, TextureId::CargoCrate, 0, QUEST_COLOR});
+    }
     for (std::uint32_t i = 0; i < FIND_COUNT; ++i)
     {
       if (_state.finds[i].state == FindState::Floating)
@@ -685,6 +689,12 @@ void BattleView::AddLights(const BattleSnapshot& _state)
   {
     const Look& look = LOOKS[static_cast<std::size_t>(shot.kind)];
     AddLight(shot.position, look.reachPixels, look.strength, look.color);
+  }
+  const bool isOnEmergencyLight = _state.story.power == Power::Emergency || _state.story.power == Power::BreakerAboard;
+  if (HasSalvage(_state.scenario) && isOnEmergencyLight)
+  {
+    constexpr DirectX::XMFLOAT2 ABOVE_HANGAR{-55.0F, -55.0F};
+    AddLight(ABOVE_HANGAR, 110.0F, 1.3F, ENEMY_COLOR);
   }
 }
 
@@ -907,25 +917,29 @@ void BattleView::AddPlaces(const BattleSnapshot& _state)
   {
     return;
   }
-  if (!_state.story.isPowered)
+  if (_state.story.power == Power::Dark)
   {
     static_cast<void>(AddEdgeArrow(DOCK_PLACE, "Outpost", QUEST_COLOR)); // Suri hears the signal only when there is power.
     return;
   }
-  const bool isStoryAtHome = _state.story.caller == CallerState::Aboard;
-  const bool isStoryOutside = _state.story.caller == CallerState::Floating;
-  if (isStoryOutside)
+  const bool needsBreaker = _state.story.power == Power::Emergency;
+  const bool isStoryAtHome = !needsBreaker && (_state.story.caller == CallerState::Aboard || _state.story.power == Power::BreakerAboard);
+  const bool isStoryOutside = _state.story.caller == CallerState::Floating || needsBreaker;
+  const auto addStoryThing = [&](const XMFLOAT2& _place, std::string_view _name)
   {
-    constexpr std::int32_t BELOW_CALLER = 18;
-    constexpr std::string_view NAME = "Left behind";
-    const XMINT2 place = OnScreen(_state.callerPlace);
-    if (AddEdgeArrow(_state.callerPlace, NAME, QUEST_COLOR))
+    constexpr std::int32_t BELOW_CRATE = 18;
+    const XMINT2 place = OnScreen(_place);
+    if (AddEdgeArrow(_place, _name, QUEST_COLOR))
     {
-      AddText(Small(), NAME, {place.x - TextWidth(Small(), NAME) / 2, place.y + BELOW_CALLER}, QUEST_COLOR);
+      AddText(Small(), _name, {place.x - TextWidth(Small(), _name) / 2, place.y + BELOW_CRATE}, QUEST_COLOR);
     }
+  };
+  if (_state.story.caller == CallerState::Floating)
+  {
+    addStoryThing(_state.callerPlace, "Left behind");
   }
   // Yellow is where the task is. The rest stays quiet, but it is always there to go back to.
-  const bool isLoaded = _state.ship.holdCount > 0 || isStoryAtHome;
+  const bool isLoaded = (_state.ship.holdCount > 0 && !needsBreaker) || isStoryAtHome;
   static_cast<void>(AddEdgeArrow(DOCK_PLACE, "Home", isLoaded ? QUEST_COLOR : QUIET_TEXT_COLOR));
   const Tint tint = isLoaded || isStoryOutside ? QUIET_TEXT_COLOR : QUEST_COLOR;
   // From far away one arrow for all that is still in the wreck, and from nearby one for each.
@@ -935,7 +949,11 @@ void BattleView::AddPlaces(const BattleSnapshot& _state)
   const bool isNear = distanceTo(_state.ship.flight.position, WRECK_PLACE) < NEAR_UNITS;
   const bool isKnown = std::ranges::any_of(_state.finds, [](const Find& _find) { return _find.state != FindState::Unknown; });
   constexpr std::int32_t BELOW = 22;
-  bool isWreckNamed = false;
+  if (needsBreaker)
+  {
+    addStoryThing(BREAKER_PLACE, isNear ? "Breaker" : (isKnown ? "Wreck" : "Signal"));
+  }
+  bool isWreckNamed = needsBreaker; // One arrow to the same place is enough.
   for (std::size_t i = 0; i < FIND_COUNT; ++i)
   {
     const Find& find = _state.finds[i];
@@ -1493,9 +1511,10 @@ void BattleView::AddMessage(const BattleSnapshot& _state)
   if (_state.outcome == Outcome::Waiting)
   {
     lines = {
-      {!isSalvage               ? "Three Raiders are between these rocks. Take them one by one"
-       : _state.story.isPowered ? "Something of ours is drifting out there. See what is left of it"
-                                : "This outpost went silent ten months ago. Nobody knows why",
+      {!isSalvage                          ? "Three Raiders are between these rocks. Take them one by one"
+       : _state.story.power == Power::Dark ? "This outpost went silent ten months ago. Nobody knows why"
+       : _state.story.power == Power::Full ? "Something of ours is drifting out there. See what is left of it"
+                                           : "The station runs on its red lamps. It needs another breaker",
        QUEST_COLOR},
       {"W: forward   S: back   A D: turn   Hold right: turn with the mouse", TEXT_COLOR},
       {"Click, or Tab for a Raider: select   C: look closer   Esc: let go", TEXT_COLOR},

@@ -11,9 +11,10 @@ namespace GameLogicTests
 class EveningPlayer
 {
 public:
-  EveningPlayer(std::uint32_t _seed, Game::Person _receiver)
+  EveningPlayer(std::uint32_t _seed, Game::Person _receiver, bool _isGreedy = false)
     : m_newcomer(_seed + 11, 0.4F + 0.5F * static_cast<float>(_seed * 37 % 101) / 100.0F, true),
-      m_receiver(_receiver)
+      m_receiver(_receiver),
+      m_isGreedy(_isGreedy)
   {
   }
 
@@ -36,16 +37,22 @@ public:
     const auto isThere = [](const Game::Contact& _contact)
     { return _contact.state == Game::ContactState::Seen || _contact.state == Game::ContactState::Trace; };
     const Game::Story& story = _state.story;
-    if (story.isPowered && std::ranges::any_of(_state.contacts, isThere))
+    const bool isRunning = story.power != Game::Power::Dark;
+    if (isRunning && std::ranges::any_of(_state.contacts, isThere))
     {
       return m_newcomer.Decide(_state, _rocks);
     }
-    if (story.isPowered && story.caller == Game::CallerState::Floating)
+    if (isRunning && story.caller == Game::CallerState::Floating)
     {
       return GoAndHold(_state, _state.callerPlace, Game::CALLER_REACH_UNITS, _rocks);
     }
+    if (story.power == Game::Power::Emergency)
+    {
+      return GoAndHold(_state, Game::BREAKER_PLACE, Game::WORK_REACH_UNITS, _rocks);
+    }
     const bool hasFind = std::ranges::any_of(_state.finds, [](const Game::Find& _f) { return _f.state >= Game::FindState::Carried; });
-    if (story.isPowered && story.caller == Game::CallerState::Nowhere && !hasFind)
+    const bool wantsFind = story.power == Game::Power::Full || (m_isGreedy && isRunning);
+    if (wantsFind && story.caller == Game::CallerState::Nowhere && !hasFind)
     {
       return GoAndHold(_state, Game::FIND_PLACES[0], Game::WORK_REACH_UNITS, _rocks);
     }
@@ -65,10 +72,14 @@ private:
 
   [[nodiscard]] Game::StoryCommand Click(const Game::Story& _story) const noexcept
   {
+    if (_story.power == Game::Power::BreakerAboard)
+    {
+      return {.action = Game::StoryAction::Repair, .person = {}, .word = {}};
+    }
     for (std::size_t word = 0; word < Game::WORD_COUNT; ++word)
     {
       const Game::Word asked = static_cast<Game::Word>(word);
-      if (!_story.Knows(asked) && word < Game::THING_COUNT)
+      if (!_story.Knows(asked) && word < Game::THING_COUNT && Game::IsLit(Game::RoomOf(asked), _story.power))
       {
         return {.action = Game::StoryAction::Look, .person = {}, .word = asked};
       }
@@ -89,6 +100,7 @@ private:
 
   Newcomer m_newcomer;
   Game::Person m_receiver;
+  bool m_isGreedy; // Takes a find along with the breaker, instead of going home first.
   std::uint32_t m_tick = 0;
 };
 

@@ -196,6 +196,11 @@ void FightLog::StepStory(const BattleSnapshot& _state)
   {
     Note(std::format("STORY    {}", _state.isDocked ? "goes into the station" : "leaves the station"));
   }
+  if (now.power != before.power)
+  {
+    constexpr std::array<std::string_view, 4> POWERS{"dark", "emergency light", "the breaker is on board", "all lamps on"};
+    Note(std::format("STORY    the station: {}", POWERS[static_cast<std::size_t>(now.power)]));
+  }
   if (now.caller != before.caller)
   {
     constexpr std::array<std::string_view, 5> CALLERS{"nowhere", "left by a Raider", "on board", "given to Suri", "given to Renn"};

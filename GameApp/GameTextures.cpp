@@ -44,7 +44,7 @@ constexpr std::array<TextureDescription, TEXTURE_COUNT> FILES{{
   {"MvpUi", 1, false},
   {"CrewPortraits", 1, false},
   {"MvpEffects", 1, false},
-  {"Rooms", 3, false},
+  {"Rooms", 5, false},
 }};
 
 } // namespace

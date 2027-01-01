@@ -105,7 +105,7 @@ Levels, skills and finds have their own documents. Beside them progress has four
 | **Cells** | Powered wrecks, disabled ships | Weapons, scanners and beacons |
 | **Relics** | Unique places, one of a kind | New hulls, one relic each |
 
-- Metal, ice and cells are never the goal of a quest. They limit how many things you can do at once, not whether the story goes on.
+- Metal, ice and cells are never the goal of a quest. They limit how many things you can do at once, not whether the story goes on. One exception is decided: the workshop starts with [fuel from ice](12-Part-1.md#2-who-had-our-card), once, and the story does not need it.
 - One good expedition should pay for one meaningful improvement.
 - Relics cannot be farmed. Each exists once, and you know where you found it. Relics for hulls and objects for the story are separate, so they never compete.
 - **What is necessary is free:** repairs of the Wren and anything a mission needs. So no choice about spending can block the story.

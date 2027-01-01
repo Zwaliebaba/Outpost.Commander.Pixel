@@ -49,6 +49,11 @@ bool IsShut(Room _room) noexcept
   return _room != Room::Hangar && _room != Room::Quarters;
 }
 
+bool IsLit(Room _room, Power _power) noexcept
+{
+  return _power == Power::Full || (_power != Power::Dark && _room == Room::Hangar);
+}
+
 Room RoomOf(Word _thing) noexcept
 {
   return _thing == Word::Fire ? Room::Hangar : Room::Quarters;
@@ -60,9 +65,15 @@ bool IsPossible(const Story& _story) noexcept
   const bool hasTaken = isGiven || _story.caller == CallerState::Aboard;
   const bool isAskedKnown =
     std::ranges::all_of(_story.asked, [&](std::uint8_t _bits) { return (_bits & ~static_cast<unsigned>(_story.words)) == 0; });
-  return _story.words <= ALL_WORDS && isAskedKnown && _story.lineCount <= LINE_COUNT && _story.caller <= CallerState::WithRenn &&
-         (_story.isPowered || (_story.asked == Story{}.asked && !isGiven)) && hasTaken == _story.Knows(Word::Caller) &&
-         isGiven == _story.Knows(Word::FirstLine) && isGiven == (_story.lineCount > 0) &&
+  bool isSeenInLight = true;
+  for (std::size_t i = 0; i < THING_COUNT; ++i)
+  {
+    const auto thing = static_cast<Word>(i);
+    isSeenInLight = isSeenInLight && (!_story.Knows(thing) || IsLit(RoomOf(thing), _story.power));
+  }
+  return _story.power <= Power::Full && isSeenInLight && _story.words <= ALL_WORDS && isAskedKnown && _story.lineCount <= LINE_COUNT &&
+         _story.caller <= CallerState::WithRenn && (_story.power != Power::Dark || (_story.asked == Story{}.asked && !isGiven)) &&
+         hasTaken == _story.Knows(Word::Caller) && isGiven == _story.Knows(Word::FirstLine) && isGiven == (_story.lineCount > 0) &&
          (_story.lineCount <= 1 || _story.caller == CallerState::WithSuri);
 }
 

@@ -31,7 +31,7 @@ Game::SnapshotPacket FullPacket()
   state.finds[5].state = Game::FindState::Stored;
   state.hangarVisits = 9;
   state.workFraction = 0.25F;
-  state.story.isPowered = true;
+  state.story.power = Game::Power::Full;
   state.story.caller = Game::CallerState::Floating;
   state.story.Learn(Game::Word::LightSwitch);
   state.story.Ask(Game::Person::Renn, Game::Word::LightSwitch);

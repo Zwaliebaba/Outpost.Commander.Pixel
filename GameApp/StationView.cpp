@@ -40,10 +40,11 @@ constexpr std::int32_t PORTRAIT_PIXELS = 48;
 constexpr std::array<Person, 2> RECEIVERS{Person::Suri, Person::Renn};
 
 /// The picture of a room in Rooms.dds. All doors that are shut look the same.
-std::uint32_t SliceOf(Room _room) noexcept
+std::uint32_t SliceOf(Room _room, Power _power) noexcept
 {
   constexpr std::uint32_t SHUT_DOOR = 2;
-  return IsShut(_room) ? SHUT_DOOR : static_cast<std::uint32_t>(_room);
+  constexpr std::uint32_t WITHOUT_BREAKER = 3; // The hangar, and then the quarters.
+  return IsShut(_room) ? SHUT_DOOR : static_cast<std::uint32_t>(_room) + (_power == Power::Full ? 0 : WITHOUT_BREAKER);
 }
 
 template <typename Fn> void ForEachRoom(Fn _do)
@@ -123,6 +124,11 @@ ScreenArea StationView::AreaOfThing(Word _thing) noexcept
   return area;
 }
 
+ScreenArea StationView::AreaOfSwitchboard() noexcept
+{
+  return {{PICTURE.x + 66, PICTURE.y + 86}, {34, 56}};
+}
+
 ScreenArea StationView::AreaToGive(Person _receiver) noexcept
 {
   return {{RIGHT, GIVE_TOP + (_receiver == Person::Suri ? 0 : GIVE_HEIGHT + 2)}, {COLUMN_WIDTH, GIVE_HEIGHT}};
@@ -172,7 +178,7 @@ StoryCommand StationView::Click(const Story& _story, const XMINT2& _pixel)
       if (AreaOf(_person).Contains(_pixel))
       {
         m_person = _person;
-        Say(_person, GreetingOf(_person));
+        Say(_person, GreetingOf(_person, _story.power));
       }
     });
   ForEachWord(WORD_COUNT,
@@ -202,12 +208,17 @@ StoryCommand StationView::Click(const Story& _story, const XMINT2& _pixel)
   ForEachWord(THING_COUNT,
               [&](Word _thing)
               {
-                if (RoomOf(_thing) == m_room && AreaOfThing(_thing).Contains(_pixel))
+                if (RoomOf(_thing) == m_room && IsLit(m_room, _story.power) && AreaOfThing(_thing).Contains(_pixel))
                 {
                   command = {.action = StoryAction::Look, .person = {}, .word = _thing};
                   Say({}, SightOf(_thing));
                 }
               });
+  if (_story.power == Power::BreakerAboard && m_room == Room::Hangar && AreaOfSwitchboard().Contains(_pixel))
+  {
+    command = {.action = StoryAction::Repair, .person = {}, .word = {}};
+    Say({}, RepairText());
+  }
   return command;
 }
 
@@ -224,7 +235,7 @@ std::span<const Neuron::Sprite> StationView::Build(const BattleSnapshot& _state,
   AddText(Large(), "The station", {LEFT, 7}, QUEST_COLOR);
   AddTextRight(Small(), "Click on what you want to know more about.   W or Esc: back into the ship", {SCREEN_WIDTH - LEFT, 8},
                QUIET_TEXT_COLOR);
-  AddRooms(_mousePixel);
+  AddRooms(_state.story, _mousePixel);
   AddPeople(_state.story, _mousePixel);
   AddWords(_state.story, _mousePixel);
   AddRoomPicture(_state.story, _mousePixel);
@@ -243,7 +254,7 @@ void StationView::AddRow(const ScreenArea& _area, bool _isBelowMouse, bool _isCh
   }
 }
 
-void StationView::AddRooms(const XMINT2& _mousePixel)
+void StationView::AddRooms(const Story& _story, const XMINT2& _mousePixel)
 {
   AddText(Small(), "Rooms", {LEFT, LISTS_TOP - 10}, QUIET_TEXT_COLOR);
   ForEachRoom(
@@ -251,10 +262,11 @@ void StationView::AddRooms(const XMINT2& _mousePixel)
     {
       const ScreenArea area = AreaOf(_room);
       AddRow(area, area.Contains(_mousePixel), m_room == _room);
-      AddText(Large(), NameOf(_room), {area.topLeft.x + 6, area.topLeft.y + 3}, IsShut(_room) ? QUIET_TEXT_COLOR : TEXT_COLOR);
-      if (IsShut(_room))
+      AddText(Large(), NameOf(_room), {area.topLeft.x + 6, area.topLeft.y + 3},
+              IsLit(_room, _story.power) && !IsShut(_room) ? TEXT_COLOR : QUIET_TEXT_COLOR);
+      if (IsShut(_room) || !IsLit(_room, _story.power))
       {
-        AddTextRight(Small(), "shut", {area.topLeft.x + area.size.x - 5, area.topLeft.y + 4}, QUIET_TEXT_COLOR);
+        AddTextRight(Small(), IsShut(_room) ? "shut" : "dark", {area.topLeft.x + area.size.x - 5, area.topLeft.y + 4}, QUIET_TEXT_COLOR);
       }
     });
 }
@@ -312,7 +324,7 @@ void StationView::AddWords(const Story& _story, const XMINT2& _mousePixel)
 
 void StationView::AddRoomPicture(const Story& _story, const XMINT2& _mousePixel)
 {
-  AddPicture(TextureId::Rooms, SliceOf(m_room), PICTURE);
+  AddPicture(TextureId::Rooms, SliceOf(m_room, _story.power), PICTURE);
   if (IsShut(m_room))
   {
     constexpr std::int32_t PLATE_MIDDLE_Y = 84;
@@ -324,7 +336,7 @@ void StationView::AddRoomPicture(const Story& _story, const XMINT2& _mousePixel)
               {
                 const ScreenArea area = AreaOfThing(_thing);
                 const bool isBelowMouse = area.Contains(_mousePixel);
-                if (RoomOf(_thing) != m_room || (_story.Knows(_thing) && !isBelowMouse))
+                if (RoomOf(_thing) != m_room || !IsLit(m_room, _story.power) || (_story.Knows(_thing) && !isBelowMouse))
                 {
                   return;
                 }
@@ -335,6 +347,15 @@ void StationView::AddRoomPicture(const Story& _story, const XMINT2& _mousePixel)
     const ScreenArea area = AreaOfFitting();
     AddRow(area, area.Contains(_mousePixel), false);
     AddTextCentered(Large(), "H: what is on the ship", area.topLeft.y + 5, QUEST_COLOR);
+  }
+  if (m_room == Room::Hangar && _story.power == Power::BreakerAboard)
+  {
+    constexpr std::string_view LABEL = "Put the breaker in";
+    const ScreenArea area = AreaOfSwitchboard();
+    AddCorners(area.Middle(), {area.size.x / 2, area.size.y / 2}, area.Contains(_mousePixel) ? QUEST_COLOR : TEXT_COLOR);
+    const XMINT2 place{area.Middle().x - TextWidth(Large(), LABEL) / 2, area.topLeft.y - 15};
+    AddBar({place.x - 4, place.y - 3}, TextWidth(Large(), LABEL) + 8, 13, PANEL_COLOR);
+    AddText(Large(), LABEL, place, QUEST_COLOR);
   }
 }
 

@@ -30,6 +30,15 @@ enum class Room : std::uint8_t
 };
 inline constexpr std::size_t ROOM_COUNT = 5;
 
+/// What runs in the station. It only ever goes up.
+enum class Power : std::uint8_t
+{
+  Dark,
+  Emergency,     // The generator runs, and only the red lamps in the hangar are on. The breaker is burnt through.
+  BreakerAboard, // Another one is on the ship, or stands in the hangar.
+  Full
+};
+
 /// What you can ask people about. The first four are things that stand in a room, and looking at one teaches its word.
 enum class Word : std::uint8_t
 {
@@ -68,7 +77,7 @@ inline constexpr std::uint8_t LINE_COUNT = 6;
 /// What one commander knows and has done. It outlives the ship and the round, and nobody else can change it.
 struct Story
 {
-  bool isPowered = false; // The generator runs.
+  Power power = Power::Dark;
   CallerState caller = CallerState::Nowhere;
   std::uint8_t lineCount = 0;                     // How many lines of the Raiders Suri has written down.
   std::uint8_t words = 0;                         // One bit for each Word.
@@ -86,6 +95,8 @@ struct Story
 [[nodiscard]] int RaiderSpeech(const Story& _story) noexcept;
 
 [[nodiscard]] bool IsShut(Room _room) noexcept;
+/// Whether there is light to look around in a room.
+[[nodiscard]] bool IsLit(Room _room, Power _power) noexcept;
 /// Where a thing stands that you can look at.
 [[nodiscard]] Room RoomOf(Word _thing) noexcept;
 
@@ -98,7 +109,8 @@ enum class StoryAction : std::uint8_t
   Leave, // The station.
   Look,  // At the thing of this word.
   Ask,   // This person about this word.
-  Give   // The caller to this person.
+  Give,  // The caller to this person.
+  Repair // Puts the breaker in.
 };
 
 /// What a commander does in the station. It counts only there.
@@ -108,6 +120,9 @@ struct StoryCommand
   Person person = Person::Ines;
   Word word = Word::MadeBeds;
 };
+
+/// Beside the wreck, out of reach of the cable from every find. It lies there until somebody has taken it, so it cannot be lost.
+inline constexpr DirectX::XMFLOAT2 BREAKER_PLACE{1100.0F, -880.0F};
 
 inline constexpr float CALLER_REACH_UNITS = 60.0F; // Further than a find: it can come to rest inside a rock.
 inline constexpr float CALL_AGAIN_SECONDS = 15.0F; // Before Raiders believe the same trick again.

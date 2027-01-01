@@ -89,8 +89,8 @@ std::string_view WorkPrompt(const BattleSnapshot& _state) noexcept
   }
   if (DistanceBetween(_state.ship.flight.position, DOCK_PLACE) < DOCK_RADIUS_UNITS)
   {
-    return _state.ship.holdCount > 0 && _state.story.isPowered ? "Hold F: unload"
-                                                               : std::string_view{}; // Going inside belongs to the station.
+    return _state.ship.holdCount > 0 && _state.story.power != Power::Dark ? "Hold F: unload"
+                                                                          : std::string_view{}; // Going inside belongs to the station.
   }
   if (FindInReach(_state.ship.flight, _state.finds) < FIND_COUNT)
   {
