@@ -27,7 +27,7 @@ name: Build
 # step below: the checker fails when Debug and Release drift apart on any setting that is not
 # about optimisation, so the Release nobody compiles here still cannot quietly lose an include
 # directory or sit on an older language standard. Before a release, somebody builds Release for
-# real -- see AGENTS.md §3.
+# real -- see AGENTS.md §3. Started by hand, this workflow does it too.
 #
 # X64 ONLY. ARM64 is a platform of the solution as well, and Stefan builds and tests it on a laptop
 # (ADR-019). Here the project checker compares the settings of the two.
@@ -53,7 +53,13 @@ on:
   pull_request:
     branches: [main]
     paths-ignore: ['Design/**']
+  # By hand, and then also as Release: before a release, and to measure the server, which Debug slows down many times.
   workflow_dispatch:
+    inputs:
+      configuration:
+        type: choice
+        options: [Debug, Release]
+        default: Debug
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -64,12 +70,12 @@ permissions:
 
 jobs:
   windows:
-    name: Debug|x64
+    name: ${{ inputs.configuration || 'Debug' }}|x64
     runs-on: windows-latest
     timeout-minutes: 30
 
     env:
-      CONFIGURATION: Debug
+      CONFIGURATION: ${{ inputs.configuration || 'Debug' }}
       PLATFORM: x64
 
     steps:

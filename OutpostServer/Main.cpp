@@ -37,8 +37,9 @@ namespace
   std::optional<std::uint32_t> NumberIn(std::string_view _text, std::uint32_t _highest) noexcept
   {
     std::uint32_t number = 0;
-    const char* end = _text.data() + _text.size();
-    const auto [last, error] = std::from_chars(_text.data(), end, number);
+    const std::span<const char> letters(_text);
+    const char* end = letters.data() + letters.size();
+    const auto [last, error] = std::from_chars(letters.data(), end, number);
     return error == std::errc{} && last == end && number >= 1 && number <= _highest ? std::optional{number} : std::nullopt;
   }
 
@@ -83,7 +84,7 @@ namespace
 
   void Say(std::string_view _text)
   {
-    std::cout << _text << std::endl; // At once, also into a file.
+    std::cout << _text << '\n' << std::flush; // At once, also into a file.
   }
 
   std::string Describe(const TickMeter& _meter)
@@ -205,7 +206,11 @@ int main(int _count, char** _words)
   }
   catch (const std::exception& error)
   {
-    std::cerr << error.what() << std::endl;
+    std::fputs(error.what(), stderr); // A stream could throw again.
+    return 1;
+  }
+  catch (...)
+  {
     return 1;
   }
 }

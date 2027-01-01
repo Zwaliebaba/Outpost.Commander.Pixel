@@ -4,11 +4,11 @@
 
 ## Context
 
-The game will become a client and a server, for many players in one universe. For now both are in `OutpostCommander.exe`, which will be split later. Code that grows together in the meantime would be hard to pull apart then.
+The game will become a client and a server, for many players in one universe. Both are still in `OutpostCommander.exe`, and since 1 January 2027 the server is also a program of its own ([ADR-027](ADR-027-server-program.md)). Code that grew together would have been hard to pull apart.
 
 ## Decision
 
-One solution, `OutpostCommander.slnx`, with six static libraries and one executable:
+One solution, `OutpostCommander.slnx`, with six static libraries and two executables:
 
 | Library | Side | Namespace | May build on |
 |---|---|---|---|
@@ -19,7 +19,7 @@ One solution, `OutpostCommander.slnx`, with six static libraries and one executa
 | `GameLogic` | Game, server | `Game` | `NeuronCore`, `NeuronServer`, `GameCommon` |
 | `GameApp` | Game, client | `Game` | `NeuronCore`, `NeuronClient`, `GameCommon` |
 
-`Build/CheckProjectFiles.py` enforces the last column, so a client library that reaches for server code fails the build. `OutpostCommander` is the only one that may use both sides. It holds the entry point, the main loop, the network session and the files of the player. Everything else worth testing is in a library.
+`Build/CheckProjectFiles.py` enforces the last column, so a client library that reaches for server code fails the build. `OutpostServer` is built on the server side only. `OutpostCommander` is the only one that may use both sides, as long as the game has a server inside. It holds the entry point, the main loop, the network session and the files of the player. Everything else worth testing is in a library.
 
 - **Tests follow the libraries.** Each library has its own test DLL in `Tests/<Library>Tests`. It may use what its library may use. So `GameApp` is tested with snapshots made by hand, which proves that a client needs nothing else.
 - **The server decides.** `GameLogic` plays the simulation in ticks of 1/120 second. `GameApp` draws and decides nothing.
@@ -31,6 +31,6 @@ One solution, `OutpostCommander.slnx`, with six static libraries and one executa
 
 ## Consequences
 
-- **Equal results are assumed.** Prediction and the shared rocks need client and server to calculate the same. Two builds with different compiler settings may not (R16 in `AGENTS.md`). Before the programs are split, either both are built the same way or the server sends the rocks.
+- **Equal results are assumed.** Prediction and the shared rocks need client and server to calculate the same. Two builds with different compiler settings may not (R16 in `AGENTS.md`). The two programs are built from one solution, with the same settings.
 - **Shots are sent whole within 460 units, and flashes wherever they are,** also from a Raider that is out of sight. That is on purpose for now: you see where a shot comes from.
 - `GameLogic` plays up to four ships. Many players in one universe is a different size, and is only a proposal yet ([19-Servers.md](../19-Servers.md)).

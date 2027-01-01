@@ -85,6 +85,11 @@ It holds every key, what was selected, whether the attack was on, each shot and 
 
 Up to four copies of the game fly around the same rocks and fight the same Raiders. The server listens on UDP port 27437, and all copies must be the same build. How it works is in [ADR-007](ADR/ADR-007-two-ships-over-a-network.md).
 
+**Two ways to have a server:**
+
+- **F2** makes your copy of the game the server. When you close it, the fight is over for everybody.
+- **`OutpostServer.exe`** is a server without a window ([ADR-027](ADR/ADR-027-server-program.md)). Visual Studio builds it beside the game, in a folder of its own. Start it, and let every copy of the game join with F3, also the one on the same computer, with 127.0.0.1. It says how many commanders are there, and Ctrl+C stops it. When the last one leaves, the region begins anew. It remembers nobody: how far you are still comes from your own files.
+
 The upper right corner shows how long an answer takes. Other commanders are blue. Shots pass through friends, and whoever loses their ship jumps home in the pod while the others fight on.
 
 | Added delay, there and back | Measured until the server answers |

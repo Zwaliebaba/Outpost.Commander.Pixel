@@ -121,7 +121,7 @@ namespace GameLogicTests
       auto first = std::make_unique<TestClient>(server);
       for (int i = 0; i < 60; ++i)
       {
-        first->Step({.fire = true});
+        first->Step({.input = {}, .aimPosition = {}, .fire = true});
         server.Step();
       }
       Assert::IsTrue(first->Latest().snapshot.outcome == Outcome::Fighting);
