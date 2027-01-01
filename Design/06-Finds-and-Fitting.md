@@ -116,7 +116,7 @@ The Heat store is a trap for whoever only lets the cannon fire: that wins 3%. So
 
 **Decided, not built.** Ordinary Raiders leave small parts. They go into a separate locker, take nothing from your shield, and cannot be put on the ship. They serve errands, and later making things. They come with the first errand that asks for them.
 
-Proposed: few kinds, and each wanted by a person or a recipe. Nothing exists only to be sold.
+Proposed: few kinds, and each wanted by a person or a recipe. Nothing exists only to be sold. The locker, the kinds and everything else that is not a find are in [20-Items-and-Trade.md](20-Items-and-Trade.md).
 
 ## Where finds come from later
 
@@ -124,7 +124,7 @@ Proposed: few kinds, and each wanted by a person or a recipe. Nothing exists onl
 
 - **A second wreck, farther away,** with the three other finds.
 - **The signal tells what is there,** once you can read it. A radiator is warm, a scanner pulses, a plate is cold metal. So looking closer gets a second use: choosing where to go.
-- **You always find all nine.** No luck. Everybody gets their own find (decided).
+- **You always find all nine.** No luck. Everybody gets their own find (decided). Once there is trading, a find can be given away until it was fitted ([20](20-Items-and-Trade.md#finds-in-a-trade), decided, not built).
 - **Some Raiders carry one:** one that stands above you, and whose window says that it carries something.
 - **The flanks and the belly of the Wren stay closed,** so that other hulls can open them. What else can be fitted later, and taking a find apart for its blueprint, is in [07-Ships.md](07-Ships.md).
 
@@ -136,7 +136,7 @@ Proposed: few kinds, and each wanted by a person or a recipe. Nothing exists onl
 | Keeping | A bank | Storage at the outpost, without a limit |
 | Using | One item for each place on your body | One find for each place on the ship |
 | Changing | Spells: [8 ready out of a whole book](https://almarsguides.com/eq/general/spells.php) | Three, changed at home |
-| Left out | Bags full of things to sell | No junk: whatever takes room in the hold is a find you can use |
+| Everything else | Bags, weight, merchants, trade | A locker beside the hold ([20](20-Items-and-Trade.md), not built). In the hold is no junk: whatever takes room there is a find you can use |
 
 ## Weak points
 

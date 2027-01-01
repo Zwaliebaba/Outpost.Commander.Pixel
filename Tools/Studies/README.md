@@ -17,5 +17,6 @@ That draws into `out/studies`, or into the folder that you give as a second argu
 | `study-everquest` | The one fight with every EverQuest window, and with ours | No |
 | `study-skills` | Practice in flight, and the skills screen | No, it is built |
 | `study-finds` | The hangar with the finds, and the hold in flight | No, it is built |
+| `study-items` | The Stores, the locker in flight, and a transfer between two ships | The three `study-items` pictures |
 
 The studies build on each other: `study4` changes the source of `study3`, which needs `wren`, and the later ones start from `study-interface-room`, which reads `study4`. So a change in one of them shows in those after it. `study-fight` draws with an atlas that has left the repository, and `Draw.py` takes that from the history.
