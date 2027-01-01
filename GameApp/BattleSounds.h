@@ -28,8 +28,10 @@ namespace Game
     void Add(SoundId _sound, const DirectX::XMFLOAT2& _place, float _volume = 1.0F, float _pitch = 1.0F, std::uint32_t _sourceKey = 0);
     void AddLoops(const BattleSnapshot& _state);
     void AddOwnShip(const BattleSnapshot& _state, const BattleSnapshot& _before, float _frameSeconds);
+    void AddRecovered(const DirectX::XMFLOAT2& _place);
     void AddShotsOfOthers(const BattleSnapshot& _state, const BattleSnapshot& _before, float _frameSeconds);
     void AddStation(const BattleSnapshot& _state, const BattleSnapshot& _before);
+    void AddVictory(const BattleSnapshot& _state, const BattleSnapshot& _before);
     void AddMarks(const BattleSnapshot& _state, const BattleSnapshot& _before);
     void AddBursts(const BattleSnapshot& _state, const BattleSnapshot& _before, float _frameSeconds);
 

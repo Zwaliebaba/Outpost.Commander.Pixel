@@ -64,6 +64,7 @@ namespace Game
       AddShotsOfOthers(_state, *m_before, _frameSeconds);
       AddMarks(_state, *m_before);
       AddStation(_state, *m_before);
+      AddVictory(_state, *m_before);
       AddBursts(_state, *m_before, _frameSeconds);
     }
     m_before = _state;
@@ -93,7 +94,8 @@ namespace Game
     constexpr float RAM_PITCH = 0.7F;
     constexpr float LURKER_PITCH = 1.35F;
     const CombatShip& ship = _state.ship;
-    Add(SoundId::SpaceBackground, ship.flight.position);
+    const bool isInside = _state.isDocked && _state.story.power == Power::Full;
+    Add(isInside ? SoundId::StationInside : SoundId::SpaceBackground, ship.flight.position);
     if (_state.outcome != Outcome::Lost)
     {
       if (ship.flight.isThrusting)
@@ -144,17 +146,18 @@ namespace Game
     {
       Add(SoundId::Dodge, here, 1.0F, 0.4F); // The jump home.
     }
-    bool isMovedAtHome = false; // One sound, also when four of them go into storage together.
+    bool isMovedAtHome = false; // One sound, also when one find makes place for another.
     for (std::size_t i = 0; i < FIND_COUNT; ++i)
     {
       const FindState now = _state.finds[i].state;
       const FindState then = _before.finds[i].state;
       if (now == FindState::Carried && then != now)
       {
-        Add(SoundId::Taken, here);
+        AddRecovered(here);
       }
+      const bool wasAtHome = then == FindState::Stored || then == FindState::Fitted; // Bringing it home has the sound of coming home.
       const bool isAtHome = now == FindState::Stored || now == FindState::Fitted;
-      isMovedAtHome = isMovedAtHome || (isAtHome && then != now && then != FindState::Unknown); // Unknown: the game has just begun.
+      isMovedAtHome = isMovedAtHome || (isAtHome && wasAtHome && then != now);
     }
     if (isMovedAtHome)
     {
@@ -187,6 +190,13 @@ namespace Game
       }
       Add(SoundId::ShipHit, place);
     }
+  }
+
+  void BattleSounds::AddRecovered(const XMFLOAT2& _place)
+  {
+    // The cable that locks, and the chime that says it is yours.
+    Add(SoundId::Taken, _place);
+    Add(SoundId::Recovered, _place);
   }
 
   void BattleSounds::AddShotsOfOthers(const BattleSnapshot& _state, const BattleSnapshot& _before, float _frameSeconds)
@@ -224,14 +234,42 @@ namespace Game
     // One step at a time, as it happens in play. A story that is read from its file, or begins again, makes no sound.
     const Power now = _state.story.power;
     const Power before = _before.story.power;
-    constexpr float NEARLY_DONE = 0.5F; // Of starting it, from outside.
-    if (now == Power::Emergency && before == Power::Dark && _before.workFraction > NEARLY_DONE)
+    const XMFLOAT2& here = _state.ship.flight.position;
+    constexpr float NEARLY_DONE = 0.5F; // Of the work, from outside.
+    const bool isWorkDone = _before.workFraction > NEARLY_DONE;
+    if (now == Power::Emergency && before == Power::Dark && isWorkDone)
     {
-      Add(SoundId::Generator, _state.ship.flight.position);
+      Add(SoundId::Generator, here);
+    }
+    if (now == Power::BreakerAboard && before == Power::Emergency && isWorkDone)
+    {
+      AddRecovered(here);
     }
     if (now == Power::Full && before == Power::BreakerAboard && _state.isDocked)
     {
-      Add(SoundId::StationLights, _state.ship.flight.position);
+      // The switch, and then a relay for every lamp that StationView lights.
+      Add(SoundId::StationLights, here);
+      Add(SoundId::StationWakes, here);
+    }
+    else if (_state.isDocked && !_before.isDocked)
+    {
+      Add(SoundId::HomeSafe, here);
+    }
+  }
+
+  void BattleSounds::AddVictory(const BattleSnapshot& _state, const BattleSnapshot& _before)
+  {
+    // Only the first Raider, for which BattleView holds the camera too.
+    if (!HasSalvage(_state.scenario) || StepOf(_state.story) > StoryStep::ComeHome)
+    {
+      return;
+    }
+    for (std::size_t i = 0; i < RAIDER_COUNT; ++i)
+    {
+      if (_state.contacts[i].state == ContactState::Destroyed && _before.contacts[i].state == ContactState::Seen)
+      {
+        Add(SoundId::Victory, _state.ship.flight.position);
+      }
     }
   }
 
