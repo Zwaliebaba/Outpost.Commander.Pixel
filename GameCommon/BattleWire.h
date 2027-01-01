@@ -46,9 +46,9 @@ namespace Game
     bool isSameVersion = false; // If not, nothing else of it can be read.
     Neuron::Digest key{};       // The secret of this commander on this server. Never to be written down by the server.
     bool startsOver = false;    // As a new commander, and the one with this key is no more.
-    Progress progress;
-    Belongings belongings;
-    Story story;
+    Progress progress{};
+    Belongings belongings{};
+    Story story{};
   };
 
   enum class Answer : std::uint8_t
@@ -88,12 +88,12 @@ namespace Game
   struct RecordPacket
   {
     std::uint32_t number = 0; // Goes up whenever anything but the practice changes.
-    Progress progress;
+    Progress progress{};
     FindList finds{};
     std::uint8_t hangarVisits = 0;
     Parts locker;
     Parts storedParts;
-    Story story;
+    Story story{};
   };
   [[nodiscard]] RecordPacket RecordOf(const BattleSnapshot& _snapshot, std::uint32_t _number);
   /// Makes a picture whole again.

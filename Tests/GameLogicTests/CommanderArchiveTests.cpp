@@ -52,7 +52,8 @@ namespace GameLogicTests
       const CommanderArchive archive(folder.Path());
       Assert::AreEqual(std::size_t{2}, archive.Count());
       Assert::IsTrue(archive.Find(first) == Somebody());
-      Assert::AreEqual(49.0F, archive.Find(second)->record.progress.experience);
+      const std::optional<StoredCommander> last = archive.Find(second);
+      Assert::IsTrue(last.has_value() && last->record.progress.experience == 49.0F);
       Assert::IsTrue(archive.IsWriting());
     }
 

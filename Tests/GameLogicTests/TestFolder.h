@@ -1,5 +1,8 @@
 #pragma once
 
+#include "Debug.h"
+
+#include <exception>
 #include <filesystem>
 #include <string_view>
 
@@ -18,8 +21,14 @@ namespace GameLogicTests
     }
     ~TestFolder()
     {
-      std::error_code ignored;
-      std::filesystem::remove_all(m_path, ignored);
+      try
+      {
+        std::filesystem::remove_all(m_path);
+      }
+      catch (const std::exception& error)
+      {
+        Neuron::DebugTrace("A test folder stays: {}\n", error.what());
+      }
     }
     TestFolder(const TestFolder&) = delete;
     TestFolder& operator=(const TestFolder&) = delete;
