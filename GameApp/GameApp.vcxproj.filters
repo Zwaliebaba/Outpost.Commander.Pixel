@@ -48,10 +48,16 @@
     <ClInclude Include="FightLog.h">
       <Filter>View</Filter>
     </ClInclude>
+    <ClInclude Include="FirstEvening.h">
+      <Filter>View</Filter>
+    </ClInclude>
     <ClInclude Include="Helm.h">
       <Filter>View</Filter>
     </ClInclude>
     <ClCompile Include="FightLog.cpp">
+      <Filter>View</Filter>
+    </ClCompile>
+    <ClCompile Include="FirstEvening.cpp">
       <Filter>View</Filter>
     </ClCompile>
     <ClCompile Include="Helm.cpp">

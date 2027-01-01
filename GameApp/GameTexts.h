@@ -43,7 +43,6 @@ namespace Game
     QuestFindSignal,
 
     PromptUnload,
-    PromptNeedsLight,
     PromptTake,
     PromptHoldFull,
 
@@ -56,7 +55,6 @@ namespace Game
     CalloutFirstRaider,
     CalloutSecondRaider,
     CalloutThirdRaider,
-    CalloutLightFirst,
     CalloutTouchCallsRaider,
     CalloutSixThings,
     CalloutSignal,
@@ -73,18 +71,11 @@ namespace Game
 
     ShutNoPower,
     ShutNeedsCard,
-    ShutDark,
 
     QuestionWhereTo,
     QuestionWhatTheySay,
     QuestionWhereAreThey,
 
-    TaskFetchBreaker,
-    TaskPutBreaker,
-    TaskLookAround,
-    TaskDestroyRaider,
-    TaskFetchFind,
-    TaskMoreRaiders,
     TaskGiveCaller,
     TaskFit,
     TaskAskCoils,
@@ -92,15 +83,9 @@ namespace Game
     TaskListen,
     TaskBringHome,
 
-    QuestStartGenerator,
-    QuestFlyToOutpost,
     QuestSeeWhatIsLeft,
-    QuestTakeBreaker,
-    QuestBreakerHome,
-    QuestLookAround,
     QuestCallerHome,
     QuestFightOrHome,
-    QuestFetchSomething,
     QuestItSawYou,
     QuestLetSuriListen,
     QuestTakeBait,
@@ -116,19 +101,10 @@ namespace Game
     ListeningUnseen,
     ListeningSeen,
 
-    PromptTakeBreaker,
-    PromptStartGenerator,
     PromptGoInside,
 
-    CalloutGeneratorHere,
-    CalloutGeneratorNear,
-    CalloutNoAnswer,
     CalloutStillTalking,
-    CalloutWhisper,
     CalloutGoHome,
-    CalloutLookAround,
-    CalloutBreakerNear,
-    CalloutWreckOfOurs,
     CalloutCallIt,
     CalloutHearsFar,
     CalloutHearsNear,
@@ -150,7 +126,6 @@ namespace Game
     StationToRenn,
     StationInStorage,
     StationFit,
-    StationPutBreaker,
     StationGoOn,
     StationWantToKnow,
     StationKnow,
@@ -195,9 +170,6 @@ namespace Game
     HoldDrop,
 
     FightAttackOn,
-    FightFirstSelect,
-    FightFirstDodge,
-    FightFirstVent,
     FightCall,
     FightCallAgain,
 
@@ -221,15 +193,6 @@ namespace Game
     SkillsPractice,
     SkillsGain,
     SkillsGoesOn,
-
-    IntroOrder,
-    IntroSilent,
-    IntroForty,
-    IntroFind,
-    IntroShip,
-    IntroCrew,
-    IntroFly,
-    IntroKeys,
 
     KeysThreeRaiders,
     KeysFly,
@@ -327,6 +290,37 @@ namespace Game
     HangarBadFor,
     HangarReplaces,
 
+    EveningFarshield,
+    EveningInes,
+    EveningOrder,
+    EveningFlyThere,
+    EveningDark,
+    EveningStopInRing,
+    EveningStartGenerator,
+    EveningRed,
+    EveningFlyToWreck,
+    EveningBreaker,
+    EveningStopBeside,
+    EveningTakeBreaker,
+    EveningHaveBreaker,
+    EveningFlyHome,
+    EveningPutBreaker,
+    EveningLampsOn,
+    EveningGoInside,
+    EveningBeds,
+    EveningLookOutside,
+    EveningComing,
+    EveningWait,
+    EveningRaider,
+    EveningAttack,
+    EveningKeepNose,
+    EveningGone,
+    EveningLog,
+    EveningGoOn,
+    EveningTaken,
+    EveningFlyOut,
+    EveningNext,
+
     NoteJoin,
     NoteStartOver,
     NoteLeave,
@@ -340,21 +334,13 @@ namespace Game
     NoteAdded,
     NoteAddedNoPrediction
   };
-  inline constexpr std::size_t TEXT_COUNT = 284;
+  inline constexpr std::size_t TEXT_COUNT = 278;
 
   /// What is said one after the other. The file says who speaks, and how many lines there are.
   enum class SceneId : std::uint8_t
   {
-    RedLight,
-    WithBreaker,
-    LampsOn,
-    BeforeTheRaider,
-    AfterFirstRaider,
-    AfterSecondRaider,
     WithCaller,
     Home,
-    Repair,
-    Conclusion,
     ToSuri,
     ToRenn,
     Unloaded,
@@ -363,7 +349,7 @@ namespace Game
     DutyList,
     LightSwitch
   };
-  inline constexpr std::size_t SCENE_COUNT = 17;
+  inline constexpr std::size_t SCENE_COUNT = 9;
 
   /// Everything that the player reads, in one language. What belongs to a thing in the game stands in the order of that thing.
   struct GameTexts

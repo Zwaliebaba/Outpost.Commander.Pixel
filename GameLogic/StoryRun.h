@@ -24,8 +24,10 @@ namespace Game
 
     /// Plays one tick: holding F, and what the commander does in the station. While the crew is busy with a find, everything else waits.
     void Step(CombatShip& _ship, const BattleCommand& _command, bool _isCrewBusy) noexcept;
-    /// A Raider that this commander hit is destroyed. The last one that it takes leaves its caller there.
-    void DestroyRaider(const DirectX::XMFLOAT2& _place) noexcept;
+    /// A Raider that this commander hit is destroyed.
+    void DestroyRaider() noexcept;
+    /// A Raider leaves its caller there. None does yet: it comes with the question after the first evening.
+    void LeaveCaller(const DirectX::XMFLOAT2& _place) noexcept;
     /// How far away each Raider is that talks now, and whether the ship is so silent that Suri can listen. It has to go on for a while, and
     /// each Raider says one thing in a round.
     void Listen(std::span<const float> _distancesUnits, bool _isSilent) noexcept;
@@ -76,6 +78,7 @@ namespace Game
     static constexpr std::size_t VOICE_COUNT = 8; // More than there are Raiders in a round.
 
     void StepInStation(const StoryCommand& _command) noexcept;
+    void GoOn() noexcept;
     void Give(Person _person) noexcept;
     [[nodiscard]] bool Work(float _seconds) noexcept;
 

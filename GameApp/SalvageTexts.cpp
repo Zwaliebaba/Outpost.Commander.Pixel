@@ -71,15 +71,10 @@ namespace Game
     }
     if (DistanceBetween(_state.ship.flight.position, DOCK_PLACE) < DOCK_RADIUS_UNITS)
     {
-      return _state.ship.holdCount > 0 && _state.story.power != Power::Dark ? TextOf(TextId::PromptUnload)
-                                                                            : std::string_view{}; // Going inside belongs to the station.
+      return _state.ship.holdCount > 0 ? TextOf(TextId::PromptUnload) : std::string_view{}; // Going inside belongs to the station.
     }
     if (const std::size_t inReach = FindInReach(_state.ship.flight, _state.finds); inReach < FIND_COUNT)
     {
-      if (_state.story.power != Power::Full && IsInWreck(_state.finds[inReach], inReach))
-      {
-        return TextOf(TextId::PromptNeedsLight);
-      }
       return _state.ship.holdCount < HOLD_SIZE ? TextOf(TextId::PromptTake) : TextOf(TextId::PromptHoldFull);
     }
     return {};
@@ -89,10 +84,6 @@ namespace Game
   {
     constexpr float CLOSE_UNITS = 75.0F;
     std::optional<FindKind> best;
-    if (_state.story.power != Power::Full)
-    {
-      return best; // It cannot be taken yet, so nobody has to choose.
-    }
     float bestDistance = CLOSE_UNITS;
     for (std::size_t i = 0; i < FIND_COUNT; ++i)
     {
@@ -109,14 +100,15 @@ namespace Game
   std::string_view SalvageCallout(const BattleSnapshot& _state) noexcept
   {
     constexpr float NEAR_HOME_UNITS = 320.0F;
+    constexpr float CLOSE_UNITS = 150.0F;
     constexpr float START_SECONDS = 6.0F;
     if (!HasSalvage(_state.scenario))
     {
       return {};
     }
     const std::uint8_t holdCount = _state.ship.holdCount;
-    const StoryStep step = StepOf(_state.story);
-    const bool isAtWreck = DistanceBetween(_state.ship.flight.position, PlaceFromShip(_state, WRECK_PLACE)) < NEAR_HOME_UNITS;
+    const float toWreckUnits = DistanceBetween(_state.ship.flight.position, PlaceFromShip(_state, WRECK_PLACE));
+    const bool isAtWreck = toWreckUnits < NEAR_HOME_UNITS;
     if (holdCount > 0)
     {
       if (DistanceBetween(_state.ship.flight.position, PlaceFromShip(_state, DOCK_PLACE)) < NEAR_HOME_UNITS)
@@ -137,17 +129,9 @@ namespace Game
       return TextOf(WARNINGS[holdCount - 1U]);
     }
     const bool isUntouched = std::ranges::all_of(_state.finds, [](const Find& _find) { return _find.state == FindState::Floating; });
-    if (isAtWreck && step == StoryStep::BringBreaker)
-    {
-      return TextOf(TextId::CalloutLightFirst);
-    }
-    if (isUntouched && isAtWreck && (step == StoryStep::LookAround || step == StoryStep::FirstRaider))
-    {
-      return TextOf(TextId::CalloutTouchCallsRaider);
-    }
     if (isUntouched && isAtWreck)
     {
-      return TextOf(TextId::CalloutSixThings);
+      return TextOf(toWreckUnits < CLOSE_UNITS ? TextId::CalloutTouchCallsRaider : TextId::CalloutSixThings);
     }
     return _state.elapsedSeconds < START_SECONDS && std::ranges::any_of(_state.finds, IsOutside) ? TextOf(TextId::CalloutSignal)
                                                                                                  : std::string_view{};

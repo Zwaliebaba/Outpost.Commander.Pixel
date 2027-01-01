@@ -51,16 +51,6 @@ namespace Game
     return caller == CallerState::WithRenn || (isCallerShared && IsGiven());
   }
 
-  std::size_t ClueCount(const Story& _story) noexcept
-  {
-    std::size_t count = 0;
-    for (std::size_t i = 0; i < THING_COUNT; ++i)
-    {
-      count += _story.Knows(static_cast<Word>(i)) ? 1 : 0;
-    }
-    return count;
-  }
-
   StoryStep StepOf(const Story& _story) noexcept
   {
     // The light comes first, also for a story from before the breaker, when the caller could be given away in the dark.
@@ -77,17 +67,21 @@ namespace Game
     }
     if (_story.IsGiven())
     {
-      return StoryStep::Open;
-    }
-    if (ClueCount(_story) < THING_COUNT)
-    {
-      return StoryStep::LookAround;
+      return StoryStep::WithCaller;
     }
     if (_story.caller == CallerState::Aboard)
     {
       return StoryStep::GiveCaller;
     }
-    return _story.raiderCount == 0 ? StoryStep::FirstRaider : StoryStep::MoreRaiders;
+    if (_story.hasReadLog)
+    {
+      return StoryStep::Open;
+    }
+    if (!_story.Knows(Word::MadeBeds))
+    {
+      return StoryStep::SeeBeds;
+    }
+    return _story.raiderCount == 0 ? StoryStep::FirstRaider : StoryStep::ComeHome;
   }
 
   Parts WantOf(const Story& _story, Person _person) noexcept
@@ -141,9 +135,9 @@ namespace Game
     }
     return _story.power <= Power::Full && isSeenInLight && isAskedKnown && _story.lineCount <= LINE_COUNT &&
            _story.caller <= CallerState::WithRenn && (_story.power != Power::Dark || (_story.asked == Story{}.asked && !isGiven)) &&
-           _story.raiderCount <= RAIDERS_BEFORE_CALLER && (!hasTaken || _story.raiderCount == RAIDERS_BEFORE_CALLER) &&
-           hasTaken == _story.Knows(Word::Caller) && isGiven == _story.Knows(Word::FirstLine) && isGiven == (_story.lineCount > 0) &&
-           (_story.lineCount <= 1 || _story.IsHeard()) &&
+           _story.raiderCount <= MOST_RAIDERS && (!(hasTaken || _story.hasReadLog) || _story.raiderCount > 0) &&
+           (!_story.hasReadLog || _story.power == Power::Full) && hasTaken == _story.Knows(Word::Caller) &&
+           isGiven == _story.Knows(Word::FirstLine) && isGiven == (_story.lineCount > 0) && (_story.lineCount <= 1 || _story.IsHeard()) &&
            (!_story.isCallerShared || (isGiven && _story.power == Power::Full && _story.HasAsked(Person::Ines, Word::Coils))) &&
            (!_story.Knows(Word::Still) || (_story.power == Power::Full && _story.HasAsked(Person::Marrow, Word::Coils)));
   }

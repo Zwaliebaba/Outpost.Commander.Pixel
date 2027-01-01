@@ -216,8 +216,9 @@ namespace Game
     }
     if (StepOf(now) != StepOf(before))
     {
-      constexpr std::array<std::string_view, 8> STEPS{"arrive",           "find the breaker", "bring the breaker home", "look around",
-                                                      "the first Raider", "more Raiders",     "give the caller away",   "open"};
+      constexpr std::array<std::string_view, 9> STEPS{"arrive",       "find the breaker",     "bring the breaker home",
+                                                      "see the beds", "the first Raider",     "come home",
+                                                      "open",         "give the caller away", "with the caller"};
       Note(std::format("STEP     {}", STEPS[static_cast<std::size_t>(StepOf(now))]));
     }
     if (now.power != before.power)
@@ -236,7 +237,7 @@ namespace Game
     }
     if (now.raiderCount != before.raiderCount)
     {
-      Note(std::format("STORY    Raiders destroyed: {} of {}", now.raiderCount, RAIDERS_BEFORE_CALLER));
+      Note(std::format("STORY    Raiders destroyed: {} of {}", now.raiderCount, MOST_RAIDERS));
     }
     if (now.lineCount != before.lineCount)
     {

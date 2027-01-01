@@ -32,7 +32,7 @@ namespace GameLogicTests
       Story story;
       story.power = Power::Full;
       story.caller = _receiver;
-      story.raiderCount = RAIDERS_BEFORE_CALLER;
+      story.raiderCount = MOST_RAIDERS;
       story.lineCount = 1;
       LearnClues(story);
       story.Learn(Word::Caller);
@@ -118,31 +118,79 @@ namespace GameLogicTests
     TEST_METHOD(SomebodyWhoPlaysForTheFirstTimeGetsThroughTheWholeEvening)
     {
       constexpr std::uint32_t EVENING_COUNT = 20;
-      constexpr std::uint32_t LIMIT_SECONDS = 480;
+      constexpr std::uint32_t LIMIT_SECONDS = 300;
       std::uint32_t doneCount = 0;
+      int lossCount = 0;
       std::wstring report;
       for (std::uint32_t i = 0; i < EVENING_COUNT; ++i)
       {
         SoloStory game;
-        EveningPlayer player(i, i % 2 == 0 ? Person::Suri : Person::Renn, i % 4 >= 2);
-        const auto isDone = [](const BattleSnapshot& _s)
+        EveningPlayer player(i);
+        StoryStep last = StoryStep::Arrive;
+        bool wasLost = false;
+        const auto isDone = [&](const BattleSnapshot& _s)
         {
-          const bool isPeaceful = std::ranges::none_of(_s.finds, [](const Find& _f) { return _f.state >= FindState::Carried; });
-          const bool hasLight = _s.story.power == Power::Full;
-          Assert::IsTrue(hasLight || (isPeaceful && _s.story.words == 0 && !_s.isSeen)); // One thing at a time.
-          Assert::IsTrue(!_s.story.IsGiven() || ClueCount(_s.story) == THING_COUNT);
-          Assert::IsTrue(!_s.story.Knows(Word::Coils) || _s.story.IsGiven());
-          Assert::IsTrue(!isPeaceful || (!_s.isSeen && _s.marks.empty()) || _s.story.raiderCount > 0);
-          Assert::IsTrue(_s.story.caller == CallerState::Nowhere || _s.story.raiderCount == RAIDERS_BEFORE_CALLER);
-          return !_s.isDocked && _s.story.power == Power::Full && _s.story.lineCount > 0 &&
-                 std::ranges::all_of(_s.story.asked, [](std::uint8_t _asked) { return (_asked & 63) == 63; });
+          const StoryStep step = StepOf(_s.story);
+          Assert::IsTrue(step == last || static_cast<int>(step) == static_cast<int>(last) + 1); // No step is skipped, and none comes back.
+          last = step;
+          lossCount += _s.outcome == Outcome::Lost && !wasLost ? 1 : 0;
+          wasLost = _s.outcome == Outcome::Lost;
+          const bool isAlone = std::ranges::all_of(_s.contacts, [](const Contact& _c) { return _c.state == ContactState::Unknown; });
+          Assert::IsTrue(step >= StoryStep::FirstRaider || (isAlone && !_s.isSeen && _s.marks.empty())); // One thing at a time.
+          Assert::IsTrue(step == StoryStep::Open ||
+                         std::ranges::all_of(_s.finds, [](const Find& _f) { return _f.state == FindState::Unknown; }));
+          Assert::IsTrue(!_s.isDocked || step == StoryStep::SeeBeds || step == StoryStep::ComeHome);
+          Assert::IsTrue(_s.piles.empty() && _s.story.caller == CallerState::Nowhere);
+          Assert::IsTrue(std::ranges::count_if(_s.contacts, [](const Contact& _c) { return _c.state != ContactState::Unknown; }) <= 1);
+          return step == StoryStep::Open;
         };
         doneCount += game.PlayUntil(player, LIMIT_SECONDS, isDone) ? 1U : 0U;
         Assert::IsTrue(IsPossible(game.Story()));
         report += std::to_wstring(static_cast<int>(game.Snapshot().elapsedSeconds)) + L" ";
       }
+      report += L"lost " + std::to_wstring(lossCount);
       Logger::WriteMessage(report.c_str());
-      Assert::IsTrue(doneCount * 10 >= EVENING_COUNT * 9, report.c_str());
+      Assert::IsTrue(doneCount == EVENING_COUNT && lossCount * 10 <= static_cast<int>(EVENING_COUNT), report.c_str());
+    }
+
+    TEST_METHOD(WhoeverOnlyPressesAttackAndTurnsToItDestroysTheFirstRaider)
+    {
+      Story story;
+      story.power = Power::Full;
+      story.Learn(Word::MadeBeds);
+      SoloStory game(story);
+      bool isComing = false;
+      for (std::uint32_t i = 0; i < 90 * SECOND && StepOf(game.Story()) == StoryStep::FirstRaider; ++i)
+      {
+        const BattleSnapshot state = game.Snapshot();
+        Assert::IsTrue(state.outcome != Outcome::Lost);
+        isComing = isComing || state.contacts[0].state == ContactState::Seen;
+        Assert::IsTrue(isComing || i < 15 * SECOND); // Nobody has to look for it.
+        BattleCommand command{.input = {}, .aimPosition = {}, .fire = true};
+        command.targetIndex = 0;
+        command.aimPosition = state.contacts[0].position;
+        game.Step(command);
+      }
+      Assert::IsTrue(StepOf(game.Story()) == StoryStep::ComeHome);
+    }
+
+    TEST_METHOD(ALostShipDoesNotEndTheFirstFight)
+    {
+      Story story;
+      story.power = Power::Full;
+      story.Learn(Word::MadeBeds);
+      SoloStory game(story);
+      const BattleCommand idle{.input = {}, .aimPosition = {100.0F, 0.0F}};
+      game.Hold(6.0F, {.input = {.thrust = true}, .aimPosition = {400.0F, -400.0F}}); // At the dock the crew repairs faster than it shoots.
+      bool isLost = false;
+      for (int i = 0; i < 240 && !isLost; ++i)
+      {
+        game.Hold(1.0F, idle);
+        isLost = game.Snapshot().outcome == Outcome::Lost;
+      }
+      Assert::IsTrue(isLost && StepOf(game.Story()) == StoryStep::FirstRaider);
+      EveningPlayer player(2);
+      Assert::IsTrue(game.PlayUntil(player, 120, [](const BattleSnapshot& _s) { return StepOf(_s.story) == StoryStep::Open; }));
     }
 
     TEST_METHOD(SomebodyWhoPlaysOnBringsInesAndMarrowWhatTheyWant)
@@ -153,7 +201,8 @@ namespace GameLogicTests
       std::wstring report;
       for (std::uint32_t i = 0; i < PLAYER_COUNT; ++i)
       {
-        SoloStory game;
+        const CallerState receiver = i % 2 == 0 ? CallerState::WithSuri : CallerState::WithRenn;
+        SoloStory game(StoryAfterGiving(receiver));
         EveningPlayer player(i, i % 2 == 0 ? Person::Suri : Person::Renn);
         std::uint32_t ticks = 0;
         std::uint32_t firstTicks = 0;
@@ -184,14 +233,10 @@ namespace GameLogicTests
       SoloStory game;
       const float arrivalUnits = DistanceBetween(game.Snapshot().ship.flight.position, DOCK_PLACE);
       Assert::IsTrue(arrivalUnits > 300.0F && arrivalUnits < 600.0F);
-      EveningPlayer player(3, Person::Suri);
-      Assert::IsTrue(game.PlayUntil(player, 40,
-                                    [](const BattleSnapshot& _s)
-                                    {
-                                      Assert::IsTrue(!_s.isSeen && _s.marks.empty());
-                                      Assert::AreEqual(_s.isDocked, _s.story.power == Power::Emergency);
-                                      return _s.isDocked;
-                                    }));
+      EveningPlayer player(3);
+      Assert::IsTrue(game.PlayUntil(player, 40, [](const BattleSnapshot& _s) { return _s.story.power == Power::Emergency; }));
+      game.Hold(3.0F, HOLD_F); // In red light there is nothing to see inside.
+      Assert::IsFalse(game.Snapshot().isDocked);
       // Whoever was here before starts at the dock.
       Story known;
       known.power = Power::Full;
@@ -200,26 +245,22 @@ namespace GameLogicTests
 
     TEST_METHOD(TheBreakerFromTheWreckBringsTheLightBack)
     {
-      SoloStory game;
-      EveningPlayer player(3, Person::Suri);
-      Assert::IsTrue(game.PlayUntil(player, 40, IsDocked));
-      game.Do(StoryAction::Look, {}, Word::MadeBeds); // It is dark in there.
-      game.Do(StoryAction::Repair);                   // With what?
-      Assert::IsTrue(game.Story().words == 0 && game.Story().power == Power::Emergency);
-      game.Do(StoryAction::Look, {}, Word::Fire); // In red light soot is only a dark wall.
-      Assert::IsTrue(game.Story().words == 0);
+      Story dark;
+      dark.power = Power::Emergency;
+      SoloStory game(dark);
+      EveningPlayer player(3);
       const auto isTaken = [](const BattleSnapshot& _s) { return _s.story.power == Power::BreakerAboard; };
       Assert::IsTrue(game.PlayUntil(player, 60, isTaken));
       // It takes no room, calls nobody, and is still there with the next ship.
       Assert::IsTrue(game.Snapshot().ship.holdCount == 0);
       Assert::IsTrue(std::ranges::all_of(game.Snapshot().contacts, [](const Contact& _c) { return _c.state == ContactState::Unknown; }));
       SoloStory next(game.Story());
-      Assert::AreEqual(0.0F, DistanceBetween(next.Snapshot().ship.flight.position, DOCK_PLACE), 0.01F);
       Assert::IsTrue(next.PlayUntil(player, 10, IsDocked));
-      Assert::IsTrue(isTaken(next.Snapshot()));
-      next.Do(StoryAction::Repair);
-      next.Do(StoryAction::Look, {}, Word::MadeBeds);
-      Assert::IsTrue(next.Story().power == Power::Full && next.Story().Knows(Word::MadeBeds));
+      Assert::IsTrue(next.Story().power == Power::Full && StepOf(next.Story()) == StoryStep::SeeBeds);
+      next.Do(StoryAction::GoOn);
+      Assert::IsTrue(!next.Snapshot().isDocked && StepOf(next.Story()) == StoryStep::FirstRaider);
+      next.Do(StoryAction::GoOn); // Outside there is nothing to see like that.
+      Assert::IsTrue(StepOf(next.Story()) == StoryStep::FirstRaider);
     }
 
     TEST_METHOD(WithoutLightTheWreckKeepsItsFindsAndNobodyComes)
@@ -246,12 +287,17 @@ namespace GameLogicTests
       {
         story.power = power;
         const BattleSnapshot state = reachesForScanner(story);
-        Assert::IsTrue(state.ship.holdCount == 0 && state.finds[0].state == FindState::Floating && isAlone(state));
+        Assert::IsTrue(state.ship.holdCount == 0 && state.finds[0].state == FindState::Unknown && isAlone(state));
         // Somebody who owns everything from an earlier story starts over in peace as well.
         Assert::IsTrue(isAlone(reachesForScanner(story, {.stored = FindSet::FromBits(0b111111), .fitted = {}})));
       }
       story.power = Power::Full;
-      Assert::IsTrue(reachesForScanner(story).finds[0].state != FindState::Floating);
+      Assert::IsTrue(reachesForScanner(story).ship.holdCount == 0); // Forty beds come first.
+      story.Learn(Word::MadeBeds);
+      story.raiderCount = 1;
+      Assert::IsTrue(reachesForScanner(story).ship.holdCount == 0); // And what Commander Halden wrote.
+      story.hasReadLog = true;
+      Assert::IsTrue(reachesForScanner(story).finds[0].state != FindState::Unknown);
     }
 
     TEST_METHOD(TheBreakerLiesFreeAndOutOfReachOfEveryFind)
@@ -303,27 +349,19 @@ namespace GameLogicTests
 
     TEST_METHOD(TheCallerOnBoardIsNeverLost)
     {
-      // From before the four things had to come first.
       Story taken;
       taken.power = Power::Full;
-      taken.raiderCount = RAIDERS_BEFORE_CALLER;
+      taken.raiderCount = MOST_RAIDERS;
       taken.caller = CallerState::Aboard;
       taken.Learn(Word::Caller);
       SoloStory game(taken);
-      EveningPlayer player(5, Person::Suri, true);
+      EveningPlayer player(5);
       // Somebody who lies still in the open until the ship is lost, or for two minutes.
       game.Hold(120.0F, {.input = {}, .aimPosition = {}, .restart = false});
       game.Step({.input = {}, .aimPosition = {}, .restart = true});
       Assert::IsTrue(HasCaller(game.Snapshot()));
       // Only Suri and Renn know what to do with it.
       Assert::IsTrue(game.PlayUntil(player, 120, IsDocked));
-      game.Do(StoryAction::Give, Person::Suri); // First the four things in the rooms.
-      Assert::IsTrue(HasCaller(game.Snapshot()) && ClueCount(game.Story()) == 0);
-      for (std::size_t i = 0; i < THING_COUNT; ++i)
-      {
-        Assert::IsTrue(StepOf(game.Story()) == StoryStep::LookAround);
-        game.Do(StoryAction::Look, {}, static_cast<Word>(i));
-      }
       Assert::IsTrue(StepOf(game.Story()) == StoryStep::GiveCaller);
       game.Do(StoryAction::Give, Person::Ines);
       Assert::IsTrue(HasCaller(game.Snapshot()));
@@ -382,31 +420,38 @@ namespace GameLogicTests
 
     TEST_METHOD(AfterTheLastRaiderTheStationIsStillThere)
     {
-      Story known;
-      known.power = Power::Full;
-      SoloStory game(known);
+      SoloStory game(StoryAfterTheEvening());
       SalvagePilot pilot{FindKind::Scanner, FindKind::Radiator, FindKind::Afterburner}; // All three Raiders come.
       Assert::IsTrue(game.PlayUntil(pilot, 420, [](const BattleSnapshot& _s) { return _s.outcome == Outcome::Won; }));
-      EveningPlayer player(2, Person::Renn);
-      const auto isGiven = [](const BattleSnapshot& _s) { return _s.story.caller == CallerState::WithRenn && !_s.isDocked; };
-      Assert::IsTrue(game.PlayUntil(player, 120, isGiven));
-      Assert::IsTrue(game.Snapshot().outcome == Outcome::Won);
+      Assert::IsTrue(game.Snapshot().piles.empty() && game.Story().caller == CallerState::Nowhere); // Nobody has a use for those yet.
+      game.Do(StoryAction::Leave);
+      Newcomer homing(2, 0.4F, false);
+      for (std::uint32_t i = 0; i < 60 * SECOND && !game.Snapshot().isDocked; ++i)
+      {
+        const ShipState ship = game.Snapshot().ship.flight;
+        BattleCommand command;
+        command.work = DistanceBetween(ship.position, DOCK_PLACE) < 20.0F;
+        homing.Fly(command, ship, DOCK_PLACE, command.work, game.Rocks());
+        game.Step(command);
+      }
+      Assert::IsTrue(game.Snapshot().isDocked && game.Snapshot().outcome == Outcome::Won);
     }
 
-    TEST_METHOD(TheThirdRaiderLeavesTheCallerAndTheNextOneAgainWhenItFloatedAway)
+    TEST_METHOD(ACallerThatFloatsAwayCanBeLeftAgain)
     {
       StoryRun run;
-      run.DestroyRaider({1.0F, 2.0F});
-      run.BeginRound(); // They count over all rounds.
-      run.DestroyRaider({3.0F, 4.0F});
-      Assert::IsTrue(run.Known().caller == CallerState::Nowhere && run.Known().raiderCount == 2);
-      run.DestroyRaider({10.0F, 20.0F});
-      run.DestroyRaider({500.0F, 500.0F}); // There is only one caller.
+      run.LeaveCaller({10.0F, 20.0F});
+      run.LeaveCaller({500.0F, 500.0F}); // There is only one caller.
       Assert::AreEqual(20.0F, run.CallerPlace().y);
       run.BeginRound();
       Assert::IsTrue(run.Known().caller == CallerState::Nowhere);
-      run.DestroyRaider({30.0F, 40.0F});
+      run.LeaveCaller({30.0F, 40.0F});
       Assert::IsTrue(run.Known().caller == CallerState::Floating);
+      for (int i = 0; i < 5; ++i)
+      {
+        run.DestroyRaider();
+      }
+      Assert::IsTrue(run.Known().raiderCount == MOST_RAIDERS);
     }
 
     TEST_METHOD(SuriHearsEachRaiderOnceInARoundAndOnlyWithTheCaller)

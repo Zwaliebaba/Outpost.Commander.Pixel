@@ -16,7 +16,8 @@ namespace Game
   namespace
   {
 
-    constexpr std::uint8_t TEXT_VERSION = 4;
+    constexpr std::uint8_t TEXT_VERSION = 5;
+    constexpr std::uint8_t VERSION_WITHOUT_LOG = 4;     // Nobody could read what Commander Halden wrote.
     constexpr std::uint8_t VERSION_WITHOUT_COUNT = 3;   // The first Raider left the caller.
     constexpr std::uint8_t VERSION_WITHOUT_PARTS = 2;   // Nobody could have given any yet.
     constexpr std::uint8_t VERSION_WITHOUT_BREAKER = 1; // The generator was all it took, so whoever started it keeps the light.
@@ -41,10 +42,11 @@ namespace Game
 
   std::string WriteStoryText(const Story& _story)
   {
-    std::string text = std::format("{{\n  \"version\": {},\n  \"power\": {},\n  \"caller\": {},\n  \"lineCount\": {},\n  \"words\": {},\n  "
-                                   "\"isCallerShared\": {},\n  \"raiderCount\": {}",
-                                   TEXT_VERSION, static_cast<int>(_story.power), static_cast<int>(_story.caller), _story.lineCount,
-                                   _story.words, static_cast<int>(_story.isCallerShared), _story.raiderCount);
+    std::string text =
+      std::format("{{\n  \"version\": {},\n  \"power\": {},\n  \"caller\": {},\n  \"lineCount\": {},\n  \"words\": {},\n  "
+                  "\"isCallerShared\": {},\n  \"raiderCount\": {},\n  \"hasReadLog\": {}",
+                  TEXT_VERSION, static_cast<int>(_story.power), static_cast<int>(_story.caller), _story.lineCount, _story.words,
+                  static_cast<int>(_story.isCallerShared), _story.raiderCount, static_cast<int>(_story.hasReadLog));
     for (std::size_t i = 0; i < PERSON_COUNT; ++i)
     {
       text += std::format(",\n  \"{}\": {}", ASKED_NAMES[i], _story.asked[i]);
@@ -80,8 +82,9 @@ namespace Game
       }
       else
       {
-        story.raiderCount = story.caller >= CallerState::Aboard ? RAIDERS_BEFORE_CALLER : std::uint8_t{0};
+        story.raiderCount = story.caller >= CallerState::Aboard ? MOST_RAIDERS : std::uint8_t{0};
       }
+      story.hasReadLog = version > VERSION_WITHOUT_LOG ? NumberOf(whole, "hasReadLog") != 0 : story.IsGiven();
       story.lineCount = NumberOf(whole, "lineCount");
       story.words = NumberOf(whole, "words");
       for (std::size_t i = 0; i < PERSON_COUNT; ++i)

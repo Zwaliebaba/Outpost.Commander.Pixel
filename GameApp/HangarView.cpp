@@ -134,7 +134,8 @@ namespace Game
     {
       m_isOpen = false;
     }
-    else if (hasUnloaded && StepOf(_state.story) == StoryStep::Open) // On the first evening the story comes first.
+    else if (hasUnloaded && StepOf(_state.story) >= StoryStep::Open &&
+             StepOf(_state.story) != StoryStep::GiveCaller) // The story comes first.
     {
       Open();
     }
