@@ -13,6 +13,9 @@
     <Filter Include="Project Files">
       <UniqueIdentifier>{81784B43-0E08-5059-B78A-F95BB55F45F5}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Interface">
+      <UniqueIdentifier>{A2C4D7E1-63B8-4F0E-8E15-7C9B30D6F218}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="SceneRenderTests.cpp">
@@ -21,6 +24,9 @@
     <ClInclude Include="FrameCapture.h">
       <Filter>Rendering</Filter>
     </ClInclude>
+    <ClCompile Include="CanvasTests.cpp">
+      <Filter>Interface</Filter>
+    </ClCompile>
     <ClCompile Include="ImageTests.cpp">
       <Filter>Images</Filter>
     </ClCompile>

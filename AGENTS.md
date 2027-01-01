@@ -97,41 +97,41 @@ In a header, `using namespace` at file scope leaks into every translation unit t
 namespace Neuron
 {
 
-// R3: constant → UPPER_CASE. R6: the unit is in the name.
-inline constexpr std::uint32_t SCENE_WIDTH_PIXELS = 640;
-inline constexpr std::uint32_t SCENE_HEIGHT_PIXELS = 360;
+  // R3: constant → UPPER_CASE. R6: the unit is in the name.
+  inline constexpr std::uint32_t SCENE_WIDTH_PIXELS = 640;
+  inline constexpr std::uint32_t SCENE_HEIGHT_PIXELS = 360;
 
-// Enumerator → PascalCase, unlike the constants above.
-enum class TargetFault : std::uint8_t
-{
-  DeviceRemoved,
-  BadFormat,
-  OutOfVideoMemory
-};
-
-/// The 640x360 colour framebuffer the game draws into, and the depth buffer that goes with it.
-/// R2: no prefix on the type. R8: private state carries m_.
-class SceneTarget
-{
-public:
-  struct Desc                                            // R8: aggregate → plain fields
+  // Enumerator → PascalCase, unlike the constants above.
+  enum class TargetFault : std::uint8_t
   {
-    std::uint32_t widthPixels;                           // R6: unit in the name
-    std::uint32_t heightPixels;
-    DXGI_FORMAT colorFormat;                             // R4: SDK spelling kept as-is
+    DeviceRemoved,
+    BadFormat,
+    OutOfVideoMemory
   };
 
-  [[nodiscard]] static bool Create(ID3D12Device* _device,        // R1: _ on parameters
-                                   const Desc& _desc,
-                                   SceneTarget& _outTarget) noexcept;
+  /// The 640x360 colour framebuffer the game draws into, and the depth buffer that goes with it.
+  /// R2: no prefix on the type. R8: private state carries m_.
+  class SceneTarget
+  {
+  public:
+    struct Desc                                            // R8: aggregate → plain fields
+    {
+      std::uint32_t widthPixels;                           // R6: unit in the name
+      std::uint32_t heightPixels;
+      DXGI_FORMAT colorFormat;                             // R4: SDK spelling kept as-is
+    };
 
-  [[nodiscard]] std::uint32_t WidthPixels() const noexcept { return m_widthPixels; }
+    [[nodiscard]] static bool Create(ID3D12Device* _device,        // R1: _ on parameters
+                                     const Desc& _desc,
+                                     SceneTarget& _outTarget) noexcept;
 
-private:
-  ID3D12Resource* m_depthTarget = nullptr;
-  std::uint32_t m_widthPixels = 0;
-  bool m_deviceRemoved = false;
-};
+    [[nodiscard]] std::uint32_t WidthPixels() const noexcept { return m_widthPixels; }
+
+  private:
+    ID3D12Resource* m_depthTarget = nullptr;
+    std::uint32_t m_widthPixels = 0;
+    bool m_deviceRemoved = false;
+  };
 
 } // namespace Neuron
 ```
@@ -232,7 +232,7 @@ python Build\RunClangTidy.py          # needs a Developer PowerShell (INCLUDE mu
 
 ## 4. Layout and formatting
 
-[`.clang-format`](.clang-format) is the authority for C++ layout: 2-space indent, 140 columns, Allman braces, pointer and reference bound left, includes never reordered. [`.editorconfig`](.editorconfig) covers everything clang-format does not — CRLF, UTF-8, final newline, trailing whitespace, and the non-C++ formats — and repeats the two numbers an editor needs before the first save.
+[`.clang-format`](.clang-format) is the authority for C++ layout: 2-space indent, 140 columns, Allman braces, the contents of a namespace indented like any other block, pointer and reference bound left, includes never reordered. [`.editorconfig`](.editorconfig) covers everything clang-format does not — CRLF, UTF-8, final newline, trailing whitespace, and the non-C++ formats — and repeats the two numbers an editor needs before the first save.
 
 **This tree is formatted, and CI keeps it that way.** A whole-tree format check here is a no-op. Format what you write; if the check fires, run `--fix` and commit the result rather than arguing with it.
 
@@ -249,7 +249,7 @@ python Build\RunClangTidy.py          # needs a Developer PowerShell (INCLUDE mu
 
 **COM is C++/WinRT, and WRL is not used** ([ADR-022](Design/ADR/ADR-022-cppwinrt.md)). Include `<winrt/base.h>`, after `framework.h`. A COM object is held by `winrt::com_ptr`: `put()` for a function that fills it, `get()` for one that takes it, `as()` for another interface. A call that must succeed goes through `winrt::check_hresult`; do not write a wrapper around it. A call that may fail is tested with `FAILED` or `SUCCEEDED`. **`winrt::hresult_error` is not a `std::exception`**, so a handler for both needs two `catch` blocks. The one exception is `QuicLink.cpp`: MsQuic and its certificate are not COM, and the player reads the sentence that goes with each failure there.
 
-How the renderer gets there — passes, render targets, scaling and filtering, what happens on a display that is not a whole multiple, window style — is in [ADR-002](Design/ADR/ADR-002-rendering-and-scaling.md). Text comes in two alphabets, a large and a small one ([ADR-010](Design/ADR/ADR-010-two-alphabets.md)). **Textures are DDS files**, uncompressed, one per object; an object holds material, light and normal, and the shader picks the color from the palette ([ADR-008](Design/ADR/ADR-008-surface-sprites.md)).
+How the renderer gets there — passes, render targets, scaling and filtering, what happens on a display that is not a whole multiple, window style — is in [ADR-002](Design/ADR/ADR-002-rendering-and-scaling.md). Text comes in two alphabets, a large and a small one ([ADR-010](Design/ADR/ADR-010-two-alphabets.md)). What several screens draw alike, such as a panel, a row or a button, comes from `Controls.h` in `NeuronClient` ([ADR-024](Design/ADR/ADR-024-canvas.md)). **Textures are DDS files**, uncompressed, one per object; an object holds material, light and normal, and the shader picks the color from the palette ([ADR-008](Design/ADR/ADR-008-surface-sprites.md)).
 
 **R13 — Math is DirectXMath, used directly.** No vector, matrix or angle types of our own, and no wrapper around `XMVECTOR`: not a class, not an alias, not overloaded operators. Store `XMFLOAT2`, `XMFLOAT3`, `XMINT2` and the like in structures and members; load into `XMVECTOR` to compute, and store the result. A function that takes vectors uses `XM_CALLCONV` with `FXMVECTOR` parameters. Free functions that compute something about the game, such as the isometric view, are fine. A `.cpp` that uses it more than four times opens it with `using namespace DirectX;` (R10).
 

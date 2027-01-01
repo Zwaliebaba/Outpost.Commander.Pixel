@@ -13,155 +13,155 @@
 namespace Game
 {
 
-using Neuron::JsonMember;
-using Neuron::JsonValue;
+  using Neuron::JsonMember;
+  using Neuron::JsonValue;
 
-namespace
-{
-
-constexpr double TEXT_VERSION = 1.0;
-
-/// The number of this name in an object. Throws when it is not there.
-double NumberOf(const JsonValue& _object, std::string_view _name)
-{
-  if (const auto* members = _object.As<std::vector<JsonMember>>())
+  namespace
   {
-    const auto member = std::ranges::find(*members, _name, &JsonMember::name);
-    if (member != members->end() && member->value.As<double>() != nullptr)
+
+    constexpr double TEXT_VERSION = 1.0;
+
+    /// The number of this name in an object. Throws when it is not there.
+    double NumberOf(const JsonValue& _object, std::string_view _name)
     {
-      return *member->value.As<double>();
+      if (const auto* members = _object.As<std::vector<JsonMember>>())
+      {
+        const auto member = std::ranges::find(*members, _name, &JsonMember::name);
+        if (member != members->end() && member->value.As<double>() != nullptr)
+        {
+          return *member->value.As<double>();
+        }
+      }
+      throw std::runtime_error(std::format("The number {} is missing.", _name));
     }
-  }
-  throw std::runtime_error(std::format("The number {} is missing.", _name));
-}
 
-/// Null when it is not there.
-const JsonValue* FindIn(const JsonValue& _object, std::string_view _name) noexcept
-{
-  if (const auto* members = _object.As<std::vector<JsonMember>>())
-  {
-    const auto member = std::ranges::find(*members, _name, &JsonMember::name);
-    return member != members->end() ? &member->value : nullptr;
-  }
-  return nullptr;
-}
-
-const JsonValue& ObjectOf(const JsonValue& _object, std::string_view _name)
-{
-  if (const JsonValue* value = FindIn(_object, _name))
-  {
-    return *value;
-  }
-  throw std::runtime_error(std::format("{} is missing.", _name));
-}
-
-/// Throws when it is not a whole number from 0 to 255.
-std::uint8_t WholeNumberOf(const JsonValue& _object, std::string_view _name)
-{
-  const double value = NumberOf(_object, _name);
-  if (value < 0.0 || value > std::numeric_limits<std::uint8_t>::max() || value != std::floor(value))
-  {
-    throw std::runtime_error(std::format("{} is not possible.", _name));
-  }
-  return static_cast<std::uint8_t>(value);
-}
-
-constexpr std::string_view STORED = "in storage";
-constexpr std::string_view FITTED = "on the ship";
-
-/// Throws when it says something that is neither. A find without a line is not there yet.
-Belongings BelongingsOf(const JsonValue& _finds)
-{
-  Belongings belongings;
-  for (std::size_t i = 0; i < FIND_COUNT; ++i)
-  {
-    const auto kind = static_cast<FindKind>(i);
-    const JsonValue* value = FindIn(_finds, TextOf(kind).name);
-    if (value == nullptr)
+    /// Null when it is not there.
+    const JsonValue* FindIn(const JsonValue& _object, std::string_view _name) noexcept
     {
-      continue;
+      if (const auto* members = _object.As<std::vector<JsonMember>>())
+      {
+        const auto member = std::ranges::find(*members, _name, &JsonMember::name);
+        return member != members->end() ? &member->value : nullptr;
+      }
+      return nullptr;
     }
-    const std::string* place = value->As<std::string>();
-    if (place == nullptr || (*place != STORED && *place != FITTED))
-    {
-      throw std::runtime_error(std::format("The place of {} is not possible.", TextOf(kind).name));
-    }
-    (*place == STORED ? belongings.stored : belongings.fitted).Add(kind);
-  }
-  return belongings;
-}
 
-} // namespace
-
-std::string WriteCommanderText(const CommanderRecord& _record)
-{
-  const Progress& progress = _record.progress;
-  std::string text = std::format("{{\n  \"version\": {},\n  \"level\": {},\n  \"experience\": {},\n  \"skills\": {{", TEXT_VERSION,
-                                 progress.level, progress.experience);
-  for (std::size_t i = 0; i < SKILL_COUNT; ++i)
-  {
-    const SkillProgress& skill = progress.skills[i];
-    text += std::format("{}\n    \"{}\": {{ \"points\": {}, \"practice\": {} }}", i == 0 ? "" : ",", TextOf(static_cast<Skill>(i)).name,
-                        skill.points, skill.practice);
-  }
-  text += "\n  },\n  \"finds\": {";
-  std::string_view separator;
-  for (std::size_t i = 0; i < FIND_COUNT; ++i)
-  {
-    const auto kind = static_cast<FindKind>(i);
-    if (_record.belongings.stored.Has(kind) || _record.belongings.fitted.Has(kind))
+    const JsonValue& ObjectOf(const JsonValue& _object, std::string_view _name)
     {
-      text += std::format("{}\n    \"{}\": \"{}\"", separator, TextOf(kind).name, _record.belongings.fitted.Has(kind) ? FITTED : STORED);
-      separator = ",";
+      if (const JsonValue* value = FindIn(_object, _name))
+      {
+        return *value;
+      }
+      throw std::runtime_error(std::format("{} is missing.", _name));
     }
-  }
-  text += "\n  },\n  \"parts\": {";
-  separator = {};
-  for (std::size_t i = 0; i < PART_COUNT; ++i)
-  {
-    const auto kind = static_cast<PartKind>(i);
-    text += std::format("{}\n    \"{}\": {}", separator, NameOf(kind), _record.belongings.parts.Of(kind));
-    separator = ",";
-  }
-  return text + "\n  }\n}\n";
-}
 
-std::optional<CommanderRecord> ReadCommanderText(std::string_view _text)
-{
-  try
-  {
-    const JsonValue whole = Neuron::ParseJson(_text);
-    if (NumberOf(whole, "version") != TEXT_VERSION)
+    /// Throws when it is not a whole number from 0 to 255.
+    std::uint8_t WholeNumberOf(const JsonValue& _object, std::string_view _name)
     {
-      return std::nullopt;
+      const double value = NumberOf(_object, _name);
+      if (value < 0.0 || value > std::numeric_limits<std::uint8_t>::max() || value != std::floor(value))
+      {
+        throw std::runtime_error(std::format("{} is not possible.", _name));
+      }
+      return static_cast<std::uint8_t>(value);
     }
-    CommanderRecord record;
-    Progress& progress = record.progress;
-    progress.level = WholeNumberOf(whole, "level");
-    progress.experience = static_cast<float>(NumberOf(whole, "experience"));
-    const JsonValue& skills = ObjectOf(whole, "skills");
+
+    constexpr std::string_view STORED = "in storage";
+    constexpr std::string_view FITTED = "on the ship";
+
+    /// Throws when it says something that is neither. A find without a line is not there yet.
+    Belongings BelongingsOf(const JsonValue& _finds)
+    {
+      Belongings belongings;
+      for (std::size_t i = 0; i < FIND_COUNT; ++i)
+      {
+        const auto kind = static_cast<FindKind>(i);
+        const JsonValue* value = FindIn(_finds, TextOf(kind).name);
+        if (value == nullptr)
+        {
+          continue;
+        }
+        const std::string* place = value->As<std::string>();
+        if (place == nullptr || (*place != STORED && *place != FITTED))
+        {
+          throw std::runtime_error(std::format("The place of {} is not possible.", TextOf(kind).name));
+        }
+        (*place == STORED ? belongings.stored : belongings.fitted).Add(kind);
+      }
+      return belongings;
+    }
+
+  } // namespace
+
+  std::string WriteCommanderText(const CommanderRecord& _record)
+  {
+    const Progress& progress = _record.progress;
+    std::string text = std::format("{{\n  \"version\": {},\n  \"level\": {},\n  \"experience\": {},\n  \"skills\": {{", TEXT_VERSION,
+                                   progress.level, progress.experience);
     for (std::size_t i = 0; i < SKILL_COUNT; ++i)
     {
-      const JsonValue& skill = ObjectOf(skills, TextOf(static_cast<Skill>(i)).name);
-      progress.skills[i] = {.points = WholeNumberOf(skill, "points"), .practice = static_cast<float>(NumberOf(skill, "practice"))};
+      const SkillProgress& skill = progress.skills[i];
+      text += std::format("{}\n    \"{}\": {{ \"points\": {}, \"practice\": {} }}", i == 0 ? "" : ",", TextOf(static_cast<Skill>(i)).name,
+                          skill.points, skill.practice);
     }
-    if (const JsonValue* finds = FindIn(whole, "finds"))
+    text += "\n  },\n  \"finds\": {";
+    std::string_view separator;
+    for (std::size_t i = 0; i < FIND_COUNT; ++i)
     {
-      record.belongings = BelongingsOf(*finds);
-    }
-    if (const JsonValue* parts = FindIn(whole, "parts")) // Whoever played before there were any has none.
-    {
-      for (std::size_t i = 0; i < PART_COUNT; ++i)
+      const auto kind = static_cast<FindKind>(i);
+      if (_record.belongings.stored.Has(kind) || _record.belongings.fitted.Has(kind))
       {
-        record.belongings.parts.counts[i] = WholeNumberOf(*parts, NameOf(static_cast<PartKind>(i)));
+        text += std::format("{}\n    \"{}\": \"{}\"", separator, TextOf(kind).name, _record.belongings.fitted.Has(kind) ? FITTED : STORED);
+        separator = ",";
       }
     }
-    return IsPossible(progress) && IsPossible(record.belongings) ? std::optional{record} : std::nullopt;
+    text += "\n  },\n  \"parts\": {";
+    separator = {};
+    for (std::size_t i = 0; i < PART_COUNT; ++i)
+    {
+      const auto kind = static_cast<PartKind>(i);
+      text += std::format("{}\n    \"{}\": {}", separator, NameOf(kind), _record.belongings.parts.Of(kind));
+      separator = ",";
+    }
+    return text + "\n  }\n}\n";
   }
-  catch (const std::runtime_error&)
+
+  std::optional<CommanderRecord> ReadCommanderText(std::string_view _text)
   {
-    return std::nullopt; // A person may have changed it, or the disk was full.
+    try
+    {
+      const JsonValue whole = Neuron::ParseJson(_text);
+      if (NumberOf(whole, "version") != TEXT_VERSION)
+      {
+        return std::nullopt;
+      }
+      CommanderRecord record;
+      Progress& progress = record.progress;
+      progress.level = WholeNumberOf(whole, "level");
+      progress.experience = static_cast<float>(NumberOf(whole, "experience"));
+      const JsonValue& skills = ObjectOf(whole, "skills");
+      for (std::size_t i = 0; i < SKILL_COUNT; ++i)
+      {
+        const JsonValue& skill = ObjectOf(skills, TextOf(static_cast<Skill>(i)).name);
+        progress.skills[i] = {.points = WholeNumberOf(skill, "points"), .practice = static_cast<float>(NumberOf(skill, "practice"))};
+      }
+      if (const JsonValue* finds = FindIn(whole, "finds"))
+      {
+        record.belongings = BelongingsOf(*finds);
+      }
+      if (const JsonValue* parts = FindIn(whole, "parts")) // Whoever played before there were any has none.
+      {
+        for (std::size_t i = 0; i < PART_COUNT; ++i)
+        {
+          record.belongings.parts.counts[i] = WholeNumberOf(*parts, NameOf(static_cast<PartKind>(i)));
+        }
+      }
+      return IsPossible(progress) && IsPossible(record.belongings) ? std::optional{record} : std::nullopt;
+    }
+    catch (const std::runtime_error&)
+    {
+      return std::nullopt; // A person may have changed it, or the disk was full.
+    }
   }
-}
 
 } // namespace Game

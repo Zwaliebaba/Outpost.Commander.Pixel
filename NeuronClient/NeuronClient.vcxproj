@@ -173,6 +173,9 @@
     <ClCompile Include="GraphicsHelpers.cpp" />
     <ClCompile Include="SceneTarget.cpp" />
     <ClCompile Include="SpriteRenderer.cpp" />
+    <ClCompile Include="Alphabet.cpp" />
+    <ClCompile Include="Canvas.cpp" />
+    <ClCompile Include="Controls.cpp" />
     <ClCompile Include="Presenter.cpp" />
     <ClCompile Include="Image.cpp" />
     <ClCompile Include="Window.cpp" />
@@ -188,6 +191,10 @@
     <ClInclude Include="SceneTarget.h" />
     <ClInclude Include="Sprite.h" />
     <ClInclude Include="SpriteRenderer.h" />
+    <ClInclude Include="Alphabet.h" />
+    <ClInclude Include="Canvas.h" />
+    <ClInclude Include="Controls.h" />
+    <ClInclude Include="ScreenArea.h" />
     <ClInclude Include="Light.h" />
     <ClInclude Include="Presenter.h" />
     <ClInclude Include="Image.h" />

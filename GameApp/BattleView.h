@@ -1,7 +1,7 @@
 #pragma once
 
 #include "BattleMessages.h"
-#include "Canvas.h"
+#include "GameCanvas.h"
 #include "GameTextures.h"
 #include "GrowthLines.h"
 #include "Light.h"
@@ -22,162 +22,162 @@
 namespace Game
 {
 
-/// Turns what the server last told into the list of sprites of one frame.
-class BattleView : private Canvas
-{
-public:
-  explicit BattleView(const GameTextures& _textures);
+  /// Turns what the server last told into the list of sprites of one frame.
+  class BattleView : private GameCanvas
+  {
+  public:
+    explicit BattleView(const GameTextures& _textures);
 
-  /// Moves the camera. Call once per frame, before Build.
-  void Follow(const BattleSnapshot& _state, const DirectX::XMINT2& _mousePixel, float _frameSeconds);
-  [[nodiscard]] std::span<const Neuron::Sprite> Build(const BattleSnapshot& _state, const DirectX::XMINT2& _mousePixel);
-  /// Native-scale in-game art inspection, including textures whose gameplay is still being built.
-  [[nodiscard]] std::span<const Neuron::Sprite> BuildArtPreview(TextureId _texture, std::uint32_t _slice, bool _lightsOn);
-  [[nodiscard]] std::span<const Neuron::Sprite> BuildArtLineup(bool _lightsOn);
-  /// What shines on the ships and rocks of the frame that Build made last.
-  [[nodiscard]] std::span<const Neuron::Light> Lights() const noexcept
-  {
-    return m_lights;
-  }
-  /// Lines about the connection, in the upper right corner.
-  void SetNotes(std::vector<std::string> _notes) noexcept;
-  /// Whether the attack is on, whether the mouse turns the ship, and what is selected. Call before Follow.
-  void SetHelm(bool _isAttacking, bool _isSteering, const Selection& _selection) noexcept;
-  /// What the crew has learned, over everything else. The fight goes on behind it.
-  void ShowSkills(bool _isShown) noexcept
-  {
-    m_showsSkills = _isShown;
-  }
-  /// What is in the locker, what is at home, and who wants something of it. The fight goes on beside it.
-  void ShowLocker(bool _isShown) noexcept
-  {
-    m_showsLocker = _isShown;
-  }
-  /// All keys at once. They are also on the screen before a round, except on the first evening.
-  void ShowKeys(bool _isShown) noexcept
-  {
-    m_showsKeys = _isShown;
-  }
-  /// Somebody wants to attack, and no Raider is known. That needs an answer too.
-  void SayNobodyIsThere() noexcept;
-  /// What a click on this pixel means: the place below it, or the place that an arrow at the edge points to. Call after Build.
-  [[nodiscard]] DirectX::XMFLOAT2 PlaceClicked(const DirectX::XMINT2& _scenePixel) const noexcept;
-  /// The place in the sector of the ship below a pixel of the scene. Call after Follow.
-  [[nodiscard]] DirectX::XMFLOAT2 WorldBelow(const DirectX::XMINT2& _scenePixel) const noexcept;
+    /// Moves the camera. Call once per frame, before Build.
+    void Follow(const BattleSnapshot& _state, const DirectX::XMINT2& _mousePixel, float _frameSeconds);
+    [[nodiscard]] std::span<const Neuron::Sprite> Build(const BattleSnapshot& _state, const DirectX::XMINT2& _mousePixel);
+    /// Native-scale in-game art inspection, including textures whose gameplay is still being built.
+    [[nodiscard]] std::span<const Neuron::Sprite> BuildArtPreview(TextureId _texture, std::uint32_t _slice, bool _lightsOn);
+    [[nodiscard]] std::span<const Neuron::Sprite> BuildArtLineup(bool _lightsOn);
+    /// What shines on the ships and rocks of the frame that Build made last.
+    [[nodiscard]] std::span<const Neuron::Light> Lights() const noexcept
+    {
+      return m_lights;
+    }
+    /// Lines about the connection, in the upper right corner.
+    void SetNotes(std::vector<std::string> _notes) noexcept;
+    /// Whether the attack is on, whether the mouse turns the ship, and what is selected. Call before Follow.
+    void SetHelm(bool _isAttacking, bool _isSteering, const Selection& _selection) noexcept;
+    /// What the crew has learned, over everything else. The fight goes on behind it.
+    void ShowSkills(bool _isShown) noexcept
+    {
+      m_showsSkills = _isShown;
+    }
+    /// What is in the locker, what is at home, and who wants something of it. The fight goes on beside it.
+    void ShowLocker(bool _isShown) noexcept
+    {
+      m_showsLocker = _isShown;
+    }
+    /// All keys at once. They are also on the screen before a round, except on the first evening.
+    void ShowKeys(bool _isShown) noexcept
+    {
+      m_showsKeys = _isShown;
+    }
+    /// Somebody wants to attack, and no Raider is known. That needs an answer too.
+    void SayNobodyIsThere() noexcept;
+    /// What a click on this pixel means: the place below it, or the place that an arrow at the edge points to. Call after Build.
+    [[nodiscard]] DirectX::XMFLOAT2 PlaceClicked(const DirectX::XMINT2& _scenePixel) const noexcept;
+    /// The place in the sector of the ship below a pixel of the scene. Call after Follow.
+    [[nodiscard]] DirectX::XMFLOAT2 WorldBelow(const DirectX::XMINT2& _scenePixel) const noexcept;
 
-private:
-  [[nodiscard]] DirectX::XMINT2 OnScreen(const DirectX::XMFLOAT2& _world) const noexcept;
-  void AddBackground();
-  void AddGrid(const DirectX::XMFLOAT2& _around);
-  void AddObjects(const BattleSnapshot& _state);
-  /// Where attacks are about to be.
-  void AddMarks(const BattleSnapshot& _state);
-  void AddQuad(const std::array<DirectX::XMINT2, 4>& _corners, Neuron::Tint _fill, Neuron::Tint _edge);
-  void AddShots(const BattleSnapshot& _state);
-  void AddLights(const BattleSnapshot& _state);
-  void AddLight(const DirectX::XMFLOAT2& _place, float _reachPixels, float _strength, Neuron::Tint _color);
-  /// Points at a place outside the picture, with its name. Returns true, and draws nothing, when the place is inside.
-  bool AddEdgeArrow(const DirectX::XMFLOAT2& _place, std::string_view _name, Neuron::Tint _tint);
-  void AddContact(const BattleSnapshot& _state, std::size_t _index);
-  /// The dock, the signal and the finds: their names, or arrows to them.
-  void AddPlaces(const BattleSnapshot& _state);
-  void AddDockLights(const BattleSnapshot& _state);
-  /// What is in the hold, below the task.
-  void AddHold(const BattleSnapshot& _state);
-  /// Decides what the panel of the locker says, and where it ends. Before anything that has to stay clear of it.
-  void PrepareLocker(const BattleSnapshot& _state);
-  void AddLocker();
-  /// How far to the side the focused scanner looks.
-  void AddScannerArc(const BattleSnapshot& _state);
-  /// What the key F does here, how far it is, and what the find in front of the ship is good for.
-  void AddWork(const BattleSnapshot& _state);
-  void AddShipBars(const BattleSnapshot& _state);
-  /// Below the ship, because that is where the commander looks: why the cannon is silent.
-  /// Notes the hits since the frame before, for the numbers that rise from whoever was hit.
-  void NoteHits(const BattleSnapshot& _state, float _frameSeconds);
-  void AddHitNumbers();
-  void AddSilence(const BattleSnapshot& _state);
-  /// An arrow to select things, or a crosshair while the mouse turns the ship.
-  void AddPointer(const DirectX::XMINT2& _pixel);
-  /// How far to the side the guns can fire, while the attack is on.
-  void AddGunArc(const BattleSnapshot& _state);
-  /// How sure a Raider is that it sees somebody.
-  void AddNotice(const Contact& _contact, const DirectX::XMINT2& _place, float _elapsedSeconds);
-  /// What the Raiders are preparing, what burns, and how well the gunner has aimed at the target.
-  void AddPreparations(const BattleSnapshot& _state);
-  /// Around what is selected, and the window that says what is known about it.
-  void AddSelected(const BattleSnapshot& _state);
-  void AddActionBar(const BattleSnapshot& _state);
-  void AddAbility(const BattleSnapshot& _state, Ability _ability, const DirectX::XMINT2& _topLeft);
-  void AddRing(const DirectX::XMINT2& _center, float _radiusPixels, float _fraction, Neuron::Tint _tint);
-  void AddCrew();
-  /// How far Suri is with the line that she listens to, around the ship.
-  void AddListening(const BattleSnapshot& _state);
-  /// The level, and what was learned just now.
-  void AddGrowth(const BattleSnapshot& _state);
-  /// The height at which what was learned begins. What points out of the picture stays above it.
-  [[nodiscard]] std::int32_t GrowthTop() const noexcept;
-  void AddSkills(const Progress& _progress);
-  void AddSkill(const Progress& _progress, Skill _skill, std::int32_t _top);
-  void AddFriendBars(const BattleSnapshot& _state);
-  void AddNotes();
-  void AddQuest(const BattleSnapshot& _state);
-  /// How to fight, as long as somebody has never done it.
-  void AddFirstFight(const BattleSnapshot& _state);
-  void AddMessage(const BattleSnapshot& _state);
+  private:
+    [[nodiscard]] DirectX::XMINT2 OnScreen(const DirectX::XMFLOAT2& _world) const noexcept;
+    void AddBackground();
+    void AddGrid(const DirectX::XMFLOAT2& _around);
+    void AddObjects(const BattleSnapshot& _state);
+    /// Where attacks are about to be.
+    void AddMarks(const BattleSnapshot& _state);
+    void AddQuad(const std::array<DirectX::XMINT2, 4>& _corners, Neuron::Tint _fill, Neuron::Tint _edge);
+    void AddShots(const BattleSnapshot& _state);
+    void AddLights(const BattleSnapshot& _state);
+    void AddLight(const DirectX::XMFLOAT2& _place, float _reachPixels, float _strength, Neuron::Tint _color);
+    /// Points at a place outside the picture, with its name. Returns true, and draws nothing, when the place is inside.
+    bool AddEdgeArrow(const DirectX::XMFLOAT2& _place, std::string_view _name, Neuron::Tint _tint);
+    void AddContact(const BattleSnapshot& _state, std::size_t _index);
+    /// The dock, the signal and the finds: their names, or arrows to them.
+    void AddPlaces(const BattleSnapshot& _state);
+    void AddDockLights(const BattleSnapshot& _state);
+    /// What is in the hold, below the task.
+    void AddHold(const BattleSnapshot& _state);
+    /// Decides what the panel of the locker says, and where it ends. Before anything that has to stay clear of it.
+    void PrepareLocker(const BattleSnapshot& _state);
+    void AddLocker();
+    /// How far to the side the focused scanner looks.
+    void AddScannerArc(const BattleSnapshot& _state);
+    /// What the key F does here, how far it is, and what the find in front of the ship is good for.
+    void AddWork(const BattleSnapshot& _state);
+    void AddShipBars(const BattleSnapshot& _state);
+    /// Below the ship, because that is where the commander looks: why the cannon is silent.
+    /// Notes the hits since the frame before, for the numbers that rise from whoever was hit.
+    void NoteHits(const BattleSnapshot& _state, float _frameSeconds);
+    void AddHitNumbers();
+    void AddSilence(const BattleSnapshot& _state);
+    /// An arrow to select things, or a crosshair while the mouse turns the ship.
+    void AddPointer(const DirectX::XMINT2& _pixel);
+    /// How far to the side the guns can fire, while the attack is on.
+    void AddGunArc(const BattleSnapshot& _state);
+    /// How sure a Raider is that it sees somebody.
+    void AddNotice(const Contact& _contact, const DirectX::XMINT2& _place, float _elapsedSeconds);
+    /// What the Raiders are preparing, what burns, and how well the gunner has aimed at the target.
+    void AddPreparations(const BattleSnapshot& _state);
+    /// Around what is selected, and the window that says what is known about it.
+    void AddSelected(const BattleSnapshot& _state);
+    void AddActionBar(const BattleSnapshot& _state);
+    void AddAbility(const BattleSnapshot& _state, Ability _ability, const DirectX::XMINT2& _topLeft);
+    void AddRing(const DirectX::XMINT2& _center, float _radiusPixels, float _fraction, Neuron::Tint _tint);
+    void AddCrew();
+    /// How far Suri is with the line that she listens to, around the ship.
+    void AddListening(const BattleSnapshot& _state);
+    /// The level, and what was learned just now.
+    void AddGrowth(const BattleSnapshot& _state);
+    /// The height at which what was learned begins. What points out of the picture stays above it.
+    [[nodiscard]] std::int32_t GrowthTop() const noexcept;
+    void AddSkills(const Progress& _progress);
+    void AddSkill(const Progress& _progress, Skill _skill, std::int32_t _top);
+    void AddFriendBars(const BattleSnapshot& _state);
+    void AddNotes();
+    void AddQuest(const BattleSnapshot& _state);
+    /// How to fight, as long as somebody has never done it.
+    void AddFirstFight(const BattleSnapshot& _state);
+    void AddMessage(const BattleSnapshot& _state);
 
-  std::vector<Neuron::Light> m_lights;
-  std::vector<Rock> m_rocks;
-  struct LockerLine
-  {
-    std::string text;
-    Neuron::Tint tint;
+    std::vector<Neuron::Light> m_lights;
+    std::vector<Rock> m_rocks;
+    struct LockerLine
+    {
+      std::string text;
+      Neuron::Tint tint;
+    };
+    std::vector<LockerLine> m_lockerLines; // Empty when it is not shown.
+    std::int32_t m_lockerTop = 0;
+    std::int32_t m_lockerBottom = 0; // Of the hold and the locker together. Arrows stay below it. Zero when neither is shown.
+    Parts m_lockerBefore;
+    float m_lockerSeconds = 0.0F; // As long as it shows itself after something went in.
+    Power m_powerBefore = Power::Dark;
+    float m_fullPowerSeconds = 0.0F; // Time left for the exterior lights after the breaker is replaced.
+    bool m_wasDocked = false;
+    DirectX::XMINT2 m_camera{};     // The world pixel in the middle of the screen, told from the middle of the sector.
+    DirectX::XMINT2 m_starCamera{}; // The same for the stars, which go on from one sector to the next.
+    bool m_isInRegion = true;
+    DirectX::XMFLOAT2 m_lead{}; // How far the camera looks from the ship towards the mouse, in pixels.
+    struct HitNumber
+    {
+      DirectX::XMFLOAT2 position{};
+      std::int32_t damage = 0;
+      float ageSeconds = 0.0F;
+    };
+    std::vector<HitNumber> m_hitNumbers;
+    std::array<Contact, RAIDER_COUNT> m_contactsBefore{};
+    DirectX::XMINT2 m_shake{}; // Moves the picture for a moment after a hit, but not the aim.
+    GrowthLines m_growth;
+    bool m_showsSkills = false;
+    bool m_showsLocker = false;
+    bool m_showsKeys = false;
+    bool m_isAttacking = false;
+    bool m_isSteering = false;
+    Selection m_selection;
+    RaiderKind m_puzzlingKind = RaiderKind::Unknown; // Is selected and in sight, but not understood yet.
+    RaiderKind m_learnedKind = RaiderKind::Unknown;  // Renn explains it, until the time is up.
+    float m_learnedSeconds = 0.0F;
+    std::vector<std::string> m_notes;
+    std::vector<DirectX::XMINT2> m_arrowNames; // Where the names beside the arrows of this frame are.
+    struct EdgeArrow
+    {
+      DirectX::XMINT2 pixel;
+      DirectX::XMFLOAT2 place; // Where it points to.
+    };
+    std::vector<EdgeArrow> m_arrows; // Of this frame.
+    std::string_view m_callout;      // What the crew says.
+    float m_calloutSeconds = 0.0F;
+    std::uint8_t m_lineCount = 0; // Of the Raiders, in the frame before.
+    std::string m_heard;          // The line that Suri wrote down just now.
+    float m_heardSeconds = 0.0F;
+    float m_nobodySeconds = 0.0F; // How long it still says that there is nobody to attack.
   };
-  std::vector<LockerLine> m_lockerLines; // Empty when it is not shown.
-  std::int32_t m_lockerTop = 0;
-  std::int32_t m_lockerBottom = 0; // Of the hold and the locker together. Arrows stay below it. Zero when neither is shown.
-  Parts m_lockerBefore;
-  float m_lockerSeconds = 0.0F; // As long as it shows itself after something went in.
-  Power m_powerBefore = Power::Dark;
-  float m_fullPowerSeconds = 0.0F; // Time left for the exterior lights after the breaker is replaced.
-  bool m_wasDocked = false;
-  DirectX::XMINT2 m_camera{};     // The world pixel in the middle of the screen, told from the middle of the sector.
-  DirectX::XMINT2 m_starCamera{}; // The same for the stars, which go on from one sector to the next.
-  bool m_isInRegion = true;
-  DirectX::XMFLOAT2 m_lead{}; // How far the camera looks from the ship towards the mouse, in pixels.
-  struct HitNumber
-  {
-    DirectX::XMFLOAT2 position{};
-    std::int32_t damage = 0;
-    float ageSeconds = 0.0F;
-  };
-  std::vector<HitNumber> m_hitNumbers;
-  std::array<Contact, RAIDER_COUNT> m_contactsBefore{};
-  DirectX::XMINT2 m_shake{}; // Moves the picture for a moment after a hit, but not the aim.
-  GrowthLines m_growth;
-  bool m_showsSkills = false;
-  bool m_showsLocker = false;
-  bool m_showsKeys = false;
-  bool m_isAttacking = false;
-  bool m_isSteering = false;
-  Selection m_selection;
-  RaiderKind m_puzzlingKind = RaiderKind::Unknown; // Is selected and in sight, but not understood yet.
-  RaiderKind m_learnedKind = RaiderKind::Unknown;  // Renn explains it, until the time is up.
-  float m_learnedSeconds = 0.0F;
-  std::vector<std::string> m_notes;
-  std::vector<DirectX::XMINT2> m_arrowNames; // Where the names beside the arrows of this frame are.
-  struct EdgeArrow
-  {
-    DirectX::XMINT2 pixel;
-    DirectX::XMFLOAT2 place; // Where it points to.
-  };
-  std::vector<EdgeArrow> m_arrows; // Of this frame.
-  std::string_view m_callout;      // What the crew says.
-  float m_calloutSeconds = 0.0F;
-  std::uint8_t m_lineCount = 0; // Of the Raiders, in the frame before.
-  std::string m_heard;          // The line that Suri wrote down just now.
-  float m_heardSeconds = 0.0F;
-  float m_nobodySeconds = 0.0F; // How long it still says that there is nobody to attack.
-};
 
 } // namespace Game

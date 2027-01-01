@@ -11,7 +11,7 @@ Status: 1 January 2027. One file for each decision about how the game is built. 
 | [007](ADR-007-two-ships-over-a-network.md) | Numbered commands, whole pictures, and a client that predicts its own ship | `GameLogic`, `GameCommon`, `GameApp`, `NeuronCore` |
 | [008](ADR-008-surface-sprites.md) | One DDS per object with material, light and normal. The shader picks the color | `NeuronClient`, `GameApp`, `Tools`, `Art` |
 | [009](ADR-009-sound.md) | XAudio2 with 3D sound, described by `Audio.json` | `NeuronClient`, `GameApp`, `Assets` |
-| [010](ADR-010-two-alphabets.md) | A large and a small alphabet, with a width per letter | `GameApp`, `Tools/BakeSprites.py` |
+| [010](ADR-010-two-alphabets.md) | A large and a small alphabet, with a width per letter | `NeuronClient`, `GameApp`, `Tools/BakeSprites.py` |
 | [012](ADR-012-select-and-consider.md) | Selecting is only in the client. Looking closer happens on the server | `GameApp`, `GameLogic` |
 | [014](ADR-014-one-fight.md) | One way to fight, with the automatic attack and the action bar in shared code | `GameCommon`, `GameLogic`, `GameApp` |
 | [015](ADR-015-fight-log.md) | A log of the fight in the player's documents, with one reason for a silent cannon | `GameApp`, `OutpostCommander` |
@@ -23,11 +23,12 @@ Status: 1 January 2027. One file for each decision about how the game is built. 
 | [021](ADR-021-small-parts.md) | Small parts are numbers beside the finds, and the same Raider always leaves the same | `GameCommon`, `GameLogic`, `GameApp` |
 | [022](ADR-022-cppwinrt.md) | COM through C++/WinRT, and nothing from WRL | `NeuronClient`, `OutpostCommander`, `Build/CheckProjectFiles.py` |
 | [023](ADR-023-story-steps.md) | The step of the story follows from the story, and is not stored | `GameCommon`, `GameLogic`, `GameApp` |
+| [024](ADR-024-canvas.md) | Letters, panels, rows and buttons are in the engine. One area for drawing and for clicking | `NeuronClient`, `GameApp` |
 
 ## A new one
 
 - **When:** a file format, a message, the shape of a subsystem, a new package, or an exception to a rule in `AGENTS.md`. Not for a number that is being tuned.
-- **The next number is 024.** The file is `ADR-024-<slug>.md`. Numbers are never used again, also not those of the list below.
+- **The next number is 025.** The file is `ADR-025-<slug>.md`. Numbers are never used again, also not those of the list below.
 - **In the same commit** as the change that it describes, with a line in the table above.
 - **It has** a title, the date, whether it is accepted, who chose what (Stefan, or Claude and not confirmed), the context, the decision and the consequences. The consequences say what it rules out.
 - **Figures are measured**, and the text says how.

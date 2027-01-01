@@ -85,8 +85,8 @@ namespace Neuron
         const void* api = nullptr;
         ThrowIfFailed(open(QUIC_API_VERSION_2, &api), "This Windows has no QUIC. It needs Windows 11 or Windows Server 2022");
         m_api = static_cast<const QUIC_API_TABLE*>(api);
-        constexpr QUIC_REGISTRATION_CONFIG config{.AppName = "OutpostCommander", .ExecutionProfile = QUIC_EXECUTION_PROFILE_LOW_LATENCY};
-        ThrowIfFailed(m_api->RegistrationOpen(&config, &m_registration), "QUIC did not start");
+        constexpr QUIC_REGISTRATION_CONFIG CONFIG{.AppName = "OutpostCommander", .ExecutionProfile = QUIC_EXECUTION_PROFILE_LOW_LATENCY};
+        ThrowIfFailed(m_api->RegistrationOpen(&CONFIG, &m_registration), "QUIC did not start");
       }
 
       // Never closed: closing waits for every connection, and Windows takes everything back when the game ends.
@@ -308,7 +308,9 @@ namespace Neuron
   };
 
   QuicLink::QuicLink(std::shared_ptr<State> _state) noexcept
-    : m_state(std::move(_state)) {}
+    : m_state(std::move(_state))
+  {
+  }
 
   QuicLink::~QuicLink()
   {
@@ -346,10 +348,7 @@ namespace Neuron
     }
     auto outgoing = std::make_unique<State::Outgoing>();
     outgoing->bytes.resize(_message.size());
-    std::ranges::transform(_message, outgoing->bytes.begin(), [](std::byte _byte)
-    {
-      return std::to_integer<std::uint8_t>(_byte);
-    });
+    std::ranges::transform(_message, outgoing->bytes.begin(), [](std::byte _byte) { return std::to_integer<std::uint8_t>(_byte); });
     outgoing->buffer = {static_cast<std::uint32_t>(outgoing->bytes.size()), outgoing->bytes.data()};
     const HRESULT result = m_state->api->DatagramSend(m_state->connection, &outgoing->buffer, 1, QUIC_SEND_FLAG_NONE, outgoing.get());
     if (SUCCEEDED(result))

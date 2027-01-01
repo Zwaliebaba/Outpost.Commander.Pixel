@@ -46,7 +46,7 @@ An object behind a large body gets a darker, bluer palette on the same sprite (p
 | Warm orange light | People, safety, home |
 | Violet | The Quiet. Never used before the device is found, so the player has not seen this color until then (proposed) |
 
-The colors stand in `GameApp/Canvas.h`. Orange for heat must stay clearly different from the red of the Raiders.
+The colors stand in `GameApp/GameCanvas.h`. Orange for heat must stay clearly different from the red of the Raiders.
 
 **Heat should also be readable on the ships** (proposed, not built): engines and weapons that glow from blue through white to orange, in the same steps on every ship. Now heat is a bar under your own ship, and of a Raider it is a trait in its window.
 

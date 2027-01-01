@@ -27,685 +27,686 @@ using namespace DirectX;
 namespace GameAppTests
 {
 
-namespace
-{
-
-std::vector<Sprite> SpritesOf(std::span<const Sprite> _frame, TextureId _texture)
-{
-  std::vector<Sprite> sprites;
-  for (const Sprite& sprite : _frame)
+  namespace
   {
-    if (sprite.textureIndex == static_cast<std::uint32_t>(_texture))
+
+    std::vector<Sprite> SpritesOf(std::span<const Sprite> _frame, TextureId _texture)
     {
-      sprites.push_back(sprite);
+      std::vector<Sprite> sprites;
+      for (const Sprite& sprite : _frame)
+      {
+        if (sprite.textureIndex == static_cast<std::uint32_t>(_texture))
+        {
+          sprites.push_back(sprite);
+        }
+      }
+      return sprites;
     }
-  }
-  return sprites;
-}
 
-std::uint32_t OutpostSlice(BattleView& _view, const BattleSnapshot& _state)
-{
-  const auto station = SpritesOf(_view.Build(_state, {}), TextureId::Outpost);
-  Assert::AreEqual(std::size_t{1}, station.size());
-  return station.front().slice;
-}
+    std::uint32_t OutpostSlice(BattleView& _view, const BattleSnapshot& _state)
+    {
+      const auto station = SpritesOf(_view.Build(_state, {}), TextureId::Outpost);
+      Assert::AreEqual(std::size_t{1}, station.size());
+      return station.front().slice;
+    }
 
-bool SameTint(const Tint& _left, const Tint& _right) noexcept
-{
-  return _left.red == _right.red && _left.green == _right.green && _left.blue == _right.blue && _left.alpha == _right.alpha;
-}
+    bool SameTint(const Tint& _left, const Tint& _right) noexcept
+    {
+      return _left.red == _right.red && _left.green == _right.green && _left.blue == _right.blue && _left.alpha == _right.alpha;
+    }
 
-std::vector<Sprite> DockLamps(std::span<const Sprite> _frame)
-{
-  // The guidance ring has 16 two-pixel lamps. The test snapshots have no scanner or work progress ring.
-  auto lamps = SpritesOf(_frame, TextureId::Interface);
-  std::erase_if(lamps, [](const Sprite& _sprite)
-                { return _sprite.width != 2 || _sprite.height != 2 || _sprite.source.x != WHITE.x || _sprite.source.y != WHITE.y; });
-  return lamps;
-}
+    std::vector<Sprite> DockLamps(std::span<const Sprite> _frame)
+    {
+      // The guidance ring has 16 two-pixel lamps. The test snapshots have no scanner or work progress ring.
+      auto lamps = SpritesOf(_frame, TextureId::Interface);
+      std::erase_if(lamps, [](const Sprite& _sprite)
+                    { return _sprite.width != 2 || _sprite.height != 2 || _sprite.source.x != WHITE.x || _sprite.source.y != WHITE.y; });
+      return lamps;
+    }
 
-} // namespace
+  } // namespace
 
-TEST_CLASS(BattleViewTests)
-{
-public:
-  TEST_METHOD(TheViewDrawsAFullPicture)
+  TEST_CLASS(BattleViewTests)
   {
-    GraphicsDevice graphics(AdapterKind::Software);
-    SceneTarget scene(graphics.Device());
-    const GameTextures textures = LoadTextures();
-    SpriteRenderer sprites(graphics, textures.images, textures.palette);
-    BattleSnapshot state;
-    state.contacts[0] = {.kind = RaiderKind::Ram,
-                         .state = ContactState::Seen,
-                         .position = {80.0F, -60.0F},
-                         .headingRadians = 2.0F,
-                         .hullFraction = 0.5F,
-                         .isThrusting = true,
-                         .isOpen = true,
-                         .sinceHitSeconds = 1.0F};
-    state.marks.push_back(
-      {.from = {80.0F, -60.0F}, .headingRadians = 2.0F, .lengthUnits = 200.0F, .halfWidthUnits = 14.0F, .progress = 0.5F});
-    BattleView view(textures);
-    view.Follow(state, {320, 180}, 0.0F);
-    const std::vector<std::uint32_t> pixels = RenderFrame(graphics, scene, sprites, view.Build(state, {}));
+  public:
+    TEST_METHOD(TheViewDrawsAFullPicture)
+    {
+      GraphicsDevice graphics(AdapterKind::Software);
+      SceneTarget scene(graphics.Device());
+      const GameTextures textures = LoadTextures();
+      SpriteRenderer sprites(graphics, textures.images, textures.palette);
+      BattleSnapshot state;
+      state.contacts[0] = {.kind = RaiderKind::Ram,
+                           .state = ContactState::Seen,
+                           .position = {80.0F, -60.0F},
+                           .headingRadians = 2.0F,
+                           .hullFraction = 0.5F,
+                           .isThrusting = true,
+                           .isOpen = true,
+                           .sinceHitSeconds = 1.0F};
+      state.marks.push_back(
+        {.from = {80.0F, -60.0F}, .headingRadians = 2.0F, .lengthUnits = 200.0F, .halfWidthUnits = 14.0F, .progress = 0.5F});
+      BattleView view(textures);
+      view.Follow(state, {320, 180}, 0.0F);
+      const std::vector<std::uint32_t> pixels = RenderFrame(graphics, scene, sprites, view.Build(state, {}));
 
-    // Planet, rocks, ship and text together use far more colors than a frame in which one of them is missing its texture.
-    const std::set<std::uint32_t> colors(pixels.begin(), pixels.end());
-    Assert::IsTrue(colors.size() > 60);
-    // The Wren sits in the middle of the screen, so that is not empty space.
-    Assert::AreNotEqual(pixels[2 * SCENE_WIDTH_PIXELS + 400],
-                        pixels[SCENE_HEIGHT_PIXELS / 2 * SCENE_WIDTH_PIXELS + SCENE_WIDTH_PIXELS / 2]);
-  }
+      // Planet, rocks, ship and text together use far more colors than a frame in which one of them is missing its texture.
+      const std::set<std::uint32_t> colors(pixels.begin(), pixels.end());
+      Assert::IsTrue(colors.size() > 60);
+      // The Wren sits in the middle of the screen, so that is not empty space.
+      Assert::AreNotEqual(pixels[2 * SCENE_WIDTH_PIXELS + 400],
+                          pixels[SCENE_HEIGHT_PIXELS / 2 * SCENE_WIDTH_PIXELS + SCENE_WIDTH_PIXELS / 2]);
+    }
 
-  TEST_METHOD(ThePictureIsTheSameOnBothSidesOfTheEdgeOfASector)
-  {
-    // One place has two names, one in each sector. The ship, the stars and the grid must not jump when the other name begins.
-    const GameTextures textures = LoadTextures();
-    const auto draw = [&](const Sector& _sector, const XMFLOAT2& _place)
+    TEST_METHOD(ThePictureIsTheSameOnBothSidesOfTheEdgeOfASector)
+    {
+      // One place has two names, one in each sector. The ship, the stars and the grid must not jump when the other name begins.
+      const GameTextures textures = LoadTextures();
+      const auto draw = [&](const Sector& _sector, const XMFLOAT2& _place)
+      {
+        BattleSnapshot state;
+        state.outcome = Outcome::Fighting;
+        state.region = {3, 40};
+        state.ship.sector = _sector;
+        state.ship.flight.position = _place;
+        BattleView view(textures);
+        view.Follow(state, {320, 180}, 0.0F);
+        const std::span<const Sprite> sprites = view.Build(state, {});
+        return std::vector<Sprite>(sprites.begin(), sprites.end());
+      };
+      const auto compare = [&](const Sector& _a, const XMFLOAT2& _placeA, const Sector& _b, const XMFLOAT2& _placeB)
+      {
+        const std::vector<Sprite> a = draw(_a, _placeA);
+        const std::vector<Sprite> b = draw(_b, _placeB);
+        Assert::AreEqual(a.size(), b.size());
+        for (std::size_t i = 0; i < a.size(); ++i)
+        {
+          Assert::IsTrue(a[i].x == b[i].x && a[i].y == b[i].y);
+        }
+      };
+      constexpr float EDGE_UNITS = SECTOR_UNITS / 2.0F;
+      compare({-5, 2}, {EDGE_UNITS, 100.0F}, {-4, 2}, {-EDGE_UNITS, 100.0F});
+      compare({9, -1}, {70.0F, EDGE_UNITS}, {9, 0}, {70.0F, -EDGE_UNITS});
+    }
+
+    TEST_METHOD(EveryMaterialOfASurfaceTextureIsInThePalette)
+    {
+      const GameTextures textures = LoadTextures();
+      for (std::size_t i = 0; i < TEXTURE_COUNT; ++i)
+      {
+        if (!DescribeTexture(static_cast<TextureId>(i)).isSurface)
+        {
+          continue;
+        }
+        const std::vector<std::byte>& bytes = textures.images[i].bytes;
+        std::uint32_t highest = 0;
+        for (std::size_t texel = 0; texel < bytes.size(); texel += 4)
+        {
+          highest = std::max(highest, std::to_integer<std::uint32_t>(bytes[texel]));
+        }
+        Assert::IsTrue(highest > 0);
+        Assert::IsTrue(highest < textures.palette.heightPixels);
+      }
+    }
+
+    TEST_METHOD(TheArtPreviewUsesTheRightTypeAndSliceOfEveryTexture)
+    {
+      const GameTextures textures = LoadTextures();
+      Assert::AreEqual(TEXTURE_COUNT, textures.images.size());
+      Assert::AreEqual(5U, textures.palette.widthPixels);
+      BattleView view(textures);
+      for (std::size_t i = 0; i < TEXTURE_COUNT; ++i)
+      {
+        const auto texture = static_cast<TextureId>(i);
+        const TextureDescription& description = DescribeTexture(texture);
+        Assert::AreEqual(description.sliceCount, textures.images[i].sliceCount);
+        for (const std::uint32_t slice : {0U, description.sliceCount - 1})
+        {
+          const auto frame = view.BuildArtPreview(texture, slice, true);
+          // The planet and interface also appear in the background or text, so check the full asset rectangle.
+          const auto width = static_cast<std::int32_t>(textures.images[i].widthPixels);
+          const auto height = static_cast<std::int32_t>(textures.images[i].heightPixels);
+          const auto expectedX = static_cast<std::int32_t>(SCENE_WIDTH_PIXELS) / 2 - width / 2;
+          const auto expectedY = static_cast<std::int32_t>(SCENE_HEIGHT_PIXELS) / 2 - height / 2;
+          const auto found = std::ranges::find_if(frame,
+                                                  [&](const Sprite& _sprite)
+                                                  {
+                                                    return _sprite.textureIndex == i && _sprite.slice == slice && _sprite.x == expectedX &&
+                                                           _sprite.y == expectedY && _sprite.source.width == width &&
+                                                           _sprite.source.height == height;
+                                                  });
+          Assert::IsTrue(found != frame.end());
+          Assert::AreEqual(description.isSurface ? 1U : 0U, found->isSurface);
+          Assert::AreEqual(description.isSurface, !view.Lights().empty());
+        }
+      }
+    }
+
+    TEST_METHOD(TheMvpArtLineupAndAllNewTexturesRender)
+    {
+      GraphicsDevice graphics(AdapterKind::Software);
+      SceneTarget scene(graphics.Device());
+      const GameTextures textures = LoadTextures();
+      SpriteRenderer sprites(graphics, textures.images, textures.palette);
+      BattleView view(textures);
+      const auto lineup = view.BuildArtLineup(true);
+      const auto pixels = RenderFrame(graphics, scene, sprites, lineup, view.Lights());
+      const std::set<std::uint32_t> colors(pixels.begin(), pixels.end());
+      Assert::IsTrue(colors.size() > 60);
+      const auto unlitLineup = view.BuildArtLineup(false);
+      const auto unlitPixels = RenderFrame(graphics, scene, sprites, unlitLineup, view.Lights());
+      Assert::IsTrue(pixels != unlitPixels);
+
+      // The preview has stars, a planet and text. Remove its asset to prove that the loaded texture itself is drawn.
+      for (std::size_t i = static_cast<std::size_t>(TextureId::Freighter); i < TEXTURE_COUNT; ++i)
+      {
+        const auto texture = static_cast<TextureId>(i);
+        const auto preview = view.BuildArtPreview(texture, 0, true);
+        const auto assetPixels = RenderFrame(graphics, scene, sprites, preview, view.Lights());
+        std::vector<Sprite> background(preview.begin(), preview.end());
+        std::erase_if(background, [i](const Sprite& _sprite) { return _sprite.textureIndex == i; });
+        const auto backgroundPixels = RenderFrame(graphics, scene, sprites, background, view.Lights());
+        Assert::IsTrue(assetPixels != backgroundPixels);
+      }
+    }
+
+    TEST_METHOD(TheAnimatedSurfaceSlicesHoldRotatingRocksAndChangingLights)
+    {
+      const GameTextures textures = LoadTextures();
+      const auto slice = [](const Image& _image, std::uint32_t _index)
+      {
+        const std::size_t bytesPerPicture = std::size_t{_image.widthPixels} * _image.heightPixels * 4;
+        return std::span(_image.bytes).subspan(_index * bytesPerPicture, bytesPerPicture);
+      };
+      const Image& rocks = textures.images[static_cast<std::size_t>(TextureId::Rock)];
+      Assert::AreEqual(ROCK_SHAPE_COUNT * ROCK_ROTATION_FRAME_COUNT, rocks.sliceCount);
+      for (std::uint32_t shape = 0; shape < ROCK_SHAPE_COUNT; ++shape)
+      {
+        const std::uint32_t first = shape * ROCK_ROTATION_FRAME_COUNT;
+        for (std::uint32_t i = 1; i < ROCK_ROTATION_FRAME_COUNT; ++i)
+        {
+          Assert::IsFalse(std::ranges::equal(slice(rocks, first), slice(rocks, first + i)));
+        }
+      }
+
+      const Image& station = textures.images[static_cast<std::size_t>(TextureId::Outpost)];
+      Assert::AreEqual(OUTPOST_FRAME_COUNT, station.sliceCount);
+      const auto changingLights = [&](OutpostFrame _before, OutpostFrame _after)
+      {
+        const auto before = slice(station, static_cast<std::uint32_t>(_before));
+        const auto after = slice(station, static_cast<std::uint32_t>(_after));
+        const auto glows = [&](std::byte _material) {
+          return textures.palette.bytes.at(std::to_integer<std::size_t>(_material) * textures.palette.widthPixels * 4 + 3) ==
+                 std::byte{128};
+        };
+        bool sameSilhouette = true;
+        bool changed = false;
+        std::ptrdiff_t addedGlowingPixels = 0;
+        for (std::size_t i = 0; i < before.size(); i += 4)
+        {
+          sameSilhouette = sameSilhouette && ((before[i] == std::byte{0}) == (after[i] == std::byte{0}));
+          changed = changed || before[i] != after[i] || before[i + 1] != after[i + 1];
+          addedGlowingPixels += static_cast<std::ptrdiff_t>(glows(after[i])) - static_cast<std::ptrdiff_t>(glows(before[i]));
+        }
+        Assert::IsTrue(sameSilhouette && changed);
+        return addedGlowingPixels;
+      };
+      static_cast<void>(changingLights(OutpostFrame::Restored, OutpostFrame::RestoredBeaconDark));
+      static_cast<void>(changingLights(OutpostFrame::Supplied, OutpostFrame::SuppliedBeaconDark));
+      // The emergency lamps use red material and take light; the yellow lamps of full power glow by themselves.
+      Assert::AreEqual(std::ptrdiff_t{0}, changingLights(OutpostFrame::Abandoned, OutpostFrame::EmergencyFirstLamp));
+      Assert::AreEqual(std::ptrdiff_t{0}, changingLights(OutpostFrame::EmergencyFirstLamp, OutpostFrame::EmergencyHangar));
+      Assert::IsTrue(changingLights(OutpostFrame::EmergencyHangar, OutpostFrame::FullPowerFirstLamp) > 0);
+      Assert::IsTrue(changingLights(OutpostFrame::FullPowerFirstLamp, OutpostFrame::FullPowerHangar) > 0);
+      Assert::IsTrue(changingLights(OutpostFrame::FullPowerHangar, OutpostFrame::FullPowerWindow) > 0);
+    }
+
+    TEST_METHOD(RocksTurnIndependentlyAroundTheirFixedPlaces)
+    {
+      BattleSnapshot state;
+      state.ship.flight.position = WRECK_PLACE;
+      BattleView view(LoadTextures());
+      view.Follow(state, {320, 180}, 0.0F);
+      const auto first = SpritesOf(view.Build(state, {}), TextureId::Rock);
+      Assert::IsTrue(first.size() > 2);
+      const std::vector<Rock> rocks = BuildRockField();
+      const std::uint32_t pictureCount = DescribeTexture(TextureId::Rock).sliceCount;
+      std::set<std::uint32_t> phases;
+      for (const Sprite& sprite : first)
+      {
+        const XMFLOAT2 place = view.WorldBelow({sprite.x + sprite.width / 2, sprite.y + sprite.height / 2});
+        const auto rock =
+          std::ranges::find_if(rocks, [&](const Rock& _rock)
+                               { return std::abs(_rock.position.x - place.x) < 1.0F && std::abs(_rock.position.y - place.y) < 1.0F; });
+        Assert::IsTrue(rock != rocks.end());
+        Assert::IsTrue(sprite.slice < pictureCount);
+        Assert::AreEqual(rock->shapeIndex, sprite.slice / ROCK_ROTATION_FRAME_COUNT);
+        phases.insert(sprite.slice % ROCK_ROTATION_FRAME_COUNT);
+      }
+      Assert::IsTrue(phases.size() > 1);
+
+      state.elapsedSeconds = 7.0F;
+      const auto later = SpritesOf(view.Build(state, {}), TextureId::Rock);
+      Assert::AreEqual(first.size(), later.size());
+      std::set<std::uint32_t> turns;
+      for (std::size_t i = 0; i < first.size(); ++i)
+      {
+        Assert::AreEqual(first[i].x, later[i].x);
+        Assert::AreEqual(first[i].y, later[i].y);
+        Assert::AreEqual(first[i].width, later[i].width);
+        Assert::AreEqual(first[i].height, later[i].height);
+        Assert::IsTrue(later[i].slice < pictureCount);
+        Assert::AreEqual(first[i].slice / ROCK_ROTATION_FRAME_COUNT, later[i].slice / ROCK_ROTATION_FRAME_COUNT);
+        Assert::AreNotEqual(first[i].slice, later[i].slice);
+        turns.insert((later[i].slice + ROCK_ROTATION_FRAME_COUNT - first[i].slice) % ROCK_ROTATION_FRAME_COUNT);
+      }
+      Assert::IsTrue(turns.size() > 1); // Not every rock turns by the same amount in seven seconds.
+
+      state.elapsedSeconds = 0.0F;
+      const auto again = SpritesOf(view.Build(state, {}), TextureId::Rock);
+      Assert::AreEqual(first.size(), again.size());
+      for (std::size_t i = 0; i < first.size(); ++i)
+      {
+        Assert::AreEqual(first[i].slice, again[i].slice);
+      }
+
+      state.ship.sector = {1, 0}; // The same local coordinates in a different sector have no rocks of this region.
+      view.Follow(state, {320, 180}, 0.0F);
+      Assert::IsTrue(SpritesOf(view.Build(state, {}), TextureId::Rock).empty());
+    }
+
+    TEST_METHOD(TheOutpostBeaconPulsesOnlyOnFullPower)
     {
       BattleSnapshot state;
       state.outcome = Outcome::Fighting;
-      state.region = {3, 40};
-      state.ship.sector = _sector;
-      state.ship.flight.position = _place;
+      const GameTextures textures = LoadTextures();
       BattleView view(textures);
-      view.Follow(state, {320, 180}, 0.0F);
-      const std::span<const Sprite> sprites = view.Build(state, {});
-      return std::vector<Sprite>(sprites.begin(), sprites.end());
-    };
-    const auto compare = [&](const Sector& _a, const XMFLOAT2& _placeA, const Sector& _b, const XMFLOAT2& _placeB)
-    {
-      const std::vector<Sprite> a = draw(_a, _placeA);
-      const std::vector<Sprite> b = draw(_b, _placeB);
-      Assert::AreEqual(a.size(), b.size());
-      for (std::size_t i = 0; i < a.size(); ++i)
+      for (const Power power : {Power::Dark, Power::Emergency, Power::BreakerAboard})
       {
-        Assert::IsTrue(a[i].x == b[i].x && a[i].y == b[i].y);
-      }
-    };
-    constexpr float EDGE_UNITS = SECTOR_UNITS / 2.0F;
-    compare({-5, 2}, {EDGE_UNITS, 100.0F}, {-4, 2}, {-EDGE_UNITS, 100.0F});
-    compare({9, -1}, {70.0F, EDGE_UNITS}, {9, 0}, {70.0F, -EDGE_UNITS});
-  }
-
-  TEST_METHOD(EveryMaterialOfASurfaceTextureIsInThePalette)
-  {
-    const GameTextures textures = LoadTextures();
-    for (std::size_t i = 0; i < TEXTURE_COUNT; ++i)
-    {
-      if (!DescribeTexture(static_cast<TextureId>(i)).isSurface)
-      {
-        continue;
-      }
-      const std::vector<std::byte>& bytes = textures.images[i].bytes;
-      std::uint32_t highest = 0;
-      for (std::size_t texel = 0; texel < bytes.size(); texel += 4)
-      {
-        highest = std::max(highest, std::to_integer<std::uint32_t>(bytes[texel]));
-      }
-      Assert::IsTrue(highest > 0);
-      Assert::IsTrue(highest < textures.palette.heightPixels);
-    }
-  }
-
-  TEST_METHOD(TheArtPreviewUsesTheRightTypeAndSliceOfEveryTexture)
-  {
-    const GameTextures textures = LoadTextures();
-    Assert::AreEqual(TEXTURE_COUNT, textures.images.size());
-    Assert::AreEqual(5U, textures.palette.widthPixels);
-    BattleView view(textures);
-    for (std::size_t i = 0; i < TEXTURE_COUNT; ++i)
-    {
-      const auto texture = static_cast<TextureId>(i);
-      const TextureDescription& description = DescribeTexture(texture);
-      Assert::AreEqual(description.sliceCount, textures.images[i].sliceCount);
-      for (const std::uint32_t slice : {0U, description.sliceCount - 1})
-      {
-        const auto frame = view.BuildArtPreview(texture, slice, true);
-        // The planet and interface also appear in the background or text, so check the full asset rectangle.
-        const auto width = static_cast<std::int32_t>(textures.images[i].widthPixels);
-        const auto height = static_cast<std::int32_t>(textures.images[i].heightPixels);
-        const auto expectedX = static_cast<std::int32_t>(SCENE_WIDTH_PIXELS) / 2 - width / 2;
-        const auto expectedY = static_cast<std::int32_t>(SCENE_HEIGHT_PIXELS) / 2 - height / 2;
-        const auto found = std::ranges::find_if(frame,
-                                                [&](const Sprite& _sprite)
-                                                {
-                                                  return _sprite.textureIndex == i && _sprite.slice == slice && _sprite.x == expectedX &&
-                                                         _sprite.y == expectedY && _sprite.source.width == width &&
-                                                         _sprite.source.height == height;
-                                                });
-        Assert::IsTrue(found != frame.end());
-        Assert::AreEqual(description.isSurface ? 1U : 0U, found->isSurface);
-        Assert::AreEqual(description.isSurface, !view.Lights().empty());
-      }
-    }
-  }
-
-  TEST_METHOD(TheMvpArtLineupAndAllNewTexturesRender)
-  {
-    GraphicsDevice graphics(AdapterKind::Software);
-    SceneTarget scene(graphics.Device());
-    const GameTextures textures = LoadTextures();
-    SpriteRenderer sprites(graphics, textures.images, textures.palette);
-    BattleView view(textures);
-    const auto lineup = view.BuildArtLineup(true);
-    const auto pixels = RenderFrame(graphics, scene, sprites, lineup, view.Lights());
-    const std::set<std::uint32_t> colors(pixels.begin(), pixels.end());
-    Assert::IsTrue(colors.size() > 60);
-    const auto unlitLineup = view.BuildArtLineup(false);
-    const auto unlitPixels = RenderFrame(graphics, scene, sprites, unlitLineup, view.Lights());
-    Assert::IsTrue(pixels != unlitPixels);
-
-    // The preview has stars, a planet and text. Remove its asset to prove that the loaded texture itself is drawn.
-    for (std::size_t i = static_cast<std::size_t>(TextureId::Freighter); i < TEXTURE_COUNT; ++i)
-    {
-      const auto texture = static_cast<TextureId>(i);
-      const auto preview = view.BuildArtPreview(texture, 0, true);
-      const auto assetPixels = RenderFrame(graphics, scene, sprites, preview, view.Lights());
-      std::vector<Sprite> background(preview.begin(), preview.end());
-      std::erase_if(background, [i](const Sprite& _sprite) { return _sprite.textureIndex == i; });
-      const auto backgroundPixels = RenderFrame(graphics, scene, sprites, background, view.Lights());
-      Assert::IsTrue(assetPixels != backgroundPixels);
-    }
-  }
-
-  TEST_METHOD(TheAnimatedSurfaceSlicesHoldRotatingRocksAndChangingLights)
-  {
-    const GameTextures textures = LoadTextures();
-    const auto slice = [](const Image& _image, std::uint32_t _index)
-    {
-      const std::size_t bytesPerPicture = std::size_t{_image.widthPixels} * _image.heightPixels * 4;
-      return std::span(_image.bytes).subspan(_index * bytesPerPicture, bytesPerPicture);
-    };
-    const Image& rocks = textures.images[static_cast<std::size_t>(TextureId::Rock)];
-    Assert::AreEqual(ROCK_SHAPE_COUNT * ROCK_ROTATION_FRAME_COUNT, rocks.sliceCount);
-    for (std::uint32_t shape = 0; shape < ROCK_SHAPE_COUNT; ++shape)
-    {
-      const std::uint32_t first = shape * ROCK_ROTATION_FRAME_COUNT;
-      for (std::uint32_t i = 1; i < ROCK_ROTATION_FRAME_COUNT; ++i)
-      {
-        Assert::IsFalse(std::ranges::equal(slice(rocks, first), slice(rocks, first + i)));
-      }
-    }
-
-    const Image& station = textures.images[static_cast<std::size_t>(TextureId::Outpost)];
-    Assert::AreEqual(OUTPOST_FRAME_COUNT, station.sliceCount);
-    const auto changingLights = [&](OutpostFrame _before, OutpostFrame _after)
-    {
-      const auto before = slice(station, static_cast<std::uint32_t>(_before));
-      const auto after = slice(station, static_cast<std::uint32_t>(_after));
-      const auto glows = [&](std::byte _material) {
-        return textures.palette.bytes.at(std::to_integer<std::size_t>(_material) * textures.palette.widthPixels * 4 + 3) == std::byte{128};
-      };
-      bool sameSilhouette = true;
-      bool changed = false;
-      std::ptrdiff_t addedGlowingPixels = 0;
-      for (std::size_t i = 0; i < before.size(); i += 4)
-      {
-        sameSilhouette = sameSilhouette && ((before[i] == std::byte{0}) == (after[i] == std::byte{0}));
-        changed = changed || before[i] != after[i] || before[i + 1] != after[i + 1];
-        addedGlowingPixels += static_cast<std::ptrdiff_t>(glows(after[i])) - static_cast<std::ptrdiff_t>(glows(before[i]));
-      }
-      Assert::IsTrue(sameSilhouette && changed);
-      return addedGlowingPixels;
-    };
-    static_cast<void>(changingLights(OutpostFrame::Restored, OutpostFrame::RestoredBeaconDark));
-    static_cast<void>(changingLights(OutpostFrame::Supplied, OutpostFrame::SuppliedBeaconDark));
-    // The emergency lamps use red material and take light; the yellow lamps of full power glow by themselves.
-    Assert::AreEqual(std::ptrdiff_t{0}, changingLights(OutpostFrame::Abandoned, OutpostFrame::EmergencyFirstLamp));
-    Assert::AreEqual(std::ptrdiff_t{0}, changingLights(OutpostFrame::EmergencyFirstLamp, OutpostFrame::EmergencyHangar));
-    Assert::IsTrue(changingLights(OutpostFrame::EmergencyHangar, OutpostFrame::FullPowerFirstLamp) > 0);
-    Assert::IsTrue(changingLights(OutpostFrame::FullPowerFirstLamp, OutpostFrame::FullPowerHangar) > 0);
-    Assert::IsTrue(changingLights(OutpostFrame::FullPowerHangar, OutpostFrame::FullPowerWindow) > 0);
-  }
-
-  TEST_METHOD(RocksTurnIndependentlyAroundTheirFixedPlaces)
-  {
-    BattleSnapshot state;
-    state.ship.flight.position = WRECK_PLACE;
-    BattleView view(LoadTextures());
-    view.Follow(state, {320, 180}, 0.0F);
-    const auto first = SpritesOf(view.Build(state, {}), TextureId::Rock);
-    Assert::IsTrue(first.size() > 2);
-    const std::vector<Rock> rocks = BuildRockField();
-    const std::uint32_t pictureCount = DescribeTexture(TextureId::Rock).sliceCount;
-    std::set<std::uint32_t> phases;
-    for (const Sprite& sprite : first)
-    {
-      const XMFLOAT2 place = view.WorldBelow({sprite.x + sprite.width / 2, sprite.y + sprite.height / 2});
-      const auto rock =
-        std::ranges::find_if(rocks, [&](const Rock& _rock)
-                             { return std::abs(_rock.position.x - place.x) < 1.0F && std::abs(_rock.position.y - place.y) < 1.0F; });
-      Assert::IsTrue(rock != rocks.end());
-      Assert::IsTrue(sprite.slice < pictureCount);
-      Assert::AreEqual(rock->shapeIndex, sprite.slice / ROCK_ROTATION_FRAME_COUNT);
-      phases.insert(sprite.slice % ROCK_ROTATION_FRAME_COUNT);
-    }
-    Assert::IsTrue(phases.size() > 1);
-
-    state.elapsedSeconds = 7.0F;
-    const auto later = SpritesOf(view.Build(state, {}), TextureId::Rock);
-    Assert::AreEqual(first.size(), later.size());
-    std::set<std::uint32_t> turns;
-    for (std::size_t i = 0; i < first.size(); ++i)
-    {
-      Assert::AreEqual(first[i].x, later[i].x);
-      Assert::AreEqual(first[i].y, later[i].y);
-      Assert::AreEqual(first[i].width, later[i].width);
-      Assert::AreEqual(first[i].height, later[i].height);
-      Assert::IsTrue(later[i].slice < pictureCount);
-      Assert::AreEqual(first[i].slice / ROCK_ROTATION_FRAME_COUNT, later[i].slice / ROCK_ROTATION_FRAME_COUNT);
-      Assert::AreNotEqual(first[i].slice, later[i].slice);
-      turns.insert((later[i].slice + ROCK_ROTATION_FRAME_COUNT - first[i].slice) % ROCK_ROTATION_FRAME_COUNT);
-    }
-    Assert::IsTrue(turns.size() > 1); // Not every rock turns by the same amount in seven seconds.
-
-    state.elapsedSeconds = 0.0F;
-    const auto again = SpritesOf(view.Build(state, {}), TextureId::Rock);
-    Assert::AreEqual(first.size(), again.size());
-    for (std::size_t i = 0; i < first.size(); ++i)
-    {
-      Assert::AreEqual(first[i].slice, again[i].slice);
-    }
-
-    state.ship.sector = {1, 0}; // The same local coordinates in a different sector have no rocks of this region.
-    view.Follow(state, {320, 180}, 0.0F);
-    Assert::IsTrue(SpritesOf(view.Build(state, {}), TextureId::Rock).empty());
-  }
-
-  TEST_METHOD(TheOutpostBeaconPulsesOnlyOnFullPower)
-  {
-    BattleSnapshot state;
-    state.outcome = Outcome::Fighting;
-    const GameTextures textures = LoadTextures();
-    BattleView view(textures);
-    for (const Power power : {Power::Dark, Power::Emergency, Power::BreakerAboard})
-    {
-      state.story.power = power;
-      const OutpostFrame expected = power == Power::Dark ? OutpostFrame::Abandoned : OutpostFrame::EmergencyHangar;
-      for (const float seconds : {0.1F, 1.5F, 3.1F})
-      {
-        state.elapsedSeconds = seconds;
-        view.Follow(state, {320, 180}, 0.0F);
-        Assert::AreEqual(static_cast<std::uint32_t>(expected), OutpostSlice(view, state));
-      }
-    }
-
-    // A commander whose story was already fully powered when the game opened has the ordinary pulse immediately.
-    BattleView savedView(textures);
-    state.story.power = Power::Full;
-    state.elapsedSeconds = 0.1F;
-    savedView.Follow(state, {320, 180}, 0.0F);
-    Assert::AreEqual(static_cast<std::uint32_t>(OutpostFrame::Restored), OutpostSlice(savedView, state));
-    state.elapsedSeconds = 1.5F;
-    savedView.Follow(state, {320, 180}, 0.0F);
-    Assert::AreEqual(static_cast<std::uint32_t>(OutpostFrame::RestoredBeaconDark), OutpostSlice(savedView, state));
-    state.elapsedSeconds = 3.1F;
-    savedView.Follow(state, {320, 180}, 0.0F);
-    Assert::AreEqual(static_cast<std::uint32_t>(OutpostFrame::Restored), OutpostSlice(savedView, state));
-  }
-
-  TEST_METHOD(TheGeneratorLightsFollowDockWorkAndGoDarkIfItStops)
-  {
-    BattleSnapshot state;
-    state.outcome = Outcome::Fighting;
-    state.ship.flight.position = DOCK_PLACE;
-    BattleView view(LoadTextures());
-    view.Follow(state, {320, 180}, 0.0F);
-    Assert::AreEqual(static_cast<std::uint32_t>(OutpostFrame::Abandoned), OutpostSlice(view, state));
-    Assert::IsTrue(view.Lights().empty());
-    state.workFraction = 0.40F;
-    Assert::AreEqual(static_cast<std::uint32_t>(OutpostFrame::EmergencyFirstLamp), OutpostSlice(view, state));
-    Assert::AreEqual(std::size_t{1}, view.Lights().size());
-    const float firstLampStrength = view.Lights().front().strength;
-    state.workFraction = 0.85F;
-    Assert::AreEqual(static_cast<std::uint32_t>(OutpostFrame::EmergencyHangar), OutpostSlice(view, state));
-    Assert::AreEqual(std::size_t{1}, view.Lights().size());
-    Assert::IsTrue(view.Lights().front().strength > firstLampStrength);
-    state.workFraction = 0.0F;
-    Assert::AreEqual(static_cast<std::uint32_t>(OutpostFrame::Abandoned), OutpostSlice(view, state));
-    Assert::IsTrue(view.Lights().empty());
-
-    state.workFraction = 0.85F;
-    state.story.caller = CallerState::Floating;
-    state.callerPlace = DOCK_PLACE;
-    Assert::AreEqual(static_cast<std::uint32_t>(OutpostFrame::Abandoned), OutpostSlice(view, state));
-    state.story.caller = CallerState::Nowhere;
-    state.piles.push_back({.position = DOCK_PLACE, .parts = {.counts = {1, 0, 0}}});
-    Assert::AreEqual(static_cast<std::uint32_t>(OutpostFrame::Abandoned), OutpostSlice(view, state));
-    state.piles.clear();
-    state.ship.flight.position = FIND_PLACES[0];
-    state.finds[0] = {.state = FindState::Floating, .position = FIND_PLACES[0]};
-    Assert::AreEqual(static_cast<std::uint32_t>(OutpostFrame::Abandoned), OutpostSlice(view, state));
-
-    state.ship.flight.position = DOCK_PLACE;
-    state.ship.sector = {1, 0};
-    Assert::IsTrue(SpritesOf(view.Build(state, {}), TextureId::Outpost).empty());
-  }
-
-  TEST_METHOD(TheBreakerRepairLightsTheOutpostWhenTheCommanderNextFliesOutside)
-  {
-    BattleSnapshot state;
-    state.outcome = Outcome::Fighting;
-    state.story.power = Power::BreakerAboard;
-    state.ship.flight.position = DOCK_PLACE;
-    state.isDocked = true;
-    BattleView view(LoadTextures());
-    view.Follow(state, {320, 180}, 0.0F);
-
-    state.story.power = Power::Full;
-    state.elapsedSeconds = 10.0F;
-    view.Follow(state, {320, 180}, 0.1F);
-    state.elapsedSeconds = 15.0F;
-    view.Follow(state, {320, 180}, 5.0F); // The scene is still inside the station, even after the time of the animation.
-
-    state.isDocked = false;
-    view.Follow(state, {320, 180}, 0.0F);
-    Assert::AreEqual(static_cast<std::uint32_t>(OutpostFrame::FullPowerFirstLamp), OutpostSlice(view, state));
-    Assert::AreEqual(std::size_t{1}, view.Lights().size()); // The other hangar lamp is still red.
-    state.elapsedSeconds += 0.45F;
-    view.Follow(state, {320, 180}, 0.45F);
-    Assert::AreEqual(static_cast<std::uint32_t>(OutpostFrame::FullPowerHangar), OutpostSlice(view, state));
-    Assert::IsTrue(view.Lights().empty());
-    state.elapsedSeconds += 0.45F;
-    view.Follow(state, {320, 180}, 0.45F);
-    Assert::AreEqual(static_cast<std::uint32_t>(OutpostFrame::FullPowerWindow), OutpostSlice(view, state));
-    state.elapsedSeconds += 0.45F;
-    view.Follow(state, {320, 180}, 0.45F);
-    Assert::AreEqual(static_cast<std::uint32_t>(OutpostFrame::RestoredBeaconDark), OutpostSlice(view, state));
-
-    // Another visit leaves the fully powered station on its regular beacon pulse.
-    state.isDocked = true;
-    view.Follow(state, {320, 180}, 0.1F);
-    state.isDocked = false;
-    state.elapsedSeconds = 18.1F;
-    view.Follow(state, {320, 180}, 0.1F);
-    Assert::AreEqual(static_cast<std::uint32_t>(OutpostFrame::Restored), OutpostSlice(view, state));
-  }
-
-  TEST_METHOD(DockGuidanceMovesAroundThePoweredRingAndCargoKeepsItsOwnSignal)
-  {
-    BattleSnapshot state;
-    state.outcome = Outcome::Fighting;
-    BattleView view(LoadTextures());
-    view.Follow(state, {320, 180}, 0.0F);
-    const auto brightPositions = [](const std::vector<Sprite>& _lamps)
-    {
-      std::set<std::pair<std::int32_t, std::int32_t>> positions;
-      for (const Sprite& lamp : _lamps)
-      {
-        if (!SameTint(lamp.tint, QUIET_TEXT_COLOR))
+        state.story.power = power;
+        const OutpostFrame expected = power == Power::Dark ? OutpostFrame::Abandoned : OutpostFrame::EmergencyHangar;
+        for (const float seconds : {0.1F, 1.5F, 3.1F})
         {
-          positions.emplace(lamp.x, lamp.y);
+          state.elapsedSeconds = seconds;
+          view.Follow(state, {320, 180}, 0.0F);
+          Assert::AreEqual(static_cast<std::uint32_t>(expected), OutpostSlice(view, state));
         }
       }
-      return positions;
-    };
-    const auto isQuestColor = [](const Sprite& _lamp) { return SameTint(_lamp.tint, QUEST_COLOR); };
-    for (const Power power : {Power::Dark, Power::Emergency, Power::BreakerAboard})
-    {
-      state.story.power = power;
-      const auto lamps = DockLamps(view.Build(state, {}));
-      Assert::AreEqual(std::size_t{16}, lamps.size());
-      Assert::IsTrue(brightPositions(lamps).empty());
-    }
-    state.story.power = Power::Full;
-    state.elapsedSeconds = 0.1F;
-    const auto first = DockLamps(view.Build(state, {}));
-    state.elapsedSeconds = 0.7F;
-    const auto later = DockLamps(view.Build(state, {}));
-    Assert::AreEqual(std::size_t{16}, first.size());
-    Assert::AreEqual(first.size(), later.size());
-    Assert::IsTrue(!brightPositions(first).empty() && brightPositions(first) != brightPositions(later));
-    Assert::IsTrue(std::ranges::none_of(first, isQuestColor) && std::ranges::none_of(later, isQuestColor));
-    for (std::size_t i = 0; i < first.size(); ++i)
-    {
-      Assert::AreEqual(first[i].x, later[i].x);
-      Assert::AreEqual(first[i].y, later[i].y);
+
+      // A commander whose story was already fully powered when the game opened has the ordinary pulse immediately.
+      BattleView savedView(textures);
+      state.story.power = Power::Full;
+      state.elapsedSeconds = 0.1F;
+      savedView.Follow(state, {320, 180}, 0.0F);
+      Assert::AreEqual(static_cast<std::uint32_t>(OutpostFrame::Restored), OutpostSlice(savedView, state));
+      state.elapsedSeconds = 1.5F;
+      savedView.Follow(state, {320, 180}, 0.0F);
+      Assert::AreEqual(static_cast<std::uint32_t>(OutpostFrame::RestoredBeaconDark), OutpostSlice(savedView, state));
+      state.elapsedSeconds = 3.1F;
+      savedView.Follow(state, {320, 180}, 0.0F);
+      Assert::AreEqual(static_cast<std::uint32_t>(OutpostFrame::Restored), OutpostSlice(savedView, state));
     }
 
-    state.ship.flight.position = WRECK_PLACE;
-    const auto distantLamps = DockLamps(view.Build(state, {}));
-    Assert::AreEqual(std::size_t{16}, distantLamps.size());
-    Assert::IsTrue(brightPositions(distantLamps).empty());
-    state.ship.flight.position = DOCK_PLACE;
-    state.ship.sector = {1, 0};
-    Assert::IsTrue(DockLamps(view.Build(state, {})).empty());
-    state.ship.sector = state.region;
-    state.ship.holdCount = 1;
-    state.finds[0] = {.state = FindState::Carried, .holdOrder = 0};
-    state.elapsedSeconds = 0.0F;
-    const auto cargoFirst = DockLamps(view.Build(state, {}));
-    state.elapsedSeconds = 0.25F;
-    const auto cargoLater = DockLamps(view.Build(state, {}));
-    Assert::AreEqual(std::size_t{16}, cargoFirst.size());
-    Assert::AreEqual(cargoFirst.size(), cargoLater.size());
-    Assert::AreEqual(std::ptrdiff_t{8}, std::ranges::count_if(cargoFirst, isQuestColor));
-    Assert::AreEqual(std::ptrdiff_t{8}, std::ranges::count_if(cargoLater, isQuestColor));
-    Assert::AreEqual(std::size_t{8}, brightPositions(cargoFirst).size());
-    Assert::AreEqual(std::size_t{8}, brightPositions(cargoLater).size());
-    Assert::IsTrue(brightPositions(cargoFirst) != brightPositions(cargoLater));
-  }
-
-  TEST_METHOD(ADestroyedOrUnknownRaiderIsNotDrawn)
-  {
-    BattleSnapshot state;
-    BattleView view(LoadTextures());
-    view.Follow(state, {320, 180}, 0.0F);
-    const std::size_t emptyCount = view.Build(state, {}).size();
-    state.contacts[1] = {.kind = RaiderKind::Lurker,
-                         .state = ContactState::Seen,
-                         .position = {40.0F, 40.0F},
-                         .headingRadians = 0.0F,
-                         .hullFraction = 1.0F,
-                         .isThrusting = false,
-                         .isOpen = false,
-                         .sinceHitSeconds = 1.0F};
-    Assert::IsTrue(view.Build(state, {}).size() > emptyCount);
-    state.contacts[1].state = ContactState::Unknown;
-    Assert::AreEqual(emptyCount, view.Build(state, {}).size());
-  }
-
-  TEST_METHOD(TheActionBarIsThereAndThePictureMovesTowardsTheTarget)
-  {
-    BattleSnapshot state;
-    state.outcome = Outcome::Fighting;
-    state.contacts[1].kind = RaiderKind::Lurker;
-    state.contacts[1].state = ContactState::Seen;
-    state.contacts[1].position = {60.0F, 0.0F};
-    BattleView view(LoadTextures());
-    const auto isIcon = [](const Sprite& _sprite)
-    { return _sprite.textureIndex == 0 && _sprite.source.y == ABILITY_FIRST.y && _sprite.source.x >= ABILITY_FIRST.x; };
-    view.Follow(state, {320, 180}, 0.0F);
-    const std::span<const Sprite> idle = view.Build(state, {});
-    const std::size_t idleCount = idle.size();
-    Assert::IsTrue(std::ranges::count_if(idle, isIcon) == static_cast<std::ptrdiff_t>(ABILITY_COUNT));
-
-    // The mouse is in the corner of the screen, and the picture still moves towards the target and shows what it prepares.
-    Selection selection;
-    selection.Step(state, {.wantsNearest = true});
-    view.SetHelm(true, false, selection);
-    state.contacts[1].castFraction = 0.5F;
-    view.Follow(state, {0, 0}, 10.0F);
-    Assert::IsTrue(view.WorldBelow({320, 180}).x > 20.0F);
-    Assert::IsTrue(view.Build(state, {}).size() > idleCount);
-  }
-
-  TEST_METHOD(TheScreenOfTheCrewCoversThePictureAndEveryTextFits)
-  {
-    BattleSnapshot state;
-    state.outcome = Outcome::Fighting;
-    state.ship.progress.level = 4;
-    state.ship.progress.skills.fill({.points = 25});
-    BattleView view(LoadTextures());
-    view.Follow(state, {320, 180}, 0.0F);
-    const std::size_t usualCount = view.Build(state, {320, 180}).size(); // In the corner a part of the pointer is outside.
-    view.ShowSkills(true);
-    const std::span<const Sprite> frame = view.Build(state, {320, 180});
-    Assert::IsTrue(frame.size() > usualCount);
-    for (const Sprite& sprite : frame.subspan(usualCount))
+    TEST_METHOD(TheGeneratorLightsFollowDockWorkAndGoDarkIfItStops)
     {
-      Assert::IsTrue(sprite.x >= 0 && sprite.x + sprite.width <= static_cast<std::int32_t>(SCENE_WIDTH_PIXELS));
-    }
-  }
-
-  TEST_METHOD(OnTheFirstEveningTheKeysAppearWhenTheyAreOfUse)
-  {
-    BattleView view(LoadTextures());
-    BattleSnapshot state;
-    const auto count = [&]
-    {
+      BattleSnapshot state;
+      state.outcome = Outcome::Fighting;
+      state.ship.flight.position = DOCK_PLACE;
+      BattleView view(LoadTextures());
       view.Follow(state, {320, 180}, 0.0F);
-      return view.Build(state, {320, 180}).size();
-    };
-    state.outcome = Outcome::Fighting;
-    const std::size_t quiet = count();
-    state.contacts[0] = {.state = ContactState::Seen};
-    Assert::IsTrue(count() > quiet + 100); // The actions, and how to fight.
-    state.contacts[0] = {};
-    view.ShowKeys(true);
-    Assert::IsTrue(count() > quiet + 300);
-    view.ShowKeys(false);
-    Assert::AreEqual(quiet, count());
-  }
+      Assert::AreEqual(static_cast<std::uint32_t>(OutpostFrame::Abandoned), OutpostSlice(view, state));
+      Assert::IsTrue(view.Lights().empty());
+      state.workFraction = 0.40F;
+      Assert::AreEqual(static_cast<std::uint32_t>(OutpostFrame::EmergencyFirstLamp), OutpostSlice(view, state));
+      Assert::AreEqual(std::size_t{1}, view.Lights().size());
+      const float firstLampStrength = view.Lights().front().strength;
+      state.workFraction = 0.85F;
+      Assert::AreEqual(static_cast<std::uint32_t>(OutpostFrame::EmergencyHangar), OutpostSlice(view, state));
+      Assert::AreEqual(std::size_t{1}, view.Lights().size());
+      Assert::IsTrue(view.Lights().front().strength > firstLampStrength);
+      state.workFraction = 0.0F;
+      Assert::AreEqual(static_cast<std::uint32_t>(OutpostFrame::Abandoned), OutpostSlice(view, state));
+      Assert::IsTrue(view.Lights().empty());
 
-  TEST_METHOD(EveryTextOfTheSalvageFitsOnTheScreen)
-  {
-    const GameTextures textures = LoadTextures();
-    const Image& image = textures.images[static_cast<std::size_t>(TextureId::Interface)];
-    const Alphabet alphabet = MeasureAlphabet(image, SMALL_GLYPH_FIRST, 2);
-    constexpr std::int32_t WIDTH_PIXELS = 420; // Leaves the corners of the screen free.
-    for (std::size_t i = 0; i < FIND_COUNT; ++i)
-    {
-      const FindText& text = TextOf(static_cast<FindKind>(i));
-      Assert::IsTrue(!text.name.empty() && TextWidth(alphabet, text.gain) <= WIDTH_PIXELS &&
-                     TextWidth(alphabet, text.cost) <= WIDTH_PIXELS);
+      state.workFraction = 0.85F;
+      state.story.caller = CallerState::Floating;
+      state.callerPlace = DOCK_PLACE;
+      Assert::AreEqual(static_cast<std::uint32_t>(OutpostFrame::Abandoned), OutpostSlice(view, state));
+      state.story.caller = CallerState::Nowhere;
+      state.piles.push_back({.position = DOCK_PLACE, .parts = {.counts = {1, 0, 0}}});
+      Assert::AreEqual(static_cast<std::uint32_t>(OutpostFrame::Abandoned), OutpostSlice(view, state));
+      state.piles.clear();
+      state.ship.flight.position = FIND_PLACES[0];
+      state.finds[0] = {.state = FindState::Floating, .position = FIND_PLACES[0]};
+      Assert::AreEqual(static_cast<std::uint32_t>(OutpostFrame::Abandoned), OutpostSlice(view, state));
+
+      state.ship.flight.position = DOCK_PLACE;
+      state.ship.sector = {1, 0};
+      Assert::IsTrue(SpritesOf(view.Build(state, {}), TextureId::Outpost).empty());
     }
-  }
 
-  TEST_METHOD(TheLockerShowsItselfForAMomentAndStaysWithTheKey)
-  {
-    const GameTextures textures = LoadTextures();
-    BattleView view(textures);
-    BattleSnapshot state;
-    state.outcome = Outcome::Fighting;
-    state.story.power = Power::Full;
-    const auto countAfter = [&](float _seconds)
+    TEST_METHOD(TheBreakerRepairLightsTheOutpostWhenTheCommanderNextFliesOutside)
     {
-      view.Follow(state, {320, 180}, _seconds);
-      return view.Build(state, {320, 180}).size();
-    };
-    static_cast<void>(countAfter(0.1F));
-    const std::size_t without = countAfter(0.1F);
-    state.locker = {{2, 0, 0}};
-    Assert::IsTrue(countAfter(0.1F) > without);
-    Assert::AreEqual(without, countAfter(5.0F));
-    view.ShowLocker(true);
-    Assert::IsTrue(countAfter(0.1F) > without);
+      BattleSnapshot state;
+      state.outcome = Outcome::Fighting;
+      state.story.power = Power::BreakerAboard;
+      state.ship.flight.position = DOCK_PLACE;
+      state.isDocked = true;
+      BattleView view(LoadTextures());
+      view.Follow(state, {320, 180}, 0.0F);
 
-    // Everything that it can say fits into it.
-    const Alphabet alphabet = MeasureAlphabet(textures.images[0], SMALL_GLYPH_FIRST, 2);
-    constexpr std::int32_t INNER_WIDTH = 130;
-    Assert::AreEqual(std::string("255 coils, 1 servo, 255 lenses"), TextOf(Parts{{255, 1, 255}}));
-    Assert::IsTrue(TextWidth(alphabet, TextOf(Parts{{99, 99, 99}})) <= INNER_WIDTH);
-    Assert::IsTrue(TextOf(Parts{}).empty());
+      state.story.power = Power::Full;
+      state.elapsedSeconds = 10.0F;
+      view.Follow(state, {320, 180}, 0.1F);
+      state.elapsedSeconds = 15.0F;
+      view.Follow(state, {320, 180}, 5.0F); // The scene is still inside the station, even after the time of the animation.
 
-    state.piles.push_back({.position = {800.0F, 0.0F}, .parts = {{0, 1, 0}}});
-    Assert::IsTrue(PartsPrompt(state).empty());
-    state.ship.flight.position = {780.0F, 0.0F};
-    Assert::IsTrue(PartsPrompt(state) == "Hold F: take it");
-  }
+      state.isDocked = false;
+      view.Follow(state, {320, 180}, 0.0F);
+      Assert::AreEqual(static_cast<std::uint32_t>(OutpostFrame::FullPowerFirstLamp), OutpostSlice(view, state));
+      Assert::AreEqual(std::size_t{1}, view.Lights().size()); // The other hangar lamp is still red.
+      state.elapsedSeconds += 0.45F;
+      view.Follow(state, {320, 180}, 0.45F);
+      Assert::AreEqual(static_cast<std::uint32_t>(OutpostFrame::FullPowerHangar), OutpostSlice(view, state));
+      Assert::IsTrue(view.Lights().empty());
+      state.elapsedSeconds += 0.45F;
+      view.Follow(state, {320, 180}, 0.45F);
+      Assert::AreEqual(static_cast<std::uint32_t>(OutpostFrame::FullPowerWindow), OutpostSlice(view, state));
+      state.elapsedSeconds += 0.45F;
+      view.Follow(state, {320, 180}, 0.45F);
+      Assert::AreEqual(static_cast<std::uint32_t>(OutpostFrame::RestoredBeaconDark), OutpostSlice(view, state));
 
-  TEST_METHOD(BothAlphabetsHaveEveryLetterAndDigit)
-  {
-    const GameTextures textures = LoadTextures();
-    const Image& image = textures.images[static_cast<std::size_t>(TextureId::Interface)];
-    for (const SpriteRect& first : {LARGE_GLYPH_FIRST, SMALL_GLYPH_FIRST})
+      // Another visit leaves the fully powered station on its regular beacon pulse.
+      state.isDocked = true;
+      view.Follow(state, {320, 180}, 0.1F);
+      state.isDocked = false;
+      state.elapsedSeconds = 18.1F;
+      view.Follow(state, {320, 180}, 0.1F);
+      Assert::AreEqual(static_cast<std::uint32_t>(OutpostFrame::Restored), OutpostSlice(view, state));
+    }
+
+    TEST_METHOD(DockGuidanceMovesAroundThePoweredRingAndCargoKeepsItsOwnSignal)
     {
-      const Alphabet alphabet = MeasureAlphabet(image, first, 2);
-      for (const char character : std::string_view("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,:?!/-+()'%"))
+      BattleSnapshot state;
+      state.outcome = Outcome::Fighting;
+      BattleView view(LoadTextures());
+      view.Follow(state, {320, 180}, 0.0F);
+      const auto brightPositions = [](const std::vector<Sprite>& _lamps)
       {
-        const std::int32_t width = alphabet.widthPixels[static_cast<std::size_t>(character - ' ')];
-        Assert::IsTrue(width > 0 && width < first.width); // The last column of a cell stays empty.
+        std::set<std::pair<std::int32_t, std::int32_t>> positions;
+        for (const Sprite& lamp : _lamps)
+        {
+          if (!SameTint(lamp.tint, QUIET_TEXT_COLOR))
+          {
+            positions.emplace(lamp.x, lamp.y);
+          }
+        }
+        return positions;
+      };
+      const auto isQuestColor = [](const Sprite& _lamp) { return SameTint(_lamp.tint, QUEST_COLOR); };
+      for (const Power power : {Power::Dark, Power::Emergency, Power::BreakerAboard})
+      {
+        state.story.power = power;
+        const auto lamps = DockLamps(view.Build(state, {}));
+        Assert::AreEqual(std::size_t{16}, lamps.size());
+        Assert::IsTrue(brightPositions(lamps).empty());
       }
-      Assert::IsTrue(TextWidth(alphabet, "i") < TextWidth(alphabet, "m"));
-      Assert::AreEqual(2 * TextWidth(alphabet, "m") + 1, TextWidth(alphabet, "mm"));
-      Assert::AreEqual(0, TextWidth(alphabet, ""));
+      state.story.power = Power::Full;
+      state.elapsedSeconds = 0.1F;
+      const auto first = DockLamps(view.Build(state, {}));
+      state.elapsedSeconds = 0.7F;
+      const auto later = DockLamps(view.Build(state, {}));
+      Assert::AreEqual(std::size_t{16}, first.size());
+      Assert::AreEqual(first.size(), later.size());
+      Assert::IsTrue(!brightPositions(first).empty() && brightPositions(first) != brightPositions(later));
+      Assert::IsTrue(std::ranges::none_of(first, isQuestColor) && std::ranges::none_of(later, isQuestColor));
+      for (std::size_t i = 0; i < first.size(); ++i)
+      {
+        Assert::AreEqual(first[i].x, later[i].x);
+        Assert::AreEqual(first[i].y, later[i].y);
+      }
+
+      state.ship.flight.position = WRECK_PLACE;
+      const auto distantLamps = DockLamps(view.Build(state, {}));
+      Assert::AreEqual(std::size_t{16}, distantLamps.size());
+      Assert::IsTrue(brightPositions(distantLamps).empty());
+      state.ship.flight.position = DOCK_PLACE;
+      state.ship.sector = {1, 0};
+      Assert::IsTrue(DockLamps(view.Build(state, {})).empty());
+      state.ship.sector = state.region;
+      state.ship.holdCount = 1;
+      state.finds[0] = {.state = FindState::Carried, .holdOrder = 0};
+      state.elapsedSeconds = 0.0F;
+      const auto cargoFirst = DockLamps(view.Build(state, {}));
+      state.elapsedSeconds = 0.25F;
+      const auto cargoLater = DockLamps(view.Build(state, {}));
+      Assert::AreEqual(std::size_t{16}, cargoFirst.size());
+      Assert::AreEqual(cargoFirst.size(), cargoLater.size());
+      Assert::AreEqual(std::ptrdiff_t{8}, std::ranges::count_if(cargoFirst, isQuestColor));
+      Assert::AreEqual(std::ptrdiff_t{8}, std::ranges::count_if(cargoLater, isQuestColor));
+      Assert::AreEqual(std::size_t{8}, brightPositions(cargoFirst).size());
+      Assert::AreEqual(std::size_t{8}, brightPositions(cargoLater).size());
+      Assert::IsTrue(brightPositions(cargoFirst) != brightPositions(cargoLater));
     }
-  }
 
-  TEST_METHOD(ThePromptFollowsWhatTheKeyWouldDo)
-  {
-    BattleSnapshot state;
-    state.outcome = Outcome::Fighting;
-    Assert::IsTrue(WorkPrompt(state).empty());
-    state.ship.flight.position = FIND_PLACES[0];
-    Assert::IsTrue(WorkPrompt(state).empty()); // Nobody has seen it yet.
-    state.finds[0] = {.state = FindState::Floating, .position = FIND_PLACES[0]};
-    Assert::IsTrue(WorkPrompt(state).contains("light first") && !FindToExplain(state).has_value());
-    state.story.power = Power::Full;
-    Assert::IsTrue(WorkPrompt(state) == "Hold F: take it");
-    Assert::IsTrue(FindToExplain(state) == std::optional{FindKind::Scanner});
-    state.ship.holdCount = HOLD_SIZE;
-    Assert::IsTrue(WorkPrompt(state) == "The hold is full. G drops the last one");
-    Assert::IsTrue(QuestText(state) == "Bring them home");
-    state.ship.holdCount = 1;
-    Assert::IsTrue(QuestText(state) == "Take another, or bring them home");
-    state.ship.flight.position = DOCK_PLACE;
-    state.story.power = Power::Dark;
-    Assert::IsTrue(WorkPrompt(state).empty()); // The generator comes first.
-    state.story.power = Power::Full;
-    Assert::IsTrue(WorkPrompt(state) == "Hold F: unload");
-    state.ship.holdCount = 0;
-    Assert::IsTrue(WorkPrompt(state).empty());
-    state.finds[0].state = FindState::Stored;
-    Assert::IsTrue(WorkPrompt(state).empty() && StoryPrompt(state) == "Hold F: go inside");
-    Assert::IsTrue(QuestText(state) == "Search the wreck  5 left");
-    state.finds[1] = {.state = FindState::Floating, .position = {300.0F, 300.0F}};
-    Assert::IsTrue(QuestText(state) == "Fetch what you left behind  1");
-    state.outcome = Outcome::Lost;
-    Assert::IsTrue(WorkPrompt(state).empty());
-  }
+    TEST_METHOD(ADestroyedOrUnknownRaiderIsNotDrawn)
+    {
+      BattleSnapshot state;
+      BattleView view(LoadTextures());
+      view.Follow(state, {320, 180}, 0.0F);
+      const std::size_t emptyCount = view.Build(state, {}).size();
+      state.contacts[1] = {.kind = RaiderKind::Lurker,
+                           .state = ContactState::Seen,
+                           .position = {40.0F, 40.0F},
+                           .headingRadians = 0.0F,
+                           .hullFraction = 1.0F,
+                           .isThrusting = false,
+                           .isOpen = false,
+                           .sinceHitSeconds = 1.0F};
+      Assert::IsTrue(view.Build(state, {}).size() > emptyCount);
+      state.contacts[1].state = ContactState::Unknown;
+      Assert::AreEqual(emptyCount, view.Build(state, {}).size());
+    }
 
-  TEST_METHOD(AnExplosionGivesLightUntilItIsOver)
-  {
-    BattleSnapshot state;
-    BattleView view(LoadTextures());
-    view.Follow(state, {320, 180}, 0.0F);
-    static_cast<void>(view.Build(state, {}));
-    Assert::AreEqual(std::size_t{0}, view.Lights().size());
+    TEST_METHOD(TheActionBarIsThereAndThePictureMovesTowardsTheTarget)
+    {
+      BattleSnapshot state;
+      state.outcome = Outcome::Fighting;
+      state.contacts[1].kind = RaiderKind::Lurker;
+      state.contacts[1].state = ContactState::Seen;
+      state.contacts[1].position = {60.0F, 0.0F};
+      BattleView view(LoadTextures());
+      const auto isIcon = [](const Sprite& _sprite)
+      { return _sprite.textureIndex == 0 && _sprite.source.y == ABILITY_FIRST.y && _sprite.source.x >= ABILITY_FIRST.x; };
+      view.Follow(state, {320, 180}, 0.0F);
+      const std::span<const Sprite> idle = view.Build(state, {});
+      const std::size_t idleCount = idle.size();
+      Assert::IsTrue(std::ranges::count_if(idle, isIcon) == static_cast<std::ptrdiff_t>(ABILITY_COUNT));
 
-    state.bursts.push_back({.position = {}, .radiusUnits = 20.0F, .ageSeconds = 0.0F});
-    static_cast<void>(view.Build(state, {}));
-    Assert::AreEqual(std::size_t{1}, view.Lights().size());
-    const float atFirst = view.Lights()[0].strength;
-    Assert::AreEqual(320.0F, view.Lights()[0].position.x, 1.0F);
+      // The mouse is in the corner of the screen, and the picture still moves towards the target and shows what it prepares.
+      Selection selection;
+      selection.Step(state, {.wantsNearest = true});
+      view.SetHelm(true, false, selection);
+      state.contacts[1].castFraction = 0.5F;
+      view.Follow(state, {0, 0}, 10.0F);
+      Assert::IsTrue(view.WorldBelow({320, 180}).x > 20.0F);
+      Assert::IsTrue(view.Build(state, {}).size() > idleCount);
+    }
 
-    state.bursts[0].ageSeconds = 0.4F;
-    static_cast<void>(view.Build(state, {}));
-    Assert::IsTrue(view.Lights()[0].strength < atFirst);
+    TEST_METHOD(TheScreenOfTheCrewCoversThePictureAndEveryTextFits)
+    {
+      BattleSnapshot state;
+      state.outcome = Outcome::Fighting;
+      state.ship.progress.level = 4;
+      state.ship.progress.skills.fill({.points = 25});
+      BattleView view(LoadTextures());
+      view.Follow(state, {320, 180}, 0.0F);
+      const std::size_t usualCount = view.Build(state, {320, 180}).size(); // In the corner a part of the pointer is outside.
+      view.ShowSkills(true);
+      const std::span<const Sprite> frame = view.Build(state, {320, 180});
+      Assert::IsTrue(frame.size() > usualCount);
+      for (const Sprite& sprite : frame.subspan(usualCount))
+      {
+        Assert::IsTrue(sprite.x >= 0 && sprite.x + sprite.width <= static_cast<std::int32_t>(SCENE_WIDTH_PIXELS));
+      }
+    }
 
-    state.bursts[0] = {.position = {5000.0F, 0.0F}, .radiusUnits = 20.0F, .ageSeconds = 0.0F};
-    static_cast<void>(view.Build(state, {}));
-    Assert::AreEqual(std::size_t{0}, view.Lights().size()); // Too far away to matter.
-  }
+    TEST_METHOD(OnTheFirstEveningTheKeysAppearWhenTheyAreOfUse)
+    {
+      BattleView view(LoadTextures());
+      BattleSnapshot state;
+      const auto count = [&]
+      {
+        view.Follow(state, {320, 180}, 0.0F);
+        return view.Build(state, {320, 180}).size();
+      };
+      state.outcome = Outcome::Fighting;
+      const std::size_t quiet = count();
+      state.contacts[0] = {.state = ContactState::Seen};
+      Assert::IsTrue(count() > quiet + 100); // The actions, and how to fight.
+      state.contacts[0] = {};
+      view.ShowKeys(true);
+      Assert::IsTrue(count() > quiet + 300);
+      view.ShowKeys(false);
+      Assert::AreEqual(quiet, count());
+    }
 
-  TEST_METHOD(TheMousePointsAtTheWorldBelowIt)
-  {
-    // The camera stands on the ship, so the middle of the screen is where the ship is.
-    BattleSnapshot state;
-    state.ship.flight.position = {120.0F, -40.0F};
-    BattleView view(LoadTextures());
-    view.Follow(state, {320, 180}, 0.0F);
-    const XMFLOAT2 middle = view.WorldBelow({320, 180});
-    Assert::AreEqual(120.0F, middle.x, 1.0F);
-    Assert::AreEqual(-40.0F, middle.y, 1.0F);
-    // Straight to the right on the screen is +X and -Y in the world.
-    const XMFLOAT2 right = view.WorldBelow({420, 180});
-    Assert::AreEqual(50.0F, right.x - middle.x, 0.01F);
-    Assert::AreEqual(-50.0F, right.y - middle.y, 0.01F);
-  }
-};
+    TEST_METHOD(EveryTextOfTheSalvageFitsOnTheScreen)
+    {
+      const GameTextures textures = LoadTextures();
+      const Image& image = textures.images[static_cast<std::size_t>(TextureId::Interface)];
+      const Alphabet alphabet = MeasureAlphabet(image, SMALL_GLYPH_FIRST, 2);
+      constexpr std::int32_t WIDTH_PIXELS = 420; // Leaves the corners of the screen free.
+      for (std::size_t i = 0; i < FIND_COUNT; ++i)
+      {
+        const FindText& text = TextOf(static_cast<FindKind>(i));
+        Assert::IsTrue(!text.name.empty() && TextWidth(alphabet, text.gain) <= WIDTH_PIXELS &&
+                       TextWidth(alphabet, text.cost) <= WIDTH_PIXELS);
+      }
+    }
+
+    TEST_METHOD(TheLockerShowsItselfForAMomentAndStaysWithTheKey)
+    {
+      const GameTextures textures = LoadTextures();
+      BattleView view(textures);
+      BattleSnapshot state;
+      state.outcome = Outcome::Fighting;
+      state.story.power = Power::Full;
+      const auto countAfter = [&](float _seconds)
+      {
+        view.Follow(state, {320, 180}, _seconds);
+        return view.Build(state, {320, 180}).size();
+      };
+      static_cast<void>(countAfter(0.1F));
+      const std::size_t without = countAfter(0.1F);
+      state.locker = {{2, 0, 0}};
+      Assert::IsTrue(countAfter(0.1F) > without);
+      Assert::AreEqual(without, countAfter(5.0F));
+      view.ShowLocker(true);
+      Assert::IsTrue(countAfter(0.1F) > without);
+
+      // Everything that it can say fits into it.
+      const Alphabet alphabet = MeasureAlphabet(textures.images[0], SMALL_GLYPH_FIRST, 2);
+      constexpr std::int32_t INNER_WIDTH = 130;
+      Assert::AreEqual(std::string("255 coils, 1 servo, 255 lenses"), TextOf(Parts{{255, 1, 255}}));
+      Assert::IsTrue(TextWidth(alphabet, TextOf(Parts{{99, 99, 99}})) <= INNER_WIDTH);
+      Assert::IsTrue(TextOf(Parts{}).empty());
+
+      state.piles.push_back({.position = {800.0F, 0.0F}, .parts = {{0, 1, 0}}});
+      Assert::IsTrue(PartsPrompt(state).empty());
+      state.ship.flight.position = {780.0F, 0.0F};
+      Assert::IsTrue(PartsPrompt(state) == "Hold F: take it");
+    }
+
+    TEST_METHOD(BothAlphabetsHaveEveryLetterAndDigit)
+    {
+      const GameTextures textures = LoadTextures();
+      const Image& image = textures.images[static_cast<std::size_t>(TextureId::Interface)];
+      for (const SpriteRect& first : {LARGE_GLYPH_FIRST, SMALL_GLYPH_FIRST})
+      {
+        const Alphabet alphabet = MeasureAlphabet(image, first, 2);
+        for (const char character : std::string_view("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,:?!/-+()'%"))
+        {
+          const std::int32_t width = alphabet.widthPixels[static_cast<std::size_t>(character - ' ')];
+          Assert::IsTrue(width > 0 && width < first.width); // The last column of a cell stays empty.
+        }
+        Assert::IsTrue(TextWidth(alphabet, "i") < TextWidth(alphabet, "m"));
+        Assert::AreEqual(2 * TextWidth(alphabet, "m") + 1, TextWidth(alphabet, "mm"));
+        Assert::AreEqual(0, TextWidth(alphabet, ""));
+      }
+    }
+
+    TEST_METHOD(ThePromptFollowsWhatTheKeyWouldDo)
+    {
+      BattleSnapshot state;
+      state.outcome = Outcome::Fighting;
+      Assert::IsTrue(WorkPrompt(state).empty());
+      state.ship.flight.position = FIND_PLACES[0];
+      Assert::IsTrue(WorkPrompt(state).empty()); // Nobody has seen it yet.
+      state.finds[0] = {.state = FindState::Floating, .position = FIND_PLACES[0]};
+      Assert::IsTrue(WorkPrompt(state).contains("light first") && !FindToExplain(state).has_value());
+      state.story.power = Power::Full;
+      Assert::IsTrue(WorkPrompt(state) == "Hold F: take it");
+      Assert::IsTrue(FindToExplain(state) == std::optional{FindKind::Scanner});
+      state.ship.holdCount = HOLD_SIZE;
+      Assert::IsTrue(WorkPrompt(state) == "The hold is full. G drops the last one");
+      Assert::IsTrue(QuestText(state) == "Bring them home");
+      state.ship.holdCount = 1;
+      Assert::IsTrue(QuestText(state) == "Take another, or bring them home");
+      state.ship.flight.position = DOCK_PLACE;
+      state.story.power = Power::Dark;
+      Assert::IsTrue(WorkPrompt(state).empty()); // The generator comes first.
+      state.story.power = Power::Full;
+      Assert::IsTrue(WorkPrompt(state) == "Hold F: unload");
+      state.ship.holdCount = 0;
+      Assert::IsTrue(WorkPrompt(state).empty());
+      state.finds[0].state = FindState::Stored;
+      Assert::IsTrue(WorkPrompt(state).empty() && StoryPrompt(state) == "Hold F: go inside");
+      Assert::IsTrue(QuestText(state) == "Search the wreck  5 left");
+      state.finds[1] = {.state = FindState::Floating, .position = {300.0F, 300.0F}};
+      Assert::IsTrue(QuestText(state) == "Fetch what you left behind  1");
+      state.outcome = Outcome::Lost;
+      Assert::IsTrue(WorkPrompt(state).empty());
+    }
+
+    TEST_METHOD(AnExplosionGivesLightUntilItIsOver)
+    {
+      BattleSnapshot state;
+      BattleView view(LoadTextures());
+      view.Follow(state, {320, 180}, 0.0F);
+      static_cast<void>(view.Build(state, {}));
+      Assert::AreEqual(std::size_t{0}, view.Lights().size());
+
+      state.bursts.push_back({.position = {}, .radiusUnits = 20.0F, .ageSeconds = 0.0F});
+      static_cast<void>(view.Build(state, {}));
+      Assert::AreEqual(std::size_t{1}, view.Lights().size());
+      const float atFirst = view.Lights()[0].strength;
+      Assert::AreEqual(320.0F, view.Lights()[0].position.x, 1.0F);
+
+      state.bursts[0].ageSeconds = 0.4F;
+      static_cast<void>(view.Build(state, {}));
+      Assert::IsTrue(view.Lights()[0].strength < atFirst);
+
+      state.bursts[0] = {.position = {5000.0F, 0.0F}, .radiusUnits = 20.0F, .ageSeconds = 0.0F};
+      static_cast<void>(view.Build(state, {}));
+      Assert::AreEqual(std::size_t{0}, view.Lights().size()); // Too far away to matter.
+    }
+
+    TEST_METHOD(TheMousePointsAtTheWorldBelowIt)
+    {
+      // The camera stands on the ship, so the middle of the screen is where the ship is.
+      BattleSnapshot state;
+      state.ship.flight.position = {120.0F, -40.0F};
+      BattleView view(LoadTextures());
+      view.Follow(state, {320, 180}, 0.0F);
+      const XMFLOAT2 middle = view.WorldBelow({320, 180});
+      Assert::AreEqual(120.0F, middle.x, 1.0F);
+      Assert::AreEqual(-40.0F, middle.y, 1.0F);
+      // Straight to the right on the screen is +X and -Y in the world.
+      const XMFLOAT2 right = view.WorldBelow({420, 180});
+      Assert::AreEqual(50.0F, right.x - middle.x, 0.01F);
+      Assert::AreEqual(-50.0F, right.y - middle.y, 0.01F);
+    }
+  };
 
 } // namespace GameAppTests

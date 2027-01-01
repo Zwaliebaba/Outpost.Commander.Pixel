@@ -9,87 +9,88 @@ using namespace winrt;
 namespace Neuron
 {
 
-GraphicsDevice::GraphicsDevice(AdapterKind _kind)
-{
-#if defined(_DEBUG)
-  // Only present where the Graphics Tools feature is installed; its absence is not an error.
-  com_ptr<ID3D12Debug> debug;
-  if (SUCCEEDED(D3D12GetDebugInterface(IID_PPV_ARGS(debug.put()))))
+  GraphicsDevice::GraphicsDevice(AdapterKind _kind)
   {
-    debug->EnableDebugLayer();
-  }
+#if defined(_DEBUG)
+    // Only present where the Graphics Tools feature is installed; its absence is not an error.
+    com_ptr<ID3D12Debug> debug;
+    if (SUCCEEDED(D3D12GetDebugInterface(IID_PPV_ARGS(debug.put()))))
+    {
+      debug->EnableDebugLayer();
+    }
 #endif
 
-  check_hresult(CreateDXGIFactory2(0, IID_PPV_ARGS(m_factory.put())));
+    check_hresult(CreateDXGIFactory2(0, IID_PPV_ARGS(m_factory.put())));
 
-  HRESULT result = E_FAIL;
-  if (_kind == AdapterKind::Hardware)
-  {
-    result = D3D12CreateDevice(nullptr, D3D_FEATURE_LEVEL_11_0, IID_PPV_ARGS(m_device.put()));
+    HRESULT result = E_FAIL;
+    if (_kind == AdapterKind::Hardware)
+    {
+      result = D3D12CreateDevice(nullptr, D3D_FEATURE_LEVEL_11_0, IID_PPV_ARGS(m_device.put()));
+    }
+    if (FAILED(result))
+    {
+      com_ptr<IDXGIAdapter> warp;
+      check_hresult(m_factory->EnumWarpAdapter(IID_PPV_ARGS(warp.put())));
+      check_hresult(D3D12CreateDevice(warp.get(), D3D_FEATURE_LEVEL_11_0, IID_PPV_ARGS(m_device.put())));
+    }
+
+    const D3D12_COMMAND_QUEUE_DESC queueDesc{};
+    check_hresult(m_device->CreateCommandQueue(&queueDesc, IID_PPV_ARGS(m_queue.put())));
+    check_hresult(m_device->CreateFence(0, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(m_fence.put())));
+    for (com_ptr<ID3D12CommandAllocator>& allocator : m_allocators)
+    {
+      check_hresult(m_device->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(allocator.put())));
+    }
+    check_hresult(
+      m_device->CreateCommandList(0, D3D12_COMMAND_LIST_TYPE_DIRECT, m_allocators[0].get(), nullptr, IID_PPV_ARGS(m_commands.put())));
+    check_hresult(m_commands->Close());
   }
-  if (FAILED(result))
+
+  GraphicsDevice::~GraphicsDevice()
   {
-    com_ptr<IDXGIAdapter> warp;
-    check_hresult(m_factory->EnumWarpAdapter(IID_PPV_ARGS(warp.put())));
-    check_hresult(D3D12CreateDevice(warp.get(), D3D_FEATURE_LEVEL_11_0, IID_PPV_ARGS(m_device.put())));
+    // A destructor must not throw. If the device is gone there is nothing left to wait for.
+    const std::uint64_t value = m_lastFenceValue + 1;
+    if (m_queue != nullptr && m_fence != nullptr && SUCCEEDED(m_queue->Signal(m_fence.get(), value)) &&
+        m_fence->GetCompletedValue() < value)
+    {
+      m_fence->SetEventOnCompletion(value, nullptr);
+    }
   }
 
-  const D3D12_COMMAND_QUEUE_DESC queueDesc{};
-  check_hresult(m_device->CreateCommandQueue(&queueDesc, IID_PPV_ARGS(m_queue.put())));
-  check_hresult(m_device->CreateFence(0, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(m_fence.put())));
-  for (com_ptr<ID3D12CommandAllocator>& allocator : m_allocators)
+  ID3D12GraphicsCommandList* GraphicsDevice::BeginFrame()
   {
-    check_hresult(m_device->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(allocator.put())));
+    WaitFor(m_slotFenceValues[m_frameSlot]);
+    ID3D12CommandAllocator* allocator = m_allocators[m_frameSlot].get();
+    check_hresult(allocator->Reset());
+    check_hresult(m_commands->Reset(allocator, nullptr));
+    return m_commands.get();
   }
-  check_hresult(
-    m_device->CreateCommandList(0, D3D12_COMMAND_LIST_TYPE_DIRECT, m_allocators[0].get(), nullptr, IID_PPV_ARGS(m_commands.put())));
-  check_hresult(m_commands->Close());
-}
 
-GraphicsDevice::~GraphicsDevice()
-{
-  // A destructor must not throw. If the device is gone there is nothing left to wait for.
-  const std::uint64_t value = m_lastFenceValue + 1;
-  if (m_queue != nullptr && m_fence != nullptr && SUCCEEDED(m_queue->Signal(m_fence.get(), value)) && m_fence->GetCompletedValue() < value)
+  void GraphicsDevice::EndFrame()
   {
-    m_fence->SetEventOnCompletion(value, nullptr);
+    check_hresult(m_commands->Close());
+    const std::array<ID3D12CommandList*, 1> lists{m_commands.get()};
+    m_queue->ExecuteCommandLists(static_cast<UINT>(lists.size()), lists.data());
+    ++m_lastFenceValue;
+    check_hresult(m_queue->Signal(m_fence.get(), m_lastFenceValue));
+    m_slotFenceValues[m_frameSlot] = m_lastFenceValue;
+    m_frameSlot = (m_frameSlot + 1) % FRAME_COUNT;
   }
-}
 
-ID3D12GraphicsCommandList* GraphicsDevice::BeginFrame()
-{
-  WaitFor(m_slotFenceValues[m_frameSlot]);
-  ID3D12CommandAllocator* allocator = m_allocators[m_frameSlot].get();
-  check_hresult(allocator->Reset());
-  check_hresult(m_commands->Reset(allocator, nullptr));
-  return m_commands.get();
-}
-
-void GraphicsDevice::EndFrame()
-{
-  check_hresult(m_commands->Close());
-  const std::array<ID3D12CommandList*, 1> lists{m_commands.get()};
-  m_queue->ExecuteCommandLists(static_cast<UINT>(lists.size()), lists.data());
-  ++m_lastFenceValue;
-  check_hresult(m_queue->Signal(m_fence.get(), m_lastFenceValue));
-  m_slotFenceValues[m_frameSlot] = m_lastFenceValue;
-  m_frameSlot = (m_frameSlot + 1) % FRAME_COUNT;
-}
-
-void GraphicsDevice::WaitUntilIdle()
-{
-  ++m_lastFenceValue;
-  check_hresult(m_queue->Signal(m_fence.get(), m_lastFenceValue));
-  WaitFor(m_lastFenceValue);
-}
-
-void GraphicsDevice::WaitFor(std::uint64_t _fenceValue)
-{
-  if (m_fence->GetCompletedValue() < _fenceValue)
+  void GraphicsDevice::WaitUntilIdle()
   {
-    // Without an event this call returns only once the value is reached.
-    check_hresult(m_fence->SetEventOnCompletion(_fenceValue, nullptr));
+    ++m_lastFenceValue;
+    check_hresult(m_queue->Signal(m_fence.get(), m_lastFenceValue));
+    WaitFor(m_lastFenceValue);
   }
-}
+
+  void GraphicsDevice::WaitFor(std::uint64_t _fenceValue)
+  {
+    if (m_fence->GetCompletedValue() < _fenceValue)
+    {
+      // Without an event this call returns only once the value is reached.
+      check_hresult(m_fence->SetEventOnCompletion(_fenceValue, nullptr));
+    }
+  }
 
 } // namespace Neuron
