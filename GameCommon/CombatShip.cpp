@@ -68,6 +68,24 @@ namespace Game
     return tuning;
   }
 
+  void EjectPod(CombatShip& _ship) noexcept
+  {
+    const CombatShip lost = _ship;
+    _ship = {};
+    _ship.isPod = true;
+    _ship.jumpSeconds = CombatShip::POD_JUMP_SECONDS;
+    _ship.sector = lost.sector;
+    _ship.flight.position = lost.flight.position;
+    _ship.flight.headingRadians = lost.flight.headingRadians;
+    XMStoreFloat2(&_ship.flight.velocity, XMVectorScale(DirectionOf(lost.flight.headingRadians), TuningOf(_ship).maxSpeedUnitsPerSecond));
+    _ship.sinceHurtSeconds = lost.sinceHurtSeconds;
+    _ship.sinceShotSeconds = lost.sinceShotSeconds; // Starting over, they would sound like a shot and a burst.
+    _ship.sinceBurstSeconds = lost.sinceBurstSeconds;
+    _ship.progress = lost.progress;
+    _ship.hull = _ship.FullHull(); // Nothing hurts a pod.
+    _ship.shield = _ship.FullShield();
+  }
+
   void AddHeat(CombatShip& _ship, float _heat) noexcept
   {
     _ship.heat = std::min(FULL_HEAT, _ship.heat + _heat);
@@ -94,8 +112,9 @@ namespace Game
     const bool hasDirection = XMVectorGetX(XMVector2Length(toPlace)) > TOO_CLOSE_UNITS;
     input.turn = hasDirection ? TurnFor(TurnTowards(_ship.flight.headingRadians, toPlace)) : 0.0F;
 
+    _ship.jumpSeconds = std::max(0.0F, _ship.jumpSeconds - TICK_SECONDS);
     _ship.sinceBurstSeconds += TICK_SECONDS;
-    if (_command.burst && _ship.sinceBurstSeconds >= BURST_AGAIN_SECONDS)
+    if (_command.burst && !_ship.isPod && _ship.sinceBurstSeconds >= BURST_AGAIN_SECONDS)
     {
       StartBurst(_ship, _command.input);
     }

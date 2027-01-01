@@ -29,7 +29,7 @@ namespace Game
   };
 
   /// From the order until the first thing from the wreck is on board, the game leads by the hand (Design/22-Simple-Start.md). Then a box at
-  /// the top takes the place of everything else that talks or explains.
+  /// the top takes the place of everything else that talks or explains. The same box speaks in the escape pod, on every evening.
   [[nodiscard]] bool IsLedByTheHand(const BattleSnapshot& _state) noexcept;
 
   /// Outside. The advice says why the cannon is silent, and is empty when it is not.
@@ -37,7 +37,7 @@ namespace Game
   /// In the station. The log has two pages.
   inline constexpr std::size_t LOG_PAGE_COUNT = 2;
   [[nodiscard]] EveningText EveningInside(const Story& _story, std::size_t _page) noexcept;
-  /// Nothing while the Raider is what matters.
+  /// Nothing while the Raider is what matters, or in the pod.
   [[nodiscard]] std::optional<EveningGoal> EveningGoalOf(const BattleSnapshot& _state) noexcept;
 
   /// Always at the same place, outside and inside.

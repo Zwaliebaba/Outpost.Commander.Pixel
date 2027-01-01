@@ -61,12 +61,15 @@ namespace GameCommonTests
       state.contacts[1].noticeFraction = 0.25F;
       state.contacts[1].isUnderstood = true;
       state.contacts[1].odds = Odds::Bad;
+      state.ship.isPod = true;
+      state.ship.jumpSeconds = 1.5F;
       state.ship.abilities = {.sharedSeconds = 0.5F, .jamSeconds = 7.0F, .aimPoints = 2, .last = Ability::Lance};
       state.friends.push_back({.position = {-5010.0F, 1300.0F},
                                .velocity = {},
                                .headingRadians = 1.0F,
                                .hullFraction = 0.5F,
                                .isThrusting = true,
+                               .isPod = true,
                                .fitted = FindSet::FromBits(0b10010)});
       state.marks.push_back({.from = {1.0F, 2.0F}, .headingRadians = 3.0F, .lengthUnits = 4.0F, .halfWidthUnits = 5.0F, .progress = 0.6F});
       state.shots.push_back({.kind = ShotKind::Lance, .position = {-4700.0F, 1100.0F}, .velocity = {-800.0F, 12.0F}, .ageSeconds = 0.5F});
@@ -151,7 +154,9 @@ namespace GameCommonTests
       Assert::IsTrue(state.contacts[1].isUnderstood && !state.contacts[1].isSeeingYou && state.contacts[1].odds == Odds::Bad);
       Assert::AreEqual(7.0F, state.ship.abilities.jamSeconds, 0.0F);
       Assert::IsTrue(state.ship.abilities.aimPoints == 2 && state.ship.abilities.last == Ability::Lance);
-      Assert::IsTrue(state.friends.size() == 1 && state.friends[0].isThrusting);
+      Assert::IsTrue(state.friends.size() == 1 && state.friends[0].isThrusting && state.friends[0].isPod);
+      Assert::IsTrue(state.ship.isPod);
+      Assert::AreEqual(1.5F, state.ship.jumpSeconds, 0.0F);
       Assert::AreEqual(0.6F, state.marks.at(0).progress, 0.0F);
       Assert::AreEqual(-4700.0F, state.shots.at(0).position.x, 0.05F);
       Assert::AreEqual(-800.0F, state.shots.at(0).velocity.x, 0.05F);

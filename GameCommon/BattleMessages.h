@@ -152,6 +152,7 @@ namespace Game
     float headingRadians = 0.0F;
     float hullFraction = 0.0F;
     bool isThrusting = false;
+    bool isPod = false; // Their ship is lost.
     FindSet fitted;
   };
 

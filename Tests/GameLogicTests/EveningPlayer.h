@@ -19,10 +19,6 @@ namespace GameLogicTests
 
     Game::BattleCommand Decide(const Game::BattleSnapshot& _state, std::span<const Game::Rock> _rocks)
     {
-      if (_state.outcome == Game::Outcome::Lost)
-      {
-        return {.input = {}, .aimPosition = {}, .restart = true};
-      }
       if (_state.isDocked)
       {
         Game::BattleCommand command;

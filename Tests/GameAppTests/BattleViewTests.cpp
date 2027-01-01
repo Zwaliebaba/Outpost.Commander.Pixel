@@ -1,7 +1,9 @@
 #include "pch.h"
 
 #include "BattleView.h"
+#include "FirstEvening.h"
 #include "FrameCapture.h"
+#include "GameTexts.h"
 #include "GameTextures.h"
 #include "PartsTexts.h"
 #include "SalvageTexts.h"
@@ -680,6 +682,41 @@ namespace GameAppTests
       Assert::IsTrue(QuestText(state) == "Fetch what you left behind  1");
       state.outcome = Outcome::Lost;
       Assert::IsTrue(WorkPrompt(state).empty());
+    }
+
+    TEST_METHOD(ThePodIsDrawnInsteadOfTheShipAndFlashesWhenItJumps)
+    {
+      BattleView view(LoadTextures());
+      BattleSnapshot state;
+      state.outcome = Outcome::Fighting;
+      state.story = {.power = Power::Full, .hasReadLog = true, .raiderCount = 2, .words = 1};
+      state.ship.flight.position = {700.0F, -700.0F};
+      const auto countWhole = [&]
+      {
+        view.Follow(state, {320, 180}, 0.1F);
+        return std::ranges::count_if(view.Build(state, {}), [](const Sprite& _sprite) { return _sprite.width == SCREEN_WIDTH; });
+      };
+      const auto before = countWhole();
+      Assert::IsTrue(!IsLedByTheHand(state) && SpritesOf(view.Build(state, {}), TextureId::EscapePod).empty());
+
+      state.ship.isPod = true;
+      state.ship.jumpSeconds = 2.0F;
+      Assert::AreEqual(before, countWhole());
+      const std::span<const Sprite> frame = view.Build(state, {});
+      Assert::AreEqual(std::size_t{1}, SpritesOf(frame, TextureId::EscapePod).size());
+      Assert::IsTrue(SpritesOf(frame, TextureId::Wren).empty());
+      Assert::IsTrue(IsLedByTheHand(state) && !EveningGoalOf(state).has_value());
+      Assert::IsTrue(EveningOutside(state, false, {}).line == TextOf(TextId::EveningPod));
+      state.finds[0] = {.state = FindState::Floating, .position = {710.0F, -700.0F}};
+      Assert::IsTrue(EveningOutside(state, false, {}).line == TextOf(TextId::EveningPodLeftThings));
+
+      state.ship = {};
+      Assert::AreEqual(before + 1, countWhole());
+      for (int i = 0; i < 6; ++i)
+      {
+        static_cast<void>(countWhole());
+      }
+      Assert::AreEqual(before, countWhole());
     }
 
     TEST_METHOD(AnExplosionGivesLightUntilItIsOver)

@@ -41,6 +41,7 @@ namespace Game
     constexpr std::int32_t ACTION_BAR_TOP = SCREEN_HEIGHT - 35;
 
     constexpr float BURST_SECONDS = 0.5F;            // How long an explosion is seen.
+    constexpr float JUMP_FLASH_SECONDS = 0.5F;            // When the escape pod has jumped.
     constexpr float FULL_POWER_STAGE_SECONDS = 0.4F; // Each of the three steps from red lamps to warm ones and a lit window.
 
     /// The smallest whole number not below zero with the same remainder.
@@ -301,6 +302,10 @@ namespace Game
     m_powerBefore = isStationInRegion ? _state.story.power : Power::Dark;
     m_wasDocked = _state.isDocked;
 
+    // The picture changes at once from the fight to the station. The flash makes that a jump.
+    m_jumpSeconds = m_wasPod && !_state.ship.isPod ? JUMP_FLASH_SECONDS : std::max(0.0F, m_jumpSeconds - _frameSeconds);
+    m_wasPod = _state.ship.isPod;
+
     constexpr float SHAKE_SECONDS = 0.25F;
     constexpr float SHAKE_PIXELS = 5.0F;
     const float shake = std::max(0.0F, 1.0F - _state.ship.sinceHurtSeconds / SHAKE_SECONDS) * SHAKE_PIXELS;
@@ -397,6 +402,13 @@ namespace Game
     {
       AddSkills(_state.ship.progress);
     }
+    if (m_jumpSeconds > 0.0F)
+    {
+      constexpr Tint WHITE{255, 255, 255, 255};
+      Tint flash = WHITE;
+      flash.alpha = static_cast<std::uint8_t>(m_jumpSeconds / JUMP_FLASH_SECONDS * 255.0F);
+      AddBar({0, 0}, SCREEN_WIDTH, SCREEN_HEIGHT, flash);
+    }
     AddPointer(_mousePixel);
     return Sprites();
   }
@@ -417,14 +429,16 @@ namespace Game
       AddText(Small(), goal->name, {place.x - TextWidth(Small(), goal->name) / 2, place.y + BELOW}, QUEST_COLOR);
     }
     constexpr float WORK_RADIUS_PIXELS = 26.0F;
-    AddRing(OnScreen(_state.ship.flight.position), WORK_RADIUS_PIXELS, _state.workFraction, QUEST_COLOR);
+    const CombatShip& ship = _state.ship;
+    const float ringFraction = ship.isPod ? 1.0F - ship.jumpSeconds / CombatShip::POD_JUMP_SECONDS : _state.workFraction;
+    AddRing(OnScreen(ship.flight.position), WORK_RADIUS_PIXELS, ringFraction, ship.isPod ? SCANNER_COLOR : QUEST_COLOR);
 
     const std::uint8_t targetIndex = m_selection.ContactIndex();
     const bool isAttacking = m_isAttacking && targetIndex < RAIDER_COUNT;
     bool isAnybodySeen = false;
     for (const Contact& contact : _state.contacts)
     {
-      if (contact.state == ContactState::Seen)
+      if (contact.state == ContactState::Seen && !ship.isPod)
       {
         constexpr XMINT2 HALF{27, 27};
         AddCorners(OnScreen(contact.position), HALF, ENEMY_COLOR);
@@ -694,14 +708,14 @@ namespace Game
     {
       // The same ship in another light, so that nobody takes it for their own.
       objects.push_back(
-        {other.position, TextureId::Wren, FacingSlice(other.headingRadians, other.isThrusting ? 1 : 0), FRIEND_COLOR, other.fitted});
+        {other.position, other.isPod ? TextureId::EscapePod : TextureId::Wren, FacingSlice(other.headingRadians, other.isThrusting ? 1 : 0), FRIEND_COLOR, other.fitted});
     }
     if (_state.outcome != Outcome::Lost)
     {
       // The full flame flickers, which costs one sprite and keeps the engine alive.
       const std::int32_t flame = IsBlinkOn(_state.elapsedSeconds, 12.0F) ? 2 : 1;
       const CombatShip& ship = _state.ship;
-      objects.push_back({ship.flight.position, TextureId::Wren,
+      objects.push_back({ship.flight.position, ship.isPod ? TextureId::EscapePod : TextureId::Wren,
                          FacingSlice(ship.flight.headingRadians, ship.flight.isThrusting ? flame : 0), Tint{}, ship.fitted});
     }
 
@@ -1320,7 +1334,7 @@ namespace Game
 
   void BattleView::AddShipBars(const BattleSnapshot& _state)
   {
-    if (_state.outcome == Outcome::Lost)
+    if (_state.outcome == Outcome::Lost || _state.ship.isPod)
     {
       return;
     }
@@ -1832,26 +1846,6 @@ namespace Game
       lines.push_back({TextOf(TextId::KeysLearned), TEXT_COLOR});
       lines.push_back({TextOf(TextId::KeysRounds), QUIET_TEXT_COLOR});
       lines.push_back({TextOf(isWaiting ? TextId::KeysStart : TextId::KeysClose), QUIET_TEXT_COLOR});
-    }
-    else if (_state.outcome == Outcome::Lost && isSalvage)
-    {
-      bool hasLeftSomething = false;
-      for (std::size_t i = 0; i < FIND_COUNT; ++i)
-      {
-        const Find& find = _state.finds[i];
-        const bool isMoved = find.position.x != FIND_PLACES[i].x || find.position.y != FIND_PLACES[i].y;
-        hasLeftSomething = hasLeftSomething || (find.state == FindState::Floating && isMoved);
-      }
-      for (const PartPile& pile : _state.piles)
-      {
-        const auto apart = XMVectorSubtract(XMLoadFloat2(&pile.position), XMLoadFloat2(&_state.ship.flight.position));
-        hasLeftSomething = hasLeftSomething || XMVectorGetX(XMVector2Length(apart)) < 1.0F; // The locker.
-      }
-      lines = {
-        {TextOf(TextId::OverCrewSafe), ENEMY_COLOR},
-        {TextOf(hasLeftSomething ? TextId::OverLeftThings : TextId::OverOnlyTime), TEXT_COLOR},
-        {TextOf(TextId::OverNewShip), QUIET_TEXT_COLOR},
-      };
     }
     else
     {

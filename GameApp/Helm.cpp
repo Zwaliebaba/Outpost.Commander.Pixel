@@ -26,18 +26,20 @@ namespace Game
       m_isAttacking = true;
     }
     const bool hasNoTarget = _input.targetIndex >= RAIDER_COUNT && !startsAttack; // A press selects the nearest one, if there is any.
-    if (isTargetGone || hasNoTarget || _state.outcome == Outcome::Lost)
+    if (isTargetGone || hasNoTarget || _state.outcome == Outcome::Lost || _state.ship.isPod)
     {
       m_isAttacking = false; // Or the cannon would open fire on whatever is selected next, only to look at it.
     }
 
     const ShipState& ship = _state.ship.flight;
     m_isSteering = _input.holdsRight;
-    if (m_isSteering || !m_wasFlying) // A new ship points somewhere else than the lost one did.
+    const bool isOtherShip = !m_wasFlying || _state.ship.isPod != m_wasPod;
+    if (m_isSteering || isOtherShip) // A new ship points somewhere else than the lost one did.
     {
       m_headingRadians = ship.headingRadians;
     }
     m_wasFlying = _state.outcome == Outcome::Fighting || _state.outcome == Outcome::Won;
+    m_wasPod = _state.ship.isPod;
     m_aimPosition = _input.mousePlace;
     const float side = (_input.keys.slideRight ? 1.0F : 0.0F) - (_input.keys.slideLeft ? 1.0F : 0.0F);
     float aheadRadians = 0.0F;
