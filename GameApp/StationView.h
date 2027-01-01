@@ -37,8 +37,8 @@ namespace Game
     {
       m_hangar = &_hangar;
     }
-    /// In the hangar, to choose what goes on the ship.
-    [[nodiscard]] static Neuron::ScreenArea AreaOfFitting() noexcept;
+    /// In the hangar, to choose what goes on the ship. Above the box as long as the hangar fills the screen, and later in its picture.
+    [[nodiscard]] static Neuron::ScreenArea AreaOfFitting(const Story& _story) noexcept;
     /// On the first evening one picture fills the screen, with one person who talks. A click goes on, and there is nothing else to do.
     [[nodiscard]] static bool IsScene(const Story& _story) noexcept;
     /// What was brought home is shown first, and the next click opens the hangar.
@@ -99,6 +99,8 @@ namespace Game
     /// One page further in a scene of the first evening.
     [[nodiscard]] StoryCommand StepScene(const BattleSnapshot& _state, const DirectX::XMINT2& _mousePixel, bool _isClicked,
                                          bool _goesOnByKey);
+    /// After the first evening, and before there is a crew to ask: the hangar as large as the screen, with the same box.
+    void BuildHangar(const BattleSnapshot& _state, const DirectX::XMINT2& _mousePixel);
     void BuildScene(const BattleSnapshot& _state, const DirectX::XMINT2& _mousePixel);
     /// Remembers what is in the hold, and what of it came home.
     void NoteHaul(const BattleSnapshot& _state);

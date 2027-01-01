@@ -38,14 +38,16 @@ namespace Game
     constexpr std::int32_t HOLD_WIDTH = 142;
 
     constexpr std::int32_t ABILITY_SLOT_PIXELS = 22;
-    constexpr std::int32_t ACTION_BAR_TOP = SCREEN_HEIGHT - 35;
+    constexpr std::int32_t ACTION_BAR_HEIGHT = 35;
+    constexpr std::int32_t ACTION_BAR_TOP = SCREEN_HEIGHT - ACTION_BAR_HEIGHT;
 
     constexpr float BURST_SECONDS = 0.5F;      // How long an explosion is seen.
     constexpr float JUMP_FLASH_SECONDS = 0.5F; // When the escape pod has jumped.
     constexpr float VICTORY_SECONDS = 5.0F;
     constexpr float VICTORY_TALK_SECONDS = 2.6F; // The last part of it. Before that nobody says anything.
     constexpr float WRECKAGE_SECONDS = 2.4F;
-    constexpr float FULL_POWER_STAGE_SECONDS = 0.4F;      // Each of the three steps from red lamps to warm ones and a lit window.
+    constexpr float MOMENT_SECONDS = 1.1F;                // How long a Raider that was stopped, or a shield that broke, is made much of.
+    constexpr float FULL_POWER_STAGE_SECONDS = 0.8F;      // Each of the three steps from red lamps to warm ones and a lit window.
     constexpr XMINT2 RADAR_ROOF_OFFSET_PIXELS{56, -40};   // The mount on the rear quarters roof, relative to the outpost's center.
     constexpr XMFLOAT2 WRECK_BEACON_OFFSET{27.0F, 25.0F}; // Farshield's distress buoy, beside the wreck and in its selection area.
 
@@ -147,6 +149,34 @@ namespace Game
     {
       return _frame == OutpostFrame::Restored || _frame == OutpostFrame::RestoredBeaconDark || _frame == OutpostFrame::Supplied ||
              _frame == OutpostFrame::SuppliedBeaconDark;
+    }
+
+    // What a mark is about shows in its shape as well as in its color. Seven rows of seven pixels, the first one on the left.
+    using MarkShape = std::array<std::uint8_t, 7>;
+    constexpr MarkShape HOME_SHAPE{0b0001000, 0b0011100, 0b0111110, 0b1111111, 0b0111110, 0b0110110, 0b0110110};
+    constexpr MarkShape TASK_SHAPE{0b0001000, 0b0011100, 0b0111110, 0b1111111, 0b0111110, 0b0011100, 0b0001000};
+    constexpr MarkShape PLACE_SHAPE{0b0001000, 0b0010100, 0b0100010, 0b1000001, 0b0100010, 0b0010100, 0b0001000};
+    constexpr MarkShape RAIDER_SHAPE{0b1111111, 0b1111111, 0b0111110, 0b0111110, 0b0011100, 0b0011100, 0b0001000};
+    constexpr MarkShape LOST_RAIDER_SHAPE{0b1111111, 0b1000001, 0b0100010, 0b0100010, 0b0010100, 0b0010100, 0b0001000};
+    constexpr MarkShape FRIEND_SHAPE{0b0011100, 0b0111110, 0b1111111, 0b1111111, 0b1111111, 0b0111110, 0b0011100};
+
+    const MarkShape& ShapeOf(Mark _mark) noexcept
+    {
+      switch (_mark)
+      {
+      case Mark::Home:
+        return HOME_SHAPE;
+      case Mark::Task:
+        return TASK_SHAPE;
+      case Mark::Raider:
+        return RAIDER_SHAPE;
+      case Mark::LostRaider:
+        return LOST_RAIDER_SHAPE;
+      case Mark::Friend:
+        return FRIEND_SHAPE;
+      default:
+        return PLACE_SHAPE;
+      }
     }
 
     /// Changes a few times per second, for warnings.
@@ -298,6 +328,7 @@ namespace Game
       constexpr float NOSE_LEAD_UNITS = 45.0F;
       wanted = WorldToScreen(XMVectorScale(DirectionOf(_state.ship.flight.headingRadians), NOSE_LEAD_UNITS));
     }
+    const bool isLed = IsLedByTheHand(_state);
     if (m_victorySeconds > 0.0F)
     {
       // There it happened, and there the commander should look.
@@ -305,15 +336,22 @@ namespace Game
       const XMVECTOR apart = XMVectorSubtract(XMLoadFloat2(&m_victoryPlace), XMLoadFloat2(&_state.ship.flight.position));
       wanted = XMVectorClamp(XMVectorScale(WorldToScreen(apart), 0.8F), XMVectorNegate(FURTHEST), FURTHEST);
     }
-    else if (IsLedByTheHand(_state) && !m_isAttacking)
+    else if (isLed && !m_isAttacking)
     {
-      // The box takes the top of the picture, so what matters moves to the middle of what is left. Near home that is the outpost as well.
-      constexpr XMVECTORF32 BELOW_BOX{{{0.0F, -28.0F, 0.0F, 0.0F}}};
+      // Near home the outpost is in the picture as well. It is high, so the middle between the two is not the middle of what is seen.
+      constexpr XMVECTORF32 MAST{{{0.0F, -14.0F, 0.0F, 0.0F}}};
       constexpr float HOME_UNITS = 380.0F;
       const XMFLOAT2 home = PlaceFromShip(_state, OUTPOST_PLACE);
       const XMVECTOR toHome = XMVectorSubtract(XMLoadFloat2(&home), XMLoadFloat2(&_state.ship.flight.position));
       const bool isNearHome = XMVectorGetX(XMVector2Length(toHome)) < HOME_UNITS;
-      wanted = XMVectorAdd(isNearHome ? XMVectorScale(WorldToScreen(toHome), 0.5F) : wanted, BELOW_BOX);
+      wanted = isNearHome ? XMVectorAdd(XMVectorScale(WorldToScreen(toHome), 0.5F), MAST) : wanted;
+    }
+    if (isLed)
+    {
+      // The box takes the bottom of the picture, so what matters moves to the middle of what is left. The ship never goes behind it.
+      constexpr XMVECTORF32 ABOVE_BOX{{{0.0F, 35.0F, 0.0F, 0.0F}}};
+      const XMVECTOR lowest = XMVectorSet(-static_cast<float>(SCREEN_WIDTH), m_isAttacking ? -40.0F : -66.0F, 0.0F, 0.0F);
+      wanted = XMVectorMax(XMVectorAdd(wanted, ABOVE_BOX), lowest);
     }
     XMStoreFloat2(&m_lead, XMVectorLerp(XMLoadFloat2(&m_lead), wanted, 1.0F - std::exp(-EASE_PER_SECOND * _frameSeconds)));
 
@@ -429,7 +467,10 @@ namespace Game
     m_arrowNames.clear();
     m_arrows.clear();
     const bool isLed = IsLedByTheHand(_state);
-    m_arrowTop = isLed ? EVENING_BOX.Bottom() + 14 : 38; // Below the box, or below the task.
+    constexpr std::int32_t EDGE = 14;
+    m_arrowTop = isLed ? EDGE : 38;                                            // Below the task.
+    m_arrowBottom = isLed ? EVENING_BOX.topLeft.y - EDGE : SCREEN_HEIGHT - 40; // Above the box, or above what the crew says.
+    m_actionBarTop = isLed ? EVENING_BOX.topLeft.y - ACTION_BAR_HEIGHT : ACTION_BAR_TOP;
     PrepareLocker(_state);
     AddBackground();
     AddGrid(_state.ship.flight.position);
@@ -451,6 +492,7 @@ namespace Game
       AddContact(_state, i);
     }
     AddWreckage();
+    AddMoments(_state);
     AddHitNumbers();
     if (isLed)
     {
@@ -501,12 +543,12 @@ namespace Game
       return;
     }
     if (const std::optional<EveningGoal> goal = EveningGoalOf(_state);
-        goal.has_value() && AddEdgeArrow(goal->place, goal->name, QUEST_COLOR) && !goal->isHome)
+        goal.has_value() && AddEdgeArrow(goal->place, goal->name, goal->isHome ? Mark::Home : Mark::Task, QUEST_COLOR) && !goal->isHome)
     {
       // The box says what it is. The mark only says which one.
       constexpr std::int32_t ABOVE = 40;
       const XMINT2 place = OnScreen(goal->place);
-      AddPart(TextureId::MvpUi, 0, QUEST_ICON, {place.x - ICON_PIXELS / 2, std::max(place.y - ABOVE, EVENING_BOX.Bottom() + 2)});
+      AddPart(TextureId::MvpUi, 0, QUEST_ICON, {place.x - ICON_PIXELS / 2, std::max(place.y - ABOVE, 2)});
     }
     constexpr float WORK_RADIUS_PIXELS = 26.0F;
     const CombatShip& ship = _state.ship;
@@ -533,7 +575,7 @@ namespace Game
     const bool isBarShown = isAnybodySeen || isAttacking;
     if (StepOf(_state.story) == StoryStep::Open && !ship.isPod && (!isBarShown || IsFindInReach(_state)))
     {
-      AddFindPanel(_state, isBarShown ? ACTION_BAR_TOP - 10 : SCREEN_HEIGHT - 8);
+      AddFindPanel(_state, isBarShown ? m_actionBarTop - 10 : EVENING_BOX.topLeft.y - 6);
     }
     AddEveningBox(
       *this, EveningOutside(_state, {.isAttacking = isAttacking,
@@ -1017,14 +1059,12 @@ namespace Game
     }
   }
 
-  bool BattleView::AddEdgeArrow(const XMFLOAT2& _place, std::string_view _name, Tint _tint)
+  bool BattleView::AddEdgeArrow(const XMFLOAT2& _place, std::string_view _name, Mark _mark, Tint _tint)
   {
     constexpr std::int32_t MARGIN = 14;
-    constexpr std::int32_t BOTTOM_MARGIN = 40; // Above what the crew says.
-    const std::int32_t middleY = (SCREEN_HEIGHT - BOTTOM_MARGIN + m_arrowTop) / 2;
+    const std::int32_t middleY = (m_arrowBottom + m_arrowTop) / 2;
     const XMINT2 pixel = OnScreen(_place);
-    const bool isInside =
-      pixel.x >= MARGIN && pixel.x < SCREEN_WIDTH - MARGIN && pixel.y >= m_arrowTop && pixel.y < SCREEN_HEIGHT - BOTTOM_MARGIN;
+    const bool isInside = pixel.x >= MARGIN && pixel.x < SCREEN_WIDTH - MARGIN && pixel.y >= m_arrowTop && pixel.y < m_arrowBottom;
     if (!isInside)
     {
       // An arrow where the line from the middle of the screen to the place crosses the edge, with its name beside it.
@@ -1045,7 +1085,9 @@ namespace Game
       }
       AddCentered(arrow, edge, _tint);
       m_arrows.push_back({edge, _place});
-      const std::int32_t nameX = edge.x > CENTER_X ? edge.x - 10 - TextWidth(Small(), _name) : edge.x + 10;
+      constexpr std::int32_t SHAPE_ROOM = 10;
+      const bool isRight = edge.x > CENTER_X;
+      const std::int32_t nameX = isRight ? edge.x - 10 - SHAPE_ROOM - TextWidth(Small(), _name) : edge.x + 10 + SHAPE_ROOM;
       // Two arrows to about the same place would write their names over each other. The later one moves down.
       constexpr std::int32_t LINE_HEIGHT = 8;
       XMINT2 text{nameX, edge.y - 3};
@@ -1057,9 +1099,33 @@ namespace Game
         text.y = taken->y + LINE_HEIGHT;
       }
       m_arrowNames.push_back(text);
+      AddMark({isRight ? edge.x - 10 - 7 : edge.x + 10, text.y - 1}, _mark, _tint);
       AddText(Small(), _name, text, _tint);
     }
     return isInside;
+  }
+
+  void BattleView::AddMark(const XMINT2& _topLeft, Mark _mark, Tint _tint)
+  {
+    const MarkShape& shape = ShapeOf(_mark);
+    constexpr std::int32_t WIDTH = 7;
+    for (std::size_t row = 0; row < shape.size(); ++row)
+    {
+      const std::int32_t y = _topLeft.y + static_cast<std::int32_t>(row);
+      for (std::int32_t x = 0; x < WIDTH; ++x)
+      {
+        std::int32_t length = 0; // Of the pixels that hang together.
+        while (x + length < WIDTH && ((shape[row] >> (WIDTH - 1 - x - length)) & 1) != 0)
+        {
+          ++length;
+        }
+        if (length > 0)
+        {
+          AddBar({_topLeft.x + x, y}, length, 1, _tint);
+          x += length;
+        }
+      }
+    }
   }
 
   void BattleView::AddContact(const BattleSnapshot& _state, std::size_t _index)
@@ -1076,7 +1142,7 @@ namespace Game
     const Tint tint = isSeen ? ENEMY_COLOR : WARM_COLOR;
     const XMINT2 place = OnScreen(contact.position);
 
-    if (!AddEdgeArrow(contact.position, name, tint))
+    if (!AddEdgeArrow(contact.position, name, isSeen ? Mark::Raider : Mark::LostRaider, tint))
     {
       return;
     }
@@ -1105,7 +1171,8 @@ namespace Game
     }
     else
     {
-      AddText(Small(), name, {place.x - HALF, top - 7}, TEXT_COLOR);
+      AddMark({place.x - HALF, top - 8}, Mark::Raider, ENEMY_COLOR);
+      AddText(Small(), name, {place.x - HALF + 10, top - 7}, TEXT_COLOR);
     }
     // Its level beside the hull, so that whoever looks for somebody to fight sees it without selecting them.
     AddTextRight(Small(), std::format("{}", contact.level), {place.x - HALF - 2, top - 1}, QUEST_COLOR);
@@ -1128,11 +1195,27 @@ namespace Game
       wreckage.ageSeconds += _frameSeconds;
     }
     std::erase_if(m_wreckage, [](const Wreckage& _wreckage) { return _wreckage.ageSeconds > WRECKAGE_SECONDS; });
+    m_shieldBreakSeconds = std::max(0.0F, m_shieldBreakSeconds - _frameSeconds);
+    constexpr float WORTH_MENTIONING = 5.0F; // A shield that was hardly there does not break again with every shot.
+    const float shield = _state.ship.shield;
+    if (m_hasShield && shield <= 0.0F && _state.ship.sinceHurtSeconds < MOMENT_SECONDS && !_state.ship.isPod)
+    {
+      m_shieldBreakSeconds = MOMENT_SECONDS;
+    }
+    m_hasShield = shield > WORTH_MENTIONING || (m_hasShield && shield > 0.0F);
+    for (float& seconds : m_stoppedSeconds)
+    {
+      seconds = std::max(0.0F, seconds - _frameSeconds);
+    }
     for (std::size_t i = 0; i < RAIDER_COUNT; ++i)
     {
       const Contact& now = _state.contacts[i];
       const Contact& before = m_contactsBefore[i];
       const bool isDestroyed = now.state == ContactState::Destroyed;
+      if (before.castFraction > 0.0F && now.castFraction <= 0.0F && now.isOpen && now.state == ContactState::Seen)
+      {
+        m_stoppedSeconds[i] = MOMENT_SECONDS; // Only a Jam in time goes from aiming to lying open.
+      }
       // What burns loses hull all the time. Only a hit starts the clock again.
       const bool isHit = now.state == ContactState::Seen && now.sinceHitSeconds < before.sinceHitSeconds;
       const float lost = (before.hullFraction - (isDestroyed ? 0.0F : now.hullFraction)) * FullHullOf(before.kind, before.level);
@@ -1187,6 +1270,63 @@ namespace Game
         const Tint tint = i % 5 == 0 ? Tint{150, 44, 52, alpha} : hot; // Some of it is a piece of the hull.
         AddBar({center.x + WholePixel(std::cos(angle) * reach), center.y + WholePixel(std::sin(angle) * reach * 0.7F)}, size, size, tint);
       }
+    }
+  }
+
+  void BattleView::AddMoments(const BattleSnapshot& _state)
+  {
+    for (std::size_t i = 0; i < RAIDER_COUNT; ++i)
+    {
+      const Contact& contact = _state.contacts[i];
+      if (m_stoppedSeconds[i] <= 0.0F || contact.state != ContactState::Seen)
+      {
+        continue;
+      }
+      // Two rings that close around it, and a cross of light at the start.
+      const float age = 1.0F - m_stoppedSeconds[i] / MOMENT_SECONDS;
+      const XMINT2 center = OnScreen(contact.position);
+      const Tint tint{SCANNER_COLOR.red, SCANNER_COLOR.green, SCANNER_COLOR.blue, static_cast<std::uint8_t>(255.0F * (1.0F - age * age))};
+      for (const float further : {0.0F, 16.0F})
+      {
+        AddRing(center, 26.0F + (54.0F + further) * (1.0F - age) * (1.0F - age), 1.0F, tint);
+      }
+      constexpr float CROSS_AGE = 0.2F;
+      if (age < CROSS_AGE)
+      {
+        const std::int32_t arm = WholePixel(44.0F * (1.0F - age / CROSS_AGE)) + 4;
+        AddBar({center.x - arm, center.y - 1}, 2 * arm, 3, TEXT_COLOR);
+        AddBar({center.x - 1, center.y - arm / 2}, 3, arm, TEXT_COLOR);
+      }
+      const std::string_view word = TextOf(TextId::FightStopped);
+      AddText(Large(), word, {center.x - TextWidth(Large(), word) / 2, center.y - 52 - WholePixel(8.0F * age)}, tint);
+    }
+    if (_state.ship.isPod || _state.outcome == Outcome::Lost)
+    {
+      return;
+    }
+    constexpr float SHIELD_REACH_PIXELS = 30.0F;
+    const XMINT2 ship = OnScreen(_state.ship.flight.position);
+    if (m_shieldBreakSeconds > 0.0F)
+    {
+      // It flies apart in pieces, once.
+      const float age = 1.0F - m_shieldBreakSeconds / MOMENT_SECONDS;
+      const float slowing = 1.0F - (1.0F - age) * (1.0F - age);
+      const Tint tint{SHIELD_COLOR.red, SHIELD_COLOR.green, SHIELD_COLOR.blue, static_cast<std::uint8_t>(255.0F * (1.0F - age))};
+      constexpr std::int32_t PIECE_COUNT = 22;
+      for (std::int32_t i = 0; i < PIECE_COUNT; ++i)
+      {
+        const float angle = XM_2PI * static_cast<float>(i) / static_cast<float>(PIECE_COUNT);
+        const float reach = SHIELD_REACH_PIXELS + 34.0F * slowing * (i % 3 == 0 ? 1.0F : 0.6F);
+        const std::int32_t size = i % 3 == 0 ? 4 : 3;
+        AddBar({ship.x + WholePixel(std::cos(angle) * reach), ship.y + WholePixel(std::sin(angle) * reach)}, size, size - 1, tint);
+      }
+      const std::string_view word = TextOf(TextId::FightShieldGone);
+      AddText(Large(), word, {ship.x - TextWidth(Large(), word) / 2, ship.y - 50}, SHIELD_COLOR);
+    }
+    constexpr float SHOWN_SECONDS = 0.15F;
+    if (_state.ship.shield > 0.0F && _state.ship.sinceHurtSeconds < SHOWN_SECONDS)
+    {
+      AddRing(ship, SHIELD_REACH_PIXELS, 1.0F, SHIELD_COLOR); // It holds. Nothing more than that.
     }
   }
 
@@ -1262,13 +1402,32 @@ namespace Game
         GUIDE_REACH_UNITS;
     const auto leadingLamp =
       static_cast<std::int32_t>(std::fmod(_state.elapsedSeconds, GUIDE_LOOP_SECONDS) / GUIDE_LOOP_SECONDS * static_cast<float>(LAMP_COUNT));
+    // The generator lights them one by one in red, and the breaker one by one in their own color.
+    constexpr Tint EMERGENCY_COLOR{206, 62, 58, 255};
+    const OutpostFrame frame = FrameOfOutpost(_state, m_fullPowerSeconds);
+    const bool isComingBack = _state.story.power == Power::Full && m_fullPowerSeconds > 0.0F;
+    const float back = 1.0F - m_fullPowerSeconds / (3.0F * FULL_POWER_STAGE_SECONDS);
+    const std::int32_t warmCount = isComingBack ? WholePixel(back * static_cast<float>(LAMP_COUNT)) : 0;
+    std::int32_t redCount = 0;
+    if (_state.story.power == Power::Dark)
+    {
+      redCount = frame == OutpostFrame::Abandoned ? 0 : WholePixel(_state.workFraction * static_cast<float>(LAMP_COUNT));
+    }
+    else if (_state.story.power != Power::Full || isComingBack)
+    {
+      redCount = LAMP_COUNT;
+    }
     for (std::int32_t i = 0; i < LAMP_COUNT; ++i)
     {
       const float angle = XM_2PI * static_cast<float>(i) / static_cast<float>(LAMP_COUNT);
       const XMINT2 pixel =
         OnScreen({DOCK_PLACE.x + std::cos(angle) * DOCK_RADIUS_UNITS, DOCK_PLACE.y + std::sin(angle) * DOCK_RADIUS_UNITS});
-      Tint color = QUIET_TEXT_COLOR;
-      if (hasCargo && IsBlinkOn(_state.elapsedSeconds + static_cast<float>(i % 2) * 0.25F, 2.0F))
+      Tint color = i < redCount ? EMERGENCY_COLOR : QUIET_TEXT_COLOR;
+      if (i < warmCount)
+      {
+        color = GUIDE_COLOR;
+      }
+      else if (hasCargo && IsBlinkOn(_state.elapsedSeconds + static_cast<float>(i % 2) * 0.25F, 2.0F))
       {
         color = QUEST_COLOR;
       }
@@ -1320,7 +1479,7 @@ namespace Game
       const std::string_view name = TextOf(TextId::PlaceLeftBehind);
       const XMFLOAT2 there = PlaceFromShip(_state, _state.callerPlace);
       const XMINT2 place = OnScreen(there);
-      if (AddEdgeArrow(there, name, QUEST_COLOR))
+      if (AddEdgeArrow(there, name, Mark::Task, QUEST_COLOR))
       {
         AddText(Small(), name, {place.x - TextWidth(Small(), name) / 2, place.y + BELOW_CRATE}, QUEST_COLOR);
       }
@@ -1334,7 +1493,7 @@ namespace Game
       const std::string name = TextOf(pile.parts);
       const XMFLOAT2 there = PlaceFromShip(_state, pile.position);
       const XMINT2 place = OnScreen(there);
-      if (isWithCaller || AddEdgeArrow(there, name, QUIET_TEXT_COLOR))
+      if (isWithCaller || AddEdgeArrow(there, name, Mark::Place, QUIET_TEXT_COLOR))
       {
         const std::int32_t below = isWithCaller ? 27 : 18;
         AddText(Small(), name, {place.x - TextWidth(Small(), name) / 2, place.y + below}, TEXT_COLOR);
@@ -1342,8 +1501,10 @@ namespace Game
     }
     // Yellow is where the task is. The rest stays quiet, but it is always there to go back to.
     const bool isLoaded = _state.ship.holdCount > 0 || _state.story.caller == CallerState::Aboard;
-    static_cast<void>(AddEdgeArrow(dock, TextOf(TextId::PlaceHome), isLoaded ? QUEST_COLOR : QUIET_TEXT_COLOR));
-    const Tint tint = isLoaded || isStoryOutside ? QUIET_TEXT_COLOR : QUEST_COLOR;
+    static_cast<void>(AddEdgeArrow(dock, TextOf(TextId::PlaceHome), Mark::Home, isLoaded ? QUEST_COLOR : QUIET_TEXT_COLOR));
+    const bool isTask = !isLoaded && !isStoryOutside;
+    const Tint tint = isTask ? QUEST_COLOR : QUIET_TEXT_COLOR;
+    const Mark mark = isTask ? Mark::Task : Mark::Place;
     // From far away one arrow for all that is still in the wreck, and from nearby one for each.
     constexpr float NEAR_UNITS = 230.0F;
     const auto distanceTo = [](const XMFLOAT2& _a, const XMFLOAT2& _b)
@@ -1361,7 +1522,7 @@ namespace Game
       {
         if (!isWreckNamed)
         {
-          static_cast<void>(AddEdgeArrow(wreck, TextOf(isKnown ? TextId::PlaceWreck : TextId::PlaceSignal), tint));
+          static_cast<void>(AddEdgeArrow(wreck, TextOf(isKnown ? TextId::PlaceWreck : TextId::PlaceSignal), mark, tint));
           isWreckNamed = true;
         }
         continue;
@@ -1373,7 +1534,7 @@ namespace Game
       const std::string_view name = TextOf(static_cast<FindKind>(i)).name;
       const XMFLOAT2 there = PlaceFromShip(_state, find.position);
       const XMINT2 place = OnScreen(there);
-      if (AddEdgeArrow(there, name, tint))
+      if (AddEdgeArrow(there, name, mark, tint))
       {
         AddText(Small(), name, {place.x - TextWidth(Small(), name) / 2, place.y + BELOW}, tint);
       }
@@ -1758,11 +1919,11 @@ namespace Game
     }
     const std::int32_t width = static_cast<std::int32_t>(known.size()) * PITCH - 6 + JAM_GAP;
     std::int32_t left = (SCREEN_WIDTH - width) / 2;
-    AddBar({left - PANEL_MARGIN, ACTION_BAR_TOP - 5}, width + 2 * PANEL_MARGIN, SCREEN_HEIGHT - ACTION_BAR_TOP + 5, PANEL_COLOR);
+    AddBar({left - PANEL_MARGIN, m_actionBarTop - 5}, width + 2 * PANEL_MARGIN, ACTION_BAR_HEIGHT + 5, PANEL_COLOR);
     for (const Ability ability : known)
     {
       left += ability == Ability::Jam ? JAM_GAP : 0;
-      AddAbility(_state, ability, {left, ACTION_BAR_TOP});
+      AddAbility(_state, ability, {left, m_actionBarTop});
       left += PITCH;
     }
   }
@@ -1858,7 +2019,7 @@ namespace Game
     for (const Friend& other : _state.friends)
     {
       const XMINT2 ship = OnScreen(other.position);
-      if (!AddEdgeArrow(other.position, TextOf(TextId::PlaceFriend), FRIEND_COLOR))
+      if (!AddEdgeArrow(other.position, TextOf(TextId::PlaceFriend), Mark::Friend, FRIEND_COLOR))
       {
         continue;
       }

@@ -53,6 +53,18 @@ namespace Game
   };
   inline constexpr std::uint32_t BEACON_FRAME_COUNT = 5;
 
+  /// The slices of FirstEvening.dds, each as large as the screen.
+  enum class ScenePicture : std::uint32_t
+  {
+    Beds,
+    HaldensRoom,
+    BedsInRed, // Before the breaker does its work. Then the lamps come on, the furthest one first.
+    BedsOneLamp,
+    BedsTwoLamps,
+    Hangar
+  };
+  inline constexpr std::uint32_t SCENE_PICTURE_COUNT = 6;
+
   /// Each is one DDS file of the same name in Assets/Textures. Tools/RenderSprites.py makes the objects, Tools/BakeSprites.py the rest.
   enum class TextureId : std::uint8_t
   {

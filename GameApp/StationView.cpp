@@ -3,6 +3,7 @@
 #include "StationView.h"
 
 #include "GameTexts.h"
+#include "GameTextures.h"
 #include "Controls.h"
 #include "PartsTexts.h"
 #include "StoryTexts.h"
@@ -56,6 +57,23 @@ namespace Game
       return _room == Room::Hangar && _story.Knows(Word::Still) ? WITH_STILL : static_cast<std::uint32_t>(_room);
     }
 
+    /// The lamps above the beds come on one by one, the furthest first. StationLights.wav has the same times.
+    ScenePicture BedsAfter(float _seconds) noexcept
+    {
+      constexpr float FIRST_LAMP_SECONDS = 0.6F;
+      constexpr float SECOND_LAMP_SECONDS = 1.2F;
+      constexpr float THIRD_LAMP_SECONDS = 1.8F;
+      if (_seconds < FIRST_LAMP_SECONDS)
+      {
+        return ScenePicture::BedsInRed;
+      }
+      if (_seconds < SECOND_LAMP_SECONDS)
+      {
+        return ScenePicture::BedsOneLamp;
+      }
+      return _seconds < THIRD_LAMP_SECONDS ? ScenePicture::BedsTwoLamps : ScenePicture::Beds;
+    }
+
     template <typename Fn> void ForEachRoom(Fn _do)
     {
       for (std::size_t i = 0; i < ROOM_COUNT; ++i)
@@ -85,9 +103,13 @@ namespace Game
   {
   }
 
-  ScreenArea StationView::AreaOfFitting() noexcept
+  ScreenArea StationView::AreaOfFitting(const Story& _story) noexcept
   {
     constexpr XMINT2 SIZE{150, 17};
+    if (!IsCrewShown(_story))
+    {
+      return {{(SCREEN_WIDTH - SIZE.x) / 2, EVENING_BOX.topLeft.y - SIZE.y - 8}, SIZE};
+    }
     return {{PICTURE.x + (PICTURE_SIZE.x - SIZE.x) / 2, PICTURE.y + PICTURE_SIZE.y - SIZE.y - 5}, SIZE};
   }
 
@@ -201,7 +223,7 @@ namespace Game
       m_person = IsCrewShown(_state.story) ? m_scene.front().speaker : std::nullopt; // The list of the crew shows who that is.
       return {};
     }
-    m_wantsFitting = _isClicked && m_room == Room::Hangar && CanFit(_state.story) && AreaOfFitting().Contains(_mousePixel);
+    m_wantsFitting = _isClicked && m_room == Room::Hangar && CanFit(_state.story) && AreaOfFitting(_state.story).Contains(_mousePixel);
     return _isClicked && !m_wantsFitting ? Click(_state, _mousePixel) : StoryCommand{};
   }
 
@@ -218,7 +240,7 @@ namespace Game
     {
     case EveningPage::Silence:
     {
-      constexpr float SILENCE_SECONDS = 3.0F;
+      constexpr float SILENCE_SECONDS = 4.0F; // With the lamps that come on.
       const bool isOver = _state.elapsedSeconds - m_sinceSeconds > SILENCE_SECONDS;
       m_page = isOver || _isClicked || _goesOnByKey ? EveningPage::Look : m_page;
       return {};
@@ -264,7 +286,7 @@ namespace Game
   {
     constexpr std::int32_t WIDTH = 300;
     constexpr std::int32_t LEFT_EDGE = (SCREEN_WIDTH - WIDTH) / 2;
-    constexpr std::int32_t TOP = 100;
+    constexpr std::int32_t TOP = 50;
     constexpr std::int32_t LINE_HEIGHT = 34;
     constexpr std::int32_t MARGIN = 14;
     constexpr std::int32_t ICON_SCALE = 2;
@@ -274,7 +296,7 @@ namespace Game
     constexpr float STEP_SECONDS = 0.45F; // Between one thing and the next.
     const auto count = static_cast<std::int32_t>(m_haul.size());
     const float seconds = _state.elapsedSeconds - m_sinceSeconds;
-    AddPart(TextureId::Rooms, 0, {0, 0, PICTURE_SIZE.x, PICTURE_SIZE.y}, {0, 0}, 2); // The hangar, over the whole screen.
+    AddPicture(TextureId::FirstEvening, static_cast<std::uint32_t>(ScenePicture::Hangar), {0, 0});
     AddBar({0, 0}, SCREEN_WIDTH, SCREEN_HEIGHT, {8, 9, 20, 90});
     const ScreenArea panel{{LEFT_EDGE, TOP}, {WIDTH, 78 + count * LINE_HEIGHT}};
     AddPanel(*this, panel, {.fill = FILL, .frame = QUEST_COLOR});
@@ -312,8 +334,11 @@ namespace Game
 
   void StationView::BuildScene(const BattleSnapshot& _state, const XMINT2& _mousePixel)
   {
-    AddPicture(TextureId::FirstEvening, StepOf(_state.story) == StoryStep::ComeHome ? 1 : 0, {0, 0});
     const EveningPage page = m_isInside ? m_page : FirstPageOf(_state.story);
+    const float seconds = m_isInside ? _state.elapsedSeconds - m_sinceSeconds : 0.0F;
+    const ScenePicture beds = page == EveningPage::Silence ? BedsAfter(seconds) : ScenePicture::Beds;
+    AddPicture(TextureId::FirstEvening,
+               static_cast<std::uint32_t>(StepOf(_state.story) == StoryStep::ComeHome ? ScenePicture::HaldensRoom : beds), {0, 0});
     if (page == EveningPage::Look)
     {
       constexpr std::int32_t ROOM = 6;
@@ -329,6 +354,26 @@ namespace Game
     {
       AddEveningBox(*this, *text);
     }
+  }
+
+  void StationView::BuildHangar(const BattleSnapshot& _state, const XMINT2& _mousePixel)
+  {
+    AddPicture(TextureId::FirstEvening, static_cast<std::uint32_t>(ScenePicture::Hangar), {0, 0});
+    const std::optional<Person> speaker = m_scene.empty() ? std::nullopt : m_scene.front().speaker;
+    if (!HasMoreToSay())
+    {
+      AddTask(StationGoal(_state));
+      if (CanFit(_state.story))
+      {
+        const ScreenArea area = AreaOfFitting(_state.story);
+        AddButton(
+          *this, {.area = area, .text = TextOf(TextId::StationFit), .tint = QUEST_COLOR, .isBelowMouse = area.Contains(_mousePixel)}, ROWS);
+      }
+    }
+    AddEveningBox(*this, {.speaker = speaker.has_value() ? NameOf(*speaker) : std::string_view{},
+                          .face = speaker,
+                          .line = std::string(Text()),
+                          .action = TextOf(HasMoreToSay() ? TextId::StationGoOn : TextId::StationLeave)});
   }
 
   StoryCommand StationView::Click(const BattleSnapshot& _state, const XMINT2& _pixel)
@@ -439,28 +484,28 @@ namespace Game
       AddArrow(_mousePixel, TEXT_COLOR);
       return Sprites();
     }
+    if (!IsCrewShown(_state.story))
+    {
+      BuildHangar(_state, _mousePixel);
+      AddArrow(_mousePixel, TEXT_COLOR);
+      return Sprites();
+    }
     AddText(Large(), TextOf(TextId::StationTitle), {LEFT, 7}, QUIET_TEXT_COLOR);
     if (!HasMoreToSay()) // What comes next waits until everybody has spoken, and so does the next question.
     {
       AddTask(StationGoal(_state));
     }
     AddTextRight(Small(), TextOf(TextId::StationLeave), {SCREEN_WIDTH - LEFT, 8}, QUIET_TEXT_COLOR);
-    if (IsCrewShown(_state.story))
-    {
-      AddRooms(_mousePixel);
-      AddPeople(_state.story, _mousePixel);
-      AddWords(_state.story, _mousePixel);
-    }
+    AddRooms(_mousePixel);
+    AddPeople(_state.story, _mousePixel);
+    AddWords(_state.story, _mousePixel);
     if (StepOf(_state.story) == StoryStep::WithCaller)
     {
       AddStorage(_state, _mousePixel);
     }
     AddRoomPicture(_state.story, _mousePixel);
     AddSpoken();
-    if (IsCrewShown(_state.story))
-    {
-      AddNotebook(_state.story);
-    }
+    AddNotebook(_state.story);
     AddArrow(_mousePixel, TEXT_COLOR);
     return Sprites();
   }
@@ -626,7 +671,7 @@ namespace Game
                 });
     if (m_room == Room::Hangar && CanFit(_story) && !HasMoreToSay())
     {
-      const ScreenArea area = AreaOfFitting();
+      const ScreenArea area = AreaOfFitting(_story);
       AddButton(*this, {.area = area, .text = TextOf(TextId::StationFit), .tint = QUEST_COLOR, .isBelowMouse = area.Contains(_mousePixel)},
                 ROWS);
     }

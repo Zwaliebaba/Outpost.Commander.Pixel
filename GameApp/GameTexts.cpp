@@ -150,6 +150,8 @@ namespace Game
       "fight.attackOn",
       "fight.call",
       "fight.callAgain",
+      "fight.stopped",
+      "fight.shieldGone",
       "seen.unsure",
       "seen.sure",
       "seen.nobody",

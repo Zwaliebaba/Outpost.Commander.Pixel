@@ -120,10 +120,12 @@ def redden(picture):
     return picture
 
 
-def quarters(is_lit=True):
-    """Forty beds: ten rows, on both sides, two above each other. Without light only the doorway is there, from the hangar behind you."""
-    lamps = [((0.0, 3.3, 3.2), 4.6), ((0.0, 3.3, 8.6), 3.6), ((0.0, 3.3, 14.0), 3.6), ((0.0, 2.6, -0.4), 2.6)]
-    scene = Scene((0.12, 1.9, -1.2), lamps if is_lit else [((0.0, 2.9, -1.0), 2.2)], 0.12 if is_lit else 0.0)
+def quarters(is_lit=True, lamp_count=3):
+    """Forty beds: ten rows, on both sides, two above each other. Without light only the doorway is there, from the hangar behind you. With
+    fewer than three lamps it is the moment in which they come on, the furthest first."""
+    ceiling = [((0.0, 3.3, 14.0), 3.6), ((0.0, 3.3, 8.6), 3.6), ((0.0, 3.3, 3.2), 4.6)][:lamp_count]
+    lamps = ceiling + [((0.0, 2.6, -0.4), 2.6 if lamp_count == 3 else 0.3)]
+    scene = Scene((0.12, 1.9, -1.2), lamps if is_lit else [((0.0, 2.9, -1.0), 2.2)], 0.04 * lamp_count if is_lit else 0.0)
     length = 17.2
     scene.box((-9, 9), (-1, 0), (-3, length), "floor")
     scene.box((-9, 9), (3.6, 4), (-3, length), "wall")
@@ -144,15 +146,15 @@ def quarters(is_lit=True):
             for z in (near - 0.02, near + 0.93):
                 scene.box(sorted((foot, foot + side * 0.07)), (0, 2.35), (z, z + 0.05), "frame")
     for z in (3.2, 8.6, 14.0):
-        scene.box((-0.5, 0.5), (3.5, 3.58), (z - 0.12, z + 0.12), "linen", 1.0 if is_lit else 0.0)
+        scene.box((-0.5, 0.5), (3.5, 3.58), (z - 0.12, z + 0.12), "linen", 1.0 if is_lit and z > 14.0 - 5.4 * lamp_count + 0.1 else 0.0)
     # The duty list, on the left post, and on the right one the light switch behind its pipe.
-    scene.box((-2.36, -1.95), (1.45, 2.25), (1.66, 1.7), "paper", 0.95 if is_lit else 0.3)
+    scene.box((-2.36, -1.95), (1.45, 2.25), (1.66, 1.7), "paper", 0.95 if is_lit and lamp_count == 3 else 0.3)
     for line in range(9):
         y = 2.13 - line * 0.075
         scene.box((-2.31, -2.11 + 0.05 * (line * 7 % 3)), (y, y + 0.03), (1.64, 1.66), "wall", 0.1)
     scene.box((2.4, 2.5), (0, 4), (1.55, 1.68), "frame")
-    scene.box((2.12, 2.32), (1.48, 1.8), (1.64, 1.7), "frame", 0.75 if is_lit else 0.3)
-    scene.box((2.18, 2.26), (1.6, 1.72), (1.6, 1.64), "green" if is_lit else "soot", 1.0)
+    scene.box((2.12, 2.32), (1.48, 1.8), (1.64, 1.7), "frame", 0.75 if is_lit and lamp_count == 3 else 0.3)
+    scene.box((2.18, 2.26), (1.6, 1.72), (1.6, 1.64), "green" if is_lit and lamp_count == 3 else "soot", 1.0)
     if is_lit:
         return scene.draw()
 
@@ -220,8 +222,9 @@ def hangar(is_lit=True, has_still=False):
 
     picture = scene.draw(burn) if is_lit else redden(scene.draw(burn))
     stars = np.random.default_rng(12)
-    dark = np.argwhere((picture[:, :, :3].sum(axis=2) < 40) & (np.mgrid[0:HEIGHT, 0:WIDTH][0] < 110))
-    inside = dark[(abs(dark[:, 1] - 165) < 34) & (dark[:, 0] > 60)]
+    scale = HEIGHT // 180
+    dark = np.argwhere((picture[:, :, :3].sum(axis=2) < 40) & (np.mgrid[0:HEIGHT, 0:WIDTH][0] < 110 * scale))
+    inside = dark[(abs(dark[:, 1] - 165 * scale) < 34 * scale) & (dark[:, 0] > 60 * scale)]
     for y, x in inside[stars.permutation(len(inside))[:46]]:
         picture[y, x, :3] = stars.choice([90, 150, 220]) * np.array([0.9, 0.92, 1.0])
     return picture
@@ -294,11 +297,12 @@ def halden():
 
 
 def whole_screens():
-    """What fills the whole screen on the first evening: the forty beds, and the room of Commander Halden."""
+    """What fills the whole screen: the forty beds, the room of Commander Halden, the beds while the lamps come on, and the hangar. In the
+    order of ScenePicture in GameApp/GameTextures.h."""
     global WIDTH, HEIGHT, FOCAL_PIXELS
     before = WIDTH, HEIGHT, FOCAL_PIXELS
     WIDTH, HEIGHT, FOCAL_PIXELS = WIDTH * 2, HEIGHT * 2, 356.0
-    screens = np.stack([quarters(), halden()])
+    screens = np.stack([quarters(), halden(), quarters(False), quarters(lamp_count=1), quarters(lamp_count=2), hangar()])
     WIDTH, HEIGHT, FOCAL_PIXELS = before
     return screens
 

@@ -46,7 +46,7 @@ namespace Game
       {"CrewPortraits", 1, false},
       {"MvpEffects", 1, false},
       {"Rooms", 6, false},
-      {"FirstEvening", 2, false},
+      {"FirstEvening", SCENE_PICTURE_COUNT, false},
       {"RadarDish", RADAR_DISH_FRAME_COUNT, true},
     }};
 
