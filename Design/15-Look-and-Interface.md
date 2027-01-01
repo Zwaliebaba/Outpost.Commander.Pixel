@@ -145,7 +145,7 @@ Both have lower case and a width per letter ([ADR-010](ADR/ADR-010-two-alphabets
 
 ## Sound and response
 
-Every action gets one clear answer in picture and in sound, and important messages also work with the sound off. Sound comes from the place where it happens, and the engine of a Raider is heard only while it is seen ([ADR-009](ADR/ADR-009-sound.md)). All fourteen sound files are placeholders, and nobody has judged them by ear.
+Every action gets one clear answer in picture and in sound, and important messages also work with the sound off. Sound comes from the place where it happens, and the engine of a Raider is heard only while it is seen ([ADR-009](ADR/ADR-009-sound.md)). Stefan has replaced most of the placeholder sounds by his own. Nobody has judged the five of 1 January 2027 by ear yet.
 
 | Event | Picture | Sound | |
 |---|---|---|---|
@@ -155,11 +155,14 @@ Every action gets one clear answer in picture and in sound, and important messag
 | An attack is announced | A red mark in space, or an orange bar at the Raider | A warning from its place | Built |
 | Overheated | The heat bar blinks | A hiss | Built |
 | Burst, Vent, Jam | The ship jumps; the bars change; the attack stops | One sound at three pitches | Built |
-| A find is taken, or put in storage | It leaves space and stands in the hold | One sound for each | Built |
+| A find or the breaker is taken | It leaves space and stands in the hold | The cable, and a chime of two notes | Built |
+| A find is fitted, or put in storage | It moves in the hangar | Two clanks and a hum | Built |
+| The power comes back | The lamps come on | The generator; inside a switch, three relays and machines that start | Built |
+| The first Raider is destroyed | The camera stays with it | After the explosion, four notes that climb | Built |
 | Something is destroyed | An explosion that lights the ships near it | A loud one, heard from far | Built |
 | The side that was hit | A flash on that side, and the slot blinks in the outline | | Proposed |
 | A new trait is learned | It appears letter by letter | A tone for each kind of trait | Proposed |
 | Jammed scanner | Noise over the scanner | Loud static | Proposed |
-| Docking | Hangar lights go on one by one | The engine fades and you hear the outpost | Proposed |
+| Coming home | The station from inside | Two clamps, air, and a chord; from then on you hear the outpost | Built |
 
-**Space always has a soft background noise** (built). That is mood at first, and later the reason the Quiet can be noticed. The station and the caller have no sounds of their own yet.
+**Space always has a soft background noise** (built). That is mood at first, and later the reason the Quiet can be noticed. The caller has no sound of its own yet.

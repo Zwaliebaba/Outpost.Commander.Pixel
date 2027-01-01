@@ -221,6 +221,31 @@
       <Link>Assets\Audio\Generator.wav</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <Content Include="..\..\OutpostCommander\Assets\Audio\StationInside.wav">
+      <Filter>Assets</Filter>
+      <Link>Assets\Audio\StationInside.wav</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\OutpostCommander\Assets\Audio\Recovered.wav">
+      <Filter>Assets</Filter>
+      <Link>Assets\Audio\Recovered.wav</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\OutpostCommander\Assets\Audio\StationWakes.wav">
+      <Filter>Assets</Filter>
+      <Link>Assets\Audio\StationWakes.wav</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\OutpostCommander\Assets\Audio\Victory.wav">
+      <Filter>Assets</Filter>
+      <Link>Assets\Audio\Victory.wav</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\OutpostCommander\Assets\Audio\HomeSafe.wav">
+      <Filter>Assets</Filter>
+      <Link>Assets\Audio\HomeSafe.wav</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <Content Include="..\..\OutpostCommander\Assets\Audio\StationLights.wav">
       <Filter>Assets</Filter>
       <Link>Assets\Audio\StationLights.wav</Link>

@@ -94,17 +94,25 @@ namespace GameAppTests
       static_cast<void>(sounds.Listen(state, FRAME_SECONDS));
       state.finds[1].state = FindState::Carried;
       LetTimePass(state);
-      Assert::AreEqual(std::size_t{1}, CountOf(sounds.Listen(state, FRAME_SECONDS), SoundId::Taken));
+      const auto taken = sounds.Listen(state, FRAME_SECONDS);
+      Assert::AreEqual(std::size_t{1}, CountOf(taken, SoundId::Taken));
+      Assert::AreEqual(std::size_t{1}, CountOf(taken, SoundId::Recovered));
       LetTimePass(state);
-      Assert::AreEqual(std::size_t{0}, CountOf(sounds.Listen(state, FRAME_SECONDS), SoundId::Taken));
+      const auto after = sounds.Listen(state, FRAME_SECONDS);
+      Assert::AreEqual(std::size_t{0}, CountOf(after, SoundId::Taken));
+      Assert::AreEqual(std::size_t{0}, CountOf(after, SoundId::Recovered));
       state.finds[2].state = FindState::Carried;
       LetTimePass(state);
       static_cast<void>(sounds.Listen(state, FRAME_SECONDS));
-      state.finds[1].state = FindState::Stored; // Both at once, and one sound.
+      state.finds[1].state = FindState::Stored; // Coming home has its own sound.
       state.finds[2].state = FindState::Stored;
       LetTimePass(state);
-      Assert::AreEqual(std::size_t{1}, CountOf(sounds.Listen(state, FRAME_SECONDS), SoundId::Fitted));
+      Assert::AreEqual(std::size_t{0}, CountOf(sounds.Listen(state, FRAME_SECONDS), SoundId::Fitted));
       state.finds[1].state = FindState::Fitted;
+      LetTimePass(state);
+      Assert::AreEqual(std::size_t{1}, CountOf(sounds.Listen(state, FRAME_SECONDS), SoundId::Fitted));
+      state.finds[1].state = FindState::Stored; // One makes place for another: both at once, and one sound.
+      state.finds[2].state = FindState::Fitted;
       LetTimePass(state);
       Assert::AreEqual(std::size_t{1}, CountOf(sounds.Listen(state, FRAME_SECONDS), SoundId::Fitted));
     }
@@ -113,7 +121,6 @@ namespace GameAppTests
     {
       BattleSounds sounds;
       BattleSnapshot state = QuietFight();
-      state.isDocked = true;
       state.workFraction = 0.9F; // Holding F.
       static_cast<void>(sounds.Listen(state, FRAME_SECONDS));
       const auto countAfter = [&](Power _power, SoundId _sound)
@@ -124,10 +131,66 @@ namespace GameAppTests
       };
       Assert::AreEqual(std::size_t{1}, countAfter(Power::Emergency, SoundId::Generator));
       Assert::AreEqual(std::size_t{0}, countAfter(Power::BreakerAboard, SoundId::Generator));
+      state.isDocked = true;
       Assert::AreEqual(std::size_t{1}, countAfter(Power::Full, SoundId::StationLights));
       Assert::AreEqual(std::size_t{0}, countAfter(Power::Full, SoundId::StationLights));
       static_cast<void>(countAfter(Power::Dark, SoundId::Generator));
       Assert::AreEqual(std::size_t{0}, countAfter(Power::Full, SoundId::StationLights)); // A story from its file.
+    }
+
+    TEST_METHOD(TheBreakerIsHeardLikeAFind)
+    {
+      BattleSounds sounds;
+      BattleSnapshot state = QuietFight();
+      state.story.power = Power::Emergency;
+      static_cast<void>(sounds.Listen(state, FRAME_SECONDS));
+      state.story.power = Power::BreakerAboard; // A story from its file: nobody held F.
+      Assert::AreEqual(std::size_t{0}, CountOf(sounds.Listen(state, FRAME_SECONDS), SoundId::Recovered));
+      state.story.power = Power::Emergency;
+      state.workFraction = 0.9F;
+      static_cast<void>(sounds.Listen(state, FRAME_SECONDS));
+      state.story.power = Power::BreakerAboard;
+      Assert::AreEqual(std::size_t{1}, CountOf(sounds.Listen(state, FRAME_SECONDS), SoundId::Recovered));
+    }
+
+    TEST_METHOD(ComingHomeIsHeardButNotOverTheLamps)
+    {
+      BattleSounds sounds;
+      BattleSnapshot state = QuietFight();
+      state.story.power = Power::BreakerAboard;
+      static_cast<void>(sounds.Listen(state, FRAME_SECONDS));
+      state.story.power = Power::Full;
+      state.isDocked = true;
+      const auto lamps = sounds.Listen(state, FRAME_SECONDS);
+      Assert::AreEqual(std::size_t{1}, CountOf(lamps, SoundId::StationWakes));
+      Assert::AreEqual(std::size_t{0}, CountOf(lamps, SoundId::HomeSafe));
+      Assert::AreEqual(std::size_t{1}, CountOf(lamps, SoundId::StationInside)); // Instead of the silence outside.
+      Assert::AreEqual(std::size_t{0}, CountOf(lamps, SoundId::SpaceBackground));
+      state.isDocked = false;
+      Assert::AreEqual(std::size_t{1}, CountOf(sounds.Listen(state, FRAME_SECONDS), SoundId::SpaceBackground));
+      state.isDocked = true;
+      Assert::AreEqual(std::size_t{1}, CountOf(sounds.Listen(state, FRAME_SECONDS), SoundId::HomeSafe));
+      Assert::AreEqual(std::size_t{0}, CountOf(sounds.Listen(state, FRAME_SECONDS), SoundId::HomeSafe));
+    }
+
+    TEST_METHOD(OnlyTheFirstRaiderIsAVictory)
+    {
+      const auto countOfVictories = [](bool _isEveningOver)
+      {
+        BattleSounds sounds;
+        BattleSnapshot state = QuietFight();
+        state.story.power = Power::Full;
+        state.story.Learn(Word::MadeBeds);
+        state.story.hasReadLog = _isEveningOver;
+        state.contacts[0].state = ContactState::Seen;
+        static_cast<void>(sounds.Listen(state, FRAME_SECONDS));
+        state.contacts[0].state = ContactState::Destroyed;
+        state.story.raiderCount = 1;
+        const std::size_t count = CountOf(sounds.Listen(state, FRAME_SECONDS), SoundId::Victory);
+        return count + CountOf(sounds.Listen(state, FRAME_SECONDS), SoundId::Victory);
+      };
+      Assert::AreEqual(std::size_t{1}, countOfVictories(false));
+      Assert::AreEqual(std::size_t{0}, countOfVictories(true));
     }
 
     TEST_METHOD(TheSoundsOfTheGameLoad)
