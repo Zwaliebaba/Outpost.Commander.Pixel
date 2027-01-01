@@ -2,18 +2,8 @@
 
 #include "GraphicsHelpers.h"
 
-#include <format>
-
 namespace Neuron
 {
-
-void ThrowIfFailed(HRESULT _result, const char* _step)
-{
-  if (FAILED(_result))
-  {
-    throw std::runtime_error(std::format("{} failed with 0x{:08X}.", _step, static_cast<std::uint32_t>(_result)));
-  }
-}
 
 D3D12_HEAP_PROPERTIES HeapOf(D3D12_HEAP_TYPE _type) noexcept
 {

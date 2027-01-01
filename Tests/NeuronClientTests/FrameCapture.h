@@ -31,10 +31,9 @@ inline std::vector<std::uint32_t> RenderFrame(Neuron::GraphicsDevice& _graphics,
   constexpr std::uint32_t ROW_BYTES = Neuron::SCENE_WIDTH_PIXELS * 4; // 2560, a multiple of the 256 the copy asks for.
   const D3D12_HEAP_PROPERTIES heap = Neuron::HeapOf(D3D12_HEAP_TYPE_READBACK);
   const D3D12_RESOURCE_DESC desc = Neuron::BufferDesc(std::uint64_t{ROW_BYTES} * Neuron::SCENE_HEIGHT_PIXELS);
-  Microsoft::WRL::ComPtr<ID3D12Resource> readback;
-  Neuron::ThrowIfFailed(_graphics.Device()->CreateCommittedResource(&heap, D3D12_HEAP_FLAG_NONE, &desc, D3D12_RESOURCE_STATE_COPY_DEST,
-                                                                    nullptr, IID_PPV_ARGS(&readback)),
-                        "Creating the readback buffer");
+  winrt::com_ptr<ID3D12Resource> readback;
+  winrt::check_hresult(_graphics.Device()->CreateCommittedResource(&heap, D3D12_HEAP_FLAG_NONE, &desc, D3D12_RESOURCE_STATE_COPY_DEST,
+                                                                   nullptr, IID_PPV_ARGS(readback.put())));
 
   const std::uint32_t slot = _graphics.FrameSlot();
   ID3D12GraphicsCommandList* commands = _graphics.BeginFrame();
@@ -46,7 +45,7 @@ inline std::vector<std::uint32_t> RenderFrame(Neuron::GraphicsDevice& _graphics,
   source.pResource = _scene.Texture();
   source.Type = D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX;
   D3D12_TEXTURE_COPY_LOCATION target{};
-  target.pResource = readback.Get();
+  target.pResource = readback.get();
   target.Type = D3D12_TEXTURE_COPY_TYPE_PLACED_FOOTPRINT;
   target.PlacedFootprint.Footprint = {DXGI_FORMAT_R8G8B8A8_UNORM, Neuron::SCENE_WIDTH_PIXELS, Neuron::SCENE_HEIGHT_PIXELS, 1, ROW_BYTES};
   commands->CopyTextureRegion(&target, 0, 0, 0, &source, nullptr);
@@ -56,7 +55,7 @@ inline std::vector<std::uint32_t> RenderFrame(Neuron::GraphicsDevice& _graphics,
 
   std::vector<std::uint32_t> pixels(std::size_t{Neuron::SCENE_WIDTH_PIXELS} * Neuron::SCENE_HEIGHT_PIXELS);
   void* mapped = nullptr;
-  Neuron::ThrowIfFailed(readback->Map(0, nullptr, &mapped), "Mapping the readback buffer");
+  winrt::check_hresult(readback->Map(0, nullptr, &mapped));
   std::memcpy(pixels.data(), mapped, pixels.size() * sizeof(std::uint32_t));
   const D3D12_RANGE nothingWritten{};
   readback->Unmap(0, &nothingWritten);

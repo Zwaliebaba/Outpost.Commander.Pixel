@@ -47,7 +47,7 @@ TYPE = re.compile(r"\b(?:class|struct|enum(?:\s+class)?|concept|union)\s+([A-Za-
 BAD_TYPE = re.compile(r"^[CSEI][A-Z][a-z]|(?:Base|Abstract|Impl|_t)$")
 # The namespaces a .cpp opens once it names them more often than this (AGENTS.md R10). Never std.
 MAX_QUALIFIED = 4
-NAMESPACES = ["Neuron", "Game", "DirectX", "Microsoft::WRL", *(f"{library}Tests" for library in LIBRARIES)]
+NAMESPACES = ["Neuron", "Game", "DirectX", "winrt", *(f"{library}Tests" for library in LIBRARIES)]
 COMMENT_OR_STRING = re.compile(r'//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\\n])*"', re.DOTALL)
 
 problems: list[str] = []
@@ -200,6 +200,8 @@ def check_names(path: Path) -> None:
             problems.append(f"{where}: type {name} carries a prefix or affix (R2).")
     for word in sorted({w for w in re.findall(r"[A-Za-z_]\w*", code) if SPELLINGS.search(w)}):
         problems.append(f"{where}: {word} is not the SDK's spelling (R11).")
+    if re.search(r"<wrl/|\bMicrosoft::WRL\b|\bComPtr\b", code):
+        problems.append(f"{where}: uses WRL. COM is C++/WinRT here: <winrt/base.h>, winrt::com_ptr and winrt::check_hresult (R12).")
     if path.suffix == ".cpp":
         for name in NAMESPACES:
             count = len(re.findall(rf"(?<![\w:])(?:::)?{name}::", code))
