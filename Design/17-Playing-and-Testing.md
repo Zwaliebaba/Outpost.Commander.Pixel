@@ -53,7 +53,7 @@ What there is to play now:
 | F1 | Play alone, from the start of a round. Level, story and what is at home or on the ship are kept |
 | F2 | Be the server, and play yourself |
 | F3 | In flight: join a server. Type its address and press Enter. 127.0.0.1 is this computer |
-| F4 twice, within 3 seconds | The story from the start, alone. Your level, finds and parts are kept |
+| F4 twice, within 3 seconds | Everything from the start, alone, as a new player: level, skills, finds, parts and story. The delay and the loss of F5 to F7 stay |
 | F5, F6 | 50 ms less or more delay, up to 500. Also works alone |
 | F7 | Loses 0, 5 or 10 of every 100 messages |
 | F8 | Prediction off and on, to feel what it does |
@@ -70,7 +70,8 @@ Everything is in the folder `OutpostCommander` in your documents, or in the publ
 | File | What it holds |
 |---|---|
 | `commander.json` | Level, skills, the finds in storage and on the ship, and the small parts at home and in the locker. Throw it away to begin again at level 1 |
-| `story.json` | How far you are in the story. F4 twice does the same as throwing it away |
+| `story.json` | How far you are in the story |
+| `commander-before.json`, `story-before.json` | What you had before the last F4 twice. To go back, close the game and give them the names without *-before* |
 | `fight-log.txt` | The log of this game |
 | `fight-log-previous.txt` | The log of the game before |
 

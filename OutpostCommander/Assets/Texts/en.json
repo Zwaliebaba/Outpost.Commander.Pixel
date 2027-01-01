@@ -544,7 +544,7 @@
     "burst": "Space: burst out of the way of what is marked red, with A or D to that side",
     "take": "Hold F: take what is in reach, or go inside at home   G: drop the last find",
     "learned": "K: what your crew has learned. They get better by doing it   I: your locker",
-    "rounds": "F1: new round   F4 twice: the story from the start   F2: be the server   F3: join   F5 F6: delay   F7: loss",
+    "rounds": "F1: new round   F4 twice: everything from the start   F2: be the server   F3: join   F5 F6: delay   F7: loss",
     "start": "H: these keys   F9: fight log   F11: window   Esc twice: quit   W to start",
     "close": "H: these keys   F9: fight log   F11: window   Esc twice: quit   H: close"
   },
@@ -637,7 +637,7 @@
   },
   "note": {
     "join": "JOIN {address}_   ENTER, OR ESC",
-    "startOver": "F4 again: the story from the start",
+    "startOver": "F4 again: wipes your level, finds and story, and starts as new",
     "leave": "Esc again leaves the game",
     "log": "The log is in Documents, OutpostCommander",
     "noLog": "The log could not be written",

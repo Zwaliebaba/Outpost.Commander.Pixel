@@ -92,3 +92,14 @@ void CommanderFile::Write(const CommanderRecord& _record)
     std::filesystem::rename(unfinished, m_path, ignored);
   }
 }
+
+void CommanderFile::PutAside() const
+{
+  if (m_path.empty() || m_written == CommanderRecord{})
+  {
+    return;
+  }
+  std::error_code ignored;
+  std::filesystem::copy_file(m_path, m_path.parent_path() / L"commander-before.json", std::filesystem::copy_options::overwrite_existing,
+                             ignored);
+}

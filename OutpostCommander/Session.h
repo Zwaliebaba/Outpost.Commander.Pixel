@@ -22,8 +22,8 @@ public:
   explicit Session(const Game::CommanderRecord& _record, const Game::Story& _story = {});
 
   void PlayAlone(Game::Scenario _scenario);
-  /// Alone, from the first evening on. The levels stay.
-  void StartStoryOver();
+  /// Alone, as somebody who has never played: no level, no skill, no find, no part and no story. The delay and the loss stay.
+  void StartOver();
   /// Goes on alone, but others can join. Says why in the notes when that is impossible.
   void BeServer();
   void Join(const std::string& _address);

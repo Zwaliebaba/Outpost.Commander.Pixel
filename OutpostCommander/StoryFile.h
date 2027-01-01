@@ -22,6 +22,8 @@ public:
   }
   /// Writes it when something has changed. Call as often as you like.
   void Keep(const Game::Story& _story);
+  /// Keeps one copy as story-before.json, before somebody starts over. A file in which nothing has happened does not replace it.
+  void PutAside() const;
 
 private:
   std::filesystem::path m_path;

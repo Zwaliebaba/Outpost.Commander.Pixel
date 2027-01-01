@@ -102,7 +102,7 @@ How the parts and the locker work is in [20-Items-and-Trade.md](20-Items-and-Tra
 - **The station does not end with the round.** After the third Raider you keep flying, and R brings three more.
 - **Everybody has their own story.** Who flies along does not see your caller, and your station is dark until you light it yourself.
 - **The caller takes no room in the hold.**
-- **It is remembered**, in `story.json`. F4 twice within three seconds starts the story over, and keeps your level and your finds.
+- **It is remembered**, in `story.json`. F4 twice within three seconds starts everything over, as a new player.
 
 ## What was measured
 
