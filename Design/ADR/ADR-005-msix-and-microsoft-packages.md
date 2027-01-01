@@ -8,17 +8,17 @@
 
 ## Decision
 
-**NuGet packages published by Microsoft are allowed. Nothing else is.** Every new one gets an ADR that says what it buys. These three are for building the package, and the game calls none of them:
+**NuGet packages published by Microsoft are allowed. Nothing else is.** Every new one gets an ADR that says what it buys. The first two of these are for building the package, and the game calls neither:
 
 | Package | Version | What it is for |
 |---|---|---|
 | `Microsoft.Windows.SDK.BuildTools.MSIX` | 1.7.261119100 | Makes the MSIX package |
 | `Microsoft.Windows.SDK.BuildTools` | 10.0.28000.3231 | The SDK tools that the one above uses |
-| `Microsoft.Windows.CppWinRT` | 3.1.261203.4 | Comes with the project template. No code uses it |
+| `Microsoft.Windows.CppWinRT` | 3.1.261203.4 | The headers of C++/WinRT, which the game uses for COM ([ADR-022](ADR-022-cppwinrt.md)). Every project has it |
 
-The two packages that the game itself uses are in [ADR-006](ADR-006-msquic-and-pix.md).
+Two more packages that the game itself uses are in [ADR-006](ADR-006-msquic-and-pix.md).
 
-The versions are fixed in the `packages.config` beside each project, for these three `OutpostCommander/packages.config`. The packaged project keeps every compiler setting of `AGENTS.md` §3.
+The versions are fixed in the `packages.config` beside each project, for these three in any case `OutpostCommander/packages.config`. The packaged project keeps every compiler setting of `AGENTS.md` §3.
 
 ## Consequences
 

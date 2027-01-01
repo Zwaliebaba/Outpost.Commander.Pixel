@@ -16,20 +16,19 @@ SceneTarget::SceneTarget(ID3D12Device* _device)
 {
   const D3D12_HEAP_PROPERTIES heap = HeapOf(D3D12_HEAP_TYPE_DEFAULT);
   const D3D12_RESOURCE_DESC desc = TextureDesc(SCENE_WIDTH_PIXELS, SCENE_HEIGHT_PIXELS, D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET);
-  ThrowIfFailed(_device->CreateCommittedResource(&heap, D3D12_HEAP_FLAG_NONE, &desc, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,
-                                                 &CLEAR_VALUE, IID_PPV_ARGS(&m_texture)),
-                "Creating the scene target");
+  winrt::check_hresult(_device->CreateCommittedResource(&heap, D3D12_HEAP_FLAG_NONE, &desc, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,
+                                                        &CLEAR_VALUE, IID_PPV_ARGS(m_texture.put())));
 
   D3D12_DESCRIPTOR_HEAP_DESC heapDesc{};
   heapDesc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_RTV;
   heapDesc.NumDescriptors = 1;
-  ThrowIfFailed(_device->CreateDescriptorHeap(&heapDesc, IID_PPV_ARGS(&m_targetHeap)), "Creating the scene target view");
-  _device->CreateRenderTargetView(m_texture.Get(), nullptr, m_targetHeap->GetCPUDescriptorHandleForHeapStart());
+  winrt::check_hresult(_device->CreateDescriptorHeap(&heapDesc, IID_PPV_ARGS(m_targetHeap.put())));
+  _device->CreateRenderTargetView(m_texture.get(), nullptr, m_targetHeap->GetCPUDescriptorHandleForHeapStart());
 }
 
 void SceneTarget::Begin(ID3D12GraphicsCommandList* _commands)
 {
-  Transition(_commands, m_texture.Get(), D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_RENDER_TARGET);
+  Transition(_commands, m_texture.get(), D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_RENDER_TARGET);
   const D3D12_CPU_DESCRIPTOR_HANDLE view = m_targetHeap->GetCPUDescriptorHandleForHeapStart();
   const D3D12_VIEWPORT viewport{0.0F, 0.0F, static_cast<float>(SCENE_WIDTH_PIXELS), static_cast<float>(SCENE_HEIGHT_PIXELS), 0.0F, 1.0F};
   const D3D12_RECT scissor{0, 0, static_cast<LONG>(SCENE_WIDTH_PIXELS), static_cast<LONG>(SCENE_HEIGHT_PIXELS)};
@@ -41,7 +40,7 @@ void SceneTarget::Begin(ID3D12GraphicsCommandList* _commands)
 
 void SceneTarget::End(ID3D12GraphicsCommandList* _commands)
 {
-  Transition(_commands, m_texture.Get(), D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+  Transition(_commands, m_texture.get(), D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
 }
 
 } // namespace Neuron

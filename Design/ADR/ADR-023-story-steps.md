@@ -1,4 +1,4 @@
-# ADR-022: The step of the story follows from the story
+# ADR-023: The step of the story follows from the story
 
 1 January 2027. Accepted. That the start goes step by step is Stefan's choice. How it is made is chosen by Claude. What the steps are is in [21-Clear-Start.md](../21-Clear-Start.md).
 

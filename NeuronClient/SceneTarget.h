@@ -3,7 +3,7 @@
 #include "framework.h"
 
 #include <d3d12.h>
-#include <wrl/client.h>
+#include <winrt/base.h>
 
 #include <cstdint>
 
@@ -25,12 +25,12 @@ public:
 
   [[nodiscard]] ID3D12Resource* Texture() const noexcept
   {
-    return m_texture.Get();
+    return m_texture.get();
   }
 
 private:
-  Microsoft::WRL::ComPtr<ID3D12Resource> m_texture;
-  Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> m_targetHeap;
+  winrt::com_ptr<ID3D12Resource> m_texture;
+  winrt::com_ptr<ID3D12DescriptorHeap> m_targetHeap;
 };
 
 } // namespace Neuron

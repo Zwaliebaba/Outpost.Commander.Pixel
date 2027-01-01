@@ -33,11 +33,11 @@ private:
   void CreatePipeline(ID3D12Device* _device);
   void UploadTextures(GraphicsDevice& _graphics, std::span<const Image> _textures, const Image& _palette);
 
-  Microsoft::WRL::ComPtr<ID3D12RootSignature> m_rootSignature;
-  Microsoft::WRL::ComPtr<ID3D12PipelineState> m_pipeline;
-  std::vector<Microsoft::WRL::ComPtr<ID3D12Resource>> m_textures; // The palette is the last one.
-  Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> m_viewHeap;
-  std::array<Microsoft::WRL::ComPtr<ID3D12Resource>, FRAME_COUNT> m_instances;
+  winrt::com_ptr<ID3D12RootSignature> m_rootSignature;
+  winrt::com_ptr<ID3D12PipelineState> m_pipeline;
+  std::vector<winrt::com_ptr<ID3D12Resource>> m_textures; // The palette is the last one.
+  winrt::com_ptr<ID3D12DescriptorHeap> m_viewHeap;
+  std::array<winrt::com_ptr<ID3D12Resource>, FRAME_COUNT> m_instances;
   std::array<void*, FRAME_COUNT> m_mappedInstances{};
 };
 

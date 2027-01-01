@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <Filter Include="Precompiled header">
-      <UniqueIdentifier>{183B0803-6302-5221-A8E1-28333A480053}</UniqueIdentifier>
+    <Filter Include="Project Files">
+      <UniqueIdentifier>{B5C0D6A4-71E2-5F38-9D14-62A7C3E85B90}</UniqueIdentifier>
     </Filter>
     <Filter Include="Time">
       <UniqueIdentifier>{B3E0C3A9-8EE1-5EEA-A850-0ACD81F8F3EE}</UniqueIdentifier>
@@ -10,16 +10,18 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="pch.h">
-      <Filter>Precompiled header</Filter>
+      <Filter>Project Files</Filter>
     </ClInclude>
     <ClCompile Include="pch.cpp">
-      <Filter>Precompiled header</Filter>
+      <Filter>Project Files</Filter>
     </ClCompile>
     <ClCompile Include="TickClockTests.cpp">
       <Filter>Time</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <None Include="packages.config" />
+    <None Include="packages.config">
+      <Filter>Project Files</Filter>
+    </None>
   </ItemGroup>
 </Project>

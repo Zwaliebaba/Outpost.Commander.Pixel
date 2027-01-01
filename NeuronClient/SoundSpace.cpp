@@ -2,7 +2,7 @@
 
 #include "SoundSpace.h"
 
-#include "GraphicsHelpers.h"
+#include <winrt/base.h>
 
 #include <bit>
 
@@ -22,7 +22,7 @@ float LoudnessAt(float _distanceUnits, float _nearUnits, float _farUnits) noexce
 SoundSpace::SoundSpace(std::uint32_t _speakerMask)
   : m_speakerMask(_speakerMask)
 {
-  ThrowIfFailed(X3DAudioInitialize(_speakerMask, X3DAUDIO_SPEED_OF_SOUND, m_handle), "Preparing the 3D sound");
+  winrt::check_hresult(X3DAudioInitialize(_speakerMask, X3DAUDIO_SPEED_OF_SOUND, m_handle));
 }
 
 std::uint32_t SoundSpace::SpeakerCount() const noexcept
