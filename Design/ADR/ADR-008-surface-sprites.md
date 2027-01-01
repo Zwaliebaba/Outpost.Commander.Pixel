@@ -27,7 +27,7 @@ Sprites are rendered from 3D models. Shots and explosions have to light the ship
 | `RenderSprites.py` | The objects, from `Art/*.blend`, with `Palette.dds` and `WrenFits.dds` ([ADR-018](ADR-018-finds-storage-and-hangar.md)) |
 | `BakeSprites.py` | `Interface.dds` and `Planet.dds` |
 | `BakeMvpAtlases.py` | `CrewPortraits.dds`, `MvpUi.dds` and `MvpEffects.dds`, from the pictures in `Art` |
-| `BakeRooms.py` | `Rooms.dds` |
+| `BakeRooms.py` | `Rooms.dds`, `FirstEvening.dds` |
 
 The DDS files are committed, so nobody needs Blender or Python to build the game.
 

@@ -4,6 +4,7 @@
 
 #include "GameTexts.h"
 #include "Controls.h"
+#include "FirstEvening.h"
 #include "PartsTexts.h"
 #include "StoryTexts.h"
 
@@ -48,17 +49,12 @@ namespace Game
     std::uint32_t SliceOf(Room _room, const Story& _story) noexcept
     {
       constexpr std::uint32_t SHUT_DOOR = 2;
-      constexpr std::uint32_t WITHOUT_BREAKER = 3; // The hangar, and then the quarters.
-      constexpr std::uint32_t WITH_STILL = 5;      // Behind the crates in the hangar.
+      constexpr std::uint32_t WITH_STILL = 5; // Behind the crates in the hangar.
       if (IsShut(_room))
       {
         return SHUT_DOOR;
       }
-      if (_room == Room::Hangar && _story.Knows(Word::Still))
-      {
-        return WITH_STILL;
-      }
-      return static_cast<std::uint32_t>(_room) + (_story.power == Power::Full ? 0 : WITHOUT_BREAKER);
+      return _room == Room::Hangar && _story.Knows(Word::Still) ? WITH_STILL : static_cast<std::uint32_t>(_room);
     }
 
     template <typename Fn> void ForEachRoom(Fn _do)
@@ -128,11 +124,6 @@ namespace Game
     return area;
   }
 
-  ScreenArea StationView::AreaOfSwitchboard() noexcept
-  {
-    return {{PICTURE.x + 66, PICTURE.y + 86}, {34, 56}};
-  }
-
   ScreenArea StationView::AreaToGive(Person _receiver) noexcept
   {
     return {{RIGHT, GIVE_TOP + (_receiver == Person::Suri ? 0 : GIVE_HEIGHT + 2)}, {COLUMN_WIDTH, GIVE_HEIGHT}};
@@ -143,21 +134,20 @@ namespace Game
     return {{RIGHT, PAY_TOP}, {COLUMN_WIDTH, GIVE_HEIGHT}};
   }
 
+  bool StationView::IsScene(const Story& _story) noexcept
+  {
+    return StepOf(_story) < StoryStep::Open;
+  }
+
   bool StationView::CanFit(const Story& _story) noexcept
   {
     const StoryStep step = StepOf(_story);
-    return step == StoryStep::FirstRaider || step == StoryStep::MoreRaiders || step == StoryStep::Open;
+    return step == StoryStep::Open || step == StoryStep::WithCaller;
   }
 
-  bool StationView::IsShown(Room _room, const Story& _story) noexcept
+  bool StationView::IsCrewShown(const Story& _story) noexcept
   {
-    const StoryStep step = StepOf(_story);
-    return step > StoryStep::LookAround || (step == StoryStep::LookAround && !IsShut(_room));
-  }
-
-  bool StationView::AreCrewShown(const Story& _story) noexcept
-  {
-    return StepOf(_story) > StoryStep::LookAround || (_story.power == Power::Full && _story.words != 0);
+    return StepOf(_story) > StoryStep::Open;
   }
 
   void StationView::Say(std::optional<Person> _speaker, std::string_view _text)
@@ -176,7 +166,20 @@ namespace Game
     {
       m_isInside = false;
       m_wantsFitting = false;
+      m_page = 0;
       return {};
+    }
+    if (IsScene(_state.story))
+    {
+      const bool goesOn = _isClicked && m_isInside;
+      m_isInside = true;
+      const std::size_t pageCount = StepOf(_state.story) == StoryStep::ComeHome ? LOG_PAGE_COUNT : 1;
+      if (goesOn && m_page + 1 < pageCount)
+      {
+        ++m_page;
+        return {};
+      }
+      return {.action = goesOn ? StoryAction::GoOn : StoryAction::None, .person = {}, .word = {}};
     }
     if (!m_isInside)
     {
@@ -184,8 +187,8 @@ namespace Game
       m_room = Room::Hangar;
       m_person.reset();
       m_scene.clear();
-      SayNext(SceneOf(_state.story));
-      if (StepOf(_state.story) == StoryStep::MoreRaiders && HasOnlyStored(_state))
+      SayNext(SceneOf(StepOf(_state.story)));
+      if (StepOf(_state.story) == StoryStep::Open && HasOnlyStored(_state))
       {
         SayNext(UnloadedScene());
       }
@@ -195,7 +198,7 @@ namespace Game
     {
       m_wantsFitting = false;
       m_scene.erase(m_scene.begin());
-      m_person = AreCrewShown(_state.story) ? m_scene.front().speaker : std::nullopt; // The list of the crew shows who that is.
+      m_person = IsCrewShown(_state.story) ? m_scene.front().speaker : std::nullopt; // The list of the crew shows who that is.
       return {};
     }
     m_wantsFitting = _isClicked && m_room == Room::Hangar && CanFit(_state.story) && AreaOfFitting().Contains(_mousePixel);
@@ -209,7 +212,7 @@ namespace Game
     ForEachRoom(
       [&](Room _room)
       {
-        if (IsShown(_room, story) && AreaOf(_room).Contains(_pixel))
+        if (IsCrewShown(story) && AreaOf(_room).Contains(_pixel))
         {
           m_room = _room;
           m_person.reset();
@@ -219,7 +222,7 @@ namespace Game
     ForEachPerson(
       [&](Person _person)
       {
-        if (AreCrewShown(story) && AreaOf(_person).Contains(_pixel))
+        if (IsCrewShown(story) && AreaOf(_person).Contains(_pixel))
         {
           m_person = _person;
           Say(_person, GreetingOf(_person));
@@ -228,7 +231,7 @@ namespace Game
     ForEachWord(WORD_COUNT,
                 [&](Word _word)
                 {
-                  if (!AreCrewShown(story) || !story.Knows(_word) || !AreaOf(_word, story).Contains(_pixel))
+                  if (!IsCrewShown(story) || !story.Knows(_word) || !AreaOf(_word, story).Contains(_pixel))
                   {
                     return;
                   }
@@ -273,17 +276,10 @@ namespace Game
   StoryCommand StationView::ClickInRoom(const Story& _story, const XMINT2& _pixel)
   {
     StoryCommand command;
-    if (_story.power == Power::BreakerAboard && m_room == Room::Hangar && AreaOfSwitchboard().Contains(_pixel))
-    {
-      m_scene.clear();
-      SayNext(RepairScene());
-      SayNext(SceneOf(StoryStep::LookAround));
-      return {.action = StoryAction::Repair, .person = {}, .word = {}};
-    }
     ForEachWord(THING_COUNT,
                 [&](Word _thing)
                 {
-                  if (_story.power != Power::Full || RoomOf(_thing) != m_room || !AreaOfThing(_thing).Contains(_pixel))
+                  if (!IsCrewShown(_story) || RoomOf(_thing) != m_room || !AreaOfThing(_thing).Contains(_pixel))
                   {
                     return;
                   }
@@ -291,13 +287,6 @@ namespace Game
                   m_scene.clear();
                   SayNext(ClueOf(_thing));
                   m_person = m_scene.front().speaker; // Whoever has just said it can be asked about it.
-                  Story after = _story;
-                  after.Learn(_thing);
-                  if (StepOf(_story) == StoryStep::LookAround && StepOf(after) != StoryStep::LookAround)
-                  {
-                    SayNext(ConclusionScene());
-                    SayNext(SceneOf(after));
-                  }
                 });
     return command;
   }
@@ -311,6 +300,13 @@ namespace Game
       AddArrow(_mousePixel, TEXT_COLOR);
       return Sprites();
     }
+    if (IsScene(_state.story))
+    {
+      AddPicture(TextureId::FirstEvening, StepOf(_state.story) == StoryStep::ComeHome ? 1 : 0, {0, 0});
+      AddEveningBox(*this, EveningInside(_state.story, m_page));
+      AddArrow(_mousePixel, TEXT_COLOR);
+      return Sprites();
+    }
     AddBar({0, 0}, SCREEN_WIDTH, SCREEN_HEIGHT, BACKGROUND_COLOR);
     AddText(Large(), TextOf(TextId::StationTitle), {LEFT, 7}, QUIET_TEXT_COLOR);
     if (!HasMoreToSay()) // What comes next waits until everybody has spoken, and so does the next question.
@@ -318,22 +314,22 @@ namespace Game
       AddTask(StationGoal(_state));
     }
     AddTextRight(Small(), TextOf(TextId::StationLeave), {SCREEN_WIDTH - LEFT, 8}, QUIET_TEXT_COLOR);
-    if (IsShown(Room::Hangar, _state.story))
+    if (IsCrewShown(_state.story))
     {
-      AddRooms(_state.story, _mousePixel);
-    }
-    if (AreCrewShown(_state.story))
-    {
+      AddRooms(_mousePixel);
       AddPeople(_state.story, _mousePixel);
       AddWords(_state.story, _mousePixel);
     }
-    if (StepOf(_state.story) == StoryStep::Open)
+    if (StepOf(_state.story) == StoryStep::WithCaller)
     {
       AddStorage(_state, _mousePixel);
     }
     AddRoomPicture(_state.story, _mousePixel);
     AddSpoken();
-    AddNotebook(_state.story);
+    if (IsCrewShown(_state.story))
+    {
+      AddNotebook(_state.story);
+    }
     AddArrow(_mousePixel, TEXT_COLOR);
     return Sprites();
   }
@@ -348,24 +344,19 @@ namespace Game
     AddText(Large(), _goal, {AREA.topLeft.x + 14 + TextWidth(Small(), label), AREA.topLeft.y + 5}, QUEST_COLOR);
   }
 
-  void StationView::AddRooms(const Story& _story, const XMINT2& _mousePixel)
+  void StationView::AddRooms(const XMINT2& _mousePixel)
   {
     AddText(Small(), TextOf(TextId::StationRooms), {LEFT, LISTS_TOP - 10}, QUIET_TEXT_COLOR);
     ForEachRoom(
       [&](Room _room)
       {
-        if (!IsShown(_room, _story))
-        {
-          return;
-        }
         const ScreenArea area = AreaOf(_room);
-        const bool isOpen = IsLit(_room, _story.power) && !IsShut(_room);
-        const std::string_view whyNot = IsShut(_room) ? WhyShut(_room) : TextOf(TextId::ShutDark);
+        const bool isOpen = !IsShut(_room);
         AddRow(*this, Large(),
                {.area = area,
                 .text = NameOf(_room),
                 .tint = isOpen ? TEXT_COLOR : QUIET_TEXT_COLOR,
-                .note = isOpen ? std::string_view{} : whyNot,
+                .note = isOpen ? std::string_view{} : WhyShut(_room),
                 .noteTint = QUIET_TEXT_COLOR,
                 .isBelowMouse = area.Contains(_mousePixel),
                 .isChosen = m_room == _room},
@@ -496,7 +487,7 @@ namespace Game
                 {
                   const ScreenArea area = AreaOfThing(_thing);
                   const bool isBelowMouse = area.Contains(_mousePixel);
-                  if (HasMoreToSay() || _story.power != Power::Full || RoomOf(_thing) != m_room || (_story.Knows(_thing) && !isBelowMouse))
+                  if (HasMoreToSay() || !IsCrewShown(_story) || RoomOf(_thing) != m_room || (_story.Knows(_thing) && !isBelowMouse))
                   {
                     return;
                   }
@@ -507,15 +498,6 @@ namespace Game
       const ScreenArea area = AreaOfFitting();
       AddButton(*this, {.area = area, .text = TextOf(TextId::StationFit), .tint = QUEST_COLOR, .isBelowMouse = area.Contains(_mousePixel)},
                 ROWS);
-    }
-    if (m_room == Room::Hangar && _story.power == Power::BreakerAboard)
-    {
-      const std::string_view label = TextOf(TextId::StationPutBreaker);
-      const ScreenArea area = AreaOfSwitchboard();
-      AddCorners(area.Middle(), {area.size.x / 2, area.size.y / 2}, area.Contains(_mousePixel) ? QUEST_COLOR : TEXT_COLOR);
-      const XMINT2 place{area.Middle().x - TextWidth(Large(), label) / 2, area.topLeft.y - 15};
-      AddPanel(*this, {{place.x - 4, place.y - 3}, {TextWidth(Large(), label) + 8, 13}}, {.fill = PANEL_COLOR});
-      AddText(Large(), label, place, QUEST_COLOR);
     }
   }
 

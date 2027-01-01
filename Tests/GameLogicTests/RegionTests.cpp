@@ -60,7 +60,7 @@ namespace GameLogicTests
     TEST_METHOD(AnEveningIsTheSameInEverySector)
     {
       constexpr std::uint32_t EVENING_TICKS = 120 * TICKS_PER_SECOND;
-      Assert::AreEqual(EVENING_TICKS, TicksAlike(Scenario::Salvage, EVENING_TICKS, EveningPlayer(3, Person::Suri, true)));
+      Assert::AreEqual(EVENING_TICKS, TicksAlike(Scenario::Salvage, EVENING_TICKS, EveningPlayer(3)));
     }
 
     TEST_METHOD(OutsideItsRegionAShipIsAloneAndFindsTheWayBack)
@@ -68,10 +68,8 @@ namespace GameLogicTests
       Battle battle(Scenario::Salvage, std::nullopt, Battle::ROUND_LEVELS, FAR_SECTOR);
       static_cast<void>(battle.Join());
       static_cast<void>(battle.Join());
-      Story story;
-      story.power = Power::Full;
-      battle.Introduce(0, {}, {}, story);
-      battle.Introduce(1, {}, {}, story);
+      battle.Introduce(0, {}, {}, StoryAfterTheEvening());
+      battle.Introduce(1, {}, {}, StoryAfterTheEvening());
       std::array<BattleCommand, MAX_COMMANDERS> commands{};
       // West, where no rock is in the way, to the middle of the next sector. There the station would be, if sectors did not count.
       const auto flyTo = [&](float _headingRadians, const Sector& _sector, float _x)

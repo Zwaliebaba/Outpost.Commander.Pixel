@@ -37,11 +37,12 @@ namespace Game
     }
     /// In the hangar, to choose what goes on the ship.
     [[nodiscard]] static Neuron::ScreenArea AreaOfFitting() noexcept;
-    /// Whether the commander can choose what goes on the ship. On the first evening only after the lamps are on and everybody looked around.
+    /// On the first evening one picture fills the screen, with one person who talks. A click goes on, and there is nothing else to do.
+    [[nodiscard]] static bool IsScene(const Story& _story) noexcept;
+    /// Whether the commander can choose what goes on the ship.
     [[nodiscard]] static bool CanFit(const Story& _story) noexcept;
-    /// Whether the room, or the people and the words, are on the screen now.
-    [[nodiscard]] static bool IsShown(Room _room, const Story& _story) noexcept;
-    [[nodiscard]] static bool AreCrewShown(const Story& _story) noexcept;
+    /// Whether the rooms, the people, the words and the notebook are there. They come with the caller.
+    [[nodiscard]] static bool IsCrewShown(const Story& _story) noexcept;
     /// The last click was on it.
     [[nodiscard]] bool WantsFitting() const noexcept
     {
@@ -54,8 +55,6 @@ namespace Game
     [[nodiscard]] static Neuron::ScreenArea AreaOf(Word _word, const Story& _story) noexcept;
     /// In the picture of its room.
     [[nodiscard]] static Neuron::ScreenArea AreaOfThing(Word _thing) noexcept;
-    /// The switchboard in the picture of the hangar, where the breaker goes.
-    [[nodiscard]] static Neuron::ScreenArea AreaOfSwitchboard() noexcept;
     /// Where Suri or Renn can be given the caller.
     [[nodiscard]] static Neuron::ScreenArea AreaToGive(Person _receiver) noexcept;
     /// Where whoever you talk to can be given the parts that they want.
@@ -83,7 +82,7 @@ namespace Game
     void SayNext(std::span<const Spoken> _scene);
     [[nodiscard]] StoryCommand ClickInRoom(const Story& _story, const DirectX::XMINT2& _pixel);
     void AddTask(std::string_view _goal);
-    void AddRooms(const Story& _story, const DirectX::XMINT2& _mousePixel);
+    void AddRooms(const DirectX::XMINT2& _mousePixel);
     void AddPeople(const Story& _story, const DirectX::XMINT2& _mousePixel);
     void AddWords(const Story& _story, const DirectX::XMINT2& _mousePixel);
     void AddStorage(const BattleSnapshot& _state, const DirectX::XMINT2& _mousePixel);
@@ -92,6 +91,7 @@ namespace Game
     void AddNotebook(const Story& _story);
 
     bool m_isInside = false;
+    std::size_t m_page = 0; // Of what is said on the first evening.
     Room m_room = Room::Hangar;
     std::optional<Person> m_person; // Who the commander talks to.
     std::vector<Spoken> m_scene;    // The first one is on the screen, and the rest follows with each click.

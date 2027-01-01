@@ -7,14 +7,13 @@ namespace GameLogicTests
 {
 
   /// Somebody who plays the first evening for the first time. Flies and fights like the Newcomer, goes where the next thing is, holds F there,
-  /// and in the station clicks on one thing after another until everything has been seen and asked.
+  /// and in the station clicks on. Whoever has the caller also looks at everything there, and asks everybody.
   class EveningPlayer
   {
   public:
-    EveningPlayer(std::uint32_t _seed, Game::Person _receiver, bool _isHasty = false)
+    explicit EveningPlayer(std::uint32_t _seed, Game::Person _receiver = Game::Person::Suri)
       : m_newcomer(_seed + 11, 0.4F + 0.5F * static_cast<float>(_seed * 37 % 101) / 100.0F, true),
-        m_receiver(_receiver),
-        m_isHasty(_isHasty)
+        m_receiver(_receiver)
     {
     }
 
@@ -36,34 +35,24 @@ namespace GameLogicTests
       }
       const auto isThere = [](const Game::Contact& _contact)
       { return _contact.state == Game::ContactState::Seen || _contact.state == Game::ContactState::Trace; };
-      const Game::Story& story = _state.story;
-      const bool isRunning = story.power != Game::Power::Dark;
-      if (isRunning && std::ranges::any_of(_state.contacts, isThere))
+      const Game::StoryStep step = Game::StepOf(_state.story);
+      if (std::ranges::any_of(_state.contacts, isThere))
       {
         return m_newcomer.Decide(_state, _rocks);
       }
-      if (isRunning && !_state.piles.empty())
+      if (step == Game::StoryStep::FirstRaider)
+      {
+        return {}; // It comes by itself.
+      }
+      if (!_state.piles.empty())
       {
         return GoAndHold(_state, _state.piles.back().position, Game::CALLER_REACH_UNITS, _rocks);
       }
-      if (isRunning && story.caller == Game::CallerState::Floating)
-      {
-        return GoAndHold(_state, _state.callerPlace, Game::CALLER_REACH_UNITS, _rocks);
-      }
-      if (story.power == Game::Power::Emergency)
+      if (step == Game::StoryStep::FindBreaker)
       {
         return GoAndHold(_state, Game::BREAKER_PLACE, Game::WORK_REACH_UNITS, _rocks);
       }
-      const bool hasFind = std::ranges::any_of(_state.finds, [](const Game::Find& _f) { return _f.state >= Game::FindState::Carried; });
-      if (story.raiderCount > 0 && story.caller == Game::CallerState::Nowhere)
-      {
-        return BringMore(_state, _rocks);
-      }
-      if (story.power == Game::Power::Full && story.caller == Game::CallerState::Nowhere && !hasFind)
-      {
-        return GoAndHold(_state, Game::FIND_PLACES[0], Game::WORK_REACH_UNITS, _rocks);
-      }
-      if (story.IsGiven() && !CanPay(_state))
+      if (step == Game::StoryStep::Open || (step == Game::StoryStep::WithCaller && !CanPay(_state)))
       {
         return BringMore(_state, _rocks);
       }
@@ -119,14 +108,11 @@ namespace GameLogicTests
     [[nodiscard]] Game::StoryCommand Click(const Game::BattleSnapshot& _state) const noexcept
     {
       const Game::Story& story = _state.story;
-      if (story.power == Game::Power::BreakerAboard)
+      const Game::StoryStep step = Game::StepOf(story);
+      if (step < Game::StoryStep::GiveCaller)
       {
-        return {.action = Game::StoryAction::Repair, .person = {}, .word = {}};
-      }
-      const bool hasFind = std::ranges::any_of(_state.finds, [](const Game::Find& _f) { return _f.state >= Game::FindState::Carried; });
-      if (story.power != Game::Power::Full || (m_isHasty && story.caller == Game::CallerState::Nowhere && !hasFind))
-      {
-        return {.action = Game::StoryAction::Leave, .person = {}, .word = {}};
+        const bool isEvening = step < Game::StoryStep::Open;
+        return {.action = isEvening ? Game::StoryAction::GoOn : Game::StoryAction::Leave, .person = {}, .word = {}};
       }
       for (std::size_t word = 0; word < Game::WORD_COUNT; ++word)
       {
@@ -162,7 +148,6 @@ namespace GameLogicTests
 
     Newcomer m_newcomer;
     Game::Person m_receiver;
-    bool m_isHasty; // Flies out as soon as the lamps are on, and looks around only when there is no way around it.
     std::uint32_t m_tick = 0;
   };
 

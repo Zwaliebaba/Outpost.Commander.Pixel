@@ -85,11 +85,18 @@ namespace Game
       }
       return;
     }
-    if (isWorking && IsAtDock(_ship.flight))
+    const StoryStep step = StepOf(m_story);
+    if (isWorking && step == StoryStep::Arrive && IsAtDock(_ship.flight))
     {
-      if (Work(m_story.power == Power::Dark ? GENERATOR_SECONDS : DOCK_SECONDS))
+      m_story.power = Work(GENERATOR_SECONDS) ? Power::Emergency : m_story.power;
+      return;
+    }
+    // In red light there is nothing to see inside, and whoever has a Raider at the door stays out.
+    if (isWorking && step != StoryStep::FindBreaker && step != StoryStep::FirstRaider && IsAtDock(_ship.flight))
+    {
+      if (Work(DOCK_SECONDS))
       {
-        m_story.power = std::max(m_story.power, Power::Emergency);
+        m_story.power = Power::Full; // The breaker goes in at once.
         m_isDocked = true;
         _ship.flight.velocity = {};
         _ship.burstSeconds = 0.0F;
@@ -121,11 +128,26 @@ namespace Game
     case StoryAction::Give:
       Give(_command.person);
       return;
-    case StoryAction::Repair:
-      m_story.power = m_story.power == Power::BreakerAboard ? Power::Full : m_story.power;
+    case StoryAction::GoOn:
+      GoOn();
       return;
     default:
       return;
+    }
+  }
+
+  void StoryRun::GoOn() noexcept
+  {
+    const StoryStep step = StepOf(m_story);
+    if (step == StoryStep::SeeBeds)
+    {
+      m_story.Learn(Word::MadeBeds);
+      m_isDocked = false;
+    }
+    else if (step == StoryStep::ComeHome)
+    {
+      m_story.hasReadLog = true;
+      m_isDocked = false;
     }
   }
 
@@ -150,10 +172,14 @@ namespace Game
     m_story.isCallerShared = m_story.isCallerShared || _person == Person::Ines;
   }
 
-  void StoryRun::DestroyRaider(const XMFLOAT2& _place) noexcept
+  void StoryRun::DestroyRaider() noexcept
   {
-    m_story.raiderCount = std::min<std::uint8_t>(m_story.raiderCount + 1, RAIDERS_BEFORE_CALLER);
-    if (m_story.caller == CallerState::Nowhere && m_story.raiderCount == RAIDERS_BEFORE_CALLER)
+    m_story.raiderCount = std::min<std::uint8_t>(m_story.raiderCount + 1, MOST_RAIDERS);
+  }
+
+  void StoryRun::LeaveCaller(const XMFLOAT2& _place) noexcept
+  {
+    if (m_story.caller == CallerState::Nowhere)
     {
       m_story.caller = CallerState::Floating;
       m_callerPlace = _place;

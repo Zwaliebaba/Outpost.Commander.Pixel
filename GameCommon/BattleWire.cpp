@@ -16,7 +16,7 @@ namespace Game
   {
 
     // A change in anything below needs a new version. Two versions do not understand each other, and say so by staying silent.
-    constexpr std::uint8_t VERSION = 16;
+    constexpr std::uint8_t VERSION = 17;
 
     enum class MessageKind : std::uint8_t
     {
@@ -200,6 +200,7 @@ namespace Game
     void WriteStory(ByteWriter& _writer, const Story& _story)
     {
       _writer.Write(_story.power);
+      _writer.Write(_story.hasReadLog);
       _writer.Write(_story.caller);
       _writer.Write(_story.raiderCount);
       _writer.Write(_story.isCallerShared);
@@ -215,6 +216,7 @@ namespace Game
     {
       Story story;
       story.power = _reader.ReadUpTo(Power::Full);
+      story.hasReadLog = _reader.Read<bool>();
       story.caller = _reader.ReadUpTo(CallerState::WithRenn);
       story.raiderCount = _reader.Read<std::uint8_t>();
       story.isCallerShared = _reader.Read<bool>();

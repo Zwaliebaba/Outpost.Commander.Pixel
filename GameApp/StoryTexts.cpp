@@ -43,12 +43,7 @@ namespace Game
     /// Suri has the caller, and has not heard anything outside yet.
     bool IsFirstListening(const Story& _story) noexcept
     {
-      return StepOf(_story) == StoryStep::Open && _story.IsHeard() && _story.lineCount == 1;
-    }
-
-    std::string ClueText(TextId _id, const Story& _story)
-    {
-      return Neuron::FillText(TextOf(_id), {{"done", std::to_string(ClueCount(_story))}, {"all", std::to_string(THING_COUNT)}});
+      return StepOf(_story) == StoryStep::WithCaller && _story.IsHeard() && _story.lineCount == 1;
     }
 
   } // namespace
@@ -124,40 +119,7 @@ namespace Game
 
   std::span<const Spoken> SceneOf(StoryStep _step) noexcept
   {
-    switch (_step)
-    {
-    case StoryStep::Arrive:
-    case StoryStep::FindBreaker:
-      return SpokenIn(SceneId::RedLight);
-    case StoryStep::BringBreaker:
-      return SpokenIn(SceneId::WithBreaker);
-    case StoryStep::LookAround:
-      return SpokenIn(SceneId::LampsOn);
-    case StoryStep::FirstRaider:
-      return SpokenIn(SceneId::BeforeTheRaider);
-    case StoryStep::MoreRaiders:
-      return SpokenIn(SceneId::AfterFirstRaider);
-    case StoryStep::GiveCaller:
-      return SpokenIn(SceneId::WithCaller);
-    default:
-      return SpokenIn(SceneId::Home);
-    }
-  }
-
-  std::span<const Spoken> SceneOf(const Story& _story) noexcept
-  {
-    const StoryStep step = StepOf(_story);
-    return step == StoryStep::MoreRaiders && _story.raiderCount > 1 ? SpokenIn(SceneId::AfterSecondRaider) : SceneOf(step);
-  }
-
-  std::span<const Spoken> RepairScene() noexcept
-  {
-    return SpokenIn(SceneId::Repair);
-  }
-
-  std::span<const Spoken> ConclusionScene() noexcept
-  {
-    return SpokenIn(SceneId::Conclusion);
+    return SpokenIn(_step == StoryStep::GiveCaller ? SceneId::WithCaller : SceneId::Home);
   }
 
   std::span<const Spoken> GivingScene(Person _receiver) noexcept
@@ -174,11 +136,10 @@ namespace Game
   {
     switch (StepOf(_story))
     {
-    case StoryStep::FirstRaider:
-    case StoryStep::MoreRaiders:
+    case StoryStep::Open:
     case StoryStep::GiveCaller:
       return TextOf(TextId::QuestionWhereTo);
-    case StoryStep::Open:
+    case StoryStep::WithCaller:
       return TextOf(TextId::QuestionWhatTheySay);
     default:
       return TextOf(TextId::QuestionWhereAreThey);
@@ -188,32 +149,14 @@ namespace Game
   std::string StationGoal(const BattleSnapshot& _state)
   {
     const Story& story = _state.story;
-    switch (StepOf(story))
+    const StoryStep step = StepOf(story);
+    if (step == StoryStep::GiveCaller)
     {
-    case StoryStep::Arrive:
-    case StoryStep::FindBreaker:
-      return std::string(TextOf(TextId::TaskFetchBreaker));
-    case StoryStep::BringBreaker:
-      return std::string(TextOf(TextId::TaskPutBreaker));
-    case StoryStep::LookAround:
-      return ClueText(TextId::TaskLookAround, story);
-    case StoryStep::FirstRaider:
-    {
-      // Whoever got away from the Raider has the finds, and still needs what the Raider leaves.
-      const bool isSomethingHome = HasOnlyStored(_state) || std::ranges::contains(_state.finds, FindState::Fitted, &Find::state);
-      return std::string(isSomethingHome && IsRaiderAround(_state) ? TextOf(TextId::TaskDestroyRaider) : TextOf(TextId::TaskFetchFind));
-    }
-    case StoryStep::MoreRaiders:
-      if (HasOnlyStored(_state))
-      {
-        return std::string(TextOf(TextId::TaskFit));
-      }
-      return Neuron::FillText(TextOf(TextId::TaskMoreRaiders),
-                              {{"done", std::to_string(story.raiderCount)}, {"all", std::to_string(RAIDERS_BEFORE_CALLER)}});
-    case StoryStep::GiveCaller:
       return std::string(TextOf(TextId::TaskGiveCaller));
-    default:
-      break;
+    }
+    if (step == StoryStep::Open)
+    {
+      return std::string(TextOf(HasOnlyStored(_state) ? TextId::TaskFit : TextId::TaskBringHome));
     }
     const bool isFirstEvening = story.lineCount == 1;
     if (isFirstEvening && HasOnlyStored(_state))
@@ -250,73 +193,36 @@ namespace Game
 
   std::string StoryQuest(const BattleSnapshot& _state)
   {
-    constexpr float NEAR_UNITS = 200.0F;
     if (!HasSalvage(_state.scenario))
     {
       return {};
     }
     const Story& story = _state.story;
-    const StoryStep step = StepOf(story);
-    if (step == StoryStep::Arrive)
-    {
-      return std::string(DistanceBetween(_state.ship.flight.position, PlaceFromShip(_state, DOCK_PLACE)) < NEAR_UNITS
-                           ? TextOf(TextId::QuestStartGenerator)
-                           : TextOf(TextId::QuestFlyToOutpost));
-    }
     if (story.caller == CallerState::Floating)
     {
       return std::string(TextOf(TextId::QuestSeeWhatIsLeft));
     }
     const bool isRaiderAround = IsRaiderAround(_state);
-    switch (step)
+    if (StepOf(story) == StoryStep::GiveCaller)
     {
-    case StoryStep::FindBreaker:
-      return std::string(TextOf(TextId::QuestTakeBreaker));
-    case StoryStep::BringBreaker:
-      return std::string(TextOf(TextId::QuestBreakerHome));
-    case StoryStep::LookAround:
-      if (story.caller == CallerState::Nowhere)
+      return std::string(TextOf(TextId::QuestCallerHome));
+    }
+    if (StepOf(story) == StoryStep::Open && isRaiderAround)
+    {
+      return std::string(TextOf(TextId::QuestFightOrHome));
+    }
+    if (IsFirstListening(story) && _state.outcome != Outcome::Won)
+    {
+      if (std::ranges::any_of(_state.contacts, HasNoticed))
       {
-        return ClueText(TextId::QuestLookAround, story);
+        return std::string(TextOf(TextId::QuestItSawYou));
       }
-      return std::string(TextOf(TextId::QuestCallerHome));
-    case StoryStep::GiveCaller:
-      return std::string(TextOf(TextId::QuestCallerHome));
-    case StoryStep::FirstRaider:
       if (isRaiderAround)
       {
-        return std::string(TextOf(TextId::QuestFightOrHome));
+        return std::string(TextOf(TextId::QuestLetSuriListen));
       }
-      if (_state.ship.holdCount == 0 && IsBaitLeft(_state))
-      {
-        return std::string(TextOf(TextId::QuestFetchSomething));
-      }
-      break;
-    case StoryStep::MoreRaiders:
-      if (isRaiderAround)
-      {
-        return std::string(TextOf(TextId::QuestFightOrHome));
-      }
-      if (_state.ship.holdCount == 0 && IsBaitLeft(_state) && _state.outcome != Outcome::Won)
-      {
-        return std::string(TextOf(TextId::QuestTakeBait));
-      }
-      break;
-    default:
-      if (IsFirstListening(story) && _state.outcome != Outcome::Won)
-      {
-        if (std::ranges::any_of(_state.contacts, HasNoticed))
-        {
-          return std::string(TextOf(TextId::QuestItSawYou));
-        }
-        if (isRaiderAround)
-        {
-          return std::string(TextOf(TextId::QuestLetSuriListen));
-        }
-        // Nobody is out there before something is taken.
-        return std::string(IsBaitLeft(_state) ? TextOf(TextId::QuestTakeBait) : TextOf(TextId::QuestFindRaider));
-      }
-      break;
+      // Nobody is out there before something is taken.
+      return std::string(IsBaitLeft(_state) ? TextOf(TextId::QuestTakeBait) : TextOf(TextId::QuestFindRaider));
     }
     return std::string(_state.outcome == Outcome::Won ? TextOf(TextId::QuestQuiet) : std::string_view{});
   }
@@ -352,55 +258,30 @@ namespace Game
     const XMFLOAT2& ship = _state.ship.flight.position;
     if (_state.story.caller == CallerState::Floating && DistanceBetween(ship, _state.callerPlace) < CALLER_REACH_UNITS)
     {
-      return "Hold F: take it";
-    }
-    if (_state.story.power == Power::Emergency && DistanceBetween(ship, BREAKER_PLACE) < WORK_REACH_UNITS)
-    {
-      return TextOf(TextId::PromptTakeBreaker);
+      return TextOf(TextId::PromptTake);
     }
     if (DistanceBetween(ship, DOCK_PLACE) < DOCK_RADIUS_UNITS)
     {
-      return _state.story.power == Power::Dark ? TextOf(TextId::PromptStartGenerator) : TextOf(TextId::PromptGoInside);
+      return TextOf(TextId::PromptGoInside);
     }
     return {};
   }
 
   std::string_view StoryCallout(const BattleSnapshot& _state) noexcept
   {
-    constexpr float NEAR_UNITS = 200.0F;
     if (!HasSalvage(_state.scenario))
     {
       return {};
     }
     const Story& story = _state.story;
     const XMFLOAT2& ship = _state.ship.flight.position;
-    if (story.power == Power::Dark)
-    {
-      const float distance = DistanceBetween(ship, PlaceFromShip(_state, DOCK_PLACE));
-      return distance < DOCK_RADIUS_UNITS ? TextOf(TextId::CalloutGeneratorHere)
-             : distance < NEAR_UNITS      ? TextOf(TextId::CalloutGeneratorNear)
-                                          : TextOf(TextId::CalloutNoAnswer);
-    }
     if (story.caller == CallerState::Floating)
     {
       return TextOf(TextId::CalloutStillTalking);
     }
-    if (StepOf(story) == StoryStep::MoreRaiders && !_state.piles.empty() && !IsRaiderAround(_state))
-    {
-      return TextOf(TextId::CalloutWhisper);
-    }
     if (StepOf(story) == StoryStep::GiveCaller && !IsRaiderAround(_state))
     {
       return TextOf(TextId::CalloutGoHome);
-    }
-    if (StepOf(story) == StoryStep::LookAround && DistanceBetween(ship, PlaceFromShip(_state, DOCK_PLACE)) < NEAR_UNITS)
-    {
-      return TextOf(TextId::CalloutLookAround);
-    }
-    if (story.power == Power::Emergency)
-    {
-      return DistanceBetween(ship, PlaceFromShip(_state, BREAKER_PLACE)) < NEAR_UNITS ? TextOf(TextId::CalloutBreakerNear)
-                                                                                      : TextOf(TextId::CalloutWreckOfOurs);
     }
     const auto isAlone = [&](const Contact& _contact)
     {

@@ -220,7 +220,8 @@ namespace Game
     // One step at a time, as it happens in play. A story that is read from its file, or begins again, makes no sound.
     const Power now = _state.story.power;
     const Power before = _before.story.power;
-    if (now == Power::Emergency && before == Power::Dark && _state.isDocked)
+    constexpr float NEARLY_DONE = 0.5F; // Of starting it, from outside.
+    if (now == Power::Emergency && before == Power::Dark && _before.workFraction > NEARLY_DONE)
     {
       Add(SoundId::Generator, _state.ship.flight.position);
     }

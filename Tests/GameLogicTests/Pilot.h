@@ -31,6 +31,14 @@ namespace GameLogicTests
     return DirectX::XMVectorGetX(DirectX::XMVector2Dot(offset, DirectX::XMVector2Orthogonal(nose)));
   }
 
+  /// The story of somebody who has just finished the first evening. Before that the finds stay out of sight.
+  inline Game::Story StoryAfterTheEvening()
+  {
+    Game::Story story{.power = Game::Power::Full, .hasReadLog = true, .raiderCount = 1};
+    story.Learn(Game::Word::MadeBeds);
+    return story;
+  }
+
   /// Turns the ship as a person with A and D does: a few times per second they decide to turn left, right or not at all.
   class TurningKeys
   {
