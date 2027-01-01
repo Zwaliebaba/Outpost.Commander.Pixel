@@ -1,0 +1,140 @@
+{
+  "skill": {
+    "cannon": {
+      "name": "Cannon",
+      "gain": "Damage of the cannon",
+      "practice": "A hit. More on a Raider that lies open"
+    },
+    "lance": {
+      "name": "Lance",
+      "gain": "Damage of the lance",
+      "practice": "Fire it with all three aim points"
+    },
+    "burner": {
+      "name": "Burner",
+      "gain": "Damage of the burner",
+      "practice": "On a Raider that does not burn yet, 3 times each"
+    },
+    "vent": {
+      "name": "Vent",
+      "gain": "Shield for your heat",
+      "practice": "Hot, but before you overheat, 3 times a Raider"
+    },
+    "shields": {
+      "name": "Shields",
+      "gain": "How much the shield holds",
+      "practice": "Being hit, 10 times by each Raider"
+    },
+    "jam": {
+      "name": "Jam",
+      "gain": "How long the Raider lies open",
+      "practice": "An attack that you stop, 3 times a Raider"
+    }
+  },
+  "ability": {
+    "attack": "Attack",
+    "lance": "Lance",
+    "burner": "Burner",
+    "vent": "Vent",
+    "jam": "Jam"
+  },
+  "find": {
+    "scanner": {
+      "name": "Focused scanner",
+      "gain": "Finds cold ships far ahead of the nose, even behind rocks",
+      "cost": "Takes the nose: the cannon moves aside and loads a quarter slower",
+      "goodFor": "Seeing whom to avoid",
+      "badFor": "A long fight",
+      "advice": "It sees them first. It will not beat them for you."
+    },
+    "plate": {
+      "name": "Prow plate",
+      "gain": "Hits from the front do less damage",
+      "cost": "The ship turns a quarter slower",
+      "goodFor": "Facing whoever attacks you",
+      "badFor": "Whoever is attacked from all sides",
+      "advice": "Keep your nose to them and it earns its weight."
+    },
+    "shortCannon": {
+      "name": "Short cannon",
+      "gain": "The cannon does 40% more damage",
+      "cost": "The cannon reaches only half as far",
+      "goodFor": "Fighting close to them",
+      "badFor": "Whoever keeps a distance",
+      "advice": "Get close. Closer than you like."
+    },
+    "radiator": {
+      "name": "Heat radiator",
+      "gain": "Everything cools much faster, and the cannon loads faster",
+      "cost": "Glows on your back: Raiders see you from further away",
+      "goodFor": "Firing all the time",
+      "badFor": "Hiding, and a big Vent",
+      "advice": "Runs like a dream. Shines like a lamp."
+    },
+    "deepShield": {
+      "name": "Deep shield",
+      "gain": "The shield holds 40 more",
+      "cost": "It no longer fills by itself. Only Vent (4) fills it",
+      "goodFor": "Whoever vents on time",
+      "badFor": "Whoever only lets the cannon fire",
+      "advice": "Your choice. But do press 4, Commander."
+    },
+    "afterburner": {
+      "name": "Afterburner",
+      "gain": "The ship is a quarter faster",
+      "cost": "Flying forward makes heat",
+      "goodFor": "The long way home",
+      "badFor": "A ship that is already hot",
+      "advice": "Fast. Mind the heat, it cooks the guns too."
+    }
+  },
+  "fitPlace": {
+    "nose": "nose",
+    "spine": "spine",
+    "stern": "stern"
+  },
+  "advice": {
+    "select": "Click a Raider, or press Tab",
+    "attack": "1 to attack",
+    "behindRock": "Behind a rock: fly around it",
+    "outOfSight": "Out of sight: fly closer",
+    "tooFar": "Too far: fly closer",
+    "turnLeft": "A: turn left to it",
+    "turnRight": "D: turn right to it"
+  },
+  "level": {
+    "same": "Your level",
+    "above": "{count} above you, teaches more",
+    "below": "{count} below you, teaches less",
+    "farBelow": "{count} below you, teaches nearly nothing"
+  },
+  "quest": {
+    "takeAnother": "Take another, or bring them home",
+    "bringHome": "Bring them home",
+    "destroy": "Destroy the Raiders  {done}/{all}",
+    "fetchLost": "Fetch what you left behind  {count}",
+    "searchWreck": "Search the wreck  {count} left",
+    "findSignal": "Find the source of the signal"
+  },
+  "prompt": {
+    "unload": "Hold F: unload",
+    "needsLight": "This can wait. The station needs its light first",
+    "take": "Hold F: take it",
+    "holdFull": "The hold is full. G drops the last one"
+  },
+  "callout": {
+    "volleyHide": "Suri: It takes aim! Behind a rock, or 4 to go dark",
+    "volleyJam": "Suri: It takes aim! E jams it",
+    "volleyOther": "Suri: The other one takes aim! Select it, then E",
+    "unload": "Ines: Into the lights and stop. I will unload it",
+    "holdFull": "Ines: Full, and no shield left. Straight home, Commander",
+    "quietAgain": "Ines: Quiet again. Another one, or home?",
+    "firstRaider": "Suri: Something heard us, and it is coming here",
+    "secondRaider": "Suri: Another one, and stronger. The hold eats our shield",
+    "thirdRaider": "Suri: This one is far above us. Drop it all with G and fight, or go",
+    "lightFirst": "Ines: More here that still works. But light first, Commander",
+    "touchCallsRaider": "Renn: Touch one of those, and a Raider comes to look",
+    "sixThings": "Ines: One of ours. Six things still work, and we can carry four",
+    "signal": "Suri: A signal. Metallic, cold, still"
+  }
+}

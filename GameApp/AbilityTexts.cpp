@@ -2,6 +2,7 @@
 
 #include "AbilityTexts.h"
 
+#include "GameTexts.h"
 #include "Obstacles.h"
 
 namespace Game
@@ -34,15 +35,7 @@ namespace Game
 
   const AbilityText& TextOf(Ability _ability) noexcept
   {
-    static constexpr std::array<AbilityText, ABILITY_COUNT + 1> TEXTS{{
-      {"", ""},
-      {"1", "Attack"},
-      {"2", "Lance"},
-      {"3", "Burner"},
-      {"4", "Vent"},
-      {"E", "Jam"},
-    }};
-    return TEXTS[static_cast<std::size_t>(_ability)];
+    return TextsInUse().abilities[static_cast<std::size_t>(_ability)];
   }
 
   float TurnToContact(const BattleSnapshot& _state, std::uint8_t _targetIndex) noexcept
@@ -89,17 +82,17 @@ namespace Game
     switch (_silence)
     {
     case Silence::NothingSelected:
-      return "Click a Raider, or press Tab";
+      return Say(TextId::AdviceSelect);
     case Silence::SwitchedOff:
-      return "1 to attack";
+      return Say(TextId::AdviceAttack);
     case Silence::BehindRock:
-      return "Behind a rock: fly around it";
+      return Say(TextId::AdviceBehindRock);
     case Silence::OutOfSight:
-      return "Out of sight: fly closer";
+      return Say(TextId::AdviceOutOfSight);
     case Silence::TooFar:
-      return "Too far: fly closer";
+      return Say(TextId::AdviceTooFar);
     case Silence::BesideNose:
-      return TurnToContact(_state, _targetIndex) < 0.0F ? "A: turn left to it" : "D: turn right to it";
+      return TurnToContact(_state, _targetIndex) < 0.0F ? Say(TextId::AdviceTurnLeft) : Say(TextId::AdviceTurnRight);
     default:
       return {};
     }
@@ -133,9 +126,9 @@ namespace Game
       {
         if (_state.ship.abilities.jamSeconds > 0.0F)
         {
-          return "Suri: It takes aim! Behind a rock, or 4 to go dark";
+          return Say(TextId::CalloutVolleyHide);
         }
-        return i == _targetIndex ? "Suri: It takes aim! E jams it" : "Suri: The other one takes aim! Select it, then E";
+        return i == _targetIndex ? Say(TextId::CalloutVolleyJam) : Say(TextId::CalloutVolleyOther);
       }
     }
     return {};

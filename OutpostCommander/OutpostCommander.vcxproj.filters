@@ -168,6 +168,11 @@
       <Link>Assets\Audio.json</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <Content Include="Assets\Texts\en.json">
+      <Filter>Assets\Texts</Filter>
+      <Link>Assets\Texts\en.json</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <Content Include="Assets\Audio\AttackWarning.wav">
       <Filter>Assets\Audio</Filter>
       <Link>Assets\Audio\AttackWarning.wav</Link>
@@ -261,6 +266,9 @@
     </Filter>
     <Filter Include="Assets\Audio">
       <UniqueIdentifier>{1c752185-7e55-5c38-a970-1463689f7a81}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Assets\Texts">
+      <UniqueIdentifier>{6b0f2f5e-0c0d-4d2c-9f43-2a7c0be5a1d4}</UniqueIdentifier>
     </Filter>
     <Filter Include="Assets\Textures">
       <UniqueIdentifier>{5276b9ed-634d-4cef-a6f2-26a6a1e80cbd}</UniqueIdentifier>

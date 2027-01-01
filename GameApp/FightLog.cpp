@@ -4,6 +4,7 @@
 
 #include "Obstacles.h"
 #include "PartsTexts.h"
+#include "ProgressText.h"
 #include "SalvageTexts.h"
 #include "SkillTexts.h"
 #include "StoryTexts.h"
@@ -168,7 +169,7 @@ namespace Game
     {
       if (now.skills[i].points != before.skills[i].points)
       {
-        Note(std::format("SKILL    {} {} of {}", TextOf(static_cast<Skill>(i)).name, now.skills[i].points, SkillLimitAt(now.level)));
+        Note(std::format("SKILL    {} {} of {}", RecordNameOf(static_cast<Skill>(i)), now.skills[i].points, SkillLimitAt(now.level)));
       }
     }
   }
@@ -181,7 +182,7 @@ namespace Game
       const FindState now = _state.finds[i].state;
       if (now != m_before.finds[i].state)
       {
-        Note(std::format("FIND     {}: {}. {} in the hold, shield up to {:.0f}", TextOf(static_cast<FindKind>(i)).name,
+        Note(std::format("FIND     {}: {}. {} in the hold, shield up to {:.0f}", RecordNameOf(static_cast<FindKind>(i)),
                          NAMES[static_cast<std::size_t>(now)], _state.ship.holdCount, _state.ship.FullShield()));
       }
     }

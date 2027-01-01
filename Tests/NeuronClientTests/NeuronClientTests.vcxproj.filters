@@ -27,6 +27,9 @@
     <ClCompile Include="CanvasTests.cpp">
       <Filter>Interface</Filter>
     </ClCompile>
+    <ClCompile Include="TextTableTests.cpp">
+      <Filter>Interface</Filter>
+    </ClCompile>
     <ClCompile Include="ImageTests.cpp">
       <Filter>Images</Filter>
     </ClCompile>

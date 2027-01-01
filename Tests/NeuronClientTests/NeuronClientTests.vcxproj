@@ -164,6 +164,7 @@
     </ClCompile>
     <ClCompile Include="SceneRenderTests.cpp" />
     <ClCompile Include="CanvasTests.cpp" />
+    <ClCompile Include="TextTableTests.cpp" />
     <ClCompile Include="ImageTests.cpp" />
     <ClCompile Include="SoundTests.cpp" />
   </ItemGroup>

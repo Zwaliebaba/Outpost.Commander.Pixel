@@ -1,0 +1,24 @@
+# ADR-025: The texts are in one JSON file per language
+
+1 January 2027. Accepted. Stefan chose to move the texts and the scenes of the story out of the code now, and the steps of the story later, with question 2. How it works is chosen by Claude.
+
+## Context
+
+Every text was in the code, so a better sentence was a change in C++, and another language was impossible. Some sentences were put together from pieces, which works in one language only. And `commander.json` used the names on the screen as its keys, so a translated name would have lost a find.
+
+## Decision
+
+- **`Assets/Texts/en.json` holds the texts.** Another language is another file with the same ids. An id is the way to the text: `skill.lance.name`.
+- **`TextTable` in `NeuronClient` reads the file and knows nothing of the game.** `GameTexts` in `GameApp` says which texts there are. The server has none, and no message carries one, so everybody can play in their own language.
+- **A missing text, an empty one and one that the game does not know stop the game at the start,** with the name of the text. That is how `Audio.json` works as well ([ADR-009](ADR-009-sound.md)).
+- **A text is a whole sentence.** What changes has a place with a name, such as `{count}`, and every language puts it where it belongs.
+- **The texts in use are one global value,** set at the start by the thread that draws. Nearly every function that shows something needs them, and passing them along everywhere says nothing.
+- **Files and the log have names of their own** (`RecordNameOf`). They are the English names of today and never change, so an existing `commander.json` still works. The log stays English, because developers read it.
+
+## Consequences
+
+- **Moved so far:** skills, abilities, finds, and what is said about the wreck. The story, the station, the hangar and the rest of the screen still have their texts in the code.
+- A new text needs a line in `TextId`, its id in `GameTexts.cpp`, and a line in every language. The tests load every file and compare the places.
+- The alphabets have no accents yet ([ADR-010](ADR-010-two-alphabets.md)). Languages need those first.
+- **Conditions do not go into the JSON.** Which text is shown is decided in the code. A file with conditions would be a programming language without a compiler.
+- Changing the language while playing is possible only between two frames.

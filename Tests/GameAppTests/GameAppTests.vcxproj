@@ -167,6 +167,7 @@
     <ClCompile Include="AbilityTextsTests.cpp" />
     <ClCompile Include="FightLogTests.cpp" />
     <ClCompile Include="GrowthTests.cpp" />
+    <ClCompile Include="GameTextsTests.cpp" />
     <ClCompile Include="HangarTests.cpp" />
     <ClCompile Include="SelectionTests.cpp" />
     <ClCompile Include="BattleSoundsTests.cpp" />

@@ -126,7 +126,13 @@
     <ClInclude Include="SkillTexts.h">
       <Filter>View</Filter>
     </ClInclude>
+    <ClInclude Include="GameTexts.h">
+      <Filter>View</Filter>
+    </ClInclude>
     <ClCompile Include="SkillTexts.cpp">
+      <Filter>View</Filter>
+    </ClCompile>
+    <ClCompile Include="GameTexts.cpp">
       <Filter>View</Filter>
     </ClCompile>
     <ClInclude Include="GrowthLines.h">

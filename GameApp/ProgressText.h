@@ -19,6 +19,10 @@ namespace Game
     [[nodiscard]] bool operator==(const CommanderRecord&) const = default;
   };
 
+  /// What commander.json and the log call them. Never translated and never changed, or a saved game loses them.
+  [[nodiscard]] std::string_view RecordNameOf(Skill _skill) noexcept;
+  [[nodiscard]] std::string_view RecordNameOf(FindKind _kind) noexcept;
+
   /// As JSON text (ADR-016, ADR-018).
   [[nodiscard]] std::string WriteCommanderText(const CommanderRecord& _record);
 
