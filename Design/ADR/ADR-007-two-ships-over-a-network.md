@@ -24,7 +24,7 @@ Many players will share one universe ([09-Shared-Universe.md](../09-Shared-Unive
 
 **The server listens on UDP port 27437.** From 49152 on, Windows hands ports out and sets blocks of them aside, so a higher port cannot be used on every computer. On one computer the block was 50365 to 50464.
 
-**Versions.** The protocol is named `outpost-battle-2`, and `BattleWire.cpp` holds the version of the messages, now **14**. A message with another version is dropped, so client and server must be the same build. Whoever changes a message raises that number.
+**Versions.** The protocol is named `outpost-battle-2`, and `BattleWire.cpp` holds the version of the messages. A message with another version is dropped, so client and server must be the same build. Whoever changes a message raises that number.
 
 ## Consequences
 
