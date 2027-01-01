@@ -124,7 +124,7 @@ Proposed: few kinds, and each wanted by a person or a recipe. Nothing exists onl
 
 - **A second wreck, farther away,** with the three other finds.
 - **The signal tells what is there,** once you can read it. A radiator is warm, a scanner pulses, a plate is cold metal. So looking closer gets a second use: choosing where to go.
-- **You always find all nine.** No luck. Everybody gets their own find (decided).
+- **You always find all nine.** No luck. Everybody gets their own find (decided). Once there is trading, a find can be given away until it was fitted ([20](20-Items-and-Trade.md#finds-in-a-trade), decided, not built).
 - **Some Raiders carry one:** one that stands above you, and whose window says that it carries something.
 - **The flanks and the belly of the Wren stay closed,** so that other hulls can open them. What else can be fitted later, and taking a find apart for its blueprint, is in [07-Ships.md](07-Ships.md).
 

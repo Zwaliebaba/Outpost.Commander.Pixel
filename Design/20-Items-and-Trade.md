@@ -1,6 +1,6 @@
 # Items and trade
 
-Status: 1 January 2027. **Decided:** items work in the full EverQuest style, with containers, mass, selling and trading between players, mass only slows the ship, and everything has a name that fits a spaceship. What was decided before stays: you carry four finds and use three, each find in the hold takes a quarter of the shield, and small parts have a locker of their own. **Everything else here is proposed.** Nothing is built, simulated or played. Stefan said yes to building [step 1](#in-which-order), the locker with small parts, and to nothing after it yet. The finds themselves are in [06-Finds-and-Fitting.md](06-Finds-and-Fitting.md).
+Status: 1 January 2027. **Decided:** items work in the full EverQuest style, with containers, mass, selling and trading between players, mass only slows the ship, a find can be traded until you have fitted it, and everything has a name that fits a spaceship. What was decided before stays: you carry four finds and use three, each find in the hold takes a quarter of the shield, and small parts have a locker of their own. **Everything else here is proposed.** Nothing is built, simulated or played. Stefan said yes to building [step 1](#in-which-order), the locker with small parts, and to nothing after it yet. The finds themselves are in [06-Finds-and-Fitting.md](06-Finds-and-Fitting.md).
 
 ## The short version
 
@@ -31,6 +31,7 @@ Status: 1 January 2027. **Decided:** items work in the full EverQuest style, wit
 | Bazaar | **Exchange**, at a base of Farshield | |
 | *Lore:* you can have one | **Single** | *You have one* |
 | *No Drop:* cannot be traded | **Registered** | *Registered to you* |
+| [*Attunable*](https://everquest.allakhazam.com/wiki/eq:Item_Tags): until you have worn it | **Registers when fitted** | *Registers when you fit it* |
 
 **Why the space is not called hull.** *Hull* is already the kind of ship, and the green bar that says how much it can still take. One word for both would make *your hull is full* good news and bad news. **Mass and not weight,** because nothing weighs anything out there, and everything still has to be pushed.
 
@@ -38,15 +39,13 @@ Status: 1 January 2027. **Decided:** items work in the full EverQuest style, wit
 
 | Kind | Examples | Where it goes | How many | Can be traded |
 |---|---|---|---|---|
-| **Find** | Prow plate, Heat radiator | Hold, storage, on the ship | Single | No, registered |
+| **Find** | Prow plate, Heat radiator | Hold, storage, on the ship | One registered, and one spare | Until it is fitted |
 | **Material** | Metal, ice, cells | Locker, storage | Stacks of 20 | Yes |
 | **Small part** | Coil, servo, lens | Locker, storage | Stacks of 20 | Yes |
 | **Made thing** | Beacon, probe | Locker, storage | Stacks of 5 | Yes |
 | **Container** | Crate, ore bin, field crate | On a rack, or in storage | As many as you like | Yes, when empty |
 | **Relic** | One for each new hull ([07](07-Ships.md)) | Kept with the story, takes no place | Single | No, registered |
 | **Thing of the story** | Breaker, caller, Halden's card | Takes no place, is never lost | Single | No, registered |
-
-Whether finds can be traded is [a choice for Stefan](#to-choose). The table shows our advice.
 
 **This answers two open questions.** Materials and small parts are not the same thing, but they live in the same locker under the same rules. And a crate of metal no longer costs a place in the hold.
 
@@ -168,9 +167,19 @@ The workshop is a later step in the [plan](18-Plan.md#what-could-come-next), and
 - **You can use it from your own station,** so that it does not bring the one crowd of [09](09-Shared-Universe.md#five-hundred-commanders-in-one-place) to one dock.
 - **A tenth of the price disappears.** Credits come into the game every day, and something has to take them out.
 
-**Why finds should stay out.** Blizzard closed the auction house of Diablo III because [it undermined the core of the game: kill monsters to get cool loot](https://news.blizzard.com/en-us/article/10974978/diablo-iii-auction-house-update). Ours is going out to look. If finds can be bought, the shortest way to a strong ship is a shop.
+### Finds in a trade
 
-**What that costs:** if finds are out and everybody can get everything alone, there is little *reason* to trade. Two things have to give one:
+**A find can be traded until you put it on your ship (decided).** From then on it is registered to you for good. Rejected: finds never, which was our advice, and everything always. What follows is proposed.
+
+- **Each commander finds each kind once, ever.** Now the wreck holds everything that you do not own. With trading that is a machine: take the plate, give it away, and the wreck has another. So what you gave away does not come back. You can only get one from somebody else.
+- **You can have one registered and one spare of a kind.** Whoever fits a friend's plate still has their own in the wreck, and can pass that one on. There are never more plates than commanders who found one.
+- **In a transfer a find goes from hold to hold.** It needs a free place there, and takes a quarter of the shield of whoever gets it. A spare one in storage you first take along in the hold.
+- **Before you put one on, the hangar says that it can no longer be given away.**
+- **Finds are not for sale on the Exchange.** Only from ship to ship, from somebody you met. Blizzard closed the auction house of Diablo III because [it undermined the core of the game: kill monsters to get cool loot](https://news.blizzard.com/en-us/article/10974978/diablo-iii-auction-house-update). Ours is going out to look.
+
+**What it costs:** a friend can hand a new commander four finds on the first evening, and the wreck is then only for whoever wants to look. And everybody can find all of them, so a spare find is a present more than something to trade.
+
+**The reason to trade** has to come from the rest, and two things have to give it:
 
 - **Regions differ in what they have,** so a commander from the ice and one from the wrecks have something for each other.
 - **The front asks for supplies.** After the story all commanders push it together (decided). Each can bring what they have, and it never has enough. This is also what keeps collecting alive when your own station is finished.
@@ -207,7 +216,7 @@ Even then it is hard. EverQuest had [an exploit that copied platinum and materia
 |---|---|---|
 | Hold for four finds, paid in shield (decided) | Bags for everything | Two spaces. The hold is for finds and the locker for the rest |
 | Small parts cost no shield (decided) | Weight is the brake | Mass only slows (decided), and the places in the locker are the real limit |
-| Everybody gets their own find (decided) | Everything can be traded | Finds are registered. **To choose** |
+| Everybody gets their own find (decided) | Everything can be traded | A find can be traded until it is fitted (decided). Each commander finds each kind once |
 | No junk: nothing exists only to be sold (proposed) | Bags full of things to sell | The rule stays, and selling is the last of several uses |
 | No shop and no prices (proposed) | Merchants | **This one goes.** One buyer at home. The strangers keep their way |
 | Change finds only at home (decided) | Swap almost everywhere | Stays. It also holds for containers |
@@ -240,7 +249,7 @@ Each step is one playtest, and each is useful when the next one never comes.
 
 **Steps 1 to 4 need no server.** Step 5 is where it gets expensive. If after step 3 nobody ever hesitates over a part, stop there: trading things that nobody wants does not make them wanted.
 
-**What it asks of the code.** A find keeps its one state ([ADR-018](ADR/ADR-018-finds-storage-and-hangar.md)). Beside it comes a list of kinds with numbers, in its own class, and a new version of `commander.json`. Everything now goes in pictures of at most 1,100 bytes, 40 times a second, that are never sent again ([ADR-007](ADR/ADR-007-two-ships-over-a-network.md)). A locker of 24 places fits, at about 50 bytes. Storage and a transfer do not belong there: they need messages that are sure to arrive, and those do not exist yet.
+**What it asks of the code.** A find keeps its one state ([ADR-018](ADR/ADR-018-finds-storage-and-hangar.md)) until step 5. A spare one, and whether you ever found a kind, do not fit in that list, so trading finds needs a new decision there. Beside it comes a list of kinds with numbers, in its own class, and a new version of `commander.json`. Everything now goes in pictures of at most 1,100 bytes, 40 times a second, that are never sent again ([ADR-007](ADR/ADR-007-two-ships-over-a-network.md)). A locker of 24 places fits, at about 50 bytes. Storage and a transfer do not belong there: they need messages that are sure to arrive, and those do not exist yet.
 
 ## Weak points
 
@@ -248,16 +257,8 @@ Each step is one playtest, and each is useful when the next one never comes.
 - **It is a second game beside the first.** Flying and fighting are what was tested and liked. Every hour in the Stores is one without them.
 - **It may bring in the collecting for its own sake** that the vision wants to keep small. The supply ship's limit and small recipes work against that. They are also what somebody who loves EverQuest will call stingy.
 - **One list is not what EverQuest players know.** Part of them likes to arrange their bags. Here that pleasure is gone, for the sake of the screen.
-- **The reason to trade is thin** as long as finds stay out. The front has to carry it, and the front is not designed yet.
+- **The reason to trade is thin,** because everybody can find everything. The front has to carry it, and the front is not designed yet.
 - **Trading with three people online is giving presents.** That is fine, and it is not an economy.
 - **All numbers are first guesses,** except the speeds and the flights home, which were measured for finds.
 
 **What would prove it wrong:** you press F and S and never look at the list. Then the locker is only a slower way to get credits.
-
-## To choose
-
-| Question | Our advice |
-|---|---|
-| What may commanders trade with each other? | Everything except finds, relics and things of the story |
-
-It only has to be settled before step 5.

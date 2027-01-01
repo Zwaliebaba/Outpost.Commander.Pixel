@@ -56,16 +56,16 @@ def transfer():
     def side(x0,x1,name,col,items,ok):
         s.pan(x0,28,x1,250); large(s,x0+8,36,name,col); t(x1-8,37,'gives',GY,right=True); y=58
         for n,a,st in items:
-            if st: s.r(x0+2,y-4,x1-2,y+10,(74,44,30))
-            t(x0+12,y,n,WH); t(x1-70,y,str(a),WH,right=True); t(x1-10,y,st,OR,right=True); y+=16
+            if st[:3]=='was': s.r(x0+2,y-4,x1-2,y+10,(74,44,30))
+            t(x0+12,y,n,WH); t(x1-70,y,str(a),WH,right=True); t(x1-10,y,st,OR if st[:3]=='was' else GY,right=True); y+=16
         s.fr(x0+8,228,x0+16,236,GR if ok else DM)
         if ok: s.r(x0+10,230,x0+14,234,GR)
         t(x0+22,229,'Agrees' if ok else 'Has not agreed yet',GR if ok else GY)
-    side(8,316,'You',GR,[('Coil',6,''),('Beacon',1,'')],False)
+    side(8,316,'You',GR,[('Coil',6,''),('Beacon',1,''),('Prow plate',1,'find')],False)
     side(324,632,'Okafor',(130,180,250),[('Lens',4,'was 5'),('Field crate',1,''),('Credits',40,'')],False)
     s.pan(8,258,632,330,(120,104,50)); large(s,16,266,'Okafor changed the offer. Look again.',OR)
     t(16,284,'Both marks are off again after every change. When both are on, everything changes hands at once.',WH)
-    t(16,298,'After this: locker 12 of 15 places, mass 44 of 100',GY); t(16,312,'Finds are registered to you, and are not in the list.',GY)
+    t(16,298,'After this: locker 12 of 15 places, mass 44 of 100, hold 0 of 4',GY); t(16,312,'A find can be given until it was on a ship.',GY)
     t(8,346,'Click or Enter: add from your locker',GY); t(632,346,'Y: agree, in 2 seconds',WH,right=True); return s
 fl=Image.open('fight-lurker-test.png').convert('RGBA').resize((640,360),0)
 for n,b,fn in(('stores',None,stores),('locker',fl,locker),('transfer',None,transfer)):
