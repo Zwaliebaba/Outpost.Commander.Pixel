@@ -199,7 +199,7 @@ jobs:
           & $vstest $suites /Platform:x64 /Logger:trx /ResultsDirectory:TestResults
           if ($LASTEXITCODE -ne 0) { throw "vstest reported failures." }
 
-      # The real program over the real network of the runner (ADR-027). How fast it is depends on the runner and is only printed.
+      # The real program over the real network of the runner (ADR-028). How fast it is depends on the runner and is only printed.
       # It fails when somebody did not get in, or heard too little.
       - name: Measure the server with simulated players
         if: steps.solution.outputs.path != ''

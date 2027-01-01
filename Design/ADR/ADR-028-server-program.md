@@ -1,4 +1,4 @@
-# ADR-027: A server program of its own
+# ADR-028: A server program of its own
 
 1 January 2027. Accepted. That there is one, and that it comes before more of the story, is decided by Stefan. How it works is chosen by Claude and not confirmed.
 
@@ -31,5 +31,6 @@ With 100 simulated players in 25 regions of four, in the fight alone, for 3,600 
 | Build | Ticks on time | One tick for all 25, on average | At worst | Players that came in | Pictures heard |
 |---|---|---|---|---|---|
 | Debug, 1 January 2027 | 6 of 100 | 20.5 ms | 69.9 ms | 100 of 100 | 100 of 100 |
+| **Release,** 1 January 2027 | 100 of 100 | 1.0 ms | 5.8 ms | 100 of 100 | 100 of 100 |
 
-A tick may take 8.3 ms. **Debug is no build to play on with many:** it checks every step through every list. One region in Debug takes a twenty-fifth of this, which is fast enough to test with. What a real server carries has to be measured with Release: start the workflow by hand and choose it.
+A tick may take 8.3 ms. **Start a server as Release.** Debug checks every step through every list and is about twenty times as slow, which is still enough for one region. To measure Release again, start the workflow by hand and choose it.

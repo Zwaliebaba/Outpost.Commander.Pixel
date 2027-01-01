@@ -4,7 +4,7 @@
 
 ## Context
 
-The game will become a client and a server, for many players in one universe. Both are still in `OutpostCommander.exe`, and since 1 January 2027 the server is also a program of its own ([ADR-027](ADR-027-server-program.md)). Code that grew together would have been hard to pull apart.
+The game will become a client and a server, for many players in one universe. Both are still in `OutpostCommander.exe`, and since 1 January 2027 the server is also a program of its own ([ADR-028](ADR-028-server-program.md)). Code that grew together would have been hard to pull apart.
 
 ## Decision
 

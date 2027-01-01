@@ -96,7 +96,7 @@ flowchart LR
   K --> D
 ```
 
-**`OutpostServer.exe` has no window** (built, [ADR-027](ADR/ADR-027-server-program.md)). It builds on `NeuronCore`, `NeuronServer`, `GameCommon` and `GameLogic`, and on nothing of the client.
+**`OutpostServer.exe` has no window** (built, [ADR-028](ADR/ADR-028-server-program.md)). It builds on `NeuronCore`, `NeuronServer`, `GameCommon` and `GameLogic`, and on nothing of the client.
 
 **It plays one region, and everybody meets there.** That is the decision for one crowd in one place ([09](09-Shared-Universe.md#when-there-are-thousands)). Claude proposed a region for each commander or group, because friends who are not equally far in the story hold back each other's Raiders ([below](#the-next-part-of-the-story)). **That was not agreed, and is not built.**
 
@@ -131,7 +131,7 @@ Each step is useful without the next one, and the game keeps working after each.
 
 | Step | What | What it buys | Done when |
 |---|---|---|---|
-| **1. A program of its own** (built) | `OutpostServer.exe`. It runs on your own computer. F2 stays for now | The fight no longer depends on somebody's screen, and we measure what a real server costs | Simulated players fly over the real network, and 99 of 100 ticks are on time ([measured](ADR/ADR-027-server-program.md#measured)) |
+| **1. A program of its own** (built) | `OutpostServer.exe`. It runs on your own computer. F2 stays for now | The fight no longer depends on somebody's screen, and we measure what a real server costs | Simulated players fly over the real network, and 99 of 100 ticks are on time ([measured](ADR/ADR-028-server-program.md#measured)) |
 | **2. The stream** | The right half of the table above | New parts of the story no longer make every picture larger, a wrong version says so, and nothing that matters gets lost | The story is played from start to end with 10 of 100 messages lost, and nothing is missing or doubled |
 | **3. A server you can trust** | The client checks the certificate | Nobody can pose as the server. **Without this step a key or a password may not be sent** | A test server with a wrong certificate is refused |
 | **4. A server that remembers** | Storage, and a secret key for each installation of the game | The large hole is closed, with no sign-in and no personal data | The server is switched off in the middle of a fight, and nobody loses more than a minute |

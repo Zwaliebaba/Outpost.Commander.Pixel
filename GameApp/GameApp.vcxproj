@@ -149,6 +149,8 @@
     <ClCompile Include="GrowthLines.cpp" />
     <ClCompile Include="ProgressText.cpp" />
     <ClCompile Include="HangarView.cpp" />
+    <ClCompile Include="ExploredRegion.cpp" />
+    <ClCompile Include="MapView.cpp" />
     <ClCompile Include="StoryRecord.cpp" />
     <ClCompile Include="Helm.cpp" />
     <ClCompile Include="GameTextures.cpp" />
@@ -174,6 +176,8 @@
     <ClInclude Include="GrowthLines.h" />
     <ClInclude Include="ProgressText.h" />
     <ClInclude Include="HangarView.h" />
+    <ClInclude Include="ExploredRegion.h" />
+    <ClInclude Include="MapView.h" />
     <ClInclude Include="StoryRecord.h" />
     <ClInclude Include="Helm.h" />
     <ClInclude Include="GameTextures.h" />
