@@ -38,7 +38,15 @@ namespace Game
   [[nodiscard]] std::optional<TargetText> DescribeSelected(const BattleSnapshot& _state, const Selection& _selection,
                                                            bool _isAttacking = false);
 
-  /// What Renn says when the commander has just learned how this kind fights.
-  [[nodiscard]] std::string_view AdviceAgainst(RaiderKind _kind) noexcept;
+  /// What the player reads about a kind of Raider. Only the name of an unknown one is there.
+  struct RaiderText
+  {
+    std::string_view name;
+    std::string_view attack; // What it prepares.
+    std::string_view weakness;
+    std::string_view advice; // What Renn says when the commander has just learned how this kind fights.
+    std::string_view destroyed;
+  };
+  [[nodiscard]] const RaiderText& TextOf(RaiderKind _kind) noexcept;
 
 } // namespace Game

@@ -2,7 +2,7 @@
 
 #include "GrowthLines.h"
 
-#include "SkillTexts.h"
+#include "GameTexts.h"
 
 #include <format>
 #include <utility>
@@ -26,14 +26,14 @@ namespace Game
 
   } // namespace
 
-  void GrowthLines::Add(std::string _text, Tone _tone)
+  void GrowthLines::Add(std::string _text, Tone _tone, std::optional<Skill> _skill)
   {
     constexpr std::size_t MAX_LINES = 5;
     if (m_lines.size() >= MAX_LINES)
     {
       m_lines.erase(m_lines.begin());
     }
-    m_lines.push_back({.text = std::move(_text), .tone = _tone});
+    m_lines.push_back({.text = std::move(_text), .tone = _tone, .skill = _skill});
   }
 
   void GrowthLines::Step(const BattleSnapshot& _state, float _frameSeconds)
@@ -59,30 +59,30 @@ namespace Game
         const Contact& contact = _state.contacts[i];
         if (contact.state == ContactState::Destroyed && m_before.contacts[i].state != ContactState::Destroyed && contact.level > 0)
         {
-          Add(std::format("The {} of level {} is destroyed", contact.kind == RaiderKind::Ram ? "Ram" : "Lurker", contact.level),
-              Tone::News);
+          Add(Neuron::FillText(TextOf(contact.kind).destroyed, {{"level", std::to_string(contact.level)}}), Tone::News);
         }
       }
       for (std::size_t i = 0; i < SKILL_COUNT; ++i)
       {
         if (now.skills[i].points > before.skills[i].points)
         {
-          const std::string start = std::format("Better at {}: ", TextOf(static_cast<Skill>(i)).name);
-          std::erase_if(m_lines,
-                        [&start](const Line& _line) { return _line.text.starts_with(start); }); // Only the last word on each skill.
+          const auto skill = static_cast<Skill>(i);
+          std::erase_if(m_lines, [skill](const Line& _line) { return _line.skill == skill; }); // Only the last word on each skill.
           const bool isAtLimit = now.skills[i].points >= SkillLimitAt(now.level);
-          Add(std::format("{}{}{}", start, now.skills[i].points, isAtLimit ? ", the most at this level" : ""), Tone::Skill);
+          Add(Neuron::FillText(TextOf(isAtLimit ? TextId::GrowthBest : TextId::GrowthBetter),
+                               {{"skill", std::string(TextOf(skill).name)}, {"points", std::to_string(now.skills[i].points)}}),
+              Tone::Skill, skill);
         }
       }
       const float gained = TotalExperience(now) - TotalExperience(before);
       if (gained >= 1.0F)
       {
-        Add(std::format("Experience: {:.0f}", gained), Tone::Experience);
+        Add(Neuron::FillText(TextOf(TextId::GrowthExperience), {{"points", std::format("{:.0f}", gained)}}), Tone::Experience);
       }
       if (now.level > before.level)
       {
         constexpr float HEADLINE_SECONDS = 6.0F;
-        m_headline = std::format("Level {}. The crew can learn more now", now.level);
+        m_headline = Neuron::FillText(TextOf(TextId::GrowthNewLevel), {{"level", std::to_string(now.level)}});
         m_headlineSeconds = HEADLINE_SECONDS;
       }
     }

@@ -436,7 +436,7 @@ namespace
         held.aimPosition = helm.AimPosition();
         TypeAddress(window, address);
         command = held;
-        notes.push_back(std::format("JOIN {}_   ENTER, OR ESC", address));
+        notes.push_back(FillText(TextOf(TextId::NoteJoin), {{"address", address}}));
         if (window.WasKeyPressed(VK_RETURN))
         {
           session.Join(address);
@@ -512,11 +512,11 @@ namespace
       }
       if (startingOverSeconds > 0.0F)
       {
-        notes.emplace_back("F4 again: the story from the start");
+        notes.emplace_back(TextOf(TextId::NoteStartOver));
       }
       if (leavingSeconds > 0.0F)
       {
-        notes.emplace_back("Esc again leaves the game");
+        notes.emplace_back(TextOf(TextId::NoteLeave));
       }
       session.Advance(frameSeconds, command, held);
       snapshot = session.Picture(frameSeconds);
@@ -542,7 +542,7 @@ namespace
       if (logNoteSeconds > 0.0F)
       {
         logNoteSeconds -= frameSeconds;
-        notes.emplace_back(logFile.IsOpen() ? "The log is in Documents, OutpostCommander" : "The log could not be written");
+        notes.emplace_back(TextOf(logFile.IsOpen() ? TextId::NoteLog : TextId::NoteNoLog));
       }
       view.SetNotes(std::move(notes));
 

@@ -3,6 +3,7 @@
 #include "BattleMessages.h"
 
 #include <cstdint>
+#include <optional>
 #include <span>
 #include <string>
 #include <vector>
@@ -25,6 +26,7 @@ namespace Game
     {
       std::string text;
       Tone tone = Tone::News;
+      std::optional<Game::Skill> skill = std::nullopt; // That got better.
       float ageSeconds = 0.0F;
     };
 
@@ -42,7 +44,7 @@ namespace Game
     }
 
   private:
-    void Add(std::string _text, Tone _tone);
+    void Add(std::string _text, Tone _tone, std::optional<Game::Skill> _skill = std::nullopt);
 
     std::vector<Line> m_lines;
     std::string m_headline;
