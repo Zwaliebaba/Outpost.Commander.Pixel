@@ -116,7 +116,7 @@ The Heat store is a trap for whoever only lets the cannon fire: that wins 3%. So
 
 **Decided, not built.** Ordinary Raiders leave small parts. They go into a separate locker, take nothing from your shield, and cannot be put on the ship. They serve errands, and later making things. They come with the first errand that asks for them.
 
-Proposed: few kinds, and each wanted by a person or a recipe. Nothing exists only to be sold.
+Proposed: few kinds, and each wanted by a person or a recipe. Nothing exists only to be sold. The locker, the kinds and everything else that is not a find are in [20-Items-and-Trade.md](20-Items-and-Trade.md).
 
 ## Where finds come from later
 
@@ -136,7 +136,7 @@ Proposed: few kinds, and each wanted by a person or a recipe. Nothing exists onl
 | Keeping | A bank | Storage at the outpost, without a limit |
 | Using | One item for each place on your body | One find for each place on the ship |
 | Changing | Spells: [8 ready out of a whole book](https://almarsguides.com/eq/general/spells.php) | Three, changed at home |
-| Left out | Bags full of things to sell | No junk: whatever takes room in the hold is a find you can use |
+| Everything else | Bags, weight, merchants, trade | A locker beside the hold ([20](20-Items-and-Trade.md), not built). In the hold is no junk: whatever takes room there is a find you can use |
 
 ## Weak points
 

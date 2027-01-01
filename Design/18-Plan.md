@@ -34,6 +34,8 @@ Every step is one playtest. What to look for is in [17-Playing-and-Testing.md](1
 
 **What has to hold before you play,** for Raiders that call each other: simulated players that pull one at a time win clearly more than those that charge in, and a fleeing Raider is caught about half the time. For step 4: it works at 100 and 200 ms delay, and heat changes whom a Raider goes for.
 
+**Items have an order of their own** in [20](20-Items-and-Trade.md#in-which-order). Its first step, the locker, belongs to step 2 here, and its workshop is step 5. Mass and containers, selling and trading have no place in this table yet.
+
 **Step 2 is one step on purpose.** The place without the question is only a harder fight, and the question without the place is only fetching. It is also more than a small step in the code, because the server knows exactly three Raiders and one end for everybody.
 
 **Its weak point:** it is large, and it puts Raiders that call each other, the escort and the talking into one playtest. If something is not good, it will be hard to see which. The escort is the first thing to leave out.
@@ -49,13 +51,15 @@ Every step is one playtest. What to look for is in [17-Playing-and-Testing.md](1
 | Is the Warren the next thing to design and build? | Yes, after playing what is there | Step 2 |
 | When you are alone, is Pim your party? | Only after Raiders call each other, because a second ship makes an easy fight easier | Step 4 |
 | How does a fight grow with the number of commanders? | More Raiders, spread over the region, because a crowd has to find some too ([09](09-Shared-Universe.md#five-hundred-commanders-in-one-place)). How many is not worked out. Now it gets easier with each friend | Step 4 |
+| What may commanders trade with each other? | Everything except finds, relics and things of the story ([20](20-Items-and-Trade.md#to-choose)) | Transfer, after accounts |
+| What does mass do to a ship? | It slows, and Raiders see you from farther away. Simulated first ([20](20-Items-and-Trade.md#mass)) | Containers |
 | Does a level gate anything, or only comfort? | Only comfort. A door asks for a thing | Step 2 |
 | How large is the outpost in the picture, 166 or 370 pixels? | None yet | When it grows |
 
 **Where the plans do not fit together yet.** Nobody should build from these before they are worked out:
 
 - **Raiders follow the level of the commander** in the code, and regions get levels by decision. The first was right for testing. If it stays, growing changes nothing.
-- **Materials and the hold.** Four materials in crates were planned before the hold for four finds. What a crate costs, and whether materials and small parts are the same thing, is open ([08](08-Expeditions-and-Loss.md#materials)).
+- **Materials and hulls.** Where materials go is proposed in [20](20-Items-and-Trade.md), but what a hull costs was counted in crates that no longer exist ([08](08-Expeditions-and-Loss.md#materials)).
 - **Energy, damage per place, and the older list of twelve items** come from before the one fight ([07](07-Ships.md#not-reconciled-yet)).
 - **Old wrecks and safe finds.** One plan gives the equipment of the oldest wreck to the Raiders, and the finds are never gone ([08](08-Expeditions-and-Loss.md#the-numbers-not-reconciled)).
 - **Traits of hulls** that need a shutdown or an attack in passes do not fit how a ship flies now ([07](07-Ships.md#hulls)).
@@ -76,7 +80,6 @@ Ideas that are wanted or at least worth keeping, and not planned. **Nothing here
 | Blueprints by taking a find apart | Something to build, and a second copy to take apart |
 | Combinations of Raiders, a Raider with a name, Raiders that adapt | Raiders that call each other |
 | Reputation, after the jump | Part 2 |
-| Trade between players | Accounts, and a reason to trade while everybody gets their own finds |
 | Regions where players fight each other | A shared universe that works |
 | A target to practice on, that teaches up to a low limit | Whether practice needs it, since every lesson now asks for a Raider |
 | Pictures with a finer grid for the hangar and the star chart | Whether the small letters fall short |
