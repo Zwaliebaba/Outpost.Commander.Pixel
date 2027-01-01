@@ -69,6 +69,7 @@ The tool does not use Blender's own renderer. It reads the geometry, modifiers i
 | `Tools/BakeRooms.py` | `Rooms.dds`, the pictures of the station |
 | `Tools/BakeMvpAtlases.py` | `CrewPortraits.dds`, `MvpUi.dds`, `MvpEffects.dds`, from the PNG files in `Art/` |
 | `Tools/BakeSounds.py` | The placeholder sounds |
+| `Tools/Studies/Draw.py` | The drawn pictures with which the design was worked out. [What each of them draws](../Tools/Studies/README.md) |
 
 **Made and loaded, but not in play:** the Freighter, Scout, escape pod, beacon, access card, the wrecks of the Wren and the Raiders, and the atlases for effects and interface. They wait for what they are for. The cargo crate is in play as the caller. The mine has a model and no DDS.
 
