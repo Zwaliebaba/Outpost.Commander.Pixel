@@ -1,4 +1,4 @@
-# ADR-030: The game starts its own server
+# ADR-031: The game starts its own server
 
 1 January 2027. Accepted. That the game starts and stops `OutpostServer.exe` is asked by Stefan. How it works is chosen by Claude and not confirmed.
 
@@ -25,4 +25,4 @@ Stefan has decided that a commander always lives on a server, also alone ([24](.
 - **Every game listens on UDP port 27437.** Windows asks once for each place of the program whether others may reach it. Saying no only keeps friends out.
 - **When you close the game, a friend on your server loses the connection.** Start `OutpostServer.exe` by hand when it has to stay.
 - A server that was started by hand from an older build is joined as well, and then says that it has another version. The game goes on inside.
-- The server inside the game stays as a way out. It remembers nobody and plays with the copies in the files ([ADR-031](ADR-031-server-memory.md)).
+- The server inside the game stays as a way out. It remembers nobody and plays with the copies in the files ([ADR-032](ADR-032-server-memory.md)).

@@ -1,4 +1,4 @@
-# ADR-031: The server remembers commanders
+# ADR-032: The server remembers commanders
 
 1 January 2027. Accepted. That a commander lives on a server, and that storage is built now, is decided by Stefan. How it works is chosen by Claude and not confirmed, also that a commander moves from the files to the server.
 

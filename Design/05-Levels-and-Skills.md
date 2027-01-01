@@ -136,7 +136,7 @@ So the skills run a little behind the limit, and that is intended. **Skill count
 
 ## Where it is kept
 
-On the server, with a copy in `commander.json` in the folder `OutpostCommander` of your documents ([ADR-031](ADR/ADR-031-server-memory.md)). A server that does not know you yet reads that copy once. The server counts everything and refuses what cannot be, such as a skill above its limit. It cannot see whether a file is honest, so **a changed file is a stronger ship.** As long as you play alone or with friends that harms nobody. When the shared universe comes with accounts, everybody starts again at level 1. How it is made is in [ADR-016](ADR/ADR-016-levels-and-skills.md).
+On the server, with a copy in `commander.json` in the folder `OutpostCommander` of your documents ([ADR-032](ADR/ADR-032-server-memory.md)). A server that does not know you yet reads that copy once. The server counts everything and refuses what cannot be, such as a skill above its limit. It cannot see whether a file is honest, so **a changed file is a stronger ship.** As long as you play alone or with friends that harms nobody. When the shared universe comes with accounts, everybody starts again at level 1. How it is made is in [ADR-016](ADR/ADR-016-levels-and-skills.md).
 
 ## Considered
 

@@ -18,8 +18,8 @@ The server was a part of the game. It ticked in the picture loop of whoever pres
 
 ## Consequences
 
-- **The game starts this program for itself** ([ADR-030](ADR-030-own-server.md)). It still has a server inside, with the same code, for when that fails.
-- **The server remembers its commanders** since [ADR-031](ADR-031-server-memory.md). Simulated players have none, and need none.
+- **The game starts this program for itself** ([ADR-031](ADR-031-own-server.md)). It still has a server inside, with the same code, for when that fails.
+- **The server remembers its commanders** since [ADR-032](ADR-032-server-memory.md). Simulated players have none, and need none.
 - It is in the MSIX package of the game. It needs `msquic.dll` beside it.
 - Everything runs on one thread, apart from MsQuic's own. Whether that is enough is measured below.
 - The simulated players run in the same program and take their part of the processor, so what is measured is the worse case.

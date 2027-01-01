@@ -29,13 +29,13 @@ Status: 1 January 2027. One file for each decision about how the game is built. 
 | [027](ADR-027-universe-map.md) | The client alone remembers what the commander flew past, in `map.json` | `GameApp`, `OutpostCommander` |
 | [028](ADR-028-server-program.md) | `OutpostServer.exe`, a server without a window, and how it is measured | `OutpostServer`, `NeuronServer`, `GameLogic`, the workflow |
 | [029](ADR-029-reliable-stream.md) | Who you are, what you own and what you do in the station go over one reliable stream. A picture names the record it belongs to | `NeuronCore`, `GameCommon`, `GameLogic`, `GameApp` |
-| [030](ADR-030-own-server.md) | The game starts its own server, joins it, and leaves none behind | `OutpostCommander`, `OutpostServer`, the workflow |
-| [031](ADR-031-server-memory.md) | A server is known by its key and a player by a secret, and the server keeps one file for each commander | `NeuronCore`, `GameLogic`, `GameApp`, `OutpostServer` |
+| [031](ADR-031-own-server.md) | The game starts its own server, joins it, and leaves none behind | `OutpostCommander`, `OutpostServer`, the workflow |
+| [032](ADR-032-server-memory.md) | A server is known by its key and a player by a secret, and the server keeps one file for each commander | `NeuronCore`, `GameLogic`, `GameApp`, `OutpostServer` |
 
 ## A new one
 
 - **When:** a file format, a message, the shape of a subsystem, a new package, or an exception to a rule in `AGENTS.md`. Not for a number that is being tuned.
-- **The next number is 032.** The file is `ADR-032-<slug>.md`. Numbers are never used again, also not those of the list below.
+- **The next number is 033.** The file is `ADR-033-<slug>.md`. Numbers are never used again, also not those of the list below.
 - **In the same commit** as the change that it describes, with a line in the table above.
 - **It has** a title, the date, whether it is accepted, who chose what (Stefan, or Claude and not confirmed), the context, the decision and the consequences. The consequences say what it rules out.
 - **Figures are measured**, and the text says how.

@@ -1,4 +1,4 @@
-# The game starts its own server, plays on it, and leaves none behind (Design/ADR/ADR-030-own-server.md).
+# The game starts its own server, plays on it, and leaves none behind (Design/ADR/ADR-031-own-server.md).
 # For a computer that nobody is playing on, such as the one of the workflow: it starts the real game twice, and kills it once.
 param([Parameter(Mandatory)][string]$Game)
 

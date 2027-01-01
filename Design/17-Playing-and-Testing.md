@@ -88,11 +88,11 @@ It holds every key, what was selected, whether the attack was on, each shot and 
 
 Up to four copies of the game fly around the same rocks and fight the same Raiders. The server listens on UDP port 27437, and all copies must be the same build. How it works is in [ADR-007](ADR/ADR-007-two-ships-over-a-network.md).
 
-**The game starts its own server** and stops it again ([ADR-030](ADR/ADR-030-own-server.md)). Friends join it with F3 and the address of your computer. A second copy of the game on the same computer joins it by itself. When you close the game, it is over for them as well. Windows can ask once whether others may reach the server. Saying no only keeps friends out.
+**The game starts its own server** and stops it again ([ADR-031](ADR/ADR-031-own-server.md)). Friends join it with F3 and the address of your computer. A second copy of the game on the same computer joins it by itself. When you close the game, it is over for them as well. Windows can ask once whether others may reach the server. Saying no only keeps friends out.
 
 **To let a server go on without you,** start `OutpostServer.exe` with a double click before the game ([ADR-028](ADR/ADR-028-server-program.md)). Take the Release build. The game then plays on that one and does not stop it. It says how many commanders are there, and Ctrl+C stops it.
 
-When the last commander leaves, the region begins anew. A server remembers you ([ADR-031](ADR/ADR-031-server-memory.md)). When it is full, has another version of the game, or is not the server that was at that address before, the corner says so. If a friend has really moved their server to another computer, take the old one out of `servers.json`.
+When the last commander leaves, the region begins anew. A server remembers you ([ADR-032](ADR/ADR-032-server-memory.md)). When it is full, has another version of the game, or is not the server that was at that address before, the corner says so. If a friend has really moved their server to another computer, take the old one out of `servers.json`.
 
 **What is where:** your commander is on your own server. On the server of a friend you begin with what you have at home, and from then on the two go their own way. A second copy of the game on the same computer is another commander. When a Raider is after you and the connection ends, your ship stays for ten seconds and can be lost. Come back in time, and you go on with it.
 

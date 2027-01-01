@@ -5,8 +5,8 @@ Status: 1 January 2027. Stefan asked how client and server are going to be manag
 ## In short
 
 - **The rules are on the right side already.** The server decides the flying, the fight, the Raiders, the story and the finds. The client sends keys and draws.
-- **The memory has moved to the server.** Since 1 January 2027 it keeps one file for each commander and believes the client only once ([ADR-031](ADR/ADR-031-server-memory.md)).
-- **The server was only a part of the game.** Since 1 January 2027 it is a program of its own, which the game starts and stops by itself ([ADR-030](ADR/ADR-030-own-server.md)).
+- **The memory has moved to the server.** Since 1 January 2027 it keeps one file for each commander and believes the client only once ([ADR-032](ADR/ADR-032-server-memory.md)).
+- **The server was only a part of the game.** Since 1 January 2027 it is a program of its own, which the game starts and stops by itself ([ADR-031](ADR/ADR-031-own-server.md)).
 - **Everything between two computers goes over QUIC.** Keys and pictures are datagrams, which may get lost. Who you are, what you own and what you do in the station go over a reliable stream beside them, since 1 January 2027. Alone it is the same, with the server on your own computer.
 
 So the work was not to move the rules. It was to give the server a program, a memory, and a way to know who is talking. What is left are accounts.
@@ -120,7 +120,7 @@ flowchart LR
 
 **Decided: everybody always plays on a server, also alone.** There is one commander and one truth, and nobody plays when the server is down. Claude had advised against it: the game would still exist when the servers no longer do.
 
-**Built.** The game starts its own server and plays on it ([ADR-030](ADR/ADR-030-own-server.md)), and that server remembers you ([ADR-031](ADR/ADR-031-server-memory.md)). The server inside the game is only for when the other does not start.
+**Built.** The game starts its own server and plays on it ([ADR-031](ADR/ADR-031-own-server.md)), and that server remembers you ([ADR-032](ADR/ADR-032-server-memory.md)). The server inside the game is only for when the other does not start.
 
 **The commander from your files moves to the server once** (Claude, not confirmed). A server takes what the game brings when it does not know you yet. Those files can be changed by hand, so before strangers play everybody has to begin at level 1, and the game has to say so before.
 
@@ -141,7 +141,7 @@ Each step is useful without the next one, and the game keeps working after each.
 
 ### How steps 3 and 4 were built
 
-How they work is in [ADR-031](ADR/ADR-031-server-memory.md). Two things are different from the first plan. The client remembers the key of a server, and there is no certificate from an authority, because a server at home has no name on the internet. That comes when a server runs somewhere else. And the secret is made by the client.
+How they work is in [ADR-032](ADR/ADR-032-server-memory.md). Two things are different from the first plan. The client remembers the key of a server, and there is no certificate from an authority, because a server at home has no name on the internet. That comes when a server runs somewhere else. And the secret is made by the client.
 
 ### The next part of the story
 

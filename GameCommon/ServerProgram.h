@@ -5,7 +5,7 @@
 namespace Game
 {
 
-  // What the two programs have agreed on, apart from their messages (Design/ADR/ADR-030-own-server.md).
+  // What the two programs have agreed on, apart from their messages (Design/ADR/ADR-031-own-server.md).
 
   /// Tells the server that it belongs to a game. It then stops as soon as its standard input ends, and that also happens when the game
   /// crashes or is stopped by a debugger.

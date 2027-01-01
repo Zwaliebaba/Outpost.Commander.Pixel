@@ -28,7 +28,7 @@ Many players will share one universe ([09-Shared-Universe.md](../09-Shared-Unive
 
 ## Consequences
 
-- **The client knows a server by the key of its certificate** ([ADR-031](ADR-031-server-memory.md)). The server makes the certificate itself.
+- **The client knows a server by the key of its certificate** ([ADR-032](ADR-032-server-memory.md)). The server makes the certificate itself.
 - The key of that certificate is stored in Windows for the current user, under the name `OutpostCommanderServer`, because Windows does the encryption in another process.
 - Client and server both need Windows 11 or Windows Server 2022. `msquic.dll` is loaded when somebody first plays over a network, so playing alone does not need it.
 - Anyone who can reach the port can join while a copy is the server. There is no password, and there are at most four commanders.
@@ -39,4 +39,4 @@ Many players will share one universe ([09-Shared-Universe.md](../09-Shared-Unive
 - **Shots do not look back in time.** The server does not work out what a commander saw when they fired. Because everything is drawn at the moment the server will hear the command, aiming still works, but a Raider that turns in that short time is not where it was drawn.
 - **More than one region.** A ship can leave the region ([ADR-020](ADR-020-sectors.md)), but there is no other one to arrive in, and no other server.
 - **Who may see a friend.** Friends are always shown, wherever they are. In a region with many commanders that is too much to send.
-- **Who the server is.** It is a program on the computer of one of the players, and it stops with their game unless it was started by hand ([ADR-030](ADR-030-own-server.md)).
+- **Who the server is.** It is a program on the computer of one of the players, and it stops with their game unless it was started by hand ([ADR-031](ADR-031-own-server.md)).
