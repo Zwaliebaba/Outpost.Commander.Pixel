@@ -27,7 +27,7 @@ REQUIRED = {
     "WarningLevel": "Level4", "TreatWarningAsError": "true", "FloatingPointModel": "Precise",
 }
 # The platforms, and the one setting that differs between them (AGENTS.md R16).
-INSTRUCTION_SETS = {"x64": "AdvancedVectorExtensions2", "ARM64": "CPUExtensionRequirementsARMv80"}
+INSTRUCTION_SETS = {"x64": "AdvancedVectorExtensions2", "ARM64": "CPUExtensionRequirementsARMv87"}
 CONFIGURATIONS = {f"{configuration}|{platform}" for configuration in ("Debug", "Release") for platform in INSTRUCTION_SETS}
 CONDITION = re.compile(r"'(\$\([^']*)'\s*==\s*'([^']*)'")
 # Who may build on whom (ADR-004). The client side and the server side meet only in the executable, so that the two can become

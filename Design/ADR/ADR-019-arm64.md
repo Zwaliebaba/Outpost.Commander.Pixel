@@ -9,7 +9,7 @@ Windows also runs on laptops with an ARM64 processor. Windows can emulate the x6
 ## Decision
 
 - **Every project has the platforms x64 and ARM64**, each with Debug and Release. No Win32, and no ARM64EC.
-- **They agree on every setting but one.** x64 uses `/arch:AVX2`, ARM64 uses `/arch:armv8.0`. That is the lowest ARM64 version, so every Windows laptop with such a processor can run the game. `Build/CheckProjectFiles.py` compares the two platforms and fails when anything else differs.
+- **They agree on every setting but one.** x64 uses `/arch:AVX2`, ARM64 uses `/arch:armv8.7`. Stefan raised it from `armv8.0` on 1 January 2027. It needs a Snapdragon X or newer: an older ARM64 laptop, such as one with a Snapdragon 8cx, can no longer run the ARM64 game. `Build/CheckProjectFiles.py` compares the two platforms and fails when anything else differs.
 - **The workflow builds and tests x64 only.** Stefan builds ARM64 and runs its tests on the laptop.
 - **Each platform has its own MSIX package.** The line that puts `msquic.dll` into the package moved to `Build/PackageMsQuic.targets`, because its path depends on the platform and [Visual Studio does not support that in a project file](https://learn.microsoft.com/en-us/cpp/build/reference/vcxproj-file-structure).
 
