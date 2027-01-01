@@ -49,6 +49,12 @@ The box keeps leading until the first find is at home. It asks for one thing at 
 - **The abilities come one by one.** Attack and Jam in the first fight, the Lance after the first Raider, Vent after the second and the Burner after the third. A new one is named once, with its key. Until then it is not on the bar and nobody mentions it; whoever knows the key can already use it. Whoever fits the Deep shield gets Vent with it. Fights outside the story, such as F10, have all five.
 - **The first Raider at the wreck is a Ram of your own level,** and the one after it is two levels above you. It was two and four, and the Lance is new at that moment.
 
+### More time for E
+
+On 1 January Stefan played this version: "It works well". His log showed that the first fight did not teach what E does. He pressed it three times, first 0.1 seconds after the Raider began to shoot, then just before E was ready again, then too late once more. After that fight he never used it again.
+
+So **the first Raider aims for 4 seconds instead of 2,** and an E that stops nothing is ready again after 1.5 seconds instead of 10. Both hold only for the Raider that comes to the outpost. Every other fight keeps the rules of [03](03-Flying-and-Fighting.md). The numbers are Claude's.
+
 What it costs: the full interface comes some minutes later, and whoever knows the game sees two keys at first instead of five. F4 twice brings all of this back.
 
 ## What was decided while building

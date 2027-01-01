@@ -56,6 +56,7 @@ namespace Game
     constexpr float BOLT_REACH_UNITS = 380.0F;
     constexpr float BOLT_HALF_WIDTH_UNITS = 2.0F;
     constexpr float DAZED_AFTER_VOLLEY_SECONDS = 1.8F;
+    constexpr float SLOW_AIM_FACTOR = 2.0F;           // Time to read what E does, and to press it.
     constexpr float HIDING_ROCK_RADIUS_UNITS = 15.0F; // Smaller ones hide nothing.
     constexpr float HIDING_GAP_UNITS = 20.0F;
 
@@ -159,7 +160,7 @@ namespace Game
 
   float Raider::WindUpSeconds() const noexcept
   {
-    return HasGuidedBolts() ? LURKER_CAST_SECONDS : AIM_SECONDS + MARKED_SECONDS;
+    return HasGuidedBolts() ? LURKER_CAST_SECONDS * (m_isSlow ? SLOW_AIM_FACTOR : 1.0F) : AIM_SECONDS + MARKED_SECONDS;
   }
 
   bool Raider::IsAimFixed() const noexcept

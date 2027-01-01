@@ -71,6 +71,15 @@ namespace Game
     /// Breaks off an attack that it prepares, and leaves it open for so many times as long as usual. Returns false when there was none, or when it is too late.
     bool Jam(float _openFactor = 1.0F) noexcept;
     void Ignite(float _damagePerSecond) noexcept;
+    /// For somebody who sees this for the first time: its volleys take longer to prepare.
+    void AimSlowly() noexcept
+    {
+      m_isSlow = true;
+    }
+    [[nodiscard]] bool IsSlow() const noexcept
+    {
+      return m_isSlow;
+    }
     /// A heavy hit moves it, unless it is attacking: a mark must stay true.
     void XM_CALLCONV Push(DirectX::FXMVECTOR _velocity) noexcept;
 
@@ -187,6 +196,7 @@ namespace Game
     float m_chargeUnits = 0.0F; // How far this charge goes.
     bool m_isClose = false;     // It has come as near as it wants to.
     bool m_hasFled = false;     // Only once.
+    bool m_isSlow = false;      // In aiming, for the first fight of somebody.
     float m_sinceHitSeconds = 1000.0F;
     float m_noticeFraction = 0.0F;
     float m_unseenSeconds = 0.0F; // Since it last saw anybody.
