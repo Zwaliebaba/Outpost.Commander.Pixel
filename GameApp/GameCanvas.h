@@ -35,6 +35,17 @@ namespace Game
   inline constexpr Neuron::Tint WARM_COLOR{255, 206, 84, 255};
   inline constexpr Neuron::Tint HOT_COLOR{255, 112, 48, 255};
 
+  /// What an arrow or a name is about. Each has its own shape, so that it does not depend on the color alone.
+  enum class Mark : std::uint8_t
+  {
+    Home,
+    Task, // Where to go now.
+    Place,
+    Raider,
+    LostRaider, // Where it was, or where something warm is.
+    Friend
+  };
+
   /// The canvas of the engine with the textures of the game, by their names.
   class GameCanvas : public Neuron::Canvas
   {
@@ -55,6 +66,8 @@ namespace Game
     {
       Canvas::AddPart(static_cast<std::uint32_t>(_texture), _slice, _source, _topLeft, _scale);
     }
+    /// Seven by seven pixels.
+    void AddMark(const DirectX::XMINT2& _topLeft, Mark _mark, Neuron::Tint _tint);
   };
 
 } // namespace Game

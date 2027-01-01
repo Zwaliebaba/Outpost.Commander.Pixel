@@ -24,6 +24,12 @@
     <ClInclude Include="HangarView.h">
       <Filter>View</Filter>
     </ClInclude>
+    <ClInclude Include="ExploredRegion.h">
+      <Filter>View</Filter>
+    </ClInclude>
+    <ClInclude Include="MapView.h">
+      <Filter>View</Filter>
+    </ClInclude>
     <ClInclude Include="StationView.h">
       <Filter>View</Filter>
     </ClInclude>
@@ -79,6 +85,12 @@
       <Filter>View</Filter>
     </ClCompile>
     <ClCompile Include="HangarView.cpp">
+      <Filter>View</Filter>
+    </ClCompile>
+    <ClCompile Include="ExploredRegion.cpp">
+      <Filter>View</Filter>
+    </ClCompile>
+    <ClCompile Include="MapView.cpp">
       <Filter>View</Filter>
     </ClCompile>
     <ClCompile Include="StationView.cpp">

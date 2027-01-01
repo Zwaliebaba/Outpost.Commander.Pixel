@@ -169,6 +169,7 @@
     <ClCompile Include="GrowthTests.cpp" />
     <ClCompile Include="GameTextsTests.cpp" />
     <ClCompile Include="HangarTests.cpp" />
+    <ClCompile Include="MapTests.cpp" />
     <ClCompile Include="SelectionTests.cpp" />
     <ClCompile Include="BattleSoundsTests.cpp" />
   </ItemGroup>

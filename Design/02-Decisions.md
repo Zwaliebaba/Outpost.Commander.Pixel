@@ -118,6 +118,7 @@ The whole plot is in [10-Story.md](10-Story.md). **These rows give it away.**
 | **The interface in flight** follows its [reference picture](Images/study-interface-flight.png) | Rejected: less in flight | 30 |
 | **One size, 640×360, with two alphabets:** the small one for lists, values and item descriptions, the large one for story, crew talk and warnings | Rejected: a finer layer for the interface; large letters only; a larger picture for everything | 31 |
 | **Borderless full screen** at the start | | 30 |
+| **A universe map,** built right away and as drawn: the region you are in is open, other regions fold up around it | Asked for by Stefan. Rejected: waiting for the next part of the story, which was our advice, or for a second region; the region as one small dot in a dark universe. [25](25-Universe-Map.md) | 1 Jan |
 
 ## Technology
 
