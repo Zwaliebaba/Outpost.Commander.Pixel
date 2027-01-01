@@ -1,0 +1,59 @@
+#pragma once
+
+#include "Canvas.h"
+#include "GameTextures.h"
+#include "SceneTarget.h"
+#include "ScreenArea.h"
+#include "Sprite.h"
+
+#include <DirectXMath.h>
+
+#include <cstdint>
+
+namespace Game
+{
+
+  inline constexpr std::int32_t SCREEN_WIDTH = Neuron::SCENE_WIDTH_PIXELS;
+  inline constexpr std::int32_t SCREEN_HEIGHT = Neuron::SCENE_HEIGHT_PIXELS;
+  inline constexpr std::int32_t CENTER_X = SCREEN_WIDTH / 2;
+  inline constexpr std::int32_t CENTER_Y = SCREEN_HEIGHT / 2;
+
+  // The colors have a fixed meaning (Design/15-Look-and-Interface.md).
+  inline constexpr Neuron::Tint TEXT_COLOR{232, 236, 248, 255};
+  inline constexpr Neuron::Tint TEXT_SHADOW_COLOR{6, 6, 16, 255}; // Keeps letters apart from what they lie over.
+  inline constexpr Neuron::Tint QUIET_TEXT_COLOR{146, 154, 184, 255};
+  inline constexpr Neuron::Tint QUEST_COLOR{255, 206, 84, 255};
+  inline constexpr Neuron::Tint SCANNER_COLOR{96, 210, 236, 255};
+  inline constexpr Neuron::Tint PANEL_COLOR{10, 12, 28, 205};
+  inline constexpr Neuron::Tint EMPTY_BAR_COLOR{34, 38, 60, 255};
+  inline constexpr Neuron::Tint ENEMY_COLOR{240, 78, 66, 255};
+  inline constexpr Neuron::Tint HULL_COLOR{94, 214, 120, 255};
+  inline constexpr Neuron::Tint SHIELD_COLOR{92, 170, 255, 255};
+  inline constexpr Neuron::Tint FRIEND_COLOR{140, 190, 255, 255};
+  inline constexpr Neuron::Tint COLD_COLOR{92, 140, 255, 255};
+  inline constexpr Neuron::Tint WARM_COLOR{255, 206, 84, 255};
+  inline constexpr Neuron::Tint HOT_COLOR{255, 112, 48, 255};
+
+  /// The canvas of the engine with the textures of the game, by their names.
+  class GameCanvas : public Neuron::Canvas
+  {
+  public:
+    explicit GameCanvas(const GameTextures& _textures);
+
+    /// In pixels.
+    [[nodiscard]] const DirectX::XMINT2& PictureSize(TextureId _texture) const noexcept
+    {
+      return Canvas::PictureSize(static_cast<std::uint32_t>(_texture));
+    }
+    void AddPicture(TextureId _texture, std::uint32_t _slice, const DirectX::XMINT2& _topLeft, Neuron::Tint _tint = {})
+    {
+      Canvas::AddPicture(static_cast<std::uint32_t>(_texture), _slice, _topLeft, _tint);
+    }
+    void AddPart(TextureId _texture, std::uint32_t _slice, const Neuron::SpriteRect& _source, const DirectX::XMINT2& _topLeft,
+                 std::int32_t _scale = 1)
+    {
+      Canvas::AddPart(static_cast<std::uint32_t>(_texture), _slice, _source, _topLeft, _scale);
+    }
+  };
+
+} // namespace Game

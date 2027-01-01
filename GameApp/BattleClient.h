@@ -13,71 +13,71 @@
 namespace Game
 {
 
-/// The side of one player: sends what they do, and makes a picture of now out of what the server said a moment ago.
-class BattleClient
-{
-public:
-  /// For a commander who has come this far, owns this and knows this. The server is told before anything else.
-  explicit BattleClient(const Progress& _progress = {}, const Belongings& _belongings = {}, const Story& _story = {});
+  /// The side of one player: sends what they do, and makes a picture of now out of what the server said a moment ago.
+  class BattleClient
+  {
+  public:
+    /// For a commander who has come this far, owns this and knows this. The server is told before anything else.
+    explicit BattleClient(const Progress& _progress = {}, const Belongings& _belongings = {}, const Story& _story = {});
 
-  /// Notes what the commander does in this tick and sends it. Does nothing before the first snapshot arrived.
-  void Step(const BattleCommand& _command, Neuron::Link& _link);
-  /// Takes in what arrived.
-  void Listen(Neuron::Link& _link);
-  /// The fight as it is now, as far as anybody can tell from here. Call once per frame.
-  [[nodiscard]] BattleSnapshot Picture(float _frameSeconds);
+    /// Notes what the commander does in this tick and sends it. Does nothing before the first snapshot arrived.
+    void Step(const BattleCommand& _command, Neuron::Link& _link);
+    /// Takes in what arrived.
+    void Listen(Neuron::Link& _link);
+    /// The fight as it is now, as far as anybody can tell from here. Call once per frame.
+    [[nodiscard]] BattleSnapshot Picture(float _frameSeconds);
 
-  [[nodiscard]] bool HasPicture() const noexcept
-  {
-    return m_tick > 0;
-  }
-  /// How far the commander has come by now. Until the server knows them, as they came.
-  [[nodiscard]] const Progress& Learned() const noexcept
-  {
-    return m_isIntroduced ? m_latest.ship.progress : m_progress;
-  }
-  /// What the commander has at home and on the ship. What floats or is in the hold is not theirs yet.
-  [[nodiscard]] Belongings Owned() const noexcept
-  {
-    if (!m_isIntroduced)
+    [[nodiscard]] bool HasPicture() const noexcept
     {
-      return m_belongings;
+      return m_tick > 0;
     }
-    Belongings owned = BelongingsIn(m_latest.finds);
-    owned.parts = m_latest.storedParts;
-    owned.parts.Add(m_latest.locker); // Whoever stops playing far from home keeps what is on board.
-    return owned;
-  }
-  /// What the commander knows by now. The same holds here.
-  [[nodiscard]] const Story& Known() const noexcept
-  {
-    return m_isIntroduced ? m_latest.story : m_story;
-  }
-  /// How long the server takes to answer to a key.
-  [[nodiscard]] float AnswerSeconds() const noexcept;
-  /// Without prediction the ship does what the server says, when it says so. Only there to feel the difference.
-  void SetPrediction(bool _isOn) noexcept;
+    /// How far the commander has come by now. Until the server knows them, as they came.
+    [[nodiscard]] const Progress& Learned() const noexcept
+    {
+      return m_isIntroduced ? m_latest.ship.progress : m_progress;
+    }
+    /// What the commander has at home and on the ship. What floats or is in the hold is not theirs yet.
+    [[nodiscard]] Belongings Owned() const noexcept
+    {
+      if (!m_isIntroduced)
+      {
+        return m_belongings;
+      }
+      Belongings owned = BelongingsIn(m_latest.finds);
+      owned.parts = m_latest.storedParts;
+      owned.parts.Add(m_latest.locker); // Whoever stops playing far from home keeps what is on board.
+      return owned;
+    }
+    /// What the commander knows by now. The same holds here.
+    [[nodiscard]] const Story& Known() const noexcept
+    {
+      return m_isIntroduced ? m_latest.story : m_story;
+    }
+    /// How long the server takes to answer to a key.
+    [[nodiscard]] float AnswerSeconds() const noexcept;
+    /// Without prediction the ship does what the server says, when it says so. Only there to feel the difference.
+    void SetPrediction(bool _isOn) noexcept;
 
-private:
-  static constexpr std::size_t MOVER_COUNT = 1 + RAIDER_COUNT;
+  private:
+    static constexpr std::size_t MOVER_COUNT = 1 + RAIDER_COUNT;
 
-  /// The places that must not jump when the server corrects them: the own ship and the Raiders.
-  /// As seen from a sector, because the server can correct in which one the ship is.
-  [[nodiscard]] static std::array<DirectX::XMFLOAT2, MOVER_COUNT> PlacesOf(const BattleSnapshot& _state, const Sector& _viewer) noexcept;
-  [[nodiscard]] BattleSnapshot Predict() const;
+    /// The places that must not jump when the server corrects them: the own ship and the Raiders.
+    /// As seen from a sector, because the server can correct in which one the ship is.
+    [[nodiscard]] static std::array<DirectX::XMFLOAT2, MOVER_COUNT> PlacesOf(const BattleSnapshot& _state, const Sector& _viewer) noexcept;
+    [[nodiscard]] BattleSnapshot Predict() const;
 
-  std::vector<Rock> m_rocks;
-  Progress m_progress; // As the commander came.
-  Belongings m_belongings;
-  Story m_story;
-  bool m_isIntroduced = false;
-  std::uint32_t m_untilIntroductionTicks = 0;
-  BattleSnapshot m_latest;
-  std::uint32_t m_tick = 0; // Of the latest snapshot.
-  std::uint32_t m_lastNumber = 0;
-  std::vector<BattleCommand> m_unheard;                   // Commands that are not in the latest snapshot.
-  std::array<DirectX::XMFLOAT2, MOVER_COUNT> m_offsets{}; // From where something is to where it is drawn. They fade.
-  bool m_isPredicting = true;
-};
+    std::vector<Rock> m_rocks;
+    Progress m_progress; // As the commander came.
+    Belongings m_belongings;
+    Story m_story;
+    bool m_isIntroduced = false;
+    std::uint32_t m_untilIntroductionTicks = 0;
+    BattleSnapshot m_latest;
+    std::uint32_t m_tick = 0; // Of the latest snapshot.
+    std::uint32_t m_lastNumber = 0;
+    std::vector<BattleCommand> m_unheard;                   // Commands that are not in the latest snapshot.
+    std::array<DirectX::XMFLOAT2, MOVER_COUNT> m_offsets{}; // From where something is to where it is drawn. They fade.
+    bool m_isPredicting = true;
+  };
 
 } // namespace Game

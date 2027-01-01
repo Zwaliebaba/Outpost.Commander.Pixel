@@ -163,6 +163,7 @@
       <PrecompiledHeader>Create</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="SceneRenderTests.cpp" />
+    <ClCompile Include="CanvasTests.cpp" />
     <ClCompile Include="ImageTests.cpp" />
     <ClCompile Include="SoundTests.cpp" />
   </ItemGroup>

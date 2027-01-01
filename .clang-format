@@ -52,9 +52,8 @@ ContinuationIndentWidth: 2
 # Allman: every brace on its own line.
 BreakBeforeBraces: Allman
 
-# A namespace does not indent its contents — the whole file would be one level in for no
-# information gained.
-NamespaceIndentation: None
+# Namespace contents indent two spaces, matching IndentWidth.
+NamespaceIndentation: All
 
 # -2, matching IndentWidth: `public:` sits flush with the `class`, its members one step in.
 AccessModifierOffset: -2

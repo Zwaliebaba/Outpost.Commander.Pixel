@@ -18,144 +18,144 @@
 namespace Game
 {
 
-inline constexpr std::uint32_t TICKS_PER_SECOND = 120;
-inline constexpr float TICK_SECONDS = 1.0F / static_cast<float>(TICKS_PER_SECOND);
+  inline constexpr std::uint32_t TICKS_PER_SECOND = 120;
+  inline constexpr float TICK_SECONDS = 1.0F / static_cast<float>(TICKS_PER_SECOND);
 
-/// What is on the action bar (GameCommon/Abilities.h). The cannon is there to be switched on and off, and fires by itself.
-enum class Ability : std::uint8_t
-{
-  None,
-  Cannon,
-  Lance,
-  Burner,
-  Vent,
-  Jam
-};
-inline constexpr std::size_t ABILITY_COUNT = 5; // Without None.
+  /// What is on the action bar (GameCommon/Abilities.h). The cannon is there to be switched on and off, and fires by itself.
+  enum class Ability : std::uint8_t
+  {
+    None,
+    Cannon,
+    Lance,
+    Burner,
+    Vent,
+    Jam
+  };
+  inline constexpr std::size_t ABILITY_COUNT = 5; // Without None.
 
-inline constexpr std::uint8_t NO_TARGET = 255;
-inline constexpr std::uint8_t NO_FIND = 255;
+  inline constexpr std::uint8_t NO_TARGET = 255;
+  inline constexpr std::uint8_t NO_FIND = 255;
 
-/// Everything the client tells the server. To turn, the ship is told a place to point at, whatever key or mouse chose it.
-struct BattleCommand
-{
-  FlightInput input;               // The server works out the turn from the place to point at.
-  DirectX::XMFLOAT2 aimPosition{}; // In the sector of the ship, or so near that the nearest place of this name is meant.
-  bool fire = false;               // The attack is on: the cannon fires by itself at the target.
-  bool burst = false;              // Out of the way, to the side the ship is told to go.
-  bool work = false;               // Held: the ship brakes, and the crew takes what is in reach, or enters the hangar.
-  bool drop = false;               // What was taken last. At once.
-  bool restart = false;
+  /// Everything the client tells the server. To turn, the ship is told a place to point at, whatever key or mouse chose it.
+  struct BattleCommand
+  {
+    FlightInput input;               // The server works out the turn from the place to point at.
+    DirectX::XMFLOAT2 aimPosition{}; // In the sector of the ship, or so near that the nearest place of this name is meant.
+    bool fire = false;               // The attack is on: the cannon fires by itself at the target.
+    bool burst = false;              // Out of the way, to the side the ship is told to go.
+    bool work = false;               // Held: the ship brakes, and the crew takes what is in reach, or enters the hangar.
+    bool drop = false;               // What was taken last. At once.
+    bool restart = false;
 
-  std::uint8_t targetIndex = NO_TARGET;   // The number of the contact that is selected.
-  bool isConsidering = false;             // The scanner looks closer at the selected contact.
-  Ability pressedAbility = Ability::None; // In this tick. It is remembered for a moment when it comes a little early.
-  std::uint8_t changedFind = NO_FIND;     // In the hangar: the number of the find to put on the ship, or to take off it.
-  bool callsRaider = false;               // Renn calls the selected contact over, when he has something to call with.
-  StoryCommand story{};                   // What the commander does in the station.
-};
+    std::uint8_t targetIndex = NO_TARGET;   // The number of the contact that is selected.
+    bool isConsidering = false;             // The scanner looks closer at the selected contact.
+    Ability pressedAbility = Ability::None; // In this tick. It is remembered for a moment when it comes a little early.
+    std::uint8_t changedFind = NO_FIND;     // In the hangar: the number of the find to put on the ship, or to take off it.
+    bool callsRaider = false;               // Renn calls the selected contact over, when he has something to call with.
+    StoryCommand story{};                   // What the commander does in the station.
+  };
 
-enum class HeatState : std::uint8_t
-{
-  Cold,
-  Warm,
-  Hot // Seen from far away.
-};
+  enum class HeatState : std::uint8_t
+  {
+    Cold,
+    Warm,
+    Hot // Seen from far away.
+  };
 
-enum class ShotKind : std::uint8_t
-{
-  Cannon,
-  Lance,
-  Burner,
-  Raider
-};
+  enum class ShotKind : std::uint8_t
+  {
+    Cannon,
+    Lance,
+    Burner,
+    Raider
+  };
 
-struct Shot
-{
-  ShotKind kind = ShotKind::Cannon;
-  DirectX::XMFLOAT2 position{};
-  DirectX::XMFLOAT2 velocity{};
-  float ageSeconds = 0.0F;
-};
+  struct Shot
+  {
+    ShotKind kind = ShotKind::Cannon;
+    DirectX::XMFLOAT2 position{};
+    DirectX::XMFLOAT2 velocity{};
+    float ageSeconds = 0.0F;
+  };
 
-/// The action bar of one ship.
-struct AbilityState
-{
-  float sharedSeconds = 0.0F; // Until the next ability. Cannon and Jam do not wait for it.
-  float ventSeconds = 0.0F;
-  float jamSeconds = 0.0F;
-  float queuedSeconds = 0.0F; // How long the ability that came too early is still remembered.
-  std::uint8_t aimPoints = 0; // Cannon shots build them up, and the lance uses them all.
-  Ability queued = Ability::None;
-  Ability last = Ability::None;
-};
+  /// The action bar of one ship.
+  struct AbilityState
+  {
+    float sharedSeconds = 0.0F; // Until the next ability. Cannon and Jam do not wait for it.
+    float ventSeconds = 0.0F;
+    float jamSeconds = 0.0F;
+    float queuedSeconds = 0.0F; // How long the ability that came too early is still remembered.
+    std::uint8_t aimPoints = 0; // Cannon shots build them up, and the lance uses them all.
+    Ability queued = Ability::None;
+    Ability last = Ability::None;
+  };
 
-/// A ship with everything in it that its own commander controls. The server plays it, and a client far away plays it on by the same
-/// rules, so that a key does something at once.
-struct CombatShip
-{
-  static constexpr float RADIUS_UNITS = 13.0F;
-  static constexpr float FIRST_HULL = 100.0F; // At level 1, and with nothing learned.
-  static constexpr float FIRST_SHIELD = 40.0F;
-  static constexpr float SHOT_REACH_UNITS = 460.0F; // Further away nobody sees a shot.
+  /// A ship with everything in it that its own commander controls. The server plays it, and a client far away plays it on by the same
+  /// rules, so that a key does something at once.
+  struct CombatShip
+  {
+    static constexpr float RADIUS_UNITS = 13.0F;
+    static constexpr float FIRST_HULL = 100.0F; // At level 1, and with nothing learned.
+    static constexpr float FIRST_SHIELD = 40.0F;
+    static constexpr float SHOT_REACH_UNITS = 460.0F; // Further away nobody sees a shot.
 
-  Sector sector; // Where the position below is in.
-  ShipState flight;
-  float hull = FIRST_HULL;
-  float shield = FIRST_SHIELD;
-  float heat = 0.0F;
-  bool isOverheated = false;  // Everything loads slower until the ship has cooled down.
-  float cannonSeconds = 0.0F; // Until the cannon fires again.
-  float sinceShotSeconds = 1000.0F;
-  float burstSeconds = 0.0F; // How long the burst still lasts.
-  float sinceBurstSeconds = 1000.0F;
-  DirectX::XMFLOAT2 burstVelocity{};
-  float sinceHurtSeconds = 1000.0F;
-  std::uint8_t holdCount = 0; // Finds in the hold. Each makes the ship slower and takes a part of the shield.
-  FindSet fitted;             // At most one at each place.
-  AbilityState abilities;
-  Progress progress; // Of its commander. It is here because it changes what the ship can do.
+    Sector sector; // Where the position below is in.
+    ShipState flight;
+    float hull = FIRST_HULL;
+    float shield = FIRST_SHIELD;
+    float heat = 0.0F;
+    bool isOverheated = false;  // Everything loads slower until the ship has cooled down.
+    float cannonSeconds = 0.0F; // Until the cannon fires again.
+    float sinceShotSeconds = 1000.0F;
+    float burstSeconds = 0.0F; // How long the burst still lasts.
+    float sinceBurstSeconds = 1000.0F;
+    DirectX::XMFLOAT2 burstVelocity{};
+    float sinceHurtSeconds = 1000.0F;
+    std::uint8_t holdCount = 0; // Finds in the hold. Each makes the ship slower and takes a part of the shield.
+    FindSet fitted;             // At most one at each place.
+    AbilityState abilities;
+    Progress progress; // Of its commander. It is here because it changes what the ship can do.
 
-  [[nodiscard]] float FullHull() const noexcept;
-  /// With what the hold leaves of it.
-  [[nodiscard]] float FullShield() const noexcept;
-  /// With an empty hold.
-  [[nodiscard]] float WholeShield() const noexcept;
-  [[nodiscard]] float HullFraction() const noexcept;
-  /// Of the whole shield, so what the hold takes shows as missing.
-  [[nodiscard]] float ShieldFraction() const noexcept;
-  [[nodiscard]] float HeatFraction() const noexcept;
-  [[nodiscard]] HeatState Heat() const noexcept;
-};
+    [[nodiscard]] float FullHull() const noexcept;
+    /// With what the hold leaves of it.
+    [[nodiscard]] float FullShield() const noexcept;
+    /// With an empty hold.
+    [[nodiscard]] float WholeShield() const noexcept;
+    [[nodiscard]] float HullFraction() const noexcept;
+    /// Of the whole shield, so what the hold takes shows as missing.
+    [[nodiscard]] float ShieldFraction() const noexcept;
+    [[nodiscard]] float HeatFraction() const noexcept;
+    [[nodiscard]] HeatState Heat() const noexcept;
+  };
 
-/// True when the commander does anything at all. The first time, the fight begins.
-[[nodiscard]] bool HasAnyKey(const BattleCommand& _command) noexcept;
-/// What is left of a command while its commander is in the station and nobody is at the controls.
-[[nodiscard]] BattleCommand CommandInStation(const BattleCommand& _command, const ShipState& _ship) noexcept;
+  /// True when the commander does anything at all. The first time, the fight begins.
+  [[nodiscard]] bool HasAnyKey(const BattleCommand& _command) noexcept;
+  /// What is left of a command while its commander is in the station and nobody is at the controls.
+  [[nodiscard]] BattleCommand CommandInStation(const BattleCommand& _command, const ShipState& _ship) noexcept;
 
-/// What the guns fire at.
-struct AimTarget
-{
-  DirectX::XMFLOAT2 position{};
-  DirectX::XMFLOAT2 velocity{};
-};
+  /// What the guns fire at.
+  struct AimTarget
+  {
+    DirectX::XMFLOAT2 position{};
+    DirectX::XMFLOAT2 velocity{};
+  };
 
-/// A shot that left the ship, and what it will do.
-struct FiredShot
-{
-  Shot shot;
-  float damage = 0.0F;
-};
+  /// A shot that left the ship, and what it will do.
+  struct FiredShot
+  {
+    Shot shot;
+    float damage = 0.0F;
+  };
 
-/// How this ship flies, with what is in its hold and what is fitted to it.
-[[nodiscard]] FlightTuning TuningOf(const CombatShip& _ship) noexcept;
+  /// How this ship flies, with what is in its hold and what is fitted to it.
+  [[nodiscard]] FlightTuning TuningOf(const CombatShip& _ship) noexcept;
 
-/// Plays one tick of flying: the engines, the burst, the rocks, and the repairs of the crew. The rocks have to be those of the sector that
-/// the ship is in. At its edge the ship goes on in the next one.
-void StepShipFlight(CombatShip& _ship, const BattleCommand& _command, std::span<const Rock> _rocks) noexcept;
+  /// Plays one tick of flying: the engines, the burst, the rocks, and the repairs of the crew. The rocks have to be those of the sector that
+  /// the ship is in. At its edge the ship goes on in the next one.
+  void StepShipFlight(CombatShip& _ship, const BattleCommand& _command, std::span<const Rock> _rocks) noexcept;
 
-/// Everything that fights heats the ship. At the limit it overheats, until it has cooled down again.
-void AddHeat(CombatShip& _ship, float _heat) noexcept;
-void Cool(CombatShip& _ship, float _heatPerSecond) noexcept;
+  /// Everything that fights heats the ship. At the limit it overheats, until it has cooled down again.
+  void AddHeat(CombatShip& _ship, float _heat) noexcept;
+  void Cool(CombatShip& _ship, float _heatPerSecond) noexcept;
 
 } // namespace Game

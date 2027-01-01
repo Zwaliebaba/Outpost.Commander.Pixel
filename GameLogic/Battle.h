@@ -19,150 +19,150 @@
 namespace Game
 {
 
-/// The first test: up to four commanders between the rocks, a wreck to empty, and three Raiders. Each find that is taken from the wreck
-/// calls one of them there, the next one always stronger. When there is nothing left to take, those that did not come yet wait between the
-/// rocks. Without the salvage, all three are there from the start. Every round brings three new ones: one of the level of the commander and
-/// two above it, so there is always something to choose.
-///
-/// Everything here happens in one sector, and every place in it is told from the middle of that sector. A ship that flies over the edge goes
-/// on alone through empty space, until it comes back.
-class Battle
-{
-public:
-  /// How many levels each Raider of a round is above the lowest commander. Which of them is which changes from round to round.
-  using LevelsAbove = std::array<int, RAIDER_COUNT>;
-  static constexpr LevelsAbove ROUND_LEVELS{0, 2, 4};
-
-  /// With only one of the Raiders, by its number, to look at how one kind fights.
-  explicit Battle(Scenario _scenario = Scenario::Salvage, std::optional<std::size_t> _onlyRaider = std::nullopt,
-                  const LevelsAbove& _levelsAbove = ROUND_LEVELS, const Sector& _sector = {});
-
-  /// Gives a new commander a ship. Returns their place in the list of commands, or nothing when the fight is full.
-  [[nodiscard]] std::optional<std::size_t> Join();
-  void Leave(std::size_t _index) noexcept;
-  /// How far a commander had come before this fight, what they own and what they know. Before the first key the Raiders of the round are
-  /// chosen again to suit them.
-  void Introduce(std::size_t _index, const Progress& _progress, const Belongings& _belongings = {}, const Story& _story = {});
-
-  /// Plays one tick. The command of a place where nobody sits is ignored.
-  void Step(std::span<const BattleCommand, MAX_COMMANDERS> _commands);
-  /// What this commander may know. A Raider that is hidden is not in it.
-  [[nodiscard]] BattleSnapshot Snapshot(std::size_t _index) const;
-
-private:
-  /// What a commander remembers of one Raider.
-  struct Track
+  /// The first test: up to four commanders between the rocks, a wreck to empty, and three Raiders. Each find that is taken from the wreck
+  /// calls one of them there, the next one always stronger. When there is nothing left to take, those that did not come yet wait between the
+  /// rocks. Without the salvage, all three are there from the start. Every round brings three new ones: one of the level of the commander and
+  /// two above it, so there is always something to choose.
+  ///
+  /// Everything here happens in one sector, and every place in it is told from the middle of that sector. A ship that flies over the edge goes
+  /// on alone through empty space, until it comes back.
+  class Battle
   {
-    ContactState state = ContactState::Unknown;
-    DirectX::XMFLOAT2 position{};
-    bool isIdentified = false;
-    bool hasPosition = false;
-    std::uint8_t traitCount = 0;  // How many traits the commander knows.
-    float considerSeconds = 0.0F; // How long the scanner has looked for the next thing to learn.
-    bool isSeeingYou = false;
-    bool hasHit = false;                             // So its end teaches this commander something.
-    std::array<std::uint8_t, SKILL_COUNT> lessons{}; // How often each skill learned from it.
+  public:
+    /// How many levels each Raider of a round is above the lowest commander. Which of them is which changes from round to round.
+    using LevelsAbove = std::array<int, RAIDER_COUNT>;
+    static constexpr LevelsAbove ROUND_LEVELS{0, 2, 4};
+
+    /// With only one of the Raiders, by its number, to look at how one kind fights.
+    explicit Battle(Scenario _scenario = Scenario::Salvage, std::optional<std::size_t> _onlyRaider = std::nullopt,
+                    const LevelsAbove& _levelsAbove = ROUND_LEVELS, const Sector& _sector = {});
+
+    /// Gives a new commander a ship. Returns their place in the list of commands, or nothing when the fight is full.
+    [[nodiscard]] std::optional<std::size_t> Join();
+    void Leave(std::size_t _index) noexcept;
+    /// How far a commander had come before this fight, what they own and what they know. Before the first key the Raiders of the round are
+    /// chosen again to suit them.
+    void Introduce(std::size_t _index, const Progress& _progress, const Belongings& _belongings = {}, const Story& _story = {});
+
+    /// Plays one tick. The command of a place where nobody sits is ignored.
+    void Step(std::span<const BattleCommand, MAX_COMMANDERS> _commands);
+    /// What this commander may know. A Raider that is hidden is not in it.
+    [[nodiscard]] BattleSnapshot Snapshot(std::size_t _index) const;
+
+  private:
+    /// What a commander remembers of one Raider.
+    struct Track
+    {
+      ContactState state = ContactState::Unknown;
+      DirectX::XMFLOAT2 position{};
+      bool isIdentified = false;
+      bool hasPosition = false;
+      std::uint8_t traitCount = 0;  // How many traits the commander knows.
+      float considerSeconds = 0.0F; // How long the scanner has looked for the next thing to learn.
+      bool isSeeingYou = false;
+      bool hasHit = false;                             // So its end teaches this commander something.
+      std::array<std::uint8_t, SKILL_COUNT> lessons{}; // How often each skill learned from it.
+    };
+
+    struct Commander
+    {
+      CombatShip ship;
+      SalvageRun salvage;
+      PartsRun parts;
+      StoryRun story;
+      std::array<Track, RAIDER_COUNT> tracks{};
+      std::array<bool, RAIDER_KIND_COUNT> understands{}; // For each RaiderKind. A new ship or a new fight does not change it.
+      bool isPresent = false;                            // Somebody sits here.
+      bool isLost = false;
+      bool isSeen = false; // By a Raider.
+    };
+
+    /// A shot and what only the server knows about it.
+    struct LiveShot
+    {
+      Shot shot;
+      float damage = 0.0F;
+      std::size_t targetIndex = RAIDER_COUNT; // The Raider that it follows, or the one that fired it.
+      std::size_t commanderIndex = 0;         // Who fired it, unless a Raider did.
+      std::size_t preyIndex = MAX_COMMANDERS; // The ship that a bolt of a Raider follows. MAX_COMMANDERS when it follows none.
+    };
+
+    void Restart();
+    /// Plays one tick of flying.
+    void Fly(std::size_t _index, const BattleCommand& _command) noexcept;
+    void AnswerRestart(std::size_t _index);
+    void GiveNewShip(std::size_t _index);
+    void EndIfOver();
+    /// The cable, the hangar, and which Raiders that calls.
+    void StepSalvage(std::size_t _index, const BattleCommand& _command);
+    /// The next Raider of a round with salvage. It comes to where somebody took something, or waits between the rocks when nobody did.
+    void CallRaider(const DirectX::XMFLOAT2* _place);
+    /// The nearest place to come from, on the side of home, that nobody can see.
+    [[nodiscard]] DirectX::XMFLOAT2 EntranceTo(const DirectX::XMFLOAT2& _place) const noexcept;
+    [[nodiscard]] bool IsFarFromAll(const DirectX::XMFLOAT2& _place) const noexcept;
+    void PlaceFighters();
+    /// What Raiders left, the locker, and whoever wants something from it.
+    void StepParts(std::size_t _index, const BattleCommand& _command) noexcept;
+    /// The station, the caller, and what is heard and said with it.
+    void StepStory(std::size_t _index, const BattleCommand& _command);
+    /// The Raider that the commander selected, when they see it.
+    [[nodiscard]] std::optional<AimTarget> SelectedTarget(const Commander& _commander, const BattleCommand& _command) const noexcept;
+    void StepAbilities(std::size_t _index, const BattleCommand& _command);
+    void StepRaider(std::size_t _raiderIndex);
+    void Collide(std::size_t _raiderIndex, std::size_t _index);
+    void UpdateTracks(Commander& _commander) const noexcept;
+    /// The scanner looks closer at what the commander selected.
+    void StepConsider(Commander& _commander, const BattleCommand& _command) const noexcept;
+    void StepShots();
+    /// Every shot goes to its target, and only a rock stops it.
+    void PointAtTarget(LiveShot& _live) const noexcept;
+    [[nodiscard]] bool Hit(const LiveShot& _live);
+    [[nodiscard]] bool HitRaider(const LiveShot& _live, std::size_t _raiderIndex);
+    /// By a Raider, from the side of a place. The damage is that of level 1.
+    void HurtShip(std::size_t _index, std::size_t _raiderIndex, float _damage, const DirectX::XMFLOAT2& _from) noexcept;
+    [[nodiscard]] int LevelsAboveOf(std::size_t _raiderIndex, const Commander& _commander) const noexcept;
+    /// Something that counts as practice was done to a Raider, or by it.
+    void Practice(Commander& _commander, std::size_t _raiderIndex, Skill _skill, float _factor = 1.0F) const noexcept;
+    void PracticeAbilities(Commander& _commander, const CombatShip& _before, std::size_t _raiderIndex) const noexcept;
+    /// Whoever hit a Raider that is destroyed learns from it.
+    void GiveExperience();
+    [[nodiscard]] std::uint8_t LevelOfRaider(std::size_t _raiderIndex) const noexcept;
+    void StepBursts();
+    [[nodiscard]] bool Sees(const Raider& _raider, const CombatShip& _ship) const noexcept;
+    /// What a Raider notices. Whoever it sees is told so.
+    [[nodiscard]] RaiderSenses LookAround(const Raider& _raider) noexcept;
+    [[nodiscard]] bool XM_CALLCONV IsNearAnybody(DirectX::FXMVECTOR _place) const noexcept;
+    [[nodiscard]] bool IsFlying(std::size_t _index) const noexcept
+    {
+      return m_commanders[_index].isPresent && !m_commanders[_index].isLost;
+    }
+    /// Somebody sits here, and is not out in empty space.
+    [[nodiscard]] bool IsHere(const Commander& _commander) const noexcept
+    {
+      return _commander.isPresent && _commander.ship.sector == m_sector;
+    }
+    /// Flying in the region, and not in the station.
+    [[nodiscard]] bool IsOutside(std::size_t _index) const noexcept
+    {
+      return IsFlying(_index) && IsHere(m_commanders[_index]) && !m_commanders[_index].story.IsDocked();
+    }
+
+    Sector m_sector;
+    std::vector<Rock> m_rocks;
+    Scenario m_scenario;
+    std::optional<std::size_t> m_onlyRaider;
+    LevelsAbove m_levelsAbove;
+    std::size_t m_round = 0;
+    std::uint8_t m_lowestLevel = 1;            // Of the commanders, when this round began.
+    std::vector<Raider> m_raiders;             // Those that came so far, always in the same order.
+    std::array<bool, RAIDER_COUNT> m_isPaid{}; // For each Raider: it is destroyed, and what it taught was given.
+    std::array<Commander, MAX_COMMANDERS> m_commanders{};
+    std::vector<LiveShot> m_shots;
+    std::vector<Burst> m_bursts;
+
+    Outcome m_outcome = Outcome::Waiting;
+    float m_elapsedSeconds = 0.0F;
+    float m_sinceAttackSeconds = 0.0F; // Since a Raider last began one.
   };
-
-  struct Commander
-  {
-    CombatShip ship;
-    SalvageRun salvage;
-    PartsRun parts;
-    StoryRun story;
-    std::array<Track, RAIDER_COUNT> tracks{};
-    std::array<bool, RAIDER_KIND_COUNT> understands{}; // For each RaiderKind. A new ship or a new fight does not change it.
-    bool isPresent = false;                            // Somebody sits here.
-    bool isLost = false;
-    bool isSeen = false; // By a Raider.
-  };
-
-  /// A shot and what only the server knows about it.
-  struct LiveShot
-  {
-    Shot shot;
-    float damage = 0.0F;
-    std::size_t targetIndex = RAIDER_COUNT; // The Raider that it follows, or the one that fired it.
-    std::size_t commanderIndex = 0;         // Who fired it, unless a Raider did.
-    std::size_t preyIndex = MAX_COMMANDERS; // The ship that a bolt of a Raider follows. MAX_COMMANDERS when it follows none.
-  };
-
-  void Restart();
-  /// Plays one tick of flying.
-  void Fly(std::size_t _index, const BattleCommand& _command) noexcept;
-  void AnswerRestart(std::size_t _index);
-  void GiveNewShip(std::size_t _index);
-  void EndIfOver();
-  /// The cable, the hangar, and which Raiders that calls.
-  void StepSalvage(std::size_t _index, const BattleCommand& _command);
-  /// The next Raider of a round with salvage. It comes to where somebody took something, or waits between the rocks when nobody did.
-  void CallRaider(const DirectX::XMFLOAT2* _place);
-  /// The nearest place to come from, on the side of home, that nobody can see.
-  [[nodiscard]] DirectX::XMFLOAT2 EntranceTo(const DirectX::XMFLOAT2& _place) const noexcept;
-  [[nodiscard]] bool IsFarFromAll(const DirectX::XMFLOAT2& _place) const noexcept;
-  void PlaceFighters();
-  /// What Raiders left, the locker, and whoever wants something from it.
-  void StepParts(std::size_t _index, const BattleCommand& _command) noexcept;
-  /// The station, the caller, and what is heard and said with it.
-  void StepStory(std::size_t _index, const BattleCommand& _command);
-  /// The Raider that the commander selected, when they see it.
-  [[nodiscard]] std::optional<AimTarget> SelectedTarget(const Commander& _commander, const BattleCommand& _command) const noexcept;
-  void StepAbilities(std::size_t _index, const BattleCommand& _command);
-  void StepRaider(std::size_t _raiderIndex);
-  void Collide(std::size_t _raiderIndex, std::size_t _index);
-  void UpdateTracks(Commander& _commander) const noexcept;
-  /// The scanner looks closer at what the commander selected.
-  void StepConsider(Commander& _commander, const BattleCommand& _command) const noexcept;
-  void StepShots();
-  /// Every shot goes to its target, and only a rock stops it.
-  void PointAtTarget(LiveShot& _live) const noexcept;
-  [[nodiscard]] bool Hit(const LiveShot& _live);
-  [[nodiscard]] bool HitRaider(const LiveShot& _live, std::size_t _raiderIndex);
-  /// By a Raider, from the side of a place. The damage is that of level 1.
-  void HurtShip(std::size_t _index, std::size_t _raiderIndex, float _damage, const DirectX::XMFLOAT2& _from) noexcept;
-  [[nodiscard]] int LevelsAboveOf(std::size_t _raiderIndex, const Commander& _commander) const noexcept;
-  /// Something that counts as practice was done to a Raider, or by it.
-  void Practice(Commander& _commander, std::size_t _raiderIndex, Skill _skill, float _factor = 1.0F) const noexcept;
-  void PracticeAbilities(Commander& _commander, const CombatShip& _before, std::size_t _raiderIndex) const noexcept;
-  /// Whoever hit a Raider that is destroyed learns from it.
-  void GiveExperience();
-  [[nodiscard]] std::uint8_t LevelOfRaider(std::size_t _raiderIndex) const noexcept;
-  void StepBursts();
-  [[nodiscard]] bool Sees(const Raider& _raider, const CombatShip& _ship) const noexcept;
-  /// What a Raider notices. Whoever it sees is told so.
-  [[nodiscard]] RaiderSenses LookAround(const Raider& _raider) noexcept;
-  [[nodiscard]] bool XM_CALLCONV IsNearAnybody(DirectX::FXMVECTOR _place) const noexcept;
-  [[nodiscard]] bool IsFlying(std::size_t _index) const noexcept
-  {
-    return m_commanders[_index].isPresent && !m_commanders[_index].isLost;
-  }
-  /// Somebody sits here, and is not out in empty space.
-  [[nodiscard]] bool IsHere(const Commander& _commander) const noexcept
-  {
-    return _commander.isPresent && _commander.ship.sector == m_sector;
-  }
-  /// Flying in the region, and not in the station.
-  [[nodiscard]] bool IsOutside(std::size_t _index) const noexcept
-  {
-    return IsFlying(_index) && IsHere(m_commanders[_index]) && !m_commanders[_index].story.IsDocked();
-  }
-
-  Sector m_sector;
-  std::vector<Rock> m_rocks;
-  Scenario m_scenario;
-  std::optional<std::size_t> m_onlyRaider;
-  LevelsAbove m_levelsAbove;
-  std::size_t m_round = 0;
-  std::uint8_t m_lowestLevel = 1;            // Of the commanders, when this round began.
-  std::vector<Raider> m_raiders;             // Those that came so far, always in the same order.
-  std::array<bool, RAIDER_COUNT> m_isPaid{}; // For each Raider: it is destroyed, and what it taught was given.
-  std::array<Commander, MAX_COMMANDERS> m_commanders{};
-  std::vector<LiveShot> m_shots;
-  std::vector<Burst> m_bursts;
-
-  Outcome m_outcome = Outcome::Waiting;
-  float m_elapsedSeconds = 0.0F;
-  float m_sinceAttackSeconds = 0.0F; // Since a Raider last began one.
-};
 
 } // namespace Game
