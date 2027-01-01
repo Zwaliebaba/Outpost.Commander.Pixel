@@ -50,6 +50,7 @@ What it means in play is in [03-Flying-and-Fighting.md](03-Flying-and-Fighting.m
 | **Everything has a name that fits a spaceship,** and never a word such as *bag* | The list of names is proposed in [20](20-Items-and-Trade.md#the-names) | 1 Jan |
 | **Equipment on fixed hulls** | Far less art and easier to balance. Rejected: modules on a small grid; free-form | 30 |
 | **A destroyed ship becomes a wreck that you can recover.** Blueprints and crew are never lost | Failure creates the next quest. Rejected: return to the last save; permanent loss | 30 |
+| **When the ship is destroyed you steer the escape pod** for a few seconds while its jump drive charges, and then it jumps to the station | A message alone says that the crew is safe and lets you do nothing. Rejected: flying the whole way, at least nine seconds of empty space after every defeat; a jump at once, which is the message with a nicer picture | 1 Jan |
 
 ## Many players
 

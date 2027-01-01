@@ -33,7 +33,7 @@ What there is to play now:
 | K | What the crew has learned. K or Esc closes it. The fight goes on behind it |
 | I | The locker: what is in it, what is at home, and who wants something of it. I or Esc closes it. It also shows itself for a moment when something goes in |
 | H | All keys. H or Esc closes them. The fight goes on behind it |
-| R | After losing the ship: a new Wren at home. After the last Raider: the next round, with three new ones |
+| R | After the last Raider: the next round, with three new ones |
 | Esc | Closes the keys, then the skills, then the locker, then lets go of the selection. Twice within 3 seconds, with nothing selected: leaves the game |
 
 ### In the station
@@ -85,7 +85,7 @@ It holds every key, what was selected, whether the attack was on, each shot and 
 
 Up to four copies of the game fly around the same rocks and fight the same Raiders. The server listens on UDP port 27437, and all copies must be the same build. How it works is in [ADR-007](ADR/ADR-007-two-ships-over-a-network.md).
 
-The upper right corner shows how long an answer takes. Other commanders are blue. Shots pass through friends, and whoever loses their ship gets a new one with R while the others fight on.
+The upper right corner shows how long an answer takes. Other commanders are blue. Shots pass through friends, and whoever loses their ship jumps home in the pod while the others fight on.
 
 | Added delay, there and back | Measured until the server answers |
 |---|---|

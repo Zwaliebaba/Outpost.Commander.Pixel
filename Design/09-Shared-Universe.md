@@ -19,7 +19,7 @@ Status: 1 January 2027. **Decided:** what stands under [What is decided](#what-i
 | Commanders | Up to four, between the same rocks, against the same Raiders |
 | Finds, story, station | Everybody has their own. Nobody sees your caller, and your station is dark until you light it yourself |
 | A friend | Always visible, drawn in blue. Shots pass through friends |
-| Losing a ship | You come back with R while the others fight on |
+| Losing a ship | Your pod jumps home while the others fight on, and they see it |
 | Raiders | Take their level from the lowest commander when the round begins. Each goes for the nearest ship it sees |
 | Experience | Everybody who hit a Raider gets all of it, so a friend is never a cost |
 | What the server sends | Only what a commander may know. A changed client finds nothing behind a rock |
