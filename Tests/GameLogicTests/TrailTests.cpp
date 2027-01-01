@@ -122,7 +122,7 @@ namespace GameLogicTests
         for (std::uint32_t i = 0; i < MAX_COMMANDERS; ++i)
         {
           battle.Introduce(battle.Join().value_or(0), ProgressAt(5, 0.5F), SCANNER_HOME, StoryOfTheTrail(Trail::None));
-          hunters.emplace_back(MAX_COMMANDERS * _seed + i, 0.3F, true);
+          hunters.emplace_back(static_cast<std::uint32_t>(MAX_COMMANDERS * _seed + i), 0.3F, true);
         }
         const auto destroyedCount = [&]
         { return std::ranges::count(battle.Snapshot(0).contacts, ContactState::Destroyed, &Contact::state); };

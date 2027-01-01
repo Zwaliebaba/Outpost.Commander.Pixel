@@ -90,8 +90,8 @@ namespace GameCommonTests
         Assert::IsTrue(std::hypot(next.x - places[0].x, next.y - places[0].y) < 1.0F);
       }
       Assert::IsTrue(WarrenPartAt(KEY_PLACE) == WarrenPart::Hoard && WarrenPartAt({0.0F, 0.0F}) == WarrenPart::Outside);
-      const XMFLOAT2 far = NextOnWay({0.0F, 0.0F}, {900.0F, -700.0F}); // Nothing in between.
-      Assert::AreEqual(900.0F, far.x);
+      const XMFLOAT2 straight = NextOnWay({0.0F, 0.0F}, {900.0F, -700.0F}); // Nothing in between.
+      Assert::AreEqual(900.0F, straight.x);
     }
   };
 
