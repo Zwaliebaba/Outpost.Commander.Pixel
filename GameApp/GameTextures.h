@@ -129,6 +129,20 @@ namespace Game
   inline constexpr Neuron::SpriteRect GRID_CELL{96, 16, 64, 16};
   inline constexpr Neuron::SpriteRect ABILITY_FIRST{160, 16, 16, 16}; // In the order of Ability, without None.
 
+  // The layout of MvpUi.dds, in cells. Art/MvpAtlases.json repeats it with the name of every icon.
+  inline constexpr std::int32_t ICON_PIXELS = 16;
+  [[nodiscard]] constexpr Neuron::SpriteRect IconAt(std::int32_t _column, std::int32_t _row) noexcept
+  {
+    return {_column * ICON_PIXELS, _row * ICON_PIXELS, ICON_PIXELS, ICON_PIXELS};
+  }
+  inline constexpr Neuron::SpriteRect QUEST_ICON = IconAt(5, 1);
+  inline constexpr Neuron::SpriteRect FITTED_ICON = IconAt(0, 5);
+  inline constexpr Neuron::SpriteRect SEEN_ICON = IconAt(0, 7);
+  inline constexpr Neuron::SpriteRect UNSEEN_ICON = IconAt(1, 7);
+  /// In the order of FindKind.
+  inline constexpr std::array<Neuron::SpriteRect, FIND_COUNT> FIND_ICONS{IconAt(2, 0), IconAt(0, 8), IconAt(0, 0),
+                                                                         IconAt(3, 0), IconAt(1, 0), IconAt(1, 8)};
+
   /// Throws std::runtime_error when a file is missing or its picture count does not match the game.
   [[nodiscard]] GameTextures LoadGameTextures(const std::filesystem::path& _directory);
 

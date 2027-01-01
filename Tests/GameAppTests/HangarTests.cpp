@@ -127,6 +127,33 @@ namespace GameAppTests
       Assert::IsTrue(std::ranges::count(answers, static_cast<std::uint8_t>(FindKind::Radiator)) == 0);
     }
 
+    TEST_METHOD(EveryFindAtHomeHasItsPictureAndTheFittedOneACheckMark)
+    {
+      BattleSnapshot state = AtHome({FindKind::Plate, FindKind::Radiator});
+      state.finds[static_cast<std::size_t>(FindKind::Plate)].state = FindState::Fitted;
+      state.ship.fitted.Add(FindKind::Plate);
+      HangarView hangar;
+      hangar.Open();
+      static_cast<void>(hangar.Step(state, {}));
+      GameCanvas canvas(LoadTextures());
+      hangar.Draw(canvas, state);
+      const auto countOf = [&](const Neuron::SpriteRect& _icon)
+      {
+        return std::ranges::count_if(canvas.Sprites(),
+                                     [&](const Neuron::Sprite& _sprite)
+                                     {
+                                       return _sprite.textureIndex == static_cast<std::uint32_t>(TextureId::MvpUi) &&
+                                              _sprite.source.x == _icon.x && _sprite.source.y == _icon.y;
+                                     });
+      };
+      for (std::size_t i = 0; i < FIND_COUNT; ++i)
+      {
+        const bool isAtHome = state.finds[i].state != FindState::Unknown;
+        Assert::AreEqual(isAtHome ? 1 : 0, static_cast<int>(countOf(FIND_ICONS[i])));
+      }
+      Assert::AreEqual(1, static_cast<int>(countOf(FITTED_ICON)));
+    }
+
     TEST_METHOD(WhatLightsUpIsWhatCanBeClicked)
     {
       const BattleSnapshot state = AtHome({FindKind::Scanner, FindKind::Plate});
