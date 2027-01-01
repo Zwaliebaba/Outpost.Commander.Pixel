@@ -274,6 +274,10 @@
       <Link>Assets\Textures\Rooms.dds</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <Content Include="..\..\OutpostCommander\Assets\Textures\RadarDish.dds">
+      <Link>Assets\Textures\RadarDish.dds</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <Content Include="..\..\OutpostCommander\Assets\Textures\MvpEffects.dds">
       <Link>Assets\Textures\MvpEffects.dds</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

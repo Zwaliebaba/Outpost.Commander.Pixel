@@ -10,5 +10,7 @@
   {"name": "Engine", "glow": true, "colors": ["#82CDFF", "#82CDFF", "#82CDFF", "#82CDFF", "#82CDFF"]},
   {"name": "Lamp", "glow": true, "colors": ["#FFCE54", "#FFCE54", "#FFCE54", "#FFCE54", "#FFCE54"]},
   {"name": "FlameCore", "glow": true, "colors": ["#EBFAFF", "#EBFAFF", "#EBFAFF", "#EBFAFF", "#EBFAFF"]},
-  {"name": "FlameEdge", "glow": true, "colors": ["#3282F0", "#3282F0", "#3282F0", "#3282F0", "#3282F0"]}
+  {"name": "FlameEdge", "glow": true, "colors": ["#3282F0", "#3282F0", "#3282F0", "#3282F0", "#3282F0"]},
+  {"name": "NavGreen", "glow": true, "colors": ["#5ED678", "#5ED678", "#5ED678", "#5ED678", "#5ED678"]},
+  {"name": "NavRed", "glow": true, "colors": ["#F04E42", "#F04E42", "#F04E42", "#F04E42", "#F04E42"]}
 ]

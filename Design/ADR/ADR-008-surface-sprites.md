@@ -12,7 +12,7 @@ Sprites are rendered from 3D models. Shots and explosions have to light the ship
 
 **An object is one DDS: a texture array with one slice per picture.** An object is a ship with all its facings and engine states, not one picture. The size of a picture and their number come from the header of the file. `LoadGameTextures` in `GameApp` refuses a file with another number of pictures than the game needs.
 
-**The four channels of an object are material, light, and the normal to the right and up.** `Palette.dds` has a row per material, thirteen now, and a column for each of the five steps of light. The pixel shader turns light into a step and reads the color, so without other light nothing can leave the palette before the tint. Row 0 is empty space. Alpha in the palette says what a material does with light: 0 is empty, 128 glows by itself and takes none, 255 takes it.
+**The four channels of an object are material, light, and the normal to the right and up.** `Palette.dds` has a row per material, fifteen now, and a column for each of the five steps of light. The pixel shader turns light into a step and reads the color, so without other light nothing can leave the palette before the tint. Row 0 is empty space. Alpha in the palette says what a material does with light: 0 is empty, 128 glows by itself and takes none, 255 takes it.
 
 **Textures without light hold plain colors:** letters and signs, the planet, portraits, effects and the rooms of the station.
 

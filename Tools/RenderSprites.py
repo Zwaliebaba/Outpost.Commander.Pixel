@@ -17,8 +17,9 @@ material is a name in Palette.json. A collection called "Frame ..." is one row o
 everything else is in every row. Each row's facings are consecutive DDS slices. A collection called "Fit ..." is
 something that can be put on the object: it is in no frame, and gives a row of pictures of its own that hold only
 the pixels that differ. What is hidden from renders is left out. A scene property "facings" sets the number of
-angles in a full turn from the default of 16: Rock uses 32 for rotation, while the stationary Outpost uses 1.
-The row order and facing counts for these animated models are mirrored in GameApp/GameTextures.h.
+angles in a full turn from the default of 16: Rock uses 32, RadarDish 24, and the stationary Outpost, Beacon and Wreck use 1.
+Ships have three engine poses with the secondary lamp off, then the same three with it lit. Wreck rows hold their debris poses,
+then the same poses with sparks. The row order and facing counts are mirrored in GameApp/GameTextures.h and Art/MvpAssets.md.
 
 The four channels of a texel (Design/ADR/ADR-008): material, light from the left, and the normal to the right and up.
 """
