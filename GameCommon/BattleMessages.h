@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CombatShip.h"
+#include "Courier.h"
 #include "FlightModel.h"
 #include "Salvage.h"
 #include "Sector.h"
@@ -161,7 +162,7 @@ namespace Game
 
   /// Everything the server tells one commander about one moment. The client draws this and decides nothing.
   ///
-  /// What stands still is told in the sector of the region: the station, the wreck, the rocks, the finds, the parts and the caller. What moves is told in
+  /// What stands still is told in the sector of the region: the station, the wreck, the rocks, the finds, the parts, the caller and the courier. What moves is told in
   /// the sector of the ship. As long as the ship is in its region, that is the same.
   struct BattleSnapshot
   {
@@ -185,7 +186,8 @@ namespace Game
     Story story;
     bool isDocked = false;           // In the station. Nothing outside can reach the ship.
     DirectX::XMFLOAT2 callerPlace{}; // Only while the caller floats.
-    float callSeconds = 0.0F;        // Until Renn can call again.
+    Courier courier;
+    float callSeconds = 0.0F; // Until Renn can call again.
     Hearing hearing = Hearing::Nothing;
     float listenFraction = 0.0F; // One when Suri has a whole line.
 

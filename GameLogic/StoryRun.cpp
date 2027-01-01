@@ -17,6 +17,9 @@ namespace Game
     constexpr float GENERATOR_SECONDS = 2.5F;
     constexpr float DOCK_SECONDS = 0.8F;
     constexpr float TAKE_SECONDS = 1.5F; // The caller, or the breaker.
+    constexpr float LOOK_SECONDS = 1.5F; // Into the courier.
+    constexpr float HITCH_SECONDS = 1.0F;
+    constexpr float LEAVING_SECONDS = 12.0F; // As long as the courier is in sight, and Ines talks about it.
     constexpr float LISTEN_SECONDS = 3.0F;
     constexpr float HEARD_UNITS = 350.0F;
     constexpr float AUDIBLE_UNITS = 700.0F;  // That somebody talks, and no more.
@@ -33,6 +36,7 @@ namespace Game
   {
     *this = {};
     m_story = _story;
+    m_courier.state = _story.trail >= Trail::CourierHome ? CourierState::Nowhere : CourierState::Adrift;
     BeginRound();
   }
 
@@ -41,6 +45,7 @@ namespace Game
     // What floated in the last round is gone. The next Raider has one too.
     m_story.caller = m_story.caller == CallerState::Floating ? CallerState::Nowhere : m_story.caller;
     m_isDocked = false;
+    LetGo();
     m_workFraction = 0.0F;
     m_callSeconds = 0.0F;
     MeetNewRaiders();
@@ -60,6 +65,9 @@ namespace Game
   void StoryRun::Step(CombatShip& _ship, const BattleCommand& _command, bool _isCrewBusy, bool _knowsWhatToLookFor) noexcept
   {
     m_callSeconds = std::max(0.0F, m_callSeconds - TICK_SECONDS);
+    const bool isPressed = _command.work && !m_wasWorking;
+    m_wasWorking = _command.work;
+    m_isKeyUsed = m_isKeyUsed && _command.work;
     if (m_isDocked)
     {
       StepInStation(_command.story);
@@ -86,6 +94,10 @@ namespace Game
       }
       return;
     }
+    if (!_isCrewBusy && StepCable(_ship, isPressed, isWorking))
+    {
+      return;
+    }
     if (const StoryStep now = StepOf(m_story);
         (now == StoryStep::Open || now == StoryStep::FindWarren) && _knowsWhatToLookFor && distanceTo(WARREN_PLACE) < WARREN_SEEN_UNITS)
     {
@@ -109,6 +121,12 @@ namespace Game
       {
         m_story.power = Power::Full;                                                           // The breaker goes in at once.
         m_story.trail = m_story.trail == Trail::KeyAboard ? Trail::StoresOpen : m_story.trail; // And Ines runs to the door.
+        if (m_story.trail == Trail::CourierTowed && m_courier.state != CourierState::Nowhere &&
+            distanceTo(m_courier.position) < HARBOR_UNITS)
+        {
+          m_story.trail = Trail::CourierHome;
+          m_courier.state = CourierState::Nowhere;
+        }
         m_isDocked = true;
         _ship.flight.velocity = {};
         _ship.burstSeconds = 0.0F;
@@ -116,6 +134,68 @@ namespace Game
       return;
     }
     m_workFraction = 0.0F;
+  }
+
+  bool StoryRun::StepCable(const CombatShip& _ship, bool _isPressed, bool _isWorking) noexcept
+  {
+    const XMVECTOR here = XMLoadFloat2(&_ship.flight.position);
+    const auto distanceTo = [&](const XMFLOAT2& _place)
+    { return XMVectorGetX(XMVector2Length(XMVectorSubtract(XMLoadFloat2(&_place), here))); };
+    if (m_courier.state == CourierState::Towed)
+    {
+      const bool letsGo = _isPressed && distanceTo(DOCK_PLACE) > HARBOR_UNITS;
+      if (letsGo)
+      {
+        LetGo();
+        m_isKeyUsed = true;
+      }
+      return letsGo;
+    }
+    const bool isReached = m_courier.state == CourierState::Adrift && distanceTo(m_courier.position) < WORK_REACH_UNITS;
+    if (!isReached || m_story.trail < Trail::ListRead || !_isWorking || m_isKeyUsed)
+    {
+      return false;
+    }
+    if (m_story.trail == Trail::ListRead)
+    {
+      if (Work(LOOK_SECONDS))
+      {
+        m_story.trail = Trail::LetterFound;
+        m_isKeyUsed = true;
+      }
+      return true;
+    }
+    if (Work(HITCH_SECONDS))
+    {
+      m_story.trail = Trail::CourierTowed;
+      m_courier.state = CourierState::Towed;
+      m_isKeyUsed = true;
+    }
+    return true;
+  }
+
+  void StoryRun::LetGo() noexcept
+  {
+    m_courier.state = m_courier.state == CourierState::Towed ? CourierState::Adrift : m_courier.state;
+  }
+
+  void StoryRun::StepCourier(CombatShip& _ship, std::span<const Rock> _rocks) noexcept
+  {
+    if (m_courier.state == CourierState::Towed)
+    {
+      Tow(m_courier, _ship.flight.position, _rocks);
+    }
+    else if (m_courier.state == CourierState::Leaving)
+    {
+      constexpr float FASTEST_UNITS_PER_SECOND = 120.0F;
+      constexpr float FASTER_PER_SECOND = 10.0F; // So slowly that there is time to look after it.
+      const float speed = std::min(FASTEST_UNITS_PER_SECOND, FASTER_PER_SECOND * m_leavingSeconds);
+      const XMVECTOR step = XMVectorScale(XMLoadFloat2(&EARTH_DIRECTION), speed * TICK_SECONDS);
+      XMStoreFloat2(&m_courier.position, XMVectorAdd(XMLoadFloat2(&m_courier.position), step));
+      m_leavingSeconds += TICK_SECONDS;
+      m_courier.state = m_leavingSeconds < LEAVING_SECONDS ? CourierState::Leaving : CourierState::Nowhere;
+    }
+    _ship.isTowing = m_courier.state == CourierState::Towed;
   }
 
   void StoryRun::StepInStation(const StoryCommand& _command) noexcept
@@ -164,6 +244,15 @@ namespace Game
     else if (step == StoryStep::ReadList)
     {
       m_story.trail = Trail::ListRead; // There is still something to do inside: the find from the stores.
+    }
+    else if (step == StoryStep::SendCourier)
+    {
+      // It is on its way out already, and the commander sees it go.
+      constexpr XMFLOAT2 DOOR{70.0F, -45.0F};
+      m_story.trail = Trail::CourierSent;
+      m_courier = {.state = CourierState::Leaving, .position = DOOR};
+      m_leavingSeconds = 0.0F;
+      m_isDocked = false;
     }
   }
 

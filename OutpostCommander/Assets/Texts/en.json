@@ -423,7 +423,8 @@
     "bringHome": "Fly out, and bring home what you find",
     "nothingLeft": "All finds are home. Keep the Raiders away",
     "followRaider": "Fly out, and let a Raider show you the way",
-    "findWarren": "Fly out, and see where the Raiders hide"
+    "findWarren": "Fly out, and see where the Raiders hide",
+    "findCourier": "Fly out, and find the courier"
   },
   "listening": {
     "close": "You are close enough",
@@ -787,5 +788,35 @@
     "ships": "Ships out",
     "shipList": "Cargo ship,out 06:10,back 11:45/Tug,out 08:00,back 09:30/Cargo ship,out 13:20,back 18:05/Tug,out 21:15,back 22:40/Courier,out 03:52,",
     "backThere": "We know where they hide now. Back to those rocks."
+  },
+  "courier": {
+    "toEarth": "One ship got away that night, and it was heading for Earth.",
+    "openMap": "M: open the map",
+    "dark": "So that way. It's still dark there, because nobody has looked.",
+    "closeMap": "M: close the map, and fly there",
+    "threeWrecks": "Three wrecks out here. Ours was running when it was hit, so it won't tumble.",
+    "lookAtEach": "Tab: look at each one",
+    "stopBeside": "Fly to the one that's ours, and stop beside it",
+    "notThisOne": "Not this one. It tumbles, so its engine was off when it was hit.",
+    "thereYouAre": "There you are. Hit from behind, at full speed. It nearly made it.",
+    "lookInside": "Hold F: look inside",
+    "letter": "The pilot didn't make it, but the letter did. Ten months, and Earth still doesn't know.",
+    "tow": "Hold F: tow the ship home",
+    "goBack": "We have the letter. Now we need that ship, or nobody will ever read it.",
+    "heavy": "It's coming along. It's heavy, and the cable takes all the power of our shield.",
+    "stopped": "Company, and we're slow with this behind us. No shield, either.",
+    "letGo": "F: let go, and fight. Or pull on",
+    "waits": "It's still floating where we let it go. It waited ten months, it can wait for us.",
+    "beside": "Right where we left it. Shall we?",
+    "fliesAgain": "A letter needs a ship, and this one flies again. No pilot, but it knows the way to Earth.",
+    "sendOff": "Click the ship: send it off",
+    "onItsWay": "It left ten months ago. Four more, and Earth knows. Until then, it's just us.",
+    "findForty": "Next: find our forty",
+    "name": "Courier, 03:52",
+    "wreck": "Wreck",
+    "straight": "cold, flies straight",
+    "tumbles": "cold, tumbles",
+    "page": "To Farshield, Earth//They had our codes./They don't want the station. They want/what we know about Earth, and how to get in.//We were only in the way./Warn everybody.",
+    "signed": "Halden"
   }
 }

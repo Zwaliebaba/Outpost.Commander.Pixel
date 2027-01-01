@@ -64,6 +64,8 @@ namespace GameCommonTests
       state.contacts[1].wouldBringOthers = true;
       state.contacts[1].odds = Odds::Bad;
       state.ship.isPod = true;
+      state.ship.isTowing = true;
+      state.courier = {.state = CourierState::Towed, .position = {-5080.0F, 1250.0F}, .headingRadians = 0.5F};
       state.ship.jumpSeconds = 1.5F;
       state.ship.abilities = {.sharedSeconds = 0.5F, .jamSeconds = 7.0F, .aimPoints = 2, .last = Ability::Lance};
       state.friends.push_back({.position = {-5010.0F, 1300.0F},
@@ -203,7 +205,9 @@ namespace GameCommonTests
       Assert::AreEqual(7.0F, state.ship.abilities.jamSeconds, 0.0F);
       Assert::IsTrue(state.ship.abilities.aimPoints == 2 && state.ship.abilities.last == Ability::Lance);
       Assert::IsTrue(state.friends.size() == 1 && state.friends[0].isThrusting && state.friends[0].isPod);
-      Assert::IsTrue(state.ship.isPod);
+      Assert::IsTrue(state.ship.isPod && state.ship.isTowing && state.courier.state == CourierState::Towed);
+      Assert::AreEqual(-5080.0F, state.courier.position.x, 0.0F);
+      Assert::AreEqual(0.5F, state.courier.headingRadians, 0.0F);
       Assert::AreEqual(1.5F, state.ship.jumpSeconds, 0.0F);
       Assert::AreEqual(0.6F, state.marks.at(0).progress, 0.0F);
       Assert::AreEqual(-4700.0F, state.shots.at(0).position.x, 0.05F);

@@ -142,6 +142,7 @@
     <ClCompile Include="BattleWire.cpp" />
     <ClCompile Include="Prediction.cpp" />
     <ClCompile Include="CombatShip.cpp" />
+    <ClCompile Include="Courier.cpp" />
     <ClCompile Include="Progress.cpp" />
     <ClCompile Include="Story.cpp" />
     <ClCompile Include="Abilities.cpp" />
@@ -159,6 +160,7 @@
     <ClInclude Include="BattleWire.h" />
     <ClInclude Include="Prediction.h" />
     <ClInclude Include="CombatShip.h" />
+    <ClInclude Include="Courier.h" />
     <ClInclude Include="Progress.h" />
     <ClInclude Include="Story.h" />
     <ClInclude Include="Abilities.h" />

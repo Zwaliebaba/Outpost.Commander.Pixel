@@ -48,6 +48,8 @@ namespace Game
       {"Rooms", 6, false},
       {"FirstEvening", SCENE_PICTURE_COUNT, false},
       {"RadarDish", RADAR_DISH_FRAME_COUNT, true},
+      {"Courier", SHIP_SLICE_COUNT, true},
+      {"CourierWreck", SHIP_WRECK_DEBRIS_FRAME_COUNT* WRECK_SPARK_COUNT* FACINGS, true},
     }};
 
     float CycleSeconds(float _elapsedSeconds, float _periodSeconds) noexcept
@@ -138,12 +140,14 @@ namespace Game
     case TextureId::Freighter:
     case TextureId::Scout:
     case TextureId::EscapePod:
+    case TextureId::Courier:
       return ShipAnimationSlice(selected % FACINGS, _elapsedSeconds, selected / FACINGS % static_cast<std::uint32_t>(FLAME_COUNT) != 0U);
     case TextureId::Wreck:
     case TextureId::ScoutWreck:
     case TextureId::WrenWreck:
     case TextureId::RamWreck:
     case TextureId::LurkerWreck:
+    case TextureId::CourierWreck:
       return WreckAnimationSlice(_texture, selected % FACINGS, _elapsedSeconds);
     case TextureId::Beacon:
       if (selected == static_cast<std::uint32_t>(BeaconFrame::Offline) || selected == static_cast<std::uint32_t>(BeaconFrame::Damaged))

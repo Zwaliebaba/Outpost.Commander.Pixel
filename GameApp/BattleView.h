@@ -57,6 +57,11 @@ namespace Game
     {
       m_showsLocker = _isShown;
     }
+    /// The commander has opened the universe map since the game began.
+    void NoteMap(bool _hasSeen) noexcept
+    {
+      m_hasSeenMap = _hasSeen;
+    }
     /// All keys at once. They are also on the screen before a round, except on the first evening.
     void ShowKeys(bool _isShown) noexcept
     {
@@ -92,6 +97,10 @@ namespace Game
     /// Points at a place outside the picture, with its name. Returns true, and draws nothing, when the place is inside.
     void AddWaysToChoose(const BattleSnapshot& _state);
     void AddHoard(const BattleSnapshot& _state);
+    /// From the ship to the courier. It hangs a little, because it is heavy.
+    void AddCable(const BattleSnapshot& _state);
+    /// What can be seen of each of the three wrecks, as soon as the commander has looked at it.
+    void AddWreckNames(const BattleSnapshot& _state);
     bool AddEdgeArrow(const DirectX::XMFLOAT2& _place, std::string_view _name, Mark _mark, Neuron::Tint _tint);
     void AddContact(const BattleSnapshot& _state, std::size_t _index);
     /// The dock, the signal and the finds: their names, or arrows to them.
@@ -189,6 +198,8 @@ namespace Game
     float m_newKeySeconds = 0.0F; // How long the crew still tells about a new key.
     DirectX::XMINT2 m_shake{};    // Moves the picture for a moment after a hit, but not the aim.
     GrowthLines m_growth;
+    bool m_hasSeenMap = false;
+    std::uint8_t m_wrecksLookedAt = 0; // One bit for each DriftingWreck.
     bool m_showsSkills = false;
     bool m_showsLocker = false;
     bool m_showsKeys = false;

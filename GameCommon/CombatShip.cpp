@@ -29,6 +29,9 @@ namespace Game
     // By the finds in the hold: from faster than everything to a little slower than a Ram. The burst stays as it is, or no mark could be left.
     constexpr std::array<float, HOLD_SIZE + 1> HOLD_SPEED{1.0F, 0.912F, 0.824F, 0.706F, 0.588F};
 
+    constexpr float TOWING_SPEED = 0.4F;    // Slower than every Raider.
+    constexpr float TOWING_TURNING = 0.45F; // Nobody steps aside with this behind them.
+
     constexpr float PLATE_TURNING = 0.75F;
     constexpr float AFTERBURNER_SPEED = 1.25F;
     constexpr float AFTERBURNER_HEAT_PER_SECOND = 5.0F; // While it burns. Cannot overheat a ship by itself.
@@ -58,13 +61,14 @@ namespace Game
   FlightTuning TuningOf(const CombatShip& _ship) noexcept
   {
     FlightTuning tuning;
-    const float speed = HOLD_SPEED[std::min(_ship.holdCount, HOLD_SIZE)];
+    const float speed = HOLD_SPEED[std::min(_ship.holdCount, HOLD_SIZE)] * (_ship.isTowing ? TOWING_SPEED : 1.0F);
     tuning.maxSpeedUnitsPerSecond *= speed * (_ship.fitted.Has(FindKind::Afterburner) ? AFTERBURNER_SPEED : 1.0F);
     tuning.reverseUnitsPerSecond *= speed;
     tuning.slideUnitsPerSecond *= speed;
     tuning.thrustUnitsPerSecondSquared *= speed;
     tuning.slideUnitsPerSecondSquared *= speed;
     tuning.turnRadiansPerSecond *= _ship.fitted.Has(FindKind::Plate) ? PLATE_TURNING : 1.0F;
+    tuning.turnRadiansPerSecond *= _ship.isTowing ? TOWING_TURNING : 1.0F;
     return tuning;
   }
 
@@ -114,7 +118,7 @@ namespace Game
 
     _ship.jumpSeconds = std::max(0.0F, _ship.jumpSeconds - TICK_SECONDS);
     _ship.sinceBurstSeconds += TICK_SECONDS;
-    if (_command.burst && !_ship.isPod && _ship.sinceBurstSeconds >= BURST_AGAIN_SECONDS)
+    if (_command.burst && !_ship.isPod && !_ship.isTowing && _ship.sinceBurstSeconds >= BURST_AGAIN_SECONDS)
     {
       StartBurst(_ship, _command.input);
     }

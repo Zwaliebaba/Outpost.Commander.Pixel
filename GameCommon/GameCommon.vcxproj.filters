@@ -27,6 +27,9 @@
     <ClInclude Include="RockField.h">
       <Filter>Flight</Filter>
     </ClInclude>
+    <ClInclude Include="Courier.h">
+      <Filter>Flight</Filter>
+    </ClInclude>
     <ClInclude Include="Warren.h">
       <Filter>Flight</Filter>
     </ClInclude>
@@ -37,6 +40,9 @@
       <Filter>Flight</Filter>
     </ClInclude>
     <ClCompile Include="RockField.cpp">
+      <Filter>Flight</Filter>
+    </ClCompile>
+    <ClCompile Include="Courier.cpp">
       <Filter>Flight</Filter>
     </ClCompile>
     <ClCompile Include="Warren.cpp">

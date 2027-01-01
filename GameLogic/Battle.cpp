@@ -154,6 +154,7 @@ namespace Game
     m_commanders[_index].salvage = SalvageRun(_belongings);
     m_commanders[_index].parts = PartsRun(_belongings.parts);
     m_commanders[_index].story.Continue(_story);
+    m_commanders[_index].wasStopped = false;
     m_commanders[_index].ship.progress = _progress;
     if (m_outcome == Outcome::Waiting)
     {
@@ -233,7 +234,7 @@ namespace Game
     {
       PlaceFighters();
     }
-    else if (IsReadyForCamp())
+    else if (IsReadyForCamp() && !IsAnybodyAfterCourier())
     {
       PlaceCamp();
     }
@@ -356,9 +357,19 @@ namespace Game
     const auto isOnTrail = [](const Commander& _commander)
     {
       const StoryStep step = StepOf(_commander.story.Known());
-      return IsTracking(_commander) || (_commander.isPresent && step > StoryStep::Open && step < StoryStep::FindCourier);
+      return IsTracking(_commander) || (_commander.isPresent && step > StoryStep::Open && step < StoryStep::SendCourier);
     };
     return std::ranges::any_of(m_commanders, isOnTrail);
+  }
+
+  bool Battle::IsAnybodyAfterCourier() const noexcept
+  {
+    const auto isAfterIt = [](const Commander& _commander)
+    {
+      const StoryStep step = StepOf(_commander.story.Known());
+      return _commander.isPresent && step >= StoryStep::FindCourier && step <= StoryStep::BringCourier;
+    };
+    return std::ranges::any_of(m_commanders, isAfterIt);
   }
 
   std::optional<std::size_t> Battle::FreeRaider() const noexcept
@@ -435,8 +446,38 @@ namespace Game
     m_outcome = m_outcome == Outcome::Won ? Outcome::Fighting : m_outcome;
   }
 
+  void Battle::StopCourier()
+  {
+    const auto isStopped = [](const Commander& _commander)
+    {
+      constexpr float ON_THE_WAY_UNITS = 300.0F; // So the cable has been on for a while, and home is still far.
+      return _commander.isPresent && _commander.ship.isTowing && !_commander.wasStopped &&
+             DistanceBetween(XMLoadFloat2(&_commander.ship.flight.position), XMLoadFloat2(&WRECKS_PLACE)) > ON_THE_WAY_UNITS;
+    };
+    const auto towing = std::ranges::find_if(m_commanders, isStopped);
+    const auto isInFight = [](const Commander& _commander) { return _commander.isPresent && _commander.isSeen; };
+    if (towing == m_commanders.end() || std::ranges::any_of(m_commanders, isInFight))
+    {
+      return;
+    }
+    constexpr float BESIDE_UNITS = 50.0F;
+    const XMFLOAT2 place = towing->ship.flight.position;
+    const XMFLOAT2 entrance = EntranceTo(place);
+    ForgetRaiders();
+    for (const RaiderKind kind : {RaiderKind::Ram, RaiderKind::Lurker})
+    {
+      const float aside = static_cast<float>(m_raiders.size()) * BESIDE_UNITS;
+      m_raiders.emplace_back(kind, XMFLOAT2{entrance.x + aside, entrance.y},
+                             static_cast<std::uint8_t>(std::max(1, m_lowestLevel + m_levelsAbove[0])));
+      m_raiders.back().Rouse(place);
+    }
+    towing->wasStopped = true;
+    m_outcome = m_outcome == Outcome::Won ? Outcome::Fighting : m_outcome;
+  }
+
   void Battle::StepTrail()
   {
+    StopCourier();
     // Whoever runs keeps its own way from now on.
     for (std::size_t i = 0; i < m_raiders.size(); ++i)
     {
@@ -590,9 +631,12 @@ namespace Game
     {
       commander.story.Step(commander.ship, {}, false); // Only time passes.
       commander.story.Listen(distances, false);
+      commander.story.LetGo(); // The cable does not reach into another sector.
+      commander.story.StepCourier(commander.ship, {});
       return;
     }
     commander.story.Step(commander.ship, _command, commander.salvage.WorkFraction() > 0.0F, commander.salvage.OwnsAny());
+    commander.story.StepCourier(commander.ship, m_rocks);
     if (commander.story.IsDocked() && commander.story.Known().trail >= Trail::ListRead)
     {
       commander.salvage.FindInStores(); // In the same tick as the list, so that nobody hears of one without the other.
@@ -691,7 +735,7 @@ namespace Game
       }
     }
     StepBursts();
-    if (m_outcome == Outcome::Won && HasSalvage(m_scenario) && IsNobodyLooking())
+    if (m_outcome == Outcome::Won && HasSalvage(m_scenario) && IsNobodyLooking() && !IsAnybodyOnTrail())
     {
       SendNewRaiders();
     }
@@ -797,6 +841,7 @@ namespace Game
     }
     commander.salvage.LoseShip(place);
     commander.parts.LoseShip(PlaceSeenFrom(m_sector, commander.ship.sector, place));
+    commander.story.LetGo();
     commander.isSeen = false;
     EjectPod(commander.ship);
   }
@@ -1104,7 +1149,7 @@ namespace Game
     const float damage = _damage * LevelFactor(m_raiders[_raiderIndex].Level()) * DifferenceFactor(LevelsAboveOf(_raiderIndex, commander)) *
                          (isOnPlate ? PLATE_FACTOR : 1.0F);
     ship.sinceHurtSeconds = 0.0F;
-    const float absorbed = std::min(ship.shield, damage);
+    const float absorbed = ship.isTowing ? 0.0F : std::min(ship.shield, damage); // The cable takes all of its power.
     ship.shield -= absorbed;
     ship.hull -= damage - absorbed;
     Practice(commander, _raiderIndex, Skill::Shields);
@@ -1351,6 +1396,7 @@ namespace Game
     snapshot.story = commander.story.Known();
     snapshot.isDocked = commander.story.IsDocked();
     snapshot.callerPlace = commander.story.CallerPlace();
+    snapshot.courier = commander.story.SeenCourier();
     snapshot.callSeconds = commander.story.CallSeconds();
     snapshot.hearing = commander.story.Heard();
     snapshot.listenFraction = commander.story.ListenFraction();

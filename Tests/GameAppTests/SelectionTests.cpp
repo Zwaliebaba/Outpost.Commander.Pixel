@@ -5,6 +5,8 @@
 #include "Selection.h"
 #include "TargetTexts.h"
 
+#include <set>
+
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
 using namespace Game;
 using namespace DirectX;
@@ -79,6 +81,30 @@ namespace GameAppTests
       state.contacts[0].state = ContactState::Destroyed;
       selection.Step(state, {});
       Assert::IsTrue(selection.Kind() == SelectedKind::Nothing);
+    }
+
+    TEST_METHOD(AtTheWrecksTabGoesAroundThemUntilARaiderComes)
+    {
+      BattleSnapshot state;
+      state.outcome = Outcome::Fighting;
+      state.story.power = Power::Full;
+      state.story.Learn(Word::MadeBeds);
+      state.story.raiderCount = 1;
+      state.story.hasReadLog = true;
+      state.story.trail = Trail::ListRead;
+      state.ship.flight.position = {WRECKS_PLACE.x, WRECKS_PLACE.y + 165.0F};
+      Selection selection;
+      std::set<std::size_t> seen;
+      for (std::size_t i = 0; i < DRIFTING_WRECK_COUNT; ++i)
+      {
+        selection.Step(state, {.wantsNext = true});
+        Assert::IsTrue(selection.Kind() == SelectedKind::DriftingWreck && selection.ContactIndex() == NO_TARGET);
+        seen.insert(selection.Index());
+      }
+      Assert::AreEqual(DRIFTING_WRECK_COUNT, seen.size());
+      state.contacts[0] = {.kind = RaiderKind::Ram, .state = ContactState::Seen, .position = WRECKS_PLACE};
+      selection.Step(state, {.wantsNext = true});
+      Assert::IsTrue(selection.ContactIndex() == 0);
     }
 
     TEST_METHOD(ACloserLookLastsUntilSomethingElseIsSelected)

@@ -265,6 +265,14 @@
       <Link>Assets\Textures\MvpUi.dds</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <Content Include="Assets\Textures\Courier.dds">
+      <Link>Assets\Textures\Courier.dds</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Textures\CourierWreck.dds">
+      <Link>Assets\Textures\CourierWreck.dds</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <Content Include="Assets\Textures\CrewPortraits.dds">
       <Link>Assets\Textures\CrewPortraits.dds</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

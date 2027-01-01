@@ -17,7 +17,7 @@ namespace Game
   {
 
     // A change in anything below needs a new version. Two versions understand of each other only the first two bytes, and the answer.
-    constexpr std::uint8_t VERSION = 22;
+    constexpr std::uint8_t VERSION = 24;
 
     enum class MessageKind : std::uint8_t
     {
@@ -208,7 +208,7 @@ namespace Game
       Story story;
       story.power = _reader.ReadUpTo(Power::Full);
       story.hasReadLog = _reader.Read<bool>();
-      story.trail = _reader.ReadUpTo(Trail::ListRead);
+      story.trail = _reader.ReadUpTo(Trail::CourierSent);
       story.caller = _reader.ReadUpTo(CallerState::WithRenn);
       story.raiderCount = _reader.Read<std::uint8_t>();
       story.isCallerShared = _reader.Read<bool>();
@@ -238,6 +238,7 @@ namespace Game
       _writer.Write(_ship.isOverheated);
       _writer.Write(_ship.isPod);
       _writer.Write(_ship.jumpSeconds);
+      _writer.Write(_ship.isTowing);
       _writer.Write(_ship.holdCount);
       _writer.Write(_ship.fitted.Bits());
       _writer.Write(_ship.abilities.aimPoints);
@@ -267,6 +268,7 @@ namespace Game
       ship.isOverheated = _reader.Read<bool>();
       ship.isPod = _reader.Read<bool>();
       ship.jumpSeconds = _reader.Read<float>();
+      ship.isTowing = _reader.Read<bool>();
       ship.holdCount = std::min(_reader.Read<std::uint8_t>(), HOLD_SIZE);
       ship.fitted = FindSet::FromBits(_reader.Read<std::uint8_t>());
       ship.abilities.aimPoints = _reader.Read<std::uint8_t>();
@@ -662,6 +664,9 @@ namespace Game
     }
     writer.Write(snapshot.isDocked);
     WritePair(writer, snapshot.callerPlace);
+    writer.Write(snapshot.courier.state);
+    WritePair(writer, snapshot.courier.position);
+    writer.Write(snapshot.courier.headingRadians);
     writer.Write(snapshot.callSeconds);
     writer.Write(snapshot.hearing);
     writer.Write(snapshot.listenFraction);
@@ -734,6 +739,9 @@ namespace Game
     }
     snapshot.isDocked = reader.Read<bool>();
     snapshot.callerPlace = ReadPair(reader);
+    snapshot.courier.state = reader.ReadUpTo(CourierState::Leaving);
+    snapshot.courier.position = ReadPair(reader);
+    snapshot.courier.headingRadians = reader.Read<float>();
     snapshot.callSeconds = reader.Read<float>();
     snapshot.hearing = reader.ReadUpTo(Hearing::Listening);
     snapshot.listenFraction = reader.Read<float>();

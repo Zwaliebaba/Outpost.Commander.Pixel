@@ -19,10 +19,17 @@ namespace GameLogicTests
       Slips   // Past the guards, and never shoots at them.
     };
 
-    TrailPlayer(std::uint32_t _seed, Game::WarrenWay _way, Habit _habit)
+    enum class WhenStopped : std::uint8_t // With the courier on the cable.
+    {
+      PullsOn,
+      LetsGo // Fights, and comes back for it.
+    };
+
+    TrailPlayer(std::uint32_t _seed, Game::WarrenWay _way, Habit _habit, WhenStopped _whenStopped = WhenStopped::LetsGo)
       : m_newcomer(_seed + 11, 0.4F + 0.5F * static_cast<float>(_seed * 37 % 101) / 100.0F, true),
         m_way(_way),
-        m_habit(_habit)
+        m_habit(_habit),
+        m_whenStopped(_whenStopped)
     {
       constexpr float FASTEST_SECONDS = 1.5F;
       constexpr float SLOWER_SECONDS = 2.5F;
@@ -62,7 +69,8 @@ namespace GameLogicTests
         constexpr std::uint32_t CLICK_TICKS = Game::TICKS_PER_SECOND;
         if (m_tick++ % CLICK_TICKS == 0)
         {
-          const bool reads = Game::StepOf(_state.story) == Game::StoryStep::ReadList;
+          const Game::StoryStep step = Game::StepOf(_state.story);
+          const bool reads = step == Game::StoryStep::ReadList || step == Game::StoryStep::SendCourier;
           command.story = {.action = reads ? Game::StoryAction::GoOn : Game::StoryAction::Leave, .person = {}, .word = {}};
         }
         return command;
@@ -75,6 +83,10 @@ namespace GameLogicTests
         return GoTo(_state, Game::WARREN_PLACE, 1.0F, _rocks);
       case Game::StoryStep::TakeKey:
         return TakeKey(_state, _rocks);
+      case Game::StoryStep::FindCourier:
+      case Game::StoryStep::ReadLetter:
+      case Game::StoryStep::BringCourier:
+        return BringCourier(_state, _rocks);
       default:
         return IsAfterMe(_state) && m_habit == Habit::Fights ? m_newcomer.Decide(_state, _rocks)
                                                              : GoTo(_state, Game::DOCK_PLACE, Game::DOCK_RADIUS_UNITS, _rocks);
@@ -137,6 +149,27 @@ namespace GameLogicTests
       return command;
     }
 
+    Game::BattleCommand BringCourier(const Game::BattleSnapshot& _state, std::span<const Game::Rock> _rocks)
+    {
+      m_attackedSeconds = IsAfterMe(_state) ? m_attackedSeconds + Game::TICK_SECONDS : 0.0F;
+      if (_state.courier.state == Game::CourierState::Towed)
+      {
+        Game::BattleCommand command = GoTo(_state, Game::DOCK_PLACE, Game::DOCK_RADIUS_UNITS, _rocks);
+        const bool letsGo = m_whenStopped == WhenStopped::LetsGo && m_attackedSeconds > m_readSeconds;
+        command.work = command.work || letsGo;
+        return command;
+      }
+      if (IsAfterMe(_state))
+      {
+        return m_newcomer.Decide(_state, _rocks);
+      }
+      Game::BattleCommand command = GoTo(_state, _state.courier.position, Game::WORK_REACH_UNITS * 0.8F, _rocks);
+      constexpr std::uint32_t HOLD_TICKS = 3 * Game::TICKS_PER_SECOND;
+      constexpr std::uint32_t RELEASE_TICKS = Game::TICKS_PER_SECOND / 4;
+      command.work = command.work && m_tick++ % HOLD_TICKS > RELEASE_TICKS; // Each thing wants the key pressed again.
+      return command;
+    }
+
     Game::BattleCommand GoTo(const Game::BattleSnapshot& _state, const DirectX::XMFLOAT2& _place, float _nearUnits,
                              std::span<const Game::Rock> _rocks)
     {
@@ -156,6 +189,8 @@ namespace GameLogicTests
     Newcomer m_newcomer;
     Game::WarrenWay m_way;
     Habit m_habit;
+    WhenStopped m_whenStopped;
+    float m_attackedSeconds = 0.0F;
     float m_readSeconds = 0.0F;
     float m_runSeconds = 0.0F;
     DirectX::XMFLOAT2 m_lastSeen{};

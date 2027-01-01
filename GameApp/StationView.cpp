@@ -157,13 +157,14 @@ namespace Game
 
   bool StationView::IsScene(const Story& _story) noexcept
   {
-    return StepOf(_story) < StoryStep::Open || StepOf(_story) == StoryStep::ReadList;
+    const StoryStep step = StepOf(_story);
+    return step < StoryStep::Open || step == StoryStep::ReadList || step == StoryStep::SendCourier;
   }
 
   bool StationView::CanFit(const Story& _story) noexcept
   {
     const StoryStep step = StepOf(_story);
-    return step >= StoryStep::Open && step != StoryStep::ReadList && step != StoryStep::GiveCaller;
+    return step >= StoryStep::Open && !IsScene(_story) && step != StoryStep::GiveCaller;
   }
 
   bool StationView::IsCrewShown(const Story& _story) noexcept
@@ -248,8 +249,15 @@ namespace Game
       return {};
     }
     case EveningPage::Look:
-      m_page = _goesOnByKey || (_isClicked && AreaToRead(_state.story).Contains(_mousePixel)) ? EveningPage::Read : m_page;
+    {
+      const bool isChosen = _goesOnByKey || (_isClicked && AreaToRead(_state.story).Contains(_mousePixel));
+      if (StepOf(_state.story) == StoryStep::SendCourier) // There is nothing to read about it.
+      {
+        return {.action = isChosen ? StoryAction::GoOn : StoryAction::None, .person = {}, .word = {}};
+      }
+      m_page = isChosen ? EveningPage::Read : m_page;
       return {};
+    }
     case EveningPage::Read:
       m_page = _goesOnByKey || _isClicked ? EveningPage::Talk : m_page;
       return {};
@@ -361,8 +369,18 @@ namespace Game
     const float seconds = m_isInside ? _state.elapsedSeconds - m_sinceSeconds : 0.0F;
     const ScenePicture beds = page == EveningPage::Silence ? BedsAfter(seconds) : ScenePicture::Beds;
     const StoryStep step = StepOf(_state.story);
-    const ScenePicture other = step == StoryStep::ReadList ? ScenePicture::Stores : ScenePicture::HaldensRoom;
+    const ScenePicture withPaper = step == StoryStep::ReadList ? ScenePicture::Stores : ScenePicture::HaldensRoom;
+    const ScenePicture other = step == StoryStep::SendCourier ? ScenePicture::Hangar : withPaper;
     AddPicture(TextureId::FirstEvening, static_cast<std::uint32_t>(step == StoryStep::SeeBeds ? beds : other), {0, 0});
+    if (step == StoryStep::SendCourier)
+    {
+      constexpr std::int32_t SCALE = 4;
+      constexpr std::uint32_t TO_THE_RIGHT = 0; // And a little towards us, as the floor lies.
+      const XMINT2& size = PictureSize(TextureId::Courier);
+      const XMINT2 middle = AreaToRead(_state.story).Middle();
+      AddPart(TextureId::Courier, ShipAnimationSlice(TO_THE_RIGHT, _state.elapsedSeconds, false), {0, 0, size.x, size.y},
+              {middle.x - size.x * SCALE / 2, middle.y - size.y * SCALE / 2}, SCALE);
+    }
     if (page == EveningPage::Look)
     {
       constexpr std::int32_t ROOM = 6;

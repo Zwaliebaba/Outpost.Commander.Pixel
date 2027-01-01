@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CombatShip.h"
+#include "Courier.h"
 #include "Story.h"
 
 #include <DirectXMath.h>
@@ -30,6 +31,14 @@ namespace Game
     /// Plays one tick: holding F, and what the commander does in the station. While the crew is busy with a find, everything else waits.
     /// Whoever brought a first find home looks for the place where the Raiders hide.
     void Step(CombatShip& _ship, const BattleCommand& _command, bool _isCrewBusy, bool _knowsWhatToLookFor = false) noexcept;
+    /// The cable goes where the ship went in this tick. In the sector of the region.
+    void StepCourier(CombatShip& _ship, std::span<const Rock> _rocks) noexcept;
+    /// The ship is lost, or it has left the region. The courier waits where it is.
+    void LetGo() noexcept;
+    [[nodiscard]] const Courier& SeenCourier() const noexcept
+    {
+      return m_courier;
+    }
     /// A Raider that this commander hit is destroyed.
     void DestroyRaider() noexcept;
     /// A Raider that this commander let go has reached the place where it hides.
@@ -87,11 +96,17 @@ namespace Game
 
     void StepInStation(const StoryCommand& _command) noexcept;
     void GoOn() noexcept;
+    /// Looks inside the courier, takes it on the cable or lets it go. Returns true when F was about that.
+    [[nodiscard]] bool StepCable(const CombatShip& _ship, bool _isPressed, bool _isWorking) noexcept;
     void Give(Person _person) noexcept;
     [[nodiscard]] bool Work(float _seconds) noexcept;
 
     Story m_story;
     bool m_isDocked = false;
+    Courier m_courier;
+    float m_leavingSeconds = 0.0F;
+    bool m_wasWorking = false; // F, in the tick before.
+    bool m_isKeyUsed = false;  // F has done something with the courier, and does the next thing only when it is pressed again.
     DirectX::XMFLOAT2 m_callerPlace{};
     float m_workFraction = 0.0F;
     float m_callSeconds = 0.0F;

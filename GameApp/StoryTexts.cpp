@@ -48,8 +48,13 @@ namespace Game
       {
       case StoryStep::Open:
         return IsAnyAtHome(_state) ? TextId::TaskFollowRaider : TextId::TaskBringHome;
-      case StoryStep::FindCourier:
+      case StoryStep::FindForty:
         return IsAnyOutside(_state) ? TextId::TaskBringHome : TextId::TaskNothingLeft;
+      case StoryStep::FindCourier:
+      case StoryStep::ReadLetter:
+      case StoryStep::BringCourier:
+      case StoryStep::SendCourier:
+        return TextId::TaskFindCourier;
       default:
         return TextId::TaskFindWarren;
       }
@@ -163,13 +168,17 @@ namespace Game
   {
     switch (StepOf(_story))
     {
-    case StoryStep::FindCourier:
+    case StoryStep::FindForty:
       return TextOf(TextId::QuestionSoFar);
     case StoryStep::Open:
     case StoryStep::FindWarren:
     case StoryStep::TakeKey:
     case StoryStep::BringKey:
     case StoryStep::ReadList:
+    case StoryStep::FindCourier:
+    case StoryStep::ReadLetter:
+    case StoryStep::BringCourier:
+    case StoryStep::SendCourier:
     case StoryStep::GiveCaller:
       return TextOf(TextId::QuestionWhereTo);
     case StoryStep::WithCaller:
@@ -192,7 +201,7 @@ namespace Game
     {
       return std::string(TextOf(TextId::TaskGiveCaller));
     }
-    if (step >= StoryStep::Open && step <= StoryStep::FindCourier)
+    if (step >= StoryStep::Open && step <= StoryStep::FindForty)
     {
       return std::string(TextOf(HasOnlyStored(_state) ? TextId::TaskFit : NextOutside(_state)));
     }

@@ -51,7 +51,7 @@ namespace Game
     return caller == CallerState::WithRenn || (isCallerShared && IsGiven());
   }
 
-  static_assert(static_cast<int>(StoryStep::FindCourier) - static_cast<int>(StoryStep::Open) == static_cast<int>(Trail::ListRead));
+  static_assert(static_cast<int>(StoryStep::FindForty) - static_cast<int>(StoryStep::Open) == static_cast<int>(Trail::CourierSent));
 
   StoryStep StepOf(const Story& _story) noexcept
   {
@@ -139,7 +139,7 @@ namespace Game
     return _story.power <= Power::Full && isSeenInLight && isAskedKnown && _story.lineCount <= LINE_COUNT &&
            _story.caller <= CallerState::WithRenn && (_story.power != Power::Dark || (_story.asked == Story{}.asked && !isGiven)) &&
            _story.raiderCount <= MOST_RAIDERS && (!(hasTaken || _story.hasReadLog) || _story.raiderCount > 0) &&
-           (!_story.hasReadLog || _story.power == Power::Full) && _story.trail <= Trail::ListRead &&
+           (!_story.hasReadLog || _story.power == Power::Full) && _story.trail <= Trail::CourierSent &&
            (_story.trail == Trail::None || _story.hasReadLog) && hasTaken == _story.Knows(Word::Caller) &&
            isGiven == _story.Knows(Word::FirstLine) && isGiven == (_story.lineCount > 0) && (_story.lineCount <= 1 || _story.IsHeard()) &&
            (!_story.isCallerShared || (isGiven && _story.power == Power::Full && _story.HasAsked(Person::Ines, Word::Coils))) &&

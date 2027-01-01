@@ -17,12 +17,13 @@ namespace Game
     Raider,
     Find,
     Wreck,
-    Outpost
+    Outpost,
+    DriftingWreck // One of the three on the way to Earth, as long as nobody knows which one is the courier.
   };
 
   struct SelectionInput
   {
-    bool wantsNext = false;                                     // The next Raider that anything is known about.
+    bool wantsNext = false;                                     // The next Raider that anything is known about, or the next wreck.
     bool wantsNearest = false;                                  // The nearest Raider, one in sight before any other.
     std::optional<DirectX::XMFLOAT2> clickPlace = std::nullopt; // In the sector of the ship. Beside everything it selects nothing.
     bool wantsCloserLook = false;
@@ -43,7 +44,7 @@ namespace Game
     {
       return m_kind;
     }
-    /// Of the Raider or of the find.
+    /// Of the Raider, of the find or of the DriftingWreck.
     [[nodiscard]] std::size_t Index() const noexcept
     {
       return m_index;
@@ -61,7 +62,7 @@ namespace Game
     void Select(SelectedKind _kind, std::size_t _index) noexcept;
     void SelectNearest(const BattleSnapshot& _state, const DirectX::XMFLOAT2& _place) noexcept;
     void SelectNearestRaider(const BattleSnapshot& _state) noexcept;
-    void SelectNextRaider(const BattleSnapshot& _state) noexcept;
+    void SelectNext(const BattleSnapshot& _state, SelectedKind _kind, std::size_t _count) noexcept;
 
     SelectedKind m_kind = SelectedKind::Nothing;
     std::size_t m_index = 0;

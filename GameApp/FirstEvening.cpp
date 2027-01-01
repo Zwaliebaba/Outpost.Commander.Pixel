@@ -140,7 +140,8 @@ namespace Game
     {
       const StoryStep step = StepOf(_state.story);
       const bool isReaching = _state.ship.holdCount > 0 || FindInReach(_state.ship.flight, _state.finds) < FIND_COUNT;
-      return IsFirstTrip(_state) || ((step == StoryStep::Open || step == StoryStep::FindWarren) && isReaching);
+      return IsFirstTrip(_state) ||
+             ((step == StoryStep::Open || step == StoryStep::FindWarren || step == StoryStep::FindCourier) && isReaching);
     }
 
     /// The Raider that is on its way home, and shows where that is.
@@ -300,11 +301,102 @@ namespace Game
                                                           : SaidByInes(TextId::EveningNext, TextId::EveningFlyToWreck);
     }
 
+    float DistanceToCourier(const BattleSnapshot& _state) noexcept
+    {
+      return DistanceTo(_state, _state.courier.position);
+    }
+
+    EveningText SearchOf(const BattleSnapshot& _state, const EveningFight& _fight)
+    {
+      constexpr unsigned ALL = (1U << DRIFTING_WRECK_COUNT) - 1U;
+      constexpr float BESIDE_UNITS = 70.0F;
+      constexpr float BEFORE_MAP_UNITS = 500.0F; // Further out somebody has found the direction without it.
+      if (IsAtWrecks(_state))
+      {
+        if (DistanceToCourier(_state) < WORK_REACH_UNITS)
+        {
+          return SaidByInes(TextId::CourierThereYouAre, TextId::CourierLookInside);
+        }
+        for (const XMFLOAT2& place : std::span(DRIFTING_WRECK_PLACES).subspan(1))
+        {
+          if (DistanceTo(_state, place) < BESIDE_UNITS && _state.ship.IsStill())
+          {
+            return SaidByInes(TextId::CourierNotThisOne, TextId::CourierLookAtEach);
+          }
+        }
+        return SaidByInes(TextId::CourierThreeWrecks, _fight.wrecksLookedAt == ALL ? TextId::CourierStopBeside : TextId::CourierLookAtEach);
+      }
+      return !_fight.hasSeenMap && DistanceTo(_state, DOCK_PLACE) < BEFORE_MAP_UNITS
+               ? SaidByInes(TextId::CourierToEarth, TextId::CourierOpenMap)
+               : SaidByInes(TextId::CourierDark, TextId::TrailFollowArrow);
+    }
+
+    EveningText TowingOf(const BattleSnapshot& _state, const EveningFight& _fight)
+    {
+      if (_state.courier.state == CourierState::Towed)
+      {
+        const bool isStopped = std::ranges::any_of(_state.contacts, IsSeen) && DistanceTo(_state, DOCK_PLACE) > HARBOR_UNITS;
+        return isStopped ? SaidByInes(TextId::CourierStopped, TextId::CourierLetGo)
+                         : SaidByInes(TextId::CourierHeavy, AtHome(_state, TextId::EveningGoInside));
+      }
+      const bool isThere = DistanceToCourier(_state) < WORK_REACH_UNITS;
+      const bool hasTowed = StepOf(_state.story) == StoryStep::BringCourier;
+      const TextId away = hasTowed ? TextId::CourierWaits : TextId::CourierGoBack;
+      if (hasTowed && std::ranges::any_of(_state.contacts, IsSeen))
+      {
+        return FightOnTrailOf(_state, _fight, SaidByInes(away, TextId::TrailAttackOne)); // Nobody lets go to fly on.
+      }
+      return FightOnTrailOf(_state, _fight,
+                            isThere ? SaidByInes(TextId::CourierBeside, TextId::CourierTow) : SaidByInes(away, TextId::TrailFollowArrow));
+    }
+
   } // namespace
+
+  bool IsAtWrecks(const BattleSnapshot& _state) noexcept
+  {
+    return HasSalvage(_state.scenario) && StepOf(_state.story) == StoryStep::FindCourier && !_state.ship.isPod &&
+           DistanceTo(_state, WRECKS_PLACE) < WRECKS_SEEN_UNITS;
+  }
+
+  bool IsLetterShown(const BattleSnapshot& _state) noexcept
+  {
+    return HasSalvage(_state.scenario) && StepOf(_state.story) == StoryStep::ReadLetter && !_state.ship.isPod &&
+           DistanceToCourier(_state) < WORK_REACH_UNITS && std::ranges::none_of(_state.contacts, IsSeen);
+  }
+
+  std::optional<XMFLOAT2> CourierOnMap(const BattleSnapshot& _state) noexcept
+  {
+    const StoryStep step = StepOf(_state.story);
+    if (step == StoryStep::FindCourier)
+    {
+      return WRECKS_PLACE;
+    }
+    const bool isWaiting = _state.courier.state == CourierState::Adrift;
+    return isWaiting && (step == StoryStep::ReadLetter || step == StoryStep::BringCourier) ? std::optional{_state.courier.position}
+                                                                                           : std::nullopt;
+  }
+
+  std::optional<EveningText> EveningOnMap(const BattleSnapshot& _state)
+  {
+    return StepOf(_state.story) == StoryStep::FindCourier ? std::optional{SaidByInes(TextId::CourierDark, TextId::CourierCloseMap)}
+                                                          : std::nullopt;
+  }
+
+  std::optional<XMFLOAT2> EarthToShow(const BattleSnapshot& _state, bool _hasSeenMap) noexcept
+  {
+    constexpr float FAR_UNITS = 6000.0F;
+    const bool isSearching = StepOf(_state.story) == StoryStep::FindCourier && !_hasSeenMap && !IsOnSalvageTrip(_state);
+    if (!isSearching && _state.courier.state != CourierState::Leaving)
+    {
+      return std::nullopt;
+    }
+    return PlaceFromShip(_state, {DOCK_PLACE.x + EARTH_DIRECTION.x * FAR_UNITS, DOCK_PLACE.y + EARTH_DIRECTION.y * FAR_UNITS});
+  }
 
   bool IsLedByTheHand(const BattleSnapshot& _state) noexcept
   {
-    return HasSalvage(_state.scenario) && (_state.ship.isPod || StepOf(_state.story) <= StoryStep::ReadList);
+    return HasSalvage(_state.scenario) &&
+           (_state.ship.isPod || StepOf(_state.story) <= StoryStep::SendCourier || _state.courier.state == CourierState::Leaving);
   }
 
   EveningText EveningOutside(const BattleSnapshot& _state, const EveningFight& _fight)
@@ -313,6 +405,10 @@ namespace Game
     {
       return SaidByInes(PlaceOfLost(_state).has_value() || !_state.piles.empty() ? TextId::EveningPodLeftThings : TextId::EveningPod,
                         TextId::EveningPodSteer);
+    }
+    if (_state.courier.state == CourierState::Leaving)
+    {
+      return FightOnTrailOf(_state, _fight, SaidByInes(TextId::CourierOnItsWay, TextId::CourierFindForty));
     }
     switch (StepOf(_state.story))
     {
@@ -347,6 +443,14 @@ namespace Game
     case StoryStep::BringKey:
     case StoryStep::ReadList:
       return WayHomeOf(_state, _fight);
+    case StoryStep::FindCourier:
+      return IsOnSalvageTrip(_state) ? TripOf(_state, _fight) : FightOnTrailOf(_state, _fight, SearchOf(_state, _fight));
+    case StoryStep::ReadLetter:
+      return IsLetterShown(_state) ? SaidByInes(TextId::CourierLetter, TextId::CourierTow) : TowingOf(_state, _fight);
+    case StoryStep::BringCourier:
+      return TowingOf(_state, _fight);
+    case StoryStep::SendCourier:
+      return SaidByInes(TextId::CourierFliesAgain, AtHome(_state, TextId::EveningGoInside));
     default:
       return IsOnSalvageTrip(_state) ? TripOf(_state, _fight) : ShowUsOf(_state, _fight);
     }
@@ -373,6 +477,8 @@ namespace Game
       return {{8, 132}, {62, 108}};
     case StoryStep::ReadList:
       return {{145, 133}, {72, 111}};
+    case StoryStep::SendCourier:
+      return {{222, 130}, {196, 112}};
     default:
       return {{258, 234}, {94, 22}};
     }
@@ -381,6 +487,10 @@ namespace Game
   std::optional<EveningText> EveningInside(const Story& _story, EveningPage _page)
   {
     const bool isAtBeds = StepOf(_story) == StoryStep::SeeBeds;
+    if (StepOf(_story) == StoryStep::SendCourier)
+    {
+      return SaidByInes(TextId::CourierFliesAgain, TextId::CourierSendOff);
+    }
     if (StepOf(_story) == StoryStep::ReadList)
     {
       switch (_page)
@@ -409,14 +519,15 @@ namespace Game
   {
     const bool isListOfShips = StepOf(_story) == StoryStep::ReadList;
     // Lower down stands the box of whoever talks about it.
-    const ScreenArea paper{{(SCREEN_WIDTH - 340) / 2, isListOfShips ? 46 : 62}, {340, 236}};
+    const bool isLetter = StepOf(_story) == StoryStep::ReadLetter;
+    const ScreenArea paper{{(SCREEN_WIDTH - 340) / 2, isListOfShips || isLetter ? 46 : 62}, {340, 236}};
     constexpr Tint PAPER_COLOR{232, 224, 196, 255};
     constexpr Tint RULE_COLOR{206, 196, 166, 255};
     constexpr Tint INK_COLOR{34, 36, 64, 255};
     constexpr Tint BEHIND{0, 0, 0, 150};
     constexpr std::int32_t INSET = 26;
     constexpr std::int32_t LINE_HEIGHT = 18;
-    _canvas.AddBar({0, 0}, SCREEN_WIDTH, SCREEN_HEIGHT, BEHIND);
+    _canvas.AddBar({0, 0}, SCREEN_WIDTH, SCREEN_HEIGHT, isLetter ? Tint{4, 5, 14, 236} : BEHIND);
     _canvas.AddBar({paper.topLeft.x + 4, paper.topLeft.y + 4}, paper.size.x, paper.size.y, BEHIND);
     AddPanel(_canvas, paper, {.fill = PAPER_COLOR, .frame = RULE_COLOR});
     for (std::int32_t y = paper.topLeft.y + INSET + 12; y < paper.Bottom() - 8; y += LINE_HEIGHT)
@@ -471,10 +582,16 @@ namespace Game
     else
     {
       XMINT2 place{first.x, first.y + 1};
-      for (const auto line : std::views::split(TextOf(TextId::EveningHalden), '/'))
+      for (const auto line : std::views::split(TextOf(isLetter ? TextId::CourierPage : TextId::EveningHalden), '/'))
       {
         _canvas.AddInk(_canvas.Large(), std::string_view(line), place, INK_COLOR);
         place.y += LINE_HEIGHT;
+      }
+      if (isLetter)
+      {
+        const std::string_view name = TextOf(TextId::CourierSigned);
+        _canvas.AddInk(_canvas.Large(), name, {paper.topLeft.x + paper.size.x - INSET - TextWidth(_canvas.Large(), name), place.y},
+                       INK_COLOR);
       }
     }
     if (!_isTalkedAbout)
@@ -506,8 +623,25 @@ namespace Game
         return EveningGoal{.place = PlaceFromShip(_state, KEY_PLACE), .name = TextOf(TextId::PlaceKey)};
       }
       return IsBeforeWarren(_state) ? std::nullopt : std::optional{warren}; // Before it, both ways in have a mark.
+    case StoryStep::ReadLetter:
+    case StoryStep::BringCourier:
+      if (_state.courier.state == CourierState::Adrift && DistanceToCourier(_state) > WORK_REACH_UNITS)
+      {
+        return EveningGoal{.place = PlaceFromShip(_state, _state.courier.position), .name = TextOf(TextId::CourierName)};
+      }
+      return _state.courier.state == CourierState::Towed ? std::optional{outpost} : std::nullopt;
+    case StoryStep::FindForty:
+      return std::nullopt; // Nothing to do while the courier leaves.
     case StoryStep::Open:
     case StoryStep::FindWarren:
+    case StoryStep::FindCourier:
+      if (StepOf(_state.story) == StoryStep::FindCourier && !IsOnSalvageTrip(_state))
+      {
+        // Among the wrecks each has its own mark, and no arrow says which one it is.
+        return IsAtWrecks(_state)
+                 ? std::nullopt
+                 : std::optional{EveningGoal{.place = PlaceFromShip(_state, WRECKS_PLACE), .name = TextOf(TextId::CourierName)}};
+      }
       if (const Contact* runner = RunnerOf(_state); runner != nullptr && !IsOnSalvageTrip(_state))
       {
         return runner->state == ContactState::LastKnown ? std::optional{warren} : std::nullopt; // It has its own arrow.

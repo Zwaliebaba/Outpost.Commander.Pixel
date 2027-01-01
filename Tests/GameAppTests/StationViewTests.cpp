@@ -360,7 +360,7 @@ namespace GameAppTests
       state.story.trail = Trail::KeyAboard; // The ship was lost, for example, and the key was not.
       says("where the Raiders hide");
       const std::string_view before = QuestionOf(state);
-      state.story.trail = Trail::ListRead;
+      state.story.trail = Trail::CourierSent;
       says("bring home");
       Assert::IsTrue(QuestionOf(state) != before); // There is no more story yet, and it says so.
       state.finds.fill({.state = FindState::Fitted});
@@ -561,7 +561,7 @@ namespace GameAppTests
       asks("to it", "Left behind");
       state.finds[0].state = FindState::Stored;
       asks("", "Raiders");
-      state.story.trail = Trail::ListRead;
+      state.story.trail = Trail::CourierSent;
       Assert::IsFalse(IsLedByTheHand(state)); // From here the commander decides.
       state.story = {};
       state.scenario = Scenario::FightOnly;
@@ -630,6 +630,96 @@ namespace GameAppTests
       asks("home", "Outpost");
       state.ship.flight.position = DOCK_PLACE;
       asks("Hold F: go inside", "Outpost");
+    }
+
+    TEST_METHOD(TheBoxLeadsToTheCourierAndHomeWithIt)
+    {
+      BattleSnapshot state;
+      state.outcome = Outcome::Fighting;
+      state.story = StoryAfterTheEvening();
+      state.story.trail = Trail::ListRead;
+      state.finds[0].state = FindState::Stored;
+      EveningFight fight;
+      const auto asks = [&](std::string_view _line, std::string_view _action, std::string_view _arrow)
+      {
+        const EveningText text = EveningOutside(state, fight);
+        const std::optional<EveningGoal> goal = EveningGoalOf(state);
+        Assert::IsTrue(IsLedByTheHand(state) && text.face == Person::Ines && text.line.contains(_line) && text.action.contains(_action),
+                       std::wstring(text.action.begin(), text.action.end()).c_str());
+        Assert::IsTrue((goal.has_value() ? goal->name : std::string_view{}) == _arrow);
+      };
+      Assert::IsTrue(EveningOutside(state, fight).action.contains("open the map") && EarthToShow(state, false).has_value());
+      Assert::IsTrue(EveningOnMap(state).has_value() && CourierOnMap(state).has_value());
+      fight.hasSeenMap = true;
+      Assert::IsFalse(EarthToShow(state, true).has_value());
+      asks("dark", "yellow arrow", "Courier, 03:52");
+      // Any of the three can be it, so no arrow says which one.
+      state.ship.flight.position = {WRECKS_PLACE.x, WRECKS_PLACE.y + 165.0F};
+      asks("Three wrecks", "Tab", "");
+      fight.wrecksLookedAt = 0b111;
+      asks("Three wrecks", "stop beside", "");
+      state.ship.flight.position = DRIFTING_WRECK_PLACES[1];
+      asks("Not this one", "Tab", "");
+      state.ship.flight.position = DRIFTING_WRECK_PLACES[0];
+      asks("There you are", "Hold F: look inside", "");
+      Assert::IsFalse(IsLetterShown(state));
+      state.story.trail = Trail::LetterFound;
+      Assert::IsTrue(IsLetterShown(state));
+      asks("The pilot", "Hold F: tow", "");
+      state.contacts[0] = {.kind = RaiderKind::Ram, .state = ContactState::Seen};
+      Assert::IsFalse(IsLetterShown(state)); // Nobody reads a letter now.
+      state.contacts = {};
+
+      state.story.trail = Trail::CourierTowed;
+      state.courier.state = CourierState::Towed;
+      state.ship.flight.position = {200.0F, -700.0F};
+      asks("heavy", "home", "Outpost");
+      state.contacts[0] = {.kind = RaiderKind::Ram, .state = ContactState::Seen, .position = {150.0F, -700.0F}};
+      asks("Company", "F: let go", "Outpost");
+      state.courier = {.state = CourierState::Adrift, .position = {220.0F, -800.0F}};
+      asks("still floating", "1: attack one", "Courier, 03:52"); // Nobody is sent out of the middle of a fight.
+      state.contacts = {};
+      asks("still floating", "yellow arrow", "Courier, 03:52");
+      state.ship.flight.position = state.courier.position;
+      asks("Right where", "Hold F: tow", "");
+      state.courier.state = CourierState::Towed;
+      state.ship.flight.position = DOCK_PLACE;
+      asks("heavy", "Hold F: go inside", "Outpost");
+
+      state.story.trail = Trail::CourierSent;
+      state.courier.state = CourierState::Leaving;
+      asks("ten months ago", "find our forty", "");
+      Assert::IsTrue(EarthToShow(state, true).has_value());
+      state.courier.state = CourierState::Nowhere;
+      Assert::IsTrue(!IsLedByTheHand(state) && !EarthToShow(state, true).has_value());
+    }
+
+    TEST_METHOD(AClickOnTheCourierSendsItOff)
+    {
+      const GameTextures textures = LoadTextures();
+      StationView view(textures);
+      BattleSnapshot state;
+      state.story = StoryAfterTheEvening();
+      state.story.trail = Trail::CourierTowed;
+      static_cast<void>(view.Step(state, {1, 1}, false));
+      state.isDocked = true;
+      state.hangarVisits = 1;
+      state.story.trail = Trail::CourierHome;
+      static_cast<void>(view.Step(state, {1, 1}, false));
+      Assert::IsTrue(StationView::IsScene(state.story) && !view.Build(state, {320, 180}).empty());
+      Assert::IsTrue(view.Step(state, {1, 1}, true).action == StoryAction::None); // Beside it.
+      Assert::IsTrue(view.Step(state, {320, 186}, true).action == StoryAction::GoOn);
+    }
+
+    TEST_METHOD(AStoryFromBeforeTheCourierGoesOn)
+    {
+      Story story = StoryAfterTheEvening();
+      story.trail = Trail::ListRead;
+      std::string text = WriteStoryText(story);
+      const std::string_view version = "\"version\": 7";
+      Assert::IsTrue(text.contains(version));
+      text.replace(text.find(version), version.size(), "\"version\": 6");
+      Assert::IsTrue(ReadStoryText(text) == story);
     }
 
     TEST_METHOD(TheKeyOpensTheStoresAndTheListIsRead)

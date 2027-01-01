@@ -23,6 +23,7 @@ Every model has the object origin at the preview cell center. Ships share +X nos
 | `Scout` | Unarmed Raider scout | 72×54 | 16 × 6 = 96 | Three engine states and two secondary lamp states | Animated, preview |
 | `EscapePod` | Flyable recovery pod | 56×44 | 16 × 6 = 96 | Three engine states and two secondary lamp states | Animated, preview |
 | `ScoutWreck` | Disabled scout and debris | 72×54 | 16 × 8 = 128 | Four debris angles, each with sparks absent or present | Animated, preview |
+| `Courier`, `CourierWreck` | The scout and its wreck in the colors of Farshield | 72×54 | 96 and 128 | As `Scout` and `ScoutWreck` | In the game. `Tools/PaintCourier.py` makes them from those two |
 | `Beacon` | Farshield distress buoy and beacon | 48×56 | 1 × 5 = 5 | Offline, active, damaged, active dark, active flare | Animated |
 | `CargoCrate` | Floating salvage and debris | 48×48 | 1 × 2 = 2 | Crate, debris | New, loadable and previewed |
 | `AccessCard` | Halden quest object and cache | 40×32 | 1 × 1 = 1 | Card | New, loadable and previewed |
@@ -69,7 +70,7 @@ The escape pod is in the game. The Freighter, Scout and the four recoverable hul
 | Texture | Dimensions and entries | Source and status |
 |---|---|---|
 | `Interface.dds` | 576×32, 1 slice | Existing `Tools/BakeSprites.py` — both alphabets, arrows, grid and ability icons |
-| `Planet.dds` | 440×440, 1 slice | Existing `Tools/BakeSprites.py` |
+| `Planet.dds` | 440×440, 1 slice | Existing `Tools/BakeSprites.py` — rust and mauve, so that nobody takes it for Earth |
 | `MvpUi.dds` | 128×144, 1 slice, 66 16×16 entries | `MvpUi.png` and `MvpAtlases.json`. The game draws eleven of them: the quest mark, the two eyes, the check mark and the seven finds are named in `GameApp/GameTextures.h` |
 | `CrewPortraits.dds` | 192×96, 1 slice, 8 48×48 entries | New `CrewPortraits.png` — Ines, Renn, Suri, Marrow, Pim, three commander options |
 | `MvpEffects.dds` | 256×192, 1 slice, 48 32×32 frames | New `MvpEffects.png` — six 8-frame families (shield impact, scan pulse, pickup, repair, boost and docking cue) |

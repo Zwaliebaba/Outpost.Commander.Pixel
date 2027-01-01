@@ -362,6 +362,7 @@ namespace Game
 
     TaskFollowRaider,
     TaskFindWarren,
+    TaskFindCourier,
     PlaceRaiders,
     PlaceKey,
     TrailShowUs,
@@ -400,6 +401,34 @@ namespace Game
     TrailNext,
     TrailShips,
     TrailShipList,
+    CourierToEarth,
+    CourierOpenMap,
+    CourierDark,
+    CourierCloseMap,
+    CourierThreeWrecks,
+    CourierLookAtEach,
+    CourierStopBeside,
+    CourierNotThisOne,
+    CourierThereYouAre,
+    CourierLookInside,
+    CourierLetter,
+    CourierTow,
+    CourierGoBack,
+    CourierHeavy,
+    CourierStopped,
+    CourierLetGo,
+    CourierWaits,
+    CourierBeside,
+    CourierFliesAgain,
+    CourierSendOff,
+    CourierOnItsWay,
+    CourierFindForty,
+    CourierName,
+    CourierWreck,
+    CourierStraight,
+    CourierTumbles,
+    CourierPage,
+    CourierSigned,
     HaulFromStores,
     HaulOneLeft,
     NewKeyVent,
@@ -439,7 +468,7 @@ namespace Game
     NoteAdded,
     NoteAddedNoPrediction
   };
-  inline constexpr std::size_t TEXT_COUNT = 381;
+  inline constexpr std::size_t TEXT_COUNT = 410;
 
   /// What is said one after the other. The file says who speaks, and how many lines there are.
   enum class SceneId : std::uint8_t

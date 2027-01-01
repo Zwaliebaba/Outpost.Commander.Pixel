@@ -161,6 +161,12 @@ namespace Game
     m_hasHeard = true;
   }
 
+  void Raider::Rouse(const XMFLOAT2& _place) noexcept
+  {
+    Hear(_place);
+    m_noticeFraction = 1.0F;
+  }
+
   void Raider::Call(bool _isHeard) noexcept
   {
     constexpr float SHOWN_SECONDS = 2.0F;

@@ -51,6 +51,8 @@ namespace Game
     {
       m_ship.position = _place;
     }
+    /// It waited for somebody, and is after them from the start.
+    void Rouse(const DirectX::XMFLOAT2& _place) noexcept;
     /// It is patched up.
     void Mend(float _hull) noexcept
     {

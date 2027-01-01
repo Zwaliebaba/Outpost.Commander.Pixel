@@ -75,7 +75,8 @@ namespace Game
       std::array<bool, RAIDER_KIND_COUNT> understands{}; // For each RaiderKind. A new ship or a new fight does not change it.
       bool isPresent = false;                            // Somebody sits here.
       bool isLost = false;
-      bool isSeen = false; // By a Raider.
+      bool isSeen = false;     // By a Raider.
+      bool wasStopped = false; // With the courier on the cable.
     };
 
     /// A shot and what only the server knows about it.
@@ -119,11 +120,15 @@ namespace Game
     [[nodiscard]] static bool IsTracking(const Commander& _commander) noexcept;
     /// Somebody looks for that place, or for what is in it. So long the Raiders keep to their part in the story.
     [[nodiscard]] bool IsAnybodyOnTrail() const noexcept;
+    /// Somebody looks for the courier or brings it home. Until two of them stop it, the region is as quiet as Ines says.
+    [[nodiscard]] bool IsAnybodyAfterCourier() const noexcept;
     /// For whoever is tracking there is always a patrol near home, and in the Warren somebody guards each way.
     void StepTrail();
     /// Both are gone. Others come flying from where nobody can see it.
     void SendPatrol();
     void PostGuard(WarrenWay _way);
+    /// On the way home with the courier, two of them are waiting. Once for each commander who takes it on the cable.
+    void StopCourier();
     /// A Raider that nobody would miss, or the next one that did not come yet. Nothing when each of them is after somebody.
     [[nodiscard]] std::optional<std::size_t> FreeRaider() const noexcept;
     /// It was let go. Nobody has to have kept up with it.
