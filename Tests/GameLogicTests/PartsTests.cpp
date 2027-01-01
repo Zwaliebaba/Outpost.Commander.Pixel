@@ -51,6 +51,7 @@ namespace GameLogicTests
       Story story;
       story.power = Power::Full;
       story.caller = CallerState::WithRenn;
+      story.raiderCount = RAIDERS_BEFORE_CALLER;
       Assert::IsTrue(WantOf(story, Person::Ines).IsEmpty()); // Nobody has asked.
       story.Learn(Word::Coils);
       for (std::size_t i = 0; i < PERSON_COUNT; ++i)

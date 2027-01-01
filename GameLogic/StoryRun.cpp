@@ -150,9 +150,10 @@ namespace Game
     m_story.isCallerShared = m_story.isCallerShared || _person == Person::Ines;
   }
 
-  void StoryRun::LeaveCaller(const XMFLOAT2& _place) noexcept
+  void StoryRun::DestroyRaider(const XMFLOAT2& _place) noexcept
   {
-    if (m_story.caller == CallerState::Nowhere)
+    m_story.raiderCount = std::min<std::uint8_t>(m_story.raiderCount + 1, RAIDERS_BEFORE_CALLER);
+    if (m_story.caller == CallerState::Nowhere && m_story.raiderCount == RAIDERS_BEFORE_CALLER)
     {
       m_story.caller = CallerState::Floating;
       m_callerPlace = _place;

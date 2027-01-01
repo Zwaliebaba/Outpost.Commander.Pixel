@@ -181,7 +181,7 @@ namespace Game
     /// On the first evening the keys for fighting appear together with the first Raider.
     bool IsFightingKnown(const BattleSnapshot& _state) noexcept
     {
-      const bool isOver = StepOf(_state.story) == StoryStep::Open || _state.story.caller != CallerState::Nowhere;
+      const bool isOver = StepOf(_state.story) == StoryStep::Open || _state.story.raiderCount > 0;
       return !HasSalvage(_state.scenario) || isOver ||
              std::ranges::any_of(_state.contacts, [](const Contact& _contact) { return _contact.state != ContactState::Unknown; });
     }
@@ -191,8 +191,8 @@ namespace Game
     {
       const auto isAround = [](const Contact& _contact)
       { return _contact.state != ContactState::Unknown && _contact.state != ContactState::Destroyed; };
-      return HasSalvage(_state.scenario) && IsPlaying(_state) && StepOf(_state.story) < StoryStep::GiveCaller &&
-             _state.story.caller == CallerState::Nowhere && std::ranges::any_of(_state.contacts, isAround);
+      return HasSalvage(_state.scenario) && IsPlaying(_state) && StepOf(_state.story) < StoryStep::MoreRaiders &&
+             _state.story.raiderCount == 0 && std::ranges::any_of(_state.contacts, isAround);
     }
 
     /// What somebody on the bridge would shout now. Empty when there is nothing to say.

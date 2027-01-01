@@ -32,9 +32,10 @@ The order is fixed, and [21-Clear-Start.md](21-Clear-Start.md) says why. What to
 4. **You fetch the breaker.** A ship of ours drifts between the rocks, and it has the same one. Hold F beside it for 1.5 seconds. Nobody hears that. The six finds beside it stay fastened until the station has light.
 5. **You put it in.** One click on the switchboard, and all the lamps come on. Outside, the first window has light in it.
 6. **You look at four things:** the fire in the hangar, and in the quarters the made beds, the duty list and the light switch. One person says what each of them means. The crew and the words appear with the first, and everybody has an answer to every word. Not every answer is true. After the fourth they draw the conclusion: the forty left here alive.
-7. **You fetch something from the wreck.** The first three finds that you take bring a Raider each ([06-Finds-and-Fitting.md](06-Finds-and-Fitting.md)). The first one you destroy leaves a *caller* behind, the box that Raiders talk with. Hold F within 60 units for 1.5 seconds.
-8. **You give it away.** To Suri or to Renn. There is only one. Only after this does the screen for fitting the ship open by itself, and the coils become something to ask about.
-9. **Suri plays the first line**, whoever got it: `~~~ ~~~~~~~~~ ~~~ ~~~~~ ~~~~.` It is noise. She keeps it.
+7. **You fetch something from the wreck.** The first three finds that you take bring a Raider each ([06-Finds-and-Fitting.md](06-Finds-and-Fitting.md)). When the first one breaks apart, Suri hears a whisper. At home you put the finds on the ship.
+8. **You destroy two more.** They count over all rounds, so nobody has to win the hardest fight: whoever loses it gets an easier one in the next round. Suri hears the whisper again in the second. The third leaves a *caller* behind, the box that Raiders talk with. Hold F within 60 units for 1.5 seconds.
+9. **You give it away.** To Suri or to Renn. There is only one. Only after this does the screen for fitting the ship open by itself, and the coils become something to ask about.
+10. **Suri plays the first line**, whoever got it: `~~~ ~~~~~~~~~ ~~~ ~~~~~ ~~~~.` It is noise. She keeps it.
 
 ![The hangar in red light, with the breaker in your hands](Images/first-evening-breaker.png)
 
@@ -110,12 +111,12 @@ A simulated beginner played the whole evening twenty times. That player reacts a
 | | |
 |---|---|
 | Finished the evening within 8 minutes | 20 of 20 |
-| Time, without reading anything | 100 to 126 seconds |
+| Time, without reading anything | 190 to 245 seconds |
 | Had seen all four clues when the caller was given away | 20 of 20 |
 | Attacked before a find was taken | 0 of 20 |
 | Texts that do not fit on the screen | 0 of all of them |
 
-Eight of these beginners then went on until Ines and Marrow both had what they wanted. All eight did, in 3.8 to 4.6 minutes from the dark station, with one whole round won and at most two ships lost. The first of the two was served after 2.5 to 3 minutes.
+Eight of these beginners then went on until Ines and Marrow both had what they wanted. All eight did, in 3.8 to 4.5 minutes from the dark station, with one whole round won and at most two ships lost. The first of the two was served after 3.1 to 3.9 minutes, so right after the caller was given away.
 
 After that the game itself was played with real key presses, from the order to the first line that Suri plays. **What that does not say** is whether anybody wants to read 24 answers. Only a person can tell.
 
@@ -125,7 +126,7 @@ After that the game itself was played with real key presses, from the order to t
 2. **The station is a list with a picture.** You click, and do not walk. If the evening feels like a menu, it is because of this.
 3. **Nearly all answers are there at once.** Each clue now has one person who explains it, and asking the others is extra. But whoever does is still emptying a list. Fewer answers that react to what you asked before would be better than more of them.
 4. **Suri is the richer choice.** Her part grows for five more lines. Renn's is done after one press, and it helps most against groups, which are not there before question 2.
-5. **The caller costs nothing.** Nobody misses it, and it takes no room.
+5. **The caller costs nothing.** Nobody misses it, and it takes no room. And since it comes with the third Raider, the coils and the lens for Ines' line are often at home already. Then Suri and Renn both have it a minute after you chose.
 6. **The errand lasts two rounds, and then parts are good for nothing.** They pile up at home until there is a workshop.
 7. **It asks for what you do anyway.** You destroy Raiders and press F. Only whom you serve first is a choice, and both get it in the end.
 

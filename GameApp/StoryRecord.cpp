@@ -16,7 +16,8 @@ namespace Game
   namespace
   {
 
-    constexpr std::uint8_t TEXT_VERSION = 3;
+    constexpr std::uint8_t TEXT_VERSION = 4;
+    constexpr std::uint8_t VERSION_WITHOUT_COUNT = 3;   // The first Raider left the caller.
     constexpr std::uint8_t VERSION_WITHOUT_PARTS = 2;   // Nobody could have given any yet.
     constexpr std::uint8_t VERSION_WITHOUT_BREAKER = 1; // The generator was all it took, so whoever started it keeps the light.
     constexpr std::array<std::string_view, PERSON_COUNT> ASKED_NAMES{"askedInes", "askedRenn", "askedSuri", "askedMarrow"};
@@ -40,10 +41,10 @@ namespace Game
 
   std::string WriteStoryText(const Story& _story)
   {
-    std::string text = std::format(
-      "{{\n  \"version\": {},\n  \"power\": {},\n  \"caller\": {},\n  \"lineCount\": {},\n  \"words\": {},\n  \"isCallerShared\": {}",
-      TEXT_VERSION, static_cast<int>(_story.power), static_cast<int>(_story.caller), _story.lineCount, _story.words,
-      static_cast<int>(_story.isCallerShared));
+    std::string text = std::format("{{\n  \"version\": {},\n  \"power\": {},\n  \"caller\": {},\n  \"lineCount\": {},\n  \"words\": {},\n  "
+                                   "\"isCallerShared\": {},\n  \"raiderCount\": {}",
+                                   TEXT_VERSION, static_cast<int>(_story.power), static_cast<int>(_story.caller), _story.lineCount,
+                                   _story.words, static_cast<int>(_story.isCallerShared), _story.raiderCount);
     for (std::size_t i = 0; i < PERSON_COUNT; ++i)
     {
       text += std::format(",\n  \"{}\": {}", ASKED_NAMES[i], _story.asked[i]);
@@ -73,6 +74,14 @@ namespace Game
       }
       story.caller = static_cast<CallerState>(caller);
       story.isCallerShared = version > VERSION_WITHOUT_PARTS && NumberOf(whole, "isCallerShared") != 0;
+      if (version > VERSION_WITHOUT_COUNT)
+      {
+        story.raiderCount = NumberOf(whole, "raiderCount");
+      }
+      else
+      {
+        story.raiderCount = story.caller >= CallerState::Aboard ? RAIDERS_BEFORE_CALLER : std::uint8_t{0};
+      }
       story.lineCount = NumberOf(whole, "lineCount");
       story.words = NumberOf(whole, "words");
       for (std::size_t i = 0; i < PERSON_COUNT; ++i)

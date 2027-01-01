@@ -50,7 +50,7 @@ As it was before the steps, in the order of how much harm it does.
 3. **Whoever it is about speaks first.** Each step has one person who says what is wrong, in plain words, without being clicked on. Asking the others is extra, for who wants more.
 4. **Every step ends with what it means.** You do something, you see it change, and somebody says in one sentence what you now know.
 
-## The start in seven steps
+## The start in eight steps
 
 | | You do | You see and hear | New in this step | Next |
 |---|---|---|---|---|
@@ -60,7 +60,8 @@ As it was before the steps, in the order of how much harm it does.
 | **4. The breaker** | Fetch it, 15 seconds each way | The wreck. The finds are visible, but they stay fastened: *Light first, Commander*. Only the breaker is yellow | The yellow arrow | *Bring the breaker home* |
 | **5. The lamps** | Put it in, and look at four things | Each thing has one person who says what it means. After the fourth they draw the conclusion together | The quarters, and after the first clue the crew and the words | *Look at what they left behind 1 of 4* |
 | **6. The first Raider** | Take a find from the wreck, and fight | Renn says who the Raiders are before you leave. The keys for fighting appear when the first one does | Fighting, finds, the hold | *Fetch something useful from the wreck* |
-| **7. The voice** | Bring the caller home and give it away | The caller comes first. Fitting the ship waits until you open it. Suri plays the first line, and a new question closes the evening | The caller, then fitting the ship, then the coils | *Press H, and put a find on the ship,* then *Ask Ines and Marrow about the coils,* then *Lure a Raider to the wreck, and listen* |
+| **7. Two more** | Put the finds on the ship, and destroy two more Raiders | Something whispers when the first one breaks apart, and only Suri hears it. After the second she is sure | Fitting the ship | *Press H, and put a find on the ship,* then *Back to the wreck. Raiders destroyed 1 of 3* |
+| **8. The voice** | Bring the caller home and give it away | The third Raider leaves it, and now everybody hears it. Suri plays the first line, and a new question closes the evening | The caller, then the coils | *Ask Ines and Marrow about the coils,* then *Lure a Raider to the wreck, and listen* |
 
 **After step 7 everything is open:** the other finds, the errand with the coils, the six lines.
 
@@ -87,7 +88,7 @@ The lines that carry the steps. All of them are in `OutpostCommander/Assets/Text
 | **Renn,** before you go out | *That wreck has things we can use. But there are Raiders out there. They take ships and metal, and they shoot first. Touch it, and one comes to look.* |
 | **Ines,** when finds are in storage | *And what you brought from the wreck is in storage. Nothing of it works there. Press H, and put it on the ship.* |
 | **Suri,** the first line | *That is a Raider, talking. Five words, always the same five. I cannot read them yet.* And when she has the caller: *I need to hear more of them, and they only talk while they feel alone. So it must not notice us. Take something from the wreck, and one comes to look. Fly a little away, stop, and let the ship get cold. Then I listen.* |
-| **The crew,** the caller | *What the Raider left lies on the hangar floor. It is a small black box, and it whispers.* **Ines:** *It is a radio, and not one of ours. The Raiders talk to each other with it. Let us name it the caller.* **Suri:** *So they do talk. Then one of them may say what happened to our forty.* **Ines:** *We have only one, and two of us can use it. You decide.* Then Suri and Renn each say what they would do with it. |
+| **The crew,** the caller | After the first Raider, **Renn:** *One less. But where one comes from there are more, and the next one is stronger. So use what you brought home.* **Suri:** *When it broke apart I heard something, Commander. A whisper, and not one of ours. Then it was gone.* After the second, **Suri:** *There it was again, the same whisper. Something in those Raiders talks, and it breaks when they do. I want one that is whole.* After the third: *What the last Raider left lies on the hangar floor. It is a small black box, and it whispers. Now everybody hears it.* **Ines:** *It is a radio, and not one of ours. The Raiders talk to each other with it. Let us name it the caller.* **Suri:** *So this is what I heard. They do talk, and one of them may say what happened to our forty.* **Ines:** *We have only one, and two of us can use it. You decide.* Then Suri and Renn each say what they would do with it. |
 
 **The question stands at the bottom,** behind *We want to know* and above *We know*. The task stands in a frame above the picture, behind *Your task*. First: *Forty people lived here. Where are they?* After the four clues: *They left here alive. Where to?* After the first line: *What do the Raiders keep saying?* It is also under the goal while you fly.
 
@@ -123,13 +124,11 @@ Stefan played the seven steps on 1 January. His log shows where he got stuck: af
 | A red light on a station that works | It was the lamp on the mast, which blinks every three seconds. It is white now. The right side stays dark, because its rooms have no power yet |
 | Why are the rooms still shut? | The list says what each one needs, and Ines says that it has to wait |
 | Not clear what to do after bringing finds home | Ines says it, the task says it, and the hangar has a button *Put it on the ship* |
-
 | *Bring Suri close to a Raider, cold and still*: what is meant with this? | The task says how to get one: *Take something from the wreck, and a Raider comes*. Then a panel shows the four things that Suri needs (close, still, cold, unseen), what is missing, and how far she is |
 | What is the caller? It goes too quick | The crew says one thing at a time: what lies there, what it does, why it matters for the forty, and only then who wants it |
+| The caller? That is too early in the game | Stefan chose to move it to the third Raider. Rejected: giving it to Suri without a choice, and keeping it where it was with more explanation |
 
 **What we found on the way:** the old task could not be done as it was written. No Raider is out there until you take something from the wreck, and nothing said so.
-
-**Open:** whether the caller comes too early. Stefan has the choice.
 
 ## How we know it works
 

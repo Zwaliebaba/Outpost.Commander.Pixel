@@ -64,6 +64,7 @@ namespace Game
     BringBreaker, // It is on board.
     LookAround,   // All lamps are on, and four things tell what happened.
     FirstRaider,  // Something from the wreck, and whoever comes for it.
+    MoreRaiders,  // One is destroyed. Suri hears something in them, and the last one has it whole.
     GiveCaller,   // It is on board, and only Suri or Renn can have it.
     Open          // From here on the commander decides what comes next.
   };
@@ -71,7 +72,7 @@ namespace Game
   /// The box that Raiders talk with.
   enum class CallerState : std::uint8_t
   {
-    Nowhere, // No Raider has left one yet.
+    Nowhere, // No Raider has left one yet, or it was left behind.
     Floating,
     Aboard,
     WithSuri, // She listens with it.
@@ -90,11 +91,15 @@ namespace Game
   /// How many different lines there are to hear. They always come in the same order.
   inline constexpr std::uint8_t LINE_COUNT = 6;
 
+  /// Which of the Raiders that somebody destroys leaves the caller. They count over all rounds, so nobody has to win the hardest fight.
+  inline constexpr std::uint8_t RAIDERS_BEFORE_CALLER = 3;
+
   /// What one commander knows and has done. It outlives the ship and the round, and nobody else can change it.
   struct Story
   {
     Power power = Power::Dark;
     CallerState caller = CallerState::Nowhere;
+    std::uint8_t raiderCount = 0;                   // How many Raiders are destroyed, up to RAIDERS_BEFORE_CALLER.
     bool isCallerShared = false;                    // Ines laid a line, so whoever did not get it has it too.
     std::uint8_t lineCount = 0;                     // How many lines of the Raiders Suri has written down.
     std::uint8_t words = 0;                         // One bit for each Word.

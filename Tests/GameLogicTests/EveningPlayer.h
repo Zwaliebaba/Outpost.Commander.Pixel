@@ -55,6 +55,10 @@ namespace GameLogicTests
         return GoAndHold(_state, Game::BREAKER_PLACE, Game::WORK_REACH_UNITS, _rocks);
       }
       const bool hasFind = std::ranges::any_of(_state.finds, [](const Game::Find& _f) { return _f.state >= Game::FindState::Carried; });
+      if (story.raiderCount > 0 && story.caller == Game::CallerState::Nowhere)
+      {
+        return BringMore(_state, _rocks);
+      }
       if (story.power == Game::Power::Full && story.caller == Game::CallerState::Nowhere && !hasFind)
       {
         return GoAndHold(_state, Game::FIND_PLACES[0], Game::WORK_REACH_UNITS, _rocks);

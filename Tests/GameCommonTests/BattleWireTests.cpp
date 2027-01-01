@@ -40,6 +40,7 @@ namespace GameCommonTests
       state.workFraction = 0.25F;
       state.story.power = Power::Full;
       state.story.caller = CallerState::Floating;
+      state.story.raiderCount = RAIDERS_BEFORE_CALLER;
       state.story.Learn(Word::LightSwitch);
       state.story.Ask(Person::Renn, Word::LightSwitch);
       state.isDocked = true;
