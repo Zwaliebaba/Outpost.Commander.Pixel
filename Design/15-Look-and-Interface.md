@@ -29,7 +29,7 @@ The game is drawn at 640×360 and enlarged by whole numbers only ([ADR-002](ADR/
 
 Light always comes from the left of the screen and falls to the right. This is a production rule: with sprites rendered in advance, every new light direction doubles the number of sprites. Regions differ in the color and strength of light, never in its direction.
 
-An object behind a large body gets a darker, bluer palette on the same sprite (proposed). This is for the looks only (decided) and changes nothing in play. In shade the green of your own ship almost disappears, so small navigation lights should keep their color in the dark, as the engines do (proposed).
+An object behind a large body gets a darker, bluer palette on the same sprite (proposed). This is for the looks only (decided) and changes nothing in play. Small emissive navigation lights now retain their green color in the dark on the Wren and red on the Raiders. Their secondary position lamps pulse, and the exhaust alternates between small and full flames under thrust.
 
 **Explosions and shots light what is near them** (built). How strong and how far each light reaches is a first guess.
 

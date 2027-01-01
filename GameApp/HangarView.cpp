@@ -248,7 +248,7 @@ namespace Game
     const XMINT2& size = _canvas.PictureSize(TextureId::Wren);
     const XMINT2 topLeft{SHIP.Middle().x - size.x * SCALE / 2, MIDDLE_Y - size.y * SCALE / 2};
     const SpriteRect whole{0, 0, size.x, size.y};
-    _canvas.AddPart(TextureId::Wren, facing, whole, topLeft, SCALE);
+    _canvas.AddPart(TextureId::Wren, ShipAnimationSlice(facing, m_openSeconds, false), whole, topLeft, SCALE);
     for (std::size_t i = 0; i < FIND_COUNT; ++i)
     {
       if (_state.ship.fitted.Has(static_cast<FindKind>(i)))
