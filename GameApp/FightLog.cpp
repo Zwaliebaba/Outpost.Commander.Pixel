@@ -233,9 +233,20 @@ namespace Game
     }
     if (StepOf(now) != StepOf(before))
     {
-      constexpr std::array<std::string_view, 14> STEPS{
-        "arrive", "find the breaker", "bring the breaker home", "see the beds", "the first Raider", "come home", "open", "find the Warren", "take the key",
-        "bring the key home", "read the list", "find the courier", "give the caller away", "with the caller"};
+      constexpr std::array<std::string_view, 14> STEPS{"arrive",
+                                                       "find the breaker",
+                                                       "bring the breaker home",
+                                                       "see the beds",
+                                                       "the first Raider",
+                                                       "come home",
+                                                       "open",
+                                                       "find the Warren",
+                                                       "take the key",
+                                                       "bring the key home",
+                                                       "read the list",
+                                                       "find the courier",
+                                                       "give the caller away",
+                                                       "with the caller"};
       Note(std::format("STEP     {}", STEPS[static_cast<std::size_t>(StepOf(now))]));
     }
     if (now.power != before.power)

@@ -98,7 +98,8 @@ namespace Game
       }
     }
     // Out of one rock may be into the next. Pushed back and forth like that, a ship would go through a gap that it does not fit in.
-    if (isTouching && DepthInRocks(position, _radiusUnits, _rocks) > std::max(SQUEEZE_UNITS, DepthInRocks(XMLoadFloat2(&_before), _radiusUnits, _rocks)))
+    if (isTouching &&
+        DepthInRocks(position, _radiusUnits, _rocks) > std::max(SQUEEZE_UNITS, DepthInRocks(XMLoadFloat2(&_before), _radiusUnits, _rocks)))
     {
       position = XMLoadFloat2(&_before);
       velocity = XMVectorZero();

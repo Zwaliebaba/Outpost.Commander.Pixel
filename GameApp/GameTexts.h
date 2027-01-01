@@ -376,6 +376,7 @@ namespace Game
     TrailWentThere,
     TrailFollowArrow,
     TrailTwoWays,
+    TrailBackThere,
     TrailChoose,
     TrailLeft,
     TrailLeftIs,
@@ -425,7 +426,7 @@ namespace Game
     NoteAdded,
     NoteAddedNoPrediction
   };
-  inline constexpr std::size_t TEXT_COUNT = 368;
+  inline constexpr std::size_t TEXT_COUNT = 369;
 
   /// What is said one after the other. The file says who speaks, and how many lines there are.
   enum class SceneId : std::uint8_t

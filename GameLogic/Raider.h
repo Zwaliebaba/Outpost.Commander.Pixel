@@ -24,7 +24,8 @@ namespace Game
     std::size_t commanderIndex = 0; // Whose ship that is. Only for what the shots follow.
     std::optional<DirectX::XMFLOAT2> helperPosition =
       std::nullopt; // The nearest other Raider that is after nobody yet. Whoever flees goes there.
-    std::optional<DirectX::XMFLOAT2> hidingPlace = std::nullopt; // Somebody wants to see where it hides. It goes there as soon as it is badly hurt.
+    std::optional<DirectX::XMFLOAT2> hidingPlace =
+      std::nullopt; // Somebody wants to see where it hides. It goes there as soon as it is badly hurt.
   };
 
   /// One enemy. A Ram looks for you and charges; a Lurker waits cold behind a rock, comes close, and fires
@@ -218,7 +219,7 @@ namespace Game
     bool m_isClose = false;     // It has come as near as it wants to.
     bool m_hasFled = false;     // Only once.
     bool m_isRunningHome = false;
-    bool m_isSlow = false;      // In aiming, for the first fight of somebody.
+    bool m_isSlow = false; // In aiming, for the first fight of somebody.
     float m_sinceHitSeconds = 1000.0F;
     float m_noticeFraction = 0.0F;
     float m_unseenSeconds = 0.0F; // Since it last saw anybody.

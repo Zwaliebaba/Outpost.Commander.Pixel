@@ -14,6 +14,7 @@ One region, for up to four commanders over a network: a dark station, a wreck wi
 | Levels 1 to 5, six skills, Raiders with levels | [05](05-Levels-and-Skills.md) | Waits to be played |
 | Carry four finds, use three, six finds | [06](06-Finds-and-Fitting.md) | Waits to be played |
 | The first evening at the station, in eight screens | [22](22-Simple-Start.md), [11](11-Station.md) | The two versions before it were not clear. He played this one and asked for four things, which are built and wait to be played |
+| The way to the Warren, left or right, and the key of the stores | [23](23-Where-To.md) | Built. It waits for the separate server program before it goes into `main`, which Stefan chose, and then to be played |
 | Small parts from Raiders, the locker, and the first errand | [11](11-Station.md#the-first-errand), [20](20-Items-and-Trade.md#what-is-built) | Waits to be played |
 | The escape pod that you steer until it jumps home | [08](08-Expeditions-and-Loss.md#when-the-ship-is-destroyed) | Waits to be played |
 | A universe of int64 sectors, with one region in it | [ADR-020](ADR/ADR-020-sectors.md) | Nothing to see: the game plays as before |
@@ -28,7 +29,7 @@ Every step is one playtest. What to look for is in [17-Playing-and-Testing.md](1
 | Step | What | You play to find out |
 |---|---|---|
 | **1. Play what is there** | Seven parts wait for a verdict, and the next steps lean on them | Is it fun beyond a fight? |
-| **2. The Warren** *(question 2 of [part 1](12-Part-1.md#2-who-had-our-card))* | A place that stays, with its own levels, and Raiders that come back. That they [call each other](04-Raiders-and-Tactics.md#choosing-your-fight) is built already. The supply ship that follows you, Captain Vos and Pim, Halden's card, and the ice for the workshop | Do you wait and plan before you press 1? Do you go deeper than you had to? |
+| **2. The Warren** *(question 2 of [part 1](12-Part-1.md#2-who-had-our-card))* | The place itself is built, in a simpler story ([23](23-Where-To.md)). Still to come: its own levels, and Raiders that come back. That they [call each other](04-Raiders-and-Tactics.md#choosing-your-fight) is built already. The supply ship that follows you, Captain Vos and Pim, Halden's card, and the ice for the workshop | Do you wait and plan before you press 1? Do you go deeper than you had to? |
 | **3. More ways** | What levels open, the scanner and salvage skills, the far wreck with three more finds, signals that tell what is there | Do you fit the ship for what you expect? |
 | **4. Together** | Threat by heat, selecting what a friend selected, shield for a friend, short calls, and the lowered veteran ([09](09-Shared-Universe.md#doing-something-for-each-other)) | Does somebody do something for somebody else? |
 | **5. The workshop** | Two or three kinds of parts, and two recipes that want the same one | Do you save a part instead of using it? |

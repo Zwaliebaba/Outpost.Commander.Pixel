@@ -339,6 +339,7 @@ namespace Game
       "trail.wentThere",
       "trail.followArrow",
       "trail.twoWays",
+      "trail.backThere",
       "trail.choose",
       "trail.left",
       "trail.leftIs",
@@ -545,7 +546,8 @@ namespace Game
 
     void TakeFinds(GameTexts& _texts)
     {
-      constexpr std::array<std::string_view, FIND_COUNT> IDS{"scanner", "plate", "shortCannon", "radiator", "deepShield", "afterburner", "heatStore"};
+      constexpr std::array<std::string_view, FIND_COUNT> IDS{"scanner",    "plate",       "shortCannon", "radiator",
+                                                             "deepShield", "afterburner", "heatStore"};
       for (std::size_t i = 0; i < FIND_COUNT; ++i)
       {
         const auto take = [&](std::string_view _what) { return _texts.table.Take(std::format("find.{}.{}", IDS[i], _what)); };

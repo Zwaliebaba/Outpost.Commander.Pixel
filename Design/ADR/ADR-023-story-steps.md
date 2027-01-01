@@ -15,6 +15,7 @@ The start has six steps, and server and client both have to know which one a com
 - **What comes later stays in the code,** behind the steps `GiveCaller` and `WithCaller`. `StoryRun::LeaveCaller` is the only way to them, and nothing calls it but the tests.
 
 - **The first trip is no step.** The step is `Open`, and the box leads as long as no find is at home or on the ship (`IsFirstTrip`). Which abilities are known follows in the same way from the number of Raiders destroyed (`IsKnown` in `AbilityTexts.h`). That only hides an ability from the player: the key works and the server accepts it.
+- **The trail goes on in the same way.** Five steps follow after `Open`, one for each value of `Trail` ([ADR-029](ADR-029-warren.md)), and the box leads until the list in the stores is read.
 - **Only the victory and the pages to read are remembered by the client,** because they are a few seconds of showing and change nothing.
 
 ## Consequences

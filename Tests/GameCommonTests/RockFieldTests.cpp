@@ -5,6 +5,7 @@
 #include "RockField.h"
 #include "Warren.h"
 
+using namespace DirectX;
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
 using namespace Game;
 
@@ -27,8 +28,8 @@ namespace GameCommonTests
     TEST_METHOD(RocksToHideBehindStayWhereRaidersKeepTo)
     {
       const std::vector<Rock> rocks = BuildRockField();
-      constexpr std::array<DirectX::XMFLOAT2, 3> POSTS{{{360.0F, -240.0F}, {-190.0F, 330.0F}, {-420.0F, -300.0F}}};
-      for (const DirectX::XMFLOAT2& post : POSTS)
+      constexpr std::array<XMFLOAT2, 3> POSTS{{{360.0F, -240.0F}, {-190.0F, 330.0F}, {-420.0F, -300.0F}}};
+      for (const XMFLOAT2& post : POSTS)
       {
         const auto isCover = [&](const Rock& _rock)
         { return _rock.radiusUnits > 15.0F && std::hypot(_rock.position.x - post.x, _rock.position.y - post.y) < 170.0F; };
@@ -39,7 +40,7 @@ namespace GameCommonTests
     TEST_METHOD(BothWaysIntoTheWarrenAreFreeAndThereIsNoOther)
     {
       const std::vector<Rock> rocks = BuildRockField();
-      const auto roomAt = [&](const DirectX::XMFLOAT2& _place)
+      const auto roomAt = [&](const XMFLOAT2& _place)
       {
         float room = WARREN_UNITS;
         for (const Rock& rock : rocks)
@@ -56,17 +57,17 @@ namespace GameCommonTests
           for (int step = 0; step <= STEPS; ++step)
           {
             const float part = static_cast<float>(step) / static_cast<float>(STEPS);
-            const DirectX::XMFLOAT2& from = WARREN_WAYS[way][i];
-            const DirectX::XMFLOAT2& to = WARREN_WAYS[way][i + 1];
-            const DirectX::XMFLOAT2 here{std::lerp(from.x, to.x, part), std::lerp(from.y, to.y, part)};
+            const XMFLOAT2& from = WARREN_WAYS[way][i];
+            const XMFLOAT2& to = WARREN_WAYS[way][i + 1];
+            const XMFLOAT2 here{std::lerp(from.x, to.x, part), std::lerp(from.y, to.y, part)};
             Assert::IsTrue(roomAt(here) >= WARREN_WAY_UNITS[way] - 1.0F, std::to_wstring(roomAt(here)).c_str());
           }
         }
       }
       // Whoever flies straight at the key from home or from the sides meets rock, and is not inside it afterwards.
-      for (const DirectX::XMFLOAT2& start : {WarrenPlace(0.0F, -360.0F), WarrenPlace(360.0F, 130.0F), WarrenPlace(0.0F, 400.0F)})
+      for (const XMFLOAT2& start : {WarrenPlace(0.0F, -360.0F), WarrenPlace(360.0F, 130.0F), WarrenPlace(0.0F, 400.0F)})
       {
-        DirectX::XMFLOAT2 here = start;
+        XMFLOAT2 here = start;
         for (int i = 0; i < 2000; ++i)
         {
           const float distance = std::hypot(KEY_PLACE.x - here.x, KEY_PLACE.y - here.y);
@@ -85,11 +86,11 @@ namespace GameCommonTests
       {
         const auto& places = WARREN_WAYS[static_cast<std::size_t>(way)];
         Assert::IsTrue(WarrenPartAt(places[1]) == (way == WarrenWay::Left ? WarrenPart::LeftWay : WarrenPart::RightWay));
-        const DirectX::XMFLOAT2 next = NextOnWay(places[1], {0.0F, 0.0F}); // Home.
+        const XMFLOAT2 next = NextOnWay(places[1], {0.0F, 0.0F}); // Home.
         Assert::IsTrue(std::hypot(next.x - places[0].x, next.y - places[0].y) < 1.0F);
       }
       Assert::IsTrue(WarrenPartAt(KEY_PLACE) == WarrenPart::Hoard && WarrenPartAt({0.0F, 0.0F}) == WarrenPart::Outside);
-      const DirectX::XMFLOAT2 far = NextOnWay({0.0F, 0.0F}, {900.0F, -700.0F}); // Nothing in between.
+      const XMFLOAT2 far = NextOnWay({0.0F, 0.0F}, {900.0F, -700.0F}); // Nothing in between.
       Assert::AreEqual(900.0F, far.x);
     }
   };

@@ -93,8 +93,7 @@ namespace GameLogicTests
       {
         for (const Habit habit : {Habit::Fights, Habit::Slips})
         {
-          const std::vector<Journey> journeys =
-            PlayAll(COUNT, [&](std::uint32_t _i) { return Travel(_i, way, habit, Trail::ListRead); });
+          const std::vector<Journey> journeys = PlayAll(COUNT, [&](std::uint32_t _i) { return Travel(_i, way, habit, Trail::ListRead); });
           for (const Journey& journey : journeys)
           {
             Assert::IsTrue(journey.isOver && journey.hasHeatStore);
@@ -158,7 +157,8 @@ namespace GameLogicTests
       {
         battle.Introduce(battle.Join().value_or(0), {}, SCANNER_HOME, StoryOfTheTrail(trail));
       }
-      battle.Step(std::array<BattleCommand, MAX_COMMANDERS>{BattleCommand{.input = {.thrust = true}, .aimPosition = {}}}); // Any key starts it.
+      battle.Step(
+        std::array<BattleCommand, MAX_COMMANDERS>{BattleCommand{.input = {.thrust = true}, .aimPosition = {}}}); // Any key starts it.
       battle.Step(std::array<BattleCommand, MAX_COMMANDERS>{});
       Assert::IsTrue(battle.Snapshot(0).story.trail == Trail::RaiderGotAway && battle.Snapshot(1).story.trail == Trail::WarrenSeen);
     }

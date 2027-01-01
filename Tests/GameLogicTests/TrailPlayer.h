@@ -35,7 +35,8 @@ namespace GameLogicTests
       // Whoever is stuck between rocks flies back a little, or aside.
       constexpr float STUCK_UNITS_PER_SECOND = 12.0F;
       constexpr float PATIENCE_SECONDS = 1.0F;
-      const bool isStuck = command.input.thrust && std::hypot(_state.ship.flight.velocity.x, _state.ship.flight.velocity.y) < STUCK_UNITS_PER_SECOND;
+      const bool isStuck =
+        command.input.thrust && std::hypot(_state.ship.flight.velocity.x, _state.ship.flight.velocity.y) < STUCK_UNITS_PER_SECOND;
       m_stuckSeconds = isStuck || m_stuckSeconds > PATIENCE_SECONDS ? m_stuckSeconds + Game::TICK_SECONDS : 0.0F;
       if (m_stuckSeconds > PATIENCE_SECONDS)
       {

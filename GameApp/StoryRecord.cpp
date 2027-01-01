@@ -44,12 +44,11 @@ namespace Game
 
   std::string WriteStoryText(const Story& _story)
   {
-    std::string text =
-      std::format("{{\n  \"version\": {},\n  \"power\": {},\n  \"caller\": {},\n  \"lineCount\": {},\n  \"words\": {},\n  "
-                  "\"isCallerShared\": {},\n  \"raiderCount\": {},\n  \"hasReadLog\": {},\n  \"trail\": {}",
-                  TEXT_VERSION, static_cast<int>(_story.power), static_cast<int>(_story.caller), _story.lineCount, _story.words,
-                  static_cast<int>(_story.isCallerShared), _story.raiderCount, static_cast<int>(_story.hasReadLog),
-                  static_cast<int>(_story.trail));
+    std::string text = std::format("{{\n  \"version\": {},\n  \"power\": {},\n  \"caller\": {},\n  \"lineCount\": {},\n  \"words\": {},\n  "
+                                   "\"isCallerShared\": {},\n  \"raiderCount\": {},\n  \"hasReadLog\": {},\n  \"trail\": {}",
+                                   TEXT_VERSION, static_cast<int>(_story.power), static_cast<int>(_story.caller), _story.lineCount,
+                                   _story.words, static_cast<int>(_story.isCallerShared), _story.raiderCount,
+                                   static_cast<int>(_story.hasReadLog), static_cast<int>(_story.trail));
     for (std::size_t i = 0; i < PERSON_COUNT; ++i)
     {
       text += std::format(",\n  \"{}\": {}", ASKED_NAMES[i], _story.asked[i]);

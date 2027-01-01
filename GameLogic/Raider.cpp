@@ -134,7 +134,8 @@ namespace Game
     const bool isBlocked = FindRockBetween(here, XMLoadFloat2(&_goal), _rocks) != nullptr;
     const XMFLOAT2 next = isBlocked ? NextOnWay(m_ship.position, _goal) : _goal;
     // Rocks on both sides would push it back and forth, so along a way it goes straight.
-    const bool isOnWay = WarrenPartAt(m_ship.position) != WarrenPart::Outside && FindRockBetween(here, XMLoadFloat2(&next), _rocks) == nullptr;
+    const bool isOnWay =
+      WarrenPartAt(m_ship.position) != WarrenPart::Outside && FindRockBetween(here, XMLoadFloat2(&next), _rocks) == nullptr;
     return SteerTowards(m_ship, XMLoadFloat2(&next), isOnWay ? std::span<const Rock>{} : _rocks);
   }
 

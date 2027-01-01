@@ -49,7 +49,7 @@ namespace Game
     constexpr float HELPER_UNITS = 450.0F; // So far one that flees goes for help.
 
     constexpr float PATROL_AGAIN_SECONDS = 12.0F; // When both were destroyed, and nobody is left who could show the way.
-    constexpr float MENDS_PER_SECOND = 8.0F;       // In the Warren, whoever got away.
+    constexpr float MENDS_PER_SECOND = 8.0F;      // In the Warren, whoever got away.
     constexpr std::array<RaiderKind, WARREN_WAY_COUNT> GUARD_KINDS{RaiderKind::Ram, RaiderKind::Lurker};
     /// Where each guard waits, and the other end of its round. The Lurker only looks there.
     constexpr std::array<std::array<XMFLOAT2, 2>, WARREN_WAY_COUNT> GUARD_POSTS{{
@@ -500,7 +500,8 @@ namespace Game
     }
     const auto isInFight = [](const Commander& _commander) { return _commander.isPresent && _commander.isSeen; };
     m_withoutPatrolSeconds = isPatrolLeft || std::ranges::any_of(m_commanders, isInFight) ? 0.0F : m_withoutPatrolSeconds + TICK_SECONDS;
-    if (IsReadyForCamp() && std::ranges::any_of(m_commanders, IsTracking) && m_withoutPatrolSeconds > (m_hasPatrol ? PATROL_AGAIN_SECONDS : 0.0F))
+    if (IsReadyForCamp() && std::ranges::any_of(m_commanders, IsTracking) &&
+        m_withoutPatrolSeconds > (m_hasPatrol ? PATROL_AGAIN_SECONDS : 0.0F))
     {
       SendPatrol();
     }
@@ -758,7 +759,8 @@ namespace Game
     {
       StepTrail();
     }
-    while (m_scenario == Scenario::Salvage && !IsAnybodyOnTrail() && m_raiders.size() < RAIDER_COUNT && std::ranges::none_of(m_commanders, hasMore))
+    while (m_scenario == Scenario::Salvage && !IsAnybodyOnTrail() && m_raiders.size() < RAIDER_COUNT &&
+           std::ranges::none_of(m_commanders, hasMore))
     {
       CallRaider(nullptr); // Nothing is left that could call it.
     }

@@ -90,7 +90,7 @@ The third Raider keeps the round open: whoever goes home with two finds has met 
 
 ## Three more finds
 
-**Proposed.** Each place then has three. These numbers come from an earlier simulation at level 5, where differences below 0.2 are noise.
+**The Heat store is built** and lies in the stores of the station ([23](23-Where-To.md#as-built)). With it everything cools 40% slower instead of half as fast, and it wins at most 7 of 100 fights more than an empty ship. **The other two are proposed.** Each place then has three. These numbers come from an earlier simulation at level 5, where differences below 0.2 are noise.
 
 | Place | Find | Gives | Costs | Worth |
 |---|---|---|---|---|
@@ -98,7 +98,7 @@ The third Raider keeps the round open: whoever goes home with two finds has met 
 | **Stern** | **Decoy** | A burst leaves a hot spot behind that Raiders aim at | The burst costs twice as much heat | Not measured |
 | | **Side racks** | Room for two more finds, which take no shield | The speed of four finds, and the stern is full | Nothing in a fight |
 
-The Heat store is a trap for whoever only lets the cannon fire: that wins 3%. Some combinations will matter without being explained. The Heat store keeps you hot enough for a large Vent, and only Vent fills the Deep shield, but both want the spine. Side racks and an empty nose make a freighter that has to run.
+The Heat store does nothing for whoever only lets the cannon fire: that wins 14 of 100 fights one level up, against 16 without it. Some combinations will matter without being explained. The Heat store keeps you hot enough for a large Vent, and only Vent fills the Deep shield, but both want the spine. Side racks and an empty nose make a freighter that has to run.
 
 ## The rules that keep finds and levels apart
 

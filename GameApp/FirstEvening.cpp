@@ -206,7 +206,7 @@ namespace Game
         return FightOf(_state, _fight, SaidByInes(TextId::TrailTwoOfThem, TextId::TrailAttackOne));
       }
       return IsPatrolGone(_state) ? SaidByInes(TextId::TrailNoneLeft, TextId::TrailWaitHere)
-                          : SaidByInes(TextId::TrailShowUs, TextId::TrailFlyToRaiders);
+                                  : SaidByInes(TextId::TrailShowUs, TextId::TrailFlyToRaiders);
     }
 
     /// On the way in. The guard of this way is the only Raider that matters.
@@ -221,8 +221,8 @@ namespace Game
       if (part == WarrenPart::Outside)
       {
         return FightOnTrailOf(_state, _fight,
-                       IsBeforeWarren(_state) ? SaidByInes(TextId::TrailTwoWays, TextId::TrailChoose)
-                                              : SaidByInes(TextId::TrailTwoWays, TextId::TrailFollowArrow));
+                              IsBeforeWarren(_state) ? SaidByInes(TextId::TrailTwoWays, TextId::TrailChoose)
+                                                     : SaidByInes(TextId::TrailBackThere, TextId::TrailFollowArrow));
       }
       const bool isLeft = part == WarrenPart::LeftWay;
       const RaiderKind guard = isLeft ? RaiderKind::Ram : RaiderKind::Lurker;
@@ -236,8 +236,8 @@ namespace Game
         return FightOnTrailOf(_state, _fight, SaidByInes(TextId::TrailIsFree, TextId::TrailFlyToKey));
       }
       return FightOnTrailOf(_state, _fight,
-                     isLeft ? SaidByInes(TextId::TrailInLeft, TextId::TrailFightOrWait)
-                            : SaidByInes(TextId::TrailInRight, TextId::TrailSlowly));
+                            isLeft ? SaidByInes(TextId::TrailInLeft, TextId::TrailFightOrWait)
+                                   : SaidByInes(TextId::TrailInRight, TextId::TrailSlowly));
     }
 
     EveningText WayHomeOf(const BattleSnapshot& _state, const EveningFight& _fight)
@@ -274,8 +274,8 @@ namespace Game
         const bool isFarAbove = raider->level >= _state.ship.progress.level + FAR_ABOVE;
         const TextId meets = holdCount > 0 ? TextId::EveningTripRaider : TextId::EveningRaider;
         return FightOnTrailOf(_state, _fight,
-                       isFarAbove ? SaidByInes(TextId::EveningFarAbove, TextId::EveningFlyHome)
-                                  : SaidByInes(meets, holdCount > 0 ? TextId::EveningAttackOrHome : TextId::EveningAttack));
+                              isFarAbove ? SaidByInes(TextId::EveningFarAbove, TextId::EveningFlyHome)
+                                         : SaidByInes(meets, holdCount > 0 ? TextId::EveningAttackOrHome : TextId::EveningAttack));
       }
       if (holdCount > 0 && isNearHome)
       {

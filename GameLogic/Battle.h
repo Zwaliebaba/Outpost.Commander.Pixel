@@ -196,10 +196,10 @@ namespace Game
     Scenario m_scenario;
     std::optional<std::size_t> m_onlyRaider;
     LevelsAbove m_levelsAbove;
-    bool m_hasPatrol = false;      // The two near home came in this round.
+    bool m_hasPatrol = false; // The two near home came in this round.
     float m_withoutPatrolSeconds = 0.0F;
     std::array<std::optional<std::size_t>, WARREN_WAY_COUNT> m_guards{}; // Which Raider keeps each way. A destroyed one still does.
-    bool m_isFirstEvening = false; // This round began with the Raider that came to the outpost.
+    bool m_isFirstEvening = false;                                       // This round began with the Raider that came to the outpost.
     std::size_t m_round = 0;
     std::uint8_t m_lowestLevel = 1;            // Of the commanders, when this round began.
     std::vector<Raider> m_raiders;             // Those that came so far, always in the same order.

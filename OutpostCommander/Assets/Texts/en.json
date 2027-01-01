@@ -765,12 +765,13 @@
     "takeKey": "Hold F: take the key",
     "haveKey": "Got it. Now out of here, before they count their boxes.",
     "wayOut": "Fly out the way we came",
-    "carryKey": "Halden locked something up, and hid the key well. Let's see what.",
+    "carryKey": "Something at home has a lock, and now we have the key.",
     "stores": "The key fits the stores. They left us one box. How kind. And look: a list.",
     "readList": "Click the list: read it",
     "courier": "A courier left on that last night, and it never came back. Maybe somebody got away!",
     "next": "Next: find that ship     Click: go on",
     "ships": "Ships out",
-    "shipList": "Cargo ship,out 06:10,back 11:45/Tug,out 08:00,back 09:30/Cargo ship,out 13:20,back 18:05/Tug,out 21:15,back 22:40/Courier,out 03:52,"
+    "shipList": "Cargo ship,out 06:10,back 11:45/Tug,out 08:00,back 09:30/Cargo ship,out 13:20,back 18:05/Tug,out 21:15,back 22:40/Courier,out 03:52,",
+    "backThere": "We know where they hide now. Back to those rocks."
   }
 }

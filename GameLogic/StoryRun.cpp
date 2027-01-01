@@ -107,7 +107,7 @@ namespace Game
     {
       if (Work(DOCK_SECONDS))
       {
-        m_story.power = Power::Full; // The breaker goes in at once.
+        m_story.power = Power::Full;                                                           // The breaker goes in at once.
         m_story.trail = m_story.trail == Trail::KeyAboard ? Trail::StoresOpen : m_story.trail; // And Ines runs to the door.
         m_isDocked = true;
         _ship.flight.velocity = {};

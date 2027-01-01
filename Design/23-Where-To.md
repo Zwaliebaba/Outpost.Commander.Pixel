@@ -32,11 +32,38 @@ After the last find Stefan asked: "there is nothing else to do, is that correct?
 | An access card | A key | The card looked like a phone in the first drawing of the start |
 | The supply ship, Captain Vos, Pim, ice, errands | Later, one at a time | Taking away is what made the start clear |
 
-## To settle before it is built
+## As built
 
-- **Letting one go is hard now.** In the simulated fights 95% of the Raiders that flee are destroyed ([04](04-Raiders-and-Tactics.md#choosing-your-fight)), because the attack goes on by itself. That has to be solved and measured first, without changing the way of fighting. One idea, not measured: only in this step, the attack stops by itself when the Raider starts to run.
-- **Whoever destroys it anyway** needs another chance. New Raiders come after a visit to the station, which works but is slow.
-- **The Warren stays when you leave it.** The server knows one region with three Raiders, so this is the largest piece of work.
+The numbers and the new find are ours, and Stefan has not judged them yet.
+
+**Letting one go.** Below 40% of its hull a Raider of the patrol runs for home instead of to a friend. It flies 125 units a second, stops burning, and never turns back. Whoever keeps shooting follows it all the same, and sees the Warren that way. Simulated beginners need 1.5 to 4 seconds to read what Ines says and then press 1:
+
+| Level | The first one that runs gets away | Ends well |
+|---|---|---|
+| 1 | 189 of 200 | All |
+| 3 | 196 of 200 | All |
+| 5 | 139 of 200 | All |
+
+So the attack does not stop by itself. When both of the patrol are destroyed, two others come after 12 seconds, without a visit to the station.
+
+**The Warren** lies 940 units from home, above it on the screen. It is there from the start for everybody, and whoever finds it alone skips the chase. Both ways end at the key. The left one is 170 units wide, the right one 68. A guard that is destroyed stays away until the ship has been in the station.
+
+| Way in | Habit | Damage to shield and hull together, middle value |
+|---|---|---|
+| Both | Fights the guards | 65 to 78% |
+| Both | Slips past them | 21 to 26% |
+
+All 720 simulated journeys brought the key home, in 38 to 77 seconds. Of each group of 60, 0 to 5 lost their ship on the way. **The two ways hardly differ in danger,** so for now the choice is one of taste.
+
+**The key is never lost.** With a destroyed ship it jumps home in the pod.
+
+**The find in the stores** is the [Heat store](06-Finds-and-Fitting.md#three-more-finds). It fits what the right way teaches: who stays cold is not seen. It wins at most 7 of 100 fights more than an empty ship.
+
+## Weak points
+
+- **The screen after the list says "That is the story so far".** The courier has no answer yet, so the next storyboard has to be that.
+- **With friends** the region has only three Raiders. While one of you looks for the Warren no patrol comes, so everybody who still hunted it learns the way at that moment.
+- **Ships no longer squeeze between two rocks** that stand closer together than they are wide. That was needed here, and holds everywhere ([ADR-029](ADR/ADR-029-warren.md)).
 
 ## How we know it works
 

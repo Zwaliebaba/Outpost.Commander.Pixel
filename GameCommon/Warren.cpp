@@ -27,7 +27,8 @@ namespace Game
       {
         const XMVECTOR from = XMLoadFloat2(&way[i]);
         const XMVECTOR along = XMVectorSubtract(XMLoadFloat2(&way[i + 1]), from);
-        const XMVECTOR part = XMVectorSaturate(XMVectorDivide(XMVector2Dot(XMVectorSubtract(place, from), along), XMVector2LengthSq(along)));
+        const XMVECTOR part =
+          XMVectorSaturate(XMVectorDivide(XMVector2Dot(XMVectorSubtract(place, from), along), XMVector2LengthSq(along)));
         const XMVECTOR apart = XMVectorSubtract(XMVectorMultiplyAdd(along, part, from), place);
         nearest = std::min(nearest, XMVectorGetX(XMVector2Length(apart)));
       }
@@ -117,7 +118,8 @@ namespace Game
     {
       return _goal;
     }
-    const auto unitsToEnd = [](const XMFLOAT2& _place, bool _isLeft) { return DistanceBetween(_place, _isLeft ? THROUGH.front() : THROUGH.back()); };
+    const auto unitsToEnd = [](const XMFLOAT2& _place, bool _isLeft)
+    { return DistanceBetween(_place, _isLeft ? THROUGH.front() : THROUGH.back()); };
     if (!isHereIn)
     {
       const float goal = AlongThrough(_goal);

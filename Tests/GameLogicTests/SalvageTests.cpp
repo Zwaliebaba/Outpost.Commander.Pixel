@@ -253,7 +253,7 @@ namespace GameLogicTests
       Assert::IsTrue(shop.StateOf(FindKind::Scanner) == FindState::Stored && shop.ship.fitted.At(FitPlace::Nose) == FindKind::ShortCannon);
       shop.Change(FindKind::ShortCannon); // Again: off.
       Assert::IsFalse(shop.ship.fitted.At(FitPlace::Nose).has_value());
-      shop.GoInside({.input = {}, .changedFind = 200}); // No such find.
+      shop.GoInside({.input = {}, .changedFind = 200});          // No such find.
       Assert::IsTrue(shop.ship.fitted.Has(FindKind::HeatStore)); // It took the place of the deep shield.
     }
 
