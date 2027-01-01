@@ -185,8 +185,11 @@ namespace GameAppTests
       {
         const StoryCommand give = click(StationView::AreaToGive(receiver));
         Assert::IsTrue(give.action == StoryAction::Give && give.person == receiver);
-        Assert::IsTrue(view.HasMoreToSay());
-        static_cast<void>(click(StationView::AreaOf(Room::Stores)));
+        for (std::size_t i = 1; i < GivingScene(receiver).size(); ++i)
+        {
+          Assert::IsTrue(view.HasMoreToSay());
+          static_cast<void>(click(StationView::AreaOf(Room::Stores)));
+        }
         Assert::IsFalse(view.HasMoreToSay());
       }
       state.story.caller = CallerState::WithRenn; // It is gone, and so is what gives it away.
@@ -306,11 +309,11 @@ namespace GameAppTests
       state.finds[0].state = FindState::Stored;
       says("Press H");
       state.finds[0].state = FindState::Fitted;
-      says("near a Raider");
+      says("Lure a Raider");
       state.story.Learn(Word::Coils);
       says("Ask Ines and Marrow");
       state.story.Ask(Person::Ines, Word::Coils);
-      says("near a Raider");
+      says("Lure a Raider");
       state.story.lineCount = LINE_COUNT;
       says("bring home");
     }
@@ -448,6 +451,42 @@ namespace GameAppTests
       Assert::IsTrue(StoryQuest(state).contains("home") && StoryPrompt(state).empty());
       state.scenario = Scenario::FightOnly;
       Assert::IsTrue(StoryQuest(state).empty() && StoryPrompt(state).empty() && StoryCallout(state).empty());
+    }
+
+    TEST_METHOD(ListeningSaysWhatIsMissing)
+    {
+      BattleSnapshot state;
+      state.outcome = Outcome::Fighting;
+      state.story.power = Power::Full;
+      for (std::size_t i = 0; i < THING_COUNT; ++i)
+      {
+        state.story.Learn(static_cast<Word>(i));
+      }
+      state.story.caller = CallerState::WithSuri;
+      state.story.lineCount = 1;
+      Assert::IsTrue(StoryQuest(state).contains("Take something") && !ShowsListening(state));
+      state.contacts[0].state = ContactState::Seen;
+      state.ship.flight.velocity = {60.0F, 0.0F};
+      state.ship.heat = 40.0F;
+      state.isSeen = true;
+      Assert::IsTrue(StoryQuest(state) == "Let Suri listen to the Raider" && ShowsListening(state));
+      const auto countMet = [&state] { return std::ranges::count_if(ListeningConditions(state), &Condition::isMet); };
+      Assert::IsTrue(countMet() == 0);
+      state.hearing = Hearing::Disturbed;
+      Assert::IsTrue(countMet() == 1 && ListeningConditions(state)[1].text.contains("let go of W"));
+      state.ship.flight.velocity = {};
+      state.ship.heat = 0.0F;
+      state.isSeen = false;
+      Assert::IsTrue(countMet() == 4);
+      // In a fight it is in the way.
+      state.contacts[0].noticeFraction = 1.0F;
+      Assert::IsTrue(!ShowsListening(state) && StoryQuest(state).contains("Fight it"));
+      // Later only where there is something to hear.
+      state.contacts[0].noticeFraction = 0.0F;
+      state.story.lineCount = 2;
+      Assert::IsTrue(ShowsListening(state));
+      state.hearing = Hearing::Far;
+      Assert::IsFalse(ShowsListening(state));
     }
   };
 

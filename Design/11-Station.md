@@ -64,7 +64,7 @@ The other words are the fire, the duty list, the caller and the first line. All 
 
 | | What it does | What you do for it |
 |---|---|---|
-| **Suri listens** | She writes down what Raiders say. Each new line makes one more word readable, in every line | Lie cold, unseen and almost still within 350 units of a Raider that is not fighting you, for 3 seconds. From 700 units she says that one is talking, and when you are near enough she says what is wrong when she hears nothing |
+| **Suri listens** | She writes down what Raiders say. Each new line makes one more word readable, in every line | Lie cold, unseen and almost still within 350 units of a Raider that is not fighting you, for 3 seconds. From 700 units she says that one is talking, and when you are near enough a panel shows which of the four is missing |
 | **Renn calls** | One Raider comes to look where you are. The others hear nothing | Select one that you can see or trace and that has not fully noticed you, within 700 units, and press T. Again after 15 seconds |
 
 ![Suri has a line, and the Ram is nearly there](Images/first-evening-listening.png)

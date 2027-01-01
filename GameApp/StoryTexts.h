@@ -3,6 +3,7 @@
 #include "BattleMessages.h"
 #include "Story.h"
 
+#include <array>
 #include <cstddef>
 #include <optional>
 #include <span>
@@ -66,6 +67,17 @@ namespace Game
 
   /// The one line that says what to do next. Empty when the story has nothing to ask at the moment.
   [[nodiscard]] std::string StoryQuest(const BattleSnapshot& _state);
+  /// One thing that has to be so before Suri can hear a Raider. The text says that it is, or what to do about it.
+  struct Condition
+  {
+    std::string_view text;
+    bool isMet = false;
+  };
+  /// Close, still, cold and unseen, in the order in which the commander does it.
+  [[nodiscard]] std::array<Condition, 4> ListeningConditions(const BattleSnapshot& _state) noexcept;
+  /// The first time as soon as a Raider is found, and later only where there is something to hear. Never in a fight.
+  [[nodiscard]] bool ShowsListening(const BattleSnapshot& _state) noexcept;
+
   /// What the key F would do here for the story. Empty when it does nothing.
   [[nodiscard]] std::string_view StoryPrompt(const BattleSnapshot& _state) noexcept;
   /// What the crew says outside. Empty when there is nothing to say.
