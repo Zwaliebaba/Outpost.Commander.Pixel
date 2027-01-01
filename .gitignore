@@ -135,6 +135,8 @@ $tf/
 _ReSharper*/
 *.[Rr]e[Ss]harper
 *.DotSettings.user
+# It names folders on the computer of whoever uses ReSharper. The rules for style are in .clang-format and .clang-tidy.
+*.DotSettings
 
 # TeamCity is a build add-in
 _TeamCity*
