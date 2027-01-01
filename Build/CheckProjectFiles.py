@@ -39,7 +39,7 @@ LIBRARIES = {
     "GameLogic": {"NeuronCore", "NeuronServer", "GameCommon"},
     "GameApp": {"NeuronCore", "NeuronClient", "GameCommon"},
 }
-# The server program has no test library, and nothing of the client (ADR-027).
+# The server program has no test library, and nothing of the client (ADR-028).
 PROGRAMS = {"OutpostServer": {"NeuronCore", "NeuronServer", "GameCommon", "GameLogic"}}
 SPELLINGS = re.compile(
     r"colour|behaviour|neighbour|flavour|harbour|centre(?!d)|grey|cancelled|"

@@ -55,6 +55,8 @@ So the attack does not stop by itself. When both of the patrol are destroyed, tw
 
 All 720 simulated journeys brought the key home, in 38 to 77 seconds. Of each group of 60, 0 to 5 lost their ship on the way. **The two ways hardly differ in danger,** so for now the choice is one of taste.
 
+**On a bad connection** (100 ms, 10 of 100 messages lost) 12 of 12 who slipped past brought the key home, at most 10 seconds after they saw the Warren. That works because the game shows your own ship where it is now. Who flew by the late picture of the server got stuck and lost up to seven ships.
+
 **The key is never lost.** With a destroyed ship it jumps home in the pod.
 
 **The find in the stores** is the [Heat store](06-Finds-and-Fitting.md#three-more-finds). It fits what the right way teaches: who stays cold is not seen. It wins at most 7 of 100 fights more than an empty ship.
@@ -63,7 +65,7 @@ All 720 simulated journeys brought the key home, in 38 to 77 seconds. Of each gr
 
 - **The screen after the list says "That is the story so far".** The courier has no answer yet, so the next storyboard has to be that.
 - **With friends** the region has only three Raiders. While one of you looks for the Warren no patrol comes, so everybody who still hunted it learns the way at that moment.
-- **Ships no longer squeeze between two rocks** that stand closer together than they are wide. That was needed here, and holds everywhere ([ADR-029](ADR/ADR-029-warren.md)).
+- **Ships no longer squeeze between two rocks** that stand closer together than they are wide. That was needed here, and holds everywhere ([ADR-030](ADR/ADR-030-warren.md)).
 
 ## How we know it works
 

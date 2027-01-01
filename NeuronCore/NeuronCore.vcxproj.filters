@@ -61,6 +61,12 @@
     <ClCompile Include="QuicLink.cpp">
       <Filter>Network</Filter>
     </ClCompile>
+    <ClInclude Include="MessageFrames.h">
+      <Filter>Network</Filter>
+    </ClInclude>
+    <ClCompile Include="MessageFrames.cpp">
+      <Filter>Network</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="BinaryFile.h">

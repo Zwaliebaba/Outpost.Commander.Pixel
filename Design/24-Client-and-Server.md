@@ -7,7 +7,7 @@ Status: 1 January 2027. Stefan asked how client and server are going to be manag
 - **The rules are on the right side already.** The server decides the flying, the fight, the Raiders, the story and the finds. The client sends keys and draws.
 - **The memory is on the wrong side.** How far a commander has come is in two files on the player's own computer, and the server believes what the client says about it.
 - **The server was only a part of the game.** Since 1 January 2027 there is also a program of its own. Without it, the server runs inside your own copy, and with friends it runs inside the copy of whoever pressed F2.
-- **Everything between two computers goes over QUIC, and all of it as datagrams.** QUIC also has reliable streams, and we use none. Alone nothing goes over a network: the same messages are handed over inside the program.
+- **Everything between two computers goes over QUIC.** Keys and pictures are datagrams, which may get lost. Who you are, what you own and what you do in the station go over a reliable stream beside them, since 1 January 2027. Alone nothing goes over a network: the same messages are handed over inside the program.
 
 So the work is not to move the rules. It is to give the server a program, a memory, and a way to know who is talking.
 
@@ -24,7 +24,7 @@ flowchart LR
   subgraph two["OutpostCommander.exe, of a friend"]
     C2["Client"] --- F2[("commander.json, story.json")]
   end
-  C2 <-->|"QUIC datagrams, UDP 27437"| S
+  C2 <-->|"QUIC, UDP 27437"| S
 ```
 
 ### Who decides what
@@ -63,17 +63,16 @@ flowchart LR
 
 | | Message | How often | How large |
 |---|---|---|---|
-| To the server | Keys: every command that is not confirmed yet, at most 64 | 60 times a second | 7 bytes, and 14 for each command |
-| | Introduction: level, skills, finds, parts, story | 10 times a second, until it is confirmed | 53 bytes |
-| To the client | One whole picture | 40 times a second | 444 bytes alone in an empty place. 641 with three friends, parts afloat and three attacks, before any shot. At most 1,100 |
+| To the server | Keys: every command that is not confirmed yet, at most 64 | 60 times a second | 7 bytes, and 12 for each command |
+| | *Stream:* hello, with level, skills, finds, parts and story | Once | 53 bytes |
+| | *Stream:* a deed in the station | When it is done | 10 bytes |
+| To the client | One picture | 40 times a second | 341 bytes alone in an empty place. 538 with three friends, parts afloat and three attacks, before any shot. At most 1,100 |
+| | *Stream:* the answer to the hello | Once | 12 bytes |
+| | *Stream:* the record: finds, parts, story, practice | When it changes | 119 bytes |
 
-Measured on 1 January 2027 with the code of `main`, without what QUIC and UDP add.
+Measured on 1 January 2027, without what QUIC and UDP add. How the stream works is in [ADR-029](ADR/ADR-029-reliable-stream.md).
 
-**Datagrams are right for a fight.** A lost picture is overtaken by the next one 25 milliseconds later, and sending it again would only bring old news. What has to arrive is kept alive by repeating it. That works, and it has three limits:
-
-- **Everything is in every picture,** so each new piece of the story makes all pictures larger for everybody, and 1,100 bytes is the end.
-- **A press can get lost.** When nothing arrives for more than about half a second, the oldest commands are no longer repeated. In a fight that is a missed shot. In a trade it would be a find.
-- **A wrong version is silence.** Client and server that do not match drop each other's messages, and the screen only says that it is connecting.
+**Datagrams are right for a fight.** A lost picture is overtaken by the next one 25 milliseconds later, and sending it again would only bring old news. Until there was a stream, everything else went that way too. That had three limits: each new piece of the story made all pictures larger, a press in the station could get lost, and two versions of the game were silent to each other.
 
 ## The plan
 
@@ -104,18 +103,18 @@ flowchart LR
 
 ### What goes where
 
-| Datagram, as now | Reliable stream, new |
+| Datagram | Reliable stream (built) |
 |---|---|
-| Keys for flying and fighting | Version, who you are, and the answer: welcome, full, or another version |
-| Pictures of ships, Raiders, shots and attacks | Your commander when you arrive, and after each change: finds, parts, story, practice |
-| Level, skill points and what is fitted, because the client needs them to calculate your ship ahead | What you do in the station: fit, give, pay. Each with a number, so nothing happens twice |
-| | Later: names, short calls, selling, trading, and the address of the next server |
+| Keys for flying and fighting | Version, how far you are, and the answer: welcome, full, or another version |
+| Pictures of ships, Raiders, shots and attacks | The record of your commander, when you arrive and after each change: finds, parts, story, practice |
+| Level, skill points and what is fitted, because the client needs them to calculate your ship ahead | What you do in the station: fit, give, pay |
+| | Later: who you are, names, short calls, selling, trading, and the address of the next server |
 
 **Why not everything over a stream:** one lost packet holds up everything behind it in the same stream. That is right for a trade, and wrong for a fight.
 
-**It hardly saves traffic.** What moves out is about 105 of the 444 bytes. The reasons are the three limits above.
+**It saves about a fifth of the traffic.** That was not the reason. The three limits above were.
 
-**Its price is a new kind of mistake.** Today one picture is always complete and agrees with itself. With two channels a picture can arrive before the news that a find was fitted. So each picture says which version of the commander it belongs to, and the client waits for the matching one. Without that number I would not build it.
+**Its price is a new kind of mistake.** A picture can arrive before the news that a find was fitted. So each picture says which record it belongs to, and the client waits for the matching one.
 
 ### Playing alone
 
@@ -132,13 +131,13 @@ Each step is useful without the next one, and the game keeps working after each.
 | Step | What | What it buys | Done when |
 |---|---|---|---|
 | **1. A program of its own** (built) | `OutpostServer.exe`. It runs on your own computer. F2 stays for now | The fight no longer depends on somebody's screen, and we measure what a real server costs | Simulated players fly over the real network, and 99 of 100 ticks are on time ([measured](ADR/ADR-028-server-program.md#measured)) |
-| **2. The stream** | The right half of the table above | New parts of the story no longer make every picture larger, a wrong version says so, and nothing that matters gets lost | The story is played from start to end with 10 of 100 messages lost, and nothing is missing or doubled |
+| **2. The stream** (built) | The right half of the table above | New parts of the story no longer make every picture larger, a wrong version says so, and nothing that matters gets lost | The story is played from start to end with 10 of 100 messages lost, and nothing is missing or doubled |
 | **3. A server you can trust** | The client checks the certificate | Nobody can pose as the server. **Without this step a key or a password may not be sent** | A test server with a wrong certificate is refused |
 | **4. A server that remembers** | Storage, and a secret key for each installation of the game | The large hole is closed, with no sign-in and no personal data | The server is switched off in the middle of a fight, and nobody loses more than a minute |
 | **5. Accounts** | Signing in with a Microsoft account, and names | Your commander on a second computer, and somebody to ban | Before strangers play |
 | **Then** | Two regions, the crowd, the frontier | | [19](19-Servers.md#in-which-order), from step 3 |
 
-**Steps 1 and 2 come before the part of the story that is finished now** (decided). Each part adds fields to the introduction, the picture and the two files. What is added before step 2 has to move later. **Steps 3 and 4 wait until somebody outside your home plays,** because from then on a server has to run somewhere and costs money every month. Until step 3 is there, a server stays on your own network.
+**Steps 1 and 2 come before the part of the story that is finished now** (decided). Each part adds fields to the introduction, the picture and the two files. What is added before step 2 has to move later. **The first server runs on Stefan's own PC** (decided). It is free and quick to test, and others can only play while that PC is on and can be reached. **Steps 3 and 4 wait until somebody outside your home plays,** because from then on a server has to run somewhere and costs money every month. Until step 3 is there, a server stays on your own network.
 
 ### What steps 3 and 4 take
 
@@ -149,9 +148,9 @@ Each step is useful without the next one, and the game keeps working after each.
 
 ### The next part of the story
 
-**It needs no change for the two programs,** and waits for steps 1 and 2. Read on the branch on 1 January 2027: the server decides every step of it, from the Raider that gets away to the list on the wall, and the client only remembers which page is open. A server program takes it along without a change. The largest picture grows from 641 to 671 bytes before shots.
+**It needs no change for the two programs,** and waits for steps 1 and 2. Read on the branch on 1 January 2027: the server decides every step of it, from the Raider that gets away to the list on the wall, and the client only remembers which page is open. A server program takes it along without a change. What it has to remember goes into the record, and no longer into the picture.
 
-**What it shows is that one region is getting too small for two stories.** There are three places for Raiders in the whole region. When you look for the hiding place, the patrol stops for your friend as well, and whoever still hunted it is told the way. A friend who is still in the first evening keeps the patrol away from you. Alone nobody notices. This is open.
+**What it shows is that one region is getting too small for two stories.** How Raiders are shared when more commanders fly there is decided later (Stefan, 1 January 2027). There are three places for Raiders in the whole region. When you look for the hiding place, the patrol stops for your friend as well, and whoever still hunted it is told the way. A friend who is still in the first evening keeps the patrol away from you. Alone nobody notices.
 
 **What every new part has to keep to, from now on:**
 
@@ -163,9 +162,9 @@ Each step is useful without the next one, and the game keeps working after each.
 ## Weak points of this plan
 
 - **Nothing of it makes the game more fun,** and steps 1 and 2 change nothing that you can see. Two builds without a playtest is a lot for a hobby.
-- **The delay has never been judged by a person.** Everything here assumes that the fight feels good at 50 to 100 milliseconds. If it does not, the fight has to change, and a better server does not help. Trying F6 once is cheaper than any step above, and should come first.
+- **The delay was judged by one person, once.** Stefan tried a fight with 100 milliseconds added, and it still feels good. Above that nobody knows, and a player on another continent has more.
 - **When the server is down, nobody plays,** not even alone. That is the price of the second decision.
 - **Until step 4 there are two ways to play.** They share all rules and messages, but a mistake in the real network does not show up when you play alone.
 - **Four commanders is the limit of the one region,** and a fifth is turned away. The crowd of the decision needs the work in [19](19-Servers.md#what-a-crowd-costs).
 - **A key on a computer can be stolen like a password,** by any program that runs as you. For a game without money that is acceptable. With trading it is not, so step 5 comes before trading.
-- **Who runs the server** when it is no longer your own computer, updates Windows on it, and restores a backup, is not answered. It is a job that does not end.
+- **Who runs the server** when it is no longer Stefan's own computer, updates Windows on it, and restores a backup, is not answered. It is a job that does not end.

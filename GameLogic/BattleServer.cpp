@@ -2,8 +2,6 @@
 
 #include "BattleServer.h"
 
-#include "BattleWire.h"
-
 namespace Game
 {
 
@@ -20,9 +18,7 @@ namespace Game
       _command.drop = false;
       _command.restart = false;
       _command.pressedAbility = Ability::None;
-      _command.changedFind = NO_FIND;
       _command.callsRaider = false;
-      _command.story = {};
     }
 
   } // namespace
@@ -30,40 +26,85 @@ namespace Game
   BattleServer::BattleServer(Scenario _scenario, const Sector& _sector)
     : m_scenario(_scenario),
       m_sector(_sector),
-      m_battle(_scenario, std::nullopt, Battle::ROUND_LEVELS, _sector)
+      m_battle(_scenario, std::nullopt, Battle::ROUND_LEVELS, _sector),
+      m_rocks(MarkOf(BuildRockField()))
   {
   }
 
   void BattleServer::Add(std::unique_ptr<Neuron::Link> _link)
   {
-    const std::optional<std::size_t> index = m_battle.Join();
+    constexpr std::size_t MAX_VISITORS = 32; // More at once are not players.
+    if (m_visitors.size() < MAX_VISITORS)
+    {
+      m_visitors.push_back({.link = std::move(_link)});
+    }
+  }
+
+  bool BattleServer::HasRoom() const noexcept
+  {
+    const auto comingCount = std::ranges::count(m_visitors, false, &Visitor::isRefused);
+    return m_seats.size() + static_cast<std::size_t>(comingCount) < MAX_COMMANDERS;
+  }
+
+  void BattleServer::Welcome(std::unique_ptr<Neuron::Link> _link, std::size_t _index, const Hello& _hello)
+  {
+    _link->SendSurely(WriteAnswer({.answer = Answer::Welcome, .rocks = m_rocks}));
+    Seat seat;
+    seat.link = std::move(_link);
+    seat.index = _index;
+    if (IsPossible(_hello.progress) && IsPossible(_hello.belongings) && IsPossible(_hello.story)) // Otherwise they are a new commander.
+    {
+      m_battle.Introduce(seat.index, _hello.progress, _hello.belongings, _hello.story);
+    }
+    m_seats.push_back(std::move(seat));
+  }
+
+  bool BattleServer::IsStillVisiting(Visitor& _visitor)
+  {
+    constexpr std::uint32_t LONGEST_SILENCE_TICKS = 10 * TICKS_PER_SECOND;
+    constexpr std::uint32_t GOODBYE_TICKS = 3 * TICKS_PER_SECOND; // Closing at once would throw the answer away.
+    ++_visitor.waitedTicks;
+    if (!_visitor.link->IsOpen() || _visitor.waitedTicks > (_visitor.isRefused ? GOODBYE_TICKS : LONGEST_SILENCE_TICKS))
+    {
+      return false;
+    }
+    std::vector<std::byte> message;
+    if (_visitor.isRefused || !_visitor.link->ReceiveSure(message))
+    {
+      return true;
+    }
+    Hello hello;
+    if (!ReadHello(message, hello))
+    {
+      return false;
+    }
+    const std::optional<std::size_t> index = hello.isSameVersion ? m_battle.Join() : std::nullopt;
     if (index.has_value())
     {
-      Seat seat;
-      seat.link = std::move(_link);
-      seat.index = *index;
-      m_seats.push_back(std::move(seat));
+      Welcome(std::move(_visitor.link), *index, hello);
+      return false;
     }
+    _visitor.link->SendSurely(WriteAnswer({.answer = hello.isSameVersion ? Answer::Full : Answer::OtherVersion, .rocks = m_rocks}));
+    _visitor.isRefused = true;
+    _visitor.waitedTicks = 0;
+    return true;
   }
 
   void BattleServer::Listen(Seat& _seat)
   {
+    constexpr std::size_t MAX_WAITING_DEEDS = 64; // Nobody presses that much ahead.
     std::vector<std::byte> message;
+    while (_seat.link->ReceiveSure(message))
+    {
+      Deed deed;
+      if (ReadDeed(message, deed) && _seat.deeds.size() < MAX_WAITING_DEEDS)
+      {
+        _seat.deeds.push_back(deed);
+      }
+    }
     CommandPacket packet;
     while (_seat.link->Receive(message))
     {
-      Progress progress;
-      Belongings belongings;
-      Story story;
-      if (!_seat.isIntroduced && _seat.lastArrived == 0 && ReadIntroduction(message, progress, belongings, story))
-      {
-        _seat.isIntroduced = true;
-        if (IsPossible(progress) && IsPossible(belongings) && IsPossible(story)) // Otherwise they go on as a new commander.
-        {
-          m_battle.Introduce(_seat.index, progress, belongings, story);
-        }
-        continue;
-      }
       if (!ReadCommands(message, packet))
       {
         continue;
@@ -111,11 +152,35 @@ namespace Game
       next.restart = next.restart || skipped.restart;
       next.fire = next.fire || skipped.fire;
       next.callsRaider = next.callsRaider || skipped.callsRaider;
-      next.story = next.story.action != StoryAction::None ? next.story : skipped.story;
       next.pressedAbility = next.pressedAbility != Ability::None ? next.pressedAbility : skipped.pressedAbility;
-      next.changedFind = next.changedFind != NO_FIND ? next.changedFind : skipped.changedFind;
     }
     _seat.fewestWaiting = _seat.waiting.size();
+  }
+
+  void BattleServer::DoNextDeed(Seat& _seat, BattleCommand& _command)
+  {
+    if (!_seat.deeds.empty() && _seat.deeds.front().command <= _seat.lastPlayed)
+    {
+      _command.changedFind = _seat.deeds.front().changedFind;
+      _command.story = _seat.deeds.front().story;
+      _seat.deeds.erase(_seat.deeds.begin());
+    }
+  }
+
+  void BattleServer::Tell(Seat& _seat)
+  {
+    constexpr std::uint32_t TICKS_BETWEEN_PRACTICE = TICKS_PER_SECOND / 2; // Every hit changes it, and it is only looked at.
+    const BattleSnapshot snapshot = m_battle.Snapshot(_seat.index);
+    RecordPacket record = RecordOf(snapshot, _seat.record.number);
+    const bool isNew = record.number == 0 || !AreSameButForPractice(record, _seat.record);
+    if (isNew || (m_tick - _seat.sentTick >= TICKS_BETWEEN_PRACTICE && !HaveSamePractice(record, _seat.record)))
+    {
+      record.number += isNew ? 1U : 0U;
+      _seat.link->SendSurely(WriteRecord(record));
+      _seat.record = record;
+      _seat.sentTick = m_tick;
+    }
+    _seat.link->Send(WriteSnapshot({.tick = m_tick, .lastCommand = _seat.lastPlayed, .recordNumber = record.number, .snapshot = snapshot}));
   }
 
   void BattleServer::Step()
@@ -135,6 +200,7 @@ namespace Game
       // A server goes on when the last one leaves. Who comes next must not find the Raiders and the round of somebody else.
       m_battle = Battle(m_scenario, std::nullopt, Battle::ROUND_LEVELS, m_sector);
     }
+    std::erase_if(m_visitors, [this](Visitor& _visitor) { return !IsStillVisiting(_visitor); });
     ++m_tick;
     std::array<BattleCommand, MAX_COMMANDERS> commands{};
     for (Seat& seat : m_seats)
@@ -146,14 +212,14 @@ namespace Game
         ShortenQueue(seat);
       }
       commands[seat.index] = NextCommand(seat);
+      DoNextDeed(seat, commands[seat.index]);
     }
     m_battle.Step(commands);
     if (m_tick % TICKS_PER_SNAPSHOT == 0)
     {
       for (Seat& seat : m_seats)
       {
-        seat.link->Send(WriteSnapshot(
-          {.tick = m_tick, .lastCommand = seat.lastPlayed, .isIntroduced = seat.isIntroduced, .snapshot = m_battle.Snapshot(seat.index)}));
+        Tell(seat);
       }
     }
   }

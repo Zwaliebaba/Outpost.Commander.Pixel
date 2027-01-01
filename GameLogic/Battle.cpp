@@ -544,10 +544,6 @@ namespace Game
     }
     if (isInside)
     {
-      if (commander.story.Known().trail >= Trail::ListRead)
-      {
-        commander.salvage.FindInStores();
-      }
       commander.salvage.StepInHangar(ship, _command);
     }
     else if (commander.salvage.Step(ship, _command, m_rocks, StepOf(commander.story.Known()) >= StoryStep::Open) ==
@@ -597,6 +593,10 @@ namespace Game
       return;
     }
     commander.story.Step(commander.ship, _command, commander.salvage.WorkFraction() > 0.0F, commander.salvage.OwnsAny());
+    if (commander.story.IsDocked() && commander.story.Known().trail >= Trail::ListRead)
+    {
+      commander.salvage.FindInStores(); // In the same tick as the list, so that nobody hears of one without the other.
+    }
 
     // Raiders talk as long as they feel alone, and only a ship that lies cold and still can hear them.
     const XMVECTOR here = XMLoadFloat2(&commander.ship.flight.position);

@@ -641,6 +641,8 @@
     "otherServer": "On another server",
     "connecting": "Connecting",
     "noConnection": "No connection. F1 to play alone, F3 to join again",
+    "full": "That server is full. F1 to play alone, F3 to join again",
+    "otherVersion": "That server has another version of the game. F1 to play alone",
     "answer": "Answer after {milliseconds} ms",
     "added": "Added: {milliseconds} ms, {percent} of 100 lost",
     "addedNoPrediction": "Added: {milliseconds} ms, {percent} of 100 lost, no prediction"

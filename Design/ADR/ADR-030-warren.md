@@ -1,4 +1,4 @@
-# ADR-029: The Warren, its guards and the trail to it
+# ADR-030: The Warren, its guards and the trail to it
 
 1 January 2027. Accepted by Claude while building [23-Where-To.md](../23-Where-To.md), not confirmed by Stefan.
 
@@ -13,7 +13,7 @@ The story needs a place that stays, with two ways in, two guards, and a Raider t
 - **A ship that does not fit between two rocks stays where it was.** `PushOutOfRocks` used to push it out of one rock into the next, and after some pushes it was through. Now it gets the place before the step as well. `ShoveTo` does the same for ships that push each other. Gaps elsewhere in the field are at least 34 units wide, so fights there are the same as before.
 - **`NextOnWay` leads along the four points of a way.** Raiders that run home use it, and so does the simulated player in the tests. There is no search for a path.
 - **The guards use the three places for Raiders that exist** (`RAIDER_COUNT`). A Raider that runs home becomes the guard of its way, and a free place gets the other guard, but only when nobody is near. So the messages keep their size.
-- **The story grows by one number.** `Trail` only goes up, and `StepOf` adds it to `Open`. `story.json` is at version 6, and the messages at version 20.
+- **The story grows by one number.** `Trail` only goes up, and `StepOf` adds it to `Open`. `story.json` is at version 6, and the messages are at version 22. The trail travels in the record, and not with every picture ([ADR-029](ADR-029-reliable-stream.md)).
 
 ## Consequences
 

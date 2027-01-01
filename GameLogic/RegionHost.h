@@ -19,7 +19,7 @@ namespace Game
   public:
     explicit RegionHost(std::size_t _regionCount = 1, Scenario _scenario = Scenario::Salvage);
 
-    /// Lets somebody into the first region with a free place. Returns false when there is none, and then the connection is closed.
+    /// Sends somebody to the first region with a free place. Returns false when there is none, and then the last region tells them.
     bool Add(std::unique_ptr<Neuron::Link> _link);
     /// Plays one tick everywhere.
     void Step();

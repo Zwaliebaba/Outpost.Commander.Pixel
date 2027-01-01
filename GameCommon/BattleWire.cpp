@@ -5,25 +5,29 @@
 #include "ByteStream.h"
 #include "Link.h"
 
+using namespace DirectX;
+
 namespace Game
 {
 
-  using DirectX::XMFLOAT2;
   using Neuron::ByteReader;
   using Neuron::ByteWriter;
 
   namespace
   {
 
-    // A change in anything below needs a new version. Two versions do not understand each other, and say so by staying silent.
-    constexpr std::uint8_t VERSION = 20;
+    // A change in anything below needs a new version. Two versions understand of each other only the first two bytes, and the answer.
+    constexpr std::uint8_t VERSION = 22;
 
     enum class MessageKind : std::uint8_t
     {
       None,
       Commands,
       Snapshot,
-      Introduction
+      Hello,  // This number and the next one stay as they are in every version.
+      Answer, // The byte after the header is an Answer, also in every version.
+      Deed,
+      Record
     };
 
     constexpr float STEPS_PER_UNIT = 32.0F; // For what is only drawn: a thirty-second of a pixel.
@@ -116,13 +120,6 @@ namespace Game
       WritePair(_writer, _command.aimPosition);
       _writer.Write(_command.targetIndex);
       _writer.Write(_command.pressedAbility);
-      _writer.Write(_command.changedFind);
-      _writer.Write(_command.story.action);
-      if (_command.story.action != StoryAction::None)
-      {
-        _writer.Write(_command.story.person);
-        _writer.Write(_command.story.word);
-      }
     }
 
     BattleCommand ReadCommand(ByteReader& _reader) noexcept
@@ -145,13 +142,6 @@ namespace Game
       command.aimPosition = ReadPair(_reader);
       command.targetIndex = _reader.Read<std::uint8_t>();
       command.pressedAbility = _reader.ReadUpTo(Ability::Jam);
-      command.changedFind = _reader.Read<std::uint8_t>();
-      command.story.action = _reader.ReadUpTo(StoryAction::Pay);
-      if (command.story.action != StoryAction::None)
-      {
-        command.story.person = _reader.ReadUpTo(Person::Marrow);
-        command.story.word = _reader.ReadUpTo(Word::Still);
-      }
       return command;
     }
 
@@ -253,7 +243,11 @@ namespace Game
       _writer.Write(_ship.abilities.aimPoints);
       _writer.Write(_ship.abilities.queued);
       _writer.Write(_ship.abilities.last);
-      WriteProgress(_writer, _ship.progress);
+      _writer.Write(_ship.progress.level); // The client calculates with these. The rest of the progress is in the record.
+      for (const SkillProgress& skill : _ship.progress.skills)
+      {
+        _writer.Write(skill.points);
+      }
     }
 
     CombatShip ReadShip(ByteReader& _reader) noexcept
@@ -278,7 +272,11 @@ namespace Game
       ship.abilities.aimPoints = _reader.Read<std::uint8_t>();
       ship.abilities.queued = _reader.ReadUpTo(Ability::Jam);
       ship.abilities.last = _reader.ReadUpTo(Ability::Jam);
-      ship.progress = ReadProgress(_reader);
+      ship.progress.level = _reader.Read<std::uint8_t>();
+      for (SkillProgress& skill : ship.progress.skills)
+      {
+        skill.points = _reader.Read<std::uint8_t>();
+      }
       return ship;
     }
 
@@ -409,10 +407,70 @@ namespace Game
 
   } // namespace
 
-  std::vector<std::byte> WriteIntroduction(const Progress& _progress, const Belongings& _belongings, const Story& _story)
+  RockMark MarkOf(std::span<const Rock> _rocks) noexcept
+  {
+    RockMark mark{.count = static_cast<std::uint8_t>(_rocks.size()), .sum = {}};
+    for (const Rock& rock : _rocks)
+    {
+      XMStoreFloat2(&mark.sum, XMVectorAdd(XMLoadFloat2(&mark.sum), XMLoadFloat2(&rock.position)));
+    }
+    return mark;
+  }
+
+  bool AreSame(const RockMark& _a, const RockMark& _b) noexcept
+  {
+    constexpr float ROUNDING_UNITS = 1.0F;
+    return _a.count == _b.count && std::abs(_a.sum.x - _b.sum.x) < ROUNDING_UNITS && std::abs(_a.sum.y - _b.sum.y) < ROUNDING_UNITS;
+  }
+
+  bool HasDeed(const BattleCommand& _command) noexcept
+  {
+    return _command.changedFind != NO_FIND || _command.story.action != StoryAction::None;
+  }
+
+  RecordPacket RecordOf(const BattleSnapshot& _snapshot, std::uint32_t _number)
+  {
+    return {.number = _number,
+            .progress = _snapshot.ship.progress,
+            .finds = _snapshot.finds,
+            .hangarVisits = _snapshot.hangarVisits,
+            .locker = _snapshot.locker,
+            .storedParts = _snapshot.storedParts,
+            .story = _snapshot.story};
+  }
+
+  void PutInto(BattleSnapshot& _snapshot, const RecordPacket& _record) noexcept
+  {
+    _snapshot.ship.progress = _record.progress;
+    _snapshot.finds = _record.finds;
+    _snapshot.hangarVisits = _record.hangarVisits;
+    _snapshot.locker = _record.locker;
+    _snapshot.storedParts = _record.storedParts;
+    _snapshot.story = _record.story;
+  }
+
+  bool AreSameButForPractice(const RecordPacket& _a, const RecordPacket& _b) noexcept
+  {
+    const auto isSameFind = [](const Find& _one, const Find& _other)
+    {
+      return _one.state == _other.state && _one.holdOrder == _other.holdOrder && _one.position.x == _other.position.x &&
+             _one.position.y == _other.position.y;
+    };
+    return _a.progress.level == _b.progress.level &&
+           std::ranges::equal(_a.progress.skills, _b.progress.skills, {}, &SkillProgress::points, &SkillProgress::points) &&
+           std::ranges::equal(_a.finds, _b.finds, isSameFind) && _a.hangarVisits == _b.hangarVisits && _a.locker == _b.locker &&
+           _a.storedParts == _b.storedParts && _a.story == _b.story;
+  }
+
+  bool HaveSamePractice(const RecordPacket& _a, const RecordPacket& _b) noexcept
+  {
+    return _a.progress == _b.progress;
+  }
+
+  std::vector<std::byte> WriteHello(const Progress& _progress, const Belongings& _belongings, const Story& _story)
   {
     ByteWriter writer;
-    WriteHeader(writer, MessageKind::Introduction);
+    WriteHeader(writer, MessageKind::Hello);
     WriteProgress(writer, _progress);
     writer.Write(_belongings.stored.Bits());
     writer.Write(_belongings.fitted.Bits());
@@ -421,18 +479,122 @@ namespace Game
     return {writer.Bytes().begin(), writer.Bytes().end()};
   }
 
-  bool ReadIntroduction(std::span<const std::byte> _bytes, Progress& _progress, Belongings& _belongings, Story& _story)
+  bool ReadHello(std::span<const std::byte> _bytes, Hello& _hello)
   {
     ByteReader reader(_bytes);
-    if (!ReadHeader(reader, MessageKind::Introduction))
+    const auto version = reader.Read<std::uint8_t>();
+    if (reader.Read<MessageKind>() != MessageKind::Hello || reader.IsBroken())
     {
       return false;
     }
-    _progress = ReadProgress(reader);
-    _belongings.stored = FindSet::FromBits(reader.Read<std::uint8_t>());
-    _belongings.fitted = FindSet::FromBits(reader.Read<std::uint8_t>());
-    _belongings.parts = ReadParts(reader);
-    _story = ReadStory(reader);
+    _hello = {};
+    _hello.isSameVersion = version == VERSION;
+    if (!_hello.isSameVersion)
+    {
+      return true;
+    }
+    _hello.progress = ReadProgress(reader);
+    _hello.belongings.stored = FindSet::FromBits(reader.Read<std::uint8_t>());
+    _hello.belongings.fitted = FindSet::FromBits(reader.Read<std::uint8_t>());
+    _hello.belongings.parts = ReadParts(reader);
+    _hello.story = ReadStory(reader);
+    return reader.IsComplete();
+  }
+
+  std::vector<std::byte> WriteAnswer(const AnswerPacket& _packet)
+  {
+    ByteWriter writer;
+    WriteHeader(writer, MessageKind::Answer);
+    writer.Write(_packet.answer);
+    writer.Write(_packet.rocks.count);
+    WritePair(writer, _packet.rocks.sum);
+    return {writer.Bytes().begin(), writer.Bytes().end()};
+  }
+
+  bool ReadAnswer(std::span<const std::byte> _bytes, AnswerPacket& _packet)
+  {
+    ByteReader reader(_bytes);
+    const auto version = reader.Read<std::uint8_t>();
+    if (reader.Read<MessageKind>() != MessageKind::Answer || reader.IsBroken())
+    {
+      return false;
+    }
+    if (version != VERSION)
+    {
+      _packet = {.answer = Answer::OtherVersion, .rocks = {}}; // Whatever it says, nothing after it would be understood.
+      return true;
+    }
+    _packet.answer = reader.ReadUpTo(Answer::OtherVersion);
+    _packet.rocks.count = reader.Read<std::uint8_t>();
+    _packet.rocks.sum = ReadPair(reader);
+    return reader.IsComplete();
+  }
+
+  std::vector<std::byte> WriteDeed(const Deed& _deed)
+  {
+    ByteWriter writer;
+    WriteHeader(writer, MessageKind::Deed);
+    writer.Write(_deed.command);
+    writer.Write(_deed.changedFind);
+    writer.Write(_deed.story.action);
+    writer.Write(_deed.story.person);
+    writer.Write(_deed.story.word);
+    return {writer.Bytes().begin(), writer.Bytes().end()};
+  }
+
+  bool ReadDeed(std::span<const std::byte> _bytes, Deed& _deed)
+  {
+    ByteReader reader(_bytes);
+    if (!ReadHeader(reader, MessageKind::Deed))
+    {
+      return false;
+    }
+    _deed.command = reader.Read<std::uint32_t>();
+    _deed.changedFind = reader.Read<std::uint8_t>();
+    _deed.story.action = reader.ReadUpTo(StoryAction::Pay);
+    _deed.story.person = reader.ReadUpTo(Person::Marrow);
+    _deed.story.word = reader.ReadUpTo(Word::Still);
+    return reader.IsComplete();
+  }
+
+  std::vector<std::byte> WriteRecord(const RecordPacket& _packet)
+  {
+    ByteWriter writer;
+    WriteHeader(writer, MessageKind::Record);
+    writer.Write(_packet.number);
+    WriteProgress(writer, _packet.progress);
+    for (const Find& find : _packet.finds)
+    {
+      writer.Write(find.state);
+      writer.Write(find.holdOrder);
+      WritePair(writer, find.position);
+    }
+    writer.Write(_packet.hangarVisits);
+    WriteParts(writer, _packet.locker);
+    WriteParts(writer, _packet.storedParts);
+    WriteStory(writer, _packet.story);
+    return {writer.Bytes().begin(), writer.Bytes().end()};
+  }
+
+  bool ReadRecord(std::span<const std::byte> _bytes, RecordPacket& _packet)
+  {
+    ByteReader reader(_bytes);
+    if (!ReadHeader(reader, MessageKind::Record))
+    {
+      return false;
+    }
+    _packet.number = reader.Read<std::uint32_t>();
+    _packet.progress = ReadProgress(reader);
+    for (Find& find : _packet.finds)
+    {
+      find.state = reader.ReadUpTo(FindState::Fitted);
+      find.holdOrder = reader.Read<std::uint8_t>();
+      find.position = ReadPair(reader);
+    }
+    _packet.hangarVisits = reader.Read<std::uint8_t>();
+    _packet.locker = ReadParts(reader);
+    _packet.storedParts = ReadParts(reader);
+    _packet.story = ReadStory(reader);
     return reader.IsComplete();
   }
 
@@ -475,7 +637,7 @@ namespace Game
     WriteHeader(writer, MessageKind::Snapshot);
     writer.Write(_packet.tick);
     writer.Write(_packet.lastCommand);
-    writer.Write(_packet.isIntroduced);
+    writer.Write(_packet.recordNumber);
     writer.Write(snapshot.scenario);
     writer.Write(snapshot.outcome);
     writer.Write(snapshot.elapsedSeconds);
@@ -491,23 +653,13 @@ namespace Game
     {
       WriteContact(writer, contact);
     }
-    for (const Find& find : snapshot.finds)
-    {
-      writer.Write(find.state);
-      writer.Write(find.holdOrder);
-      WritePair(writer, find.position);
-    }
     writer.Write(snapshot.workFraction);
-    writer.Write(snapshot.hangarVisits);
-    WriteParts(writer, snapshot.locker);
-    WriteParts(writer, snapshot.storedParts);
     writer.Write(static_cast<std::uint8_t>(snapshot.piles.size()));
     for (const PartPile& pile : snapshot.piles)
     {
       WritePair(writer, pile.position);
       WriteParts(writer, pile.parts);
     }
-    WriteStory(writer, snapshot.story);
     writer.Write(snapshot.isDocked);
     WritePair(writer, snapshot.callerPlace);
     writer.Write(snapshot.callSeconds);
@@ -556,7 +708,7 @@ namespace Game
     }
     _packet.tick = reader.Read<std::uint32_t>();
     _packet.lastCommand = reader.Read<std::uint32_t>();
-    _packet.isIntroduced = reader.Read<bool>();
+    _packet.recordNumber = reader.Read<std::uint32_t>();
     BattleSnapshot& snapshot = _packet.snapshot;
     snapshot = {};
     snapshot.scenario = reader.ReadUpTo(Scenario::FightOnly);
@@ -572,16 +724,7 @@ namespace Game
     {
       contact = ReadContact(reader);
     }
-    for (Find& find : snapshot.finds)
-    {
-      find.state = reader.ReadUpTo(FindState::Fitted);
-      find.holdOrder = reader.Read<std::uint8_t>();
-      find.position = ReadPair(reader);
-    }
     snapshot.workFraction = reader.Read<float>();
-    snapshot.hangarVisits = reader.Read<std::uint8_t>();
-    snapshot.locker = ReadParts(reader);
-    snapshot.storedParts = ReadParts(reader);
     for (std::size_t count = reader.Read<std::uint8_t>(); count > 0 && !reader.IsBroken(); --count)
     {
       PartPile pile;
@@ -589,7 +732,6 @@ namespace Game
       pile.parts = ReadParts(reader);
       snapshot.piles.push_back(pile);
     }
-    snapshot.story = ReadStory(reader);
     snapshot.isDocked = reader.Read<bool>();
     snapshot.callerPlace = ReadPair(reader);
     snapshot.callSeconds = reader.Read<float>();

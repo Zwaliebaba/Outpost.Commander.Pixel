@@ -134,6 +134,7 @@ How each is done is in [ADR/](ADR/README.md).
 | **The network is msQUIC,** with an adjustable delay to test with | [ADR-007](ADR/ADR-007-two-ships-over-a-network.md) | 30 |
 | **The server becomes a program of its own, and gets a reliable stream, before the next part of the story goes in** | Against Claude's advice, which was to do it after that part. Rejected beside it: not before more of the story exists. [24](24-Client-and-Server.md) | 1 Jan |
 | **Your commander always lives on a server, also when you play alone** | One commander and one truth. Against Claude's advice: nobody can play when the server is down. Rejected: in your own files when you play alone. It starts when the server can store commanders; until then the game has a server inside | 1 Jan |
+| **The first server runs on Stefan's own PC** | Free and quick to test. The price: others can only play while it is on and can be reached | 1 Jan |
 | **Windows 11 and Windows Server 2022 or newer,** for the game and for the server | msQUIC with Windows' own encryption needs it. No Windows 10, no Linux | 30 |
 | **Sound is XAudio2 in 3D,** described by `Audio.json` | [ADR-009](ADR/ADR-009-sound.md) | 30 |
 | **All texts and the scenes of the story are in one JSON file per language.** The steps of the story follow with question 2 | Another language must be possible, and a text must be easy to change. Two examples tell what an engine for the steps needs. Rejected: that engine now; everything later. [ADR-025](ADR/ADR-025-texts.md) | 1 Jan |

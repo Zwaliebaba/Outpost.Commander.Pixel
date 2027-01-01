@@ -7,6 +7,7 @@
 #include <msquic.h>
 
 #include "Debug.h"
+#include "MessageFrames.h"
 #include "QuicLink.h"
 
 #include <atomic>
@@ -23,7 +24,7 @@ namespace Neuron
   namespace
   {
     constexpr std::size_t MAX_WAITING_MESSAGES = 256; // Whoever sends more than anybody reads loses the oldest.
-    constexpr std::string_view PROTOCOL = "outpost-battle-2";
+    constexpr std::string_view PROTOCOL = "outpost-battle-3";
 
     QUIC_BUFFER ProtocolBuffer() noexcept
     {
@@ -101,7 +102,8 @@ namespace Neuron
     class QuicConfiguration
     {
     public:
-      explicit QuicConfiguration(const QUIC_CREDENTIAL_CONFIG& _credential)
+      /// The client opens the one stream, so only the server accepts any.
+      explicit QuicConfiguration(const QUIC_CREDENTIAL_CONFIG& _credential, std::uint16_t _acceptedStreamCount)
         : m_api(QuicLibrary::Instance().Api())
       {
         constexpr std::uint64_t GONE_AFTER_MILLISECONDS = 5000;
@@ -115,6 +117,8 @@ namespace Neuron
         settings.IsSet.KeepAliveIntervalMs = 1;
         settings.DatagramReceiveEnabled = 1;
         settings.IsSet.DatagramReceiveEnabled = 1;
+        settings.PeerBidiStreamCount = _acceptedStreamCount;
+        settings.IsSet.PeerBidiStreamCount = 1;
         settings.SendBufferingEnabled = 0;
         settings.IsSet.SendBufferingEnabled = 1;
         const QUIC_BUFFER protocol = ProtocolBuffer();
@@ -231,11 +235,25 @@ namespace Neuron
       QUIC_BUFFER buffer{};
     };
 
+    static std::unique_ptr<Outgoing> Pack(std::span<const std::byte> _bytes)
+    {
+      auto outgoing = std::make_unique<Outgoing>();
+      outgoing->bytes.resize(_bytes.size());
+      std::ranges::transform(_bytes, outgoing->bytes.begin(), [](std::byte _byte) { return std::to_integer<std::uint8_t>(_byte); });
+      outgoing->buffer = {static_cast<std::uint32_t>(outgoing->bytes.size()), outgoing->bytes.data()};
+      return outgoing;
+    }
+
     const QUIC_API_TABLE* api = nullptr;
     std::shared_ptr<const QuicConfiguration> configuration;
     HQUIC connection = nullptr;
+    bool isClient = false;
     mutable std::mutex mutex;
     std::deque<std::vector<std::byte>> incoming;
+    HQUIC stream = nullptr;                          // For what must arrive. Closed only together with the connection.
+    std::vector<std::unique_ptr<Outgoing>> unsent;   // From before there was a stream.
+    std::vector<std::unique_ptr<Outgoing>> underway; // Until MsQuic has given the bytes back.
+    MessageFrames frames;
     std::atomic<bool> isConnected = false;
     std::atomic<bool> isClosed = false;
     std::binary_semaphore shutDown{0}; // Free once MsQuic is completely done with the connection.
@@ -265,6 +283,110 @@ namespace Neuron
       incoming.emplace_back(bytes.begin(), bytes.end());
     }
 
+    /// Ends a connection on which something cannot be right anymore.
+    void GiveUp(std::string_view _why)
+    {
+      DebugTrace("Network: a connection is given up: {}\n", _why);
+      isClosed = true;
+      api->ConnectionShutdown(connection, QUIC_CONNECTION_SHUTDOWN_FLAG_NONE, 0);
+    }
+
+    /// Hands the bytes to MsQuic. Only with the lock, so that they leave in the order in which they were sent.
+    void Post(std::unique_ptr<Outgoing> _outgoing)
+    {
+      Outgoing* bytes = _outgoing.get();
+      underway.push_back(std::move(_outgoing));
+      const HRESULT result = api->StreamSend(stream, &bytes->buffer, 1, QUIC_SEND_FLAG_NONE, bytes);
+      if (FAILED(result))
+      {
+        // Nothing may be missing in between, so this is the end. It fails when the connection is ending already.
+        underway.pop_back();
+        DebugTrace("Network: a message that must arrive was not sent (0x{:08X}).\n", static_cast<std::uint32_t>(result));
+        isClosed = true;
+      }
+    }
+
+    /// From here on messages can be sent surely.
+    void Use(HQUIC _stream)
+    {
+      const std::scoped_lock lock(mutex);
+      stream = _stream;
+      for (std::unique_ptr<Outgoing>& waiting : std::exchange(unsent, {}))
+      {
+        Post(std::move(waiting));
+      }
+    }
+
+    /// The client opens the stream as soon as the server has answered.
+    void OpenStream()
+    {
+      HQUIC opened = nullptr;
+      if (FAILED(api->StreamOpen(connection, QUIC_STREAM_OPEN_FLAG_NONE, &HandleStreamEvent, this, &opened)))
+      {
+        GiveUp("QUIC opened no stream.");
+        return;
+      }
+      if (FAILED(api->StreamStart(opened, QUIC_STREAM_START_FLAG_NONE)))
+      {
+        api->StreamClose(opened);
+        GiveUp("QUIC started no stream.");
+        return;
+      }
+      Use(opened);
+    }
+
+    static QUIC_STATUS QUIC_API HandleStreamEvent(HQUIC /*_stream*/, void* _context, QUIC_STREAM_EVENT* _event) noexcept
+    {
+      State& state = *static_cast<State*>(_context);
+      try
+      {
+        state.HandleStream(*_event);
+      }
+      catch (const std::exception& error)
+      {
+        // What arrived is lost, and on a stream nothing may be. So the connection ends, and no exception reaches MsQuic.
+        DebugTrace("Network: an event of a stream failed: {}\n", error.what());
+        state.isClosed = true;
+        state.api->ConnectionShutdown(state.connection, QUIC_CONNECTION_SHUTDOWN_FLAG_NONE, 0);
+      }
+      return QUIC_STATUS_SUCCESS;
+    }
+
+    void HandleStream(const QUIC_STREAM_EVENT& _event)
+    {
+      switch (_event.Type)
+      {
+      case QUIC_STREAM_EVENT_RECEIVE:
+        for (const QUIC_BUFFER& buffer : std::span(_event.RECEIVE.Buffers, _event.RECEIVE.BufferCount))
+        {
+          bool isRight = false;
+          {
+            const std::scoped_lock lock(mutex);
+            isRight = frames.Add(std::as_bytes(std::span(buffer.Buffer, buffer.Length)));
+          }
+          if (!isRight)
+          {
+            GiveUp("what arrived on the stream makes no sense.");
+            break;
+          }
+        }
+        break;
+      case QUIC_STREAM_EVENT_SEND_COMPLETE:
+      {
+        const std::scoped_lock lock(mutex);
+        std::erase_if(underway, [&](const std::unique_ptr<Outgoing>& _sent) { return _sent.get() == _event.SEND_COMPLETE.ClientContext; });
+        break;
+      }
+      case QUIC_STREAM_EVENT_PEER_SEND_SHUTDOWN:
+      case QUIC_STREAM_EVENT_PEER_SEND_ABORTED:
+      case QUIC_STREAM_EVENT_PEER_RECEIVE_ABORTED:
+        GiveUp("the other side closed the stream.");
+        break;
+      default:
+        break;
+      }
+    }
+
     static QUIC_STATUS QUIC_API HandleEvent(HQUIC /*_connection*/, void* _context, QUIC_CONNECTION_EVENT* _event) noexcept
     {
       try
@@ -284,7 +406,15 @@ namespace Neuron
       switch (_event.Type)
       {
       case QUIC_CONNECTION_EVENT_CONNECTED:
+        if (isClient)
+        {
+          OpenStream();
+        }
         isConnected = true;
+        break;
+      case QUIC_CONNECTION_EVENT_PEER_STREAM_STARTED:
+        api->SetCallbackHandler(_event.PEER_STREAM_STARTED.Stream, reinterpret_cast<void*>(&HandleStreamEvent), this);
+        Use(_event.PEER_STREAM_STARTED.Stream); // There is never a second one: the settings allow one, and it ends with the connection.
         break;
       case QUIC_CONNECTION_EVENT_SHUTDOWN_INITIATED_BY_TRANSPORT:
       case QUIC_CONNECTION_EVENT_SHUTDOWN_INITIATED_BY_PEER:
@@ -322,6 +452,10 @@ namespace Neuron
       return; // It never came to a connection.
     }
     m_state->SayGoodbye();
+    if (m_state->stream != nullptr)
+    {
+      m_state->api->StreamClose(m_state->stream);
+    }
     m_state->api->ConnectionClose(m_state->connection); // Waits until the last callback is over, so nothing uses the state after this.
   }
 
@@ -333,7 +467,8 @@ namespace Neuron
     credential.Flags = QUIC_CREDENTIAL_FLAG_CLIENT | QUIC_CREDENTIAL_FLAG_NO_CERTIFICATE_VALIDATION;
     auto state = std::make_shared<State>();
     state->api = &library.Api();
-    state->configuration = std::make_shared<const QuicConfiguration>(credential);
+    state->isClient = true;
+    state->configuration = std::make_shared<const QuicConfiguration>(credential, std::uint16_t{0});
     auto link = std::make_unique<QuicLink>(state); // From here on it cleans up by itself.
     ThrowIfFailed(library.Api().ConnectionOpen(library.Registration(), &State::HandleEvent, state.get(), &state->connection),
                   "QUIC did not open a connection");
@@ -350,10 +485,7 @@ namespace Neuron
     {
       return;
     }
-    auto outgoing = std::make_unique<State::Outgoing>();
-    outgoing->bytes.resize(_message.size());
-    std::ranges::transform(_message, outgoing->bytes.begin(), [](std::byte _byte) { return std::to_integer<std::uint8_t>(_byte); });
-    outgoing->buffer = {static_cast<std::uint32_t>(outgoing->bytes.size()), outgoing->bytes.data()};
+    std::unique_ptr<State::Outgoing> outgoing = State::Pack(_message);
     const HRESULT result = m_state->api->DatagramSend(m_state->connection, &outgoing->buffer, 1, QUIC_SEND_FLAG_NONE, outgoing.get());
     if (SUCCEEDED(result))
     {
@@ -376,6 +508,28 @@ namespace Neuron
     _message = std::move(m_state->incoming.front());
     m_state->incoming.pop_front();
     return true;
+  }
+
+  void QuicLink::SendSurely(std::span<const std::byte> _message)
+  {
+    if (!IsOpen())
+    {
+      return;
+    }
+    std::unique_ptr<State::Outgoing> outgoing = State::Pack(MessageFrames::Wrap(_message));
+    const std::scoped_lock lock(m_state->mutex);
+    if (m_state->stream == nullptr)
+    {
+      m_state->unsent.push_back(std::move(outgoing));
+      return;
+    }
+    m_state->Post(std::move(outgoing));
+  }
+
+  bool QuicLink::ReceiveSure(std::vector<std::byte>& _message)
+  {
+    const std::scoped_lock lock(m_state->mutex);
+    return m_state->frames.Take(_message);
   }
 
   bool QuicLink::IsOpen() const
@@ -449,7 +603,7 @@ namespace Neuron
     QUIC_CREDENTIAL_CONFIG credential{};
     credential.Type = QUIC_CREDENTIAL_TYPE_CERTIFICATE_CONTEXT;
     credential.CertificateContext = m_state->certificate.Context();
-    m_state->configuration = std::make_shared<const QuicConfiguration>(credential);
+    m_state->configuration = std::make_shared<const QuicConfiguration>(credential, std::uint16_t{1});
     ThrowIfFailed(api.ListenerOpen(library.Registration(), &State::HandleEvent, m_state.get(), &m_state->listener), "QUIC did not listen");
     QUIC_ADDR address{};
     QuicAddrSetFamily(&address, QUIC_ADDRESS_FAMILY_UNSPEC);

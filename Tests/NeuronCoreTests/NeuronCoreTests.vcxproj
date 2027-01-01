@@ -166,6 +166,7 @@
     <ClCompile Include="RandomSequenceTests.cpp" />
     <ClCompile Include="ByteStreamTests.cpp" />
     <ClCompile Include="LinkTests.cpp" />
+    <ClCompile Include="MessageFramesTests.cpp" />
     <ClCompile Include="JsonTests.cpp" />
   </ItemGroup>
   <ItemGroup>
