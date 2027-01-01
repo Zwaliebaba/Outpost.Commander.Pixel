@@ -29,12 +29,13 @@ Session::Session(std::filesystem::path _serverProgram, const CommanderRecord& _r
 
 void Session::Begin(Place _place)
 {
+  m_record = m_client != nullptr ? Record() : m_record; // It goes along to every other game.
+  m_story = m_client != nullptr ? Known() : m_story;
   m_place = _place;
   m_problem.clear();
-  m_record = m_client != nullptr ? Record() : m_record; // It goes along to every other game.
-  m_story = m_client != nullptr ? m_client->Known() : m_story;
   m_client = std::make_unique<BattleClient>(m_record.progress, m_record.belongings, m_story);
   m_client->SetPrediction(m_isPredicting);
+  m_quic = nullptr;
   m_link.reset(); // The old server hears it now, and begins anew when nobody else is there.
   m_server.reset();
 }
@@ -43,6 +44,30 @@ void Session::Use(std::unique_ptr<Link> _link)
 {
   m_link = std::make_unique<DelayedLink>(std::move(_link));
   ApplyTrouble();
+}
+
+void Session::Connect(const std::string& _address, const std::optional<Digest>& _mark)
+{
+  auto link = QuicLink::Connect(_address, SERVER_PORT, _mark);
+  m_quic = link.get();
+  m_isIntroduced = false;
+  Use(std::move(link));
+}
+
+bool Session::IsIntroduced()
+{
+  if (m_quic == nullptr || m_isIntroduced)
+  {
+    return true;
+  }
+  const std::optional<Digest> mark = m_quic->IsConnected() ? m_quic->ServerMark() : std::nullopt;
+  if (!mark.has_value())
+  {
+    return false;
+  }
+  m_client->Introduce(m_keys.KeyFor(*mark, m_place == Place::Guest ? m_guestAddress : std::string{}), m_startsOver);
+  m_isIntroduced = true;
+  return true;
 }
 
 void Session::PlayInside(Scenario _scenario)
@@ -68,6 +93,7 @@ void Session::PlayAtHome()
 void Session::StartAtHome()
 {
   Begin(Place::Home);
+  m_isAtHome = false;
   m_homeSeconds = 0.0F;
   if (m_process == nullptr || m_process->Look() != ServerProcess::State::Ready)
   {
@@ -99,7 +125,7 @@ void Session::TendHome(float _frameSeconds)
     {
       try
       {
-        Use(QuicLink::Connect(THIS_COMPUTER, SERVER_PORT));
+        Connect(THIS_COMPUTER, std::nullopt); // Nobody is in between.
         m_news.emplace_back(state == ServerProcess::State::Ready ? "The game has started its own server"
                                                                  : "This computer has a server already, and the game joins that one");
       }
@@ -130,7 +156,12 @@ void Session::TendHome(float _frameSeconds)
   }
   else if (m_client->HasPicture())
   {
+    if (!std::exchange(m_isAtHome, true))
+    {
+      m_news.emplace_back("The game plays on the own server");
+    }
     m_homeTries = 0;
+    m_startsOver = false;
   }
 }
 
@@ -139,6 +170,7 @@ void Session::StartOver()
   m_record = {};
   m_story = {};
   m_client.reset(); // Or what it knows would go along.
+  m_startsOver = true;
   PlayAtHome();
 }
 
@@ -151,9 +183,9 @@ void Session::Join(const std::string& _address)
   }
   try
   {
-    auto link = QuicLink::Connect(_address, SERVER_PORT);
     Begin(Place::Guest);
-    Use(std::move(link));
+    m_guestAddress = _address;
+    Connect(_address, m_keys.Ring().MarkAt(_address));
   }
   catch (const std::exception& error)
   {
@@ -201,8 +233,11 @@ void Session::Advance(float _frameSeconds, BattleCommand& _command, const Battle
   for (std::uint32_t ticks = m_clock.Advance(_frameSeconds); ticks > 0 && m_link != nullptr; --ticks)
   {
     m_link->Advance(TICK_SECONDS);
-    m_client->Listen(*m_link);
-    m_client->Step(_command, *m_link);
+    if (IsIntroduced())
+    {
+      m_client->Listen(*m_link);
+      m_client->Step(_command, *m_link);
+    }
     _command = _held;
     if (m_server != nullptr)
     {
@@ -228,7 +263,11 @@ TextId Session::GuestNote() const
   default:
     break;
   }
-  if (!m_link->IsOpen())
+  if (m_quic != nullptr && m_quic->IsOtherServer())
+  {
+    return TextId::NoteWrongServer;
+  }
+  if (m_link == nullptr || !m_link->IsOpen())
   {
     return TextId::NoteNoConnection;
   }

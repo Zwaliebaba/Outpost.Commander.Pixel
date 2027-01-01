@@ -5,7 +5,7 @@
 namespace Game
 {
 
-  // What the game and the server program that it starts for itself have agreed on (Design/ADR/ADR-030-own-server.md).
+  // What the two programs have agreed on, apart from their messages (Design/ADR/ADR-030-own-server.md).
 
   /// Tells the server that it belongs to a game. It then stops as soon as its standard input ends, and that also happens when the game
   /// crashes or is stopped by a debugger.
@@ -16,5 +16,8 @@ namespace Game
 
   /// How the server ends when this computer has one already.
   inline constexpr int SERVER_RUNS_ALREADY = 3;
+
+  /// Where both programs keep their files, in the documents of whoever plays. The server has a folder of its own in it.
+  inline constexpr std::wstring_view GAME_FOLDER = L"OutpostCommander";
 
 } // namespace Game

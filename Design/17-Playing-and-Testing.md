@@ -69,14 +69,16 @@ Everything is in the folder `OutpostCommander` in your documents, or in the publ
 
 | File | What it holds |
 |---|---|
-| `commander.json` | Level, skills, the finds in storage and on the ship, and the small parts at home and in the locker. Throw it away to begin again at level 1 |
-| `story.json` | How far you are in the story |
+| `commander.json` | A copy of level, skills, finds and parts, for when your server does not start. Your server reads it once, when it does not know you yet |
+| `story.json` | The same for the story |
+| `Server`, a folder | The commanders on your own server, one file for each. A file with `-before` is from before the last F4 twice |
+| `servers.json` | Your secret for each server, hidden by Windows. Whoever loses it is a new commander everywhere |
 | `map.json` | What you flew past. Throw it away for a dark map |
-| `commander-before.json`, `story-before.json`, `map-before.json` | What you had before the last F4 twice. To go back, close the game and give them the names without *-before* |
+| `commander-before.json`, `story-before.json`, `map-before.json` | What you had before the last F4 twice. To go back, close the game, give them the names without *-before*, and throw `servers.json` away |
 | `fight-log.txt` | The log of this game |
 | `fight-log-previous.txt` | The log of the game before |
 
-A file that cannot be read never stops the game. It is kept as `commander-broken.json`, `story-broken.json` or `map-broken.json`, and a new one begins ([ADR-016](ADR/ADR-016-levels-and-skills.md), [ADR-017](ADR/ADR-017-story-of-one-commander.md)). A changed file is a stronger ship, and until there are accounts that is accepted ([05-Levels-and-Skills.md](05-Levels-and-Skills.md)).
+A file that cannot be read never stops the game. It is kept as `commander-broken.json`, `story-broken.json` or `map-broken.json`, and a new one begins ([ADR-016](ADR/ADR-016-levels-and-skills.md), [ADR-017](ADR/ADR-017-story-of-one-commander.md)). A changed file is a stronger ship on a server that does not know you yet, and until there are accounts that is accepted ([05-Levels-and-Skills.md](05-Levels-and-Skills.md)).
 
 ### The log of the fight
 
@@ -90,7 +92,9 @@ Up to four copies of the game fly around the same rocks and fight the same Raide
 
 **To let a server go on without you,** start `OutpostServer.exe` with a double click before the game ([ADR-028](ADR/ADR-028-server-program.md)). Take the Release build. The game then plays on that one and does not stop it. It says how many commanders are there, and Ctrl+C stops it.
 
-When the last commander leaves, the region begins anew. A server remembers nobody: how far you are still comes from your own files. When it is full, or another version of the game, the corner says so.
+When the last commander leaves, the region begins anew. A server remembers you ([ADR-031](ADR/ADR-031-server-memory.md)). When it is full, has another version of the game, or is not the server that was at that address before, the corner says so. If a friend has really moved their server to another computer, take the old one out of `servers.json`.
+
+**What is where:** your commander is on your own server. On the server of a friend you begin with what you have at home, and from then on the two go their own way. A second copy of the game on the same computer is another commander. When a Raider is after you and the connection ends, your ship stays for ten seconds and can be lost. Come back in time, and you go on with it.
 
 The upper right corner shows how long an answer takes. Other commanders are blue. Shots pass through friends, and whoever loses their ship jumps home in the pod while the others fight on.
 

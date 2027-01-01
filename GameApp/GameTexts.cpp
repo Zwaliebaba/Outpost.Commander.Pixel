@@ -352,6 +352,7 @@ namespace Game
       "note.noConnection",
       "note.full",
       "note.otherVersion",
+      "note.wrongServer",
       "note.answer",
       "note.added",
       "note.addedNoPrediction",

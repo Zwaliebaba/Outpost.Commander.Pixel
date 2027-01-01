@@ -48,6 +48,9 @@
     <ClCompile Include="JsonTests.cpp">
       <Filter>Files</Filter>
     </ClCompile>
+    <ClCompile Include="SecretTests.cpp">
+      <Filter>Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="pch.h">

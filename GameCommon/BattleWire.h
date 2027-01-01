@@ -2,6 +2,7 @@
 
 #include "BattleMessages.h"
 #include "RockField.h"
+#include "Secret.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -38,10 +39,13 @@ namespace Game
 
   // What follows travels surely: once, in order, and apart from the pictures (Design/ADR/ADR-029-reliable-stream.md).
 
-  /// The first thing that a client says: how far its commander has come, what they own, and what they know.
+  /// The first thing that a client says: who it is. How far its commander has come, what they own, and what they know counts only for a
+  /// server that does not know them yet.
   struct Hello
   {
     bool isSameVersion = false; // If not, nothing else of it can be read.
+    Neuron::Digest key{};       // The secret of this commander on this server. Never to be written down by the server.
+    bool startsOver = false;    // As a new commander, and the one with this key is no more.
     Progress progress;
     Belongings belongings;
     Story story;
@@ -94,6 +98,8 @@ namespace Game
   [[nodiscard]] RecordPacket RecordOf(const BattleSnapshot& _snapshot, std::uint32_t _number);
   /// Makes a picture whole again.
   void PutInto(BattleSnapshot& _snapshot, const RecordPacket& _record) noexcept;
+  /// What the commander has at home and on the ship. What floats or is in the hold is not theirs yet.
+  [[nodiscard]] Belongings OwnedIn(const BattleSnapshot& _snapshot) noexcept;
   /// Whether a picture may be shown with either of them. Experience and practice change with every hit, and nothing depends on them.
   [[nodiscard]] bool AreSameButForPractice(const RecordPacket& _a, const RecordPacket& _b) noexcept;
   [[nodiscard]] bool HaveSamePractice(const RecordPacket& _a, const RecordPacket& _b) noexcept;
@@ -102,7 +108,7 @@ namespace Game
   /// packet in no particular state.
 
   /// A hello and an answer are understood as such by every version, now and later. So two that do not match can say so.
-  [[nodiscard]] std::vector<std::byte> WriteHello(const Progress& _progress, const Belongings& _belongings, const Story& _story);
+  [[nodiscard]] std::vector<std::byte> WriteHello(const Hello& _hello);
   [[nodiscard]] bool ReadHello(std::span<const std::byte> _bytes, Hello& _hello);
   [[nodiscard]] std::vector<std::byte> WriteAnswer(const AnswerPacket& _packet);
   [[nodiscard]] bool ReadAnswer(std::span<const std::byte> _bytes, AnswerPacket& _packet);

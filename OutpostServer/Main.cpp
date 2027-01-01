@@ -1,11 +1,14 @@
 #include "pch.h"
 
+#include "CommanderArchive.h"
 #include "QuicLink.h"
 #include "RegionHost.h"
+#include "SafeFile.h"
 #include "ServerProgram.h"
 #include "Swarm.h"
 #include "TickMeter.h"
 #include "TickTimer.h"
+#include "UserFolders.h"
 
 #include <winrt/base.h>
 
@@ -19,9 +22,15 @@ namespace
 
   std::atomic<bool> g_isStopping = false; // Set by Windows on a thread of its own.
 
-  BOOL WINAPI StopOnSignal(DWORD /*_signal*/) noexcept
+  std::atomic<bool> g_isDone = false;
+
+  BOOL WINAPI StopOnSignal(DWORD _signal) noexcept
   {
     g_isStopping = true;
+    if (_signal != CTRL_C_EVENT && _signal != CTRL_BREAK_EVENT)
+    {
+      g_isDone.wait(false); // The window is closed, and Windows ends the program as soon as this returns, or after a few seconds.
+    }
     return TRUE;
   }
 
@@ -135,22 +144,20 @@ namespace
   }
 
   /// Plays until somebody stops it, or until the time is over.
-  TickMeter Serve(RegionHost& _host, QuicListener& _listener, std::uint32_t _seconds)
+  TickMeter Serve(RegionHost& _host, QuicListener& _listener, std::uint32_t _seconds, const CommanderArchive* _archive = nullptr)
   {
     constexpr std::uint32_t TICKS_BETWEEN_REPORTS = 60 * TICKS_PER_SECOND;
     TickTimer timer(TICKS_PER_SECOND);
     TickMeter all;
     TickMeter minute;
     std::size_t lastCount = 0;
+    std::size_t lastRefusedCount = 0;
     while (!g_isStopping && (_seconds == 0 || all.TickCount() < _seconds * TICKS_PER_SECOND))
     {
       const auto start = std::chrono::steady_clock::now();
       while (std::unique_ptr<QuicLink> link = _listener.Accept())
       {
-        if (!_host.Add(std::move(link)))
-        {
-          Say("Somebody was turned away, because the region is full.");
-        }
+        _host.Add(std::move(link));
       }
       _host.Step();
       const float workSeconds = std::chrono::duration<float>(std::chrono::steady_clock::now() - start).count();
@@ -162,8 +169,17 @@ namespace
         lastCount = _host.CommanderCount();
         Say(std::format("{} commanders are here.", lastCount));
       }
+      if (_host.RefusedCount() != lastRefusedCount)
+      {
+        lastRefusedCount = _host.RefusedCount();
+        Say("Somebody was turned away, because the region is full or they have another version of the game.");
+      }
       if (minute.TickCount() == TICKS_BETWEEN_REPORTS)
       {
+        if (_archive != nullptr && !_archive->IsWriting())
+        {
+          Say("The disk refuses the commanders. They are lost when the server stops now.");
+        }
         constexpr float GOOD_PERCENT = 99.0F;
         if (minute.OnTimePercent() < GOOD_PERCENT)
         {
@@ -175,18 +191,43 @@ namespace
     return all;
   }
 
+  /// Where the commanders are kept. A server on another port is another server.
+  std::filesystem::path FolderFor(std::uint16_t _port)
+  {
+    for (const std::filesystem::path& folder : UserFolders(GAME_FOLDER))
+    {
+      std::error_code ignored;
+      const std::filesystem::path trial = folder / L"server-trial.tmp";
+      if (WriteSafely(trial, {}))
+      {
+        std::filesystem::remove(trial, ignored);
+        return folder / (_port == SERVER_PORT ? std::wstring(L"Server") : std::format(L"Server-{}", _port));
+      }
+    }
+    throw std::runtime_error("Windows gives the server no place for the commanders.");
+  }
+
   void Run(const Options& _options)
   {
-    RegionHost host;
+    const std::filesystem::path folder = FolderFor(_options.port);
+    CommanderArchive archive(folder);
+    RegionHost host(1, Scenario::Salvage, &archive);
     QuicListener listener(_options.port);
     Say(std::format("Outpost:Commander server. Listening on UDP port {}.{}", _options.port,
                     _options.isForGame ? " It stops together with the game." : " Press Ctrl+C to stop."));
+    const std::u8string place = folder.u8string();
+    Say(std::format("It knows {} commanders, from {}.", archive.Count(), std::string(place.begin(), place.end())));
+    Say("Its mark is " + HexOf(listener.Mark()) + ".");
     if (_options.isForGame)
     {
       std::thread(&StopWithTheGame).detach(); // It waits in Windows, and the end of the program ends it.
       Say(SERVER_READY);
     }
-    Say(Describe(Serve(host, listener, 0)));
+    const TickMeter meter = Serve(host, listener, 0, &archive);
+    host.KeepAll();
+    archive.Finish();
+    Say(archive.IsWriting() ? "Every commander is saved." : "The disk refused the commanders. What they did last is lost.");
+    Say(Describe(meter));
   }
 
   /// Returns whether everybody came in and heard the server. How fast it was is only told: that depends on the computer.
@@ -234,6 +275,13 @@ namespace
 
 int main(int _count, char** _words)
 {
+  // Whatever happens below, the window may close after it.
+  const auto sayDone = [](const void*) noexcept
+  {
+    g_isDone = true;
+    g_isDone.notify_all();
+  };
+  const std::unique_ptr<const void, decltype(sayDone)> done(&g_isDone, sayDone);
   try
   {
     const std::vector<std::string_view> words(_words + 1, _words + _count);

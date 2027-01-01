@@ -74,7 +74,7 @@ void Swarm::Step()
   {
     Player player;
     player.link = Neuron::QuicLink::Connect(m_address, m_port);
-    player.link->SendSurely(WriteHello({}, {}, {}));
+    player.link->SendSurely(WriteHello({.isSameVersion = true}));
     m_players.push_back(std::move(player));
   }
   ++m_tick;

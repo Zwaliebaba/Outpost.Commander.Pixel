@@ -2,6 +2,8 @@
 
 #include "BattleServer.h"
 
+using namespace Neuron;
+
 namespace Game
 {
 
@@ -23,15 +25,16 @@ namespace Game
 
   } // namespace
 
-  BattleServer::BattleServer(Scenario _scenario, const Sector& _sector)
+  BattleServer::BattleServer(Scenario _scenario, const Sector& _sector, CommanderArchive* _archive)
     : m_scenario(_scenario),
       m_sector(_sector),
       m_battle(_scenario, std::nullopt, Battle::ROUND_LEVELS, _sector),
-      m_rocks(MarkOf(BuildRockField()))
+      m_rocks(MarkOf(BuildRockField())),
+      m_archive(_archive)
   {
   }
 
-  void BattleServer::Add(std::unique_ptr<Neuron::Link> _link)
+  void BattleServer::Add(std::unique_ptr<Link> _link)
   {
     constexpr std::size_t MAX_VISITORS = 32; // More at once are not players.
     if (m_visitors.size() < MAX_VISITORS)
@@ -46,17 +49,74 @@ namespace Game
     return m_seats.size() + static_cast<std::size_t>(comingCount) < MAX_COMMANDERS;
   }
 
-  void BattleServer::Welcome(std::unique_ptr<Neuron::Link> _link, std::size_t _index, const Hello& _hello)
+  void BattleServer::Welcome(std::unique_ptr<Link> _link, std::size_t _index, const Hello& _hello, const Digest& _id)
   {
     _link->SendSurely(WriteAnswer({.answer = Answer::Welcome, .rocks = m_rocks}));
     Seat seat;
     seat.link = std::move(_link);
     seat.index = _index;
-    if (IsPossible(_hello.progress) && IsPossible(_hello.belongings) && IsPossible(_hello.story)) // Otherwise they are a new commander.
+    seat.id = _id;
+    // Whoever is in the archive is what the archive says. Others bring what they have, once. If that is not possible, they are new.
+    const std::optional<StoredCommander> stored = m_archive != nullptr ? m_archive->Find(_id) : std::nullopt;
+    if (stored.has_value())
     {
-      m_battle.Introduce(seat.index, _hello.progress, _hello.belongings, _hello.story);
+      m_battle.Introduce(_index, stored->record.progress, stored->record.belongings, stored->story);
     }
+    else if (IsPossible(_hello.progress) && IsPossible(_hello.belongings) && IsPossible(_hello.story))
+    {
+      m_battle.Introduce(_index, _hello.progress, _hello.belongings, _hello.story);
+    }
+    Keep(seat);
     m_seats.push_back(std::move(seat));
+  }
+
+  void BattleServer::TakeOver(Seat& _seat, std::unique_ptr<Link> _link)
+  {
+    _link->SendSurely(WriteAnswer({.answer = Answer::Welcome, .rocks = m_rocks}));
+    Seat seat; // A new client counts from the start.
+    seat.link = std::move(_link);
+    seat.index = _seat.index;
+    seat.id = _seat.id;
+    _seat = std::move(seat);
+  }
+
+  void BattleServer::Keep(Seat& _seat)
+  {
+    _seat.keptTick = m_tick;
+    if (m_archive != nullptr)
+    {
+      const BattleSnapshot now = m_battle.Snapshot(_seat.index);
+      m_archive->Keep(_seat.id, {.record = {.progress = now.ship.progress, .belongings = OwnedIn(now)}, .story = now.story});
+    }
+  }
+
+  void BattleServer::KeepAll()
+  {
+    std::ranges::for_each(m_seats, [this](Seat& _seat) { Keep(_seat); });
+  }
+
+  bool BattleServer::IsLeft(Seat& _seat)
+  {
+    constexpr std::uint32_t STAYS_TICKS = 10 * TICKS_PER_SECOND;
+    if (_seat.link->IsOpen())
+    {
+      return false;
+    }
+    if (_seat.awayTicks++ < STAYS_TICKS && m_archive != nullptr && m_battle.IsInDanger(_seat.index))
+    {
+      return false;
+    }
+    Keep(_seat);
+    m_battle.Leave(_seat.index);
+    return true;
+  }
+
+  void BattleServer::ForgetRoundIfEmpty()
+  {
+    if (m_seats.empty())
+    {
+      m_battle = Battle(m_scenario, std::nullopt, Battle::ROUND_LEVELS, m_sector);
+    }
   }
 
   bool BattleServer::IsStillVisiting(Visitor& _visitor)
@@ -78,12 +138,38 @@ namespace Game
     {
       return false;
     }
+    Digest id{};
+    if (hello.isSameVersion && m_archive != nullptr)
+    {
+      if (hello.key == Digest{})
+      {
+        return false; // No game forgets its key.
+      }
+      id = HashOf(hello.key);
+      const auto seat = std::ranges::find(m_seats, id, &Seat::id);
+      if (hello.startsOver)
+      {
+        if (seat != m_seats.end())
+        {
+          m_battle.Leave(seat->index);
+          m_seats.erase(seat);
+          ForgetRoundIfEmpty();
+        }
+        m_archive->StartOver(id);
+      }
+      else if (seat != m_seats.end())
+      {
+        TakeOver(*seat, std::move(_visitor.link));
+        return false;
+      }
+    }
     const std::optional<std::size_t> index = hello.isSameVersion ? m_battle.Join() : std::nullopt;
     if (index.has_value())
     {
-      Welcome(std::move(_visitor.link), *index, hello);
+      Welcome(std::move(_visitor.link), *index, hello, id);
       return false;
     }
+    ++m_refusedCount;
     _visitor.link->SendSurely(WriteAnswer({.answer = hello.isSameVersion ? Answer::Full : Answer::OtherVersion, .rocks = m_rocks}));
     _visitor.isRefused = true;
     _visitor.waitedTicks = 0;
@@ -169,6 +255,7 @@ namespace Game
 
   void BattleServer::Tell(Seat& _seat)
   {
+    constexpr std::uint32_t TICKS_BETWEEN_SAVES = 10 * TICKS_PER_SECOND;   // What matters is saved at once. This is for practice.
     constexpr std::uint32_t TICKS_BETWEEN_PRACTICE = TICKS_PER_SECOND / 2; // Every hit changes it, and it is only looked at.
     const BattleSnapshot snapshot = m_battle.Snapshot(_seat.index);
     RecordPacket record = RecordOf(snapshot, _seat.record.number);
@@ -180,25 +267,18 @@ namespace Game
       _seat.record = record;
       _seat.sentTick = m_tick;
     }
+    if (isNew || m_tick - _seat.keptTick >= TICKS_BETWEEN_SAVES)
+    {
+      Keep(_seat);
+    }
     _seat.link->Send(WriteSnapshot({.tick = m_tick, .lastCommand = _seat.lastPlayed, .recordNumber = record.number, .snapshot = snapshot}));
   }
 
   void BattleServer::Step()
   {
-    const std::size_t leftCount = std::erase_if(m_seats,
-                                                [this](const Seat& _seat)
-                                                {
-                                                  if (_seat.link->IsOpen())
-                                                  {
-                                                    return false;
-                                                  }
-                                                  m_battle.Leave(_seat.index);
-                                                  return true;
-                                                });
-    if (leftCount > 0 && m_seats.empty())
+    if (std::erase_if(m_seats, [this](Seat& _seat) { return IsLeft(_seat); }) > 0)
     {
-      // A server goes on when the last one leaves. Who comes next must not find the Raiders and the round of somebody else.
-      m_battle = Battle(m_scenario, std::nullopt, Battle::ROUND_LEVELS, m_sector);
+      ForgetRoundIfEmpty();
     }
     std::erase_if(m_visitors, [this](Visitor& _visitor) { return !IsStillVisiting(_visitor); });
     ++m_tick;
@@ -210,6 +290,10 @@ namespace Game
       if (m_tick % TICKS_BETWEEN_LOOKS == 0)
       {
         ShortenQueue(seat);
+      }
+      if (!seat.link->IsOpen())
+      {
+        continue; // Nobody is at the keys. The ship stops.
       }
       commands[seat.index] = NextCommand(seat);
       DoNextDeed(seat, commands[seat.index]);

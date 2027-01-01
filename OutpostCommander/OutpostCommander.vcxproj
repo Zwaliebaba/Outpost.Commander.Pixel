@@ -100,7 +100,7 @@
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>d3d12.lib;dxgi.lib;dxguid.lib;gdi32.lib;xaudio2.lib;crypt32.lib;ncrypt.lib;shell32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>d3d12.lib;dxgi.lib;dxguid.lib;gdi32.lib;xaudio2.lib;crypt32.lib;ncrypt.lib;bcrypt.lib;shell32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -150,12 +150,12 @@
   <ItemGroup>
     <ClInclude Include="pch.h" />
     <ClInclude Include="LogFile.h" />
-    <ClInclude Include="UserFolders.h" />
     <ClInclude Include="CommanderFile.h" />
     <ClInclude Include="StoryFile.h" />
     <ClInclude Include="MapFile.h" />
     <ClInclude Include="ServerProcess.h" />
     <ClInclude Include="Session.h" />
+    <ClInclude Include="KeyFile.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Main.cpp" />
@@ -163,12 +163,12 @@
       <PrecompiledHeader>Create</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="LogFile.cpp" />
-    <ClCompile Include="UserFolders.cpp" />
     <ClCompile Include="CommanderFile.cpp" />
     <ClCompile Include="StoryFile.cpp" />
     <ClCompile Include="MapFile.cpp" />
     <ClCompile Include="ServerProcess.cpp" />
     <ClCompile Include="Session.cpp" />
+    <ClCompile Include="KeyFile.cpp" />
   </ItemGroup>
   <ItemGroup>
     <Image Include="Assets\LockScreenLogo.scale-200.png" />

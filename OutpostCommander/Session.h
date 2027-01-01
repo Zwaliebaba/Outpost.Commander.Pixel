@@ -4,6 +4,7 @@
 #include "BattleServer.h"
 #include "DelayedLink.h"
 #include "GameTexts.h"
+#include "KeyFile.h"
 #include "ProgressText.h"
 #include "QuicLink.h"
 #include "ServerProcess.h"
@@ -44,15 +45,21 @@ public:
   {
     return m_client->HasPicture();
   }
-  /// How far the commander has come by now, and what they own.
+  /// How far the commander of this computer has come by now, and what they own. On a server of somebody else they are another one, and what
+  /// they do there changes nothing here.
   [[nodiscard]] Game::CommanderRecord Record() const noexcept
   {
-    return {.progress = m_client->Learned(), .belongings = m_client->Owned()};
+    return m_place == Place::Guest ? m_record : Game::CommanderRecord{.progress = m_client->Learned(), .belongings = m_client->Owned()};
   }
-  /// How far the commander is in the story by now.
+  /// Only the first game on this computer writes its commander to the files.
+  [[nodiscard]] bool OwnsFiles() const noexcept
+  {
+    return m_keys.IsFirstGame();
+  }
+  /// How far that commander is in the story by now.
   [[nodiscard]] const Game::Story& Known() const noexcept
   {
-    return m_client->Known();
+    return m_place == Place::Guest ? m_story : m_client->Known();
   }
   /// What there is to tell about the connection. Empty when playing alone with nothing changed.
   [[nodiscard]] std::vector<std::string> Notes() const;
@@ -73,6 +80,10 @@ private:
   /// Ends the game that goes on, and begins one without a server yet.
   void Begin(Place _place);
   void Use(std::unique_ptr<Neuron::Link> _link);
+  /// Connects to a server, and throws when that is impossible.
+  void Connect(const std::string& _address, const std::optional<Neuron::Digest>& _mark);
+  /// Says who the player is, once it is clear who the server is. Returns false as long as it is not.
+  [[nodiscard]] bool IsIntroduced();
   void PlayInside(Game::Scenario _scenario);
   void StartAtHome();
   /// Goes to the own server as soon as it is ready, and starts it again when it is gone.
@@ -86,15 +97,21 @@ private:
   Game::Story m_story;            // This too.
   Place m_place = Place::Home;
   std::uint32_t m_homeTries = 0; // Since the last picture from there.
+  bool m_isAtHome = false;       // The own server has sent a picture.
   float m_homeSeconds = 0.0F;    // Of waiting until the own server is ready.
   Neuron::TickClock m_clock;
   Neuron::LinkTrouble m_trouble;
   bool m_isPredicting = true;
+  KeyFile m_keys;
+  bool m_startsOver = false; // The next server has to forget this commander first.
+  bool m_isIntroduced = false;
+  std::string m_guestAddress;
   std::string m_problem;
   std::vector<std::string> m_news;
   std::filesystem::path m_serverProgram;
   std::unique_ptr<ServerProcess> m_process;     // Before the link, so that the game says goodbye before its server stops.
   std::unique_ptr<Game::BattleServer> m_server; // Only inside.
+  Neuron::QuicLink* m_quic = nullptr;           // Inside the link, or null without a network.
   std::unique_ptr<Neuron::DelayedLink> m_link;  // Null as long as there is no server to talk to.
   std::unique_ptr<Game::BattleClient> m_client;
 };

@@ -17,7 +17,7 @@ namespace Game
   {
 
     // A change in anything below needs a new version. Two versions understand of each other only the first two bytes, and the answer.
-    constexpr std::uint8_t VERSION = 21; // 20 was the story part that waited for this.
+    constexpr std::uint8_t VERSION = 23; // 22 is the story part that is built beside this.
 
     enum class MessageKind : std::uint8_t
     {
@@ -458,20 +458,33 @@ namespace Game
            _a.storedParts == _b.storedParts && _a.story == _b.story;
   }
 
+  Belongings OwnedIn(const BattleSnapshot& _snapshot) noexcept
+  {
+    Belongings owned = BelongingsIn(_snapshot.finds);
+    owned.parts = _snapshot.storedParts;
+    owned.parts.Add(_snapshot.locker); // Whoever stops playing far from home keeps what is on board.
+    return owned;
+  }
+
   bool HaveSamePractice(const RecordPacket& _a, const RecordPacket& _b) noexcept
   {
     return _a.progress == _b.progress;
   }
 
-  std::vector<std::byte> WriteHello(const Progress& _progress, const Belongings& _belongings, const Story& _story)
+  std::vector<std::byte> WriteHello(const Hello& _hello)
   {
     ByteWriter writer;
     WriteHeader(writer, MessageKind::Hello);
-    WriteProgress(writer, _progress);
-    writer.Write(_belongings.stored.Bits());
-    writer.Write(_belongings.fitted.Bits());
-    WriteParts(writer, _belongings.parts);
-    WriteStory(writer, _story);
+    for (const std::byte byte : _hello.key)
+    {
+      writer.Write(std::to_integer<std::uint8_t>(byte));
+    }
+    writer.Write(_hello.startsOver);
+    WriteProgress(writer, _hello.progress);
+    writer.Write(_hello.belongings.stored.Bits());
+    writer.Write(_hello.belongings.fitted.Bits());
+    WriteParts(writer, _hello.belongings.parts);
+    WriteStory(writer, _hello.story);
     return {writer.Bytes().begin(), writer.Bytes().end()};
   }
 
@@ -489,6 +502,11 @@ namespace Game
     {
       return true;
     }
+    for (std::byte& byte : _hello.key)
+    {
+      byte = static_cast<std::byte>(reader.Read<std::uint8_t>());
+    }
+    _hello.startsOver = reader.Read<bool>();
     _hello.progress = ReadProgress(reader);
     _hello.belongings.stored = FindSet::FromBits(reader.Read<std::uint8_t>());
     _hello.belongings.fitted = FindSet::FromBits(reader.Read<std::uint8_t>());

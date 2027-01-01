@@ -24,6 +24,9 @@
     <ClInclude Include="Round.h">
       <Filter>Battle</Filter>
     </ClInclude>
+    <ClInclude Include="TestFolder.h">
+      <Filter>Battle</Filter>
+    </ClInclude>
     <ClInclude Include="Parallel.h">
       <Filter>Battle</Filter>
     </ClInclude>
@@ -60,6 +63,9 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="BattleServerTests.cpp">
+      <Filter>Battle</Filter>
+    </ClCompile>
+    <ClCompile Include="CommanderArchiveTests.cpp">
       <Filter>Battle</Filter>
     </ClCompile>
   </ItemGroup>

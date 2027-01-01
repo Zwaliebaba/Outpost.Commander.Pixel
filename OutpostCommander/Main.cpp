@@ -422,12 +422,15 @@ namespace
         constexpr float DOUBT_SECONDS = 3.0F;
         if (startingOverSeconds > 0.0F)
         {
-          commanderFile.Finish(session.Record());
-          commanderFile.PutAside();
-          storyFile.Keep(session.Known());
-          storyFile.PutAside();
-          mapFile.Finish(explored);
-          mapFile.PutAside();
+          if (session.OwnsFiles())
+          {
+            commanderFile.Finish(session.Record());
+            commanderFile.PutAside();
+            storyFile.Keep(session.Known());
+            storyFile.PutAside();
+            mapFile.Finish(explored);
+            mapFile.PutAside();
+          }
           explored = {};
           session.StartOver();
         }
@@ -549,14 +552,20 @@ namespace
       }
       session.Advance(frameSeconds, command, held);
       snapshot = session.Picture(frameSeconds);
-      commanderFile.Keep(session.Record());
-      storyFile.Keep(session.Known());
+      if (session.OwnsFiles())
+      {
+        commanderFile.Keep(session.Record());
+        storyFile.Keep(session.Known());
+      }
       if (session.IsReady())
       {
         map.Step(snapshot, mapInput);
         explored.Step(snapshot);
       }
-      mapFile.Keep(explored, frameSeconds);
+      if (session.OwnsFiles())
+      {
+        mapFile.Keep(explored, frameSeconds);
+      }
       std::ranges::move(session.Notes(), std::back_inserter(notes));
       for (const std::string& news : session.TakeNews())
       {
@@ -611,8 +620,11 @@ namespace
       graphics.EndFrame();
       presenter.Present();
     }
-    commanderFile.Finish(session.Record());
-    mapFile.Finish(explored);
+    if (session.OwnsFiles())
+    {
+      commanderFile.Finish(session.Record());
+      mapFile.Finish(explored);
+    }
     log.Summarize();
     logFile.Write(log.TakeLines());
     graphics.WaitUntilIdle(); // Everything above dies here, and the GPU may still be reading it.

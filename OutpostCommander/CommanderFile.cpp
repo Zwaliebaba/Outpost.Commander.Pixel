@@ -2,6 +2,7 @@
 
 #include "CommanderFile.h"
 
+#include "ServerProgram.h"
 #include "UserFolders.h"
 
 #include <fstream>
@@ -17,7 +18,7 @@ CommanderFile::CommanderFile()
 {
   constexpr const wchar_t* NAME = L"commander.json";
   constexpr const wchar_t* BROKEN_NAME = L"commander-broken.json";
-  const std::vector<std::filesystem::path> folders = UserFolders();
+  const std::vector<std::filesystem::path> folders = Neuron::UserFolders(GAME_FOLDER);
   for (const std::filesystem::path& folder : folders)
   {
     std::ifstream file(folder / NAME, std::ios::binary);

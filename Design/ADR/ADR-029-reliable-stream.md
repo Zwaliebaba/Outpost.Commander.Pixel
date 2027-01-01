@@ -12,7 +12,7 @@ Everything went in datagrams ([ADR-007](ADR-007-two-ships-over-a-network.md)). T
 
 | Message | From | When |
 |---|---|---|
-| **Hello:** version, level, skills, finds, parts, story | Client | Once, before anything else. 53 bytes |
+| **Hello:** version, secret, level, skills, finds, parts, story | Client | Once, before anything else. 86 bytes |
 | **Answer:** welcome, full, or another version. Also a mark of the rocks | Server | To a hello. 12 bytes |
 | **Record:** experience, practice, finds, parts, the story | Server | When something in it changes. 119 bytes |
 | **Deed:** what was done in the station, and in which command | Client | When it is done. 10 bytes |

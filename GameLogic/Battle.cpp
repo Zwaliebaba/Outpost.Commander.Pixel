@@ -140,6 +140,12 @@ namespace Game
     m_commanders[_index] = {};
   }
 
+  bool Battle::IsInDanger(std::size_t _index) const noexcept
+  {
+    return IsOutside(_index) && std::ranges::any_of(m_raiders, [](const Raider& _raider)
+                                                    { return _raider.IsAlive() && !_raider.IsIdle() && !_raider.IsFleeing(); });
+  }
+
   void Battle::Introduce(std::size_t _index, const Progress& _progress, const Belongings& _belongings, const Story& _story)
   {
     m_commanders[_index].salvage = SalvageRun(_belongings);

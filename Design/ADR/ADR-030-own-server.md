@@ -12,7 +12,7 @@ Stefan has decided that a commander always lives on a server, also alone ([24](.
 
 - **The server stops when its standard input ends.** The game holds the other end of that pipe and never writes to it. Windows closes it when the game ends, in whatever way: closed, crashed, or stopped by the debugger. So there is nothing to clean up, and the server still gets the time to stop properly. On a normal end the game waits for that, five seconds at most.
 - **The server says `READY`** on its standard output once the game can join. What it writes goes to the output window of Visual Studio.
-- **There is one server for each port on a computer.** A second one finds the mutex of the first and ends with code 3. The game then joins the one that is there. So a second game on the same computer plays along with the first, and a server that somebody started by hand is used and never stopped.
+- **There is one server for each port on a computer.** A second one finds the mutex of the first and ends with code 3. The game then joins the one that is there. So a second game on the same computer plays along with the first, as another commander, and a server that somebody started by hand is used and never stopped.
 - **When the server is gone, the game starts a new one,** for example when the first of two games closes. How far the commander is goes along. This also happens after a long stop at a breakpoint, because the server drops whoever is silent for five seconds.
 - **When that fails three times, or the server cannot start at all,** the game goes on with the server inside it, as before, and the corner says so. The log of the fight has the reason after `SERVER`.
 - **F2 is gone.** Whoever plays on their own server can always be joined. F10 still plays inside the program.
@@ -25,4 +25,4 @@ Stefan has decided that a commander always lives on a server, also alone ([24](.
 - **Every game listens on UDP port 27437.** Windows asks once for each place of the program whether others may reach it. Saying no only keeps friends out.
 - **When you close the game, a friend on your server loses the connection.** Start `OutpostServer.exe` by hand when it has to stay.
 - A server that was started by hand from an older build is joined as well, and then says that it has another version. The game goes on inside.
-- The server inside the game stays as a way out, until the server remembers commanders.
+- The server inside the game stays as a way out. It remembers nobody and plays with the copies in the files ([ADR-031](ADR-031-server-memory.md)).

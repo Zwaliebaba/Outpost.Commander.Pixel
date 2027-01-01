@@ -22,7 +22,7 @@ function Get-Servers { @(Get-Process OutpostServer -ErrorAction SilentlyContinue
 try {
   $first = Start-Process $Game -PassThru
   Wait-Until 'the game starts its server and hears from it' 90 {
-    (Test-Path $log) -and (Select-String $log -Pattern 'has started its own server' -Quiet) -and (Select-String $log -Pattern 'STATE' -Quiet)
+    (Test-Path $log) -and (Select-String $log -Pattern 'has started its own server' -Quiet) -and (Select-String $log -Pattern 'plays on the own server' -Quiet)
   }
   $servers = Get-Servers
   if ($servers.Count -ne 1) { throw "Expected one server, found $($servers.Count)." }
@@ -40,6 +40,13 @@ try {
   Wait-Until 'the game that is left starts a server of its own' 40 { (Get-Servers).Count -eq 1 }
   Start-Sleep -Seconds 5
   if ((Get-Servers).Count -ne 1) { throw 'That server did not stay.' }
+
+  # The server remembers both, and each game has its key only once.
+  $folder = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'OutpostCommander'
+  if (-not (Test-Path (Join-Path $folder 'servers.json'))) { throw 'The game kept no key.' }
+  $commanders = @(Get-ChildItem (Join-Path $folder 'Server') -Filter *.json)
+  if ($commanders.Count -ne 2) { throw "Expected two commanders on the server, found $($commanders.Count)." }
+  Write-Output 'Yes: the server remembers two different commanders'
 
   [void]$second.CloseMainWindow()
   Wait-Until 'the game closes' 15 { $second.HasExited }

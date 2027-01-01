@@ -15,7 +15,7 @@ Status: 1 January 2027. One file for each decision about how the game is built. 
 | [012](ADR-012-select-and-consider.md) | Selecting is only in the client. Looking closer happens on the server | `GameApp`, `GameLogic` |
 | [014](ADR-014-one-fight.md) | One way to fight, with the automatic attack and the action bar in shared code | `GameCommon`, `GameLogic`, `GameApp` |
 | [015](ADR-015-fight-log.md) | A log of the fight in the player's documents, with one reason for a silent cannon | `GameApp`, `OutpostCommander` |
-| [016](ADR-016-levels-and-skills.md) | Progress travels with the ship and is kept in `commander.json` | `GameCommon`, `GameLogic`, `OutpostCommander` |
+| [016](ADR-016-levels-and-skills.md) | Progress travels with the ship and is kept by the server, with a copy in `commander.json` | `GameCommon`, `GameLogic`, `OutpostCommander` |
 | [017](ADR-017-story-of-one-commander.md) | Every commander has their own story. The server decides it, the client has the texts | `GameCommon`, `GameLogic`, `GameApp` |
 | [018](ADR-018-finds-storage-and-hangar.md) | A find has one state and one place, and is drawn on top of the ship | `GameLogic`, `GameApp`, `Tools/RenderSprites.py` |
 | [019](ADR-019-arm64.md) | ARM64 next to x64, built and tested by Stefan and not by the workflow | All projects, `Build/CheckProjectFiles.py` |
@@ -30,11 +30,12 @@ Status: 1 January 2027. One file for each decision about how the game is built. 
 | [028](ADR-028-server-program.md) | `OutpostServer.exe`, a server without a window, and how it is measured | `OutpostServer`, `NeuronServer`, `GameLogic`, the workflow |
 | [029](ADR-029-reliable-stream.md) | Who you are, what you own and what you do in the station go over one reliable stream. A picture names the record it belongs to | `NeuronCore`, `GameCommon`, `GameLogic`, `GameApp` |
 | [030](ADR-030-own-server.md) | The game starts its own server, joins it, and leaves none behind | `OutpostCommander`, `OutpostServer`, the workflow |
+| [031](ADR-031-server-memory.md) | A server is known by its key and a player by a secret, and the server keeps one file for each commander | `NeuronCore`, `GameLogic`, `GameApp`, `OutpostServer` |
 
 ## A new one
 
 - **When:** a file format, a message, the shape of a subsystem, a new package, or an exception to a rule in `AGENTS.md`. Not for a number that is being tuned.
-- **The next number is 031.** The file is `ADR-031-<slug>.md`. Numbers are never used again, also not those of the list below.
+- **The next number is 032.** The file is `ADR-032-<slug>.md`. Numbers are never used again, also not those of the list below.
 - **In the same commit** as the change that it describes, with a line in the table above.
 - **It has** a title, the date, whether it is accepted, who chose what (Stefan, or Claude and not confirmed), the context, the decision and the consequences. The consequences say what it rules out.
 - **Figures are measured**, and the text says how.
