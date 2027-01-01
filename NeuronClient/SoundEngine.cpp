@@ -2,11 +2,13 @@
 
 #include "SoundEngine.h"
 
-#include "GraphicsHelpers.h"
+#include <winrt/base.h>
 
 #include <atomic>
 #include <optional>
 #include <utility>
+
+using namespace winrt;
 
 namespace Neuron
 {
@@ -75,25 +77,24 @@ struct SoundEngine::Device
 {
   // In this order, because the voices have to go before XAudio2 does, and XAudio2 before whoever listens to it.
   DeviceWatch watch;
-  Microsoft::WRL::ComPtr<IXAudio2> audio;
+  com_ptr<IXAudio2> audio;
   std::unique_ptr<IXAudio2MasteringVoice, VoiceDeleter> master;
   std::optional<SoundSpace> space;
   std::vector<std::vector<Voice>> voices; // For every sound of the bank.
   std::uint64_t startCount = 0;
 
-  /// Throws std::runtime_error when there is nothing to play on.
+  /// Throws winrt::hresult_error when there is nothing to play on.
   explicit Device(const SoundBank& _bank)
   {
-    ThrowIfFailed(XAudio2Create(&audio), "Starting XAudio2");
-    ThrowIfFailed(audio->RegisterForCallbacks(&watch), "Listening to XAudio2");
+    check_hresult(XAudio2Create(audio.put()));
+    check_hresult(audio->RegisterForCallbacks(&watch));
     IXAudio2MasteringVoice* newMaster = nullptr;
-    ThrowIfFailed(audio->CreateMasteringVoice(&newMaster, XAUDIO2_DEFAULT_CHANNELS, XAUDIO2_DEFAULT_SAMPLERATE, 0, nullptr, nullptr,
-                                              AudioCategory_GameEffects),
-                  "Opening the sound device");
+    check_hresult(audio->CreateMasteringVoice(&newMaster, XAUDIO2_DEFAULT_CHANNELS, XAUDIO2_DEFAULT_SAMPLERATE, 0, nullptr, nullptr,
+                                              AudioCategory_GameEffects));
     master.reset(newMaster);
-    ThrowIfFailed(master->SetVolume(_bank.masterVolume), "Setting the volume");
+    check_hresult(master->SetVolume(_bank.masterVolume));
     DWORD speakerMask = 0;
-    ThrowIfFailed(master->GetChannelMask(&speakerMask), "Finding the speakers");
+    check_hresult(master->GetChannelMask(&speakerMask));
     XAUDIO2_VOICE_DETAILS details{};
     master->GetVoiceDetails(&details);
     if (speakerMask == 0) // Some drivers do not say.
@@ -110,7 +111,7 @@ struct SoundEngine::Device
       for (Voice& voice : pool)
       {
         IXAudio2SourceVoice* source = nullptr;
-        ThrowIfFailed(audio->CreateSourceVoice(&source, &format), "Creating a voice");
+        check_hresult(audio->CreateSourceVoice(&source, &format));
         voice.source.reset(source);
       }
     }
@@ -149,7 +150,7 @@ bool SoundEngine::PrepareDevice(float _frameSeconds)
     m_isSuspended = false;
     return true;
   }
-  catch (const std::runtime_error&)
+  catch (const hresult_error&)
   {
     m_sinceTrySeconds = std::max(_frameSeconds, 0.001F); // No device, or it went away again. Later perhaps.
     return false;

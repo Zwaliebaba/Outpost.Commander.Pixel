@@ -4,7 +4,7 @@
 
 #include <d3d12.h>
 #include <dxgi1_6.h>
-#include <wrl/client.h>
+#include <winrt/base.h>
 
 #include <array>
 #include <cstdint>
@@ -35,15 +35,15 @@ public:
 
   [[nodiscard]] ID3D12Device* Device() const noexcept
   {
-    return m_device.Get();
+    return m_device.get();
   }
   [[nodiscard]] ID3D12CommandQueue* Queue() const noexcept
   {
-    return m_queue.Get();
+    return m_queue.get();
   }
   [[nodiscard]] IDXGIFactory4* Factory() const noexcept
   {
-    return m_factory.Get();
+    return m_factory.get();
   }
   [[nodiscard]] std::uint32_t FrameSlot() const noexcept
   {
@@ -59,12 +59,12 @@ public:
 private:
   void WaitFor(std::uint64_t _fenceValue);
 
-  Microsoft::WRL::ComPtr<IDXGIFactory4> m_factory;
-  Microsoft::WRL::ComPtr<ID3D12Device> m_device;
-  Microsoft::WRL::ComPtr<ID3D12CommandQueue> m_queue;
-  Microsoft::WRL::ComPtr<ID3D12Fence> m_fence;
-  Microsoft::WRL::ComPtr<ID3D12GraphicsCommandList> m_commands;
-  std::array<Microsoft::WRL::ComPtr<ID3D12CommandAllocator>, FRAME_COUNT> m_allocators;
+  winrt::com_ptr<IDXGIFactory4> m_factory;
+  winrt::com_ptr<ID3D12Device> m_device;
+  winrt::com_ptr<ID3D12CommandQueue> m_queue;
+  winrt::com_ptr<ID3D12Fence> m_fence;
+  winrt::com_ptr<ID3D12GraphicsCommandList> m_commands;
+  std::array<winrt::com_ptr<ID3D12CommandAllocator>, FRAME_COUNT> m_allocators;
   std::array<std::uint64_t, FRAME_COUNT> m_slotFenceValues{};
   std::uint64_t m_lastFenceValue = 0;
   std::uint32_t m_frameSlot = 0;

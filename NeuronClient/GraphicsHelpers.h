@@ -10,9 +10,6 @@
 namespace Neuron
 {
 
-/// Throws std::runtime_error naming the step that failed. Everything that calls it runs under the handler in wWinMain.
-void ThrowIfFailed(HRESULT _result, const char* _step);
-
 [[nodiscard]] D3D12_HEAP_PROPERTIES HeapOf(D3D12_HEAP_TYPE _type) noexcept;
 [[nodiscard]] D3D12_RESOURCE_DESC BufferDesc(std::uint64_t _sizeBytes) noexcept;
 [[nodiscard]] D3D12_RESOURCE_DESC TextureDesc(std::uint32_t _widthPixels, std::uint32_t _heightPixels,

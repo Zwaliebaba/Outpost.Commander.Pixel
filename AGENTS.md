@@ -80,7 +80,7 @@ clang-tidy can require an *absent* prefix but cannot see a *present* suffix, so 
 
 **R9 — One namespace per layer, and the engine does not know the game.** Reusable engine code gets its own namespace; game code gets another. The split is a rule rather than a filing preference: if an engine type has to know a game concept by name in order to do its job, it is in the wrong layer. Test suites use `namespace <Project>Tests`.
 
-**R10 — A `.cpp` that names a namespace more than four times opens it; a header never opens one.** Count every `Neuron::`, `Game::`, `DirectX::` or `Microsoft::WRL::` in the file, `using DirectX::XMVECTOR;` lines included. Above four, write `using namespace DirectX;` at file scope, directly below the includes, and drop the prefixes and the single `using` lines. Up to four, qualify the name. When two opened namespaces share a name, or a function of the file hides one, that name keeps its prefix. The unit-test framework is always opened. **`std::` is always written out**: it holds hundreds of short lower-case names, such as `size`, `distance` and `byte`, and `std::byte` clashes with the `byte` of the Windows SDK.
+**R10 — A `.cpp` that names a namespace more than four times opens it; a header never opens one.** Count every `Neuron::`, `Game::`, `DirectX::` or `winrt::` in the file, `using DirectX::XMVECTOR;` lines included. Above four, write `using namespace DirectX;` at file scope, directly below the includes, and drop the prefixes and the single `using` lines. Up to four, qualify the name. When two opened namespaces share a name, or a function of the file hides one, that name keeps its prefix. The unit-test framework is always opened. **`std::` is always written out**: it holds hundreds of short lower-case names, such as `size`, `distance` and `byte`, and `std::byte` clashes with the `byte` of the Windows SDK.
 
 In a header, `using namespace` at file scope leaks into every translation unit that includes it, and the failure it causes appears somewhere else. Qualify the name there, however often it occurs.
 
@@ -141,7 +141,7 @@ private:
 | Rule | Enforced by |
 |---|---|
 | The naming table, R1, R3, R5, R8 | [`.clang-tidy`](.clang-tidy), gated in CI over the whole tree |
-| R2 affixes, R7 file names and project registration, the count in R10, R11 spellings, §2 flat directories, shader names and functional filters | `Build/CheckProjectFiles.py`, gated in CI |
+| R2 affixes, R7 file names and project registration, the count in R10, R11 spellings, §2 flat directories, shader names and functional filters, no WRL (R12) | `Build/CheckProjectFiles.py`, gated in CI |
 | R4, R6, R9, R10 in headers | Review. Check your own diff against the table before handing it back. |
 
 Both checkers exist and run in CI (§6). A new project adds its name to `HeaderFilterRegex` in `.clang-tidy`; the project checker fails when it is missing.
@@ -247,6 +247,8 @@ python Build\RunClangTidy.py          # needs a Developer PowerShell (INCLUDE mu
 
 **R12 — Graphics is Direct3D 12.** COM lifetimes are RAII from the first line — a raw `AddRef`/`Release` pair in new code is a defect, not a style. **The game is drawn at 640×360 and the art is pixel art**; those two are settled, and changing either is the owner's call. 640×360 divides the common 16:9 displays exactly — ×2 is 1280×720, ×3 is 1920×1080, ×4 is 2560×1440, ×6 is 3840×2160.
 
+**COM is C++/WinRT, and WRL is not used** ([ADR-022](Design/ADR/ADR-022-cppwinrt.md)). Include `<winrt/base.h>`, after `framework.h`. A COM object is held by `winrt::com_ptr`: `put()` for a function that fills it, `get()` for one that takes it, `as()` for another interface. A call that must succeed goes through `winrt::check_hresult`; do not write a wrapper around it. A call that may fail is tested with `FAILED` or `SUCCEEDED`. **`winrt::hresult_error` is not a `std::exception`**, so a handler for both needs two `catch` blocks. The one exception is `QuicLink.cpp`: MsQuic and its certificate are not COM, and the player reads the sentence that goes with each failure there.
+
 How the renderer gets there — passes, render targets, scaling and filtering, what happens on a display that is not a whole multiple, window style — is in [ADR-002](Design/ADR/ADR-002-rendering-and-scaling.md). Text comes in two alphabets, a large and a small one ([ADR-010](Design/ADR/ADR-010-two-alphabets.md)). **Textures are DDS files**, uncompressed, one per object; an object holds material, light and normal, and the shader picks the color from the palette ([ADR-008](Design/ADR/ADR-008-surface-sprites.md)).
 
 **R13 — Math is DirectXMath, used directly.** No vector, matrix or angle types of our own, and no wrapper around `XMVECTOR`: not a class, not an alias, not overloaded operators. Store `XMFLOAT2`, `XMFLOAT3`, `XMINT2` and the like in structures and members; load into `XMVECTOR` to compute, and store the result. A function that takes vectors uses `XM_CALLCONV` with `FXMVECTOR` parameters. Free functions that compute something about the game, such as the isometric view, are fine. A `.cpp` that uses it more than four times opens it with `using namespace DirectX;` (R10).
@@ -255,7 +257,7 @@ How the renderer gets there — passes, render targets, scaling and filtering, w
 
 **It binds what the executable is built from, not what a development tool needs.** Scripts under `Build/` and `Tools/` never ship and never link, so a baker that needs Pillow does not reopen this rule. **Third-party *content* is a different question and it is the owner's**: art, fonts and sound are allowed, and anything under a licence needs the owner's approval before it lands, with the licence text travelling with the bytes.
 
-For Direct3D that list means what the Windows SDK installs: `d3d12.h`, `dxgi1_6.h`, `DirectXMath.h`, `wrl/client.h` (`Microsoft::WRL::ComPtr` is the COM smart pointer R12 asks for) and the `fxc`/`dxc` compilers that `FXCompile` drives. The Agility SDK, DirectXTK12, DirectXTex and the shader compiler as a package come from Microsoft as well, so they are allowed, but the game uses none of them: adding one is a decision and gets an ADR. Until then, resource barriers and heap descriptions are written by hand.
+For Direct3D that list means what the Windows SDK installs: `d3d12.h`, `dxgi1_6.h`, `DirectXMath.h` and the `fxc`/`dxc` compilers that `FXCompile` drives. `winrt/base.h` comes from the package `Microsoft.Windows.CppWinRT`, which every project has. The Agility SDK, DirectXTK12, DirectXTex and the shader compiler as a package come from Microsoft as well, so they are allowed, but the game uses none of them: adding one is a decision and gets an ADR. Until then, resource barriers and heap descriptions are written by hand.
 
 **R15 — Memory is plain C++.** `new`/`delete` where it must be, RAII everywhere, standard containers by default. No pool, slab or free-list allocator without a decision recorded in `Design/ADR/`.
 

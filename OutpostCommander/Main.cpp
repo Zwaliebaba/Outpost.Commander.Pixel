@@ -5,7 +5,6 @@
 #include "FightLog.h"
 #include "GameSounds.h"
 #include "GameTextures.h"
-#include "GraphicsHelpers.h"
 #include "HangarView.h"
 #include "Helm.h"
 #include "LogFile.h"
@@ -14,6 +13,8 @@
 #include "SoundEngine.h"
 #include "StationView.h"
 #include "StoryFile.h"
+
+#include <winrt/base.h>
 
 #include <filesystem>
 #include <format>
@@ -557,6 +558,21 @@ void Play(HINSTANCE _instance)
   graphics.WaitUntilIdle(); // Everything above dies here, and the GPU may still be reading it.
 }
 
+/// Where the last failed HRESULT was thrown. check_hresult names no step, so this goes into the message in its place.
+struct FailurePlace
+{
+  const char* file = "";
+  std::uint32_t line = 0;
+};
+thread_local FailurePlace g_failurePlace;
+
+/// C++/WinRT calls this for every winrt::hresult_error, before it is thrown.
+void __stdcall RememberFailure(std::uint32_t _line, const char* _file, const char* /*_function*/, void* /*_returnAddress*/,
+                               winrt::hresult /*_result*/) noexcept
+{
+  g_failurePlace = {.file = _file != nullptr ? _file : "", .line = _line};
+}
+
 } // namespace
 
 int WINAPI wWinMain(_In_ HINSTANCE _instance, _In_opt_ HINSTANCE /*_previous*/, _In_ PWSTR _commandLine, _In_ int /*_showCommand*/)
@@ -565,6 +581,7 @@ int WINAPI wWinMain(_In_ HINSTANCE _instance, _In_opt_ HINSTANCE /*_previous*/, 
 //  _CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
 #endif
 
+  winrt_throw_hresult_handler = &RememberFailure;
   try
   {
     if (!XMVerifyCPUSupport())
@@ -573,7 +590,7 @@ int WINAPI wWinMain(_In_ HINSTANCE _instance, _In_opt_ HINSTANCE /*_previous*/, 
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
 
     // For XAudio2. It is never undone, because the thread ends together with the program.
-    ThrowIfFailed(CoInitializeEx(nullptr, COINIT_MULTITHREADED), "Starting COM");
+    winrt::init_apartment();
     constexpr std::wstring_view ART_PREVIEW = L"--art-preview";
     const std::wstring_view command(_commandLine);
     if (command.starts_with(ART_PREVIEW))
@@ -585,6 +602,14 @@ int WINAPI wWinMain(_In_ HINSTANCE _instance, _In_opt_ HINSTANCE /*_previous*/, 
       Play(_instance);
     }
     return 0;
+  }
+  catch (const winrt::hresult_error& error) // Not a std::exception.
+  {
+    const std::wstring text =
+      std::format(L"{}\n\n0x{:08X}, {} line {}", std::wstring_view(error.message()), static_cast<std::uint32_t>(error.code().value),
+                  std::filesystem::path(g_failurePlace.file).filename().wstring(), g_failurePlace.line);
+    MessageBoxW(nullptr, text.c_str(), L"Outpost:Commander", MB_OK | MB_ICONERROR);
+    return 1;
   }
   catch (const std::exception& error)
   {
