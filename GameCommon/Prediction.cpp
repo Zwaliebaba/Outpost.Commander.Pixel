@@ -76,6 +76,26 @@ void PlayOthersOn(BattleSnapshot& _state, std::span<const Rock> _rocks)
                 });
 }
 
+/// The ship has gone on in another sector, and what moves is told in the sector of the ship.
+void MoveOthersTo(BattleSnapshot& _state, const Sector& _before)
+{
+  const auto move = [&](XMFLOAT2& _place) { _place = PlaceSeenFrom(_state.ship.sector, _before, _place); };
+  for (Contact& contact : _state.contacts)
+  {
+    move(contact.position);
+  }
+  for (Friend& other : _state.friends)
+  {
+    move(other.position);
+  }
+  if (!IsInRegion(_state)) // Nothing follows it there.
+  {
+    _state.marks.clear();
+    _state.shots.clear();
+    _state.bursts.clear();
+  }
+}
+
 /// The guns and the action bar, as far as the ship itself is concerned.
 void PlayGunsOn(BattleSnapshot& _state, const BattleCommand& _command, std::vector<FiredShot>& _fired)
 {
@@ -110,10 +130,16 @@ void PlayOn(BattleSnapshot& _state, std::span<const BattleCommand> _commands, st
       continue;
     }
     // In the order of the server.
-    StepShipFlight(_state.ship, command, _rocks);
+    const Sector before = _state.ship.sector;
+    StepShipFlight(_state.ship, command, IsInRegion(_state) ? _rocks : std::span<const Rock>{});
+    if (_state.ship.sector != before)
+    {
+      MoveOthersTo(_state, before);
+    }
+    const std::span<const Rock> rocks = IsInRegion(_state) ? _rocks : std::span<const Rock>{};
     if (!IsPlaying(_state))
     {
-      PlayOthersOn(_state, _rocks);
+      PlayOthersOn(_state, rocks);
       continue;
     }
     _state.elapsedSeconds += TICK_SECONDS;
@@ -123,7 +149,7 @@ void PlayOn(BattleSnapshot& _state, std::span<const BattleCommand> _commands, st
     {
       _state.shots.push_back(fired.shot);
     }
-    PlayOthersOn(_state, _rocks);
+    PlayOthersOn(_state, rocks);
   }
 }
 

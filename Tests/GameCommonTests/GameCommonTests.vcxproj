@@ -163,6 +163,7 @@
     </ClCompile>
     <ClCompile Include="FlightModelTests.cpp" />
     <ClCompile Include="RockFieldTests.cpp" />
+    <ClCompile Include="SectorTests.cpp" />
     <ClCompile Include="BattleWireTests.cpp" />
     <ClCompile Include="AbilitiesTests.cpp" />
     <ClCompile Include="ProgressTests.cpp" />

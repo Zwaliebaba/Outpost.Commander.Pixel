@@ -151,6 +151,36 @@ public:
     Assert::IsTrue(largestError < 20.0F);
   }
 
+  TEST_METHOD(ThePredictedShipCrossesTheEdgeOfTheRegionLikeTheRealOne)
+  {
+    constexpr std::uint32_t LIMIT_TICKS = 250 * Game::TICKS_PER_SECOND;
+    constexpr std::uint32_t OUTSIDE_TICKS = Game::TICKS_PER_SECOND / 4;
+    Game::BattleServer server(Game::Scenario::FightOnly, {.x = 12, .y = -7});
+    TestClient client(server, {.roundTripSeconds = 0.2F});
+    std::vector<Game::CombatShip> shown(1);
+    std::uint32_t outsideCount = 0;
+    for (std::uint32_t i = 0; i < LIMIT_TICKS && outsideCount < OUTSIDE_TICKS; ++i)
+    {
+      // Far from the edge only every tenth tick is looked at. From 300 units on all of them, and from 100 units on they are compared.
+      const float untilEdgeUnits = Game::SECTOR_UNITS / 2.0F - std::abs(shown.back().flight.position.x);
+      client.Step({.input = {.thrust = true}, .aimPosition = {shown.back().flight.position.x - 1000.0F, 0.0F}});
+      server.Step();
+      constexpr std::uint32_t TICKS_BETWEEN_LOOKS = 10;
+      shown.push_back(untilEdgeUnits < 300.0F || i % TICKS_BETWEEN_LOOKS == 0 ? client.Predicted({}).ship : shown.back());
+      const Game::SnapshotPacket& latest = client.Latest();
+      if (untilEdgeUnits < 100.0F && latest.tick > 0)
+      {
+        const Game::CombatShip& truth = latest.snapshot.ship;
+        const Game::CombatShip& then = shown[latest.lastCommand];
+        const DirectX::XMFLOAT2 place = Game::PlaceSeenFrom(truth.sector, then.sector, then.flight.position);
+        Assert::AreEqual(truth.flight.position.x, place.x, 20.0F); // As in the test above.
+        outsideCount += Game::IsInRegion(latest.snapshot) ? 0U : 1U;
+      }
+    }
+    Assert::AreEqual(OUTSIDE_TICKS, outsideCount);
+    Assert::IsTrue(client.Latest().snapshot.ship.sector == Game::Sector{11, -7});
+  }
+
   TEST_METHOD(ACommanderSaysOnceHowFarTheyHaveCome)
   {
     Game::Progress progress;

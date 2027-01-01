@@ -27,6 +27,7 @@ A space RPG in pixel art. You command for Farshield, bring an abandoned outpost 
 | [16-Art-Pipeline.md](16-Art-Pipeline.md) | From a Blender model to a sprite in the game |
 | [17-Playing-and-Testing.md](17-Playing-and-Testing.md) | How to start it, every key, what was measured, how to change it, what to ask |
 | [18-Plan.md](18-Plan.md) | What is built, what comes next, open questions, the backlog |
+| [19-Servers.md](19-Servers.md) | How the servers could carry thousands of players, what that costs, in which order. Nothing of it is built |
 | [ADR/](ADR/README.md) | Engineering decisions, one file each |
 
 ## How to read it

@@ -4,6 +4,7 @@
 #include "Progress.h"
 #include "RockField.h"
 #include "Salvage.h"
+#include "Sector.h"
 #include "Story.h"
 
 #include <DirectXMath.h>
@@ -39,7 +40,7 @@ inline constexpr std::uint8_t NO_FIND = 255;
 struct BattleCommand
 {
   FlightInput input;               // The server works out the turn from the place to point at.
-  DirectX::XMFLOAT2 aimPosition{}; // In the world.
+  DirectX::XMFLOAT2 aimPosition{}; // In the sector of the ship, or so near that the nearest place of this name is meant.
   bool fire = false;               // The attack is on: the cannon fires by itself at the target.
   bool burst = false;              // Out of the way, to the side the ship is told to go.
   bool work = false;               // Held: the ship brakes, and the crew takes what is in reach, or enters the hangar.
@@ -98,6 +99,7 @@ struct CombatShip
   static constexpr float FIRST_SHIELD = 40.0F;
   static constexpr float SHOT_REACH_UNITS = 460.0F; // Further away nobody sees a shot.
 
+  Sector sector; // Where the position below is in.
   ShipState flight;
   float hull = FIRST_HULL;
   float shield = FIRST_SHIELD;
@@ -148,7 +150,8 @@ struct FiredShot
 /// How this ship flies, with what is in its hold and what is fitted to it.
 [[nodiscard]] FlightTuning TuningOf(const CombatShip& _ship) noexcept;
 
-/// Plays one tick of flying: the engines, the burst, the rocks, and the repairs of the crew.
+/// Plays one tick of flying: the engines, the burst, the rocks, and the repairs of the crew. The rocks have to be those of the sector that
+/// the ship is in. At its edge the ship goes on in the next one.
 void StepShipFlight(CombatShip& _ship, const BattleCommand& _command, std::span<const Rock> _rocks) noexcept;
 
 /// Everything that fights heats the ship. At the limit it overheats, until it has cooled down again.

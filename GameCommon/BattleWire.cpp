@@ -16,7 +16,7 @@ namespace
 {
 
 // A change in anything below needs a new version. Two versions do not understand each other, and say so by staying silent.
-constexpr std::uint8_t VERSION = 13;
+constexpr std::uint8_t VERSION = 14;
 
 enum class MessageKind : std::uint8_t
 {
@@ -53,6 +53,19 @@ void WriteSmall(ByteWriter& _writer, float _value)
 float ReadSmall(ByteReader& _reader) noexcept
 {
   return static_cast<float>(_reader.Read<std::int16_t>()) / STEPS_PER_UNIT;
+}
+
+void WriteSector(ByteWriter& _writer, const Sector& _sector)
+{
+  _writer.Write(_sector.x);
+  _writer.Write(_sector.y);
+}
+
+Sector ReadSector(ByteReader& _reader) noexcept
+{
+  const auto x = _reader.Read<std::int64_t>();
+  const auto y = _reader.Read<std::int64_t>();
+  return {x, y};
 }
 
 /// A place near the ship takes half the room.
@@ -427,6 +440,12 @@ std::vector<std::byte> WriteSnapshot(const SnapshotPacket& _packet)
   writer.Write(snapshot.outcome);
   writer.Write(snapshot.elapsedSeconds);
   writer.Write(snapshot.isSeen);
+  WriteSector(writer, snapshot.region);
+  writer.Write(IsInRegion(snapshot));
+  if (!IsInRegion(snapshot))
+  {
+    WriteSector(writer, snapshot.ship.sector);
+  }
   WriteShip(writer, snapshot.ship);
   for (const Contact& contact : snapshot.contacts)
   {
@@ -496,7 +515,10 @@ bool ReadSnapshot(std::span<const std::byte> _bytes, SnapshotPacket& _packet)
   snapshot.outcome = reader.ReadUpTo(Outcome::Lost);
   snapshot.elapsedSeconds = reader.Read<float>();
   snapshot.isSeen = reader.Read<bool>();
+  snapshot.region = ReadSector(reader);
+  const Sector sector = reader.Read<bool>() ? snapshot.region : ReadSector(reader);
   snapshot.ship = ReadShip(reader);
+  snapshot.ship.sector = sector;
   const XMFLOAT2 ship = snapshot.ship.flight.position;
   for (Contact& contact : snapshot.contacts)
   {

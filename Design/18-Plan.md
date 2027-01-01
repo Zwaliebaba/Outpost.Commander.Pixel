@@ -13,6 +13,7 @@ One map, for up to four commanders over a network: a dark station, a wreck with 
 | Levels 1 to 5, six skills, Raiders with levels | [05](05-Levels-and-Skills.md) | Waits to be played |
 | Carry four finds, use three, six finds | [06](06-Finds-and-Fitting.md) | Waits to be played |
 | The first evening at the station, with the breaker | [11](11-Station.md) | Waits to be played |
+| A universe of int64 sectors, with one region in it | [ADR-020](ADR/ADR-020-sectors.md) | Nothing to see: the game plays as before |
 | Two alphabets, and placeholder sounds | [15](15-Look-and-Interface.md) | The alphabets are decided. Nobody has judged the sounds by ear |
 
 **Decided and not built:** the officer who decides what E does, your own name and portrait, small parts and their locker, levels that belong to a region, traces of other commanders, the quiet patches, aids for difficulty, the frontier, and the story from question 2 on, with the fuel that starts the workshop.
@@ -29,7 +30,7 @@ Every step is one playtest. What to look for is in [17-Playing-and-Testing.md](1
 | **4. Together** | Threat by heat, selecting what a friend selected, shield for a friend, short calls, and the lowered veteran ([09](09-Shared-World.md#doing-something-for-each-other)) | Does somebody do something for somebody else? |
 | **5. The workshop** | Two or three kinds of parts, and two recipes that want the same one | Do you save a part instead of using it? |
 | **Then** | Questions 3 to 5 of part 1, and the Lantern | |
-| **Later** | Parts 2 and 3, accounts and a server of its own, the frontier | |
+| **Later** | Parts 2 and 3, accounts and a server of its own ([19](19-Servers.md#in-which-order)), the frontier | |
 
 **What has to hold before you play,** for Raiders that call each other: simulated players that pull one at a time win clearly more than those that charge in, and a fleeing Raider is caught about half the time. For step 4: it works at 100 and 200 ms delay, and heat changes whom a Raider goes for.
 
@@ -49,6 +50,7 @@ Every step is one playtest. What to look for is in [17-Playing-and-Testing.md](1
 | When you are alone, is Pim your party? | Only after Raiders call each other, because a second ship makes an easy fight easier | Step 4 |
 | How does a fight grow with the number of commanders? | None yet. Now it gets easier with each friend | Step 4 |
 | Does a level gate anything, or only comfort? | Only comfort. A door asks for a thing | Step 2 |
+| What happens when a place is full: copies, one crowd, or a queue? | Copies, with places kept for friends ([09](09-Shared-World.md#five-hundred-commanders-at-one-dock)) | A server of its own |
 | How large is the outpost in the picture, 166 or 370 pixels? | None yet | When it grows |
 
 **Where the plans do not fit together yet.** Nobody should build from these before they are worked out:

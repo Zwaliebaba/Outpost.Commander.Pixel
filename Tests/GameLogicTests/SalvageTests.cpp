@@ -215,7 +215,7 @@ public:
     {
       Game::CombatShip ship;
       ship.holdCount = _holdCount;
-      const Game::BattleCommand command{.input = {.thrust = true}, .aimPosition = {100000.0F, 0.0F}};
+      const Game::BattleCommand command{.input = {.thrust = true}, .aimPosition = {10000.0F, 0.0F}};
       for (std::uint32_t i = 0; i < 4 * SECOND; ++i)
       {
         Game::StepShipFlight(ship, command, {});
@@ -367,7 +367,7 @@ public:
     ship.heat = 0.0F;
     for (std::uint32_t i = 0; i < 10 * SECOND; ++i)
     {
-      Game::StepShipFlight(ship, {.input = {.thrust = true}, .aimPosition = {100000.0F, 0.0F}}, {});
+      Game::StepShipFlight(ship, {.input = {.thrust = true}, .aimPosition = {10000.0F, 0.0F}}, {});
     }
     Assert::AreEqual(10.0F, ship.shield, 0.0F); // It never fills by itself.
     Assert::AreEqual(Game::CombatShip::FIRST_SHIELD + 40.0F, ship.FullShield(), 0.01F);

@@ -103,7 +103,7 @@ void StepShipFlight(CombatShip& _ship, const BattleCommand& _command, std::span<
   {
     input = {.brake = true};
   }
-  const XMVECTOR toPlace = XMVectorSubtract(XMLoadFloat2(&_command.aimPosition), XMLoadFloat2(&_ship.flight.position));
+  const XMVECTOR toPlace = ShortestWay(XMLoadFloat2(&_ship.flight.position), XMLoadFloat2(&_command.aimPosition));
   const bool hasDirection = XMVectorGetX(XMVector2Length(toPlace)) > TOO_CLOSE_UNITS;
   input.turn = hasDirection ? TurnFor(TurnTowards(_ship.flight.headingRadians, toPlace)) : 0.0F;
 
@@ -122,6 +122,7 @@ void StepShipFlight(CombatShip& _ship, const BattleCommand& _command, std::span<
     _ship.flight.velocity = _ship.burstVelocity;
   }
   PushOutOfRocks(_ship.flight, CombatShip::RADIUS_UNITS, _rocks);
+  SettleIn(_ship.sector, _ship.flight.position);
 
   if (input.thrust && _ship.fitted.Has(FindKind::Afterburner))
   {

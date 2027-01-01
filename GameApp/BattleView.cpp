@@ -116,6 +116,19 @@ std::string_view NameOf(RaiderKind _kind) noexcept
   return NAMES[static_cast<std::size_t>(_kind)];
 }
 
+/// The camera as the stars see it. Ours is told from the middle of the sector, and the stars must not jump where the next one begins. Each
+/// layer repeats after the screen times its slowness, and only what is left of that counts.
+XMINT2 StarCamera(const Sector& _sector, const XMINT2& _camera) noexcept
+{
+  constexpr std::int64_t SLOWNESS = 24; // A multiple of that of every layer.
+  constexpr std::int64_t REPEAT_X = SCREEN_WIDTH * SLOWNESS;
+  constexpr std::int64_t REPEAT_Y = SCREEN_HEIGHT * SLOWNESS;
+  constexpr auto SECTOR_PIXELS = static_cast<std::int64_t>(SECTOR_UNITS);
+  const std::int64_t x = ((_sector.x % REPEAT_X - _sector.y % REPEAT_X) * SECTOR_PIXELS + _camera.x) % REPEAT_X;
+  const std::int64_t y = ((_sector.x % REPEAT_Y + _sector.y % REPEAT_Y) * (SECTOR_PIXELS / 2) + _camera.y) % REPEAT_Y;
+  return {static_cast<std::int32_t>(x < 0 ? x + REPEAT_X : x), static_cast<std::int32_t>(y < 0 ? y + REPEAT_Y : y)};
+}
+
 /// Somebody looks at the ship, and nobody is sure enough to attack it yet.
 bool IsWatched(const BattleSnapshot& _state) noexcept
 {
@@ -209,6 +222,8 @@ void BattleView::Follow(const BattleSnapshot& _state, const XMINT2& _mousePixel,
   const XMINT2 ship = WholePixels(WorldToScreen(XMLoadFloat2(&_state.ship.flight.position)));
   const XMINT2 lead = WholePixels(XMLoadFloat2(&m_lead));
   m_camera = {ship.x + lead.x, ship.y + lead.y};
+  m_starCamera = StarCamera(_state.ship.sector, m_camera);
+  m_isInRegion = IsInRegion(_state);
 
   constexpr float SHAKE_SECONDS = 0.25F;
   constexpr float SHAKE_PIXELS = 5.0F;
@@ -307,6 +322,8 @@ std::span<const Neuron::Sprite> BattleView::BuildArtPreview(TextureId _texture, 
   Clear();
   m_lights.clear();
   m_camera = {};
+  m_starCamera = {};
+  m_isInRegion = true;
   m_shake = {};
   AddBackground();
   const TextureDescription& description = DescribeTexture(_texture);
@@ -337,6 +354,8 @@ std::span<const Neuron::Sprite> BattleView::BuildArtLineup(bool _lightsOn)
   Clear();
   m_lights.clear();
   m_camera = {};
+  m_starCamera = {};
+  m_isInRegion = true;
   m_shake = {};
   AddBackground();
   const auto show = [this](TextureId _texture, std::uint32_t _slice, const XMINT2& _center, std::string_view _name, std::int32_t _labelY)
@@ -422,13 +441,16 @@ void BattleView::AddBackground()
     {
       const auto x = static_cast<std::int32_t>(random.Below(SCREEN_WIDTH));
       const auto y = static_cast<std::int32_t>(random.Below(SCREEN_HEIGHT));
-      AddBar({Wrap(x - m_camera.x / slowness, SCREEN_WIDTH), Wrap(y - m_camera.y / slowness, SCREEN_HEIGHT)}, 1, 1, tint);
+      AddBar({Wrap(x - m_starCamera.x / slowness, SCREEN_WIDTH), Wrap(y - m_starCamera.y / slowness, SCREEN_HEIGHT)}, 1, 1, tint);
     }
   }
 
   constexpr std::int32_t PLANET_SLOWNESS = 20;
   constexpr XMINT2 PLANET_AT_START{-190, 200};
-  AddPicture(TextureId::Planet, 0, {PLANET_AT_START.x - m_camera.x / PLANET_SLOWNESS, PLANET_AT_START.y - m_camera.y / PLANET_SLOWNESS});
+  if (m_isInRegion) // The planet belongs there.
+  {
+    AddPicture(TextureId::Planet, 0, {PLANET_AT_START.x - m_camera.x / PLANET_SLOWNESS, PLANET_AT_START.y - m_camera.y / PLANET_SLOWNESS});
+  }
 }
 
 void BattleView::AddGrid(const XMFLOAT2& _around)
@@ -469,11 +491,11 @@ void BattleView::AddObjects(const BattleSnapshot& _state)
   };
   std::vector<Object> objects;
   objects.reserve(m_rocks.size() + RAIDER_COUNT + MAX_COMMANDERS + FIND_COUNT + 4);
-  for (const Rock& rock : m_rocks)
+  for (const Rock& rock : IsInRegion(_state) ? std::span<const Rock>(m_rocks) : std::span<const Rock>{})
   {
     objects.push_back({rock.position, TextureId::Rock, rock.shapeIndex});
   }
-  if (_state.scenario == Scenario::Salvage)
+  if (_state.scenario == Scenario::Salvage && IsInRegion(_state))
   {
     objects.push_back({OUTPOST_PLACE, TextureId::Outpost, _state.story.power == Power::Full ? 0U : 1U}); // Its first window, or none.
     if (_state.story.caller == CallerState::Floating)
@@ -691,7 +713,7 @@ void BattleView::AddLights(const BattleSnapshot& _state)
     AddLight(shot.position, look.reachPixels, look.strength, look.color);
   }
   const bool isOnEmergencyLight = _state.story.power == Power::Emergency || _state.story.power == Power::BreakerAboard;
-  if (HasSalvage(_state.scenario) && isOnEmergencyLight)
+  if (HasSalvage(_state.scenario) && IsInRegion(_state) && isOnEmergencyLight)
   {
     constexpr DirectX::XMFLOAT2 ABOVE_HANGAR{-55.0F, -55.0F};
     AddLight(ABOVE_HANGAR, 110.0F, 1.3F, ENEMY_COLOR);
@@ -871,7 +893,7 @@ void BattleView::AddGunArc(const BattleSnapshot& _state)
 
 void BattleView::AddDockLights(const BattleSnapshot& _state)
 {
-  if (!HasSalvage(_state.scenario))
+  if (!HasSalvage(_state.scenario) || !IsInRegion(_state))
   {
     return;
   }
@@ -917,9 +939,11 @@ void BattleView::AddPlaces(const BattleSnapshot& _state)
   {
     return;
   }
+  const XMFLOAT2 dock = PlaceFromShip(_state, DOCK_PLACE);
+  const XMFLOAT2 wreck = PlaceFromShip(_state, WRECK_PLACE);
   if (_state.story.power == Power::Dark)
   {
-    static_cast<void>(AddEdgeArrow(DOCK_PLACE, "Outpost", QUEST_COLOR)); // Suri hears the signal only when there is power.
+    static_cast<void>(AddEdgeArrow(dock, "Outpost", QUEST_COLOR)); // Suri hears the signal only when there is power.
     return;
   }
   const bool needsBreaker = _state.story.power == Power::Emergency;
@@ -936,22 +960,22 @@ void BattleView::AddPlaces(const BattleSnapshot& _state)
   };
   if (_state.story.caller == CallerState::Floating)
   {
-    addStoryThing(_state.callerPlace, "Left behind");
+    addStoryThing(PlaceFromShip(_state, _state.callerPlace), "Left behind");
   }
   // Yellow is where the task is. The rest stays quiet, but it is always there to go back to.
   const bool isLoaded = (_state.ship.holdCount > 0 && !needsBreaker) || isStoryAtHome;
-  static_cast<void>(AddEdgeArrow(DOCK_PLACE, "Home", isLoaded ? QUEST_COLOR : QUIET_TEXT_COLOR));
+  static_cast<void>(AddEdgeArrow(dock, "Home", isLoaded ? QUEST_COLOR : QUIET_TEXT_COLOR));
   const Tint tint = isLoaded || isStoryOutside ? QUIET_TEXT_COLOR : QUEST_COLOR;
   // From far away one arrow for all that is still in the wreck, and from nearby one for each.
   constexpr float NEAR_UNITS = 230.0F;
   const auto distanceTo = [](const XMFLOAT2& _a, const XMFLOAT2& _b)
   { return XMVectorGetX(XMVector2Length(XMVectorSubtract(XMLoadFloat2(&_a), XMLoadFloat2(&_b)))); };
-  const bool isNear = distanceTo(_state.ship.flight.position, WRECK_PLACE) < NEAR_UNITS;
+  const bool isNear = distanceTo(_state.ship.flight.position, wreck) < NEAR_UNITS;
   const bool isKnown = std::ranges::any_of(_state.finds, [](const Find& _find) { return _find.state != FindState::Unknown; });
   constexpr std::int32_t BELOW = 22;
   if (needsBreaker)
   {
-    addStoryThing(BREAKER_PLACE, isNear ? "Breaker" : (isKnown ? "Wreck" : "Signal"));
+    addStoryThing(PlaceFromShip(_state, BREAKER_PLACE), isNear ? "Breaker" : (isKnown ? "Wreck" : "Signal"));
   }
   bool isWreckNamed = needsBreaker; // One arrow to the same place is enough.
   for (std::size_t i = 0; i < FIND_COUNT; ++i)
@@ -963,7 +987,7 @@ void BattleView::AddPlaces(const BattleSnapshot& _state)
     {
       if (!isWreckNamed)
       {
-        static_cast<void>(AddEdgeArrow(WRECK_PLACE, isKnown ? "Wreck" : "Signal", tint));
+        static_cast<void>(AddEdgeArrow(wreck, isKnown ? "Wreck" : "Signal", tint));
         isWreckNamed = true;
       }
       continue;
@@ -973,8 +997,9 @@ void BattleView::AddPlaces(const BattleSnapshot& _state)
       continue;
     }
     const std::string_view name = TextOf(static_cast<FindKind>(i)).name;
-    const XMINT2 place = OnScreen(find.position);
-    if (AddEdgeArrow(find.position, name, tint))
+    const XMFLOAT2 there = PlaceFromShip(_state, find.position);
+    const XMINT2 place = OnScreen(there);
+    if (AddEdgeArrow(there, name, tint))
     {
       AddText(Small(), name, {place.x - TextWidth(Small(), name) / 2, place.y + BELOW}, tint);
     }

@@ -22,6 +22,9 @@ namespace Game
 /// calls one of them there, the next one always stronger. When there is nothing left to take, those that did not come yet wait between the
 /// rocks. Without the salvage, all three are there from the start. Every round brings three new ones: one of the level of the commander and
 /// two above it, so there is always something to choose.
+///
+/// Everything here happens in one sector, and every place in it is told from the middle of that sector. A ship that flies over the edge goes
+/// on alone through empty space, until it comes back.
 class Battle
 {
 public:
@@ -31,7 +34,7 @@ public:
 
   /// With only one of the Raiders, by its number, to look at how one kind fights.
   explicit Battle(Scenario _scenario = Scenario::Salvage, std::optional<std::size_t> _onlyRaider = std::nullopt,
-                  const LevelsAbove& _levelsAbove = ROUND_LEVELS);
+                  const LevelsAbove& _levelsAbove = ROUND_LEVELS, const Sector& _sector = {});
 
   /// Gives a new commander a ship. Returns their place in the list of commands, or nothing when the fight is full.
   [[nodiscard]] std::optional<std::size_t> Join();
@@ -83,6 +86,8 @@ private:
   };
 
   void Restart();
+  /// Plays one tick of flying.
+  void Fly(std::size_t _index, const BattleCommand& _command) noexcept;
   void AnswerRestart(std::size_t _index);
   void GiveNewShip(std::size_t _index);
   void EndIfOver();
@@ -127,12 +132,18 @@ private:
   {
     return m_commanders[_index].isPresent && !m_commanders[_index].isLost;
   }
-  /// Flying, and not in the station.
+  /// Somebody sits here, and is not out in empty space.
+  [[nodiscard]] bool IsHere(const Commander& _commander) const noexcept
+  {
+    return _commander.isPresent && _commander.ship.sector == m_sector;
+  }
+  /// Flying in the region, and not in the station.
   [[nodiscard]] bool IsOutside(std::size_t _index) const noexcept
   {
-    return IsFlying(_index) && !m_commanders[_index].story.IsDocked();
+    return IsFlying(_index) && IsHere(m_commanders[_index]) && !m_commanders[_index].story.IsDocked();
   }
 
+  Sector m_sector;
   std::vector<Rock> m_rocks;
   Scenario m_scenario;
   std::optional<std::size_t> m_onlyRaider;

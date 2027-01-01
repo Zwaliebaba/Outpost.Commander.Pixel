@@ -155,6 +155,11 @@ SalvageEvent SalvageRun::Step(CombatShip& _ship, const BattleCommand& _command, 
   return event;
 }
 
+void SalvageRun::LetGo() noexcept
+{
+  m_workFraction = 0.0F;
+}
+
 void SalvageRun::StepInHangar(CombatShip& _ship, const BattleCommand& _command) noexcept
 {
   m_workFraction = 0.0F;

@@ -50,6 +50,38 @@ public:
                         pixels[Neuron::SCENE_HEIGHT_PIXELS / 2 * Neuron::SCENE_WIDTH_PIXELS + Neuron::SCENE_WIDTH_PIXELS / 2]);
   }
 
+  TEST_METHOD(ThePictureIsTheSameOnBothSidesOfTheEdgeOfASector)
+  {
+    // One place has two names, one in each sector. The ship, the stars and the grid must not jump when the other name begins.
+    const Game::GameTextures textures = LoadTextures();
+    const auto draw = [&](const Game::Sector& _sector, const DirectX::XMFLOAT2& _place)
+    {
+      Game::BattleSnapshot state;
+      state.outcome = Game::Outcome::Fighting;
+      state.region = {3, 40};
+      state.ship.sector = _sector;
+      state.ship.flight.position = _place;
+      Game::BattleView view(textures);
+      view.Follow(state, {320, 180}, 0.0F);
+      const std::span<const Neuron::Sprite> sprites = view.Build(state, {});
+      return std::vector<Neuron::Sprite>(sprites.begin(), sprites.end());
+    };
+    const auto compare =
+      [&](const Game::Sector& _a, const DirectX::XMFLOAT2& _placeA, const Game::Sector& _b, const DirectX::XMFLOAT2& _placeB)
+    {
+      const std::vector<Neuron::Sprite> a = draw(_a, _placeA);
+      const std::vector<Neuron::Sprite> b = draw(_b, _placeB);
+      Assert::AreEqual(a.size(), b.size());
+      for (std::size_t i = 0; i < a.size(); ++i)
+      {
+        Assert::IsTrue(a[i].x == b[i].x && a[i].y == b[i].y);
+      }
+    };
+    constexpr float EDGE_UNITS = Game::SECTOR_UNITS / 2.0F;
+    compare({-5, 2}, {EDGE_UNITS, 100.0F}, {-4, 2}, {-EDGE_UNITS, 100.0F});
+    compare({9, -1}, {70.0F, EDGE_UNITS}, {9, 0}, {70.0F, -EDGE_UNITS});
+  }
+
   TEST_METHOD(EveryMaterialOfASurfaceTextureIsInThePalette)
   {
     const Game::GameTextures textures = LoadTextures();

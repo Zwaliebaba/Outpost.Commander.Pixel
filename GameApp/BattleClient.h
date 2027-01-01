@@ -55,7 +55,8 @@ private:
   static constexpr std::size_t MOVER_COUNT = 1 + RAIDER_COUNT;
 
   /// The places that must not jump when the server corrects them: the own ship and the Raiders.
-  [[nodiscard]] static std::array<DirectX::XMFLOAT2, MOVER_COUNT> PlacesOf(const BattleSnapshot& _state) noexcept;
+  /// As seen from a sector, because the server can correct in which one the ship is.
+  [[nodiscard]] static std::array<DirectX::XMFLOAT2, MOVER_COUNT> PlacesOf(const BattleSnapshot& _state, const Sector& _viewer) noexcept;
   [[nodiscard]] BattleSnapshot Predict() const;
 
   std::vector<Rock> m_rocks;
