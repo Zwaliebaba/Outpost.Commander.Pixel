@@ -4,8 +4,6 @@
 
 #include <wincrypt.h>
 
-#include <ncrypt.h>
-
 #include <msquic.h>
 
 #include "QuicLink.h"
@@ -21,10 +19,8 @@
 
 namespace Neuron
 {
-
   namespace
   {
-
     constexpr std::size_t MAX_WAITING_MESSAGES = 256; // Whoever sends more than anybody reads loses the oldest.
     constexpr std::string_view PROTOCOL = "outpost-battle-2";
 
@@ -67,6 +63,7 @@ namespace Neuron
       {
         return *m_api;
       }
+
       [[nodiscard]] HQUIC Registration() const noexcept
       {
         return m_registration;
@@ -88,9 +85,10 @@ namespace Neuron
         const void* api = nullptr;
         ThrowIfFailed(open(QUIC_API_VERSION_2, &api), "This Windows has no QUIC. It needs Windows 11 or Windows Server 2022");
         m_api = static_cast<const QUIC_API_TABLE*>(api);
-        const QUIC_REGISTRATION_CONFIG config{.AppName = "OutpostCommander", .ExecutionProfile = QUIC_EXECUTION_PROFILE_LOW_LATENCY};
+        constexpr QUIC_REGISTRATION_CONFIG config{.AppName = "OutpostCommander", .ExecutionProfile = QUIC_EXECUTION_PROFILE_LOW_LATENCY};
         ThrowIfFailed(m_api->RegistrationOpen(&config, &m_registration), "QUIC did not start");
       }
+
       // Never closed: closing waits for every connection, and Windows takes everything back when the game ends.
       ~QuicLibrary() = default;
 
@@ -129,10 +127,12 @@ namespace Neuron
           ThrowIfFailed(loaded, "QUIC did not accept the certificate. It needs Windows 11 or Windows Server 2022");
         }
       }
+
       ~QuicConfiguration()
       {
         m_api.ConfigurationClose(m_handle);
       }
+
       QuicConfiguration(const QuicConfiguration&) = delete;
       QuicConfiguration& operator=(const QuicConfiguration&) = delete;
       QuicConfiguration(QuicConfiguration&&) = delete;
@@ -155,7 +155,7 @@ namespace Neuron
       OwnCertificate()
       {
         // Windows does the encryption in another process, so the key has to be stored, under this name and for this user only.
-        constexpr const wchar_t* KEY_NAME = L"OutpostCommanderTestServer";
+        constexpr auto KEY_NAME = L"OutpostCommanderTestServer";
         constexpr DWORD KEY_BITS = 2048;
         NCRYPT_PROV_HANDLE provider = 0;
         ThrowIfFailed(NCryptOpenStorageProvider(&provider, MS_KEY_STORAGE_PROVIDER, 0), "Windows gave no place for a key");
@@ -183,10 +183,12 @@ namespace Neuron
           throw std::runtime_error("Windows did not make a certificate.");
         }
       }
+
       ~OwnCertificate()
       {
         CertFreeCertificateContext(m_certificate);
       }
+
       OwnCertificate(const OwnCertificate&) = delete;
       OwnCertificate& operator=(const OwnCertificate&) = delete;
       OwnCertificate(OwnCertificate&&) = delete;
@@ -217,7 +219,6 @@ namespace Neuron
 
       PCCERT_CONTEXT m_certificate = nullptr;
     };
-
   } // namespace
 
   struct QuicLink::State
@@ -469,5 +470,4 @@ namespace Neuron
     m_state->arrivals.erase(m_state->arrivals.begin());
     return link;
   }
-
 } // namespace Neuron

@@ -1,4 +1,4 @@
-# ADR-023: One canvas in the engine, for letters, panels and buttons
+# ADR-024: One canvas in the engine, for letters, panels and buttons
 
 1 January 2027. Accepted. That the canvas lives in `NeuronClient`, with a shared panel, button and row, is Stefan's choice. How it is divided is chosen by Claude.
 

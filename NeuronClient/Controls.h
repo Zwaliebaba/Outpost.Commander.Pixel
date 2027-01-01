@@ -10,7 +10,7 @@
 #include <cstdint>
 #include <string_view>
 
-/// What several screens draw in the same way (ADR-023). Nothing here remembers anything: a screen says every frame what there is, and asks the
+/// What several screens draw in the same way (ADR-024). Nothing here remembers anything: a screen says every frame what there is, and asks the
 /// same ScreenArea whether a click was in it. An alpha of zero leaves a part of a style out.
 namespace Neuron
 {

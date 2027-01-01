@@ -22,7 +22,7 @@ namespace Neuron
     bool isSurface = false; // As in Sprite.
   };
 
-  /// The sprites of one frame, and how to add pictures, bars and letters to them (ADR-023). Every screen of a game is drawn on one. What can
+  /// The sprites of one frame, and how to add pictures, bars and letters to them (ADR-024). Every screen of a game is drawn on one. What can
   /// be clicked is in Controls.h.
   class Canvas
   {

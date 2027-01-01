@@ -15,10 +15,11 @@ trim_trailing_whitespace = true
 indent_style = space
 indent_size = 2
 
-# Mirrors /.clang-format's IndentWidth and ColumnLimit.
+# Mirrors /.clang-format's IndentWidth, ColumnLimit and namespace indentation.
 [*.{cpp,h}]
 indent_size = 2
 max_line_length = 140
+resharper_cpp_namespace_indentation = all
 
 # Shaders (<Lib>/Shader/, AGENTS.md §2) are compiled into the executable, but they are still
 # hand-written source and read best at the same width as the C++ that drives them.

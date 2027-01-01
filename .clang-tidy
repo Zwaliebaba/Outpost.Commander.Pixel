@@ -162,4 +162,12 @@ CheckOptions:
   - { key: readability-identifier-naming.ParameterPrefix,          value: '_'        }
   - { key: readability-identifier-naming.LocalVariableCase,        value: camelBack  }
 
+  # R2: typedefs and type aliases carry neither an affix nor an affix-like suffix.
+  - { key: readability-identifier-naming.TypeAliasCase,            value: CamelCase  }
+  - { key: readability-identifier-naming.TypeAliasPrefix,          value: ''         }
+  - { key: readability-identifier-naming.TypeAliasSuffix,          value: ''         }
+  - { key: readability-identifier-naming.TypedefCase,              value: CamelCase  }
+  - { key: readability-identifier-naming.TypedefPrefix,            value: ''         }
+  - { key: readability-identifier-naming.TypedefSuffix,            value: ''         }
+
   - { key: readability-identifier-naming.MacroDefinitionCase,      value: UPPER_CASE }
