@@ -97,41 +97,41 @@ In a header, `using namespace` at file scope leaks into every translation unit t
 namespace Neuron
 {
 
-// R3: constant → UPPER_CASE. R6: the unit is in the name.
-inline constexpr std::uint32_t SCENE_WIDTH_PIXELS = 640;
-inline constexpr std::uint32_t SCENE_HEIGHT_PIXELS = 360;
+  // R3: constant → UPPER_CASE. R6: the unit is in the name.
+  inline constexpr std::uint32_t SCENE_WIDTH_PIXELS = 640;
+  inline constexpr std::uint32_t SCENE_HEIGHT_PIXELS = 360;
 
-// Enumerator → PascalCase, unlike the constants above.
-enum class TargetFault : std::uint8_t
-{
-  DeviceRemoved,
-  BadFormat,
-  OutOfVideoMemory
-};
-
-/// The 640x360 colour framebuffer the game draws into, and the depth buffer that goes with it.
-/// R2: no prefix on the type. R8: private state carries m_.
-class SceneTarget
-{
-public:
-  struct Desc                                            // R8: aggregate → plain fields
+  // Enumerator → PascalCase, unlike the constants above.
+  enum class TargetFault : std::uint8_t
   {
-    std::uint32_t widthPixels;                           // R6: unit in the name
-    std::uint32_t heightPixels;
-    DXGI_FORMAT colorFormat;                             // R4: SDK spelling kept as-is
+    DeviceRemoved,
+    BadFormat,
+    OutOfVideoMemory
   };
 
-  [[nodiscard]] static bool Create(ID3D12Device* _device,        // R1: _ on parameters
-                                   const Desc& _desc,
-                                   SceneTarget& _outTarget) noexcept;
+  /// The 640x360 colour framebuffer the game draws into, and the depth buffer that goes with it.
+  /// R2: no prefix on the type. R8: private state carries m_.
+  class SceneTarget
+  {
+  public:
+    struct Desc                                            // R8: aggregate → plain fields
+    {
+      std::uint32_t widthPixels;                           // R6: unit in the name
+      std::uint32_t heightPixels;
+      DXGI_FORMAT colorFormat;                             // R4: SDK spelling kept as-is
+    };
 
-  [[nodiscard]] std::uint32_t WidthPixels() const noexcept { return m_widthPixels; }
+    [[nodiscard]] static bool Create(ID3D12Device* _device,        // R1: _ on parameters
+                                     const Desc& _desc,
+                                     SceneTarget& _outTarget) noexcept;
 
-private:
-  ID3D12Resource* m_depthTarget = nullptr;
-  std::uint32_t m_widthPixels = 0;
-  bool m_deviceRemoved = false;
-};
+    [[nodiscard]] std::uint32_t WidthPixels() const noexcept { return m_widthPixels; }
+
+  private:
+    ID3D12Resource* m_depthTarget = nullptr;
+    std::uint32_t m_widthPixels = 0;
+    bool m_deviceRemoved = false;
+  };
 
 } // namespace Neuron
 ```
@@ -232,7 +232,7 @@ python Build\RunClangTidy.py          # needs a Developer PowerShell (INCLUDE mu
 
 ## 4. Layout and formatting
 
-[`.clang-format`](.clang-format) is the authority for C++ layout: 2-space indent, 140 columns, Allman braces, pointer and reference bound left, includes never reordered. [`.editorconfig`](.editorconfig) covers everything clang-format does not — CRLF, UTF-8, final newline, trailing whitespace, and the non-C++ formats — and repeats the two numbers an editor needs before the first save.
+[`.clang-format`](.clang-format) is the authority for C++ layout: 2-space indent, 140 columns, Allman braces, the contents of a namespace indented like any other block, pointer and reference bound left, includes never reordered. [`.editorconfig`](.editorconfig) covers everything clang-format does not — CRLF, UTF-8, final newline, trailing whitespace, and the non-C++ formats — and repeats the two numbers an editor needs before the first save.
 
 **This tree is formatted, and CI keeps it that way.** A whole-tree format check here is a no-op. Format what you write; if the check fires, run `--fix` and commit the result rather than arguing with it.
 
