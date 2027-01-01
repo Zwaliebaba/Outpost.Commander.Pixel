@@ -7,7 +7,6 @@
 #include <DirectXMath.h>
 
 #include <array>
-#include <cstdint>
 #include <vector>
 
 namespace Game
