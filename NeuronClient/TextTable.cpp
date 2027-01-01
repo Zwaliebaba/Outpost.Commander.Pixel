@@ -49,11 +49,13 @@ namespace Neuron
                   {
                     throw std::runtime_error(std::format("\"{}\" must be a text", _id));
                   }
-                  if (!m_entries.try_emplace(_id, *text).second)
-                  {
-                    throw std::runtime_error(std::format("there are two texts \"{}\"", _id));
-                  }
+                  m_entries.push_back({.id = _id, .text = *text});
                 });
+    std::ranges::sort(m_entries, {}, &Entry::id);
+    if (const auto twice = std::ranges::adjacent_find(m_entries, {}, &Entry::id); twice != m_entries.end())
+    {
+      throw std::runtime_error(std::format("there are two texts \"{}\"", twice->id));
+    }
   }
 
   std::string_view TextTable::Take(std::string_view _id)
@@ -68,23 +70,20 @@ namespace Neuron
 
   std::optional<std::string_view> TextTable::Find(std::string_view _id)
   {
-    const auto found = m_entries.find(_id);
-    if (found == m_entries.end())
+    const auto found = std::ranges::lower_bound(m_entries, _id, {}, &Entry::id);
+    if (found == m_entries.end() || found->id != _id)
     {
       return std::nullopt;
     }
-    found->second.isTaken = true;
-    return found->second.text;
+    found->isTaken = true;
+    return found->text;
   }
 
   void TextTable::RefuseUntaken() const
   {
-    for (const auto& [id, entry] : m_entries)
+    if (const auto left = std::ranges::find(m_entries, false, &Entry::isTaken); left != m_entries.end())
     {
-      if (!entry.isTaken)
-      {
-        throw std::runtime_error(std::format("the game has no use for the text \"{}\"", id));
-      }
+      throw std::runtime_error(std::format("the game has no use for the text \"{}\"", left->id));
     }
   }
 

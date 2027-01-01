@@ -29,6 +29,8 @@ namespace GameAppTests
 
   } // namespace
 
+  // Microsoft's macro leaves out a field of its own structure.
+  // NOLINTNEXTLINE(clang-diagnostic-missing-field-initializers)
   TEST_MODULE_INITIALIZE(StartInEnglish)
   {
     SpeakEnglish();

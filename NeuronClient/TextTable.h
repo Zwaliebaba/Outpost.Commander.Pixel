@@ -1,11 +1,10 @@
 #pragma once
 
-#include <functional>
 #include <initializer_list>
-#include <map>
 #include <optional>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace Neuron
 {
@@ -16,6 +15,11 @@ namespace Neuron
   {
   public:
     TextTable() = default;
+    ~TextTable() = default;
+    TextTable(TextTable&&) noexcept = default;
+    TextTable& operator=(TextTable&&) noexcept = default;
+    TextTable(const TextTable&) = delete; // What was taken belongs to this one.
+    TextTable& operator=(const TextTable&) = delete;
     /// Throws std::runtime_error on anything that is not such a file, and names the text.
     explicit TextTable(std::string_view _json);
 
@@ -30,10 +34,11 @@ namespace Neuron
   private:
     struct Entry
     {
+      std::string id;
       std::string text;
       bool isTaken = false;
     };
-    std::map<std::string, Entry, std::less<>> m_entries; // Its entries never move in memory.
+    std::vector<Entry> m_entries; // Sorted by id. It never grows after the constructor, so its texts stay where they are.
   };
 
   /// What stands in one place of a text.
