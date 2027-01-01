@@ -128,6 +128,8 @@ After that the game itself was played with real key presses, from the dark stati
 6. **The errand lasts two rounds, and then parts are good for nothing.** They pile up at home until there is a workshop.
 7. **It asks for what you do anyway.** You destroy Raiders and press F. Only whom you serve first is a choice, and both get it in the end.
 
+**Stefan played it on 1 January and found the story messy.** What goes wrong, and a proposal to take it step by step, is in [21-Clear-Start.md](21-Clear-Start.md).
+
 ## What to look at while playing
 
 - Do you go straight home with the breaker, or do you take something else along?
