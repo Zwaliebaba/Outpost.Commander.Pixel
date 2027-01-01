@@ -100,19 +100,26 @@ namespace GameAppTests
       Selection selection;
       selection.Step(state, {.wantsNext = true});
       const TargetText stranger = Describe(state, selection);
-      Assert::IsTrue(stranger.title == "Ram" && Says(stranger, "Has not seen you") && Says(stranger, "C: look closer"));
+      Assert::IsTrue(stranger.title == "Ram" && stranger.isSeeingYou == false && Says(stranger, "C: look closer"));
       Assert::IsTrue(!Says(stranger, "Open after its charge") && stranger.odds == Odds::Unknown);
       state.contacts[0].isUnderstood = true;
       state.contacts[0].isSeeingYou = true;
       state.contacts[0].noticeFraction = 0.5F;
-      Assert::IsTrue(Says(Describe(state, selection), "Watches you"));
+      const TargetText watching = Describe(state, selection);
+      Assert::IsTrue(watching.isSeeingYou == true && Says(watching, "Watches you"));
       state.contacts[0].noticeFraction = 1.0F;
       state.contacts[0].odds = Odds::Even;
       const TargetText known = Describe(state, selection);
-      Assert::IsTrue(Says(known, "Sees you") && Says(known, "Open after its charge") && Says(known, "Even fight"));
+      Assert::IsTrue(known.isSeeingYou == true && !Says(known, "Watches you"));
+      Assert::IsTrue(Says(known, "Open after its charge") && known.lines[known.oddsLine].text == "Even fight");
+      state.contacts[0].isSeeingYou = false; // Behind a rock.
+      const TargetText searching = Describe(state, selection);
+      Assert::IsTrue(searching.isSeeingYou == false && Says(searching, "Looks for you"));
+      Assert::IsTrue(searching.lines[searching.oddsLine].text == "Even fight");
       selection.Step(state, {.wantsNext = true});
       const TargetText trace = Describe(state, selection);
-      Assert::IsTrue(trace.title == "Something" && Says(trace, "Warm") && !trace.hullFraction.has_value());
+      Assert::IsTrue(trace.title == "Something" && Says(trace, "Warm") && !trace.hullFraction.has_value() &&
+                     !trace.isSeeingYou.has_value());
       state.contacts[1].motion = MotionTrait::UnderPower;
       Assert::IsTrue(Says(Describe(state, selection), "Warm, under power"));
     }

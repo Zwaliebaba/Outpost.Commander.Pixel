@@ -32,6 +32,8 @@ namespace Game
     std::optional<float> hullFraction = std::nullopt;
     std::optional<float> lookFraction = std::nullopt; // How far the closer look is.
     Odds odds = Odds::Unknown;
+    std::size_t oddsLine = 0;                       // Which of the lines says the odds, when they are known.
+    std::optional<bool> isSeeingYou = std::nullopt; // Of a Raider in sight. Drawn as an eye, open or struck out.
   };
 
   /// Nothing when nothing is selected.

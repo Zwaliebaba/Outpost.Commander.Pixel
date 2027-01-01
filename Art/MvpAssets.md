@@ -70,7 +70,7 @@ The escape pod is in the game. The Freighter, Scout and the four recoverable hul
 |---|---|---|
 | `Interface.dds` | 576×32, 1 slice | Existing `Tools/BakeSprites.py` — both alphabets, arrows, grid and ability icons |
 | `Planet.dds` | 440×440, 1 slice | Existing `Tools/BakeSprites.py` |
-| `MvpUi.dds` | 128×128, 1 slice, 64 16×16 entries | New `MvpUi.png` and `MvpAtlases.json` |
+| `MvpUi.dds` | 128×144, 1 slice, 66 16×16 entries | `MvpUi.png` and `MvpAtlases.json`. The game draws ten of them: the quest mark, the two eyes, the check mark and the six finds are named in `GameApp/GameTextures.h` |
 | `CrewPortraits.dds` | 192×96, 1 slice, 8 48×48 entries | New `CrewPortraits.png` — Ines, Renn, Suri, Marrow, Pim, three commander options |
 | `MvpEffects.dds` | 256×192, 1 slice, 48 32×32 frames | New `MvpEffects.png` — six 8-frame families (shield impact, scan pulse, pickup, repair, boost and docking cue) |
 | `Rooms.dds` | 320×180, 6 slices | `Tools/BakeRooms.py` — hangar, quarters, a shut door, the first two again without the breaker, and the hangar with the still of Marrow, for the screen of the station |

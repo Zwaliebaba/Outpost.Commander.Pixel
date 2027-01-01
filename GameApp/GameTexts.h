@@ -245,10 +245,8 @@ namespace Game
     TargetFires,
     TargetWouldCall,
     TargetIsAlone,
-    TargetSeesYou,
     TargetWatchesYou,
     TargetLooksForYou,
-    TargetNotSeenYou,
     TargetNeverFought,
     TargetLastKnown,
     TargetOnlyEyes,
@@ -269,7 +267,6 @@ namespace Game
     HangarTakeOff,
     HangarPutOn,
     HangarEnter,
-    HangarOnShip,
     HangarInStorage,
     HangarNotFound,
     HangarSafe,
@@ -339,7 +336,7 @@ namespace Game
     NoteAdded,
     NoteAddedNoPrediction
   };
-  inline constexpr std::size_t TEXT_COUNT = 283;
+  inline constexpr std::size_t TEXT_COUNT = 280;
 
   /// What is said one after the other. The file says who speaks, and how many lines there are.
   enum class SceneId : std::uint8_t

@@ -120,15 +120,16 @@ namespace Game
       if (_contact.state == ContactState::Seen)
       {
         text.hullFraction = _contact.hullFraction;
-        const bool isSure = _contact.noticeFraction >= 1.0F;
-        const TargetText::Line seeing = isSure ? TargetText::Line{std::string(TextOf(TextId::TargetSeesYou)), Tone::Danger}
-                                               : TargetText::Line{std::string(TextOf(TextId::TargetWatchesYou)), Tone::Plain};
-        const TargetText::Line blind = isSure ? TargetText::Line{std::string(TextOf(TextId::TargetLooksForYou)), Tone::Plain}
-                                              : TargetText::Line{std::string(TextOf(TextId::TargetNotSeenYou)), Tone::Good};
-        text.lines.push_back(_contact.isSeeingYou ? seeing : blind);
+        text.isSeeingYou = _contact.isSeeingYou;
+        // The eye says whether it sees you. Words are only for what lies between.
+        if (const bool isSure = _contact.noticeFraction >= 1.0F; isSure != _contact.isSeeingYou)
+        {
+          text.lines.push_back({std::string(TextOf(isSure ? TextId::TargetLooksForYou : TextId::TargetWatchesYou)), Tone::Plain});
+        }
         if (_contact.isUnderstood)
         {
           text.odds = _contact.odds;
+          text.oddsLine = text.lines.size();
           text.lines.push_back({std::string(OddsText(_contact.odds)), ToneOf(_contact.odds)});
           text.lines.push_back({DescribeDifference(_contact.level, _level), Tone::Plain});
           text.lines.push_back({std::string(TextOf(_contact.kind).weakness), Tone::Plain});
