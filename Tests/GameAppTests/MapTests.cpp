@@ -124,7 +124,7 @@ namespace GameAppTests
       BattleSnapshot state = InFlightAt(DOCK_PLACE);
       const auto spriteCount = [&] { return map.Build(state, explored, {}).size(); };
       const std::size_t before = spriteCount();
-      for (std::size_t i = 0; i < FIND_COUNT; ++i)
+      for (std::size_t i = 0; i < WRECK_FIND_COUNT; ++i)
       {
         state.finds[i] = {.state = FindState::Floating, .position = FIND_PLACES[i]};
       }
