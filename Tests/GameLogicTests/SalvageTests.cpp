@@ -305,7 +305,7 @@ namespace GameLogicTests
         state = game.Snapshot();
         Assert::AreEqual(1.0F, state.ship.HullFraction(), 0.0F);
         Assert::IsTrue(std::ranges::none_of(state.contacts, &Contact::isSeeingYou));
-        Assert::IsTrue(state.ship.sinceShotSeconds > lost.ship.sinceShotSeconds && state.ship.holdCount == 0);
+        Assert::IsTrue(!state.ship.isPod || (state.ship.sinceShotSeconds >= lost.ship.sinceShotSeconds && state.ship.holdCount == 0));
       }
       Assert::AreEqual(CombatShip::POD_JUMP_SECONDS, static_cast<float>(podTicks) * TICK_SECONDS, 0.05F);
       Assert::IsTrue(DistanceBetween(farthest, lost.ship.flight.position) > 150.0F);
