@@ -20,7 +20,7 @@ public:
   /// Plays one tick for everybody. They arrive one after the other.
   void Step();
 
-  /// Those that the server has sent a picture.
+  /// Those that the server has sent a record and a picture.
   [[nodiscard]] std::size_t ArrivedCount() const noexcept;
   /// How many pictures arrived, of a hundred that were sent to those who are there.
   [[nodiscard]] float HeardPercent() const noexcept;
@@ -35,6 +35,7 @@ private:
     std::uint32_t firstTick = 0; // Of the server, in the first picture.
     std::uint32_t lastTick = 0;
     std::uint32_t pictureCount = 0;
+    std::uint32_t recordCount = 0;
   };
 
   static void Listen(Player& _player);

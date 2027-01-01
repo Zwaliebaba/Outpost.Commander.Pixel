@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Battle.h"
+#include "BattleWire.h"
 #include "Link.h"
 
 #include <cstddef>
@@ -17,7 +18,7 @@ namespace Game
   public:
     explicit BattleServer(Scenario _scenario = Scenario::Salvage, const Sector& _sector = {});
 
-    /// Lets somebody in. When the fight is full the connection is closed.
+    /// For somebody who just connected. They get a place as soon as they have said who they are, or hear why not.
     void Add(std::unique_ptr<Neuron::Link> _link);
     /// Plays one tick.
     void Step();
@@ -26,12 +27,18 @@ namespace Game
     {
       return m_seats.size();
     }
-    [[nodiscard]] bool IsFull() const noexcept
-    {
-      return m_seats.size() >= MAX_COMMANDERS;
-    }
+    /// Whether everybody who is at the door already could get a place, and one more.
+    [[nodiscard]] bool HasRoom() const noexcept;
 
   private:
+    /// Somebody who has no place yet, or who was told that there is none for them.
+    struct Visitor
+    {
+      std::unique_ptr<Neuron::Link> link;
+      std::uint32_t waitedTicks = 0;
+      bool isRefused = false;
+    };
+
     /// One commander and what they sent.
     struct Seat
     {
@@ -40,18 +47,27 @@ namespace Game
       std::vector<BattleCommand> waiting; // One is played each tick.
       std::uint32_t lastArrived = 0;
       std::uint32_t lastPlayed = 0;
-      bool isIntroduced = false; // Said how far they have come. Only once, and only before they play.
-      BattleCommand held;        // Goes on when nothing arrives in time.
+      BattleCommand held; // Goes on when nothing arrives in time.
       std::size_t fewestWaiting = 0;
+      std::vector<Deed> deeds;    // Not done yet.
+      RecordPacket record;        // As it was sent last.
+      std::uint32_t sentTick = 0; // That was then.
     };
 
+    /// Hears who is at the door, and gives them a place or an answer. Returns whether they are still there.
+    [[nodiscard]] bool IsStillVisiting(Visitor& _visitor);
+    void Welcome(std::unique_ptr<Neuron::Link> _link, const Hello& _hello);
+    void Tell(Seat& _seat);
     void Listen(Seat& _seat);
     [[nodiscard]] static BattleCommand NextCommand(Seat& _seat);
     static void ShortenQueue(Seat& _seat);
+    static void DoNextDeed(Seat& _seat, BattleCommand& _command);
 
     Scenario m_scenario;
     Sector m_sector;
     Battle m_battle;
+    RockMark m_rocks;
+    std::vector<Visitor> m_visitors;
     std::vector<Seat> m_seats;
     std::uint32_t m_tick = 0;
   };

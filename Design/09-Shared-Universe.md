@@ -137,4 +137,4 @@ All three are built, small:
 
 ## Order
 
-Accounts, storage and a universe that remains come only after the fight over a network feels good to a person. With which delay it stops feeling good is not known yet.
+Accounts, storage and a universe that remains come only after the fight over a network feels good to a person. With 100 ms it does (Stefan, 1 January 2027). With which delay it stops is not known yet.

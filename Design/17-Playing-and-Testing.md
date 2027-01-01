@@ -56,7 +56,7 @@ What there is to play now:
 | F3 | In flight: join a server. Type its address and press Enter. 127.0.0.1 is this computer |
 | F4 twice, within 3 seconds | Everything from the start, alone, as a new player: level, skills, finds, parts and story. The delay and the loss of F5 to F7 stay |
 | F5, F6 | 50 ms less or more delay, up to 500. Also works alone |
-| F7 | Loses 0, 5 or 10 of every 100 messages |
+| F7 | Loses 0, 5 or 10 of every 100 messages. What must arrive comes later instead |
 | F8 | Prediction off and on, to feel what it does |
 | F9 | Opens the folder with the log of the fight |
 | F10 | Only the fight, with a Ram and two Lurkers. A shortcut for testing, which the game does not mention. F1 goes back |
@@ -90,7 +90,7 @@ Up to four copies of the game fly around the same rocks and fight the same Raide
 **Two ways to have a server:**
 
 - **F2** makes your copy of the game the server. When you close it, the fight is over for everybody.
-- **`OutpostServer.exe`** is a server without a window ([ADR-028](ADR/ADR-028-server-program.md)). Visual Studio builds it beside the game, in a folder of its own. Start it, and let every copy of the game join with F3, also the one on the same computer, with 127.0.0.1. It says how many commanders are there, and Ctrl+C stops it. When the last one leaves, the region begins anew. It remembers nobody: how far you are still comes from your own files.
+- **`OutpostServer.exe`** is a server without a window ([ADR-028](ADR/ADR-028-server-program.md)). Visual Studio builds it beside the game, in a folder of its own. Start the Release build with a double click, and let every copy of the game join with F3, also the one on the same computer, with 127.0.0.1. It says how many commanders are there, and Ctrl+C stops it. When the last one leaves, the region begins anew. It remembers nobody: how far you are still comes from your own files. When it is full, or another version of the game, the corner says so.
 
 The upper right corner shows how long an answer takes. Other commanders are blue. Shots pass through friends, and whoever loses their ship jumps home in the pod while the others fight on.
 
@@ -102,11 +102,11 @@ The upper right corner shows how long an answer takes. Other commanders are blue
 | 200 | 237 |
 | 300 | 345 |
 
-**What is known.** An earlier way of fighting still worked for a simulated player at 300 ms and with 10 of every 100 messages lost, and got worse at 500. **The fight of now has not been measured with delay.** After a hit by a Ram at 200 ms the ship can jump visibly once, because the client cannot know about the hit. And a fight gets easier with each friend ([09-Shared-Universe.md](09-Shared-Universe.md)).
+**What is known.** An earlier way of fighting still worked for a simulated player at 300 ms and with 10 of every 100 messages lost, and got worse at 500. **Stefan tried the fight of now with 100 ms added, and it still feels good** (1 January 2027). It has not been measured with delay. After a hit by a Ram at 200 ms the ship can jump visibly once, because the client cannot know about the hit. And a fight gets easier with each friend ([09-Shared-Universe.md](09-Shared-Universe.md)).
 
 **What to find out by playing:**
 
-1. At which delay does it stop feeling good, and what goes wrong first: turning, stepping out of a mark, or the Jam?
+1. At which delay above 100 ms does it stop feeling good, and what goes wrong first: turning, stepping out of a mark, or the Jam?
 2. Does the other ship move smoothly?
 3. Is fighting side by side more fun than alone, or only busier?
 

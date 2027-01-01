@@ -1,6 +1,6 @@
 #pragma once
 
-#include "BattleMessages.h"
+#include "BattleWire.h"
 #include "Link.h"
 #include "RockField.h"
 
@@ -16,10 +16,10 @@ namespace Game
   class BattleClient
   {
   public:
-    /// For a commander who has come this far, owns this and knows this. The server is told before anything else.
+    /// For a commander who has come this far, owns this and knows this. The server hears that before anything else.
     explicit BattleClient(const Progress& _progress = {}, const Belongings& _belongings = {}, const Story& _story = {});
 
-    /// Notes what the commander does in this tick and sends it. Does nothing before the first snapshot arrived.
+    /// Notes what the commander does in this tick and sends it. Before the first snapshot arrived it only says hello.
     void Step(const BattleCommand& _command, Neuron::Link& _link);
     /// Takes in what arrived.
     void Listen(Neuron::Link& _link);
@@ -30,20 +30,20 @@ namespace Game
     {
       return m_tick > 0;
     }
-    /// The server knows who this is. Before that, Picture makes up most of what it returns.
-    [[nodiscard]] bool IsIntroduced() const noexcept
+    /// What the server said to the hello.
+    [[nodiscard]] Answer ServerAnswer() const noexcept
     {
-      return m_isIntroduced;
+      return m_answer;
     }
-    /// How far the commander has come by now. Until the server knows them, as they came.
+    /// How far the commander has come by now. Until the server has told, as they came.
     [[nodiscard]] const Progress& Learned() const noexcept
     {
-      return m_isIntroduced ? m_latest.ship.progress : m_progress;
+      return HasPicture() ? m_latest.ship.progress : m_progress;
     }
     /// What the commander has at home and on the ship. What floats or is in the hold is not theirs yet.
     [[nodiscard]] Belongings Owned() const noexcept
     {
-      if (!m_isIntroduced)
+      if (!HasPicture())
       {
         return m_belongings;
       }
@@ -55,7 +55,7 @@ namespace Game
     /// What the commander knows by now. The same holds here.
     [[nodiscard]] const Story& Known() const noexcept
     {
-      return m_isIntroduced ? m_latest.story : m_story;
+      return HasPicture() ? m_latest.story : m_story;
     }
     /// How long the server takes to answer to a key.
     [[nodiscard]] float AnswerSeconds() const noexcept;
@@ -69,13 +69,19 @@ namespace Game
     /// As seen from a sector, because the server can correct in which one the ship is.
     [[nodiscard]] static std::array<DirectX::XMFLOAT2, MOVER_COUNT> PlacesOf(const BattleSnapshot& _state, const Sector& _viewer) noexcept;
     [[nodiscard]] BattleSnapshot Predict() const;
+    void ListenSurely(Neuron::Link& _link);
+    /// The record that belongs to a picture, or null when it has not arrived.
+    [[nodiscard]] const RecordPacket* RecordFor(const SnapshotPacket& _packet) const noexcept;
+    void Show(SnapshotPacket& _packet, const RecordPacket& _record);
 
     std::vector<Rock> m_rocks;
     Progress m_progress; // As the commander came.
     Belongings m_belongings;
     Story m_story;
-    bool m_isIntroduced = false;
-    std::uint32_t m_untilIntroductionTicks = 0;
+    bool m_hasSaidHello = false;
+    Answer m_answer = Answer::None;
+    std::vector<RecordPacket> m_records;     // From the one of the latest picture on, in order.
+    std::vector<SnapshotPacket> m_unmatched; // Pictures that came before their record.
     BattleSnapshot m_latest;
     std::uint32_t m_tick = 0; // Of the latest snapshot.
     std::uint32_t m_lastNumber = 0;

@@ -10,7 +10,7 @@ One region, for up to four commanders over a network: a dark station, a wreck wi
 |---|---|---|
 | Flying and the one fight | [03](03-Flying-and-Fighting.md) | **Settled** |
 | Raiders that call each other, and a camp of two | [04](04-Raiders-and-Tactics.md#choosing-your-fight) | Waits to be played |
-| Two ships over a network, with adjustable delay | [17](17-Playing-and-Testing.md#two-ships-over-a-network) | Waits to be played |
+| Two ships over a network, with adjustable delay | [17](17-Playing-and-Testing.md#two-ships-over-a-network) | A fight still feels good with 100 ms of delay. Two commanders together wait to be played |
 | A server program without a window | [17](17-Playing-and-Testing.md#two-ships-over-a-network), [24](24-Client-and-Server.md) | Nothing to see: the game plays as before |
 | Levels 1 to 5, six skills, Raiders with levels | [05](05-Levels-and-Skills.md) | Waits to be played |
 | Carry four finds, use three, six finds | [06](06-Finds-and-Fitting.md) | Waits to be played |

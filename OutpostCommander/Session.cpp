@@ -3,7 +3,6 @@
 #include "Session.h"
 
 #include "BattleWire.h"
-#include "GameTexts.h"
 #include "LocalLink.h"
 
 #include <format>
@@ -138,6 +137,25 @@ BattleSnapshot Session::Picture(float _frameSeconds)
   return m_client->Picture(_frameSeconds);
 }
 
+TextId Session::GuestNote() const
+{
+  // A server that said no closes the connection soon after, and why is what the player has to know.
+  switch (m_client->ServerAnswer())
+  {
+  case Answer::Full:
+    return TextId::NoteFull;
+  case Answer::OtherVersion:
+    return TextId::NoteOtherVersion;
+  default:
+    break;
+  }
+  if (!m_link->IsOpen())
+  {
+    return TextId::NoteNoConnection;
+  }
+  return m_client->HasPicture() ? TextId::NoteOtherServer : TextId::NoteConnecting;
+}
+
 std::vector<std::string> Session::Notes() const
 {
   std::vector<std::string> notes;
@@ -152,8 +170,7 @@ std::vector<std::string> Session::Notes() const
   }
   if (m_place == Place::Guest)
   {
-    const std::string_view online = TextOf(m_client->HasPicture() ? TextId::NoteOtherServer : TextId::NoteConnecting);
-    notes.emplace_back(m_link->IsOpen() ? online : TextOf(TextId::NoteNoConnection));
+    notes.emplace_back(TextOf(GuestNote()));
   }
   const bool isTroubled = m_trouble.roundTripSeconds > 0.0F || m_trouble.lostFraction > 0.0F || !m_isPredicting;
   if (m_place != Place::Alone || isTroubled)

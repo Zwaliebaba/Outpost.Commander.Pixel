@@ -3,6 +3,7 @@
 #include "BattleClient.h"
 #include "BattleServer.h"
 #include "DelayedLink.h"
+#include "GameTexts.h"
 #include "ProgressText.h"
 #include "QuicLink.h"
 #include "TickClock.h"
@@ -36,7 +37,7 @@ public:
   /// False for the first moments of every game. Then Picture is not fit to be seen yet.
   [[nodiscard]] bool IsReady() const noexcept
   {
-    return m_client->IsIntroduced();
+    return m_client->HasPicture();
   }
   /// How far the commander has come by now, and what they own.
   [[nodiscard]] Game::CommanderRecord Record() const noexcept
@@ -61,6 +62,8 @@ private:
 
   void Start(Place _place, std::unique_ptr<Neuron::Link> _link);
   void ApplyTrouble() noexcept;
+  /// How it stands with the server of somebody else.
+  [[nodiscard]] Game::TextId GuestNote() const;
 
   Game::CommanderRecord m_record; // When the last game began.
   Game::Story m_story;            // This too.

@@ -9,8 +9,8 @@
 namespace Neuron
 {
 
-  /// A connection to another computer. Messages travel as QUIC datagrams: encrypted, and never sent again when they are lost, because a
-  /// newer one is already on its way.
+  /// A connection to another computer, encrypted. Plain messages travel as QUIC datagrams, which are never sent again when they are lost,
+  /// because a newer one is already on its way. Those that must arrive go over one QUIC stream beside them, which the client opens.
   class QuicLink : public Link
   {
   public:
@@ -31,6 +31,9 @@ namespace Neuron
 
     void Send(std::span<const std::byte> _message) override;
     [[nodiscard]] bool Receive(std::vector<std::byte>& _message) override;
+    /// What is sent before the other side has answered waits until then.
+    void SendSurely(std::span<const std::byte> _message) override;
+    [[nodiscard]] bool ReceiveSure(std::vector<std::byte>& _message) override;
     [[nodiscard]] bool IsOpen() const override;
     /// True once the other side has answered.
     [[nodiscard]] bool IsConnected() const;
