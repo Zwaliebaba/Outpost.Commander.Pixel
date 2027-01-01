@@ -57,7 +57,7 @@ The third Raider keeps the round open: whoever goes home with two finds has met 
 
 **When you lose the ship,** what was on it and in its hold floats where it fell. So you can put something else on the new Wren and go back. It also makes you think twice about taking your best three into a hard fight. The rest of losing a ship is in [08-Expeditions-and-Loss.md](08-Expeditions-and-Loss.md).
 
-**When you close the game,** what is at home or on the ship is kept in `commander.json`. What floats or is in the hold lies in the wreck again the next time. Nothing is lost for good, and closing the game is no way to escape with a full hold. How it is made is in [ADR-018](ADR/ADR-018-finds-storage-and-hangar.md).
+**When you close the game,** what is at home or on the ship is kept by the server. What floats or is in the hold lies in the wreck again the next time. Nothing is lost for good, and closing the game is no way to escape with a full hold. How it is made is in [ADR-018](ADR/ADR-018-finds-storage-and-hangar.md).
 
 ## The six finds
 

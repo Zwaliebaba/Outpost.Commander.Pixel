@@ -2,6 +2,7 @@
 
 #include "Battle.h"
 #include "BattleWire.h"
+#include "CommanderArchive.h"
 #include "Link.h"
 
 #include <cstddef>
@@ -16,12 +17,15 @@ namespace Game
   class BattleServer
   {
   public:
-    explicit BattleServer(Scenario _scenario = Scenario::Salvage, const Sector& _sector = {});
+    /// Without an archive it remembers nobody, and everybody is who they say they are. The archive must live longer than the server.
+    explicit BattleServer(Scenario _scenario = Scenario::Salvage, const Sector& _sector = {}, CommanderArchive* _archive = nullptr);
 
     /// For somebody who just connected. They get a place as soon as they have said who they are, or hear why not.
     void Add(std::unique_ptr<Neuron::Link> _link);
     /// Plays one tick.
     void Step();
+    /// Hands everybody who is here to the archive, because the server stops.
+    void KeepAll();
 
     [[nodiscard]] std::size_t CommanderCount() const noexcept
     {
@@ -29,6 +33,11 @@ namespace Game
     }
     /// Whether everybody who is at the door already could get a place, and one more.
     [[nodiscard]] bool HasRoom() const noexcept;
+    /// How many have heard that there is no place for them.
+    [[nodiscard]] std::size_t RefusedCount() const noexcept
+    {
+      return m_refusedCount;
+    }
 
   private:
     /// Somebody who has no place yet, or who was told that there is none for them.
@@ -52,11 +61,21 @@ namespace Game
       std::vector<Deed> deeds;    // Not done yet.
       RecordPacket record;        // As it was sent last.
       std::uint32_t sentTick = 0; // That was then.
+      Neuron::Digest id{};        // In the archive.
+      std::uint32_t keptTick = 0; // When the archive got it last.
+      std::uint32_t awayTicks = 0;
     };
 
     /// Hears who is at the door, and gives them a place or an answer. Returns whether they are still there.
     [[nodiscard]] bool IsStillVisiting(Visitor& _visitor);
-    void Welcome(std::unique_ptr<Neuron::Link> _link, std::size_t _index, const Hello& _hello);
+    void Welcome(std::unique_ptr<Neuron::Link> _link, std::size_t _index, const Hello& _hello, const Neuron::Digest& _id);
+    /// The same commander again, while their ship is still here. They go on with it, and whoever had it before is out.
+    void TakeOver(Seat& _seat, std::unique_ptr<Neuron::Link> _link);
+    /// A seat of somebody who is gone. In danger the ship stays for a while, and can be lost.
+    [[nodiscard]] bool IsLeft(Seat& _seat);
+    /// A server goes on when the last one leaves. Who comes next must not find the Raiders and the round of somebody else.
+    void ForgetRoundIfEmpty();
+    void Keep(Seat& _seat);
     void Tell(Seat& _seat);
     void Listen(Seat& _seat);
     [[nodiscard]] static BattleCommand NextCommand(Seat& _seat);
@@ -70,6 +89,8 @@ namespace Game
     std::vector<Visitor> m_visitors;
     std::vector<Seat> m_seats;
     std::uint32_t m_tick = 0;
+    CommanderArchive* m_archive;
+    std::size_t m_refusedCount = 0;
   };
 
 } // namespace Game

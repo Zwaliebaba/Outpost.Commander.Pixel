@@ -137,6 +137,9 @@
     <ClCompile Include="MessageFrames.cpp" />
     <ClCompile Include="BinaryFile.cpp" />
     <ClCompile Include="Json.cpp" />
+    <ClCompile Include="UserFolders.cpp" />
+    <ClCompile Include="SafeFile.cpp" />
+    <ClCompile Include="Secret.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Debug.h" />
@@ -151,6 +154,9 @@
     <ClInclude Include="MessageFrames.h" />
     <ClInclude Include="BinaryFile.h" />
     <ClInclude Include="Json.h" />
+    <ClInclude Include="UserFolders.h" />
+    <ClInclude Include="SafeFile.h" />
+    <ClInclude Include="Secret.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />

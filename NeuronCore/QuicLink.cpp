@@ -153,14 +153,21 @@ namespace Neuron
       HQUIC m_handle = nullptr;
     };
 
-    /// A certificate that this computer makes for itself, for a test server. QUIC does not work without one.
+    /// The mark of whoever has this certificate. The key in it stays when the certificate is made again.
+    Digest MarkOf(const CERT_CONTEXT& _certificate)
+    {
+      const CRYPT_BIT_BLOB& key = _certificate.pCertInfo->SubjectPublicKeyInfo.PublicKey;
+      return HashOf(std::as_bytes(std::span(key.pbData, key.cbData)));
+    }
+
+    /// A certificate that this computer makes for itself. QUIC does not work without one, and its key is who the server is.
     class OwnCertificate
     {
     public:
       OwnCertificate()
       {
         // Windows does the encryption in another process, so the key has to be stored, under this name and for this user only.
-        constexpr auto KEY_NAME = L"OutpostCommanderTestServer";
+        constexpr auto KEY_NAME = L"OutpostCommanderServer";
         constexpr DWORD KEY_BITS = 2048;
         NCRYPT_PROV_HANDLE provider = 0;
         ThrowIfFailed(NCryptOpenStorageProvider(&provider, MS_KEY_STORAGE_PROVIDER, 0), "Windows gave no place for a key");
@@ -209,7 +216,7 @@ namespace Neuron
       {
         std::array<BYTE, 256> name{};
         auto nameBytes = static_cast<DWORD>(name.size());
-        if (CertStrToNameW(X509_ASN_ENCODING, L"CN=OutpostCommanderTest", CERT_X500_NAME_STR, nullptr, name.data(), &nameBytes, nullptr) ==
+        if (CertStrToNameW(X509_ASN_ENCODING, L"CN=OutpostCommander", CERT_X500_NAME_STR, nullptr, name.data(), &nameBytes, nullptr) ==
             FALSE)
         {
           return;
@@ -254,6 +261,9 @@ namespace Neuron
     std::vector<std::unique_ptr<Outgoing>> unsent;   // From before there was a stream.
     std::vector<std::unique_ptr<Outgoing>> underway; // Until MsQuic has given the bytes back.
     MessageFrames frames;
+    std::optional<Digest> wantedMark;  // Set before the connection starts.
+    std::optional<Digest> mark;        // Of the server that answered.
+    std::atomic<bool> isOther = false; // It was not the one that is wanted.
     std::atomic<bool> isConnected = false;
     std::atomic<bool> isClosed = false;
     std::binary_semaphore shutDown{0}; // Free once MsQuic is completely done with the connection.
@@ -391,8 +401,7 @@ namespace Neuron
     {
       try
       {
-        static_cast<State*>(_context)->Handle(*_event);
-        return QUIC_STATUS_SUCCESS;
+        return static_cast<State*>(_context)->Handle(*_event);
       }
       catch (const std::exception& error)
       {
@@ -401,10 +410,25 @@ namespace Neuron
       }
     }
 
-    void Handle(QUIC_CONNECTION_EVENT& _event)
+    /// Returns whether the client goes on. Otherwise MsQuic ends the connection before anything was sent over it.
+    bool Accepts(const CERT_CONTEXT& _certificate)
+    {
+      const Digest found = MarkOf(_certificate);
+      isOther = wantedMark.has_value() && *wantedMark != found;
+      const std::scoped_lock lock(mutex);
+      mark = found;
+      return !isOther;
+    }
+
+    QUIC_STATUS Handle(QUIC_CONNECTION_EVENT& _event)
     {
       switch (_event.Type)
       {
+      case QUIC_CONNECTION_EVENT_PEER_CERTIFICATE_RECEIVED:
+        return _event.PEER_CERTIFICATE_RECEIVED.Certificate != nullptr &&
+                   Accepts(*reinterpret_cast<const CERT_CONTEXT*>(_event.PEER_CERTIFICATE_RECEIVED.Certificate))
+                 ? QUIC_STATUS_SUCCESS
+                 : QUIC_STATUS_BAD_CERTIFICATE;
       case QUIC_CONNECTION_EVENT_CONNECTED:
         if (isClient)
         {
@@ -437,6 +461,7 @@ namespace Neuron
       default:
         break;
       }
+      return QUIC_STATUS_SUCCESS;
     }
   };
 
@@ -459,15 +484,18 @@ namespace Neuron
     m_state->api->ConnectionClose(m_state->connection); // Waits until the last callback is over, so nothing uses the state after this.
   }
 
-  std::unique_ptr<QuicLink> QuicLink::Connect(const std::string& _address, std::uint16_t _port)
+  std::unique_ptr<QuicLink> QuicLink::Connect(const std::string& _address, std::uint16_t _port, const std::optional<Digest>& _mark)
   {
     const QuicLibrary& library = QuicLibrary::Instance();
     QUIC_CREDENTIAL_CONFIG credential{};
     credential.Type = QUIC_CREDENTIAL_TYPE_NONE;
-    credential.Flags = QUIC_CREDENTIAL_FLAG_CLIENT | QUIC_CREDENTIAL_FLAG_NO_CERTIFICATE_VALIDATION;
+    // Windows would look for somebody who vouches for the certificate, and there is nobody. State::Accepts looks at it instead.
+    credential.Flags =
+      QUIC_CREDENTIAL_FLAG_CLIENT | QUIC_CREDENTIAL_FLAG_NO_CERTIFICATE_VALIDATION | QUIC_CREDENTIAL_FLAG_INDICATE_CERTIFICATE_RECEIVED;
     auto state = std::make_shared<State>();
     state->api = &library.Api();
     state->isClient = true;
+    state->wantedMark = _mark;
     state->configuration = std::make_shared<const QuicConfiguration>(credential, std::uint16_t{0});
     auto link = std::make_unique<QuicLink>(state); // From here on it cleans up by itself.
     ThrowIfFailed(library.Api().ConnectionOpen(library.Registration(), &State::HandleEvent, state.get(), &state->connection),
@@ -540,6 +568,17 @@ namespace Neuron
   bool QuicLink::IsConnected() const
   {
     return m_state->isConnected;
+  }
+
+  std::optional<Digest> QuicLink::ServerMark() const
+  {
+    const std::scoped_lock lock(m_state->mutex);
+    return m_state->mark;
+  }
+
+  bool QuicLink::IsOtherServer() const
+  {
+    return m_state->isOther;
   }
 
   struct QuicListener::State
@@ -620,6 +659,11 @@ namespace Neuron
   QuicListener::~QuicListener()
   {
     m_state->api->ListenerClose(m_state->listener);
+  }
+
+  Digest QuicListener::Mark() const
+  {
+    return MarkOf(*reinterpret_cast<const CERT_CONTEXT*>(m_state->certificate.Context()));
   }
 
   std::unique_ptr<QuicLink> QuicListener::Accept()

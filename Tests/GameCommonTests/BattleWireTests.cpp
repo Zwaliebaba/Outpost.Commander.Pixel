@@ -144,7 +144,7 @@ namespace GameCommonTests
       later.push_back(std::byte{1});
       Assert::IsTrue(ReadAnswer(later, read) && read.answer == Answer::OtherVersion);
 
-      std::vector<std::byte> hello = WriteHello({}, {}, {});
+      std::vector<std::byte> hello = WriteHello({.isSameVersion = true});
       Hello heard;
       Assert::IsTrue(ReadHello(hello, heard) && heard.isSameVersion);
       hello[0] = std::byte{99};

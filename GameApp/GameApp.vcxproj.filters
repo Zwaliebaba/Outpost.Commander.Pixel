@@ -156,25 +156,19 @@
     <ClInclude Include="GrowthLines.h">
       <Filter>View</Filter>
     </ClInclude>
+    <ClInclude Include="KeyRing.h">
+      <Filter>Client</Filter>
+    </ClInclude>
     <ClCompile Include="GrowthLines.cpp">
-      <Filter>View</Filter>
-    </ClCompile>
-    <ClInclude Include="ProgressText.h">
-      <Filter>View</Filter>
-    </ClInclude>
-    <ClInclude Include="StoryRecord.h">
-      <Filter>View</Filter>
-    </ClInclude>
-    <ClCompile Include="ProgressText.cpp">
-      <Filter>View</Filter>
-    </ClCompile>
-    <ClCompile Include="StoryRecord.cpp">
       <Filter>View</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="pch.cpp">
       <Filter>Project Files</Filter>
+    </ClCompile>
+    <ClCompile Include="KeyRing.cpp">
+      <Filter>Client</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

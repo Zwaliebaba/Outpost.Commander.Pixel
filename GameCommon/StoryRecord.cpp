@@ -8,11 +8,10 @@
 #include <format>
 #include <stdexcept>
 
+using namespace Neuron;
+
 namespace Game
 {
-
-  using Neuron::JsonMember;
-  using Neuron::JsonValue;
 
   namespace
   {
@@ -56,13 +55,12 @@ namespace Game
     return text + "\n}\n";
   }
 
-  std::optional<Story> ReadStoryText(std::string_view _text)
+  std::optional<Story> ReadStory(const JsonValue& _whole)
   {
     try
     {
-      const JsonValue whole = Neuron::ParseJson(_text);
-      const std::uint8_t caller = NumberOf(whole, "caller");
-      const std::uint8_t version = NumberOf(whole, "version");
+      const std::uint8_t caller = NumberOf(_whole, "caller");
+      const std::uint8_t version = NumberOf(_whole, "version");
       if (version < VERSION_WITHOUT_BREAKER || version > TEXT_VERSION || caller > static_cast<std::uint8_t>(CallerState::WithRenn))
       {
         return std::nullopt;
@@ -70,36 +68,49 @@ namespace Game
       Story story;
       if (version == VERSION_WITHOUT_BREAKER)
       {
-        story.power = NumberOf(whole, "isPowered") != 0 ? Power::Full : Power::Dark;
+        story.power = NumberOf(_whole, "isPowered") != 0 ? Power::Full : Power::Dark;
       }
       else
       {
-        story.power = static_cast<Power>(NumberOf(whole, "power"));
+        story.power = static_cast<Power>(NumberOf(_whole, "power"));
       }
       story.caller = static_cast<CallerState>(caller);
-      story.isCallerShared = version > VERSION_WITHOUT_PARTS && NumberOf(whole, "isCallerShared") != 0;
+      story.isCallerShared = version > VERSION_WITHOUT_PARTS && NumberOf(_whole, "isCallerShared") != 0;
       if (version > VERSION_WITHOUT_COUNT)
       {
-        story.raiderCount = NumberOf(whole, "raiderCount");
+        story.raiderCount = NumberOf(_whole, "raiderCount");
       }
       else
       {
         story.raiderCount = story.caller >= CallerState::Aboard ? MOST_RAIDERS : std::uint8_t{0};
       }
-      story.hasReadLog = version > VERSION_WITHOUT_LOG ? NumberOf(whole, "hasReadLog") != 0 : story.IsGiven();
-      story.trail = version > VERSION_WITHOUT_TRAIL ? static_cast<Trail>(NumberOf(whole, "trail")) : Trail::None;
-      story.lineCount = NumberOf(whole, "lineCount");
-      story.words = NumberOf(whole, "words");
+      story.hasReadLog = version > VERSION_WITHOUT_LOG ? NumberOf(_whole, "hasReadLog") != 0 : story.IsGiven();
+      story.trail = version > VERSION_WITHOUT_TRAIL ? static_cast<Trail>(NumberOf(_whole, "trail")) : Trail::None;
+      story.lineCount = NumberOf(_whole, "lineCount");
+      story.words = NumberOf(_whole, "words");
       for (std::size_t i = 0; i < PERSON_COUNT; ++i)
       {
-        story.asked[i] = NumberOf(whole, ASKED_NAMES[i]);
+        story.asked[i] = NumberOf(_whole, ASKED_NAMES[i]);
       }
       return IsPossible(story) ? std::optional{story} : std::nullopt;
     }
     catch (const std::runtime_error& error)
     {
-      Neuron::DebugTrace("story.json cannot be read: {}\n", error.what());
+      DebugTrace("A story cannot be read: {}\n", error.what());
       return std::nullopt; // A person may have changed it, or the disk was full.
+    }
+  }
+
+  std::optional<Story> ReadStoryText(std::string_view _text)
+  {
+    try
+    {
+      return ReadStory(ParseJson(_text));
+    }
+    catch (const std::runtime_error& error)
+    {
+      DebugTrace("story.json is no JSON: {}\n", error.what());
+      return std::nullopt;
     }
   }
 

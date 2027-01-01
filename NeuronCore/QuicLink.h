@@ -1,9 +1,11 @@
 #pragma once
 
 #include "Link.h"
+#include "Secret.h"
 
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <string>
 
 namespace Neuron
@@ -25,9 +27,10 @@ namespace Neuron
 
     /// Starts to connect and returns at once. IsOpen turns false when it fails. Throws when this computer has no QUIC.
     ///
-    /// The client does NOT check who the server is, because a test server has only a certificate that it made itself. That is good enough
-    /// to test on your own network, and not for a server that knows anything about its players.
-    [[nodiscard]] static std::unique_ptr<QuicLink> Connect(const std::string& _address, std::uint16_t _port);
+    /// A server makes its certificate itself, so nobody vouches for it. What counts is its mark. With a mark, only the server that has it is
+    /// accepted. Without one, any server is, and whoever asks has to remember its mark for the next time.
+    [[nodiscard]] static std::unique_ptr<QuicLink> Connect(const std::string& _address, std::uint16_t _port,
+                                                           const std::optional<Digest>& _mark = std::nullopt);
 
     void Send(std::span<const std::byte> _message) override;
     [[nodiscard]] bool Receive(std::vector<std::byte>& _message) override;
@@ -37,6 +40,11 @@ namespace Neuron
     [[nodiscard]] bool IsOpen() const override;
     /// True once the other side has answered.
     [[nodiscard]] bool IsConnected() const;
+    /// Who the server is: the hash of the public key that its certificate proves. Nothing until it has answered, and on the side of the
+    /// server.
+    [[nodiscard]] std::optional<Digest> ServerMark() const;
+    /// The server that answered is not the one that was asked for, and heard nothing.
+    [[nodiscard]] bool IsOtherServer() const;
 
   private:
     std::shared_ptr<State> m_state;
@@ -56,6 +64,8 @@ namespace Neuron
 
     /// The next one that connected, or null.
     [[nodiscard]] std::unique_ptr<QuicLink> Accept();
+    /// By which others know this server. It stays the same for one user of a computer.
+    [[nodiscard]] Digest Mark() const;
 
   private:
     struct State;

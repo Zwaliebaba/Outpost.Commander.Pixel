@@ -7,6 +7,7 @@
 #include "LocalLink.h"
 #include "Prediction.h"
 #include "RegionHost.h"
+#include "TestFolder.h"
 #include "TrailPlayer.h"
 
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
@@ -25,6 +26,8 @@ namespace GameLogicTests
       Progress progress{};
       Belongings belongings{};
       Story story{};
+      Digest key{};
+      bool startsOver = false;
     };
 
     /// The bare minimum of a client: it says hello, sends commands and keeps the newest snapshot.
@@ -37,7 +40,12 @@ namespace GameLogicTests
         m_link = std::make_unique<DelayedLink>(std::move(here));
         m_link->SetTrouble(_trouble);
         _server.Add(std::move(there));
-        m_link->SendSurely(WriteHello(_who.progress, _who.belongings, _who.story));
+        m_link->SendSurely(WriteHello({.isSameVersion = true,
+                                       .key = _who.key,
+                                       .startsOver = _who.startsOver,
+                                       .progress = _who.progress,
+                                       .belongings = _who.belongings,
+                                       .story = _who.story}));
       }
 
       void Step(const BattleCommand& _command)
@@ -233,9 +241,12 @@ namespace GameLogicTests
       const auto comesIn = [&]
       {
         auto [here, there] = LocalLink::CreatePair();
-        here->SendSurely(WriteHello({}, {}, {}));
+        here->SendSurely(WriteHello({.isSameVersion = true}));
         clients.push_back(std::move(here));
-        return host.Add(std::move(there));
+        const std::size_t refusedCount = host.RefusedCount();
+        host.Add(std::move(there));
+        host.Step();
+        return host.RefusedCount() == refusedCount;
       };
       for (std::size_t i = 0; i < 2 * MAX_COMMANDERS; ++i)
       {
@@ -335,7 +346,7 @@ namespace GameLogicTests
       Assert::IsTrue(introduced.ship.progress == progress);
       Assert::IsTrue(BelongingsIn(introduced.finds) == belongings && introduced.ship.fitted == belongings.fitted);
       Assert::AreEqual(115.0F, introduced.ship.hull, 0.01F);
-      client.Link().SendSurely(WriteHello({}, {}, {})); // Nobody becomes somebody else in the middle of a fight.
+      client.Link().SendSurely(WriteHello({.isSameVersion = true})); // Nobody becomes somebody else in the middle of a fight.
       PlayOneSecond(server, {&client}, {});
       Assert::IsTrue(client.Latest().snapshot.ship.progress == progress);
 
@@ -349,12 +360,94 @@ namespace GameLogicTests
       Assert::IsTrue(collector.Latest().snapshot.ship.fitted.IsEmpty());
     }
 
+    TEST_METHOD(AServerBelievesACommanderOnceAndThenItself)
+    {
+      const TestFolder folder("BelievesOnce");
+      const Digest key = RandomSecret();
+      Progress brought;
+      brought.level = 4;
+      const Belongings find{.stored = FindSet::FromBits(0b1), .fitted = {}};
+      {
+        CommanderArchive archive(folder.Path());
+        BattleServer server(Scenario::Salvage, {}, &archive);
+        TestClient client(server, {}, {.progress = brought, .belongings = find, .key = key});
+        PlayOneSecond(server, {&client}, {});
+        Assert::IsTrue(client.Latest().snapshot.ship.progress == brought);
+        TestClient nobody(server); // Without a key.
+        PlayOneSecond(server, {&client, &nobody}, {});
+        Assert::IsTrue(nobody.ServerAnswer() == Answer::None && !nobody.Link().IsOpen());
+      } // Nobody said goodbye. This is a server that is switched off.
+      CommanderArchive archive(folder.Path());
+      BattleServer server(Scenario::Salvage, {}, &archive);
+      Progress invented = brought;
+      invented.level = 5;
+      TestClient client(server, {}, {.progress = invented, .belongings = {.stored = FindSet::FromBits(0b111), .fitted = {}}, .key = key});
+      TestClient stranger(server, {}, {.key = RandomSecret()});
+      PlayOneSecond(server, {&client, &stranger}, {});
+      Assert::IsTrue(client.Latest().snapshot.ship.progress == brought && BelongingsIn(client.Latest().snapshot.finds) == find);
+      Assert::IsTrue(stranger.Latest().snapshot.ship.progress == Progress{});
+
+      // Starting over while the old game is still there: that one is out, and nothing of it is left.
+      TestClient again(server, {}, {.key = key, .startsOver = true});
+      PlayOneSecond(server, {&client, &again, &stranger}, {});
+      Assert::IsTrue(again.Latest().snapshot.ship.progress == Progress{} && !client.Link().IsOpen());
+      Assert::AreEqual(std::size_t{2}, server.CommanderCount());
+      Assert::IsTrue(archive.Find(HashOf(key)) == StoredCommander{});
+    }
+
+    TEST_METHOD(WhoLeavesInAFightStaysInIt)
+    {
+      const TestFolder folder("LeavesInAFight");
+      CommanderArchive archive(folder.Path());
+      BattleServer server(Scenario::FightOnly, {}, &archive);
+      const Introduction who{.belongings = {.stored = {}, .fitted = FindSet::FromBits(0b1)}, .key = RandomSecret()};
+      auto client = std::make_unique<TestClient>(server, LinkTrouble{}, who);
+      PlayOneSecond(server, {client.get()}, {});
+      client.reset(); // Nobody is after them yet.
+      server.Step();
+      Assert::AreEqual(std::size_t{0}, server.CommanderCount());
+
+      client = std::make_unique<TestClient>(server, LinkTrouble{}, who);
+      const auto isHurt = [&] { return client->Latest().snapshot.ship.shield < client->Latest().snapshot.ship.FullShield(); };
+      BattleCommand fly{.input = {.thrust = true}, .aimPosition = {}};
+      for (int seconds = 0; seconds < 120 && (client->Latest().tick == 0 || !isHurt()); ++seconds)
+      {
+        fly.aimPosition = client->Latest().snapshot.contacts[0].position;
+        PlayOneSecond(server, {client.get()}, fly);
+      }
+      Assert::IsTrue(isHurt());
+      const float elapsedSeconds = client->Latest().snapshot.elapsedSeconds;
+      client.reset();
+      for (std::uint32_t i = 0; i < TICKS_PER_SECOND; ++i)
+      {
+        server.Step();
+      }
+      Assert::AreEqual(std::size_t{1}, server.CommanderCount()); // The ship is still there.
+
+      // Whoever comes back in time goes on with it, and a connection that only seems to be alive gives way.
+      client = std::make_unique<TestClient>(server, LinkTrouble{}, who);
+      PlayOneSecond(server, {client.get()}, {});
+      Assert::AreEqual(std::size_t{1}, server.CommanderCount());
+      Assert::IsTrue(client->Latest().snapshot.elapsedSeconds > elapsedSeconds);
+      auto second = std::make_unique<TestClient>(server, LinkTrouble{}, who);
+      PlayOneSecond(server, {client.get(), second.get()}, {});
+      Assert::IsTrue(!client->Link().IsOpen() && second->Latest().tick > 0);
+      Assert::AreEqual(std::size_t{1}, server.CommanderCount());
+
+      second.reset();
+      for (std::uint32_t i = 0; i < 11 * TICKS_PER_SECOND; ++i)
+      {
+        server.Step();
+      }
+      Assert::AreEqual(std::size_t{0}, server.CommanderCount()); // Not for ever.
+    }
+
     TEST_METHOD(WhoIsTurnedAwayHearsWhy)
     {
       BattleServer server;
       auto [stranger, seat] = LocalLink::CreatePair();
       server.Add(std::move(seat));
-      std::vector<std::byte> hello = WriteHello({}, {}, {});
+      std::vector<std::byte> hello = WriteHello({.isSameVersion = true});
       hello[0] = std::byte{99};
       stranger->SendSurely(hello);
       server.Step();
@@ -414,8 +507,11 @@ namespace GameLogicTests
     {
       constexpr std::uint32_t LIMIT_TICKS = 900 * TICKS_PER_SECOND;
       const std::vector<Rock> rocks = BuildRockField();
-      BattleServer server;
-      TestClient client(server, {.roundTripSeconds = 0.1F, .lostFraction = 0.1F});
+      const TestFolder folder("WholeStory");
+      const Digest key = RandomSecret();
+      auto archive = std::make_unique<CommanderArchive>(folder.Path());
+      BattleServer server(Scenario::Salvage, {}, archive.get());
+      TestClient client(server, {.roundTripSeconds = 0.1F, .lostFraction = 0.1F}, {.key = key});
       EveningPlayer player(4);
       StoryStep last = StoryStep::Arrive;
       std::uint32_t ticks = 0;
@@ -429,6 +525,11 @@ namespace GameLogicTests
       }
       Logger::WriteMessage(std::to_wstring(ticks / TICKS_PER_SECOND).c_str());
       Assert::IsTrue(last == StoryStep::Open);
+      // The server remembers the same, also after it was switched off.
+      archive.reset();
+      const std::optional<StoredCommander> stored = CommanderArchive(folder.Path()).Find(HashOf(key));
+      Assert::IsTrue(stored.has_value() && stored->story == client.Latest().snapshot.story &&
+                     stored->record.belongings == OwnedIn(client.Latest().snapshot));
     }
 
     TEST_METHOD(TheKeyComesHomeOnABadConnection)
@@ -438,9 +539,12 @@ namespace GameLogicTests
       const std::vector<Rock> rocks = BuildRockField();
       Story story = StoryAfterTheEvening();
       story.raiderCount = 1;
-      BattleServer server;
+      const TestFolder folder("WholeTrail");
+      const Digest key = RandomSecret();
+      CommanderArchive archive(folder.Path());
+      BattleServer server(Scenario::Salvage, {}, &archive);
       TestClient client(server, {.roundTripSeconds = 0.1F, .lostFraction = 0.1F},
-                        {.belongings = {.stored = {}, .fitted = FindSet::FromBits(0b1)}, .story = story});
+                        {.belongings = {.stored = {}, .fitted = FindSet::FromBits(0b1)}, .story = story, .key = key});
       TrailPlayer player(3, WarrenWay::Right, TrailPlayer::Habit::Slips); // The narrow way is the hard one.
       BattleSnapshot seen;
       Trail last = Trail::None;
@@ -460,6 +564,9 @@ namespace GameLogicTests
         Assert::IsTrue(hasHeatStore == (last == Trail::ListRead)); // The box comes with the list, in the same record.
       }
       Assert::IsTrue(hasHeatStore);
+      archive.Finish();
+      const std::optional<StoredCommander> stored = CommanderArchive(folder.Path()).Find(HashOf(key));
+      Assert::IsTrue(stored.has_value() && stored->story.trail == last && stored->record.belongings.stored.Has(FindKind::HeatStore));
     }
 
     TEST_METHOD(PartsArePaidOnceOnABadConnection)
@@ -511,7 +618,7 @@ namespace GameLogicTests
       BattleServer server;
       auto [here, there] = LocalLink::CreatePair();
       server.Add(std::move(there));
-      here->SendSurely(WriteHello({}, {}, {}));
+      here->SendSurely(WriteHello({.isSameVersion = true}));
       RandomSequence random(9);
       for (int i = 0; i < 500; ++i)
       {

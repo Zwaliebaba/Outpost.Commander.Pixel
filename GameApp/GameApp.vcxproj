@@ -147,16 +147,15 @@
     <ClCompile Include="SkillTexts.cpp" />
     <ClCompile Include="GameTexts.cpp" />
     <ClCompile Include="GrowthLines.cpp" />
-    <ClCompile Include="ProgressText.cpp" />
     <ClCompile Include="HangarView.cpp" />
     <ClCompile Include="ExploredRegion.cpp" />
     <ClCompile Include="MapView.cpp" />
-    <ClCompile Include="StoryRecord.cpp" />
     <ClCompile Include="Helm.cpp" />
     <ClCompile Include="GameTextures.cpp" />
     <ClCompile Include="BattleClient.cpp" />
     <ClCompile Include="GameSounds.cpp" />
     <ClCompile Include="BattleSounds.cpp" />
+    <ClCompile Include="KeyRing.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="pch.h" />
@@ -174,16 +173,15 @@
     <ClInclude Include="SkillTexts.h" />
     <ClInclude Include="GameTexts.h" />
     <ClInclude Include="GrowthLines.h" />
-    <ClInclude Include="ProgressText.h" />
     <ClInclude Include="HangarView.h" />
     <ClInclude Include="ExploredRegion.h" />
     <ClInclude Include="MapView.h" />
-    <ClInclude Include="StoryRecord.h" />
     <ClInclude Include="Helm.h" />
     <ClInclude Include="GameTextures.h" />
     <ClInclude Include="BattleClient.h" />
     <ClInclude Include="GameSounds.h" />
     <ClInclude Include="BattleSounds.h" />
+    <ClInclude Include="KeyRing.h" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\NeuronCore\NeuronCore.vcxproj">

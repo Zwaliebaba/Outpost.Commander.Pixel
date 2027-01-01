@@ -28,8 +28,8 @@ Many players will share one universe ([09-Shared-Universe.md](../09-Shared-Unive
 
 ## Consequences
 
-- **The client does not check who the server is.** The test server makes its own certificate, and the client accepts any. The traffic is encrypted, but somebody in between could pose as the server. That is acceptable for a test on your own network. **It has to change before there are accounts.**
-- The key of that certificate is stored in Windows for the current user, under the name `OutpostCommanderTestServer`, because Windows does the encryption in another process.
+- **The client knows a server by the key of its certificate** ([ADR-032](ADR-032-server-memory.md)). The server makes the certificate itself.
+- The key of that certificate is stored in Windows for the current user, under the name `OutpostCommanderServer`, because Windows does the encryption in another process.
 - Client and server both need Windows 11 or Windows Server 2022. `msquic.dll` is loaded when somebody first plays over a network, so playing alone does not need it.
 - Anyone who can reach the port can join while a copy is the server. There is no password, and there are at most four commanders.
 - `msquic.dll` is listed as content of the executable, because the MSIX package does not pick it up otherwise (Stefan wants it in the deployment for sure). The workflow fails when it is missing. **After an update of the NuGet package, the version in that path changes too.** Forgetting it stops the build.
@@ -39,4 +39,4 @@ Many players will share one universe ([09-Shared-Universe.md](../09-Shared-Unive
 - **Shots do not look back in time.** The server does not work out what a commander saw when they fired. Because everything is drawn at the moment the server will hear the command, aiming still works, but a Raider that turns in that short time is not where it was drawn.
 - **More than one region.** A ship can leave the region ([ADR-020](ADR-020-sectors.md)), but there is no other one to arrive in, and no other server.
 - **Who may see a friend.** Friends are always shown, wherever they are. In a region with many commanders that is too much to send.
-- **Who the server is.** With F2 it still lives inside a copy of the game, and when that copy closes, the fight is over for everyone. `OutpostServer.exe` ([ADR-028](ADR-028-server-program.md)) goes on.
+- **Who the server is.** It is a program on the computer of one of the players, and it stops with their game unless it was started by hand ([ADR-031](ADR-031-own-server.md)).

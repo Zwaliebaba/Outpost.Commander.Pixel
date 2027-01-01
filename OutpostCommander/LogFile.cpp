@@ -2,6 +2,7 @@
 
 #include "LogFile.h"
 
+#include "ServerProgram.h"
 #include "UserFolders.h"
 
 #include <shellapi.h>
@@ -11,7 +12,7 @@
 
 LogFile::LogFile()
 {
-  for (const std::filesystem::path& directory : UserFolders())
+  for (const std::filesystem::path& directory : Neuron::UserFolders(Game::GAME_FOLDER))
   {
     std::error_code ignored; // What matters is whether the file opens.
     m_path = directory / L"fight-log.txt";

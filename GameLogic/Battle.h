@@ -45,6 +45,9 @@ namespace Game
     /// chosen again to suit them.
     void Introduce(std::size_t _index, const Progress& _progress, const Belongings& _belongings = {}, const Story& _story = {});
 
+    /// A Raider is after this commander, or looks for them. Who goes away now must not get away with it.
+    [[nodiscard]] bool IsInDanger(std::size_t _index) const noexcept;
+
     /// Plays one tick. The command of a place where nobody sits is ignored.
     void Step(std::span<const BattleCommand, MAX_COMMANDERS> _commands);
     /// What this commander may know. A Raider that is hidden is not in it.

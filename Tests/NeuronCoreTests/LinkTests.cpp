@@ -202,6 +202,25 @@ namespace NeuronCoreTests
       Assert::IsTrue(WaitUntil([&] { return !server->IsOpen(); }), L"The server did not notice that the client left.");
       Assert::IsTrue(std::chrono::steady_clock::now() - left < SOON, L"The client left without a word.");
     }
+
+    TEST_METHOD(QuicRefusesAServerThatIsNotTheRightOne)
+    {
+      constexpr std::uint16_t PORT = 27439;
+      QuicListener listener(PORT);
+      const std::unique_ptr<QuicLink> right = QuicLink::Connect("127.0.0.1", PORT, listener.Mark());
+      Assert::IsTrue(WaitUntil([&] { return right->IsConnected(); }), L"The right server was refused.");
+      Assert::IsTrue(right->ServerMark() == listener.Mark() && !right->IsOtherServer());
+
+      const std::unique_ptr<QuicLink> wrong = QuicLink::Connect("127.0.0.1", PORT, RandomSecret());
+      wrong->SendSurely(MessageOf(1)); // A secret, that the wrong server must not hear.
+      Assert::IsTrue(WaitUntil([&] { return !wrong->IsOpen(); }), L"The wrong server was accepted.");
+      Assert::IsTrue(wrong->IsOtherServer() && !wrong->IsConnected());
+      std::vector<std::byte> message;
+      while (const std::unique_ptr<QuicLink> seat = listener.Accept())
+      {
+        Assert::IsFalse(seat->ReceiveSure(message));
+      }
+    }
   };
 
 } // namespace NeuronCoreTests
