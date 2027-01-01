@@ -26,6 +26,8 @@ namespace Game
 [[nodiscard]] std::string_view RepairText() noexcept;
 /// Suri or Renn, with the caller in their hands.
 [[nodiscard]] std::string_view ThanksOf(Person _receiver) noexcept;
+/// Somebody has the parts that they wanted.
+[[nodiscard]] std::string_view PaidText(Person _person) noexcept;
 /// What you see when you go into a room, or stand in front of its door.
 [[nodiscard]] std::string_view SightOf(Room _room, const Story& _story) noexcept;
 /// What you see when you look closer at a thing in a room.

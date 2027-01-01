@@ -30,7 +30,7 @@ public:
       constexpr std::uint32_t CLICK_TICKS = Game::TICKS_PER_SECOND;
       if (m_tick++ % CLICK_TICKS == 0)
       {
-        command.story = Click(_state.story);
+        command.story = Click(_state);
       }
       return command;
     }
@@ -41,6 +41,10 @@ public:
     if (isRunning && std::ranges::any_of(_state.contacts, isThere))
     {
       return m_newcomer.Decide(_state, _rocks);
+    }
+    if (isRunning && !_state.piles.empty())
+    {
+      return GoAndHold(_state, _state.piles.back().position, Game::CALLER_REACH_UNITS, _rocks);
     }
     if (isRunning && story.caller == Game::CallerState::Floating)
     {
@@ -56,10 +60,49 @@ public:
     {
       return GoAndHold(_state, Game::FIND_PLACES[0], Game::WORK_REACH_UNITS, _rocks);
     }
+    if (story.IsGiven() && !CanPay(_state))
+    {
+      return BringMore(_state, _rocks);
+    }
     return GoAndHold(_state, Game::DOCK_PLACE, Game::DOCK_RADIUS_UNITS, _rocks);
   }
 
 private:
+  /// After the evening: what is on board and at home is enough for somebody who wants it.
+  [[nodiscard]] static bool CanPay(const Game::BattleSnapshot& _state) noexcept
+  {
+    Game::Parts all = _state.storedParts;
+    all.Add(_state.locker);
+    const auto isEnough = [&](Game::Person _person)
+    {
+      const Game::Parts wanted = Game::WantOf(_state.story, _person);
+      return !wanted.IsEmpty() && all.Has(wanted);
+    };
+    return isEnough(Game::Person::Ines) || isEnough(Game::Person::Marrow);
+  }
+
+  /// Takes one find after another, because each of them calls a Raider, and plays another round when there is nobody left.
+  Game::BattleCommand BringMore(const Game::BattleSnapshot& _state, std::span<const Game::Rock> _rocks)
+  {
+    if (_state.ship.holdCount > 0)
+    {
+      return GoAndHold(_state, Game::DOCK_PLACE, Game::DOCK_RADIUS_UNITS, _rocks);
+    }
+    if (_state.outcome == Game::Outcome::Won)
+    {
+      return {.input = {}, .aimPosition = {}, .restart = true};
+    }
+    for (std::size_t i = 0; i < Game::FIND_COUNT; ++i)
+    {
+      if (_state.finds[i].state == Game::FindState::Unknown || _state.finds[i].state == Game::FindState::Floating)
+      {
+        const bool isKnown = _state.finds[i].state == Game::FindState::Floating;
+        return GoAndHold(_state, isKnown ? _state.finds[i].position : Game::FIND_PLACES[i], Game::WORK_REACH_UNITS, _rocks);
+      }
+    }
+    return m_newcomer.Decide(_state, _rocks);
+  }
+
   Game::BattleCommand GoAndHold(const Game::BattleSnapshot& _state, const DirectX::XMFLOAT2& _place, float _reachUnits,
                                 std::span<const Game::Rock> _rocks)
   {
@@ -70,30 +113,41 @@ private:
     return command;
   }
 
-  [[nodiscard]] Game::StoryCommand Click(const Game::Story& _story) const noexcept
+  [[nodiscard]] Game::StoryCommand Click(const Game::BattleSnapshot& _state) const noexcept
   {
-    if (_story.power == Game::Power::BreakerAboard)
+    const Game::Story& story = _state.story;
+    if (story.power == Game::Power::BreakerAboard)
     {
       return {.action = Game::StoryAction::Repair, .person = {}, .word = {}};
     }
     for (std::size_t word = 0; word < Game::WORD_COUNT; ++word)
     {
       const Game::Word asked = static_cast<Game::Word>(word);
-      if (!_story.Knows(asked) && word < Game::THING_COUNT && Game::IsLit(Game::RoomOf(asked), _story.power))
+      if (!story.Knows(asked) && word < Game::THING_COUNT && Game::IsLit(Game::RoomOf(asked), story.power))
       {
         return {.action = Game::StoryAction::Look, .person = {}, .word = asked};
       }
-      for (std::size_t person = 0; person < Game::PERSON_COUNT && _story.Knows(asked); ++person)
+      for (std::size_t person = 0; person < Game::PERSON_COUNT && story.Knows(asked); ++person)
       {
-        if (!_story.HasAsked(static_cast<Game::Person>(person), asked))
+        if (!story.HasAsked(static_cast<Game::Person>(person), asked))
         {
           return {.action = Game::StoryAction::Ask, .person = static_cast<Game::Person>(person), .word = asked};
         }
       }
     }
-    if (_story.caller == Game::CallerState::Aboard)
+    if (story.caller == Game::CallerState::Aboard)
     {
       return {.action = Game::StoryAction::Give, .person = m_receiver, .word = {}};
+    }
+    // Whoever can be paid. Suri's friend pays Ines first, and Renn's friend Marrow.
+    const bool isInesFirst = m_receiver == Game::Person::Suri;
+    for (const Game::Person person : {isInesFirst ? Game::Person::Ines : Game::Person::Marrow, Game::Person::Ines, Game::Person::Marrow})
+    {
+      const Game::Parts wanted = Game::WantOf(story, person);
+      if (!wanted.IsEmpty() && _state.storedParts.Has(wanted))
+      {
+        return {.action = Game::StoryAction::Pay, .person = person, .word = {}};
+      }
     }
     return {.action = Game::StoryAction::Leave, .person = {}, .word = {}};
   }

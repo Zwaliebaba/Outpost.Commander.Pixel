@@ -2,6 +2,7 @@
 
 #include "StationView.h"
 
+#include "PartsTexts.h"
 #include "StoryTexts.h"
 
 #include <array>
@@ -30,8 +31,9 @@ constexpr std::int32_t LISTS_TOP = 34;
 constexpr std::int32_t ROW_HEIGHT = 16;
 constexpr std::int32_t PEOPLE_TOP = 130;
 constexpr std::int32_t PERSON_HEIGHT = 18;
-constexpr std::int32_t GIVE_TOP = 148;
+constexpr std::int32_t GIVE_TOP = 160;
 constexpr std::int32_t GIVE_HEIGHT = 26;
+constexpr std::int32_t PAY_TOP = 222;
 constexpr std::int32_t SPOKEN_TOP = 206;
 constexpr std::int32_t NOTEBOOK_TOP = 266;
 constexpr std::int32_t LARGE_LINE_HEIGHT = 12;
@@ -40,11 +42,20 @@ constexpr std::int32_t PORTRAIT_PIXELS = 48;
 constexpr std::array<Person, 2> RECEIVERS{Person::Suri, Person::Renn};
 
 /// The picture of a room in Rooms.dds. All doors that are shut look the same.
-std::uint32_t SliceOf(Room _room, Power _power) noexcept
+std::uint32_t SliceOf(Room _room, const Story& _story) noexcept
 {
   constexpr std::uint32_t SHUT_DOOR = 2;
   constexpr std::uint32_t WITHOUT_BREAKER = 3; // The hangar, and then the quarters.
-  return IsShut(_room) ? SHUT_DOOR : static_cast<std::uint32_t>(_room) + (_power == Power::Full ? 0 : WITHOUT_BREAKER);
+  constexpr std::uint32_t WITH_STILL = 5;      // Behind the crates in the hangar.
+  if (IsShut(_room))
+  {
+    return SHUT_DOOR;
+  }
+  if (_room == Room::Hangar && _story.Knows(Word::Still))
+  {
+    return WITH_STILL;
+  }
+  return static_cast<std::uint32_t>(_room) + (_story.power == Power::Full ? 0 : WITHOUT_BREAKER);
 }
 
 template <typename Fn> void ForEachRoom(Fn _do)
@@ -134,6 +145,11 @@ ScreenArea StationView::AreaToGive(Person _receiver) noexcept
   return {{RIGHT, GIVE_TOP + (_receiver == Person::Suri ? 0 : GIVE_HEIGHT + 2)}, {COLUMN_WIDTH, GIVE_HEIGHT}};
 }
 
+ScreenArea StationView::AreaToPay() noexcept
+{
+  return {{RIGHT, PAY_TOP}, {COLUMN_WIDTH, GIVE_HEIGHT}};
+}
+
 void StationView::Say(std::optional<Person> _speaker, std::string_view _text) noexcept
 {
   m_speaker = _speaker;
@@ -156,11 +172,12 @@ StoryCommand StationView::Step(const BattleSnapshot& _state, const XMINT2& _mous
     Say({}, WelcomeText(_state.story));
   }
   m_wantsFitting = _isClicked && m_room == Room::Hangar && AreaOfFitting().Contains(_mousePixel);
-  return _isClicked && !m_wantsFitting ? Click(_state.story, _mousePixel) : StoryCommand{};
+  return _isClicked && !m_wantsFitting ? Click(_state, _mousePixel) : StoryCommand{};
 }
 
-StoryCommand StationView::Click(const Story& _story, const XMINT2& _pixel)
+StoryCommand StationView::Click(const BattleSnapshot& _state, const XMINT2& _pixel)
 {
+  const Story& story = _state.story;
   StoryCommand command;
   ForEachRoom(
     [&](Room _room)
@@ -169,7 +186,7 @@ StoryCommand StationView::Click(const Story& _story, const XMINT2& _pixel)
       {
         m_room = _room;
         m_person.reset();
-        Say({}, SightOf(_room, _story));
+        Say({}, SightOf(_room, story));
       }
     });
   ForEachPerson(
@@ -178,13 +195,13 @@ StoryCommand StationView::Click(const Story& _story, const XMINT2& _pixel)
       if (AreaOf(_person).Contains(_pixel))
       {
         m_person = _person;
-        Say(_person, GreetingOf(_person, _story.power));
+        Say(_person, GreetingOf(_person, story.power));
       }
     });
   ForEachWord(WORD_COUNT,
               [&](Word _word)
               {
-                if (!_story.Knows(_word) || !AreaOf(_word, _story).Contains(_pixel))
+                if (!story.Knows(_word) || !AreaOf(_word, story).Contains(_pixel))
                 {
                   return;
                 }
@@ -198,7 +215,7 @@ StoryCommand StationView::Click(const Story& _story, const XMINT2& _pixel)
               });
   for (const Person receiver : RECEIVERS)
   {
-    if (_story.caller == CallerState::Aboard && AreaToGive(receiver).Contains(_pixel))
+    if (story.caller == CallerState::Aboard && AreaToGive(receiver).Contains(_pixel))
     {
       command = {.action = StoryAction::Give, .person = receiver, .word = Word::Caller};
       m_person = receiver;
@@ -208,13 +225,22 @@ StoryCommand StationView::Click(const Story& _story, const XMINT2& _pixel)
   ForEachWord(THING_COUNT,
               [&](Word _thing)
               {
-                if (RoomOf(_thing) == m_room && IsLit(m_room, _story.power) && AreaOfThing(_thing).Contains(_pixel))
+                if (RoomOf(_thing) == m_room && IsLit(m_room, story.power) && AreaOfThing(_thing).Contains(_pixel))
                 {
                   command = {.action = StoryAction::Look, .person = {}, .word = _thing};
                   Say({}, SightOf(_thing));
                 }
               });
-  if (_story.power == Power::BreakerAboard && m_room == Room::Hangar && AreaOfSwitchboard().Contains(_pixel))
+  if (m_person.has_value() && command.action == StoryAction::None && AreaToPay().Contains(_pixel))
+  {
+    const Parts wanted = WantOf(story, *m_person);
+    if (!wanted.IsEmpty() && _state.storedParts.Has(wanted))
+    {
+      command = {.action = StoryAction::Pay, .person = *m_person, .word = Word::Coils};
+      Say(m_person, PaidText(*m_person));
+    }
+  }
+  if (story.power == Power::BreakerAboard && m_room == Room::Hangar && AreaOfSwitchboard().Contains(_pixel))
   {
     command = {.action = StoryAction::Repair, .person = {}, .word = {}};
     Say({}, RepairText());
@@ -238,6 +264,7 @@ std::span<const Neuron::Sprite> StationView::Build(const BattleSnapshot& _state,
   AddRooms(_state.story, _mousePixel);
   AddPeople(_state.story, _mousePixel);
   AddWords(_state.story, _mousePixel);
+  AddStorage(_state, _mousePixel);
   AddRoomPicture(_state.story, _mousePixel);
   AddSpoken();
   AddNotebook(_state.story);
@@ -322,9 +349,45 @@ void StationView::AddWords(const Story& _story, const XMINT2& _mousePixel)
   }
 }
 
+void StationView::AddStorage(const BattleSnapshot& _state, const XMINT2& _mousePixel)
+{
+  constexpr std::int32_t STORAGE_TOP = 208;
+  if (!_state.storedParts.IsEmpty())
+  {
+    AddText(Small(), "In storage", {LEFT, STORAGE_TOP}, QUIET_TEXT_COLOR);
+    std::int32_t top = STORAGE_TOP + 11;
+    for (std::size_t i = 0; i < PART_COUNT; ++i)
+    {
+      Parts ofKind;
+      ofKind.counts[i] = _state.storedParts.counts[i];
+      if (!ofKind.IsEmpty())
+      {
+        AddText(Large(), TextOf(ofKind), {LEFT + 6, top}, TEXT_COLOR);
+        top += LARGE_LINE_HEIGHT;
+      }
+    }
+  }
+  if (!m_person.has_value())
+  {
+    return;
+  }
+  const Person person = *m_person;
+  const Parts wanted = WantOf(_state.story, person);
+  if (wanted.IsEmpty())
+  {
+    return;
+  }
+  const bool isEnough = _state.storedParts.Has(wanted);
+  const ScreenArea area = AreaToPay();
+  AddRow(area, isEnough && area.Contains(_mousePixel), false);
+  AddText(Large(), std::format("{} {}", isEnough ? "Give it to" : "Not enough for", NameOf(person)),
+          {area.topLeft.x + 6, area.topLeft.y + 4}, isEnough ? QUEST_COLOR : QUIET_TEXT_COLOR);
+  AddText(Small(), TextOf(wanted), {area.topLeft.x + 6, area.topLeft.y + 16}, isEnough ? TEXT_COLOR : QUIET_TEXT_COLOR);
+}
+
 void StationView::AddRoomPicture(const Story& _story, const XMINT2& _mousePixel)
 {
-  AddPicture(TextureId::Rooms, SliceOf(m_room, _story.power), PICTURE);
+  AddPicture(TextureId::Rooms, SliceOf(m_room, _story), PICTURE);
   if (IsShut(m_room))
   {
     constexpr std::int32_t PLATE_MIDDLE_Y = 84;
@@ -381,7 +444,7 @@ void StationView::AddSpoken()
 
 void StationView::AddNotebook(const Story& _story)
 {
-  constexpr std::int32_t LINE_HEIGHT = 12;
+  constexpr std::int32_t LINE_HEIGHT = 10; // Low enough for all seven.
   constexpr std::int32_t HEARD_LEFT = 320;
   AddBar({LEFT, NOTEBOOK_TOP}, SCREEN_WIDTH - 2 * LEFT, SCREEN_HEIGHT - NOTEBOOK_TOP - 6, PANEL_COLOR);
   AddText(Small(), "Suri's notebook", {LEFT + 6, NOTEBOOK_TOP + 4}, QUIET_TEXT_COLOR);
@@ -395,6 +458,15 @@ void StationView::AddNotebook(const Story& _story)
                   top += LINE_HEIGHT;
                 }
               });
+  ForEachPerson(
+    [&](Person _person)
+    {
+      if (const Parts wanted = WantOf(_story, _person); !wanted.IsEmpty())
+      {
+        AddText(Large(), std::format("{} wants {}.", NameOf(_person), TextOf(wanted)), {LEFT + 6, top}, QUEST_COLOR);
+        top += LINE_HEIGHT;
+      }
+    });
   if (_story.lineCount == 0)
   {
     return;
@@ -405,7 +477,7 @@ void StationView::AddNotebook(const Story& _story)
   for (std::size_t i = 0; i < _story.lineCount; ++i)
   {
     AddText(Large(), RaiderLine(i, speech), {HEARD_LEFT, top}, SCANNER_COLOR);
-    top += LINE_HEIGHT;
+    top += LARGE_LINE_HEIGHT;
   }
 }
 

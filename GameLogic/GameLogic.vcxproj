@@ -135,6 +135,7 @@
     <ClCompile Include="Battle.cpp" />
     <ClCompile Include="Raider.cpp" />
     <ClCompile Include="Odds.cpp" />
+    <ClCompile Include="PartsRun.cpp" />
     <ClCompile Include="SalvageRun.cpp" />
     <ClCompile Include="StoryRun.cpp" />
     <ClCompile Include="BattleServer.cpp" />
@@ -144,6 +145,7 @@
     <ClInclude Include="Battle.h" />
     <ClInclude Include="Raider.h" />
     <ClInclude Include="Odds.h" />
+    <ClInclude Include="PartsRun.h" />
     <ClInclude Include="SalvageRun.h" />
     <ClInclude Include="StoryRun.h" />
     <ClInclude Include="BattleServer.h" />

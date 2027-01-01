@@ -16,7 +16,7 @@ namespace
 {
 
 // A change in anything below needs a new version. Two versions do not understand each other, and say so by staying silent.
-constexpr std::uint8_t VERSION = 14;
+constexpr std::uint8_t VERSION = 15;
 
 enum class MessageKind : std::uint8_t
 {
@@ -146,11 +146,11 @@ BattleCommand ReadCommand(ByteReader& _reader) noexcept
   command.targetIndex = _reader.Read<std::uint8_t>();
   command.pressedAbility = _reader.ReadUpTo(Ability::Jam);
   command.changedFind = _reader.Read<std::uint8_t>();
-  command.story.action = _reader.ReadUpTo(StoryAction::Repair);
+  command.story.action = _reader.ReadUpTo(StoryAction::Pay);
   if (command.story.action != StoryAction::None)
   {
     command.story.person = _reader.ReadUpTo(Person::Marrow);
-    command.story.word = _reader.ReadUpTo(Word::FirstLine);
+    command.story.word = _reader.ReadUpTo(Word::Still);
   }
   return command;
 }
@@ -179,10 +179,29 @@ Progress ReadProgress(ByteReader& _reader) noexcept
   return progress;
 }
 
+void WriteParts(ByteWriter& _writer, const Parts& _parts)
+{
+  for (const std::uint8_t count : _parts.counts)
+  {
+    _writer.Write(count);
+  }
+}
+
+Parts ReadParts(ByteReader& _reader) noexcept
+{
+  Parts parts;
+  for (std::uint8_t& count : parts.counts)
+  {
+    count = _reader.Read<std::uint8_t>();
+  }
+  return parts;
+}
+
 void WriteStory(ByteWriter& _writer, const Story& _story)
 {
   _writer.Write(_story.power);
   _writer.Write(_story.caller);
+  _writer.Write(_story.isCallerShared);
   _writer.Write(_story.lineCount);
   _writer.Write(_story.words);
   for (const std::uint8_t bits : _story.asked)
@@ -196,6 +215,7 @@ Story ReadStory(ByteReader& _reader) noexcept
   Story story;
   story.power = _reader.ReadUpTo(Power::Full);
   story.caller = _reader.ReadUpTo(CallerState::WithRenn);
+  story.isCallerShared = _reader.Read<bool>();
   story.lineCount = _reader.Read<std::uint8_t>();
   story.words = _reader.Read<std::uint8_t>();
   for (std::uint8_t& bits : story.asked)
@@ -378,6 +398,7 @@ std::vector<std::byte> WriteIntroduction(const Progress& _progress, const Belong
   WriteProgress(writer, _progress);
   writer.Write(_belongings.stored.Bits());
   writer.Write(_belongings.fitted.Bits());
+  WriteParts(writer, _belongings.parts);
   WriteStory(writer, _story);
   return {writer.Bytes().begin(), writer.Bytes().end()};
 }
@@ -392,6 +413,7 @@ bool ReadIntroduction(std::span<const std::byte> _bytes, Progress& _progress, Be
   _progress = ReadProgress(reader);
   _belongings.stored = FindSet::FromBits(reader.Read<std::uint8_t>());
   _belongings.fitted = FindSet::FromBits(reader.Read<std::uint8_t>());
+  _belongings.parts = ReadParts(reader);
   _story = ReadStory(reader);
   return reader.IsComplete();
 }
@@ -459,6 +481,14 @@ std::vector<std::byte> WriteSnapshot(const SnapshotPacket& _packet)
   }
   writer.Write(snapshot.workFraction);
   writer.Write(snapshot.hangarVisits);
+  WriteParts(writer, snapshot.locker);
+  WriteParts(writer, snapshot.storedParts);
+  writer.Write(static_cast<std::uint8_t>(snapshot.piles.size()));
+  for (const PartPile& pile : snapshot.piles)
+  {
+    WritePair(writer, pile.position);
+    WriteParts(writer, pile.parts);
+  }
   WriteStory(writer, snapshot.story);
   writer.Write(snapshot.isDocked);
   WritePair(writer, snapshot.callerPlace);
@@ -532,6 +562,15 @@ bool ReadSnapshot(std::span<const std::byte> _bytes, SnapshotPacket& _packet)
   }
   snapshot.workFraction = reader.Read<float>();
   snapshot.hangarVisits = reader.Read<std::uint8_t>();
+  snapshot.locker = ReadParts(reader);
+  snapshot.storedParts = ReadParts(reader);
+  for (std::size_t count = reader.Read<std::uint8_t>(); count > 0 && !reader.IsBroken(); --count)
+  {
+    PartPile pile;
+    pile.position = ReadPair(reader);
+    pile.parts = ReadParts(reader);
+    snapshot.piles.push_back(pile);
+  }
   snapshot.story = ReadStory(reader);
   snapshot.isDocked = reader.Read<bool>();
   snapshot.callerPlace = ReadPair(reader);

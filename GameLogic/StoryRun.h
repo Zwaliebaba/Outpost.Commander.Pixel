@@ -29,6 +29,13 @@ public:
   /// How far away each Raider is that talks now, and whether the ship is so silent that Suri can listen. It has to go on for a while, and
   /// each Raider says one thing in a round.
   void Listen(std::span<const float> _distancesUnits, bool _isSilent) noexcept;
+  /// Somebody has the parts that they wanted, and does with them what they said.
+  void Fulfil(Person _person) noexcept;
+  /// There is a coil to ask about.
+  void ShowCoils() noexcept
+  {
+    m_story.Learn(Word::Coils);
+  }
   /// Renn calls. Returns false when he has nothing to call with, or has to wait.
   [[nodiscard]] bool Call() noexcept;
 

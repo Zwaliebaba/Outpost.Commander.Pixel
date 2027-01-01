@@ -39,7 +39,14 @@ public:
   /// What the commander has at home and on the ship. What floats or is in the hold is not theirs yet.
   [[nodiscard]] Belongings Owned() const noexcept
   {
-    return m_isIntroduced ? BelongingsIn(m_latest.finds) : m_belongings;
+    if (!m_isIntroduced)
+    {
+      return m_belongings;
+    }
+    Belongings owned = BelongingsIn(m_latest.finds);
+    owned.parts = m_latest.storedParts;
+    owned.parts.Add(m_latest.locker); // Whoever stops playing far from home keeps what is on board.
+    return owned;
   }
   /// What the commander knows by now. The same holds here.
   [[nodiscard]] const Story& Known() const noexcept

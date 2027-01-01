@@ -119,7 +119,7 @@ public:
         const bool isPeaceful = std::ranges::none_of(_s.finds, [](const Game::Find& _f) { return _f.state >= Game::FindState::Carried; });
         Assert::IsTrue(!isPeaceful || (!_s.isSeen && _s.marks.empty()) || _s.story.caller != Game::CallerState::Nowhere);
         return !_s.isDocked && _s.story.power == Game::Power::Full && _s.story.lineCount > 0 &&
-               _s.story.asked == std::array<std::uint8_t, 4>{63, 63, 63, 63};
+               std::ranges::all_of(_s.story.asked, [](std::uint8_t _asked) { return (_asked & 63) == 63; });
       };
       doneCount += game.PlayUntil(player, LIMIT_SECONDS, isDone) ? 1U : 0U;
       Assert::IsTrue(Game::IsPossible(game.Story()));
@@ -127,6 +127,40 @@ public:
     }
     Logger::WriteMessage(report.c_str());
     Assert::IsTrue(doneCount * 10 >= EVENING_COUNT * 9, report.c_str());
+  }
+
+  TEST_METHOD(SomebodyWhoPlaysOnBringsInesAndMarrowWhatTheyWant)
+  {
+    constexpr std::uint32_t PLAYER_COUNT = 8;
+    constexpr std::uint32_t LIMIT_SECONDS = 1200;
+    std::uint32_t doneCount = 0;
+    std::wstring report;
+    for (std::uint32_t i = 0; i < PLAYER_COUNT; ++i)
+    {
+      SoloStory game;
+      EveningPlayer player(i, i % 2 == 0 ? Game::Person::Suri : Game::Person::Renn);
+      std::uint32_t ticks = 0;
+      std::uint32_t firstTicks = 0;
+      int lossCount = 0;
+      int roundCount = 0;
+      Game::Outcome before = Game::Outcome::Waiting;
+      const auto isDone = [&](const Game::BattleSnapshot& _s)
+      {
+        ++ticks;
+        lossCount += _s.outcome != before && _s.outcome == Game::Outcome::Lost ? 1 : 0;
+        roundCount += _s.outcome != before && _s.outcome == Game::Outcome::Won ? 1 : 0;
+        before = _s.outcome;
+        const bool hasStill = _s.story.Knows(Game::Word::Still);
+        firstTicks = firstTicks == 0 && (hasStill || _s.story.isCallerShared) ? ticks : firstTicks;
+        return hasStill && _s.story.isCallerShared;
+      };
+      doneCount += game.PlayUntil(player, LIMIT_SECONDS, isDone) ? 1U : 0U;
+      Assert::IsTrue(Game::IsPossible(game.Story()));
+      report += std::to_wstring(firstTicks / SECOND) + L"/" + std::to_wstring(ticks / SECOND) + L"s, won " + std::to_wstring(roundCount) +
+                L", lost " + std::to_wstring(lossCount) + L"; ";
+    }
+    Logger::WriteMessage(report.c_str());
+    Assert::IsTrue(doneCount == PLAYER_COUNT, report.c_str());
   }
 
   TEST_METHOD(ANewCommanderArrivesAtADarkStationAndStartsIt)

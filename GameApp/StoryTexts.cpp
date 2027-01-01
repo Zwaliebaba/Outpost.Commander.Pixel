@@ -63,8 +63,8 @@ std::string_view NameOf(Room _room) noexcept
 
 std::string_view NameOf(Word _word) noexcept
 {
-  constexpr std::array<std::string_view, WORD_COUNT> NAMES{"The made beds",    "The fire",   "The duty list",
-                                                           "The light switch", "The caller", "The first line"};
+  constexpr std::array<std::string_view, WORD_COUNT> NAMES{"The made beds", "The fire",       "The duty list", "The light switch",
+                                                           "The caller",    "The first line", "The coils",     "The still"};
   return NAMES[static_cast<std::size_t>(_word)];
 }
 
@@ -96,6 +96,14 @@ std::string_view AnswerOf(Person _person, Word _word) noexcept
     {"If it is about us, I want to know it before they come back.", "They sound calm. I don't like it when they are calm.",
      "Five words, always the same five. The third one is the shortest. That is where I begin.",
      "Write it down, all of it. One day you read it back, and then it is plain."},
+    {"Good copper, and cold to the touch. Two of those and a lens, and I lay a line. Then Suri and Renn both have the caller.",
+     "So that is why we never see a Lurker coming. Rams have no coils. They have servos, to hold up all that plate.",
+     "They hum, very low. I slept beside one once, in training. I slept well.",
+     "Two of those and a servo, Commander, and something behind my crates starts to drip again. Don't tell Ines."},
+    {"It drinks from my cooling system. And the pipe it hangs on was soldered long before we came.",
+     "Good stuff. Too good for a first try. Ask Marrow who taught him.",
+     "It drips every four seconds. I like it. Somebody put a cup under it. There is a ring on the floor.",
+     "I found it like this. Somebody had taste. I only gave it what was missing."},
   }};
   return ANSWERS[static_cast<std::size_t>(_word)][static_cast<std::size_t>(_person)];
 }
@@ -128,6 +136,13 @@ std::string_view ThanksOf(Person _receiver) noexcept
   return _receiver == Person::Suri
            ? "Quiet, all of you. There. That is one of them talking. I will write it down. Bring me close to more of them, cold and still."
            : "Select one that has not seen us, and press T. It comes to look, and it comes alone. But Suri caught something on it first.";
+}
+
+std::string_view PaidText(Person _person) noexcept
+{
+  return _person == Person::Marrow
+           ? "Listen to that. Like nothing ever happened. Now, cargo I do know: select a Raider, and I tell you what it carries."
+           : "There. One box, two ends. Suri hears them, and Renn talks back. Not at the same time, please.";
 }
 
 std::string_view SightOf(Room _room, const Story& _story) noexcept
@@ -186,9 +201,14 @@ std::string_view WelcomeText(const Story& _story) noexcept
 
 std::string_view NoteOf(Word _word) noexcept
 {
-  constexpr std::array<std::string_view, WORD_COUNT> NOTES{
-    "Forty beds, all made. No bodies.",    "Burned from the inside. Doors not forced.", "Forty names. The next day was planned.",
-    "Marrow found the light in the dark.", "Raiders talk through a box. We have one.",  {}};
+  constexpr std::array<std::string_view, WORD_COUNT> NOTES{"Forty beds, all made. No bodies.",
+                                                           "Burned from the inside. Doors not forced.",
+                                                           "Forty names. The next day was planned.",
+                                                           "Marrow found the light in the dark.",
+                                                           "Raiders talk through a box. We have one.",
+                                                           {},
+                                                           {},
+                                                           "Marrow got an old still running again."};
   return NOTES[static_cast<std::size_t>(_word)];
 }
 
@@ -285,7 +305,7 @@ std::string_view StoryCallout(const BattleSnapshot& _state) noexcept
   };
   if (std::ranges::any_of(_state.contacts, isAlone))
   {
-    if (story.caller == CallerState::WithRenn && _state.callSeconds <= 0.0F)
+    if (story.IsCalling() && _state.callSeconds <= 0.0F)
     {
       return "Renn: Select it and press T. It will come alone";
     }

@@ -69,6 +69,9 @@
     <ClInclude Include="SalvageTexts.h">
       <Filter>View</Filter>
     </ClInclude>
+    <ClInclude Include="PartsTexts.h">
+      <Filter>View</Filter>
+    </ClInclude>
     <ClInclude Include="StoryTexts.h">
       <Filter>View</Filter>
     </ClInclude>
@@ -85,6 +88,9 @@
       <Filter>View</Filter>
     </ClCompile>
     <ClCompile Include="SalvageTexts.cpp">
+      <Filter>View</Filter>
+    </ClCompile>
+    <ClCompile Include="PartsTexts.cpp">
       <Filter>View</Filter>
     </ClCompile>
     <ClCompile Include="StoryTexts.cpp">

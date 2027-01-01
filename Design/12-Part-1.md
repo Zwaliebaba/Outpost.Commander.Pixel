@@ -1,6 +1,6 @@
 # Part 1: the outpost
 
-Status: 1 January 2027. **Full spoilers.** Decided: what the Raiders want, that the crew was taken for what it knows and is still missing when part 1 ends, that it ends with the jump and an empty prisoners' deck, and that the station is a safe home. Built: question 1, in the form of [the first evening](11-Station.md), with the finds. Everything else is proposed. The plot as a whole is in [10-Story.md](10-Story.md).
+Status: 1 January 2027. **Full spoilers.** Decided: what the Raiders want, that the crew was taken for what it knows and is still missing when part 1 ends, that it ends with the jump and an empty prisoners' deck, and that the station is a safe home. Built: question 1, in the form of [the first evening](11-Station.md), with the finds, and the side errand with the still. Everything else is proposed. The plot as a whole is in [10-Story.md](10-Story.md).
 
 ## Overview
 
@@ -107,7 +107,7 @@ This is the first place that stays: you go in as far as you dare, and come back 
 
 **In the code** this is more than a small step. The server knows exactly three Raiders and one end for everybody. A place that stays needs any number of Raiders, each with its own clock, and no end. The rocks need nothing new: they already block flight, shots and sight.
 
-**A side errand that fits here.** Marrow has a still behind the cargo racks. It has stopped, and he is short of a cooling coil. Vos has a crate of them, and does not give Farshield stores to people who make drink. But whoever brings her a caller, a second one, can have a coil and no questions. Ines wanted the still gone, because it drinks from her cooling system, and she notices. Nothing is accepted and no marker appears: you know who wants what. Later, the workshop could want a coil too, so you would have to choose.
+**A side errand, built before the rest of this question.** Marrow has a still behind his crates. It has stopped, and he is short of two cooling coils and a servo. Ines wants coils as well, for a line that gives Suri and Renn both the caller, and she is not fond of the still, because it drinks from her cooling system. Raiders leave the parts behind. Nothing is accepted and no marker appears: you know who wants what. How it works is in [11](11-Station.md#the-first-errand). *Proposed for later:* Vos has a crate of coils, and does not give Farshield stores to people who make drink. And the workshop wants coils too.
 
 ## 3. Did anybody know?
 
@@ -284,7 +284,7 @@ Tables like these for parts 2 and 3 follow after the first hour has been tested,
 - **Hulls:** the Wren and the Lantern, with the Shrike as a blueprint in the Graveyard ([07-Ships.md](07-Ships.md)).
 - **Equipment.** An older list of twelve items for part 1 was made before the nine finds. What of it stays is open, see [07-Ships.md](07-Ships.md) and [06-Finds-and-Fitting.md](06-Finds-and-Fitting.md). Whatever comes of it, question 1 gives the finds of the first wreck.
 - **Writing:** about a hundred short answers for all words, the largest job here.
-- **New in the code:** more people to talk to, places with their own levels, Raiders that call each other, small parts, and an escort.
+- **New in the code:** more people to talk to, places with their own levels, Raiders that call each other, and an escort.
 - **New art:** a few pictures of rooms. The outer places can be built from the Raiders and rocks that exist.
 
 ## Risks

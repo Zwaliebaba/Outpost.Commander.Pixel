@@ -30,10 +30,16 @@
     <ClInclude Include="Salvage.h">
       <Filter>Flight</Filter>
     </ClInclude>
+    <ClInclude Include="Parts.h">
+      <Filter>Flight</Filter>
+    </ClInclude>
     <ClCompile Include="RockField.cpp">
       <Filter>Flight</Filter>
     </ClCompile>
     <ClCompile Include="Salvage.cpp">
+      <Filter>Flight</Filter>
+    </ClCompile>
+    <ClCompile Include="Parts.cpp">
       <Filter>Flight</Filter>
     </ClCompile>
     <ClInclude Include="Sector.h">

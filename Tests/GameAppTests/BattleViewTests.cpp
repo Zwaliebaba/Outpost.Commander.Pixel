@@ -3,6 +3,7 @@
 #include "BattleView.h"
 #include "FrameCapture.h"
 #include "GameTextures.h"
+#include "PartsTexts.h"
 #include "SalvageTexts.h"
 #include "StoryTexts.h"
 #include "TestTextures.h"
@@ -237,6 +238,39 @@ public:
       Assert::IsTrue(!text.name.empty() && Game::TextWidth(alphabet, text.gain) <= WIDTH_PIXELS &&
                      Game::TextWidth(alphabet, text.cost) <= WIDTH_PIXELS);
     }
+  }
+
+  TEST_METHOD(TheLockerShowsItselfForAMomentAndStaysWithTheKey)
+  {
+    const Game::GameTextures textures = LoadTextures();
+    Game::BattleView view(textures);
+    Game::BattleSnapshot state;
+    state.outcome = Game::Outcome::Fighting;
+    state.story.power = Game::Power::Full;
+    const auto countAfter = [&](float _seconds)
+    {
+      view.Follow(state, {320, 180}, _seconds);
+      return view.Build(state, {320, 180}).size();
+    };
+    static_cast<void>(countAfter(0.1F));
+    const std::size_t without = countAfter(0.1F);
+    state.locker = {{2, 0, 0}};
+    Assert::IsTrue(countAfter(0.1F) > without);
+    Assert::AreEqual(without, countAfter(5.0F));
+    view.ShowLocker(true);
+    Assert::IsTrue(countAfter(0.1F) > without);
+
+    // Everything that it can say fits into it.
+    const Game::Alphabet alphabet = Game::MeasureAlphabet(textures.images[0], Game::SMALL_GLYPH_FIRST, 2);
+    constexpr std::int32_t INNER_WIDTH = 130;
+    Assert::AreEqual(std::string("255 coils, 1 servo, 255 lenses"), Game::TextOf(Game::Parts{{255, 1, 255}}));
+    Assert::IsTrue(Game::TextWidth(alphabet, Game::TextOf(Game::Parts{{99, 99, 99}})) <= INNER_WIDTH);
+    Assert::IsTrue(Game::TextOf(Game::Parts{}).empty());
+
+    state.piles.push_back({.position = {800.0F, 0.0F}, .parts = {{0, 1, 0}}});
+    Assert::IsTrue(Game::PartsPrompt(state).empty());
+    state.ship.flight.position = {780.0F, 0.0F};
+    Assert::IsTrue(Game::PartsPrompt(state) == "Hold F: take it");
   }
 
   TEST_METHOD(BothAlphabetsHaveEveryLetterAndDigit)

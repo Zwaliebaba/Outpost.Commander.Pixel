@@ -61,6 +61,8 @@ public:
   [[nodiscard]] static ScreenArea AreaOfSwitchboard() noexcept;
   /// Where Suri or Renn can be given the caller.
   [[nodiscard]] static ScreenArea AreaToGive(Person _receiver) noexcept;
+  /// Where whoever you talk to can be given the parts that they want.
+  [[nodiscard]] static ScreenArea AreaToPay() noexcept;
 
   [[nodiscard]] Room ShownRoom() const noexcept
   {
@@ -73,12 +75,13 @@ public:
   }
 
 private:
-  [[nodiscard]] StoryCommand Click(const Story& _story, const DirectX::XMINT2& _pixel);
+  [[nodiscard]] StoryCommand Click(const BattleSnapshot& _state, const DirectX::XMINT2& _pixel);
   void Say(std::optional<Person> _speaker, std::string_view _text) noexcept;
   void AddRow(const ScreenArea& _area, bool _isBelowMouse, bool _isChosen);
   void AddRooms(const Story& _story, const DirectX::XMINT2& _mousePixel);
   void AddPeople(const Story& _story, const DirectX::XMINT2& _mousePixel);
   void AddWords(const Story& _story, const DirectX::XMINT2& _mousePixel);
+  void AddStorage(const BattleSnapshot& _state, const DirectX::XMINT2& _mousePixel);
   void AddRoomPicture(const Story& _story, const DirectX::XMINT2& _mousePixel);
   void AddSpoken();
   void AddNotebook(const Story& _story);

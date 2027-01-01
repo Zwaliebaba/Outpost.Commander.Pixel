@@ -8,8 +8,6 @@ namespace Game
 namespace
 {
 
-constexpr std::uint8_t ALL_WORDS = (1U << WORD_COUNT) - 1U;
-
 constexpr std::uint8_t BitOf(Word _word) noexcept
 {
   return static_cast<std::uint8_t>(1U << static_cast<unsigned>(_word));
@@ -38,6 +36,37 @@ void Story::Ask(Person _person, Word _word) noexcept
   bits = static_cast<std::uint8_t>(bits | BitOf(_word));
 }
 
+bool Story::IsGiven() const noexcept
+{
+  return caller == CallerState::WithSuri || caller == CallerState::WithRenn;
+}
+
+bool Story::IsHeard() const noexcept
+{
+  return caller == CallerState::WithSuri || (isCallerShared && IsGiven());
+}
+
+bool Story::IsCalling() const noexcept
+{
+  return caller == CallerState::WithRenn || (isCallerShared && IsGiven());
+}
+
+Parts WantOf(const Story& _story, Person _person) noexcept
+{
+  // Both want coils, and a round has only enough for one of them. Nobody can be served after the first Raider.
+  constexpr Parts FOR_THE_STILL{{2, 1, 0}};
+  constexpr Parts FOR_THE_LINE{{2, 0, 1}};
+  if (_story.power != Power::Full || !_story.HasAsked(_person, Word::Coils))
+  {
+    return {};
+  }
+  if (_person == Person::Marrow && !_story.Knows(Word::Still))
+  {
+    return FOR_THE_STILL;
+  }
+  return _person == Person::Ines && _story.IsGiven() && !_story.isCallerShared ? FOR_THE_LINE : Parts{};
+}
+
 int RaiderSpeech(const Story& _story) noexcept
 {
   constexpr int POINTS_PER_LINE = 2;
@@ -61,7 +90,7 @@ Room RoomOf(Word _thing) noexcept
 
 bool IsPossible(const Story& _story) noexcept
 {
-  const bool isGiven = _story.caller == CallerState::WithSuri || _story.caller == CallerState::WithRenn;
+  const bool isGiven = _story.IsGiven();
   const bool hasTaken = isGiven || _story.caller == CallerState::Aboard;
   const bool isAskedKnown =
     std::ranges::all_of(_story.asked, [&](std::uint8_t _bits) { return (_bits & ~static_cast<unsigned>(_story.words)) == 0; });
@@ -71,10 +100,12 @@ bool IsPossible(const Story& _story) noexcept
     const auto thing = static_cast<Word>(i);
     isSeenInLight = isSeenInLight && (!_story.Knows(thing) || IsLit(RoomOf(thing), _story.power));
   }
-  return _story.power <= Power::Full && isSeenInLight && _story.words <= ALL_WORDS && isAskedKnown && _story.lineCount <= LINE_COUNT &&
+  return _story.power <= Power::Full && isSeenInLight && isAskedKnown && _story.lineCount <= LINE_COUNT &&
          _story.caller <= CallerState::WithRenn && (_story.power != Power::Dark || (_story.asked == Story{}.asked && !isGiven)) &&
          hasTaken == _story.Knows(Word::Caller) && isGiven == _story.Knows(Word::FirstLine) && isGiven == (_story.lineCount > 0) &&
-         (_story.lineCount <= 1 || _story.caller == CallerState::WithSuri);
+         (_story.lineCount <= 1 || _story.IsHeard()) &&
+         (!_story.isCallerShared || (isGiven && _story.power == Power::Full && _story.HasAsked(Person::Ines, Word::Coils))) &&
+         (!_story.Knows(Word::Still) || (_story.power == Power::Full && _story.HasAsked(Person::Marrow, Word::Coils)));
 }
 
 } // namespace Game

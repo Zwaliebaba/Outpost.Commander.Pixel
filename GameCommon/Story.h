@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Parts.h"
+
 #include <DirectXMath.h>
 
 #include <array>
@@ -47,9 +49,11 @@ enum class Word : std::uint8_t
   DutyList,
   LightSwitch,
   Caller,
-  FirstLine // Of the Raiders, as Suri heard it.
+  FirstLine, // Of the Raiders, as Suri heard it.
+  Coils,
+  Still // Behind Marrow's crates. It is known from the moment that it runs.
 };
-inline constexpr std::size_t WORD_COUNT = 6;
+inline constexpr std::size_t WORD_COUNT = 8;
 inline constexpr std::size_t THING_COUNT = 4;
 
 /// The box that Raiders talk with.
@@ -79,6 +83,7 @@ struct Story
 {
   Power power = Power::Dark;
   CallerState caller = CallerState::Nowhere;
+  bool isCallerShared = false;                    // Ines laid a line, so whoever did not get it has it too.
   std::uint8_t lineCount = 0;                     // How many lines of the Raiders Suri has written down.
   std::uint8_t words = 0;                         // One bit for each Word.
   std::array<std::uint8_t, PERSON_COUNT> asked{}; // For each Person, one bit for each Word.
@@ -88,8 +93,18 @@ struct Story
   [[nodiscard]] bool HasAsked(Person _person, Word _word) const noexcept;
   void Ask(Person _person, Word _word) noexcept;
 
+  /// Somebody has the caller.
+  [[nodiscard]] bool IsGiven() const noexcept;
+  /// Suri can listen with it.
+  [[nodiscard]] bool IsHeard() const noexcept;
+  /// Renn can call with it.
+  [[nodiscard]] bool IsCalling() const noexcept;
+
   [[nodiscard]] bool operator==(const Story&) const = default;
 };
+
+/// The parts that somebody would like to have, and told you so when you asked about the coils. Empty when they want nothing now.
+[[nodiscard]] Parts WantOf(const Story& _story, Person _person) noexcept;
 
 /// How well Suri understands Raiders. Only a line that she never heard before teaches her something.
 [[nodiscard]] int RaiderSpeech(const Story& _story) noexcept;
@@ -106,11 +121,12 @@ struct Story
 enum class StoryAction : std::uint8_t
 {
   None,
-  Leave, // The station.
-  Look,  // At the thing of this word.
-  Ask,   // This person about this word.
-  Give,  // The caller to this person.
-  Repair // Puts the breaker in.
+  Leave,  // The station.
+  Look,   // At the thing of this word.
+  Ask,    // This person about this word.
+  Give,   // The caller to this person.
+  Repair, // Puts the breaker in.
+  Pay     // This person gets the parts that they want.
 };
 
 /// What a commander does in the station. It counts only there.

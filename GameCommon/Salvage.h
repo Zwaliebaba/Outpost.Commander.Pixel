@@ -1,6 +1,7 @@
 #pragma once
 
 #include "FlightModel.h"
+#include "Parts.h"
 
 #include <DirectXMath.h>
 
@@ -101,11 +102,12 @@ private:
   std::uint8_t m_bits = 0;
 };
 
-/// The finds that a commander has at home and on the ship. They outlive the round and the game.
+/// The finds that a commander has at home and on the ship, and the small parts at home. They outlive the round and the game.
 struct Belongings
 {
   FindSet stored;
   FindSet fitted;
+  Parts parts{};
 
   [[nodiscard]] bool operator==(const Belongings&) const = default;
 };
@@ -131,6 +133,7 @@ struct Find
 };
 using FindList = std::array<Find, FIND_COUNT>;
 
+/// Without the parts, because those are not among the finds.
 [[nodiscard]] Belongings BelongingsIn(std::span<const Find, FIND_COUNT> _finds) noexcept;
 
 inline constexpr std::uint8_t HOLD_SIZE = 4;
