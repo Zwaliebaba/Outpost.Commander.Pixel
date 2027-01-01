@@ -56,7 +56,8 @@ The colors stand in `GameApp/GameCanvas.h`. Orange for heat must stay clearly di
 |---|---|---|
 | Corner angles | What you selected | Built |
 | `?` | A trace of heat, or where a Raider was last seen | Built |
-| Arrow at the edge, with a name | Something outside the picture. It can be clicked | Built |
+| Arrow at the edge, with a name | Something outside the picture. It can be clicked. The shape between the two says what it is | Built |
+| A house, a diamond, a triangle | Home, the task, a Raider. The triangle is hollow when nobody sees the Raider now | Built |
 | Five blocks beside the odds | How good your chances are | Built |
 | A yellow diamond with `!` | What the first evening needs now, above it and in place of its name | Built |
 | An eye, open or struck out | The Raider you selected sees you, or not. Words stand there only for what lies between: *Watches you*, *Looks for you* | Built |

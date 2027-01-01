@@ -4,7 +4,7 @@ Status: 1 January 2027. **Decided by Stefan and built.** He chose these eight sc
 
 On the way there he said: "We need to remove the phone, that comes later." The phone is the caller. In the first drawing the Raider also left an access card that looks like a phone, so the card is out as well.
 
-**In short: one question, one person who talks, one action at a time.** The question is *where are the forty?* Ines is the only one who talks, always in the same box at the top of the screen, outside and inside. The box holds one line and one action.
+**In short: one question, one person who talks, one action at a time.** The question is *where are the forty?* Ines is the only one who talks, always in the same box at the bottom of the screen, outside and inside. The box holds one line and one action.
 
 ![The start in eight screens](Images/simple-start-storyboard.png)
 
@@ -16,13 +16,13 @@ The start was made clearer three times by adding: steps, explanations, panels. I
 
 | | You see | You hear | You do |
 |---|---|---|---|
-| 1 | Your ship, and an arrow to the outpost | *One of our outposts went silent. Forty people live there. Find them.* | W: fly to the outpost |
-| 2 | The dark outpost | *There it is, and not one lamp is on. Here is the generator.* | Hold F: start the generator |
-| 3 | Red lamps, and an arrow to the wreck | *Only the red lamps. One breaker is burnt through. That wreck has the same one.* | Fly to the wreck |
-| 4 | The wreck, with only the breaker beside it | *There, that is the breaker.* | Hold F: take it. Then the arrow points home |
-| 5 | The lamps come on over forty beds, all made. First nobody says anything | *Hello? Is anybody here?* After the list: *Forty names, and nobody in bed. So where are the forty?* | Click the list on the wall and read it |
-| 6 | One Raider, and two keys on the action bar | *Somebody saw our light. That is a Raider, and it shoots.* When it takes aim: *Stop it before it shoots.* | 1: attack it. E: jam its guns |
-| 7 | The Raider breaks up, and the camera stays with it for a moment. Then an arrow points home | *It is gone! And I have the door of Commander Halden open. Come home.* | Fly home to the outpost |
+| 1 | Your ship, and an arrow to the outpost | *One of our outposts has gone silent. Forty people. Find them.* | W: fly to the outpost |
+| 2 | The dark outpost | *There it is. Not a single light. Let's wake the generator.* | Hold F: start the generator |
+| 3 | Red lamps, and an arrow to the wreck | *Emergency power only. One breaker is burnt out, and that wreck should have a spare.* | Fly to the wreck |
+| 4 | The wreck, with only the breaker beside it | *There's our breaker.* | Hold F: take it. Then the arrow points home |
+| 5 | The lamps come on over forty beds, all made. First nobody says anything | *Hello? Anybody?* After the list: *Forty names, and soup at seven. Nobody here planned to leave. So where are they?* | Click the list on the wall and read it |
+| 6 | One Raider, and two keys on the action bar | *Raider inbound. Our lights gave us away.* When it takes aim: *It's taking aim! Stop it, now!* | 1: attack it. E: jam its guns |
+| 7 | The Raider breaks up, and the camera stays with it for a moment. Then an arrow points home | *Got it! Our first one, and we still have both wings.* Then: *The power opened Commander Halden's door as well. Come home, you should see this.* | Fly home to the outpost |
 | 8 | Commander Halden's room, with a page on the desk | Nothing, until you have read it. Then the evening ends with an answer, and the next question: *where to?* | Click the page and read it |
 
 After that comes the [first trip](#the-first-trip), and then you fly freely.
@@ -55,11 +55,28 @@ On 1 January Stefan played this version: "It works well". His log showed that th
 
 So **the first Raider aims for 4 seconds instead of 2,** and an E that stops nothing is ready again after 1.5 seconds instead of 10. Both hold only for the Raider that comes to the outpost. Every other fight keeps the rules of [03](03-Flying-and-Fighting.md). The numbers are Claude's.
 
+### His second round
+
+After that game Stefan gave feedback on presentation, dialogue and audio. Claude checked each point against the game. Everything in the last column is how Claude answered, numbers and most of the words included.
+
+| What he asked for | What was built |
+|---|---|
+| **Camera.** "Keep important objects within a safe viewing area" | The box of Ines moved from the top to the bottom, for every screen of the start. The outpost stands up from its dock, so a box at the top hid exactly what you fly to |
+| **Restoring the station.** "More dramatic through sequential lighting and machinery activation" | The lamps of the dock turn red one by one while the generator starts. Inside, the lamps above the beds come on from far to near, at 0.6, 1.2 and 1.8 seconds, and Ines stays silent until 4 seconds. Outside, the white lamps follow in a second wave |
+| **Combat feedback.** "Emphasize weapon impacts, shield depletion, enemy destruction and successful tactical actions" | Only three moments became bigger: *Stopped!* with rings that close around the Raider, *Shield down* with pieces that fly off, and the victory, which was built before. A hit on your shield shows a short ring. Ordinary hits stay as they were: if everything is strong, the E that matters is lost among it |
+| **Station interior.** "The smaller station view at 2:45 feels less immersive" | Until there are people to talk to, the station is the hangar over the whole screen, as the rooms before it |
+| **Navigation.** "Consistent shapes as well as color" | A house is home, a diamond is the task, a triangle is a Raider: filled when it is seen, hollow when it is only a trace |
+| **Dialogue.** "More natural and urgent", and more in the style of "Runs like a dream. Shines like a lamp." | About 35 lines of Ines are shorter. Two of his own lines are in the game as he wrote them: *Raider inbound. Our lights gave us away.* and *If we're going after the forty, we'll need better equipment. That wreck has parts.* The jokes stay out of the scenes with the beds and with Halden's page |
+
+Audio was built separately. The sound of the lamps follows the same times.
+
+![The second round, photographed in the game](Images/start-second-round.png)
+
 What it costs: the full interface comes some minutes later, and whoever knows the game sees two keys at first instead of five. F4 twice brings all of this back.
 
 ## What was decided while building
 
-- **The camera makes room for the box.** Near home it looks at the ship and the outpost together, or the box would hide the outpost in the moment that its lamps come on.
+- **The camera makes room for the box.** Near home it looks at the ship and the outpost together, above the box. Your ship never goes behind it.
 - **The Raider comes to you.** It is a Lurker of level 1, it is called to the ship, and staying in the ring is enough to meet it. The dock repairs as always, but it hides nobody in this fight, or the Raider would leave again.
 - **It is called a Raider** and nothing else. That there are kinds of them comes with the second one.
 - **The action follows the fight:** press 1, turn to it, fly closer, keep the nose on it, press E when it takes aim.

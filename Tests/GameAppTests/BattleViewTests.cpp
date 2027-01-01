@@ -649,10 +649,10 @@ namespace GameAppTests
       Assert::IsTrue(marks(DOCK_PLACE).empty()); // Far away there is only the arrow.
       for (const float away : {0.0F, 45.0F, 90.0F})
       {
-        const std::vector<Sprite> there = marks({BREAKER_PLACE.x + away, BREAKER_PLACE.y + away}); // The breaker goes up, towards the box.
+        const std::vector<Sprite> there = marks({BREAKER_PLACE.x + away, BREAKER_PLACE.y + away}); // The breaker goes up, to the edge.
         Assert::AreEqual(std::size_t{1}, there.size());
         Assert::IsTrue(there.front().source.x == QUEST_ICON.x && there.front().source.y == QUEST_ICON.y);
-        Assert::IsTrue(there.front().y >= EVENING_BOX.Bottom());
+        Assert::IsTrue(there.front().y >= 0 && there.front().y < EVENING_BOX.topLeft.y);
       }
       state.story.power = Power::BreakerAboard;
       Assert::IsTrue(marks(DOCK_PLACE).empty()); // Home needs no mark.
@@ -748,15 +748,15 @@ namespace GameAppTests
       view.Follow(state, {320, 180}, 0.0F);
       Assert::AreEqual(static_cast<std::uint32_t>(OutpostFrame::FullPowerFirstLamp), OutpostSlice(view, state));
       Assert::AreEqual(std::size_t{1}, view.Lights().size()); // The other hangar lamp is still red.
-      state.elapsedSeconds += 0.45F;
-      view.Follow(state, {320, 180}, 0.45F);
+      state.elapsedSeconds += 0.85F;
+      view.Follow(state, {320, 180}, 0.85F);
       Assert::AreEqual(static_cast<std::uint32_t>(OutpostFrame::FullPowerHangar), OutpostSlice(view, state));
       Assert::IsTrue(view.Lights().empty());
-      state.elapsedSeconds += 0.45F;
-      view.Follow(state, {320, 180}, 0.45F);
+      state.elapsedSeconds += 0.85F;
+      view.Follow(state, {320, 180}, 0.85F);
       Assert::AreEqual(static_cast<std::uint32_t>(OutpostFrame::FullPowerWindow), OutpostSlice(view, state));
-      state.elapsedSeconds += 0.45F;
-      view.Follow(state, {320, 180}, 0.45F);
+      state.elapsedSeconds += 0.85F;
+      view.Follow(state, {320, 180}, 0.85F);
       Assert::AreEqual(static_cast<std::uint32_t>(OutpostFrame::RestoredBeaconDark), OutpostSlice(view, state));
 
       // Another visit leaves the fully powered station on its regular beacon pulse.
@@ -787,13 +787,18 @@ namespace GameAppTests
         return positions;
       };
       const auto isQuestColor = [](const Sprite& _lamp) { return SameTint(_lamp.tint, QUEST_COLOR); };
-      for (const Power power : {Power::Dark, Power::Emergency, Power::BreakerAboard})
+      const auto litCount = [&](Power _power, float _workFraction)
       {
-        state.story.power = power;
+        state.story.power = _power;
+        state.workFraction = _workFraction;
         const auto lamps = DockLamps(view.Build(state, {}));
-        Assert::AreEqual(std::size_t{16}, lamps.size());
-        Assert::IsTrue(brightPositions(lamps).empty());
-      }
+        constexpr Tint RED_LAMP{206, 62, 58, 255};
+        return static_cast<std::size_t>(std::ranges::count_if(lamps, [&](const Sprite& _lamp) { return SameTint(_lamp.tint, RED_LAMP); }));
+      };
+      Assert::AreEqual(std::size_t{0}, litCount(Power::Dark, 0.0F));
+      Assert::AreEqual(std::size_t{8}, litCount(Power::Dark, 0.5F)); // One after the other, as long as somebody works on the generator.
+      Assert::AreEqual(std::size_t{16}, litCount(Power::Emergency, 0.0F));
+      Assert::AreEqual(std::size_t{16}, litCount(Power::BreakerAboard, 0.0F));
       state.story.power = Power::Full;
       state.elapsedSeconds = 0.1F;
       const auto first = DockLamps(view.Build(state, {}));

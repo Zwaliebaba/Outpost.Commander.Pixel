@@ -23,6 +23,17 @@
 namespace Game
 {
 
+  /// What an arrow or a name is about. Each has its own shape, so that it does not depend on the color alone.
+  enum class Mark : std::uint8_t
+  {
+    Home,
+    Task, // Where to go now.
+    Place,
+    Raider,
+    LostRaider, // Where it was, or where something warm is.
+    Friend
+  };
+
   /// Turns what the server last told into the list of sprites of one frame.
   class BattleView : private GameCanvas
   {
@@ -90,7 +101,8 @@ namespace Game
     void AddLights(const BattleSnapshot& _state);
     void AddLight(const DirectX::XMFLOAT2& _place, float _reachPixels, float _strength, Neuron::Tint _color);
     /// Points at a place outside the picture, with its name. Returns true, and draws nothing, when the place is inside.
-    bool AddEdgeArrow(const DirectX::XMFLOAT2& _place, std::string_view _name, Neuron::Tint _tint);
+    bool AddEdgeArrow(const DirectX::XMFLOAT2& _place, std::string_view _name, Mark _mark, Neuron::Tint _tint);
+    void AddMark(const DirectX::XMINT2& _topLeft, Mark _mark, Neuron::Tint _tint);
     void AddContact(const BattleSnapshot& _state, std::size_t _index);
     /// The dock, the signal and the finds: their names, or arrows to them.
     void AddPlaces(const BattleSnapshot& _state);
@@ -111,6 +123,8 @@ namespace Game
     /// Notes the hits since the frame before, for the numbers that rise from whoever was hit.
     void NoteHits(const BattleSnapshot& _state, float _frameSeconds);
     void AddHitNumbers();
+    /// What the commander did well or has to know at once: an attack that was stopped in time, and a shield that broke.
+    void AddMoments(const BattleSnapshot& _state);
     void AddSilence(const BattleSnapshot& _state);
     /// An arrow to select things, or a crosshair while the mouse turns the ship.
     void AddPointer(const DirectX::XMINT2& _pixel);
@@ -175,6 +189,9 @@ namespace Game
       float ageSeconds = 0.0F;
     };
     std::vector<Wreckage> m_wreckage;
+    std::array<float, RAIDER_COUNT> m_stoppedSeconds{}; // How long it still shows that E came in time.
+    float m_shieldBreakSeconds = 0.0F;
+    bool m_hasShield = false;      // Enough of it to miss it.
     float m_victorySeconds = 0.0F; // As long as the first Raider that was destroyed is all that matters.
     DirectX::XMFLOAT2 m_victoryPlace{};
     std::uint8_t m_destroyedBefore = 0; // Raiders, in the frame before.
@@ -200,7 +217,9 @@ namespace Game
     };
     std::vector<EdgeArrow> m_arrows; // Of this frame.
     std::int32_t m_arrowTop = 0;     // They stay below this.
-    std::string_view m_callout;      // What the crew says.
+    std::int32_t m_arrowBottom = 0;  // And above this.
+    std::int32_t m_actionBarTop = 0;
+    std::string_view m_callout; // What the crew says.
     float m_calloutSeconds = 0.0F;
     std::uint8_t m_lineCount = 0; // Of the Raiders, in the frame before.
     std::string m_heard;          // The line that Suri wrote down just now.

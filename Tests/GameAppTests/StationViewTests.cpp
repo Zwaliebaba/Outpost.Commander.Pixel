@@ -180,9 +180,9 @@ namespace GameAppTests
       static_cast<void>(click(StationView::AreaOf(Room::Hangar)));
       Assert::IsFalse(view.WantsFitting());
       state.story.caller = CallerState::WithSuri;
-      Assert::IsTrue(click(StationView::AreaOfFitting()).action == StoryAction::None && view.WantsFitting());
+      Assert::IsTrue(click(StationView::AreaOfFitting(state.story)).action == StoryAction::None && view.WantsFitting());
       static_cast<void>(click(StationView::AreaOf(Room::Quarters)));
-      static_cast<void>(click(StationView::AreaOfFitting())); // The ship does not stand in there.
+      static_cast<void>(click(StationView::AreaOfFitting(state.story))); // The ship does not stand in there.
       Assert::IsFalse(view.WantsFitting());
       state.story.caller = CallerState::Aboard;
       const ScreenArea lastWord = StationView::AreaOf(Word::Still, state.story);
@@ -324,9 +324,9 @@ namespace GameAppTests
       state.story = StoryAfterTheEvening();
       state.finds[0].state = FindState::Stored;
       const auto click = [&](const ScreenArea& _area) { return view.Step(state, _area.Middle(), true).action; };
-      static_cast<void>(click(StationView::AreaOfFitting()));
+      static_cast<void>(click(StationView::AreaOfFitting(state.story)));
       Assert::IsTrue(view.Text() == SceneOf(StoryStep::Open).front().text && view.HasMoreToSay());
-      static_cast<void>(click(StationView::AreaOfFitting())); // Somebody speaks, so that only goes on.
+      static_cast<void>(click(StationView::AreaOfFitting(state.story))); // Somebody speaks, so that only goes on.
       Assert::IsTrue(view.Text() == UnloadedScene().front().text && !view.WantsFitting());
       for (const ScreenArea& nothing : {StationView::AreaOf(Room::Quarters), StationView::AreaOf(Person::Suri),
                                         StationView::AreaOfThing(Word::Fire), StationView::AreaOf(Word::MadeBeds, state.story)})
@@ -334,7 +334,7 @@ namespace GameAppTests
         Assert::IsTrue(click(nothing) == StoryAction::None && view.Text() == UnloadedScene().front().text);
         Assert::IsTrue(view.ShownRoom() == Room::Hangar);
       }
-      Assert::IsTrue(click(StationView::AreaOfFitting()) == StoryAction::None && view.WantsFitting());
+      Assert::IsTrue(click(StationView::AreaOfFitting(state.story)) == StoryAction::None && view.WantsFitting());
       Assert::IsFalse(view.Build(state, {320, 180}).empty());
     }
 

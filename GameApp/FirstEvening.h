@@ -65,8 +65,8 @@ namespace Game
   /// Nothing while the Raider is what matters, or in the pod.
   [[nodiscard]] std::optional<EveningGoal> EveningGoalOf(const BattleSnapshot& _state) noexcept;
 
-  /// Always at the same place, outside and inside.
-  inline constexpr Neuron::ScreenArea EVENING_BOX{{(SCREEN_WIDTH - 400) / 2, 6}, {400, 58}};
+  /// Always at the same place, outside and inside. At the bottom, because the outpost is high and stands above the ship.
+  inline constexpr Neuron::ScreenArea EVENING_BOX{{(SCREEN_WIDTH - 400) / 2, SCREEN_HEIGHT - 64}, {400, 58}};
   inline constexpr std::int32_t EVENING_TEXT_WIDTH = EVENING_BOX.size.x - 68; // Beside the face.
   void AddEveningBox(GameCanvas& _canvas, const EveningText& _text);
 
