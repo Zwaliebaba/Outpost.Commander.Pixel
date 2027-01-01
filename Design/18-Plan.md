@@ -52,7 +52,6 @@ Every step is one playtest. What to look for is in [17-Playing-and-Testing.md](1
 | When you are alone, is Pim your party? | Only after Raiders call each other, because a second ship makes an easy fight easier | Step 4 |
 | How does a fight grow with the number of commanders? | More Raiders, spread over the region, because a crowd has to find some too ([09](09-Shared-Universe.md#five-hundred-commanders-in-one-place)). How many is not worked out. Now it gets easier with each friend | Step 4 |
 | What may commanders trade with each other? | Everything except finds, relics and things of the story ([20](20-Items-and-Trade.md#to-choose)) | Transfer, after accounts |
-| What does mass do to a ship? | It slows, and Raiders see you from farther away. Simulated first ([20](20-Items-and-Trade.md#mass)) | Containers |
 | Does a level gate anything, or only comfort? | Only comfort. A door asks for a thing | Step 2 |
 | How large is the outpost in the picture, 166 or 370 pixels? | None yet | When it grows |
 

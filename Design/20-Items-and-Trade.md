@@ -1,6 +1,6 @@
 # Items and trade
 
-Status: 1 January 2027. **Decided:** items work in the full EverQuest style, with containers, mass, selling and trading between players, and everything has a name that fits a spaceship. What was decided before stays: you carry four finds and use three, each find in the hold takes a quarter of the shield, and small parts have a locker of their own. **Everything else here is proposed.** Nothing is built, simulated or played. Stefan said yes to building [step 1](#in-which-order), the locker with small parts, and to nothing after it yet. The finds themselves are in [06-Finds-and-Fitting.md](06-Finds-and-Fitting.md).
+Status: 1 January 2027. **Decided:** items work in the full EverQuest style, with containers, mass, selling and trading between players, mass only slows the ship, and everything has a name that fits a spaceship. What was decided before stays: you carry four finds and use three, each find in the hold takes a quarter of the shield, and small parts have a locker of their own. **Everything else here is proposed.** Nothing is built, simulated or played. Stefan said yes to building [step 1](#in-which-order), the locker with small parts, and to nothing after it yet. The finds themselves are in [06-Finds-and-Fitting.md](06-Finds-and-Fitting.md).
 
 ## The short version
 
@@ -103,7 +103,9 @@ Finds count as 25 each in this table, and the ship never gets slower than 100. T
 
 **The honest problem: slower is hardly a price.** In EverQuest [too much weight slows you until you cannot move](https://eqlwiki.com/Weight), and something is always behind you there. Here a ship with the speed of four finds, and *no shield at all*, was home at least 98% of the time in 60 flights ([06](06-Finds-and-Fitting.md#the-hold)). A full locker gives the same speed and leaves you the whole shield. What it costs is time: the wreck is about 1,490 units from the dock, so at top speed that is 15 seconds instead of 9.
 
-**Our advice: mass also makes you visible.** A heavy ship burns hotter. With a full locker Raiders would see you from a quarter farther away when you are warm or hot, and with half of it from an eighth. That uses the heat which already decides who sees you, and leaves the shield alone. The Heat radiator costs about the same. **This has to be simulated before anybody builds it,** and it is [a choice for Stefan](#to-choose).
+**It stays that way (decided):** mass only slows, as in EverQuest. Rejected: being seen from farther away, which was our advice, and paying with the shield.
+
+**So the places have to do the choosing,** and mass decides how long the way home takes. It counts for more as the way gets longer, and in a region of its own size it may be a real price. Until then few will leave something behind because of its mass, and that is fine.
 
 **With four finds on board, mass costs nothing more,** because that ship is already as slow as it gets. It also has no shield. We accept that.
 
@@ -204,7 +206,7 @@ Even then it is hard. EverQuest had [an exploit that copied platinum and materia
 | Earlier | Full EverQuest style | How this design solves it |
 |---|---|---|
 | Hold for four finds, paid in shield (decided) | Bags for everything | Two spaces. The hold is for finds and the locker for the rest |
-| Small parts cost no shield (decided) | Weight is the brake | Mass slows, and we advise that it also makes you visible. **To choose** |
+| Small parts cost no shield (decided) | Weight is the brake | Mass only slows (decided), and the places in the locker are the real limit |
 | Everybody gets their own find (decided) | Everything can be traded | Finds are registered. **To choose** |
 | No junk: nothing exists only to be sold (proposed) | Bags full of things to sell | The rule stays, and selling is the last of several uses |
 | No shop and no prices (proposed) | Merchants | **This one goes.** One buyer at home. The strangers keep their way |
@@ -242,6 +244,7 @@ Each step is one playtest, and each is useful when the next one never comes.
 
 ## Weak points
 
+- **Mass has little weight.** It costs seconds and no danger, so a field crate is worth less than it sounds.
 - **It is a second game beside the first.** Flying and fighting are what was tested and liked. Every hour in the Stores is one without them.
 - **It may bring in the collecting for its own sake** that the vision wants to keep small. The supply ship's limit and small recipes work against that. They are also what somebody who loves EverQuest will call stingy.
 - **One list is not what EverQuest players know.** Part of them likes to arrange their bags. Here that pleasure is gone, for the sake of the screen.
@@ -256,6 +259,5 @@ Each step is one playtest, and each is useful when the next one never comes.
 | Question | Our advice |
 |---|---|
 | What may commanders trade with each other? | Everything except finds, relics and things of the story |
-| What does mass do? | It slows you, and Raiders see you from farther away. Simulated first |
 
-Both only have to be settled before step 2 and step 5. Step 1 can be built without them.
+It only has to be settled before step 5.
