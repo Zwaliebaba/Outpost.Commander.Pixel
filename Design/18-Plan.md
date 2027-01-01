@@ -11,6 +11,7 @@ One region, for up to four commanders over a network: a dark station, a wreck wi
 | Flying and the one fight | [03](03-Flying-and-Fighting.md) | **Settled** |
 | Raiders that call each other, and a camp of two | [04](04-Raiders-and-Tactics.md#choosing-your-fight) | Waits to be played |
 | Two ships over a network, with adjustable delay | [17](17-Playing-and-Testing.md#two-ships-over-a-network) | Waits to be played |
+| A server program without a window | [17](17-Playing-and-Testing.md#two-ships-over-a-network), [24](24-Client-and-Server.md) | Nothing to see: the game plays as before |
 | Levels 1 to 5, six skills, Raiders with levels | [05](05-Levels-and-Skills.md) | Waits to be played |
 | Carry four finds, use three, six finds | [06](06-Finds-and-Fitting.md) | Waits to be played |
 | The first evening at the station, in eight screens | [22](22-Simple-Start.md), [11](11-Station.md) | The two versions before it were not clear. He played this one and asked for four things, which are built and wait to be played |
@@ -34,7 +35,7 @@ Every step is one playtest. What to look for is in [17-Playing-and-Testing.md](1
 | **4. Together** | Threat by heat, selecting what a friend selected, shield for a friend, short calls, and the lowered veteran ([09](09-Shared-Universe.md#doing-something-for-each-other)) | Does somebody do something for somebody else? |
 | **5. The workshop** | Two or three kinds of parts, and two recipes that want the same one | Do you save a part instead of using it? |
 | **Then** | Questions 3 to 5 of part 1, and the Lantern | |
-| **Later** | Parts 2 and 3, accounts and a server of its own ([19](19-Servers.md#in-which-order)), the frontier | |
+| **Later** | Parts 2 and 3, a server that remembers, and accounts ([24](24-Client-and-Server.md#in-which-order)), the frontier | |
 
 **What had to hold for Raiders that call each other:** simulated players that pull one at a time win clearly more than those that charge in. That holds. A fleeing Raider would be caught about half the time. That does not: it is 95%. **What has to hold for step 4:** it works at 100 and 200 ms delay, and heat changes whom a Raider goes for.
 

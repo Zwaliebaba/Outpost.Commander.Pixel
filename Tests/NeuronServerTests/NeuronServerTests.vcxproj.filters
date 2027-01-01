@@ -18,6 +18,9 @@
     <ClCompile Include="TickClockTests.cpp">
       <Filter>Time</Filter>
     </ClCompile>
+    <ClCompile Include="TickMeterTests.cpp">
+      <Filter>Time</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config">

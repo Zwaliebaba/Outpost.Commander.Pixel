@@ -1,15 +1,17 @@
 # Client and server
 
-Status: 1 January 2027. Stefan asked how client and server are going to be managed. **What stands under [Today](#today) was read in the code on that day. The plan after it is proposed,** and nothing of it is built. What thousands of players need is in [19-Servers.md](19-Servers.md). This document is about the way from one program to two.
+Status: 1 January 2027. Stefan asked how client and server are going to be managed. **What stands under [Today](#today) was read in the code on that day. The plan after it is proposed,** except where it says decided or built. What thousands of players need is in [19-Servers.md](19-Servers.md). This document is about the way from one program to two.
 
 ## In short
 
 - **The rules are on the right side already.** The server decides the flying, the fight, the Raiders, the story and the finds. The client sends keys and draws.
 - **The memory is on the wrong side.** How far a commander has come is in two files on the player's own computer, and the server believes what the client says about it.
-- **There is no server program.** The server is a part of the game. Alone it runs inside your own copy, and with friends it runs inside the copy of whoever pressed F2.
+- **The server was only a part of the game.** Since 1 January 2027 there is also a program of its own. Without it, the server runs inside your own copy, and with friends it runs inside the copy of whoever pressed F2.
 - **Everything between two computers goes over QUIC, and all of it as datagrams.** QUIC also has reliable streams, and we use none. Alone nothing goes over a network: the same messages are handed over inside the program.
 
 So the work is not to move the rules. It is to give the server a program, a memory, and a way to know who is talking.
+
+**Decided by Stefan on 1 January 2027:** the program and the reliable stream are built first, before the next part of the story goes in. And your commander always lives on a server, also when you play alone.
 
 ## Today
 
@@ -81,11 +83,11 @@ Measured on 1 January 2027 with the code of `main`, without what QUIC and UDP ad
 flowchart LR
   subgraph game["OutpostCommander.exe"]
     C["Client"]
-    L["The same server code, for playing alone"]
+    L["The same server code, until step 4"]
     C <-->|"messages in memory"| L
   end
   subgraph server["OutpostServer.exe"]
-    R["Regions, each one Battle"]
+    R["The region, one Battle"]
     K["Who is who"]
   end
   C <-->|"datagrams: keys and pictures"| R
@@ -94,9 +96,9 @@ flowchart LR
   K --> D
 ```
 
-**`OutpostServer.exe` has no window.** It builds on `NeuronCore`, `NeuronServer`, `GameCommon` and `GameLogic`, which the libraries already allow ([ADR-004](ADR/ADR-004-client-server-libraries.md)). What is new is one class that holds many regions and knows which commander is in which.
+**`OutpostServer.exe` has no window** (built, [ADR-028](ADR/ADR-028-server-program.md)). It builds on `NeuronCore`, `NeuronServer`, `GameCommon` and `GameLogic`, and on nothing of the client.
 
-**It plays many small regions, and not one large one.** Your station is your own ([09](09-Shared-Universe.md#five-hundred-commanders-in-one-place)), and the only region that exists is the one around it. So every commander, or every group of friends, gets a region of their own with their own Raiders. That also repairs something: today friends who are not equally far in the story hold back each other's Raiders ([below](#the-next-part-of-the-story)). The crowd of 500 belongs to the shared regions, and none of those exists yet. **This is my reading of what is decided, and not a decision.**
+**It plays one region, and everybody meets there.** That is the decision for one crowd in one place ([09](09-Shared-Universe.md#when-there-are-thousands)). Claude proposed a region for each commander or group, because friends who are not equally far in the story hold back each other's Raiders ([below](#the-next-part-of-the-story)). **That was not agreed, and is not built.**
 
 **Storage is never waited for.** The ticks hand a changed commander to another thread, which writes it. A slow disk may delay a save and never a fight.
 
@@ -117,11 +119,11 @@ flowchart LR
 
 ### Playing alone
 
-**Proposed: alone stays inside the game, as now.** It costs nothing, works without a connection, and the game still exists when the servers no longer do. Your files stay yours, and may be changed by anybody.
+**Decided: everybody always plays on a server, also alone.** There is one commander and one truth, and nobody plays when the server is down. Claude had advised against it: the game would still exist when the servers no longer do.
 
-**The commander you play on a server is another one.** They begin at level 1 (proposed already in [09](09-Shared-Universe.md#what-it-costs-besides-design)), and are never copied from your files. Otherwise the large hole stays open. **The price:** whoever plays the story alone first has to play it again on the server. The game has to say so at the start, and not after ten hours.
+**It starts with step 4,** because a server that forgets everybody is no place to live. Until then the game keeps the server inside, with the same code, and your files stay on your computer. After that the server inside goes, and the two files with it.
 
-The other way is that everybody always plays on a server, also alone. Then there is one commander and one truth, and nobody plays when the server is down, from the first day until the last.
+**Not decided yet:** whether the commander from your files may move to the server once. Everything in those files can be changed by hand, so the safe answer is that everybody begins again at level 1. The game has to say so before, and not after ten hours.
 
 ## In which order
 
@@ -129,14 +131,14 @@ Each step is useful without the next one, and the game keeps working after each.
 
 | Step | What | What it buys | Done when |
 |---|---|---|---|
-| **1. A program of its own** | `OutpostServer.exe`, with many regions at once. It runs on your own computer. F2 stays until it works | The fight no longer depends on somebody's screen, and we measure what a real server costs | 200 simulated players fly for ten minutes over the real network, and 99 of 100 ticks are on time |
+| **1. A program of its own** (built) | `OutpostServer.exe`. It runs on your own computer. F2 stays for now | The fight no longer depends on somebody's screen, and we measure what a real server costs | Simulated players fly over the real network, and 99 of 100 ticks are on time ([measured](ADR/ADR-028-server-program.md#measured)) |
 | **2. The stream** | The right half of the table above | New parts of the story no longer make every picture larger, a wrong version says so, and nothing that matters gets lost | The story is played from start to end with 10 of 100 messages lost, and nothing is missing or doubled |
 | **3. A server you can trust** | The client checks the certificate | Nobody can pose as the server. **Without this step a key or a password may not be sent** | A test server with a wrong certificate is refused |
 | **4. A server that remembers** | Storage, and a secret key for each installation of the game | The large hole is closed, with no sign-in and no personal data | The server is switched off in the middle of a fight, and nobody loses more than a minute |
 | **5. Accounts** | Signing in with a Microsoft account, and names | Your commander on a second computer, and somebody to ban | Before strangers play |
 | **Then** | Two regions, the crowd, the frontier | | [19](19-Servers.md#in-which-order), from step 3 |
 
-**Steps 1 and 2 come right after the part of the story that is finished now,** and before the one after it. Each part adds fields to the introduction, the picture and the two files. What is added before step 2 has to move later. **Steps 3 and 4 wait until somebody outside your home plays,** because from then on a server has to run somewhere and costs money every month. Until step 3 is there, a server stays on your own network.
+**Steps 1 and 2 come before the part of the story that is finished now** (decided). Each part adds fields to the introduction, the picture and the two files. What is added before step 2 has to move later. **Steps 3 and 4 wait until somebody outside your home plays,** because from then on a server has to run somewhere and costs money every month. Until step 3 is there, a server stays on your own network.
 
 ### What steps 3 and 4 take
 
@@ -147,9 +149,9 @@ Each step is useful without the next one, and the game keeps working after each.
 
 ### The next part of the story
 
-**It can go into `main` as it is.** Read on the branch on 1 January 2027: the server decides every step of it, from the Raider that gets away to the list on the wall, and the client only remembers which page is open. A server program takes it along without a change. The largest picture grows from 641 to 671 bytes before shots.
+**It needs no change for the two programs,** and waits for steps 1 and 2. Read on the branch on 1 January 2027: the server decides every step of it, from the Raider that gets away to the list on the wall, and the client only remembers which page is open. A server program takes it along without a change. The largest picture grows from 641 to 671 bytes before shots.
 
-**What it shows is that one region is getting too small for two stories.** There are three places for Raiders in the whole region. When you look for the hiding place, the patrol stops for your friend as well, and whoever still hunted it is told the way. A friend who is still in the first evening keeps the patrol away from you. Alone nobody notices. A region for each commander or group takes most of that away, and does not solve it inside a group.
+**What it shows is that one region is getting too small for two stories.** There are three places for Raiders in the whole region. When you look for the hiding place, the patrol stops for your friend as well, and whoever still hunted it is told the way. A friend who is still in the first evening keeps the patrol away from you. Alone nobody notices. This is open.
 
 **What every new part has to keep to, from now on:**
 
@@ -162,13 +164,8 @@ Each step is useful without the next one, and the game keeps working after each.
 
 - **Nothing of it makes the game more fun,** and steps 1 and 2 change nothing that you can see. Two builds without a playtest is a lot for a hobby.
 - **The delay has never been judged by a person.** Everything here assumes that the fight feels good at 50 to 100 milliseconds. If it does not, the fight has to change, and a better server does not help. Trying F6 once is cheaper than any step above, and should come first.
-- **Two ways to play are two things to keep working.** They share all rules and messages, but only the server has storage, keys and a stream over a real network. Mistakes there do not show up when you play alone.
-- **A region for each commander makes the universe lonely.** You meet nobody until there is a shared region. That is honest about what exists, and it is not yet the game that was decided.
-- **Nothing says yet how you get into the region of a friend.** Now it is an address. On a server it has to be a name or an invitation, and nobody has designed that.
+- **When the server is down, nobody plays,** not even alone. That is the price of the second decision.
+- **Until step 4 there are two ways to play.** They share all rules and messages, but a mistake in the real network does not show up when you play alone.
+- **Four commanders is the limit of the one region,** and a fifth is turned away. The crowd of the decision needs the work in [19](19-Servers.md#what-a-crowd-costs).
 - **A key on a computer can be stolen like a password,** by any program that runs as you. For a game without money that is acceptable. With trading it is not, so step 5 comes before trading.
 - **Who runs the server** when it is no longer your own computer, updates Windows on it, and restores a backup, is not answered. It is a job that does not end.
-
-## To choose
-
-1. **When?** Steps 1 and 2 after the finished part of the story (our advice), at once and before it, or not before more of the story exists.
-2. **Where does a commander live when you play alone?** In your own files, apart from the one on the server (our advice), or always on a server.

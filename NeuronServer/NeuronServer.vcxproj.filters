@@ -21,6 +21,18 @@
     <ClCompile Include="TickClock.cpp">
       <Filter>Time</Filter>
     </ClCompile>
+    <ClCompile Include="TickMeter.cpp">
+      <Filter>Time</Filter>
+    </ClCompile>
+    <ClCompile Include="TickTimer.cpp">
+      <Filter>Time</Filter>
+    </ClCompile>
+    <ClInclude Include="TickMeter.h">
+      <Filter>Time</Filter>
+    </ClInclude>
+    <ClInclude Include="TickTimer.h">
+      <Filter>Time</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config">

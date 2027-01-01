@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Measuring">
+      <UniqueIdentifier>{CC47BFF2-6AAE-56E0-B3F4-26DB600B2EFE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Project Files">
+      <UniqueIdentifier>{F55FBC81-03E6-5E45-8D90-A48CEDB27360}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Server">
+      <UniqueIdentifier>{50249E80-76DF-5BE0-AEF8-F860A06B2964}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="pch.h">
+      <Filter>Project Files</Filter>
+    </ClInclude>
+    <ClCompile Include="pch.cpp">
+      <Filter>Project Files</Filter>
+    </ClCompile>
+    <None Include="packages.config">
+      <Filter>Project Files</Filter>
+    </None>
+    <ClCompile Include="Main.cpp">
+      <Filter>Server</Filter>
+    </ClCompile>
+    <ClInclude Include="Swarm.h">
+      <Filter>Measuring</Filter>
+    </ClInclude>
+    <ClCompile Include="Swarm.cpp">
+      <Filter>Measuring</Filter>
+    </ClCompile>
+  </ItemGroup>
+</Project>

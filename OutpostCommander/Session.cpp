@@ -2,6 +2,7 @@
 
 #include "Session.h"
 
+#include "BattleWire.h"
 #include "GameTexts.h"
 #include "LocalLink.h"
 
@@ -58,7 +59,7 @@ void Session::BeServer()
   PlayAlone(m_scenario);
   try
   {
-    m_listener = std::make_unique<QuicListener>(PORT);
+    m_listener = std::make_unique<QuicListener>(SERVER_PORT);
     m_place = Place::Server;
   }
   catch (const std::exception& error)
@@ -71,7 +72,7 @@ void Session::Join(const std::string& _address)
 {
   try
   {
-    auto link = QuicLink::Connect(_address, PORT);
+    auto link = QuicLink::Connect(_address, SERVER_PORT);
     m_listener.reset();
     m_server.reset();
     Start(Place::Guest, std::move(link));
@@ -147,7 +148,7 @@ std::vector<std::string> Session::Notes() const
   if (m_place == Place::Server)
   {
     notes.push_back(
-      FillText(TextOf(TextId::NoteServer), {{"port", std::to_string(PORT)}, {"count", std::to_string(m_server->CommanderCount())}}));
+      FillText(TextOf(TextId::NoteServer), {{"port", std::to_string(SERVER_PORT)}, {"count", std::to_string(m_server->CommanderCount())}}));
   }
   if (m_place == Place::Guest)
   {
