@@ -69,6 +69,10 @@ namespace Game
     [[nodiscard]] DirectX::XMFLOAT2 WorldBelow(const DirectX::XMINT2& _scenePixel) const noexcept;
 
   private:
+    /// What leads by the hand on the first evening: the box, one arrow, and one key.
+    void AddEvening(const BattleSnapshot& _state);
+    /// Everything that tells and explains after that.
+    void AddInterface(const BattleSnapshot& _state);
     [[nodiscard]] DirectX::XMINT2 OnScreen(const DirectX::XMFLOAT2& _world) const noexcept;
     void AddBackground();
     void AddGrid(const DirectX::XMFLOAT2& _around);
@@ -127,8 +131,6 @@ namespace Game
     void AddFriendBars(const BattleSnapshot& _state);
     void AddNotes();
     void AddQuest(const BattleSnapshot& _state);
-    /// How to fight, as long as somebody has never done it.
-    void AddFirstFight(const BattleSnapshot& _state);
     void AddMessage(const BattleSnapshot& _state);
 
     std::vector<Neuron::Light> m_lights;
@@ -177,6 +179,7 @@ namespace Game
       DirectX::XMFLOAT2 place; // Where it points to.
     };
     std::vector<EdgeArrow> m_arrows; // Of this frame.
+    std::int32_t m_arrowTop = 0;     // They stay below this.
     std::string_view m_callout;      // What the crew says.
     float m_calloutSeconds = 0.0F;
     std::uint8_t m_lineCount = 0; // Of the Raiders, in the frame before.

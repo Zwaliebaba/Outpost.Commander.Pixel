@@ -56,17 +56,18 @@ namespace Game
   inline constexpr std::size_t WORD_COUNT = 8;
   inline constexpr std::size_t THING_COUNT = 4;
 
-  /// How far the first evening is (Design/11-Station.md). Each step brings one new thing, and what comes later stays out of sight.
+  /// How far the story is (Design/22-Simple-Start.md). Each step asks for one thing, and what comes later stays out of sight.
   enum class StoryStep : std::uint8_t
   {
     Arrive,       // To the dark outpost, and start the generator.
     FindBreaker,  // Red light.
     BringBreaker, // It is on board.
-    LookAround,   // All lamps are on, and four things tell what happened.
-    FirstRaider,  // Something from the wreck, and whoever comes for it.
-    MoreRaiders,  // One is destroyed. Suri hears something in them, and the last one has it whole.
-    GiveCaller,   // It is on board, and only Suri or Renn can have it.
-    Open          // From here on the commander decides what comes next.
+    SeeBeds,      // All lamps are on. Forty beds, and all of them made.
+    FirstRaider,  // It has seen the light, and comes to the outpost.
+    ComeHome,     // It is gone, and the door of Commander Halden is open.
+    Open,         // The first evening is over, and the commander decides what comes next.
+    GiveCaller,   // The caller is on board, and only Suri or Renn can have it. No Raider leaves one yet: it comes with the next question.
+    WithCaller
   };
 
   /// The box that Raiders talk with.
@@ -91,15 +92,16 @@ namespace Game
   /// How many different lines there are to hear. They always come in the same order.
   inline constexpr std::uint8_t LINE_COUNT = 6;
 
-  /// Which of the Raiders that somebody destroys leaves the caller. They count over all rounds, so nobody has to win the hardest fight.
-  inline constexpr std::uint8_t RAIDERS_BEFORE_CALLER = 3;
+  /// So many destroyed Raiders are counted. They count over all rounds.
+  inline constexpr std::uint8_t MOST_RAIDERS = 3;
 
   /// What one commander knows and has done. It outlives the ship and the round, and nobody else can change it.
   struct Story
   {
     Power power = Power::Dark;
+    bool hasReadLog = false; // Of Commander Halden. That ends the first evening.
     CallerState caller = CallerState::Nowhere;
-    std::uint8_t raiderCount = 0;                   // How many Raiders are destroyed, up to RAIDERS_BEFORE_CALLER.
+    std::uint8_t raiderCount = 0;                   // How many Raiders are destroyed, up to MOST_RAIDERS.
     bool isCallerShared = false;                    // Ines laid a line, so whoever did not get it has it too.
     std::uint8_t lineCount = 0;                     // How many lines of the Raiders Suri has written down.
     std::uint8_t words = 0;                         // One bit for each Word.
@@ -122,8 +124,6 @@ namespace Game
 
   /// Follows from what is known and done, so nobody has to remember it.
   [[nodiscard]] StoryStep StepOf(const Story& _story) noexcept;
-  /// How many of the things in the rooms somebody has looked at, up to THING_COUNT.
-  [[nodiscard]] std::size_t ClueCount(const Story& _story) noexcept;
 
   /// The parts that somebody would like to have, and told you so when you asked about the coils. Empty when they want nothing now.
   [[nodiscard]] Parts WantOf(const Story& _story, Person _person) noexcept;
@@ -143,12 +143,12 @@ namespace Game
   enum class StoryAction : std::uint8_t
   {
     None,
-    Leave,  // The station.
-    Look,   // At the thing of this word.
-    Ask,    // This person about this word.
-    Give,   // The caller to this person.
-    Repair, // Puts the breaker in.
-    Pay     // This person gets the parts that they want.
+    Leave, // The station.
+    Look,  // At the thing of this word.
+    Ask,   // This person about this word.
+    Give,  // The caller to this person.
+    GoOn,  // What there was to see on the first evening is seen, and the ship goes out again.
+    Pay    // This person gets the parts that they want.
   };
 
   /// What a commander does in the station. It counts only there.

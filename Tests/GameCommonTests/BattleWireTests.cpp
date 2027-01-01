@@ -39,8 +39,9 @@ namespace GameCommonTests
       state.piles.push_back({.position = {-60.0F, 430.0F}, .parts = {{0, 1, 1}}});
       state.workFraction = 0.25F;
       state.story.power = Power::Full;
+      state.story.hasReadLog = true;
       state.story.caller = CallerState::Floating;
-      state.story.raiderCount = RAIDERS_BEFORE_CALLER;
+      state.story.raiderCount = MOST_RAIDERS;
       state.story.Learn(Word::LightSwitch);
       state.story.Ask(Person::Renn, Word::LightSwitch);
       state.isDocked = true;

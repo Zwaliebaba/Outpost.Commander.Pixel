@@ -114,6 +114,7 @@ namespace GameAppTests
       BattleSounds sounds;
       BattleSnapshot state = QuietFight();
       state.isDocked = true;
+      state.workFraction = 0.9F; // Holding F.
       static_cast<void>(sounds.Listen(state, FRAME_SECONDS));
       const auto countAfter = [&](Power _power, SoundId _sound)
       {

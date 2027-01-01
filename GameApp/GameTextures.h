@@ -79,10 +79,11 @@ namespace Game
     MvpUi,
     CrewPortraits,
     MvpEffects,
-    Rooms, // Of the station. Tools/BakeRooms.py makes them.
+    Rooms,        // Of the station. Tools/BakeRooms.py makes them, and the next.
+    FirstEvening, // As large as the screen: the forty beds, and the room of Commander Halden.
     RadarDish
   };
-  inline constexpr std::size_t TEXTURE_COUNT = 25;
+  inline constexpr std::size_t TEXTURE_COUNT = 26;
 
   /// The on-disk contract of one game texture (ADR-008).
   struct TextureDescription

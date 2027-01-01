@@ -125,15 +125,9 @@
     "fetchLost": "Fetch what you left behind  {count}",
     "searchWreck": "Search the wreck  {count} left",
     "findSignal": "Find the source of the signal",
-    "startGenerator": "Start the generator",
-    "flyToOutpost": "Fly to the outpost",
     "seeWhatIsLeft": "See what the Raider left behind",
-    "takeBreaker": "Find the wreck, and take its breaker",
-    "breakerHome": "Bring the breaker home",
-    "lookAround": "Look around the station  {done} of {all}",
     "callerHome": "Bring home what the Raider left",
     "fightOrHome": "Fight it off, or get home",
-    "fetchSomething": "Fetch something from the wreck",
     "itSawYou": "It saw you. Fight it, or get away",
     "letSuriListen": "Let Suri listen to the Raider",
     "takeBait": "Take something from the wreck, and a Raider comes",
@@ -142,11 +136,8 @@
   },
   "prompt": {
     "unload": "Hold F: unload",
-    "needsLight": "This can wait. The station needs its light first",
     "take": "Hold F: take it",
     "holdFull": "The hold is full. G drops the last one",
-    "takeBreaker": "Hold F: take the breaker",
-    "startGenerator": "Hold F: start the generator",
     "goInside": "Hold F: go inside"
   },
   "callout": {
@@ -159,19 +150,11 @@
     "firstRaider": "Suri: Something heard us, and it is coming here",
     "secondRaider": "Suri: Another one, and stronger. The hold eats our shield",
     "thirdRaider": "Suri: This one is far above us. Drop it all with G and fight, or go",
-    "lightFirst": "Ines: More here that still works. But light first, Commander",
     "touchCallsRaider": "Renn: Touch one of those, and a Raider comes to look",
     "sixThings": "Ines: One of ours. Six things still work, and we can carry four",
     "signal": "Suri: A signal. Metallic, cold, still",
-    "generatorHere": "Ines, your engineer: The generator is right here. Hold F",
-    "generatorNear": "Ines, your engineer: There is the generator. Stop in the ring of lamps. S flies back",
-    "noAnswer": "Suri, at the scanner: No light, no voice, no answer",
     "stillTalking": "Suri: It left something behind, and that is still talking",
-    "whisper": "Suri: Did you hear that? Something in it whispered",
     "goHome": "Renn: We have what we came for. Home, before more of them come",
-    "lookAround": "Ines: The lamps are on, and nobody has looked around yet",
-    "breakerNear": "Ines: There, the breaker. Stop beside it, and hold F",
-    "wreckOfOurs": "Suri: A wreck, one of ours. Follow the yellow arrow",
     "callIt": "Renn: Select it and press T. It will come alone",
     "hearsFar": "Suri: One of them is talking, somewhere. Too far for words",
     "hearsNear": "Suri: I can hear it. Stop, and stay cold",
@@ -304,69 +287,77 @@
     }
   },
   "scene": {
-    "redLight": [
-      { "ines": "Red lamps only. One breaker is burnt through, and there is no spare here. One of our ships lies wrecked out there. It has the same breaker. Fetch it." }
-    ],
-    "withBreaker": [
-      { "ines": "That is the one. I hold the switchboard open. Put it in." }
-    ],
-    "lampsOn": [
-      { "ines": "Now we can see. Four things in here can tell us what happened, one in the hangar and three in the quarters. Look at them." }
-    ],
-    "beforeTheRaider": [
-      { "renn": "That wreck has things we can use. But there are Raiders out there. They take ships and metal, and they shoot first. Touch it, and one comes to look." }
-    ],
-    "afterFirstRaider": [
-      { "renn": "One less. But where one comes from there are more, and the next one is stronger. So use what you brought home." },
-      { "suri": "When it broke apart I heard something, Commander. A whisper, and not one of ours. Then it was gone." }
-    ],
-    "afterSecondRaider": [
-      { "suri": "There it was again, the same whisper. Something in those Raiders talks, and it breaks when they do. I want one that is whole." },
-      { "renn": "Then we need one more of them. It may be the strongest so far, so put on what helps you most." }
-    ],
     "withCaller": [
-      { "nobody": "What the last Raider left lies on the hangar floor. It is a small black box, and it whispers. Now everybody hears it." },
-      { "ines": "It is a radio, and not one of ours. The Raiders talk to each other with it. Let us name it the caller." },
-      { "suri": "So this is what I heard. They do talk, and one of them may say what happened to our forty." },
-      { "ines": "We have only one, and two of us can use it. You decide who gets it, Commander." },
-      { "suri": "I would listen with it. I write down what they say to each other, until we understand them." },
-      { "renn": "I would speak with it. I call one Raider away from the others, and then we fight one and not three." }
+      {
+        "nobody": "What the last Raider left lies on the hangar floor. It is a small black box, and it whispers. Now everybody hears it."
+      },
+      {
+        "ines": "It is a radio, and not one of ours. The Raiders talk to each other with it. Let us name it the caller."
+      },
+      {
+        "suri": "So this is what I heard. They do talk, and one of them may say what happened to our forty."
+      },
+      {
+        "ines": "We have only one, and two of us can use it. You decide who gets it, Commander."
+      },
+      {
+        "suri": "I would listen with it. I write down what they say to each other, until we understand them."
+      },
+      {
+        "renn": "I would speak with it. I call one Raider away from the others, and then we fight one and not three."
+      }
     ],
     "home": [
-      { "nobody": "Home. The hull is being looked after, and nobody can reach you here." }
-    ],
-    "repair": [
-      { "nobody": "Ines counts to three. Lamp after lamp comes on, away from you, into the station. Nobody is there." }
-    ],
-    "conclusion": [
-      { "renn": "No fight, and no bodies. They did not die here." },
-      { "suri": "Then they left here alive. I want to know where to." },
-      { "ines": "There are three more rooms. Two doors want a card that we do not have, and one has no power. That has to wait." }
+      {
+        "nobody": "Home. The hull is being looked after, and nobody can reach you here."
+      }
     ],
     "toSuri": [
-      { "suri": "Quiet, all of you. That is a Raider, talking. Five words, always the same five. I cannot read them yet." },
-      { "suri": "I need to hear more of them, and they only talk while they feel alone. So it must not notice us." },
-      { "suri": "Take something from the wreck, and one comes to look. Fly a little away, stop, and let the ship get cold. Then I listen." }
+      {
+        "suri": "Quiet, all of you. That is a Raider, talking. Five words, always the same five. I cannot read them yet."
+      },
+      {
+        "suri": "I need to hear more of them, and they only talk while they feel alone. So it must not notice us."
+      },
+      {
+        "suri": "Take something from the wreck, and one comes to look. Fly a little away, stop, and let the ship get cold. Then I listen."
+      }
     ],
     "toRenn": [
-      { "suri": "Quiet, all of you. That is a Raider, talking. Five words, always the same five. I cannot read them yet." },
-      { "renn": "My turn. Take something from the wreck, and one comes to look. Select it before it notices us, and press T. Then it comes alone." }
+      {
+        "suri": "Quiet, all of you. That is a Raider, talking. Five words, always the same five. I cannot read them yet."
+      },
+      {
+        "renn": "My turn. Take something from the wreck, and one comes to look. Select it before it notices us, and press T. Then it comes alone."
+      }
     ],
     "unloaded": [
-      { "ines": "And what you brought from the wreck is in storage. Nothing of it works there. Press H, and put it on the ship." }
+      {
+        "ines": "And what you brought from the wreck is in storage. Nothing of it works there. Press H, and put it on the ship."
+      }
     ],
     "madeBeds": [
-      { "suri": "Forty beds, and all of them made. Whoever lived here did not run." }
+      {
+        "suri": "Forty beds, and all of them made. Whoever lived here did not run."
+      }
     ],
     "fire": [
-      { "ines": "This fire was lit in here, on our side of the door. And nobody forced the door." }
+      {
+        "ines": "This fire was lit in here, on our side of the door. And nobody forced the door."
+      }
     ],
     "dutyList": [
-      { "renn": "The list of who is on watch. Forty names, and the next day is filled in too. They did not plan to leave." }
+      {
+        "renn": "The list of who is on watch. Forty names, and the next day is filled in too. They did not plan to leave."
+      }
     ],
     "lightSwitch": [
-      { "renn": "It was dark in here, and Marrow walked straight to this switch. None of us has been here before. So how did Marrow know?" },
-      { "marrow": "Every station has one there. Behind the pipe. It is always behind the pipe." }
+      {
+        "renn": "It was dark in here, and Marrow walked straight to this switch. None of us has been here before. So how did Marrow know?"
+      },
+      {
+        "marrow": "Every station has one there. Behind the pipe. It is always behind the pipe."
+      }
     ]
   },
   "raiderLine": [
@@ -405,8 +396,7 @@
   },
   "shut": {
     "noPower": "no power",
-    "needsCard": "needs a card",
-    "dark": "dark"
+    "needsCard": "needs a card"
   },
   "question": {
     "whereTo": "They left here alive. Where to?",
@@ -414,12 +404,6 @@
     "whereAreThey": "Forty people lived here. Where are they?"
   },
   "task": {
-    "fetchBreaker": "Fly to the wreck, and fetch its breaker",
-    "putBreaker": "Put the breaker into the switchboard",
-    "lookAround": "Look at what they left behind  {done} of {all}",
-    "destroyRaider": "Destroy the Raider that waits outside",
-    "fetchFind": "Fetch something useful from the wreck",
-    "moreRaiders": "Back to the wreck. Raiders destroyed  {done} of {all}",
     "giveCaller": "Give the caller to Suri or to Renn",
     "fit": "Press H, and put a find on the ship",
     "askCoils": "Ask Ines and Marrow about the coils",
@@ -455,7 +439,6 @@
     "toRenn": "To call one away from the rest",
     "inStorage": "In storage",
     "fit": "H: what is on the ship",
-    "putBreaker": "Put the breaker in",
     "goOn": "Click: go on",
     "wantToKnow": "We want to know",
     "know": "We know",
@@ -493,9 +476,6 @@
   },
   "fight": {
     "attackOn": "Attack on",
-    "firstSelect": "A Raider. Click it, or press Tab. Then 1: the cannon fires by itself",
-    "firstDodge": "Out of what is marked red: Space, with A or D to that side",
-    "firstVent": "4 turns heat into shield.  E stops an attack that is orange.  H: all keys",
     "call": "T: call it here",
     "callAgain": "T: again in {seconds}"
   },
@@ -523,16 +503,6 @@
     "gain": "{gain}: +{percent}%",
     "goesOn": "The fight goes on while you read this. A Raider far below your level teaches little, one above it teaches more"
   },
-  "intro": {
-    "order": "Order from Farshield, the fleet that protects Earth",
-    "silent": "Ten months ago this outpost stopped answering",
-    "forty": "Forty people lived here. Nobody knows what happened to them",
-    "find": "Find the forty",
-    "ship": "You have one small ship, and a crew of four:",
-    "crew": "Ines the engineer, Renn the gunner, Suri at the scanner, and Marrow for the cargo",
-    "fly": "Hold W to fly to the outpost.   A and D: turn",
-    "keys": "H: all keys   Esc twice: quit"
-  },
   "keys": {
     "threeRaiders": "Three Raiders are between these rocks. Take them one by one",
     "fly": "W: forward   S: back   A D: turn   Hold right: turn with the mouse",
@@ -543,7 +513,7 @@
     "watch": "A Raider watches before it attacks. Get out of its sight, or strike first",
     "burst": "Space: burst out of the way of what is marked red, with A or D to that side",
     "take": "Hold F: take what is in reach, or go inside at home   G: drop the last find",
-    "learned": "K: what your crew has learned. They get better by doing it   I: your locker",
+    "learned": "K: what your crew has learned. They get better by doing it",
     "rounds": "F1: new round   F4 twice: everything from the start   F2: be the server   F3: join   F5 F6: delay   F7: loss",
     "start": "H: these keys   F9: fight log   F11: window   Esc twice: quit   W to start",
     "close": "H: these keys   F9: fight log   F11: window   Esc twice: quit   H: close"
@@ -664,5 +634,38 @@
       "advice": "Renn: Let it shoot. Then it lies open",
       "destroyed": "The Lurker of level {level} is destroyed"
     }
+  },
+  "evening": {
+    "farshield": "Order from Farshield",
+    "ines": "Ines, your engineer",
+    "order": "One of our outposts went silent. Forty people live there. Find them.",
+    "flyThere": "W: fly to the outpost   A and D: turn",
+    "dark": "There it is, and not one lamp is on. Here is the generator.",
+    "stopInRing": "Let go of W in the ring of lamps",
+    "startGenerator": "Hold F: start the generator",
+    "red": "Only the red lamps. One breaker is burnt through. That wreck has the same one.",
+    "flyToWreck": "Follow the yellow arrow to the wreck",
+    "breaker": "There, that is the breaker.",
+    "stopBeside": "Stop beside it   S: back",
+    "takeBreaker": "Hold F: take the breaker",
+    "haveBreaker": "That is the one. Now home with it.",
+    "flyHome": "Follow the yellow arrow home",
+    "putBreaker": "Hold F: put the breaker in",
+    "lampsOn": "All lamps are on. Let us look inside.",
+    "goInside": "Hold F: go inside",
+    "beds": "Light! Forty beds, and all of them made. So where are the forty?",
+    "lookOutside": "Click: look outside",
+    "coming": "Something is coming. It must have seen our light.",
+    "wait": "Stay at the outpost",
+    "raider": "Somebody saw our light. That is a Raider, and it shoots.",
+    "raiderName": "Raider",
+    "attack": "1: attack it",
+    "keepNose": "Keep your nose on it",
+    "gone": "It is gone! And Commander Halden's door is open. Come home.",
+    "log": "Commander Halden wrote this: the Raiders are inside, and they want us alive.",
+    "goOn": "Click: go on",
+    "taken": "The Raiders took the forty alive. Next: find out where to.",
+    "flyOut": "Click: fly out",
+    "next": "That wreck has more things we can use. They make our ship stronger."
   }
 }

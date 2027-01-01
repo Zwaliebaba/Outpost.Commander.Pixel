@@ -3,6 +3,7 @@
 #include "BattleView.h"
 
 #include "AbilityTexts.h"
+#include "FirstEvening.h"
 #include "GameTexts.h"
 #include "GameTextures.h"
 #include "PartsTexts.h"
@@ -184,23 +185,6 @@ namespace Game
       return std::ranges::any_of(_state.contacts, isUnsure) && std::ranges::none_of(_state.contacts, isSure);
     }
 
-    /// On the first evening the keys for fighting appear together with the first Raider.
-    bool IsFightingKnown(const BattleSnapshot& _state) noexcept
-    {
-      const bool isOver = StepOf(_state.story) == StoryStep::Open || _state.story.raiderCount > 0;
-      return !HasSalvage(_state.scenario) || isOver ||
-             std::ranges::any_of(_state.contacts, [](const Contact& _contact) { return _contact.state != ContactState::Unknown; });
-    }
-
-    /// Somebody fights who has never destroyed a Raider.
-    bool IsFirstFight(const BattleSnapshot& _state) noexcept
-    {
-      const auto isAround = [](const Contact& _contact)
-      { return _contact.state != ContactState::Unknown && _contact.state != ContactState::Destroyed; };
-      return HasSalvage(_state.scenario) && IsPlaying(_state) && StepOf(_state.story) < StoryStep::MoreRaiders &&
-             _state.story.raiderCount == 0 && std::ranges::any_of(_state.contacts, isAround);
-    }
-
     /// What somebody on the bridge would shout now. Empty when there is nothing to say.
     std::string_view CalloutFor(const BattleSnapshot& _state, std::uint8_t _targetIndex, bool _isAttacking) noexcept
     {
@@ -279,6 +263,16 @@ namespace Game
       // The mouse is looking for something to select. A picture that moves along would take it away.
       constexpr float NOSE_LEAD_UNITS = 45.0F;
       wanted = WorldToScreen(XMVectorScale(DirectionOf(_state.ship.flight.headingRadians), NOSE_LEAD_UNITS));
+    }
+    if (IsLedByTheHand(_state) && !m_isAttacking)
+    {
+      // The box takes the top of the picture, so what matters moves to the middle of what is left. Near home that is the outpost as well.
+      constexpr XMVECTORF32 BELOW_BOX{{{0.0F, -28.0F, 0.0F, 0.0F}}};
+      constexpr float HOME_UNITS = 380.0F;
+      const XMFLOAT2 home = PlaceFromShip(_state, OUTPOST_PLACE);
+      const XMVECTOR toHome = XMVectorSubtract(XMLoadFloat2(&home), XMLoadFloat2(&_state.ship.flight.position));
+      const bool isNearHome = XMVectorGetX(XMVector2Length(toHome)) < HOME_UNITS;
+      wanted = XMVectorAdd(isNearHome ? XMVectorScale(WorldToScreen(toHome), 0.5F) : wanted, BELOW_BOX);
     }
     XMStoreFloat2(&m_lead, XMVectorLerp(XMLoadFloat2(&m_lead), wanted, 1.0F - std::exp(-EASE_PER_SECOND * _frameSeconds)));
 
@@ -374,6 +368,8 @@ namespace Game
     Clear();
     m_arrowNames.clear();
     m_arrows.clear();
+    const bool isLed = IsLedByTheHand(_state);
+    m_arrowTop = isLed ? EVENING_BOX.Bottom() + 14 : 38; // Below the box, or below the task.
     PrepareLocker(_state);
     AddBackground();
     AddGrid(_state.ship.flight.position);
@@ -386,12 +382,80 @@ namespace Game
     AddFriendBars(_state);
     AddShipBars(_state);
     AddGunArc(_state);
-    AddSilence(_state);
+    if (!isLed)
+    {
+      AddSilence(_state);
+    }
     for (std::size_t i = 0; i < RAIDER_COUNT; ++i)
     {
       AddContact(_state, i);
     }
     AddHitNumbers();
+    if (isLed)
+    {
+      AddEvening(_state);
+    }
+    else
+    {
+      AddInterface(_state);
+    }
+    if (m_showsSkills)
+    {
+      AddSkills(_state.ship.progress);
+    }
+    AddPointer(_mousePixel);
+    return Sprites();
+  }
+
+  void BattleView::AddEvening(const BattleSnapshot& _state)
+  {
+    if (_state.outcome == Outcome::Lost)
+    {
+      AddNotes();
+      AddMessage(_state);
+      return;
+    }
+    if (const std::optional<EveningGoal> goal = EveningGoalOf(_state);
+        goal.has_value() && AddEdgeArrow(goal->place, goal->name, QUEST_COLOR) && !goal->isHome)
+    {
+      constexpr std::int32_t BELOW = 18;
+      const XMINT2 place = OnScreen(goal->place);
+      AddText(Small(), goal->name, {place.x - TextWidth(Small(), goal->name) / 2, place.y + BELOW}, QUEST_COLOR);
+    }
+    constexpr float WORK_RADIUS_PIXELS = 26.0F;
+    AddRing(OnScreen(_state.ship.flight.position), WORK_RADIUS_PIXELS, _state.workFraction, QUEST_COLOR);
+
+    const std::uint8_t targetIndex = m_selection.ContactIndex();
+    const bool isAttacking = m_isAttacking && targetIndex < RAIDER_COUNT;
+    bool isAnybodySeen = false;
+    for (const Contact& contact : _state.contacts)
+    {
+      if (contact.state == ContactState::Seen)
+      {
+        constexpr XMINT2 HALF{27, 27};
+        AddCorners(OnScreen(contact.position), HALF, ENEMY_COLOR);
+        isAnybodySeen = true;
+      }
+    }
+    if (isAnybodySeen || isAttacking)
+    {
+      // One Raider, one key. The others follow when the commander flies on.
+      constexpr std::int32_t LEFT = (SCREEN_WIDTH - ABILITY_SLOT_PIXELS) / 2;
+      AddBar({LEFT - PANEL_MARGIN, ACTION_BAR_TOP - 5}, ABILITY_SLOT_PIXELS + 2 * PANEL_MARGIN, SCREEN_HEIGHT - ACTION_BAR_TOP + 5,
+             PANEL_COLOR);
+      AddAbility(_state, Ability::Cannon, {LEFT, ACTION_BAR_TOP});
+    }
+    AddEveningBox(
+      *this, EveningOutside(_state, isAttacking, AdviceFor(WhySilent(_state, targetIndex, m_isAttacking, m_rocks), _state, targetIndex)));
+    AddNotes();
+    if (m_showsKeys)
+    {
+      AddMessage(_state);
+    }
+  }
+
+  void BattleView::AddInterface(const BattleSnapshot& _state)
+  {
     AddPlaces(_state);
     AddWork(_state);
     AddListening(_state);
@@ -405,12 +469,6 @@ namespace Game
     AddHold(_state);
     AddLocker();
     AddMessage(_state);
-    if (m_showsSkills)
-    {
-      AddSkills(_state.ship.progress);
-    }
-    AddPointer(_mousePixel);
-    return Sprites();
   }
 
   std::span<const Sprite> BattleView::BuildBlank()
@@ -870,24 +928,23 @@ namespace Game
   bool BattleView::AddEdgeArrow(const XMFLOAT2& _place, std::string_view _name, Tint _tint)
   {
     constexpr std::int32_t MARGIN = 14;
-    constexpr std::int32_t TOP_MARGIN = 38;    // Below the task.
     constexpr std::int32_t BOTTOM_MARGIN = 40; // Above what the crew says.
-    constexpr std::int32_t MIDDLE_Y = (SCREEN_HEIGHT - BOTTOM_MARGIN + TOP_MARGIN) / 2;
+    const std::int32_t middleY = (SCREEN_HEIGHT - BOTTOM_MARGIN + m_arrowTop) / 2;
     const XMINT2 pixel = OnScreen(_place);
     const bool isInside =
-      pixel.x >= MARGIN && pixel.x < SCREEN_WIDTH - MARGIN && pixel.y >= TOP_MARGIN && pixel.y < SCREEN_HEIGHT - BOTTOM_MARGIN;
+      pixel.x >= MARGIN && pixel.x < SCREEN_WIDTH - MARGIN && pixel.y >= m_arrowTop && pixel.y < SCREEN_HEIGHT - BOTTOM_MARGIN;
     if (!isInside)
     {
       // An arrow where the line from the middle of the screen to the place crosses the edge, with its name beside it.
       const auto dx = static_cast<float>(pixel.x - CENTER_X);
-      const auto dy = static_cast<float>(pixel.y - MIDDLE_Y);
+      const auto dy = static_cast<float>(pixel.y - middleY);
       constexpr float HALF_WIDTH = static_cast<float>(CENTER_X - MARGIN);
-      constexpr float HALF_HEIGHT = static_cast<float>(MIDDLE_Y - TOP_MARGIN);
-      const float shrink = std::min(HALF_WIDTH / std::max(std::abs(dx), 1.0F), HALF_HEIGHT / std::max(std::abs(dy), 1.0F));
+      const auto halfHeight = static_cast<float>(middleY - m_arrowTop);
+      const float shrink = std::min(HALF_WIDTH / std::max(std::abs(dx), 1.0F), halfHeight / std::max(std::abs(dy), 1.0F));
       constexpr float ARROWS_PER_RADIAN = static_cast<float>(ARROW_COUNT) / XM_2PI;
       SpriteRect arrow = ARROW_FIRST;
       arrow.x += Wrap(WholePixel(std::atan2(dy, dx) * ARROWS_PER_RADIAN), ARROW_COUNT) * arrow.width;
-      XMINT2 edge{CENTER_X + WholePixel(dx * shrink), MIDDLE_Y + WholePixel(dy * shrink)};
+      XMINT2 edge{CENTER_X + WholePixel(dx * shrink), middleY + WholePixel(dy * shrink)};
       constexpr std::int32_t GROWTH_RIGHT = 160;
       if (edge.x < GROWTH_RIGHT)
       {
@@ -920,11 +977,14 @@ namespace Game
     {
       return;
     }
+    // The first one is a Raider and no more. That there are kinds of them comes with the second.
+    const bool isNamed = !HasSalvage(_state.scenario) || StepOf(_state.story) >= StoryStep::Open;
+    const std::string_view name = isNamed ? std::string_view(TextOf(contact.kind).name) : TextOf(TextId::EveningRaiderName);
     const bool isSeen = contact.state == ContactState::Seen;
     const Tint tint = isSeen ? ENEMY_COLOR : WARM_COLOR;
     const XMINT2 place = OnScreen(contact.position);
 
-    if (!AddEdgeArrow(contact.position, TextOf(contact.kind).name, tint))
+    if (!AddEdgeArrow(contact.position, name, tint))
     {
       return;
     }
@@ -953,7 +1013,7 @@ namespace Game
     }
     else
     {
-      AddText(Small(), TextOf(contact.kind).name, {place.x - HALF, top - 7}, TEXT_COLOR);
+      AddText(Small(), name, {place.x - HALF, top - 7}, TEXT_COLOR);
     }
     // Its level beside the hull, so that whoever looks for somebody to fight sees it without selecting them.
     AddTextRight(Small(), std::format("{}", contact.level), {place.x - HALF - 2, top - 1}, QUEST_COLOR);
@@ -1109,27 +1169,17 @@ namespace Game
     }
     const XMFLOAT2 dock = PlaceFromShip(_state, DOCK_PLACE);
     const XMFLOAT2 wreck = PlaceFromShip(_state, WRECK_PLACE);
-    if (_state.story.power == Power::Dark)
-    {
-      static_cast<void>(AddEdgeArrow(dock, TextOf(TextId::PlaceOutpost), QUEST_COLOR)); // Suri hears the signal only when there is power.
-      return;
-    }
-    const bool needsBreaker = _state.story.power == Power::Emergency;
-    const bool isStoryAtHome = !needsBreaker && (_state.story.caller == CallerState::Aboard || _state.story.power == Power::BreakerAboard ||
-                                                 StepOf(_state.story) == StoryStep::LookAround);
-    const bool isStoryOutside = _state.story.caller == CallerState::Floating || needsBreaker;
-    const auto addStoryThing = [&](const XMFLOAT2& _place, std::string_view _name)
+    const bool isStoryOutside = _state.story.caller == CallerState::Floating;
+    if (isStoryOutside)
     {
       constexpr std::int32_t BELOW_CRATE = 18;
-      const XMINT2 place = OnScreen(_place);
-      if (AddEdgeArrow(_place, _name, QUEST_COLOR))
+      const std::string_view name = TextOf(TextId::PlaceLeftBehind);
+      const XMFLOAT2 there = PlaceFromShip(_state, _state.callerPlace);
+      const XMINT2 place = OnScreen(there);
+      if (AddEdgeArrow(there, name, QUEST_COLOR))
       {
-        AddText(Small(), _name, {place.x - TextWidth(Small(), _name) / 2, place.y + BELOW_CRATE}, QUEST_COLOR);
+        AddText(Small(), name, {place.x - TextWidth(Small(), name) / 2, place.y + BELOW_CRATE}, QUEST_COLOR);
       }
-    };
-    if (_state.story.caller == CallerState::Floating)
-    {
-      addStoryThing(PlaceFromShip(_state, _state.callerPlace), TextOf(TextId::PlaceLeftBehind));
     }
     for (const PartPile& pile : _state.piles)
     {
@@ -1147,7 +1197,7 @@ namespace Game
       }
     }
     // Yellow is where the task is. The rest stays quiet, but it is always there to go back to.
-    const bool isLoaded = (_state.ship.holdCount > 0 && !needsBreaker) || isStoryAtHome;
+    const bool isLoaded = _state.ship.holdCount > 0 || _state.story.caller == CallerState::Aboard;
     static_cast<void>(AddEdgeArrow(dock, TextOf(TextId::PlaceHome), isLoaded ? QUEST_COLOR : QUIET_TEXT_COLOR));
     const Tint tint = isLoaded || isStoryOutside ? QUIET_TEXT_COLOR : QUEST_COLOR;
     // From far away one arrow for all that is still in the wreck, and from nearby one for each.
@@ -1157,11 +1207,7 @@ namespace Game
     const bool isNear = distanceTo(_state.ship.flight.position, wreck) < NEAR_UNITS;
     const bool isKnown = std::ranges::any_of(_state.finds, [](const Find& _find) { return _find.state != FindState::Unknown; });
     constexpr std::int32_t BELOW = 22;
-    if (needsBreaker)
-    {
-      addStoryThing(PlaceFromShip(_state, BREAKER_PLACE), TextOf(isNear ? TextId::PlaceBreaker : TextId::PlaceWreck));
-    }
-    bool isWreckNamed = needsBreaker; // One arrow to the same place is enough.
+    bool isWreckNamed = false; // One arrow to the same place is enough.
     for (std::size_t i = 0; i < FIND_COUNT; ++i)
     {
       const Find& find = _state.finds[i];
@@ -1281,7 +1327,7 @@ namespace Game
     {
       return;
     }
-    if (const std::optional<FindKind> kind = FindToExplain(_state); kind.has_value() && !IsFirstFight(_state))
+    if (const std::optional<FindKind> kind = FindToExplain(_state); kind.has_value())
     {
       constexpr std::int32_t TOP = ACTION_BAR_TOP - 48;
       constexpr std::int32_t HEIGHT = 36;
@@ -1522,37 +1568,12 @@ namespace Game
             isMoment ? QUEST_COLOR : QUIET_TEXT_COLOR);
   }
 
-  void BattleView::AddFirstFight(const BattleSnapshot& _state)
-  {
-    if (!IsFirstFight(_state))
-    {
-      return;
-    }
-    constexpr std::array<TextId, 3> LINES{TextId::FightFirstSelect, TextId::FightFirstDodge, TextId::FightFirstVent};
-    constexpr std::int32_t LINE_HEIGHT = 12;
-    constexpr std::int32_t HEIGHT = static_cast<std::int32_t>(LINES.size()) * LINE_HEIGHT + 6;
-    constexpr std::int32_t TOP = ACTION_BAR_TOP - 8 - HEIGHT;
-    std::int32_t width = 0;
-    for (const TextId line : LINES)
-    {
-      width = std::max(width, TextWidth(Large(), TextOf(line)) + 2 * PANEL_MARGIN);
-    }
-    AddBar({(SCREEN_WIDTH - width) / 2, TOP}, width, HEIGHT, PANEL_COLOR);
-    std::int32_t y = TOP + 5;
-    for (const TextId line : LINES)
-    {
-      AddTextCentered(Large(), TextOf(line), y, TEXT_COLOR);
-      y += LINE_HEIGHT;
-    }
-  }
-
   void BattleView::AddActionBar(const BattleSnapshot& _state)
   {
-    if (_state.outcome == Outcome::Lost || (_state.outcome == Outcome::Won && !IsPlaying(_state)) || !IsFightingKnown(_state))
+    if (_state.outcome == Outcome::Lost || (_state.outcome == Outcome::Won && !IsPlaying(_state)))
     {
       return;
     }
-    AddFirstFight(_state);
     constexpr std::int32_t PITCH = ABILITY_SLOT_PIXELS + 6;
     constexpr std::int32_t JAM_GAP = 8; // It does not share the cooldown of the others, so it stands apart.
     constexpr std::int32_t WIDTH = static_cast<std::int32_t>(ABILITY_COUNT) * PITCH - 6 + JAM_GAP;
@@ -1582,7 +1603,7 @@ namespace Game
     {
       AddRing(OnScreen(_state.ship.flight.position), RADIUS_PIXELS, _state.listenFraction, SCANNER_COLOR);
     }
-    if (!ShowsListening(_state) || m_isAttacking || IsFirstFight(_state))
+    if (!ShowsListening(_state) || m_isAttacking)
     {
       return;
     }
@@ -1806,13 +1827,8 @@ namespace Game
     const std::string quest = story.empty() ? QuestText(_state) : story;
     const std::string_view question = HasSalvage(_state.scenario) ? QuestionOf(_state.story) : std::string_view{};
     const std::int32_t width = std::max(TextWidth(Large(), quest), TextWidth(Small(), question));
-    AddBar({0, 0}, width + 2 * PANEL_MARGIN, question.empty() || !IsFightingKnown(_state) ? 28 : 38, PANEL_COLOR);
+    AddBar({0, 0}, width + 2 * PANEL_MARGIN, question.empty() ? 28 : 38, PANEL_COLOR);
     AddText(Large(), quest, {6, 5}, QUEST_COLOR);
-    if (!IsFightingKnown(_state))
-    {
-      AddText(Small(), question, {6, 18}, QUIET_TEXT_COLOR);
-      return;
-    }
     AddText(Small(), question, {6, 28}, QUIET_TEXT_COLOR);
     // Who is seen, and why, is the heart of this fight. So it is always on the screen.
     const bool isWatched = IsWatched(_state);
@@ -1836,23 +1852,7 @@ namespace Game
     std::vector<Line> lines;
     std::string result; // Holds what a line shows.
     const bool isSalvage = _state.scenario == Scenario::Salvage;
-    if (isWaiting && !m_showsKeys && isSalvage && StepOf(_state.story) == StoryStep::Arrive)
-    {
-      lines = {
-        {TextOf(TextId::IntroOrder), QUIET_TEXT_COLOR},
-        {"", TEXT_COLOR},
-        {TextOf(TextId::IntroSilent), TEXT_COLOR},
-        {TextOf(TextId::IntroForty), TEXT_COLOR},
-        {TextOf(TextId::IntroFind), QUEST_COLOR},
-        {"", TEXT_COLOR},
-        {TextOf(TextId::IntroShip), TEXT_COLOR},
-        {TextOf(TextId::IntroCrew), TEXT_COLOR},
-        {"", TEXT_COLOR},
-        {TextOf(TextId::IntroFly), QUEST_COLOR},
-        {TextOf(TextId::IntroKeys), QUIET_TEXT_COLOR},
-      };
-    }
-    else if (isWaiting || m_showsKeys)
+    if (isWaiting || m_showsKeys)
     {
       lines = {
         {!isSalvage ? TextOf(TextId::KeysThreeRaiders) : QuestionOf(_state.story), QUEST_COLOR},

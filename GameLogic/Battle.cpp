@@ -315,7 +315,8 @@ namespace Game
     {
       commander.salvage.StepInHangar(ship, _command);
     }
-    else if (commander.salvage.Step(ship, _command, m_rocks, commander.story.Known().power == Power::Full) == SalvageEvent::TakenFromWreck)
+    else if (commander.salvage.Step(ship, _command, m_rocks, StepOf(commander.story.Known()) >= StoryStep::Open) ==
+             SalvageEvent::TakenFromWreck)
     {
       CallRaider(&ship.flight.position);
     }
@@ -342,8 +343,8 @@ namespace Game
         commander.story.Fulfil(wish.person);
       }
     }
-    const bool isOpen = StepOf(commander.story.Known()) == StoryStep::Open; // Before that the crew has something else on its mind.
-    if (isOpen && commander.parts.Locker().Of(PartKind::Coil) + commander.parts.Stored().Of(PartKind::Coil) > 0)
+    const bool hasCaller = StepOf(commander.story.Known()) == StoryStep::WithCaller; // Before that nobody has a use for them.
+    if (hasCaller && commander.parts.Locker().Of(PartKind::Coil) + commander.parts.Stored().Of(PartKind::Coil) > 0)
     {
       commander.story.ShowCoils();
     }
@@ -389,6 +390,25 @@ namespace Game
     if (isFound && canHear && commander.story.Call())
     {
       raider.Hear(commander.ship.flight.position);
+    }
+  }
+
+  void Battle::BringFirstRaider(std::size_t _index)
+  {
+    const Commander& commander = m_commanders[_index];
+    if (!IsFirstFight(commander) || commander.story.IsDocked() || !IsHere(commander))
+    {
+      return;
+    }
+    const XMFLOAT2& place = commander.ship.flight.position;
+    const auto first = std::ranges::find_if(m_raiders, &Raider::IsAlive);
+    if (first == m_raiders.end())
+    {
+      CallRaider(&place);
+    }
+    else if (first->NoticeFraction() < 1.0F)
+    {
+      first->Hear(place); // It looks for whoever made that light, until it has found them.
     }
   }
 
@@ -488,12 +508,13 @@ namespace Game
           StepSalvage(i, commands[i]);
           StepParts(i, commands[i]);
           StepStory(i, commands[i]);
+          BringFirstRaider(i);
         }
       }
     }
-    // Nobody comes while somebody is still without light, also when they own everything from an earlier story.
+    // Nobody else comes on a first evening, also when somebody owns everything from an earlier story.
     const auto hasMore = [](const Commander& _commander)
-    { return _commander.isPresent && (_commander.salvage.HasMoreInWreck() || _commander.story.Known().power != Power::Full); };
+    { return _commander.isPresent && (_commander.salvage.HasMoreInWreck() || StepOf(_commander.story.Known()) < StoryStep::Open); };
     while (m_scenario == Scenario::Salvage && m_raiders.size() < RAIDER_COUNT && std::ranges::none_of(m_commanders, hasMore))
     {
       CallRaider(nullptr); // Nothing is left that could call it.
@@ -619,14 +640,18 @@ namespace Game
       m_isPaid[i] = true;
       for (Commander& commander : m_commanders)
       {
+        // Whoever waits for the first one may go on, also when it flew into a rock or a friend was faster.
+        if (commander.isPresent && HasSalvage(m_scenario) && (commander.tracks[i].hasHit || IsFirstFight(commander)))
+        {
+          commander.story.DestroyRaider();
+        }
         if (commander.isPresent && commander.tracks[i].hasHit)
         {
           const float hullBefore = commander.ship.FullHull();
           AddExperience(commander.ship.progress, RAIDER_EXPERIENCE * TeachingFactor(LevelsAboveOf(i, commander)));
           commander.ship.hull += commander.ship.FullHull() - hullBefore; // What a new level adds is whole.
-          if (HasSalvage(m_scenario))
+          if (HasSalvage(m_scenario) && StepOf(commander.story.Known()) == StoryStep::WithCaller)
           {
-            commander.story.DestroyRaider(m_raiders[i].Ship().position);
             commander.parts.Leave(m_raiders[i].Ship().position, PartsLeftBy(i));
           }
         }
@@ -655,7 +680,7 @@ namespace Game
     float bestDistance = std::numeric_limits<float>::max();
     for (std::size_t i = 0; i < MAX_COMMANDERS; ++i)
     {
-      const bool isHidden = m_scenario == Scenario::Salvage && IsHiddenAtDock(m_commanders[i].ship);
+      const bool isHidden = m_scenario == Scenario::Salvage && IsHiddenAtDock(m_commanders[i].ship) && !IsFirstFight(m_commanders[i]);
       if (!IsOutside(i) || isHidden || !Sees(_raider, m_commanders[i].ship))
       {
         continue;
@@ -787,7 +812,8 @@ namespace Game
         track.position = raider.Ship().position;
         track.isIdentified = true;
         track.hasPosition = true;
-        track.isSeeingYou = Sees(raider, _commander.ship) && !(m_scenario == Scenario::Salvage && IsHiddenAtDock(_commander.ship));
+        track.isSeeingYou = Sees(raider, _commander.ship) &&
+                            !(m_scenario == Scenario::Salvage && IsHiddenAtDock(_commander.ship) && !IsFirstFight(_commander));
         isUnderstood = isUnderstood || raider.IsOpen(); // It has just shown how it attacks.
         continue;
       }
@@ -979,6 +1005,10 @@ namespace Game
     const Commander& commander = m_commanders[_index];
     snapshot.scenario = m_scenario;
     snapshot.finds = commander.salvage.Finds();
+    for (std::size_t i = 0; HasSalvage(m_scenario) && StepOf(commander.story.Known()) < StoryStep::Open && i < FIND_COUNT; ++i)
+    {
+      snapshot.finds[i] = IsInWreck(snapshot.finds[i], i) ? Find{} : snapshot.finds[i]; // One thing at a time.
+    }
     snapshot.workFraction = std::max({commander.salvage.WorkFraction(), commander.parts.WorkFraction(), commander.story.WorkFraction()});
     snapshot.hangarVisits = commander.salvage.HangarVisits();
     snapshot.locker = commander.parts.Locker();

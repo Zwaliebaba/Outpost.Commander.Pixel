@@ -112,14 +112,17 @@ namespace
     _command.callsRaider = _command.callsRaider || _window.WasKeyPressed('T');
   }
 
-  /// In the station nobody flies. What was chosen there waits until a tick has heard it.
-  void AddStationWish(const Window& _window, const StoryCommand& _wish, bool _isInHangar, BattleCommand& _command) noexcept
+  /// The station. In the hangar Up chooses, and Esc only goes back into the station.
+  bool WantsToLeave(const Window& _window) noexcept
   {
-    // In the hangar Up chooses, and Esc only goes back into the station.
-    const bool isLeaving =
-      _window.WasKeyPressed('W') || (!_isInHangar && (_window.WasKeyPressed(VK_UP) || _window.WasKeyPressed(VK_ESCAPE)));
+    return _window.WasKeyPressed('W') || _window.WasKeyPressed(VK_UP) || _window.WasKeyPressed(VK_ESCAPE);
+  }
+
+  /// In the station nobody flies. What was chosen there waits until a tick has heard it.
+  void AddStationWish(const StoryCommand& _wish, bool _isLeaving, BattleCommand& _command) noexcept
+  {
     StoryCommand story = _wish.action != StoryAction::None ? _wish : _command.story;
-    story.action = isLeaving ? StoryAction::Leave : story.action;
+    story.action = _isLeaving ? StoryAction::Leave : story.action;
     _command = {};
     _command.story = story;
   }
@@ -443,7 +446,9 @@ namespace
                            .keys = isAway ? FlightInput{} : ReadInput(window),
                            .targetIndex = selection.ContactIndex(),
                            .mousePlace = held.aimPosition});
-      const StoryCommand wish = station.Step(snapshot, mousePixel, !isTyping && !wasInHangar && window.WasKeyPressed(VK_LBUTTON));
+      const bool isInScene = snapshot.isDocked && Game::StationView::IsScene(snapshot.story); // There every way out goes on.
+      const bool goesOn = window.WasKeyPressed(VK_LBUTTON) || (isInScene && WantsToLeave(window));
+      const StoryCommand wish = station.Step(snapshot, mousePixel, !isTyping && !wasInHangar && goesOn);
       if (isTyping)
       {
         held.aimPosition = helm.AimPosition();
@@ -464,7 +469,7 @@ namespace
         const std::uint8_t waiting = command.changedFind; // No tick may have heard it yet.
         const std::uint8_t changed =
           hangar.Step(snapshot, hangar.IsOpen() ? ReadHangarInput(window, mousePixel, frameSeconds) : HangarInput{});
-        AddStationWish(window, wish, wasInHangar, command);
+        AddStationWish(wish, !isInScene && (wasInHangar ? window.WasKeyPressed('W') : WantsToLeave(window)), command);
         command.changedFind = changed != NO_FIND ? changed : waiting;
         if (!wasInHangar && (station.WantsFitting() || (window.WasKeyPressed('H') && Game::StationView::CanFit(snapshot.story))))
         {
@@ -492,7 +497,7 @@ namespace
         AddPresses(window, helm, held, command);
         isTyping = window.WasKeyPressed(VK_F3);
         showsSkills = window.WasKeyPressed('K') ? !showsSkills : showsSkills;
-        showsLocker = window.WasKeyPressed('I') ? !showsLocker : showsLocker;
+        showsLocker = window.WasKeyPressed('I') ? !showsLocker && snapshot.story.IsGiven() : showsLocker; // There are no parts before.
         showsKeys = window.WasKeyPressed('H') ? !showsKeys : showsKeys;
         if (window.WasKeyPressed(VK_ESCAPE))
         {

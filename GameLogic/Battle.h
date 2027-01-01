@@ -20,7 +20,7 @@ namespace Game
 {
 
   /// The first test: up to four commanders between the rocks, a wreck to empty, and three Raiders. Each find that is taken from the wreck
-  /// calls one of them there, the next one always stronger. When there is nothing left to take, those that did not come yet wait between the
+  /// calls one of them there, the next one always stronger. On a first evening the first one comes to the light of the outpost instead. When there is nothing left to take, those that did not come yet wait between the
   /// rocks. Without the salvage, all three are there from the start. Every round brings three new ones: one of the level of the commander and
   /// two above it, so there is always something to choose.
   ///
@@ -105,6 +105,8 @@ namespace Game
     void StepParts(std::size_t _index, const BattleCommand& _command) noexcept;
     /// The station, the caller, and what is heard and said with it.
     void StepStory(std::size_t _index, const BattleCommand& _command);
+    /// On the first evening one Raider comes to the light, and looks for the ship until it has found it.
+    void BringFirstRaider(std::size_t _index);
     /// The Raider that the commander selected, when they see it.
     [[nodiscard]] std::optional<AimTarget> SelectedTarget(const Commander& _commander, const BattleCommand& _command) const noexcept;
     void StepAbilities(std::size_t _index, const BattleCommand& _command);
@@ -135,6 +137,11 @@ namespace Game
     [[nodiscard]] bool IsFlying(std::size_t _index) const noexcept
     {
       return m_commanders[_index].isPresent && !m_commanders[_index].isLost;
+    }
+    /// The story of this commander waits for the first Raider. Then the dock hides nobody.
+    [[nodiscard]] static bool IsFirstFight(const Commander& _commander) noexcept
+    {
+      return StepOf(_commander.story.Known()) == StoryStep::FirstRaider;
     }
     /// Somebody sits here, and is not out in empty space.
     [[nodiscard]] bool IsHere(const Commander& _commander) const noexcept

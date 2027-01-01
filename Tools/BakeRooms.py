@@ -1,4 +1,5 @@
-"""Draws the rooms of the station for the screen of the station: Assets/Textures/Rooms.dds.
+"""Draws the rooms of the station for the screen of the station: Assets/Textures/Rooms.dds, and
+FirstEvening.dds with two of them as large as the whole screen.
 
     python Tools/BakeRooms.py [preview.png]
 
@@ -250,6 +251,58 @@ def shut_door():
     return scene.draw()
 
 
+def halden():
+    """The room of the commander who wrote the log: a desk with the lamp still on, a bed that is made, and a window. Only as a whole screen."""
+    scene = Scene((0.1, 1.75, -2.6), [((-0.9, 1.75, 1.55), 1.5), ((1.6, 3.0, -0.6), 2.6)], 0.1)
+    scene.box((-9, 9), (-1, 0), (-5, 4), "floor")
+    scene.box((-9, 9), (3.2, 4), (-5, 4), "wall")
+    scene.box((-9, 9), (0, 4), (3.2, 4), "wall")
+    for side in (-1, 1):
+        scene.box(sorted((side * 3.3, side * 9.0)), (0, 4), (-5, 4), "wall")
+        scene.box(sorted((side * 3.1, side * 3.3)), (0, 3.2), (1.2, 1.5), "frame")
+    scene.box((-1.5, 1.1), (0.92, 1.0), (1.1, 2.1), "crate")
+    for x in (-1.45, 0.95):
+        scene.box((x, x + 0.1), (0, 0.92), (1.15, 2.05), "frame")
+    # The lamp, and the open log with its lines.
+    scene.box((-1.1, -1.0), (1.0, 1.5), (1.75, 1.85), "frame")
+    scene.box((-1.25, -0.75), (1.45, 1.62), (1.55, 1.95), "warm", 1.0)
+    scene.box((-0.5, -0.06), (1.0, 1.03), (1.2, 1.65), "paper", 1.0)
+    scene.box((-0.04, 0.4), (1.0, 1.03), (1.2, 1.65), "paper", 1.0)
+    for line in range(6):
+        z = 1.25 + line * 0.065
+        scene.box((-0.46, -0.14 - 0.05 * (line % 3)), (1.03, 1.034), (z, z + 0.02), "soot", 0.3)
+        if line > 1:
+            scene.box((0.0, 0.3 - 0.06 * (line * 2 % 3)), (1.03, 1.034), (z, z + 0.02), "soot", 0.3)
+    # The chair, the bed and a cupboard.
+    scene.box((-0.3, 0.35), (0.5, 0.58), (0.35, 0.85), "frame")
+    scene.box((0.3, 0.38), (0.58, 1.1), (0.35, 0.85), "frame")
+    scene.box((1.7, 3.2), (0.3, 0.45), (1.7, 3.1), "frame")
+    scene.box((1.72, 3.2), (0.45, 0.62), (1.72, 3.1), "linen")
+    scene.box((1.7, 2.75), (0.46, 0.66), (1.7, 3.1), "blanket")
+    scene.box((2.8, 3.15), (0.62, 0.78), (1.9, 2.9), "linen")
+    scene.box((-3.0, -2.1), (0, 2.2), (2.5, 3.2), "frame")
+    for y in (0.15, 0.85, 1.55):
+        scene.box((-2.92, -2.18), (y, y + 0.55), (2.46, 2.5), "wall")
+    scene.box((-0.9, 0.9), (1.75, 2.7), (3.12, 3.2), "frame")
+    scene.box((-0.8, 0.8), (1.85, 2.6), (3.08, 3.12), "sky")
+    picture = scene.draw()
+    stars = np.random.default_rng(3)
+    dark = np.argwhere(picture[60:200, 200:460, :3].sum(axis=2) < 30)
+    for y, x in dark[stars.permutation(len(dark))[:50]]:
+        picture[y + 60, x + 200, :3] = stars.choice([110, 160, 230])
+    return picture
+
+
+def whole_screens():
+    """What fills the whole screen on the first evening: the forty beds, and the room of Commander Halden."""
+    global WIDTH, HEIGHT, FOCAL_PIXELS
+    before = WIDTH, HEIGHT, FOCAL_PIXELS
+    WIDTH, HEIGHT, FOCAL_PIXELS = WIDTH * 2, HEIGHT * 2, 356.0
+    screens = np.stack([quarters(), halden()])
+    WIDTH, HEIGHT, FOCAL_PIXELS = before
+    return screens
+
+
 def write_dds(path, slices):
     """As Tools/BakeSprites.py does, with one picture for each room."""
     count, height, width = slices.shape[:3]
@@ -265,6 +318,7 @@ def write_dds(path, slices):
 def main():
     rooms = np.stack([hangar(), quarters(), shut_door(), hangar(False), quarters(False), hangar(has_still=True)])
     write_dds(ROOT / "OutpostCommander" / "Assets" / "Textures" / "Rooms.dds", rooms)
+    write_dds(ROOT / "OutpostCommander" / "Assets" / "Textures" / "FirstEvening.dds", whole_screens())
     if len(sys.argv) > 1:
         from PIL import Image
 
