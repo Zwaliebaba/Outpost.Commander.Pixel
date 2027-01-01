@@ -181,6 +181,7 @@
     <ClCompile Include="Window.cpp" />
     <ClCompile Include="Wave.cpp" />
     <ClCompile Include="SoundBank.cpp" />
+    <ClCompile Include="TextTable.cpp" />
     <ClCompile Include="SoundSpace.cpp" />
     <ClCompile Include="SoundEngine.cpp" />
   </ItemGroup>
@@ -203,6 +204,7 @@
     <ClInclude Include="Window.h" />
     <ClInclude Include="Wave.h" />
     <ClInclude Include="SoundBank.h" />
+    <ClInclude Include="TextTable.h" />
     <ClInclude Include="SoundSpace.h" />
     <ClInclude Include="SoundEngine.h" />
   </ItemGroup>

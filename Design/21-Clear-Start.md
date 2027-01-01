@@ -72,7 +72,7 @@ Three things that the table does not say:
 
 ### What is said
 
-The lines that carry the steps. All of them are in `GameApp/StoryTexts.cpp`.
+The lines that carry the steps. All of them are in `OutpostCommander/Assets/Texts/en.json`.
 
 | Where | Text |
 |---|---|

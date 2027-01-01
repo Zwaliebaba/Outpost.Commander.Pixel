@@ -127,6 +127,9 @@
     <ClInclude Include="SoundBank.h">
       <Filter>Audio</Filter>
     </ClInclude>
+    <ClInclude Include="TextTable.h">
+      <Filter>Interface</Filter>
+    </ClInclude>
     <ClInclude Include="SoundSpace.h">
       <Filter>Audio</Filter>
     </ClInclude>
@@ -138,6 +141,9 @@
     </ClCompile>
     <ClCompile Include="SoundBank.cpp">
       <Filter>Audio</Filter>
+    </ClCompile>
+    <ClCompile Include="TextTable.cpp">
+      <Filter>Interface</Filter>
     </ClCompile>
     <ClCompile Include="SoundSpace.cpp">
       <Filter>Audio</Filter>

@@ -56,7 +56,7 @@ The first evening has six words, and four people make 24 answers of them. Two ex
 | **The made beds** | *Nobody ran, Commander. People who run leave a mess.* | *Then somebody gave them time.* | *Forty beds and not one crease. I keep listening for somebody who breathes.* | *I wouldn't know. Never been here.* |
 | **The light switch** | *I was still feeling along the other wall when the light came on.* | *Marrow found it in the dark. I noticed. Did you?* | *I heard Marrow walk straight to it. Not one step too many.* | *I told you. They all have one there. Is there anything else, Commander?* |
 
-The other words are the fire, the duty list, the caller and the first line. All texts stand in `GameApp/StoryTexts.cpp`. The names of the people are in [10-Story.md](10-Story.md#the-crew).
+The other words are the fire, the duty list, the caller and the first line. All texts stand in `OutpostCommander/Assets/Texts/en.json`, and when they are said in `GameApp/StoryTexts.cpp`. The names of the people are in [10-Story.md](10-Story.md#the-crew).
 
 **At the bottom of the screen** stands what you want to know, and below it a short note of Suri for each thing you know: *Forty beds, all made. No bodies.* Beside it stand the lines of the Raiders, as far as she can read them.
 

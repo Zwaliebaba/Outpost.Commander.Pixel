@@ -144,6 +144,7 @@
     <ClCompile Include="Selection.cpp" />
     <ClCompile Include="FightLog.cpp" />
     <ClCompile Include="SkillTexts.cpp" />
+    <ClCompile Include="GameTexts.cpp" />
     <ClCompile Include="GrowthLines.cpp" />
     <ClCompile Include="ProgressText.cpp" />
     <ClCompile Include="HangarView.cpp" />
@@ -167,6 +168,7 @@
     <ClInclude Include="Selection.h" />
     <ClInclude Include="FightLog.h" />
     <ClInclude Include="SkillTexts.h" />
+    <ClInclude Include="GameTexts.h" />
     <ClInclude Include="GrowthLines.h" />
     <ClInclude Include="ProgressText.h" />
     <ClInclude Include="HangarView.h" />

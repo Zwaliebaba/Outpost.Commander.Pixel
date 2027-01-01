@@ -167,6 +167,7 @@
     <ClCompile Include="AbilityTextsTests.cpp" />
     <ClCompile Include="FightLogTests.cpp" />
     <ClCompile Include="GrowthTests.cpp" />
+    <ClCompile Include="GameTextsTests.cpp" />
     <ClCompile Include="HangarTests.cpp" />
     <ClCompile Include="SelectionTests.cpp" />
     <ClCompile Include="BattleSoundsTests.cpp" />
@@ -174,6 +175,7 @@
   <ItemGroup>
     <ClInclude Include="pch.h" />
     <ClInclude Include="TestTextures.h" />
+    <ClInclude Include="TestTexts.h" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="..\..\OutpostCommander\Assets\Textures\Interface.dds">
@@ -278,6 +280,10 @@
     </Content>
     <Content Include="..\..\OutpostCommander\Assets\Audio.json">
       <Link>Assets\Audio.json</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\OutpostCommander\Assets\Texts\en.json">
+      <Link>Assets\Texts\en.json</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <Content Include="..\..\OutpostCommander\Assets\Audio\AttackWarning.wav">

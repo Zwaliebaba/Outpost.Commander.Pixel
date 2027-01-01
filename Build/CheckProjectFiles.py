@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parent.parent
 MSBUILD = "{http://schemas.microsoft.com/developer/msbuild/2003}"
 SUBDIRECTORIES = {"Shader", "CompiledShader"}
 # Only the executable has these: what goes into its package, and never source.
-ASSET_DIRECTORIES = {"OutpostCommander": {("Assets",), ("Assets", "Audio"), ("Assets", "Textures")}}
+ASSET_DIRECTORIES = {"OutpostCommander": {("Assets",), ("Assets", "Audio"), ("Assets", "Texts"), ("Assets", "Textures")}}
 SOURCE_SUFFIXES = {".cpp", ".h", ".hlsl", ".rc"}
 BANNED_SUFFIXES = {".hpp", ".cc", ".cxx", ".inl"}
 BANNED_FILTERS = {"Source Files", "Header Files", "Resource Files"}

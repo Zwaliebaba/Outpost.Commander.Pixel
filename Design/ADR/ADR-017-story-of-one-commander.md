@@ -10,7 +10,7 @@ The station, the people and the words need something that remembers what a comma
 
 - **`Story` is one small value**: how much runs in the station, where the caller is, how many lines were heard, and a bit for each word known and each question asked. `StoryRun` in `GameLogic` is the only thing that changes it. The client asks with a `StoryCommand` and draws the `Story` of the snapshot, as it does with everything else.
 - **Every commander has their own `StoryRun`, beside their `SalvageRun`.** Nothing in a snapshot tells about the story of somebody else.
-- **The texts are in the client** (`StoryTexts`). The server knows that somebody asked Marrow about the beds, not what he said. So a better sentence needs no other server.
+- **The texts are in the client,** in a file per language ([ADR-025](ADR-025-texts.md)). The server knows that somebody asked Marrow about the beds, not what he said. So a better sentence needs no other server.
 - **A docked ship stays in the battle, with nobody at the controls.** `CommandInStation` leaves only the story and the change of a find in a command, on the server and in the prediction. Raiders skip the ship. That is simpler than taking it out and putting it back, and the round goes on for everybody else.
 - **`GameCanvas` holds what every screen draws with** ([ADR-024](ADR-024-canvas.md)). `BattleView`, `StationView` and `HangarView` are the screens, and `Main` shows one of them.
 - **The introduction carries the story too**, under the rules of [ADR-016](ADR-016-levels-and-skills.md): once, before the first command, and refused when nobody can have come that far.

@@ -7,6 +7,7 @@
 #include "ProgressText.h"
 #include "SkillTexts.h"
 
+#include <format>
 #include <optional>
 #include <string>
 
@@ -76,6 +77,22 @@ namespace GameAppTests
       Assert::IsFalse(readWith("Lance", "Lanze").has_value());
       Assert::IsFalse(readWith("on the ship", "on the moon").has_value());
       Assert::IsFalse(readWith("in storage", "on the ship").has_value()); // Two at the nose.
+    }
+
+    TEST_METHOD(TheNamesInTheFileStayWhatTheyAre)
+    {
+      // They were once the names on the screen. A file with them exists on real computers.
+      const std::string text = WriteCommanderText(Everything());
+      for (const std::string_view name : {"Cannon", "Lance", "Burner", "Vent", "Shields", "Jam", "coil", "servo", "lens"})
+      {
+        Assert::IsTrue(text.contains(std::format("\"{}\": ", name)));
+      }
+      constexpr std::array<std::string_view, FIND_COUNT> FINDS{"Focused scanner", "Prow plate",  "Short cannon",
+                                                               "Heat radiator",   "Deep shield", "Afterburner"};
+      for (std::size_t i = 0; i < FIND_COUNT; ++i)
+      {
+        Assert::IsTrue(RecordNameOf(static_cast<FindKind>(i)) == FINDS[i]);
+      }
     }
 
     TEST_METHOD(AFileFromBeforeTheFindsStillWorks)

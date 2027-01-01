@@ -13,7 +13,27 @@
 namespace Game
 {
 
-  // Everything that is said on the first evening (Design/11-Station.md).
+  // Everything that is said on the first evening (Design/11-Station.md). The words are in Assets/Texts, and what is said when is here.
+
+  struct PersonText
+  {
+    std::string_view name;
+    std::string_view work;
+    std::string_view greeting;
+  };
+  struct WordText
+  {
+    std::string_view name;
+    std::string_view note; // Empty when it is not a fact.
+    std::array<std::string_view, PERSON_COUNT> answers;
+  };
+  /// A word of a Raider, with what stands behind it, and how much Raider speech it takes to make it out.
+  struct HeardWord
+  {
+    std::string text;
+    std::string after;
+    int speech = 0;
+  };
 
   [[nodiscard]] std::string_view NameOf(Person _person) noexcept;
   [[nodiscard]] std::string_view NameOf(Room _room) noexcept;

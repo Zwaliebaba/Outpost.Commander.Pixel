@@ -4,7 +4,7 @@
 #include "StationView.h"
 #include "StoryRecord.h"
 #include "StoryTexts.h"
-#include "TestTextures.h"
+#include "TestTexts.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -57,63 +57,67 @@ namespace GameAppTests
         Assert::IsTrue(!_text.empty() && lines.size() <= MOST_LINES && isNarrow && isDrawn(_text),
                        std::wstring(_text.begin(), _text.end()).c_str());
       };
-      std::vector<std::string_view> answers;
-      for (std::size_t person = 0; person < PERSON_COUNT; ++person)
-      {
-        const auto who = static_cast<Person>(person);
-        fits(GreetingOf(who), BESIDE_A_PORTRAIT);
-        for (std::size_t word = 0; word < WORD_COUNT; ++word)
+      InEveryLanguage(
+        [&]
         {
-          answers.push_back(AnswerOf(who, static_cast<Word>(word)));
-          fits(answers.back(), BESIDE_A_PORTRAIT);
-        }
-      }
-      std::ranges::sort(answers);
-      Assert::IsTrue(std::ranges::adjacent_find(answers) == answers.end());
-      fits(PaidText(Person::Ines), BESIDE_A_PORTRAIT);
-      fits(PaidText(Person::Marrow), BESIDE_A_PORTRAIT);
-      const auto sceneFits = [&](std::span<const Spoken> _scene)
-      {
-        Assert::IsFalse(_scene.empty());
-        for (const Spoken& spoken : _scene)
-        {
-          fits(spoken.text, spoken.speaker.has_value() ? BESIDE_A_PORTRAIT : WHOLE_WIDTH);
-        }
-      };
-      sceneFits(RepairScene());
-      sceneFits(ConclusionScene());
-      sceneFits(UnloadedScene());
-      sceneFits(GivingScene(Person::Suri));
-      sceneFits(GivingScene(Person::Renn));
-      for (std::size_t step = 0; step <= static_cast<std::size_t>(StoryStep::Open); ++step)
-      {
-        sceneFits(SceneOf(static_cast<StoryStep>(step)));
-      }
-      Story withoutBreaker;
-      withoutBreaker.power = Power::Emergency;
-      Story withBreaker;
-      withBreaker.power = Power::BreakerAboard;
-      for (const Story& story : {Story{}, withoutBreaker, withBreaker, FullStory()})
-      {
-        for (std::size_t room = 0; room < ROOM_COUNT; ++room)
-        {
-          fits(SightOf(static_cast<Room>(room), story), WHOLE_WIDTH);
-        }
-      }
-      for (std::size_t thing = 0; thing < THING_COUNT; ++thing)
-      {
-        sceneFits(ClueOf(static_cast<Word>(thing)));
-      }
-      constexpr std::int32_t NOTEBOOK_COLUMN = 224;
-      for (std::size_t i = 0; i < WORD_COUNT; ++i)
-      {
-        Assert::IsTrue(TextWidth(large, NoteOf(static_cast<Word>(i))) <= NOTEBOOK_COLUMN);
-      }
-      for (std::size_t i = 0; i < LINE_COUNT; ++i)
-      {
-        Assert::IsTrue(isDrawn(RaiderLine(i, 0)) && isDrawn(RaiderLine(i, 100)));
-        Assert::IsTrue(TextWidth(large, RaiderLine(i, 0)) <= NOTEBOOK_COLUMN);
-      }
+          std::vector<std::string_view> answers;
+          for (std::size_t person = 0; person < PERSON_COUNT; ++person)
+          {
+            const auto who = static_cast<Person>(person);
+            fits(GreetingOf(who), BESIDE_A_PORTRAIT);
+            for (std::size_t word = 0; word < WORD_COUNT; ++word)
+            {
+              answers.push_back(AnswerOf(who, static_cast<Word>(word)));
+              fits(answers.back(), BESIDE_A_PORTRAIT);
+            }
+          }
+          std::ranges::sort(answers);
+          Assert::IsTrue(std::ranges::adjacent_find(answers) == answers.end());
+          fits(PaidText(Person::Ines), BESIDE_A_PORTRAIT);
+          fits(PaidText(Person::Marrow), BESIDE_A_PORTRAIT);
+          const auto sceneFits = [&](std::span<const Spoken> _scene)
+          {
+            Assert::IsFalse(_scene.empty());
+            for (const Spoken& spoken : _scene)
+            {
+              fits(spoken.text, spoken.speaker.has_value() ? BESIDE_A_PORTRAIT : WHOLE_WIDTH);
+            }
+          };
+          sceneFits(RepairScene());
+          sceneFits(ConclusionScene());
+          sceneFits(UnloadedScene());
+          sceneFits(GivingScene(Person::Suri));
+          sceneFits(GivingScene(Person::Renn));
+          for (std::size_t step = 0; step <= static_cast<std::size_t>(StoryStep::Open); ++step)
+          {
+            sceneFits(SceneOf(static_cast<StoryStep>(step)));
+          }
+          Story withoutBreaker;
+          withoutBreaker.power = Power::Emergency;
+          Story withBreaker;
+          withBreaker.power = Power::BreakerAboard;
+          for (const Story& story : {Story{}, withoutBreaker, withBreaker, FullStory()})
+          {
+            for (std::size_t room = 0; room < ROOM_COUNT; ++room)
+            {
+              fits(SightOf(static_cast<Room>(room), story), WHOLE_WIDTH);
+            }
+          }
+          for (std::size_t thing = 0; thing < THING_COUNT; ++thing)
+          {
+            sceneFits(ClueOf(static_cast<Word>(thing)));
+          }
+          constexpr std::int32_t NOTEBOOK_COLUMN = 224;
+          for (std::size_t i = 0; i < WORD_COUNT; ++i)
+          {
+            Assert::IsTrue(TextWidth(large, NoteOf(static_cast<Word>(i))) <= NOTEBOOK_COLUMN);
+          }
+          for (std::size_t i = 0; i < LINE_COUNT; ++i)
+          {
+            Assert::IsTrue(isDrawn(RaiderLine(i, 0)) && isDrawn(RaiderLine(i, 100)));
+            Assert::IsTrue(TextWidth(large, RaiderLine(i, 0)) <= NOTEBOOK_COLUMN);
+          }
+        });
     }
 
     TEST_METHOD(EveryLineOfTheRaidersMakesOneMoreWordReadable)

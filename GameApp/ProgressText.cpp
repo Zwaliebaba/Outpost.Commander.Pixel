@@ -66,6 +66,7 @@ namespace Game
       return static_cast<std::uint8_t>(value);
     }
 
+    constexpr std::array<std::string_view, PART_COUNT> PART_NAMES{"coil", "servo", "lens"};
     constexpr std::string_view STORED = "in storage";
     constexpr std::string_view FITTED = "on the ship";
 
@@ -76,7 +77,7 @@ namespace Game
       for (std::size_t i = 0; i < FIND_COUNT; ++i)
       {
         const auto kind = static_cast<FindKind>(i);
-        const JsonValue* value = FindIn(_finds, TextOf(kind).name);
+        const JsonValue* value = FindIn(_finds, RecordNameOf(kind));
         if (value == nullptr)
         {
           continue;
@@ -84,7 +85,7 @@ namespace Game
         const std::string* place = value->As<std::string>();
         if (place == nullptr || (*place != STORED && *place != FITTED))
         {
-          throw std::runtime_error(std::format("The place of {} is not possible.", TextOf(kind).name));
+          throw std::runtime_error(std::format("The place of {} is not possible.", RecordNameOf(kind)));
         }
         (*place == STORED ? belongings.stored : belongings.fitted).Add(kind);
       }
@@ -92,6 +93,19 @@ namespace Game
     }
 
   } // namespace
+
+  std::string_view RecordNameOf(Skill _skill) noexcept
+  {
+    constexpr std::array<std::string_view, SKILL_COUNT> NAMES{"Cannon", "Lance", "Burner", "Vent", "Shields", "Jam"};
+    return NAMES[static_cast<std::size_t>(_skill)];
+  }
+
+  std::string_view RecordNameOf(FindKind _kind) noexcept
+  {
+    constexpr std::array<std::string_view, FIND_COUNT> NAMES{"Focused scanner", "Prow plate",  "Short cannon",
+                                                             "Heat radiator",   "Deep shield", "Afterburner"};
+    return NAMES[static_cast<std::size_t>(_kind)];
+  }
 
   std::string WriteCommanderText(const CommanderRecord& _record)
   {
@@ -101,7 +115,7 @@ namespace Game
     for (std::size_t i = 0; i < SKILL_COUNT; ++i)
     {
       const SkillProgress& skill = progress.skills[i];
-      text += std::format("{}\n    \"{}\": {{ \"points\": {}, \"practice\": {} }}", i == 0 ? "" : ",", TextOf(static_cast<Skill>(i)).name,
+      text += std::format("{}\n    \"{}\": {{ \"points\": {}, \"practice\": {} }}", i == 0 ? "" : ",", RecordNameOf(static_cast<Skill>(i)),
                           skill.points, skill.practice);
     }
     text += "\n  },\n  \"finds\": {";
@@ -111,7 +125,7 @@ namespace Game
       const auto kind = static_cast<FindKind>(i);
       if (_record.belongings.stored.Has(kind) || _record.belongings.fitted.Has(kind))
       {
-        text += std::format("{}\n    \"{}\": \"{}\"", separator, TextOf(kind).name, _record.belongings.fitted.Has(kind) ? FITTED : STORED);
+        text += std::format("{}\n    \"{}\": \"{}\"", separator, RecordNameOf(kind), _record.belongings.fitted.Has(kind) ? FITTED : STORED);
         separator = ",";
       }
     }
@@ -120,7 +134,7 @@ namespace Game
     for (std::size_t i = 0; i < PART_COUNT; ++i)
     {
       const auto kind = static_cast<PartKind>(i);
-      text += std::format("{}\n    \"{}\": {}", separator, NameOf(kind), _record.belongings.parts.Of(kind));
+      text += std::format("{}\n    \"{}\": {}", separator, PART_NAMES[i], _record.belongings.parts.Of(kind));
       separator = ",";
     }
     return text + "\n  }\n}\n";
@@ -142,7 +156,7 @@ namespace Game
       const JsonValue& skills = ObjectOf(whole, "skills");
       for (std::size_t i = 0; i < SKILL_COUNT; ++i)
       {
-        const JsonValue& skill = ObjectOf(skills, TextOf(static_cast<Skill>(i)).name);
+        const JsonValue& skill = ObjectOf(skills, RecordNameOf(static_cast<Skill>(i)));
         progress.skills[i] = {.points = WholeNumberOf(skill, "points"), .practice = static_cast<float>(NumberOf(skill, "practice"))};
       }
       if (const JsonValue* finds = FindIn(whole, "finds"))
@@ -153,7 +167,7 @@ namespace Game
       {
         for (std::size_t i = 0; i < PART_COUNT; ++i)
         {
-          record.belongings.parts.counts[i] = WholeNumberOf(*parts, NameOf(static_cast<PartKind>(i)));
+          record.belongings.parts.counts[i] = WholeNumberOf(*parts, PART_NAMES[i]);
         }
       }
       return IsPossible(progress) && IsPossible(record.belongings) ? std::optional{record} : std::nullopt;

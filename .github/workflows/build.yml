@@ -146,6 +146,7 @@ jobs:
         run: |
           $needed = @('OutpostCommander.exe', 'msquic.dll') + @(Get-ChildItem OutpostCommander/Assets/Textures -Filter *.dds | ForEach-Object { "Assets/Textures/$($_.Name)" })
           $needed += @('Assets/Audio.json') + @(Get-ChildItem OutpostCommander/Assets/Audio -Filter *.wav | ForEach-Object { "Assets/Audio/$($_.Name)" })
+          $needed += @(Get-ChildItem OutpostCommander/Assets/Texts -Filter *.json | ForEach-Object { "Assets/Texts/$($_.Name)" })
           Add-Type -AssemblyName System.IO.Compression.FileSystem
           $package = @(Get-ChildItem AppPackages -Recurse -Filter 'OutpostCommander*.msix')
           if ($package.Count -ne 1) { throw "Expected one package, found $($package.Count)." }

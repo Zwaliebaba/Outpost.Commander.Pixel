@@ -9,8 +9,13 @@
 namespace Game
 {
 
-  /// As it is written in the file of the commander.
-  [[nodiscard]] std::string_view NameOf(PartKind _kind) noexcept;
+  /// How many of one kind. A language may say more than one of them in another way.
+  struct PartText
+  {
+    std::string_view one;
+    std::string_view many;
+  };
+
   /// *3 coils, 1 servo.* Empty for nothing.
   [[nodiscard]] std::string TextOf(const Parts& _parts);
 

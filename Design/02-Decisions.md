@@ -124,6 +124,7 @@ How each is done is in [ADR/](ADR/README.md).
 | **The network is msQUIC,** with an adjustable delay to test with | [ADR-007](ADR/ADR-007-two-ships-over-a-network.md) | 30 |
 | **Windows 11 and Windows Server 2022 or newer,** for the game and for the server | msQUIC with Windows' own encryption needs it. No Windows 10, no Linux | 30 |
 | **Sound is XAudio2 in 3D,** described by `Audio.json` | [ADR-009](ADR/ADR-009-sound.md) | 30 |
+| **All texts and the scenes of the story are in one JSON file per language.** The steps of the story follow with question 2 | Another language must be possible, and a text must be easy to change. Two examples tell what an engine for the steps needs. Rejected: that engine now; everything later. [ADR-025](ADR/ADR-025-texts.md) | 1 Jan |
 
 ## Replaced
 

@@ -4,6 +4,7 @@
 #include "CommanderFile.h"
 #include "FightLog.h"
 #include "GameSounds.h"
+#include "GameTexts.h"
 #include "GameTextures.h"
 #include "HangarView.h"
 #include "Helm.h"
@@ -351,6 +352,7 @@ namespace
     SceneTarget scene(graphics.Device());
     Presenter presenter(graphics, window.Handle(), scene);
     const std::filesystem::path assets = ModuleDirectory(_instance) / L"Assets";
+    UseTexts(LoadGameTexts(assets / L"Texts" / L"en.json"));
     const GameTextures textures = LoadGameTextures(assets / L"Textures");
     SpriteRenderer sprites(graphics, textures.images, textures.palette);
     SoundEngine soundEngine(LoadGameSounds(assets / L"Audio.json"));
