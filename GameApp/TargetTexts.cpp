@@ -92,6 +92,25 @@ namespace Game
       }
     }
 
+    /// Whether this one can bring another. Nobody is told that it cannot, unless there is another one to be afraid of.
+    std::optional<TargetText::Line> DescribeCall(const BattleSnapshot& _state, std::size_t _index)
+    {
+      const Contact& contact = _state.contacts[_index];
+      if (contact.state != ContactState::Seen || contact.isFleeing)
+      {
+        return std::nullopt;
+      }
+      if (contact.wouldBringOthers)
+      {
+        return TargetText::Line{std::string(TextOf(TextId::TargetWouldCall)), Tone::Danger};
+      }
+      const auto isIdle = [](const Contact& _contact)
+      { return _contact.state != ContactState::Unknown && _contact.state != ContactState::Destroyed && _contact.noticeFraction < 1.0F; };
+      const bool isAnotherThere = std::ranges::count_if(_state.contacts, isIdle) > 1;
+      return isAnotherThere && isIdle(contact) ? std::optional(TargetText::Line{std::string(TextOf(TextId::TargetIsAlone)), Tone::Good})
+                                               : std::nullopt;
+    }
+
     TargetText DescribeRaider(const Contact& _contact, int _level, bool _isConsidering)
     {
       TargetText text;
@@ -154,6 +173,10 @@ namespace Game
       {
         const Parts cargo = PartsLeftBy(_selection.Index());
         text.lines.push_back({FillText(TextOf(TextId::TargetCarries), {{"parts", TextOf(cargo)}}), Tone::Plain});
+      }
+      if (std::optional<TargetText::Line> call = DescribeCall(_state, _selection.Index()); call.has_value())
+      {
+        text.lines.push_back(std::move(*call));
       }
       if (_isAttacking || _state.contacts[_selection.Index()].state == ContactState::Seen)
       {

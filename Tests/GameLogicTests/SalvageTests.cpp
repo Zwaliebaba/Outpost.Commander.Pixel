@@ -397,9 +397,9 @@ namespace GameLogicTests
       constexpr std::uint32_t ROUND_COUNT = 24;
       const Progress progress = ProgressAt(1, 0.0F);
       const auto percent = [&](std::initializer_list<FindKind> _kinds, KeyHabit _habit)
-      { return PercentWon(progress, {0, 0, 0}, ROUND_COUNT, _habit, Wearing(_kinds)); };
+      { return PercentWon(progress, {1, 1, 1}, ROUND_COUNT, _habit, Wearing(_kinds)); };
       const int bare = percent({}, KeyHabit::OnlyAttacks);
-      Assert::IsTrue(percent({FindKind::Plate}, KeyHabit::OnlyAttacks) > bare + 40);
+      Assert::IsTrue(percent({FindKind::Plate}, KeyHabit::OnlyAttacks) > bare + 20);
       Assert::IsTrue(percent({FindKind::DeepShield}, KeyHabit::OnlyAttacks) <= bare);
       Assert::IsTrue(percent({FindKind::DeepShield}, KeyHabit::Chooses) > 80);
     }

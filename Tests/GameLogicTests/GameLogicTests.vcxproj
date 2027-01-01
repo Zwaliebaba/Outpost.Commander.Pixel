@@ -163,6 +163,7 @@
       <PrecompiledHeader>Create</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="BattleTests.cpp" />
+    <ClCompile Include="CallTests.cpp" />
     <ClCompile Include="RegionTests.cpp" />
     <ClCompile Include="PartsTests.cpp" />
     <ClCompile Include="SalvageTests.cpp" />

@@ -89,7 +89,7 @@ So a new Wren is useful beside a commander of a hundred hours in a group, and al
 
 ## What was measured
 
-With the rules of the game itself. **The newcomer** is a simulated player who sees everything 0.4 to 0.9 seconds late, turns clumsily, never dodges and uses the action bar ([17-Playing-and-Testing.md](17-Playing-and-Testing.md)). 200 rounds for each number, against three Raiders one after the other, at levels 1, 2, 5, 10 and 20.
+With the rules of the game itself. **The newcomer** is a simulated player who sees everything 0.4 to 0.9 seconds late, turns clumsily, never dodges and uses the action bar ([17-Playing-and-Testing.md](17-Playing-and-Testing.md)). 200 rounds for each number, against three Raiders one after the other, at levels 1, 2, 5, 10 and 20. Since 1 January two of the three hear each other. The table still holds for whoever draws one away first, and whoever does not wins as if the Raiders were about two levels higher ([04](04-Raiders-and-Tactics.md#choosing-your-fight)).
 
 | Raiders above you | The window says | Newcomer wins |
 |---|---|---|
@@ -104,7 +104,7 @@ A Raider one or two below gives *Good odds*, and from three below it is *Easy*. 
 
 - **Speed.** Level 5 comes after about 20 rounds, some 16 minutes of fighting. Flying, looking and docking come on top, probably two or three times as much.
 - **Waiting teaches more than pressing.** After 10 rounds, whoever waits for all aim points has the Lance at 17 to 18, and whoever presses everything has it at 4.
-- **Only the automatic attack** wins 43 to 46% of the rounds against its own level and nothing at two above. It still grows, slowly: level 2 after about 15 rounds.
+- **Only the automatic attack** won 43 to 46% of the rounds against its own level and nothing at two above, when the three stood apart. Now it wins 2% when it flies straight in, and about 80% when it draws one away. It still grows, slowly: level 2 after about 15 rounds.
 
 **Beyond level 5** there is only a simulation of the same rules, four players for each row, against three Raiders of their own level:
 
@@ -119,7 +119,7 @@ A Raider one or two below gives *Good odds*, and from three below it is *Easy*. 
 
 So the skills run a little behind the limit, and that is intended. **Skill counts as well as level:** at level 20 against Raiders three levels above, a crew with full skills wins 100%, one at half 76%, and one without any practice 11%.
 
-**These checks must keep holding** when a number changes: at the same level at least 95% won, three above 85 to 100%, five above 25 to 60%, seven above under 15%, and the same within 15 points at every level. The window never says *Good odds* where fewer than 95% win, or *Leave now* where more than 60% do. The cannon can fire 75% of the time after the first hit. Full skills win at least 50 points more often than none, at level 20 against Raiders three above. After 10 rounds, waiting for the aim points has brought the Lance at least twice as far as pressing everything. Only the automatic attack wins 30 to 70% at the same level. The tests hold most of these with wider limits, because they play fewer rounds; the words in the window and the 15 points are not in a test.
+**These checks must keep holding** when a number changes: at the same level at least 95% won, three above 85 to 100%, five above 25 to 60%, seven above under 15%, and the same within 15 points at every level. The window never says *Good odds* where fewer than 95% win, or *Leave now* where more than 60% do. The cannon can fire 75% of the time after the first hit. Full skills win at least 50 points more often than none, at level 20 against Raiders three above. After 10 rounds, waiting for the aim points has brought the Lance at least twice as far as pressing everything. Only the automatic attack, flying straight in, wins fewer than half at the same level. The tests hold most of these with wider limits, because they play fewer rounds; the words in the window and the 15 points are not in a test.
 
 ## Weak points
 

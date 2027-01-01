@@ -150,7 +150,7 @@ Stefan played it with these in it and settled the way of fighting, so they are a
 - **A Lurker is far too easy for its level** ([05-Levels-and-Skills.md](05-Levels-and-Skills.md)).
 - **Whoever learns the keys in a fixed order never has to look at the enemy.** That is the known weakness of an action bar. More Raiders that ask for different answers would help more than more keys.
 - **Recovering has no price.** The hull is full again in well under a minute, and nothing comes meanwhile.
-- **Attacking three Raiders with only the automatic attack takes long,** up to 115 seconds.
+- **Attacking three Raiders with only the automatic attack takes long,** up to 115 seconds. Since two of them call each other, it is also nearly always lost by whoever flies straight in.
 - **The fixed camera makes facing harder than in EverQuest.** There the view turns with you. Here you read the direction of a small ship, and left becomes right when it flies towards you. The camera cannot turn, because every sprite is drawn from one side. So the enemy does more of the work by staying in front of you. If turning still feels like work, the next thing to try is a nose that slowly helps while the attack is on. That goes against what is settled, so it is Stefan's choice.
 - **An automatic attack is dull alone.** EverQuest players [wrote that themselves](https://everquest.allakhazam.com/editorial/110899_Melee.htm), and got away with it because they were talking to their group. Our answer has to be the Jam, the heat and the choice of whom to fight. If it is dull all the same, more tuning will not help.
 - **Flying away means not shooting.**

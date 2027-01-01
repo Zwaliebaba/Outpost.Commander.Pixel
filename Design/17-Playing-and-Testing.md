@@ -114,7 +114,7 @@ The tests in `Tests/GameLogicTests` play hundreds of fights in seconds with the 
 
 There is also one that plays the first evening ([11-Station.md](11-Station.md)).
 
-**The Newcomer,** 60 fights a row, against Raiders of its own level and without any practice. *Can fire* is counted from the first hit on a Raider until it is gone, except while it runs. *Silence* is the longest one of a fight, in the middle fight of the 60. *All three* are a Ram and two Lurkers, as with F10.
+**The Newcomer,** 60 fights a row, against Raiders of its own level and without any practice. *Can fire* is counted from the first hit on a Raider until it is gone, except while it runs. *Silence* is the longest one of a fight, in the middle fight of the 60. *All three* are a Ram and two Lurkers as they stood until 1 January, far apart. Now two of them stand together and call each other; what that does is in [04](04-Raiders-and-Tactics.md#choosing-your-fight).
 
 | Plays with | Sees late by | Against | Won | Average length | Can fire | Silence |
 |---|---|---|---|---|---|---|
@@ -215,6 +215,13 @@ Two goals that were set beforehand were not met, and Stefan settled the fight wi
 2. Do you pick the hard Raider, or stay away from it?
 3. Do you look at the lines about what was learned, or at the fight?
 4. Is a Ram four levels above you exciting, or only longer?
+
+**Raiders that call each other** (F10, or the story after the first evening and the first find)
+
+1. Did you wait and plan before you pressed 1, or did you find out afterwards that there were two?
+2. Did you notice that one called the other, and did you know why?
+3. Did you read the line about who would hear it, or did you look at where they flew?
+4. Was drawing one away clever, or only waiting?
 
 The questions about the first evening are in [11-Station.md](11-Station.md), those about the network above.
 

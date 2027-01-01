@@ -45,6 +45,8 @@ namespace Game
     }
     /// Whether something still lies in the wreck that nobody touched in this round.
     [[nodiscard]] bool HasMoreInWreck() const noexcept;
+    /// Whether something is at home or on the ship.
+    [[nodiscard]] bool OwnsAny() const noexcept;
     /// From zero to one, while the cable is at work.
     [[nodiscard]] float WorkFraction() const noexcept
     {

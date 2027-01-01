@@ -210,6 +210,10 @@ namespace Game
       {
         return callout;
       }
+      if (std::ranges::any_of(_state.contacts, &Contact::isCalling))
+      {
+        return TextOf(TextId::CalloutCalls);
+      }
       if (!_isAttacking && _state.ship.sinceHurtSeconds < JUST_HIT_SECONDS)
       {
         return TextOf(TextId::CalloutHit);
@@ -217,6 +221,10 @@ namespace Game
       if (_state.hearing != Hearing::Listening && IsWatched(_state))
       {
         return TextOf(TextId::CalloutWatched);
+      }
+      if (!_isAttacking && _targetIndex < RAIDER_COUNT && _state.contacts[_targetIndex].wouldBringOthers)
+      {
+        return TextOf(TextId::CalloutNotAlone);
       }
       if (_state.ship.isOverheated || _state.ship.HeatFraction() > WARN_FROM_HEAT)
       {
@@ -360,7 +368,7 @@ namespace Game
       callout = TextOf(m_learnedKind).advice;
     }
     // A volley is about a key to press now, so it does not wait for its turn.
-    const bool isUrgent = !callout.empty() && callout == VolleyCallout(_state, targetIndex);
+    const bool isUrgent = !callout.empty() && (callout == VolleyCallout(_state, targetIndex) || callout == TextOf(TextId::CalloutCalls));
     if (callout != m_callout && (isUrgent || m_calloutSeconds <= 0.0F || !IsPlaying(_state)))
     {
       m_callout = callout;
@@ -1018,11 +1026,11 @@ namespace Game
     constexpr std::int32_t HALF = 24;
     constexpr std::int32_t BAR_WIDTH = 2 * HALF + 1;
     const std::int32_t top = place.y - HALF - 8;
-    // While it is open, that word blinks in place of the name. Beside each other they do not fit.
-    const bool showsOpen = contact.isOpen && IsBlinkOn(_state.elapsedSeconds, 5.0F);
-    if (showsOpen)
+    // While it is open or calls, that word blinks in place of the name. Beside each other they do not fit.
+    const bool showsWord = (contact.isOpen || contact.isCalling) && IsBlinkOn(_state.elapsedSeconds, 5.0F);
+    if (showsWord)
     {
-      AddText(Large(), TextOf(TextId::ContactOpen), {place.x - HALF, top - 9}, QUEST_COLOR);
+      AddText(Large(), TextOf(contact.isOpen ? TextId::ContactOpen : TextId::ContactCalls), {place.x - HALF, top - 9}, QUEST_COLOR);
     }
     else
     {

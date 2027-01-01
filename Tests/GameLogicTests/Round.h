@@ -11,7 +11,8 @@ namespace GameLogicTests
   {
     Chooses,
     OnlyAttacks,
-    PressesAll // One after the other, five times a second.
+    PressesAll, // One after the other, five times a second.
+    Charges     // As whoever chooses, but at the first one it sees, also when others hear the call. Everybody else pulls one away first.
   };
 
   /// A commander of a level who has practiced so much of what there is to learn.
@@ -42,6 +43,7 @@ namespace GameLogicTests
     bool isWon = false;
     float reachableFraction = 0.0F; // Of the time after the first hit in which some Raider is seen: the cannon could fire at the target.
     Game::Progress progress;        // Afterwards.
+    bool hadTwoAwake = false;       // At one moment.
   };
 
   /// A Newcomer against three Raiders that are so many levels above. Each seed reacts at another speed, because at one speed the share of the
@@ -59,8 +61,11 @@ namespace GameLogicTests
       FASTEST_SECONDS + SLOWER_SECONDS * static_cast<float>(_seed * STEP % PART_COUNT) / static_cast<float>(PART_COUNT - 1);
     Game::Battle battle(Game::Scenario::FightOnly, std::nullopt, _levelsAbove);
     battle.Introduce(battle.Join().value_or(0), _progress, _belongings);
-    Newcomer newcomer(_seed + 11, reactionSeconds, _habit == KeyHabit::Chooses);
+    Newcomer newcomer(_seed + 11, reactionSeconds, _habit == KeyHabit::Chooses || _habit == KeyHabit::Charges, _habit != KeyHabit::Charges);
     Game::BattleSnapshot state = battle.Snapshot(0);
+    const auto isAfterYou = [](const Game::Contact& _contact)
+    { return _contact.state != Game::ContactState::Destroyed && _contact.noticeFraction >= 1.0F; };
+    bool hadTwoAwake = false;
     bool hasHit = false;
     std::uint32_t fightTicks = 0;
     std::uint32_t reachTicks = 0;
@@ -75,6 +80,7 @@ namespace GameLogicTests
       }
       battle.Step(commands);
       state = battle.Snapshot(0);
+      hadTwoAwake = hadTwoAwake || std::ranges::count_if(state.contacts, isAfterYou) > 1;
       if (commands[0].targetIndex < Game::RAIDER_COUNT && state.contacts[commands[0].targetIndex].state == Game::ContactState::Seen)
       {
         const Game::Contact& target = state.contacts[commands[0].targetIndex];
@@ -86,7 +92,8 @@ namespace GameLogicTests
     }
     return {.isWon = state.outcome == Game::Outcome::Won,
             .reachableFraction = static_cast<float>(reachTicks) / static_cast<float>(std::max<std::uint32_t>(fightTicks, 1)),
-            .progress = state.ship.progress};
+            .progress = state.ship.progress,
+            .hadTwoAwake = hadTwoAwake};
   }
 
   /// How many of a hundred rounds are won.
