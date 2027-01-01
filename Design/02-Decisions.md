@@ -59,6 +59,7 @@ What follows from it is in [09-Shared-World.md](09-Shared-World.md).
 | **Players do not attack each other on day one.** Later they interact more, and there may be regions where you can fight other players | Everyone serves in Farshield. Rejected: fighting each other everywhere; only in marked regions, from the start | 30 |
 | **After the story, a frontier that shifts.** Raiders take and lose regions, signals move, and all commanders push the front together | | 30 |
 | **Thousands of players, in a universe of int64 by int64.** They begin close together and spread out over time | The game has to be able to grow into that | 1 Jan |
+| **One crowd.** Any number of commanders can be in the same place. You see the nearest 30, and the game may slow down in a very large battle | Against Claude's advice. Rejected: copies of a place with about 40 in each; a queue at the door | 1 Jan |
 | **The sectors are built now, and the servers stay a design** | Positions get into messages and files, and are cheap to change only now. The servers in [19-Servers.md](19-Servers.md) are proposed | 1 Jan |
 
 ## Story
