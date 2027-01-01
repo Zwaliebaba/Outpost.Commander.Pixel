@@ -521,7 +521,7 @@
     "watch": "A Raider watches before it attacks. Get out of its sight, or strike first",
     "burst": "Space: burst out of the way of what is marked red, with A or D to that side",
     "take": "Hold F: take what is in reach, or go inside at home   G: drop the last find",
-    "learned": "K: what your crew has learned. They get better by doing it",
+    "learned": "K: what your crew has learned   M: the universe map",
     "rounds": "F1: play alone   F4 twice: everything from the start   F2: be the server   F3: join   F5 F6: delay   F7: loss",
     "start": "H: these keys   F9: fight log   F11: window   Esc twice: quit   W to start",
     "close": "H: these keys   F9: fight log   F11: window   Esc twice: quit   H: close"
@@ -606,6 +606,17 @@
     "goodFor": "Good for",
     "badFor": "Bad for",
     "replaces": "Takes the place of"
+  },
+  "map": {
+    "title": "Universe map",
+    "close": "M: close",
+    "region": "Outpost Orbit",
+    "earth": "Earth",
+    "fromEarth": "a message takes four months",
+    "you": "You",
+    "findLeft": "1 find left",
+    "findsLeft": "{count} finds left",
+    "goesOn": "The ship flies on. The map closes when a Raider attacks"
   },
   "note": {
     "join": "JOIN {address}_   ENTER, OR ESC",

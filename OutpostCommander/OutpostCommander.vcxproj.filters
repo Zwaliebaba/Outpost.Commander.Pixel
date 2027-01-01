@@ -349,10 +349,16 @@
     <ClInclude Include="StoryFile.h">
       <Filter>App</Filter>
     </ClInclude>
+    <ClInclude Include="MapFile.h">
+      <Filter>App</Filter>
+    </ClInclude>
     <ClCompile Include="CommanderFile.cpp">
       <Filter>App</Filter>
     </ClCompile>
     <ClCompile Include="StoryFile.cpp">
+      <Filter>App</Filter>
+    </ClCompile>
+    <ClCompile Include="MapFile.cpp">
       <Filter>App</Filter>
     </ClCompile>
   </ItemGroup>

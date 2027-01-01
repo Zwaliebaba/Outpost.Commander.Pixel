@@ -32,9 +32,10 @@ What there is to play now:
 | T | Renn calls the selected Raider, if he has the caller, or Ines laid her line |
 | K | What the crew has learned. K or Esc closes it. The fight goes on behind it |
 | I | The locker: what is in it, what is at home, and who wants something of it. I or Esc closes it. It also shows itself for a moment when something goes in |
+| M | The universe map. M or Esc closes it, and so does a Raider that attacks. The ship flies on behind it |
 | H | All keys. H or Esc closes them. The fight goes on behind it |
 | R | Only with F10: fight again after the last Raider, or after a lost ship. In the story new Raiders come while you are in the station |
-| Esc | Closes the keys, then the skills, then the locker, then lets go of the selection. Twice within 3 seconds, with nothing selected: leaves the game |
+| Esc | Closes the map, then the keys, then the skills, then the locker, then lets go of the selection. Twice within 3 seconds, with nothing selected: leaves the game |
 
 ### In the station
 
@@ -71,11 +72,12 @@ Everything is in the folder `OutpostCommander` in your documents, or in the publ
 |---|---|
 | `commander.json` | Level, skills, the finds in storage and on the ship, and the small parts at home and in the locker. Throw it away to begin again at level 1 |
 | `story.json` | How far you are in the story |
-| `commander-before.json`, `story-before.json` | What you had before the last F4 twice. To go back, close the game and give them the names without *-before* |
+| `map.json` | What you flew past. Throw it away for a dark map |
+| `commander-before.json`, `story-before.json`, `map-before.json` | What you had before the last F4 twice. To go back, close the game and give them the names without *-before* |
 | `fight-log.txt` | The log of this game |
 | `fight-log-previous.txt` | The log of the game before |
 
-A file that cannot be read never stops the game. It is kept as `commander-broken.json` or `story-broken.json`, and a new one begins ([ADR-016](ADR/ADR-016-levels-and-skills.md), [ADR-017](ADR/ADR-017-story-of-one-commander.md)). A changed file is a stronger ship, and until there are accounts that is accepted ([05-Levels-and-Skills.md](05-Levels-and-Skills.md)).
+A file that cannot be read never stops the game. It is kept as `commander-broken.json`, `story-broken.json` or `map-broken.json`, and a new one begins ([ADR-016](ADR/ADR-016-levels-and-skills.md), [ADR-017](ADR/ADR-017-story-of-one-commander.md)). A changed file is a stronger ship, and until there are accounts that is accepted ([05-Levels-and-Skills.md](05-Levels-and-Skills.md)).
 
 ### The log of the fight
 

@@ -370,6 +370,16 @@ namespace Game
     HaulGoOn,
     HoldCost,
 
+    MapTitle,
+    MapClose,
+    MapRegion,
+    MapEarth,
+    MapFromEarth,
+    MapYou,
+    MapFindLeft,
+    MapFindsLeft,
+    MapGoesOn,
+
     NoteJoin,
     NoteStartOver,
     NoteLeave,
@@ -383,7 +393,7 @@ namespace Game
     NoteAdded,
     NoteAddedNoPrediction
   };
-  inline constexpr std::size_t TEXT_COUNT = 327;
+  inline constexpr std::size_t TEXT_COUNT = 336;
 
   /// What is said one after the other. The file says who speaks, and how many lines there are.
   enum class SceneId : std::uint8_t
