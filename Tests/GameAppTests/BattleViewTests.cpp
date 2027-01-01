@@ -588,7 +588,7 @@ namespace GameAppTests
     {
       const GameTextures textures = LoadTextures();
       const Image& image = textures.images[static_cast<std::size_t>(TextureId::Interface)];
-      const Alphabet alphabet = MeasureAlphabet(image, SMALL_GLYPH_FIRST, 2);
+      const Alphabet alphabet = MeasureAlphabet(image, SMALL_GLYPHS, 2);
       constexpr std::int32_t WIDTH_PIXELS = 420; // Leaves the corners of the screen free.
       for (std::size_t i = 0; i < FIND_COUNT; ++i)
       {
@@ -619,7 +619,7 @@ namespace GameAppTests
       Assert::IsTrue(countAfter(0.1F) > without);
 
       // Everything that it can say fits into it.
-      const Alphabet alphabet = MeasureAlphabet(textures.images[0], SMALL_GLYPH_FIRST, 2);
+      const Alphabet alphabet = MeasureAlphabet(textures.images[0], SMALL_GLYPHS, 2);
       constexpr std::int32_t INNER_WIDTH = 130;
       Assert::AreEqual(std::string("255 coils, 1 servo, 255 lenses"), TextOf(Parts{{255, 1, 255}}));
       Assert::IsTrue(TextWidth(alphabet, TextOf(Parts{{99, 99, 99}})) <= INNER_WIDTH);
@@ -635,13 +635,13 @@ namespace GameAppTests
     {
       const GameTextures textures = LoadTextures();
       const Image& image = textures.images[static_cast<std::size_t>(TextureId::Interface)];
-      for (const SpriteRect& first : {LARGE_GLYPH_FIRST, SMALL_GLYPH_FIRST})
+      for (const GlyphRows& rows : {LARGE_GLYPHS, SMALL_GLYPHS})
       {
-        const Alphabet alphabet = MeasureAlphabet(image, first, 2);
+        const Alphabet alphabet = MeasureAlphabet(image, rows, 2);
         for (const char character : std::string_view("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,:?!/-+()'%"))
         {
           const std::int32_t width = alphabet.widthPixels[static_cast<std::size_t>(character - ' ')];
-          Assert::IsTrue(width > 0 && width < first.width); // The last column of a cell stays empty.
+          Assert::IsTrue(width > 0 && width < rows.ascii.width); // The last column of a cell stays empty.
         }
         Assert::IsTrue(TextWidth(alphabet, "i") < TextWidth(alphabet, "m"));
         Assert::AreEqual(2 * TextWidth(alphabet, "m") + 1, TextWidth(alphabet, "mm"));

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Alphabet.h"
 #include "Image.h"
 #include "Salvage.h"
 #include "Sprite.h"
@@ -90,8 +91,8 @@ namespace Game
   };
 
   // The layout of Interface.dds. Tools/BakeSprites.py repeats it: change one, change the other.
-  inline constexpr Neuron::SpriteRect LARGE_GLYPH_FIRST{0, 0, 6, 8};
-  inline constexpr Neuron::SpriteRect SMALL_GLYPH_FIRST{0, 8, 6, 8};
+  inline constexpr Neuron::GlyphRows LARGE_GLYPHS{.ascii = {0, 0, 6, 8}, .accented = {0, 32, 6, 12}, .risePixels = 3};
+  inline constexpr Neuron::GlyphRows SMALL_GLYPHS{.ascii = {0, 8, 6, 8}, .accented = {0, 44, 6, 12}, .risePixels = 3};
   inline constexpr Neuron::SpriteRect WHITE{1, 1, 1, 1};
   inline constexpr std::int32_t ARROW_COUNT = 8;
   inline constexpr Neuron::SpriteRect ARROW_FIRST{0, 16, 12, 12}; // Clockwise from the right of the screen.

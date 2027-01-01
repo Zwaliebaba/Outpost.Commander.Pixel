@@ -220,7 +220,7 @@ namespace Game
     std::string line;
     for (const HeardWord& word : TextsInUse().raiderLines[_index])
     {
-      line += word.speech <= _speech ? word.text : std::string(word.text.size(), '~');
+      line += word.speech <= _speech ? word.text : std::string(Neuron::LetterCount(word.text), '~');
       line += word.after;
     }
     return line;

@@ -43,13 +43,11 @@ namespace GameAppTests
     TEST_METHOD(EverybodyHasTheirOwnAnswerToEveryWordAndEveryTextFits)
     {
       const GameTextures textures = LoadTextures();
-      const Alphabet large = MeasureAlphabet(textures.images[0], LARGE_GLYPH_FIRST, 3);
+      const Alphabet large = MeasureAlphabet(textures.images[0], LARGE_GLYPHS, 3);
       constexpr std::int32_t BESIDE_A_PORTRAIT = 254;
       constexpr std::int32_t WHOLE_WIDTH = 308;
       constexpr std::size_t MOST_LINES = 4;
-      const auto isDrawn = [&](std::string_view _text) {
-        return std::ranges::all_of(_text, [&](char _c) { return _c == ' ' || large.widthPixels[static_cast<std::size_t>(_c - ' ')] > 0; });
-      };
+      const auto isDrawn = [&](std::string_view _text) { return CanWrite(large, _text); };
       const auto fits = [&](std::string_view _text, std::int32_t _width)
       {
         const std::vector<std::string_view> lines = WrapText(large, _text, _width);
@@ -280,7 +278,7 @@ namespace GameAppTests
     TEST_METHOD(TheStationAlwaysSaysWhatComesNext)
     {
       const GameTextures textures = LoadTextures();
-      const Alphabet large = MeasureAlphabet(textures.images[0], LARGE_GLYPH_FIRST, 3);
+      const Alphabet large = MeasureAlphabet(textures.images[0], LARGE_GLYPHS, 3);
       constexpr std::int32_t BEHIND_THE_LABEL = 262;
       BattleSnapshot state;
       const auto says = [&](std::string_view _part)

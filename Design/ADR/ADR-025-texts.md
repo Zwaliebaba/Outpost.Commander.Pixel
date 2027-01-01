@@ -21,6 +21,6 @@ Every text was in the code, so a better sentence was a change in C++, and anothe
 
 - **Everything that a player reads is in the file.** The code keeps the log, the boxes that say why the game cannot start, and the viewer for the art, because only developers read those. The reasons why a connection or the sound fails are in English as well.
 - A new text needs a line in `TextId`, its id in `GameTexts.cpp`, and a line in every language. The tests load every file, compare the places and the speakers, and check that the story fits its boxes. A new language file has to be in the project files of the game and of `GameAppTests`.
-- The alphabets have no accents yet ([ADR-010](ADR-010-two-alphabets.md)). Languages need those first.
+- A text is UTF-8, and the alphabets have the letters of Western Europe ([ADR-010](ADR-010-two-alphabets.md)). The tests refuse a text with a character that was not drawn, and one that is wider than its place. The widths are listed in `GameTextsTests.cpp`, because the tests do not see what a screen really does with a text.
 - **Conditions do not go into the JSON.** Which text is shown is decided in the code. A file with conditions would be a programming language without a compiler.
 - Changing the language while playing is possible only between two frames.

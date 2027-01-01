@@ -27,6 +27,41 @@ namespace GameAppTests
       return places;
     }
 
+    /// What one line on the screen has room for. The story is measured where it is shown, in StationViewTests.
+    struct Room
+    {
+      std::string_view start; // Of the ids. The first one that fits counts.
+      bool isLarge;
+      std::int32_t widthPixels;
+    };
+    constexpr auto ROOMS = std::to_array<Room>({
+      {"ability.", false, 32}, // Under its button.
+      {"advice.", true, 300},        {"callout.", true, 450},      {"contact.", false, 60},
+      {"fight.attackOn", false, 32}, {"fight.", true, 480},        {"fitPlace.", false, 64},
+      {"growth.", false, 200},       {"hangar.kept", false, 1000}, // Goes on over several lines.
+      {"hangar.", false, 180},       {"hold.", false, 70},         {"intro.", true, 600},
+      {"keys.", true, 600},          {"locker.", false, 130},      {"note.", false, 250},
+      {"odds.", false, 122},         {"over.", true, 600},         {"place.", false, 80},
+      {"prompt.", true, 300},        {"quest.", true, 300},        {"seen.", true, 120},
+      {"skills.goesOn", false, 608}, {"skills.limit", false, 608}, {"skills.", false, 220},
+      {"target.", false, 122}, // The window of what is selected.
+      {"trait.", false, 60},
+    });
+
+    /// With two digits in every place.
+    std::string WithNumbers(std::string_view _text)
+    {
+      std::string filled;
+      while (!_text.empty())
+      {
+        const std::size_t open = _text.find('{');
+        filled += _text.substr(0, open);
+        filled += open == std::string_view::npos ? "" : "88";
+        _text.remove_prefix(open == std::string_view::npos ? _text.size() : _text.find('}', open) + 1);
+      }
+      return filled;
+    }
+
   } // namespace
 
   // Microsoft's macro leaves out a field of its own structure.
@@ -70,6 +105,31 @@ namespace GameAppTests
           ++count;
         });
       Assert::IsTrue(count > 0);
+    }
+
+    TEST_METHOD(EveryTextCanBeWrittenAndHasRoom)
+    {
+      const GameTextures textures = LoadTextures();
+      const Neuron::Alphabet large = MeasureAlphabet(textures.images[0], LARGE_GLYPHS, 3);
+      const Neuron::Alphabet small = MeasureAlphabet(textures.images[0], SMALL_GLYPHS, 2);
+      InEveryLanguage(
+        [&]
+        {
+          constexpr std::int32_t ABOVE_SHIP_PIXELS = 64; // Three names beside each other.
+          constexpr std::int32_t WINDOW_PIXELS = 122;
+          Assert::IsTrue(std::ranges::all_of(TextsInUse().finds,
+                                             [&](const FindText& _find) { return TextWidth(small, _find.name) <= ABOVE_SHIP_PIXELS; }));
+          Assert::IsTrue(std::ranges::all_of(TextsInUse().raiders, [&](const RaiderText& _raider)
+                                             { return TextWidth(small, _raider.weakness) <= WINDOW_PIXELS; }));
+          for (const Neuron::TextTable::Entry& entry : TextsInUse().table.Entries())
+          {
+            const std::string text = WithNumbers(entry.text);
+            const auto* const room = std::ranges::find_if(ROOMS, [&](const Room& _room) { return entry.id.starts_with(_room.start); });
+            const bool isFitting = room == ROOMS.end() || TextWidth(room->isLarge ? large : small, text) <= room->widthPixels;
+            Assert::IsTrue(CanWrite(large, text) && CanWrite(small, text) && isFitting,
+                           std::wstring(entry.id.begin(), entry.id.end()).c_str());
+          }
+        });
     }
 
     TEST_METHOD(ThingsHaveTheirOwnTexts)

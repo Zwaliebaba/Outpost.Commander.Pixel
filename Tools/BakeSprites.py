@@ -13,9 +13,11 @@ from pathlib import Path
 import numpy as np
 from scipy.ndimage import gaussian_filter
 
-INTERFACE_WIDTH, INTERFACE_HEIGHT = 576, 32
+INTERFACE_WIDTH, INTERFACE_HEIGHT = 576, 56
 GLYPH_WIDTH, GLYPH_HEIGHT = 6, 8
 LARGE_Y, SMALL_Y = 0, 8
+ACCENT_HEIGHT, ACCENT_RISE = 12, 3  # A cell of a letter with an accent, and how many of its rows are above a capital.
+LARGE_ACCENT_Y, SMALL_ACCENT_Y = 32, 44
 ARROW_X, ARROW_Y, ARROW_CELL = 0, 16, 12
 GRID_X, GRID_Y = 96, 16
 ABILITY_X, ABILITY_Y, ABILITY_CELL = 160, 16, 16
@@ -87,7 +89,7 @@ LARGE = {
     "v": "00000 00000 10001 10001 10001 01010 00100", "w": "00000 00000 10001 10101 10101 10101 01010",
     "x": "00000 00000 10001 01010 00100 01010 10001", "y": "00000 00000 10001 10001 10001 01111 00001 01110",
     "z": "00000 00000 11111 00010 00100 01000 11111", "'": "1 1 0 0 0 0 0", '"': "101 101 000 000 000 000 000",
-    "(": "01 10 10 10 10 10 01", ")": "10 01 01 01 01 01 10",
+    "(": "01 10 10 10 10 10 01", ")": "10 01 01 01 01 01 10", "_": "00000 00000 00000 00000 00000 00000 11111",
     "~": "00000 00000 00000 01001 10110 00000 00000",  # A letter of a word that Suri cannot make out.
 }
 
@@ -111,8 +113,66 @@ SMALL = {
     "6": "011 100 111 101 111", "7": "111 001 010 010 010", "8": "111 101 111 101 111", "9": "111 101 111 001 110",
     ".": "0 0 0 0 1", ",": "0 0 0 0 1 1", ":": "0 1 0 1 0", "?": "110 001 010 000 010", "!": "1 1 1 0 1", "'": "1 1 0 0 0",
     "-": "00 00 11 00 00", "+": "000 010 111 010 000", "%": "11001 11010 00100 01011 10011", "/": "001 001 010 100 100", "(": "01 10 10 10 01",
-    ")": "10 01 01 01 10", '"': "101 101 000 000 000",
+    ")": "10 01 01 01 10", '"': "101 101 000 000 000", "_": "000 000 000 000 111",
 }
+
+
+# The letters of Western Europe, U+00A0 to U+00FF: a letter, and the mark above or below it. One row between them stays empty, except below the ring.
+MARKS = {"`": "10 01", "'": "01 10", "^": "010 101", "~": "0101 1010", ":": "101", "o": "010 101 010", ",": "01 10"}
+ACCENTED = {
+    "`": ("AEIOUaeiou", "ÀÈÌÒÙàèìòù"), "'": ("AEIOUYaeiouy", "ÁÉÍÓÚÝáéíóúý"), "^": ("AEIOUaeiou", "ÂÊÎÔÛâêîôû"),
+    "~": ("ANOano", "ÃÑÕãñõ"), ":": ("AEIOUaeiouy", "ÄËÏÖÜäëïöüÿ"), "o": ("Aa", "Åå"), ",": ("Cc", "Çç"),
+}
+LARGE_MORE = {
+    "Æ": "01111 10100 10100 11111 10100 10100 10111", "æ": "00000 00000 11010 00101 01111 10100 01111",
+    "Ø": "01110 10001 10011 10101 11001 10001 01110", "ø": "00000 00000 01110 10011 10101 11001 01110",
+    "ß": "01100 10010 10010 10110 10001 10001 10110", "Ð": "01110 01001 01001 11101 01001 01001 01110",
+    "ð": "01010 00100 01010 00001 01111 10001 01110", "Þ": "10000 11110 10001 10001 11110 10000 10000",
+    "þ": "10000 10000 11110 10001 10001 11110 10000 10000", "¡": "1 0 1 1 1 1 1",
+    "¿": "00100 00000 00100 01100 10000 10001 01110", "«": "00000 00000 00101 01010 10100 01010 00101",
+    "»": "00000 00000 10100 01010 00101 01010 10100", "°": "010 101 010 000 000 000 000",
+}
+SMALL_MORE = {
+    "Æ": "01111 10100 11110 10100 10111", "æ": "00000 11010 01111 10100 01111", "Ø": "01110 10011 10101 11001 01110",
+    "ø": "00000 01110 10101 10101 01110", "ß": "010 101 110 101 110", "Ð": "0110 0101 1101 0101 0110",
+    "ð": "110 011 101 101 010", "Þ": "100 110 101 110 100", "þ": "100 110 101 101 110 100", "¡": "1 0 1 1 1",
+    "¿": "010 000 010 100 011", "«": "00000 01010 10100 01010 00000", "»": "00000 10100 01010 10100 00000",
+    "°": "010 101 010 000 000",
+}
+
+
+def dots(rows):
+    shape = np.array([[bit == "1" for bit in row.ljust(GLYPH_WIDTH, "0")] for row in rows.split()])
+    columns = np.flatnonzero(shape.any(axis=0))
+    return shape[:, columns[0] : columns[-1] + 1]
+
+
+def with_mark(letter, mark, height):
+    """The letter in a cell of its own, with the mark in the middle above it. A cedilla hangs below."""
+    shape, sign = dots(letter), dots(MARKS[mark])
+    first = ACCENT_RISE + np.argmax(shape.any(axis=1))  # The highest row of the letter.
+    top = ACCENT_RISE + height if mark == "," else max(first - 1 - len(sign), 0)
+    width = max(shape.shape[1], sign.shape[1])
+    cell = np.zeros((ACCENT_HEIGHT, width), bool)
+    left = (width - shape.shape[1]) // 2
+    cell[ACCENT_RISE : ACCENT_RISE + len(shape), left : left + shape.shape[1]] = shape
+    left = (width - sign.shape[1]) // 2
+    cell[top : top + len(sign), left : left + sign.shape[1]] |= sign
+    return cell
+
+
+def accented_letters(glyphs, more, height):
+    """Every letter of the second row as a cell of dots, by its character."""
+    cells = {}
+    dotless = {"i": "0 0 1 1 1 1 1" if height == 7 else "0 1 1 1 1"}
+    for mark, (letters, results) in ACCENTED.items():
+        for letter, result in zip(letters, results, strict=True):
+            cells[result] = with_mark(dotless.get(letter, glyphs[letter]), mark, height)
+    for character, rows in more.items():
+        shape = dots(rows)
+        cells[character] = np.zeros((ACCENT_HEIGHT, shape.shape[1]), bool)
+        cells[character][ACCENT_RISE : ACCENT_RISE + len(shape)] = shape
+    return cells
 
 
 # What the action bar of a locked fight shows: cannon, lance, burner, vent and jam. "#" is full, "+" is half as bright.
@@ -236,11 +296,19 @@ def main():
     # ASCII 32 to 126, every letter at the left of its cell. The cell of the space is solid white: bars use it.
     for top, glyphs in ((LARGE_Y, LARGE), (SMALL_Y, SMALL)):
         for character, rows in glyphs.items():
-            shape = np.array([[bit == "1" for bit in row.ljust(GLYPH_WIDTH, "0")] for row in rows.split()])
-            shape = shape[:, np.argmax(shape.any(axis=0)) :]
+            shape = dots(rows)
             left = (ord(character) - 32) * GLYPH_WIDTH
             sheet[top : top + shape.shape[0], left : left + shape.shape[1]][shape] = 255
     sheet[LARGE_Y : LARGE_Y + GLYPH_HEIGHT, 0:GLYPH_WIDTH] = 255
+
+    # U+00A0 to U+00FF, in higher cells. One that is not drawn stays empty.
+    for top, cells in (
+        (LARGE_ACCENT_Y, accented_letters(LARGE, LARGE_MORE, 7)),
+        (SMALL_ACCENT_Y, accented_letters(SMALL, SMALL_MORE, 5)),
+    ):
+        for character, cell in cells.items():
+            left = (ord(character) - 0xA0) * GLYPH_WIDTH
+            sheet[top : top + ACCENT_HEIGHT, left : left + cell.shape[1]][cell] = 255
 
     for i, picture in enumerate(ABILITIES):
         for y, row in enumerate(picture.split()):
