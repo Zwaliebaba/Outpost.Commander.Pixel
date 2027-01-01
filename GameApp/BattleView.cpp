@@ -923,15 +923,15 @@ namespace Game
     {
       return;
     }
-    constexpr std::int32_t PART_COUNT = 40;
+    constexpr std::int32_t LINK_COUNT = 40;
     constexpr float SAG_PIXELS = 6.0F;
     constexpr float FROM_SHIP = 0.16F; // It begins behind the engines, and not in the middle of the ship.
     constexpr float TO_COURIER = 0.84F;
     const XMINT2 from = OnScreen(_state.ship.flight.position);
     const XMINT2 to = OnScreen(_state.courier.position);
-    for (std::int32_t i = 0; i <= PART_COUNT; ++i)
+    for (std::int32_t i = 0; i <= LINK_COUNT; ++i)
     {
-      const float part = static_cast<float>(i) / static_cast<float>(PART_COUNT);
+      const float part = static_cast<float>(i) / static_cast<float>(LINK_COUNT);
       const float along = FROM_SHIP + (TO_COURIER - FROM_SHIP) * part;
       const float sag = 4.0F * part * (1.0F - part) * SAG_PIXELS;
       AddBar({from.x + WholePixel(static_cast<float>(to.x - from.x) * along),
