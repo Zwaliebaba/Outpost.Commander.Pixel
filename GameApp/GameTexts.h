@@ -75,6 +75,7 @@ namespace Game
     QuestionWhereTo,
     QuestionWhatTheySay,
     QuestionWhereAreThey,
+    QuestionSoFar,
 
     TaskGiveCaller,
     TaskFit,
@@ -82,6 +83,7 @@ namespace Game
     TaskCallRaider,
     TaskListen,
     TaskBringHome,
+    TaskNothingLeft,
 
     QuestSeeWhatIsLeft,
     QuestCallerHome,
@@ -215,7 +217,6 @@ namespace Game
     OverLost,
     OverResult,
     OverNext,
-    OverNextRound,
     OverAgain,
 
     OddsLeave,
@@ -380,7 +381,7 @@ namespace Game
     NoteAdded,
     NoteAddedNoPrediction
   };
-  inline constexpr std::size_t TEXT_COUNT = 324;
+  inline constexpr std::size_t TEXT_COUNT = 325;
 
   /// What is said one after the other. The file says who speaks, and how many lines there are.
   enum class SceneId : std::uint8_t

@@ -132,7 +132,7 @@
     "letSuriListen": "Let Suri listen to the Raider",
     "takeBait": "Take something from the wreck, and a Raider comes",
     "findRaider": "Find a Raider, and let Suri listen",
-    "quiet": "It is quiet now. R: more Raiders"
+    "quiet": "It is quiet. New Raiders come while you are inside"
   },
   "prompt": {
     "unload": "Hold F: unload",
@@ -403,7 +403,8 @@
   "question": {
     "whereTo": "They left here alive. Where to?",
     "whatTheySay": "What do the Raiders keep saying?",
-    "whereAreThey": "Forty people lived here. Where are they?"
+    "whereAreThey": "Forty people lived here. Where are they?",
+    "soFar": "That is the story so far. More is on its way"
   },
   "task": {
     "giveCaller": "Give the caller to Suri or to Renn",
@@ -411,7 +412,8 @@
     "askCoils": "Ask Ines and Marrow about the coils",
     "callRaider": "Fly out, select a Raider and press T",
     "listen": "Lure a Raider to the wreck, and listen",
-    "bringHome": "Fly out, and bring home what you find"
+    "bringHome": "Fly out, and bring home what you find",
+    "nothingLeft": "All finds are home. Keep the Raiders away"
   },
   "listening": {
     "close": "You are close enough",
@@ -527,7 +529,6 @@
     "lost": "Your ship is lost",
     "result": "{seconds} seconds, hull {percent}%",
     "next": "The next three: one of your level, one 2 above and one 4 above",
-    "nextRound": "R: the next round. The wreck keeps what you left in it   K: skills",
     "again": "R: fight again   K: skills"
   },
   "odds": {

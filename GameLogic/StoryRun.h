@@ -21,6 +21,11 @@ namespace Game
     void Continue(const Story& _story) noexcept;
     /// New Raiders, and a new ship outside.
     void BeginRound() noexcept;
+    /// Others than before, and each has something to say.
+    void MeetNewRaiders() noexcept
+    {
+      m_listenSeconds = {};
+    }
 
     /// Plays one tick: holding F, and what the commander does in the station. While the crew is busy with a find, everything else waits.
     void Step(CombatShip& _ship, const BattleCommand& _command, bool _isCrewBusy) noexcept;

@@ -2019,7 +2019,7 @@ namespace Game
   {
     const std::string story = StoryQuest(_state);
     const std::string quest = story.empty() ? QuestText(_state) : story;
-    const std::string_view question = HasSalvage(_state.scenario) ? QuestionOf(_state.story) : std::string_view{};
+    const std::string_view question = HasSalvage(_state.scenario) ? QuestionOf(_state) : std::string_view{};
     const std::int32_t width = std::max(TextWidth(Large(), quest), TextWidth(Small(), question));
     AddBar({0, 0}, width + 2 * PANEL_MARGIN, question.empty() ? 28 : 38, PANEL_COLOR);
     AddText(Large(), quest, {6, 5}, QUEST_COLOR);
@@ -2049,7 +2049,7 @@ namespace Game
     if (isWaiting || m_showsKeys)
     {
       lines = {
-        {!isSalvage ? TextOf(TextId::KeysThreeRaiders) : QuestionOf(_state.story), QUEST_COLOR},
+        {!isSalvage ? TextOf(TextId::KeysThreeRaiders) : QuestionOf(_state), QUEST_COLOR},
         {TextOf(TextId::KeysFly), TEXT_COLOR},
         {TextOf(TextId::KeysSelect), TEXT_COLOR},
         {TextOf(TextId::KeysAttack), TEXT_COLOR},
@@ -2075,7 +2075,7 @@ namespace Game
         {TextOf(hasWon ? TextId::OverWon : TextId::OverLost), hasWon ? QUEST_COLOR : ENEMY_COLOR},
         {result, TEXT_COLOR},
         {TextOf(TextId::OverNext), TEXT_COLOR},
-        {TextOf(isSalvage ? TextId::OverNextRound : TextId::OverAgain), QUIET_TEXT_COLOR},
+        {TextOf(TextId::OverAgain), QUIET_TEXT_COLOR},
       };
     }
     constexpr std::int32_t LINE_HEIGHT = 13;

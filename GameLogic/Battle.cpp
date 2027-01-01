@@ -177,11 +177,13 @@ namespace Game
     commander.isSeen = false;
   }
 
-  void Battle::Restart()
+  void Battle::ForgetRaiders()
   {
     m_raiders.clear();
+    m_shots.clear(); // Each of them belongs to a Raider.
     m_isFirstEvening = false;
     m_isPaid = {};
+    m_sinceAttackSeconds = BETWEEN_ATTACKS_SECONDS;
     std::optional<std::uint8_t> lowest;
     for (const Commander& commander : m_commanders)
     {
@@ -189,6 +191,32 @@ namespace Game
       lowest = commander.isPresent ? std::min(level, lowest.value_or(level)) : lowest;
     }
     m_lowestLevel = lowest.value_or(1);
+    for (Commander& commander : m_commanders)
+    {
+      commander.tracks = {}; // Whatever it remembers of the Raiders is about other ones.
+      commander.story.MeetNewRaiders();
+    }
+  }
+
+  bool Battle::IsNobodyLooking() const noexcept
+  {
+    const auto isInside = [](const Commander& _commander) { return _commander.isPresent && _commander.story.IsDocked(); };
+    return std::ranges::any_of(m_commanders, isInside) && IsFarFromAll(CAMP_START) && IsFarFromAll(RAM_START);
+  }
+
+  void Battle::SendNewRaiders()
+  {
+    ForgetRaiders();
+    if (IsReadyForCamp())
+    {
+      PlaceCamp();
+    }
+    m_outcome = Outcome::Fighting;
+  }
+
+  void Battle::Restart()
+  {
+    ForgetRaiders();
     if (!HasSalvage(m_scenario))
     {
       PlaceFighters();
@@ -204,16 +232,13 @@ namespace Game
         m_raiders[i].Hurt(m_raiders[i].Hull(), {});
       }
     }
-    m_shots.clear();
     m_bursts.clear();
     m_outcome = Outcome::Waiting;
     m_elapsedSeconds = 0.0F;
-    m_sinceAttackSeconds = BETWEEN_ATTACKS_SECONDS;
     for (std::size_t i = 0; i < MAX_COMMANDERS; ++i)
     {
       if (m_commanders[i].isPresent)
       {
-        m_commanders[i].tracks = {}; // Whatever it remembers of the Raiders is about other ones.
         m_commanders[i].salvage.BeginRound();
         m_commanders[i].parts.Unload(); // What still floats waits where it is.
         m_commanders[i].story.BeginRound();
@@ -231,7 +256,10 @@ namespace Game
   bool Battle::IsFarFromAll(const XMFLOAT2& _place) const noexcept
   {
     const auto isNear = [&](const Commander& _commander)
-    { return IsHere(_commander) && DistanceBetween(XMLoadFloat2(&_place), XMLoadFloat2(&_commander.ship.flight.position)) < AWAY_UNITS; };
+    {
+      return IsHere(_commander) && !_commander.story.IsDocked() &&
+             DistanceBetween(XMLoadFloat2(&_place), XMLoadFloat2(&_commander.ship.flight.position)) < AWAY_UNITS;
+    };
     return std::ranges::none_of(m_commanders, isNear);
   }
 
@@ -445,13 +473,9 @@ namespace Game
 
   void Battle::AnswerRestart(std::size_t _index)
   {
-    if (m_commanders[_index].ship.isPod)
+    if (HasSalvage(m_scenario))
     {
-      return; // It is on its way home already.
-    }
-    if (m_scenario == Scenario::Salvage && m_outcome != Outcome::Won)
-    {
-      return; // A lost ship is not the end here: the finds wait where it fell, and the pod jumps home by itself.
+      return; // Nobody calls Raiders with a key in the story. They come back by themselves, and a pod jumps home by itself.
     }
     bool isAnybodyFighting = false;
     for (std::size_t i = 0; i < MAX_COMMANDERS; ++i)
@@ -489,6 +513,10 @@ namespace Game
       }
     }
     StepBursts();
+    if (m_outcome == Outcome::Won && HasSalvage(m_scenario) && IsNobodyLooking())
+    {
+      SendNewRaiders();
+    }
     if (m_outcome == Outcome::Won && !IsPlaying(m_scenario, m_outcome))
     {
       // The fight is over, but nobody lets go of the controls. A ship that stops at once would jump back for whoever is far away.

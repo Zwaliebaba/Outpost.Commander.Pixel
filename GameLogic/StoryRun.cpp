@@ -42,7 +42,7 @@ namespace Game
     m_isDocked = false;
     m_workFraction = 0.0F;
     m_callSeconds = 0.0F;
-    m_listenSeconds = {};
+    MeetNewRaiders();
   }
 
   bool StoryRun::Work(float _seconds) noexcept

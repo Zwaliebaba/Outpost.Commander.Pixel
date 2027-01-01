@@ -105,6 +105,12 @@ namespace Game
     return _room == Room::RadioRoom ? TextOf(TextId::ShutNoPower) : TextOf(TextId::ShutNeedsCard);
   }
 
+  bool IsAnyOutside(const BattleSnapshot& _state) noexcept
+  {
+    return std::ranges::any_of(_state.finds,
+                               [](const Find& _find) { return _find.state == FindState::Unknown || _find.state == FindState::Floating; });
+  }
+
   bool HasOnlyStored(const BattleSnapshot& _state) noexcept
   {
     const auto isIn = [&](FindState _wanted) { return std::ranges::contains(_state.finds, _wanted, &Find::state); };
@@ -146,6 +152,11 @@ namespace Game
     }
   }
 
+  std::string_view QuestionOf(const BattleSnapshot& _state) noexcept
+  {
+    return StepOf(_state.story) == StoryStep::Open && !IsAnyOutside(_state) ? TextOf(TextId::QuestionSoFar) : QuestionOf(_state.story);
+  }
+
   std::string StationGoal(const BattleSnapshot& _state)
   {
     const Story& story = _state.story;
@@ -156,7 +167,8 @@ namespace Game
     }
     if (step == StoryStep::Open)
     {
-      return std::string(TextOf(HasOnlyStored(_state) ? TextId::TaskFit : TextId::TaskBringHome));
+      const TextId goOut = IsAnyOutside(_state) ? TextId::TaskBringHome : TextId::TaskNothingLeft;
+      return std::string(TextOf(HasOnlyStored(_state) ? TextId::TaskFit : goOut));
     }
     const bool isFirstEvening = story.lineCount == 1;
     if (isFirstEvening && HasOnlyStored(_state))
@@ -224,7 +236,8 @@ namespace Game
       // Nobody is out there before something is taken.
       return std::string(IsBaitLeft(_state) ? TextOf(TextId::QuestTakeBait) : TextOf(TextId::QuestFindRaider));
     }
-    return std::string(_state.outcome == Outcome::Won ? TextOf(TextId::QuestQuiet) : std::string_view{});
+    const bool isDone = _state.outcome == Outcome::Won && !IsAnyOutside(_state);
+    return std::string(isDone ? TextOf(TextId::QuestQuiet) : std::string_view{});
   }
 
   std::array<Condition, 4> ListeningConditions(const BattleSnapshot& _state) noexcept

@@ -88,6 +88,12 @@ namespace Game
     };
 
     void Restart();
+    /// As if none had ever come. The next ones follow the level of whoever is here now.
+    void ForgetRaiders();
+    /// Somebody is in the station, and nobody else is near the place where Raiders wait.
+    [[nodiscard]] bool IsNobodyLooking() const noexcept;
+    /// In the story the region never stays empty. The commanders, and whatever floats, stay where they are.
+    void SendNewRaiders();
     /// Plays one tick of flying.
     void Fly(std::size_t _index, const BattleCommand& _command) noexcept;
     void AnswerRestart(std::size_t _index);

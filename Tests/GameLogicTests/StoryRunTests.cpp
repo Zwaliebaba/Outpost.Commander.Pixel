@@ -467,13 +467,14 @@ namespace GameLogicTests
       Assert::IsTrue(nearestOther > 250.0F, std::to_wstring(nearestOther).c_str()); // It goes from rock to rock, and stays where it was.
     }
 
-    TEST_METHOD(AfterTheLastRaiderTheStationIsStillThere)
+    TEST_METHOD(AfterTheLastRaiderNewOnesComeWhileTheShipIsInside)
     {
       SoloStory game(StoryAfterTheEvening());
       SalvagePilot pilot{FindKind::Scanner, FindKind::Radiator, FindKind::Afterburner}; // All three Raiders come.
       Assert::IsTrue(game.PlayUntil(pilot, 420, [](const BattleSnapshot& _s) { return _s.outcome == Outcome::Won; }));
       Assert::IsTrue(game.Snapshot().piles.empty() && game.Story().caller == CallerState::Nowhere); // Nobody has a use for those yet.
       game.Do(StoryAction::Leave);
+      const Belongings owned = BelongingsIn(game.Snapshot().finds);
       Newcomer homing(2, 0.4F, false);
       for (std::uint32_t i = 0; i < 60 * SECOND && !game.Snapshot().isDocked; ++i)
       {
@@ -483,7 +484,29 @@ namespace GameLogicTests
         homing.Fly(command, ship, DOCK_PLACE, command.work, game.Rocks());
         game.Step(command);
       }
-      Assert::IsTrue(game.Snapshot().isDocked && game.Snapshot().outcome == Outcome::Won);
+      game.Step({});
+      Assert::IsTrue(game.Snapshot().isDocked && game.Snapshot().outcome == Outcome::Fighting);
+      Assert::IsTrue(BelongingsIn(game.Snapshot().finds) == owned);
+    }
+
+    TEST_METHOD(TheRegionNeverStaysEmptyForWhoeverGoesHome)
+    {
+      // Everything is home, so all three stand at their posts, and only the station brings the next three.
+      constexpr Belongings ALL{.stored = FindSet::FromBits(0xFF), .fitted = {}};
+      SoloStory game(StoryAfterTheEvening(), ALL);
+      const auto isWon = [](const BattleSnapshot& _s) { return _s.outcome == Outcome::Won; };
+      for (int round = 0; round < 2; ++round)
+      {
+        Pilot pilot;
+        Assert::IsTrue(game.PlayUntil(pilot, 400, isWon), std::to_wstring(round).c_str());
+        game.Hold(5.0F, {.input = {}, .aimPosition = {}, .restart = true});
+        Assert::IsTrue(isWon(game.Snapshot())); // Nobody comes while somebody looks, and no key calls them.
+        EveningPlayer homing(3);
+        Assert::IsTrue(game.PlayUntil(homing, 90, IsDocked));
+        game.Step({});
+        game.Do(StoryAction::Leave);
+        Assert::IsTrue(game.Snapshot().outcome == Outcome::Fighting);
+      }
     }
 
     TEST_METHOD(ACallerThatFloatsAwayCanBeLeftAgain)
