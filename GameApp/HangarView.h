@@ -1,7 +1,7 @@
 #pragma once
 
 #include "BattleMessages.h"
-#include "Canvas.h"
+#include "GameCanvas.h"
 
 #include <DirectXMath.h>
 
@@ -42,14 +42,14 @@ namespace Game
     {
       return m_selected;
     }
-    void Draw(Canvas& _canvas, const BattleSnapshot& _state) const;
+    void Draw(GameCanvas& _canvas, const BattleSnapshot& _state) const;
 
   private:
-    void DrawList(Canvas& _canvas, const BattleSnapshot& _state) const;
-    void DrawShip(Canvas& _canvas, const BattleSnapshot& _state) const;
+    void DrawList(GameCanvas& _canvas, const BattleSnapshot& _state) const;
+    void DrawShip(GameCanvas& _canvas, const BattleSnapshot& _state) const;
     /// What the ship can do now, and what it could do after the change.
-    void DrawNumbers(Canvas& _canvas, const BattleSnapshot& _state) const;
-    void DrawDetails(Canvas& _canvas, const BattleSnapshot& _state) const;
+    void DrawNumbers(GameCanvas& _canvas, const BattleSnapshot& _state) const;
+    void DrawDetails(GameCanvas& _canvas, const BattleSnapshot& _state) const;
 
     bool m_isOpen = false;
     std::uint8_t m_visits = 0; // Of the snapshot before.

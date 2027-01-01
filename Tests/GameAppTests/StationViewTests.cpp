@@ -16,6 +16,7 @@
 
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
 using namespace Game;
+using namespace Neuron;
 
 namespace GameAppTests
 {

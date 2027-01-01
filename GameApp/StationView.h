@@ -1,9 +1,10 @@
 #pragma once
 
 #include "BattleMessages.h"
-#include "Canvas.h"
+#include "GameCanvas.h"
 #include "GameTextures.h"
 #include "HangarView.h"
+#include "ScreenArea.h"
 #include "Story.h"
 #include "StoryTexts.h"
 
@@ -18,19 +19,9 @@
 namespace Game
 {
 
-  /// A rectangle of the screen that can be clicked.
-  struct ScreenArea
-  {
-    DirectX::XMINT2 topLeft{};
-    DirectX::XMINT2 size{};
-
-    [[nodiscard]] bool Contains(const DirectX::XMINT2& _pixel) const noexcept;
-    [[nodiscard]] DirectX::XMINT2 Middle() const noexcept;
-  };
-
   /// The screen of the station: its rooms, the people, the words to ask about, and what Suri has written down. It says what the commander
   /// wants, and the server decides whether that happens. On the first evening everything appears when it can be used, and not before.
-  class StationView : private Canvas
+  class StationView : private GameCanvas
   {
   public:
     explicit StationView(const GameTextures& _textures);
@@ -45,7 +36,7 @@ namespace Game
       m_hangar = &_hangar;
     }
     /// In the hangar, to choose what goes on the ship.
-    [[nodiscard]] static ScreenArea AreaOfFitting() noexcept;
+    [[nodiscard]] static Neuron::ScreenArea AreaOfFitting() noexcept;
     /// Whether the commander can choose what goes on the ship. On the first evening only after the lamps are on and everybody looked around.
     [[nodiscard]] static bool CanFit(const Story& _story) noexcept;
     /// Whether the room, or the people and the words, are on the screen now.
@@ -57,18 +48,18 @@ namespace Game
       return m_wantsFitting;
     }
 
-    [[nodiscard]] static ScreenArea AreaOf(Room _room) noexcept;
-    [[nodiscard]] static ScreenArea AreaOf(Person _person) noexcept;
+    [[nodiscard]] static Neuron::ScreenArea AreaOf(Room _room) noexcept;
+    [[nodiscard]] static Neuron::ScreenArea AreaOf(Person _person) noexcept;
     /// On the list. Only what is known is there.
-    [[nodiscard]] static ScreenArea AreaOf(Word _word, const Story& _story) noexcept;
+    [[nodiscard]] static Neuron::ScreenArea AreaOf(Word _word, const Story& _story) noexcept;
     /// In the picture of its room.
-    [[nodiscard]] static ScreenArea AreaOfThing(Word _thing) noexcept;
+    [[nodiscard]] static Neuron::ScreenArea AreaOfThing(Word _thing) noexcept;
     /// The switchboard in the picture of the hangar, where the breaker goes.
-    [[nodiscard]] static ScreenArea AreaOfSwitchboard() noexcept;
+    [[nodiscard]] static Neuron::ScreenArea AreaOfSwitchboard() noexcept;
     /// Where Suri or Renn can be given the caller.
-    [[nodiscard]] static ScreenArea AreaToGive(Person _receiver) noexcept;
+    [[nodiscard]] static Neuron::ScreenArea AreaToGive(Person _receiver) noexcept;
     /// Where whoever you talk to can be given the parts that they want.
-    [[nodiscard]] static ScreenArea AreaToPay() noexcept;
+    [[nodiscard]] static Neuron::ScreenArea AreaToPay() noexcept;
 
     [[nodiscard]] Room ShownRoom() const noexcept
     {
@@ -91,7 +82,6 @@ namespace Game
     /// After what is being said now.
     void SayNext(std::span<const Spoken> _scene);
     [[nodiscard]] StoryCommand ClickInRoom(const Story& _story, const DirectX::XMINT2& _pixel);
-    void AddRow(const ScreenArea& _area, bool _isBelowMouse, bool _isChosen);
     void AddRooms(const Story& _story, const DirectX::XMINT2& _mousePixel);
     void AddPeople(const Story& _story, const DirectX::XMINT2& _mousePixel);
     void AddWords(const Story& _story, const DirectX::XMINT2& _mousePixel);

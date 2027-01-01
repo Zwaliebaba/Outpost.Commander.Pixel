@@ -18,7 +18,7 @@
     <ClInclude Include="BattleView.h">
       <Filter>View</Filter>
     </ClInclude>
-    <ClInclude Include="Canvas.h">
+    <ClInclude Include="GameCanvas.h">
       <Filter>View</Filter>
     </ClInclude>
     <ClInclude Include="HangarView.h">
@@ -69,7 +69,7 @@
     <ClCompile Include="BattleView.cpp">
       <Filter>View</Filter>
     </ClCompile>
-    <ClCompile Include="Canvas.cpp">
+    <ClCompile Include="GameCanvas.cpp">
       <Filter>View</Filter>
     </ClCompile>
     <ClCompile Include="HangarView.cpp">

@@ -1,6 +1,8 @@
 #include "pch.h"
 
+#include "GameCanvas.h"
 #include "HangarView.h"
+#include "TestTextures.h"
 
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
 using namespace Game;
@@ -112,6 +114,28 @@ namespace GameAppTests
       Assert::IsTrue(hangar.Selected() == FindKind::Plate);
       Assert::IsTrue(std::ranges::count(answers, static_cast<std::uint8_t>(FindKind::Plate)) > 5);
       Assert::IsTrue(std::ranges::count(answers, static_cast<std::uint8_t>(FindKind::Radiator)) == 0);
+    }
+
+    TEST_METHOD(WhatLightsUpIsWhatCanBeClicked)
+    {
+      const BattleSnapshot state = AtHome({FindKind::Scanner, FindKind::Plate});
+      HangarView fresh;
+      fresh.Open();
+      static_cast<void>(fresh.Step(state, {}));
+      HangarView other = fresh;
+      static_cast<void>(other.Step(state, {.goesDown = true}));
+      GameCanvas canvas(LoadTextures());
+      other.Draw(canvas, state);
+      const auto isLight = [](const Neuron::Sprite& _sprite) { return _sprite.x == 10 && _sprite.width == 200; };
+      const auto light = std::ranges::find_if(canvas.Sprites(), isLight);
+      Assert::IsTrue(light != canvas.Sprites().end());
+      for (std::int32_t y = 0; y < 360; ++y)
+      {
+        HangarView hangar = fresh;
+        static_cast<void>(hangar.Step(state, {.clickPixel = DirectX::XMINT2{60, y}}));
+        const bool isLit = y >= light->y && y < light->y + light->height;
+        Assert::AreEqual(isLit, hangar.Selected() == other.Selected());
+      }
     }
   };
 

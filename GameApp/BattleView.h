@@ -1,7 +1,7 @@
 #pragma once
 
 #include "BattleMessages.h"
-#include "Canvas.h"
+#include "GameCanvas.h"
 #include "GameTextures.h"
 #include "GrowthLines.h"
 #include "Light.h"
@@ -23,7 +23,7 @@ namespace Game
 {
 
   /// Turns what the server last told into the list of sprites of one frame.
-  class BattleView : private Canvas
+  class BattleView : private GameCanvas
   {
   public:
     explicit BattleView(const GameTextures& _textures);

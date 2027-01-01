@@ -251,7 +251,7 @@ namespace Game
   } // namespace
 
   BattleView::BattleView(const GameTextures& _textures)
-    : Canvas(_textures),
+    : GameCanvas(_textures),
       m_rocks(BuildRockField())
   {
   }
@@ -1549,7 +1549,7 @@ namespace Game
   {
     if (!m_isSteering)
     {
-      AddArrow(_pixel);
+      AddArrow(_pixel, TEXT_COLOR);
       return;
     }
     constexpr std::int32_t GAP = 3;

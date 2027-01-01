@@ -2,6 +2,7 @@
 
 #include "StationView.h"
 
+#include "Controls.h"
 #include "PartsTexts.h"
 #include "StoryTexts.h"
 
@@ -9,18 +10,19 @@
 #include <format>
 #include <string>
 
+using namespace Neuron;
+
 namespace Game
 {
 
   using DirectX::XMINT2;
-  using Neuron::Tint;
 
   namespace
   {
 
     constexpr Tint BACKGROUND_COLOR{8, 9, 20, 255};
     constexpr Tint ROW_COLOR{30, 36, 62, 255};
-    constexpr Tint CHOSEN_ROW_COLOR{44, 58, 98, 255};
+    constexpr RowStyle ROWS{.fill = ROW_COLOR, .litFill = {44, 58, 98, 255}, .mark = QUEST_COLOR};
 
     constexpr std::int32_t LEFT = 8;
     constexpr std::int32_t COLUMN_WIDTH = 144;
@@ -82,18 +84,8 @@ namespace Game
 
   } // namespace
 
-  bool ScreenArea::Contains(const XMINT2& _pixel) const noexcept
-  {
-    return _pixel.x >= topLeft.x && _pixel.y >= topLeft.y && _pixel.x < topLeft.x + size.x && _pixel.y < topLeft.y + size.y;
-  }
-
-  XMINT2 ScreenArea::Middle() const noexcept
-  {
-    return {topLeft.x + size.x / 2, topLeft.y + size.y / 2};
-  }
-
   StationView::StationView(const GameTextures& _textures)
-    : Canvas(_textures)
+    : GameCanvas(_textures)
   {
   }
 
@@ -301,13 +293,13 @@ namespace Game
     return command;
   }
 
-  std::span<const Neuron::Sprite> StationView::Build(const BattleSnapshot& _state, const XMINT2& _mousePixel)
+  std::span<const Sprite> StationView::Build(const BattleSnapshot& _state, const XMINT2& _mousePixel)
   {
     Clear();
     if (m_hangar != nullptr && m_hangar->IsOpen())
     {
       m_hangar->Draw(*this, _state);
-      AddArrow(_mousePixel);
+      AddArrow(_mousePixel, TEXT_COLOR);
       return Sprites();
     }
     AddBar({0, 0}, SCREEN_WIDTH, SCREEN_HEIGHT, BACKGROUND_COLOR);
@@ -330,17 +322,8 @@ namespace Game
     AddRoomPicture(_state.story, _mousePixel);
     AddSpoken();
     AddNotebook(_state.story);
-    AddArrow(_mousePixel);
+    AddArrow(_mousePixel, TEXT_COLOR);
     return Sprites();
-  }
-
-  void StationView::AddRow(const ScreenArea& _area, bool _isBelowMouse, bool _isChosen)
-  {
-    AddBar(_area.topLeft, _area.size.x, _area.size.y, _isChosen || _isBelowMouse ? CHOSEN_ROW_COLOR : ROW_COLOR);
-    if (_isChosen)
-    {
-      AddBar(_area.topLeft, 2, _area.size.y, QUEST_COLOR);
-    }
   }
 
   void StationView::AddRooms(const Story& _story, const XMINT2& _mousePixel)
@@ -354,13 +337,17 @@ namespace Game
           return;
         }
         const ScreenArea area = AreaOf(_room);
-        AddRow(area, area.Contains(_mousePixel), m_room == _room);
-        AddText(Large(), NameOf(_room), {area.topLeft.x + 6, area.topLeft.y + 3},
-                IsLit(_room, _story.power) && !IsShut(_room) ? TEXT_COLOR : QUIET_TEXT_COLOR);
-        if (IsShut(_room) || !IsLit(_room, _story.power))
-        {
-          AddTextRight(Small(), IsShut(_room) ? "shut" : "dark", {area.topLeft.x + area.size.x - 5, area.topLeft.y + 4}, QUIET_TEXT_COLOR);
-        }
+        const bool isOpen = IsLit(_room, _story.power) && !IsShut(_room);
+        const std::string_view whyNot = IsShut(_room) ? "shut" : "dark";
+        AddRow(*this, Large(),
+               {.area = area,
+                .text = NameOf(_room),
+                .tint = isOpen ? TEXT_COLOR : QUIET_TEXT_COLOR,
+                .note = isOpen ? std::string_view{} : whyNot,
+                .noteTint = QUIET_TEXT_COLOR,
+                .isBelowMouse = area.Contains(_mousePixel),
+                .isChosen = m_room == _room},
+               ROWS);
       });
   }
 
@@ -371,12 +358,19 @@ namespace Game
       [&](Person _person)
       {
         const ScreenArea area = AreaOf(_person);
-        AddRow(area, area.Contains(_mousePixel), m_person == _person);
-        AddText(Large(), NameOf(_person), {area.topLeft.x + 6, area.topLeft.y + 4}, TEXT_COLOR);
-        AddTextRight(Small(), WorkOf(_person), {area.topLeft.x + area.size.x - 12, area.topLeft.y + 5}, QUIET_TEXT_COLOR);
+        AddRow(*this, Large(),
+               {.area = area,
+                .text = NameOf(_person),
+                .tint = TEXT_COLOR,
+                .note = WorkOf(_person),
+                .noteTint = QUIET_TEXT_COLOR,
+                .isBelowMouse = area.Contains(_mousePixel),
+                .isChosen = m_person == _person,
+                .noteInset = 12},
+               ROWS);
         if ((_story.words & ~static_cast<unsigned>(_story.asked[static_cast<std::size_t>(_person)])) != 0)
         {
-          AddBar({area.topLeft.x + area.size.x - 7, area.topLeft.y + 6}, 3, 3, QUEST_COLOR); // There is still something to ask.
+          AddBar({area.Right() - 7, area.topLeft.y + 6}, 3, 3, QUEST_COLOR); // There is still something to ask.
         }
       });
   }
@@ -396,8 +390,12 @@ namespace Game
                   {
                     const ScreenArea area = AreaOf(_word, _story);
                     const bool isAsked = m_person.has_value() && _story.HasAsked(*m_person, _word);
-                    AddRow(area, area.Contains(_mousePixel), false);
-                    AddText(Large(), NameOf(_word), {area.topLeft.x + 6, area.topLeft.y + 3}, isAsked ? QUIET_TEXT_COLOR : TEXT_COLOR);
+                    AddRow(*this, Large(),
+                           {.area = area,
+                            .text = NameOf(_word),
+                            .tint = isAsked ? QUIET_TEXT_COLOR : TEXT_COLOR,
+                            .isBelowMouse = area.Contains(_mousePixel)},
+                           ROWS);
                   }
                 });
     if (StepOf(_story) != StoryStep::GiveCaller || HasMoreToSay())
@@ -408,10 +406,14 @@ namespace Game
     for (const Person receiver : RECEIVERS)
     {
       const ScreenArea area = AreaToGive(receiver);
-      AddRow(area, area.Contains(_mousePixel), false);
-      AddText(Large(), std::format("Give it to {}", NameOf(receiver)), {area.topLeft.x + 6, area.topLeft.y + 4}, QUEST_COLOR);
-      AddText(Small(), receiver == Person::Suri ? "To learn what Raiders say" : "To call one away from the rest",
-              {area.topLeft.x + 6, area.topLeft.y + 16}, TEXT_COLOR);
+      AddButton(*this,
+                {.area = area,
+                 .text = std::format("Give it to {}", NameOf(receiver)),
+                 .tint = QUEST_COLOR,
+                 .note = receiver == Person::Suri ? "To learn what Raiders say" : "To call one away from the rest",
+                 .noteTint = TEXT_COLOR,
+                 .isBelowMouse = area.Contains(_mousePixel)},
+                ROWS);
     }
   }
 
@@ -445,10 +447,14 @@ namespace Game
     }
     const bool isEnough = _state.storedParts.Has(wanted);
     const ScreenArea area = AreaToPay();
-    AddRow(area, isEnough && area.Contains(_mousePixel), false);
-    AddText(Large(), std::format("{} {}", isEnough ? "Give it to" : "Not enough for", NameOf(person)),
-            {area.topLeft.x + 6, area.topLeft.y + 4}, isEnough ? QUEST_COLOR : QUIET_TEXT_COLOR);
-    AddText(Small(), TextOf(wanted), {area.topLeft.x + 6, area.topLeft.y + 16}, isEnough ? TEXT_COLOR : QUIET_TEXT_COLOR);
+    AddButton(*this,
+              {.area = area,
+               .text = std::format("{} {}", isEnough ? "Give it to" : "Not enough for", NameOf(person)),
+               .tint = isEnough ? QUEST_COLOR : QUIET_TEXT_COLOR,
+               .note = TextOf(wanted),
+               .noteTint = isEnough ? TEXT_COLOR : QUIET_TEXT_COLOR,
+               .isBelowMouse = isEnough && area.Contains(_mousePixel)},
+              ROWS);
   }
 
   void StationView::AddRoomPicture(const Story& _story, const XMINT2& _mousePixel)
@@ -474,8 +480,8 @@ namespace Game
     if (m_room == Room::Hangar && CanFit(_story) && !HasMoreToSay())
     {
       const ScreenArea area = AreaOfFitting();
-      AddRow(area, area.Contains(_mousePixel), false);
-      AddTextCentered(Large(), "H: what is on the ship", area.topLeft.y + 5, QUEST_COLOR);
+      AddButton(*this, {.area = area, .text = "H: what is on the ship", .tint = QUEST_COLOR, .isBelowMouse = area.Contains(_mousePixel)},
+                ROWS);
     }
     if (m_room == Room::Hangar && _story.power == Power::BreakerAboard)
     {
@@ -483,7 +489,7 @@ namespace Game
       const ScreenArea area = AreaOfSwitchboard();
       AddCorners(area.Middle(), {area.size.x / 2, area.size.y / 2}, area.Contains(_mousePixel) ? QUEST_COLOR : TEXT_COLOR);
       const XMINT2 place{area.Middle().x - TextWidth(Large(), LABEL) / 2, area.topLeft.y - 15};
-      AddBar({place.x - 4, place.y - 3}, TextWidth(Large(), LABEL) + 8, 13, PANEL_COLOR);
+      AddPanel(*this, {{place.x - 4, place.y - 3}, {TextWidth(Large(), LABEL) + 8, 13}}, {.fill = PANEL_COLOR});
       AddText(Large(), LABEL, place, QUEST_COLOR);
     }
   }
@@ -492,9 +498,8 @@ namespace Game
   {
     constexpr std::int32_t HEIGHT = 56;
     constexpr std::int32_t MARGIN = 6;
-    AddBar({PICTURE.x, SPOKEN_TOP}, PICTURE_SIZE.x, HEIGHT, ROW_COLOR);
+    AddPanel(*this, {{PICTURE.x, SPOKEN_TOP}, {PICTURE_SIZE.x, HEIGHT}}, {.fill = ROW_COLOR});
     std::int32_t left = PICTURE.x + MARGIN;
-    std::int32_t top = SPOKEN_TOP + 5;
     const std::optional<Person> speaker = m_scene.empty() ? std::nullopt : m_scene.front().speaker;
     if (HasMoreToSay())
     {
@@ -506,18 +511,17 @@ namespace Game
               {left, SPOKEN_TOP + 4});
       left += PORTRAIT_PIXELS + MARGIN;
     }
-    for (const std::string_view line : WrapText(Large(), Text(), PICTURE.x + PICTURE_SIZE.x - MARGIN - left))
-    {
-      AddText(Large(), line, {left, top}, TEXT_COLOR);
-      top += LARGE_LINE_HEIGHT;
-    }
+    AddWrappedText(
+      *this, Large(), Text(),
+      {.topLeft = {left, SPOKEN_TOP + 5}, .widthPixels = PICTURE.x + PICTURE_SIZE.x - MARGIN - left, .lineHeightPixels = LARGE_LINE_HEIGHT},
+      TEXT_COLOR);
   }
 
   void StationView::AddNotebook(const Story& _story)
   {
     constexpr std::int32_t LINE_HEIGHT = 10; // Low enough for all seven.
     constexpr std::int32_t HEARD_LEFT = 320;
-    AddBar({LEFT, NOTEBOOK_TOP}, SCREEN_WIDTH - 2 * LEFT, SCREEN_HEIGHT - NOTEBOOK_TOP - 6, PANEL_COLOR);
+    AddPanel(*this, {{LEFT, NOTEBOOK_TOP}, {SCREEN_WIDTH - 2 * LEFT, SCREEN_HEIGHT - NOTEBOOK_TOP - 6}}, {.fill = PANEL_COLOR});
     constexpr std::string_view TITLE = "Suri's notebook";
     AddText(Small(), TITLE, {LEFT + 6, NOTEBOOK_TOP + 4}, QUIET_TEXT_COLOR);
     AddText(Large(), HasMoreToSay() ? std::string_view{} : QuestionOf(_story), {LEFT + 14 + TextWidth(Small(), TITLE), NOTEBOOK_TOP + 3},

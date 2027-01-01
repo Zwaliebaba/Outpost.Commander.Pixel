@@ -3,17 +3,19 @@
 #include "HangarView.h"
 
 #include "Abilities.h"
+#include "Controls.h"
 #include "SalvageTexts.h"
 
 #include <format>
 #include <string>
 #include <string_view>
 
+using namespace Neuron;
+
 namespace Game
 {
 
   using DirectX::XMINT2;
-  using Neuron::Tint;
 
   namespace
   {
@@ -24,52 +26,51 @@ namespace Game
     constexpr Tint FRAME_COLOR{50, 62, 100, 255};
     constexpr Tint DETAILS_FRAME_COLOR{120, 104, 50, 255};
     constexpr Tint BOX_COLOR{8, 10, 24, 255};
-    constexpr Tint SELECTED_COLOR{40, 52, 96, 255};
+    constexpr RowStyle FINDS{.litFill = {40, 52, 96, 255}};
     constexpr Tint MISSING_COLOR{84, 92, 124, 255};
 
-    struct Box
-    {
-      std::int32_t left;
-      std::int32_t top;
-      std::int32_t right;
-      std::int32_t bottom;
-    };
-    constexpr Box LIST{8, 28, 212, 330};
-    constexpr Box SHIP{220, 28, 424, 330};
-    constexpr Box DETAILS{432, 28, 632, 330};
+    constexpr ScreenArea LIST{{8, 28}, {204, 302}};
+    constexpr ScreenArea SHIP{{220, 28}, {204, 302}};
+    constexpr ScreenArea DETAILS{{432, 28}, {200, 302}};
     constexpr std::int32_t INSET = 8;
     constexpr std::int32_t LINE_HEIGHT = 11;
 
     /// One line of the list: the name of a place, or a find.
-    struct Row
+    struct Line
     {
-      std::int32_t top = 0;
+      ScreenArea area;
       FitPlace place = FitPlace::Nose;
       std::optional<FindKind> kind{}; // Nothing for the name of a place.
     };
 
-    std::vector<Row> RowsOfList()
+    std::vector<Line> LinesOfList()
     {
       constexpr std::int32_t HEAD_HEIGHT = 15;
       constexpr std::int32_t ROW_HEIGHT = 14;
-      std::vector<Row> rows;
-      std::int32_t y = LIST.top + INSET;
-      for (std::size_t place = 0; place < FIT_PLACE_COUNT; ++place)
+      constexpr std::int32_t ABOVE_TEXT = 4;
+      std::vector<Line> lines;
+      std::int32_t y = LIST.topLeft.y + INSET;
+      const auto add = [&](std::int32_t _height, FitPlace _place, std::optional<FindKind> _kind)
       {
-        rows.push_back({.top = y, .place = static_cast<FitPlace>(place)});
-        y += HEAD_HEIGHT;
-        for (std::size_t i = 0; i < FIND_COUNT; ++i)
+        lines.push_back(
+          {.area = {{LIST.topLeft.x + 2, y - ABOVE_TEXT}, {LIST.size.x - 4, ROW_HEIGHT - 1}}, .place = _place, .kind = _kind});
+        y += _height;
+      };
+      for (std::size_t i = 0; i < FIT_PLACE_COUNT; ++i)
+      {
+        const auto place = static_cast<FitPlace>(i);
+        add(HEAD_HEIGHT, place, std::nullopt);
+        for (std::size_t find = 0; find < FIND_COUNT; ++find)
         {
-          const auto kind = static_cast<FindKind>(i);
-          if (FitPlaceOf(kind) == static_cast<FitPlace>(place))
+          const auto kind = static_cast<FindKind>(find);
+          if (FitPlaceOf(kind) == place)
           {
-            rows.push_back({.top = y, .place = FitPlaceOf(kind), .kind = kind});
-            y += ROW_HEIGHT;
+            add(ROW_HEIGHT, place, kind);
           }
         }
         y += ROW_HEIGHT;
       }
-      return rows;
+      return lines;
     }
 
     FindState StateOf(const BattleSnapshot& _state, FindKind _kind) noexcept
@@ -99,25 +100,6 @@ namespace Game
       std::string text(_text);
       text.front() = static_cast<char>(std::toupper(static_cast<unsigned char>(text.front())));
       return text;
-    }
-
-    void AddBox(Canvas& _canvas, const Box& _box, Tint _frame)
-    {
-      _canvas.AddBar({_box.left, _box.top}, _box.right - _box.left, _box.bottom - _box.top, _frame);
-      _canvas.AddBar({_box.left + 1, _box.top + 1}, _box.right - _box.left - 2, _box.bottom - _box.top - 2, BOX_COLOR);
-    }
-
-    /// Returns the height below it.
-    std::int32_t AddWrapped(Canvas& _canvas, const Alphabet& _alphabet, std::string_view _text, const XMINT2& _topLeft, std::int32_t _width,
-                            Tint _tint)
-    {
-      std::int32_t y = _topLeft.y;
-      for (const std::string_view line : WrapText(_alphabet, _text, _width))
-      {
-        _canvas.AddText(_alphabet, line, {_topLeft.x, y}, _tint);
-        y += LINE_HEIGHT;
-      }
-      return y;
     }
 
     /// The ship as it would be after the change.
@@ -179,23 +161,19 @@ namespace Game
     bool confirms = _input.confirms;
     if (_input.clickPixel.has_value())
     {
-      constexpr std::int32_t ABOVE = 3;
-      constexpr std::int32_t BELOW = 11;
-      const XMINT2& pixel = *_input.clickPixel;
-      for (const Row& row : RowsOfList())
+      for (const Line& line : LinesOfList())
       {
-        const bool isHere = pixel.x > LIST.left && pixel.x < LIST.right && pixel.y >= row.top - ABOVE && pixel.y < row.top + BELOW;
-        if (isHere && row.kind.has_value() && IsOwned(_state, *row.kind))
+        if (line.kind.has_value() && IsOwned(_state, *line.kind) && line.area.Contains(*_input.clickPixel))
         {
-          confirms = confirms || m_selected == row.kind; // The second click on the same one.
-          m_selected = row.kind;
+          confirms = confirms || m_selected == line.kind; // The second click on the same one.
+          m_selected = line.kind;
         }
       }
     }
     return confirms ? static_cast<std::uint8_t>(*m_selected) : NO_FIND;
   }
 
-  void HangarView::Draw(Canvas& _canvas, const BattleSnapshot& _state) const
+  void HangarView::Draw(GameCanvas& _canvas, const BattleSnapshot& _state) const
   {
     constexpr std::int32_t CELL = 16;
     constexpr std::int32_t BAR_HEIGHT = 20;
@@ -227,48 +205,47 @@ namespace Game
     }
   }
 
-  void HangarView::DrawList(Canvas& _canvas, const BattleSnapshot& _state) const
+  void HangarView::DrawList(GameCanvas& _canvas, const BattleSnapshot& _state) const
   {
-    constexpr std::int32_t INDENT = 24;
-    AddBox(_canvas, LIST, FRAME_COLOR);
-    for (const Row& row : RowsOfList())
+    AddPanel(_canvas, LIST, {.fill = BOX_COLOR, .frame = FRAME_COLOR});
+    for (const Line& line : LinesOfList())
     {
-      if (!row.kind.has_value())
+      if (!line.kind.has_value())
       {
-        _canvas.AddText(_canvas.Large(), Capitalized(NameOf(row.place)), {LIST.left + INSET, row.top}, QUEST_COLOR);
+        _canvas.AddText(_canvas.Large(), Capitalized(NameOf(line.place)), {LIST.topLeft.x + INSET, line.area.topLeft.y + 4}, QUEST_COLOR);
         continue;
       }
-      if (m_selected == row.kind)
-      {
-        _canvas.AddBar({LIST.left + 2, row.top - 3}, LIST.right - LIST.left - 4, 13, SELECTED_COLOR);
-      }
-      const bool isOwned = IsOwned(_state, *row.kind);
-      const bool isFitted = StateOf(_state, *row.kind) == FindState::Fitted;
+      const bool isOwned = IsOwned(_state, *line.kind);
+      const bool isFitted = StateOf(_state, *line.kind) == FindState::Fitted;
       const Tint quiet = isOwned ? TEXT_COLOR : MISSING_COLOR;
-      _canvas.AddText(_canvas.Small(), isOwned ? TextOf(*row.kind).name : "Not found yet", {INDENT, row.top},
-                      isFitted ? HULL_COLOR : quiet);
-      if (isOwned)
-      {
-        _canvas.AddTextRight(_canvas.Small(), isFitted ? "on the ship" : "in storage", {LIST.right - INSET, row.top},
-                             isFitted ? HULL_COLOR : QUIET_TEXT_COLOR);
-      }
+      const std::string_view where = isFitted ? "on the ship" : "in storage";
+      AddRow(_canvas, _canvas.Small(),
+             {.area = line.area,
+              .text = isOwned ? TextOf(*line.kind).name : "Not found yet",
+              .tint = isFitted ? HULL_COLOR : quiet,
+              .note = isOwned ? where : std::string_view{},
+              .noteTint = isFitted ? HULL_COLOR : QUIET_TEXT_COLOR,
+              .isChosen = m_selected == line.kind,
+              .textInset = 14,
+              .noteInset = 6},
+             FINDS);
     }
-    _canvas.AddText(_canvas.Small(), "In storage nothing can be lost.", {LIST.left + INSET, LIST.bottom - 16}, QUIET_TEXT_COLOR);
+    _canvas.AddText(_canvas.Small(), "In storage nothing can be lost.", {LIST.topLeft.x + INSET, LIST.Bottom() - 16}, QUIET_TEXT_COLOR);
   }
 
-  void HangarView::DrawShip(Canvas& _canvas, const BattleSnapshot& _state) const
+  void HangarView::DrawShip(GameCanvas& _canvas, const BattleSnapshot& _state) const
   {
     constexpr std::int32_t COLUMN = 66;
     constexpr std::int32_t MARGIN = 10;
     constexpr float TURNS_PER_SECOND = 1.6F; // From one picture to the next.
     constexpr std::int32_t SCALE = 2;
     constexpr std::int32_t MIDDLE_Y = 142;
-    AddBox(_canvas, SHIP, FRAME_COLOR);
+    AddPanel(_canvas, SHIP, {.fill = BOX_COLOR, .frame = FRAME_COLOR});
     // It turns, or nobody would see what is on the stern.
     const auto facing = static_cast<std::uint32_t>(m_openSeconds * TURNS_PER_SECOND + 2.0F) % static_cast<std::uint32_t>(FACING_COUNT);
     const XMINT2& size = _canvas.PictureSize(TextureId::Wren);
-    const XMINT2 topLeft{(SHIP.left + SHIP.right) / 2 - size.x * SCALE / 2, MIDDLE_Y - size.y * SCALE / 2};
-    const Neuron::SpriteRect whole{0, 0, size.x, size.y};
+    const XMINT2 topLeft{SHIP.Middle().x - size.x * SCALE / 2, MIDDLE_Y - size.y * SCALE / 2};
+    const SpriteRect whole{0, 0, size.x, size.y};
     _canvas.AddPart(TextureId::Wren, facing, whole, topLeft, SCALE);
     for (std::size_t i = 0; i < FIND_COUNT; ++i)
     {
@@ -281,15 +258,15 @@ namespace Game
     {
       const auto place = static_cast<FitPlace>(i);
       const std::optional<FindKind> kind = _state.ship.fitted.At(place);
-      const std::int32_t x = SHIP.left + MARGIN + i * COLUMN;
-      _canvas.AddText(_canvas.Small(), Capitalized(NameOf(place)), {x, SHIP.top + MARGIN}, QUEST_COLOR);
-      _canvas.AddText(_canvas.Small(), kind.has_value() ? TextOf(*kind).name : "Empty", {x, SHIP.top + 2 * MARGIN},
+      const std::int32_t x = SHIP.topLeft.x + MARGIN + i * COLUMN;
+      _canvas.AddText(_canvas.Small(), Capitalized(NameOf(place)), {x, SHIP.topLeft.y + MARGIN}, QUEST_COLOR);
+      _canvas.AddText(_canvas.Small(), kind.has_value() ? TextOf(*kind).name : "Empty", {x, SHIP.topLeft.y + 2 * MARGIN},
                       kind.has_value() ? TEXT_COLOR : MISSING_COLOR);
     }
     DrawNumbers(_canvas, _state);
   }
 
-  void HangarView::DrawNumbers(Canvas& _canvas, const BattleSnapshot& _state) const
+  void HangarView::DrawNumbers(GameCanvas& _canvas, const BattleSnapshot& _state) const
   {
     struct Number
     {
@@ -307,13 +284,13 @@ namespace Game
       {"Cannon reaches", [](const CombatShip& _ship) { return ReachUnits(_ship, Ability::Cannon); }, 0},
     }};
     constexpr std::int32_t ROW_HEIGHT = 12;
-    constexpr std::int32_t NOW_RIGHT = SHIP.right - 54;
-    constexpr std::int32_t THEN_RIGHT = SHIP.right - 10;
+    constexpr std::int32_t NOW_RIGHT = SHIP.Right() - 54;
+    constexpr std::int32_t THEN_RIGHT = SHIP.Right() - 10;
     constexpr float SAME = 0.05F;
     CombatShip now = _state.ship;
     now.isOverheated = false;
     const std::optional<CombatShip> then = m_selected.has_value() ? std::optional{Changed(now, *m_selected)} : std::nullopt;
-    std::int32_t y = SHIP.bottom - 10 - (static_cast<std::int32_t>(NUMBERS.size()) + 1) * ROW_HEIGHT;
+    std::int32_t y = SHIP.Bottom() - 10 - (static_cast<std::int32_t>(NUMBERS.size()) + 1) * ROW_HEIGHT;
     _canvas.AddTextRight(_canvas.Small(), "now", {NOW_RIGHT, y}, QUIET_TEXT_COLOR);
     if (then.has_value())
     {
@@ -323,7 +300,7 @@ namespace Game
     {
       y += ROW_HEIGHT;
       const float before = number.valueOf(now);
-      _canvas.AddText(_canvas.Small(), number.name, {SHIP.left + 10, y}, QUIET_TEXT_COLOR);
+      _canvas.AddText(_canvas.Small(), number.name, {SHIP.topLeft.x + 10, y}, QUIET_TEXT_COLOR);
       _canvas.AddTextRight(_canvas.Small(), std::format("{:.{}f}", before, number.digits), {NOW_RIGHT, y}, TEXT_COLOR);
       if (!then.has_value())
       {
@@ -336,18 +313,18 @@ namespace Game
     }
   }
 
-  void HangarView::DrawDetails(Canvas& _canvas, const BattleSnapshot& _state) const
+  void HangarView::DrawDetails(GameCanvas& _canvas, const BattleSnapshot& _state) const
   {
-    constexpr std::int32_t LEFT = DETAILS.left + INSET;
-    constexpr std::int32_t RIGHT = DETAILS.right - INSET;
+    constexpr std::int32_t LEFT = DETAILS.topLeft.x + INSET;
+    constexpr std::int32_t RIGHT = DETAILS.Right() - INSET;
     constexpr std::int32_t WIDTH = RIGHT - LEFT;
-    AddBox(_canvas, DETAILS, DETAILS_FRAME_COLOR);
-    std::int32_t y = DETAILS.top + INSET;
+    AddPanel(_canvas, DETAILS, {.fill = BOX_COLOR, .frame = DETAILS_FRAME_COLOR});
+    std::int32_t y = DETAILS.topLeft.y + INSET;
     if (!m_selected.has_value())
     {
       _canvas.AddText(_canvas.Large(), "Empty shelves", {LEFT, y}, QUEST_COLOR);
-      AddWrapped(_canvas, _canvas.Small(), "Whatever you bring home is kept here. Then you choose what goes on the ship.", {LEFT, y + 20},
-                 WIDTH, TEXT_COLOR);
+      AddWrappedText(_canvas, _canvas.Small(), "Whatever you bring home is kept here. Then you choose what goes on the ship.",
+                     {{LEFT, y + 20}, WIDTH, LINE_HEIGHT}, TEXT_COLOR);
       return;
     }
     const FindText& text = TextOf(*m_selected);
@@ -365,7 +342,7 @@ namespace Game
                              Part{"Good for", text.goodFor, QUIET_TEXT_COLOR}, Part{"Bad for", text.badFor, QUIET_TEXT_COLOR}})
     {
       _canvas.AddText(_canvas.Small(), part.head, {LEFT, y}, part.tint);
-      y = AddWrapped(_canvas, _canvas.Small(), part.text, {LEFT, y + LINE_HEIGHT}, WIDTH, TEXT_COLOR) + 7;
+      y = AddWrappedText(_canvas, _canvas.Small(), part.text, {{LEFT, y + LINE_HEIGHT}, WIDTH, LINE_HEIGHT}, TEXT_COLOR) + 7;
     }
     const std::optional<FindKind> before = _state.ship.fitted.At(place);
     if (before.has_value() && before != m_selected)
@@ -377,12 +354,12 @@ namespace Game
 
     // Ines, the first in the sheet of the crew.
     constexpr std::int32_t FACE = 48;
-    constexpr std::int32_t FACE_TOP = DETAILS.bottom - INSET - FACE;
+    constexpr std::int32_t FACE_TOP = DETAILS.Bottom() - INSET - FACE;
     constexpr std::int32_t WORDS_LEFT = LEFT + FACE + 8;
     _canvas.AddBar({LEFT - 1, FACE_TOP - 1}, FACE + 2, FACE + 2, FRAME_COLOR);
     _canvas.AddPart(TextureId::CrewPortraits, 0, {0, 0, FACE, FACE}, {LEFT, FACE_TOP});
     _canvas.AddText(_canvas.Large(), "Ines", {WORDS_LEFT, FACE_TOP}, HULL_COLOR);
-    AddWrapped(_canvas, _canvas.Small(), text.advice, {WORDS_LEFT, FACE_TOP + 14}, RIGHT - WORDS_LEFT, TEXT_COLOR);
+    AddWrappedText(_canvas, _canvas.Small(), text.advice, {{WORDS_LEFT, FACE_TOP + 14}, RIGHT - WORDS_LEFT, LINE_HEIGHT}, TEXT_COLOR);
   }
 
 } // namespace Game
