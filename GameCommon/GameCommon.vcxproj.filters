@@ -1,22 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <Filter Include="Precompiled header">
-      <UniqueIdentifier>{9C8240F0-BA83-5E4A-AED3-DB5BDB8487DE}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Flight">
       <UniqueIdentifier>{18F63B00-821D-5306-9BE1-92D911C85CAB}</UniqueIdentifier>
     </Filter>
     <Filter Include="Messages">
       <UniqueIdentifier>{07111CA5-16CE-5B4B-975E-15B6F1D3CF19}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Project Files">
+      <UniqueIdentifier>{9C8240F0-BA83-5E4A-AED3-DB5BDB8487DE}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="pch.h">
-      <Filter>Precompiled header</Filter>
+      <Filter>Project Files</Filter>
     </ClInclude>
     <ClCompile Include="pch.cpp">
-      <Filter>Precompiled header</Filter>
+      <Filter>Project Files</Filter>
     </ClCompile>
     <ClInclude Include="FlightModel.h">
       <Filter>Flight</Filter>
@@ -97,5 +97,10 @@
     <ClCompile Include="Story.cpp">
       <Filter>Flight</Filter>
     </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="packages.config">
+      <Filter>Project Files</Filter>
+    </None>
   </ItemGroup>
 </Project>

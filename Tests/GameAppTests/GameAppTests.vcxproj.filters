@@ -4,25 +4,25 @@
     <Filter Include="Audio">
       <UniqueIdentifier>{864DACFA-A5A9-52A6-918D-1BF92BD7543D}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Precompiled header">
-      <UniqueIdentifier>{CC2855F4-2498-5C04-96A2-6A002E351859}</UniqueIdentifier>
-    </Filter>
     <Filter Include="View">
       <UniqueIdentifier>{277F6895-14A2-5897-B916-710111717263}</UniqueIdentifier>
     </Filter>
     <Filter Include="Assets">
       <UniqueIdentifier>{A342FE8E-2BCE-502D-A3A4-4FF5C7AD6856}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Project Files">
+      <UniqueIdentifier>{CC2855F4-2498-5C04-96A2-6A002E351859}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="pch.h">
-      <Filter>Precompiled header</Filter>
+      <Filter>Project Files</Filter>
     </ClInclude>
     <ClInclude Include="TestTextures.h">
       <Filter>View</Filter>
     </ClInclude>
     <ClCompile Include="pch.cpp">
-      <Filter>Precompiled header</Filter>
+      <Filter>Project Files</Filter>
     </ClCompile>
     <ClCompile Include="AbilityTextsTests.cpp">
       <Filter>View</Filter>
@@ -250,5 +250,10 @@
     <ClCompile Include="BattleSoundsTests.cpp">
       <Filter>Audio</Filter>
     </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="packages.config">
+      <Filter>Project Files</Filter>
+    </None>
   </ItemGroup>
 </Project>

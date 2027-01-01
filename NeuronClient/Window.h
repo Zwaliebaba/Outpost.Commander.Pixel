@@ -5,7 +5,6 @@
 #include <DirectXMath.h>
 
 #include <array>
-#include <cstdint>
 
 namespace Neuron
 {

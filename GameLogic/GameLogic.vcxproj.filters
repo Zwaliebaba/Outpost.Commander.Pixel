@@ -1,22 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <Filter Include="Precompiled header">
-      <UniqueIdentifier>{DA1FA8E0-4245-5625-A33D-1C31CF0CFBD3}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Battle">
       <UniqueIdentifier>{7BBBF170-622D-5FC0-9041-F06FEBA9B59B}</UniqueIdentifier>
     </Filter>
     <Filter Include="Server">
       <UniqueIdentifier>{20395639-B8DD-557A-BD9B-2A7633146594}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Project Files">
+      <UniqueIdentifier>{DA1FA8E0-4245-5625-A33D-1C31CF0CFBD3}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="pch.h">
-      <Filter>Precompiled header</Filter>
+      <Filter>Project Files</Filter>
     </ClInclude>
     <ClCompile Include="pch.cpp">
-      <Filter>Precompiled header</Filter>
+      <Filter>Project Files</Filter>
     </ClCompile>
     <ClInclude Include="Battle.h">
       <Filter>Battle</Filter>
@@ -62,5 +62,10 @@
     <ClCompile Include="BattleServer.cpp">
       <Filter>Server</Filter>
     </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="packages.config">
+      <Filter>Project Files</Filter>
+    </None>
   </ItemGroup>
 </Project>

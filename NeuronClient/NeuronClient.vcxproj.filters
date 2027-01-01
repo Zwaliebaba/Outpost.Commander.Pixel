@@ -4,9 +4,6 @@
     <Filter Include="Audio">
       <UniqueIdentifier>{FB5B496F-E674-59A4-9928-3DBF3FCB72DB}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Precompiled header">
-      <UniqueIdentifier>{FA3CA53F-E926-5678-9A2D-66B946946F83}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Rendering">
       <UniqueIdentifier>{64B85791-FEFF-5597-AB77-4B8F11B14348}</UniqueIdentifier>
     </Filter>
@@ -24,12 +21,6 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="pch.h">
-      <Filter>Precompiled header</Filter>
-    </ClInclude>
-    <ClCompile Include="pch.cpp">
-      <Filter>Precompiled header</Filter>
-    </ClCompile>
     <ClInclude Include="GraphicsDevice.h">
       <Filter>Rendering</Filter>
     </ClInclude>
@@ -93,6 +84,9 @@
     <FXCompile Include="Shader\PresentPS.hlsl">
       <Filter>Shader</Filter>
     </FXCompile>
+    <ClInclude Include="pch.h">
+      <Filter>Project Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config">
@@ -123,6 +117,11 @@
     </ClCompile>
     <ClCompile Include="SoundEngine.cpp">
       <Filter>Audio</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="pch.cpp">
+      <Filter>Project Files</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

@@ -4,9 +4,6 @@
     <Filter Include="Audio">
       <UniqueIdentifier>{36E30098-3BD4-534A-A797-42DE8939D102}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Precompiled header">
-      <UniqueIdentifier>{356B0CB4-164C-53C1-A922-E36CFA5F64CC}</UniqueIdentifier>
-    </Filter>
     <Filter Include="View">
       <UniqueIdentifier>{1DB32158-3A71-5C4C-A5F2-9748FB5B145B}</UniqueIdentifier>
     </Filter>
@@ -18,12 +15,6 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="pch.h">
-      <Filter>Precompiled header</Filter>
-    </ClInclude>
-    <ClCompile Include="pch.cpp">
-      <Filter>Precompiled header</Filter>
-    </ClCompile>
     <ClInclude Include="BattleView.h">
       <Filter>View</Filter>
     </ClInclude>
@@ -102,6 +93,9 @@
     <ClCompile Include="GameTextures.cpp">
       <Filter>View</Filter>
     </ClCompile>
+    <ClInclude Include="pch.h">
+      <Filter>Project Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config">
@@ -152,6 +146,11 @@
     </ClCompile>
     <ClCompile Include="StoryRecord.cpp">
       <Filter>View</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="pch.cpp">
+      <Filter>Project Files</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

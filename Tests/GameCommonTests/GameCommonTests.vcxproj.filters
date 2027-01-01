@@ -1,22 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <Filter Include="Precompiled header">
-      <UniqueIdentifier>{40118DAF-2193-5947-A3C6-1AEB4B0CC567}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Flight">
       <UniqueIdentifier>{FAA3E99A-2BC9-51E8-AD4C-8226DD67DFFC}</UniqueIdentifier>
     </Filter>
     <Filter Include="Messages">
       <UniqueIdentifier>{432EAA53-2F58-585F-A4A3-0C1EEA950516}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Project Files">
+      <UniqueIdentifier>{40118DAF-2193-5947-A3C6-1AEB4B0CC567}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="pch.h">
-      <Filter>Precompiled header</Filter>
+      <Filter>Project Files</Filter>
     </ClInclude>
     <ClCompile Include="pch.cpp">
-      <Filter>Precompiled header</Filter>
+      <Filter>Project Files</Filter>
     </ClCompile>
     <ClCompile Include="FlightModelTests.cpp">
       <Filter>Flight</Filter>
@@ -41,5 +41,10 @@
     <ClCompile Include="BattleWireTests.cpp">
       <Filter>Messages</Filter>
     </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="packages.config">
+      <Filter>Project Files</Filter>
+    </None>
   </ItemGroup>
 </Project>

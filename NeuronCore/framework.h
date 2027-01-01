@@ -1,10 +1,24 @@
 #pragma once
 
-// The one owner of the Windows macro family (AGENTS.md §4). Whoever needs <windows.h> includes this file.
-#define WIN32_LEAN_AND_MEAN
+// Use the C++ standard templated min/max
 #define NOMINMAX
+
+// DirectX apps don't need GDI
+#define NODRAWTEXT
+// #define NOGDI
+#define NOBITMAP
+
+// Include <mcx.h> if you need this
 #define NOMCX
+
+// Include <winsvc.h> if you need this
 #define NOSERVICE
+
+// WinHelp is deprecated
 #define NOHELP
+
+#if !defined WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
 
 #include <windows.h>

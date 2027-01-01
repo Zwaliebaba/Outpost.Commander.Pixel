@@ -4,9 +4,6 @@
     <Filter Include="Files">
       <UniqueIdentifier>{87248FD2-D430-56E4-A021-BFAE1459F169}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Precompiled header">
-      <UniqueIdentifier>{4CD668A4-204F-55DE-ABA1-9B71C61342A1}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Random numbers">
       <UniqueIdentifier>{B176A7D9-8D70-5BC0-AE44-5098F304DBCD}</UniqueIdentifier>
     </Filter>
@@ -18,21 +15,18 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="pch.h">
-      <Filter>Precompiled header</Filter>
-    </ClInclude>
-    <ClCompile Include="pch.cpp">
-      <Filter>Precompiled header</Filter>
-    </ClCompile>
-    <ClInclude Include="framework.h">
-      <Filter>Precompiled header</Filter>
-    </ClInclude>
     <ClInclude Include="RandomSequence.h">
       <Filter>Random numbers</Filter>
     </ClInclude>
     <ClCompile Include="RandomSequence.cpp">
       <Filter>Random numbers</Filter>
     </ClCompile>
+    <ClInclude Include="pch.h">
+      <Filter>Project Files</Filter>
+    </ClInclude>
+    <ClInclude Include="framework.h">
+      <Filter>Project Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config">
@@ -77,6 +71,11 @@
     </ClCompile>
     <ClCompile Include="Json.cpp">
       <Filter>Files</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="pch.cpp">
+      <Filter>Project Files</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

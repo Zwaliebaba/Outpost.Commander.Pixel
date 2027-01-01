@@ -4,9 +4,6 @@
     <Filter Include="Files">
       <UniqueIdentifier>{8B321247-C5F8-54BE-9211-5EA3A5701088}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Precompiled header">
-      <UniqueIdentifier>{975EB747-FED8-5492-8003-BDEA6AD5CA99}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Random numbers">
       <UniqueIdentifier>{04F2E62C-22D3-563A-A793-D04A97EEC717}</UniqueIdentifier>
     </Filter>
@@ -18,12 +15,6 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="pch.h">
-      <Filter>Precompiled header</Filter>
-    </ClInclude>
-    <ClCompile Include="pch.cpp">
-      <Filter>Precompiled header</Filter>
-    </ClCompile>
     <ClCompile Include="RandomSequenceTests.cpp">
       <Filter>Random numbers</Filter>
     </ClCompile>
@@ -40,10 +31,18 @@
     <ClCompile Include="LinkTests.cpp">
       <Filter>Network</Filter>
     </ClCompile>
+    <ClCompile Include="pch.cpp">
+      <Filter>Project Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="JsonTests.cpp">
       <Filter>Files</Filter>
     </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="pch.h">
+      <Filter>Project Files</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>
