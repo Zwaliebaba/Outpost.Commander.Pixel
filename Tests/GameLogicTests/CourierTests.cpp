@@ -78,7 +78,8 @@ namespace GameLogicTests
       void Hold(float _seconds, bool _isHolding = true)
       {
         const BattleCommand command{.input = {}, .aimPosition = {}, .work = _isHolding};
-        for (float seconds = 0.0F; seconds < _seconds; seconds += TICK_SECONDS)
+        const auto count = static_cast<std::uint32_t>(std::lround(_seconds / TICK_SECONDS));
+        for (std::uint32_t i = 0; i < count; ++i)
         {
           run.Step(ship, command, false, true);
           run.StepCourier(ship, {});
