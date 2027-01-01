@@ -2,6 +2,8 @@
 
 #include "Parts.h"
 
+#include <functional>
+
 namespace Game
 {
 
