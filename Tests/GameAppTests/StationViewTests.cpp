@@ -226,8 +226,8 @@ public:
     const std::optional<Game::Story> story =
       Game::ReadStoryText("{\"version\": 2, \"power\": 3, \"caller\": 3, \"lineCount\": 2, \"words\": 48, \"askedInes\": 16, "
                           "\"askedRenn\": 0, \"askedSuri\": 32, \"askedMarrow\": 0}");
-    Assert::IsTrue(story.has_value() && story->caller == Game::CallerState::WithSuri && !story->isCallerShared && story->lineCount == 2);
-    Game::Story shared = *story;
+    Game::Story shared = story.value_or(Game::Story{});
+    Assert::IsTrue(shared.caller == Game::CallerState::WithSuri && !shared.isCallerShared && shared.lineCount == 2);
     shared.Learn(Game::Word::Coils);
     shared.Ask(Game::Person::Ines, Game::Word::Coils);
     shared.isCallerShared = true;

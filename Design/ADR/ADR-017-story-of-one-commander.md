@@ -19,9 +19,10 @@ The station, the people and the words need something that remembers what a comma
 - **With an outpost, a won round goes on.** `IsPlaying` says so in one place. Without that, whoever destroys the last Raider could never bring the caller home.
 
 - **The breaker is a step of `Power`, not a thing of its own** (1 January 2027). The station goes from dark to emergency light, to a breaker on board, to all lamps, and never back. So no state exists in which the breaker is lost or there twice, and its place is a constant that no snapshot carries. The file has version 2. Version 1 is still read: whoever had started the generator has all lamps.
+- **Who wants what follows from the story** (1 January 2027). `WantOf` says which parts somebody would like, from the words that are known and asked, so no list of errands exists that could disagree with it. `StoryAction::Pay` names only the person, and the server takes the price. The file has version 3, and 1 and 2 are still read.
 
 ## Consequences
 
-- A word is a bit in a byte, so there is room for eight, and six are used. Question 2 of the story needs a wider field, a third version of the file, and a reader that takes the old ones.
+- A word is a bit in a byte, so there is room for eight, and all are used. Question 2 of the story needs a wider field, a fourth version of the file, and a reader that takes the old ones.
 - A changed file is a story that was not played. It gives nobody an advantage over somebody else.
 - `Tools/BakeRooms.py` and `GameApp/StationView.cpp` both know where things such as the beds and the switchboard stand in the picture. Whoever moves one has to move the other.

@@ -1,6 +1,6 @@
 # The station and the first evening
 
-Status: 1 January 2027. **Decided:** the station is a safe home, outpost and crew are screens you click through, part 1 is being built, and the station needs a breaker from a wreck before its lamps come on. **Built:** the first evening, which is question 1 of [part 1](12-Part-1.md). That it starts there, and how everything below works, is our choice until Stefan has played it. **Proposed:** what opens the shut doors, and everything under *Not built yet*. Spoilers for question 1. How it is made is in [ADR-017](ADR/ADR-017-story-of-one-commander.md).
+Status: 1 January 2027. **Decided:** the station is a safe home, outpost and crew are screens you click through, part 1 is being built, and the station needs a breaker from a wreck before its lamps come on. **Built:** the first evening, which is question 1 of [part 1](12-Part-1.md), and the [first errand](#the-first-errand). That it starts there, and how everything below works, is our choice until Stefan has played it. **Proposed:** what opens the shut doors, and everything under *Not built yet*. Spoilers for question 1. How it is made is in [ADR-017](ADR/ADR-017-story-of-one-commander.md).
 
 ![The hangar with all lamps on](Images/first-evening-station.png)
 
@@ -47,7 +47,7 @@ Stefan's idea: the station should ask for some work before it runs. It gives you
 
 ### The words
 
-Six words and four people make 24 answers. Two examples of how they differ:
+The first evening has six words, and four people make 24 answers of them. Two examples of how they differ:
 
 | | Ines | Renn | Suri | Marrow |
 |---|---|---|---|---|
@@ -73,7 +73,25 @@ There are six lines: the one she plays at home, and five that you listen for. Ea
 
 This is the first thing in the game where you want a Raider near you and do not want to fight it. If that is exciting, it carries the rest of part 1.
 
-*Proposed:* whoever did not get this caller can have the next one.
+Whoever did not get it can have it too, once Ines has what she needs for it. That is the first errand.
+
+## The first errand
+
+**Raiders leave small parts,** and two people want them. Nobody hands you an errand and no marker appears. You have a coil, you ask about it, and somebody tells you what they would do with one.
+
+![Marrow has what was missing, and the still runs](Images/errand-still.png)
+
+| | Wants | What you get |
+|---|---|---|
+| **Ines** | 2 coils, 1 lens | A line between Suri and Renn. Both have the caller from then on |
+| **Marrow** | 2 coils, 1 servo | The still behind his crates runs *again*. He knows cargo, so the window of a selected Raider says what it carries |
+
+- **The first Lurker leaves 2 coils, the Ram after it a servo, and the last Ram a servo and a lens.** No dice. So nobody can be served after the first Raider, a whole round is enough for one of the two, and the second round for the other. Whom you help first is up to you.
+- **The coils are a word like the others.** You can ask all four about them from the moment that you have one. What the two want stands in Suri's notebook, in yellow, and in the locker on I.
+- **The still is the eighth word.** The pipe it hangs on was soldered long before you came. It repeats what the light switch already says about Marrow, and adds nothing new to the plot.
+- **Ines offers her line also before anybody has the caller.** Her wish counts once it is given away.
+
+How the parts and the locker work is in [20-Items-and-Trade.md](20-Items-and-Trade.md#what-is-built).
 
 ## The rules
 
@@ -96,6 +114,8 @@ A simulated beginner played the whole evening twenty times. That player reacts a
 | Attacked before a find was taken | 0 of 20 |
 | Texts that do not fit on the screen | 0 of all of them |
 
+Eight of these beginners then went on until Ines and Marrow both had what they wanted. All eight did, in about 4.5 minutes from the dark station, with one whole round won and at most one ship lost. The first of the two was served after 2.5 to 4 minutes.
+
 After that the game itself was played with real key presses, from the dark station to the second line that Suri writes down, and again from the dark station to the light with the breaker. **What that does not say** is whether anybody wants to read 24 answers. Only a person can tell.
 
 ## Weak points
@@ -105,6 +125,8 @@ After that the game itself was played with real key presses, from the dark stati
 3. **Nearly all answers are there at once.** The breaker puts one word before the trip and three after it. From then on you are still emptying a list. Fewer answers that react to what you asked before would be better than more of them.
 4. **Suri is the richer choice.** Her part grows for five more lines. Renn's is done after one press, and it helps most against groups, which are not there before question 2.
 5. **The caller costs nothing.** Nobody misses it, and it takes no room.
+6. **The errand lasts two rounds, and then parts are good for nothing.** They pile up at home until there is a workshop.
+7. **It asks for what you do anyway.** You destroy Raiders and press F. Only whom you serve first is a choice, and both get it in the end.
 
 ## What to look at while playing
 
@@ -115,9 +137,12 @@ After that the game itself was played with real key presses, from the dark stati
 - Whom do you give the caller, and why?
 - Do you lie still beside a Raider a second time, when nothing asks you to?
 - Do you want to know what the first line says?
+- Do you look at what a Raider left, or only press F?
+- Did you ask about the coils by yourself? Whom did you give the first ones, and did you think about it?
+- Do you notice that Marrow's still runs *again*?
 
 ## Not built yet
 
-Walking through the station, a second caller, friends in your station, sounds for the station and the caller, choosing your name and portrait, and questions 2 to 5.
+Walking through the station, friends in your station, sounds for the station and the caller, choosing your name and portrait, and questions 2 to 5.
 
-A seventh and eighth word still fit in what the game stores. Question 2 brings more, and needs a wider field and a new version of the file ([ADR-017](ADR/ADR-017-story-of-one-commander.md)).
+All eight words that fit in what the game stores are used. Question 2 brings more, and needs a wider field and a new version of the file ([ADR-017](ADR/ADR-017-story-of-one-commander.md)).

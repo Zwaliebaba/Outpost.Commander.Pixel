@@ -27,18 +27,19 @@ What there is to play now:
 | C | Look closer at the selected Raider |
 | 1 | Attack on or off |
 | 2, 3, 4, E | Lance, Burner, Vent, Jam |
-| F, held | Brakes the ship and works: takes the find or the caller in reach, or goes into the station at home |
+| F, held | Brakes the ship and works: takes the find, the caller or the parts in reach, or goes into the station at home |
 | G | Drops the find that was taken last |
-| T | Renn calls the selected Raider, if he has the caller |
+| T | Renn calls the selected Raider, if he has the caller, or Ines laid her line |
 | K | What the crew has learned. K or Esc closes it. The fight goes on behind it |
+| I | The locker: what is in it, what is at home, and who wants something of it. I or Esc closes it. It also shows itself for a moment when something goes in |
 | R | After losing the ship: a new Wren at home. After the last Raider: the next round, with three new ones |
-| Esc | Closes the skills, then lets go of the selection. Twice within 3 seconds, with nothing selected: leaves the game |
+| Esc | Closes the skills, then the locker, then lets go of the selection. Twice within 3 seconds, with nothing selected: leaves the game |
 
 ### In the station
 
 | Key | What it does |
 |---|---|
-| Click | Chooses a room, a thing, a person or a word |
+| Click | Chooses a room, a thing, a person or a word. Gives the caller or parts to somebody |
 | H | The hangar, where finds are put on the ship. It opens by itself when you bring something home |
 | Up, down or click, then Enter or a second click | In the hangar: choose a find, and put it on the ship or take it off |
 | Esc | From the hangar back into the station, and from the station into the ship |
@@ -51,7 +52,7 @@ What there is to play now:
 | F1 | Play alone, from the start of a round. Level, story and what is at home or on the ship are kept |
 | F2 | Be the server, and play yourself |
 | F3 | In flight: join a server. Type its address and press Enter. 127.0.0.1 is this computer |
-| F4 twice, within 3 seconds | The story from the start, alone. Your level and finds are kept |
+| F4 twice, within 3 seconds | The story from the start, alone. Your level, finds and parts are kept |
 | F5, F6 | 50 ms less or more delay, up to 500. Also works alone |
 | F7 | Loses 0, 5 or 10 of every 100 messages |
 | F8 | Prediction off and on, to feel what it does |
@@ -63,11 +64,11 @@ Starting `OutpostCommander.exe` with `--art-preview` shows every texture instead
 
 ## What the game writes
 
-Everything is in the folder `OutpostCommander` in your documents, or in the public documents when Windows protects yours. Nothing is sent anywhere, except that your level, skills, finds and story go to the server of a game that you join.
+Everything is in the folder `OutpostCommander` in your documents, or in the public documents when Windows protects yours. Nothing is sent anywhere, except that your level, skills, finds, parts and story go to the server of a game that you join.
 
 | File | What it holds |
 |---|---|
-| `commander.json` | Level, skills, and the finds in storage and on the ship. Throw it away to begin again at level 1 |
+| `commander.json` | Level, skills, the finds in storage and on the ship, and the small parts at home and in the locker. Throw it away to begin again at level 1 |
 | `story.json` | How far you are in the story. F4 twice does the same as throwing it away |
 | `fight-log.txt` | The log of this game |
 | `fight-log-previous.txt` | The log of the game before |

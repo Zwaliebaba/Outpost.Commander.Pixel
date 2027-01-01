@@ -114,9 +114,9 @@ The Heat store is a trap for whoever only lets the cannon fire: that wins 3%. So
 
 ## Small parts
 
-**Decided, not built.** Ordinary Raiders leave small parts. They go into a separate locker, take nothing from your shield, and cannot be put on the ship. They serve errands, and later making things. They come with the first errand that asks for them.
+**Decided and built.** Ordinary Raiders leave small parts. They go into a separate locker, take nothing from your shield, and cannot be put on the ship. They serve the [first errand](11-Station.md#the-first-errand), and later making things.
 
-Proposed: few kinds, and each wanted by a person or a recipe. Nothing exists only to be sold. The locker, the kinds and everything else that is not a find are in [20-Items-and-Trade.md](20-Items-and-Trade.md).
+There are three: coils, servos and lenses. Proposed for later: few kinds, and each wanted by a person or a recipe. Nothing exists only to be sold. The locker, the kinds and everything else that is not a find are in [20-Items-and-Trade.md](20-Items-and-Trade.md).
 
 ## Where finds come from later
 

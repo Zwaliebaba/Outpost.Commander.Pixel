@@ -1,6 +1,6 @@
 # Items and trade
 
-Status: 1 January 2027. **Decided:** items work in the full EverQuest style, with containers, mass, selling and trading between players, mass only slows the ship, a find can be traded until you have fitted it, and everything has a name that fits a spaceship. What was decided before stays: you carry four finds and use three, each find in the hold takes a quarter of the shield, and small parts have a locker of their own. **Everything else here is proposed.** Nothing is built, simulated or played. Stefan said yes to building [step 1](#in-which-order), the locker with small parts, and to nothing after it yet. The finds themselves are in [06-Finds-and-Fitting.md](06-Finds-and-Fitting.md).
+Status: 1 January 2027. **Decided:** items work in the full EverQuest style, with containers, mass, selling and trading between players, mass only slows the ship, a find can be traded until you have fitted it, and everything has a name that fits a spaceship. What was decided before stays: you carry four finds and use three, each find in the hold takes a quarter of the shield, and small parts have a locker of their own. **Built:** [step 1](#what-is-built), the locker with small parts. **Everything else here is proposed,** and not simulated or played. Stefan has said yes to nothing after step 1 yet. The finds themselves are in [06-Finds-and-Fitting.md](06-Finds-and-Fitting.md).
 
 ## The short version
 
@@ -9,6 +9,17 @@ Status: 1 January 2027. **Decided:** items work in the full EverQuest style, wit
 **The danger of this system is sorting.** EverQuest is played in windows, and we have 640 by 360 pixels. So you never move a thing from one container to another: the locker is one list, whatever stands on the racks.
 
 **Trading comes last, and it is the expensive part.** It cannot be safe while your belongings are in a file on your own computer.
+
+## What is built
+
+**Step 1, in which nothing costs you anything yet.** The errand that uses it is in [11](11-Station.md#the-first-errand), and how it is made in [ADR-021](ADR/ADR-021-small-parts.md).
+
+- **Each Raider leaves the same every time:** the first Lurker 2 coils, the Ram after it a servo, the last Ram a servo and a lens. Only for whoever hit it, and everybody gets their own.
+- **One pull with F takes everything within 60 units,** and the caller with it. It takes 1.5 seconds and starts over when you are hit.
+- **The locker shows itself for 4 seconds** when something goes in. I keeps it open and adds what is at home and who wants what.
+- **At home it empties by itself.** When you lose the ship, it floats there as one canister. Up to four places with parts wait for you, also in the next round. With a fifth, the oldest is gone.
+
+**Left out on purpose: the ten places, and putting something overboard.** With three kinds no place can ever run out, so the limit would be a rule that nobody meets. Both come with materials and mass in step 2. So does the question whether you leave something behind.
 
 ## The names
 
@@ -60,7 +71,7 @@ Few on purpose. **Each has at least two uses besides selling.**
 | **Cells** | 1 | Wrecks that still have power | Beacons, the lamps in new rooms |
 | **Coil** | 1 | Lurkers, which have to stay cold | Field crates, probes, Marrow's still ([12](12-Part-1.md)) |
 | **Servo** | 2 | Rams, which carry heavy plates | Ore bins, shut doors |
-| **Lens** | 1 | Any Raider, seldom | Beacons, probes |
+| **Lens** | 1 | The last and strongest Ram of a round | Beacons, probes |
 
 Which Raider you fight decides what you get. So you can choose whom to attack for what it carries, and the window of a selected Raider can say so.
 
@@ -240,8 +251,8 @@ Each step is one playtest, and each is useful when the next one never comes.
 
 | Step | What | You play to find out |
 |---|---|---|
-| **1. Things with a number** | The locker without containers, with ten places. Coils, servos and lenses from Raiders, one pull of the cable, the list on I. With the first errand, so together with the Warren in the [plan](18-Plan.md#what-could-come-next) | Do you look at what a Raider left, or only press F? |
-| **2. Mass and containers** | Metal and ice, mass, the racks, the Stores. First simulated, as with the finds | Did you ever leave something behind, or choose another container? |
+| **1. Things with a number.** *Built* | The locker without containers. Coils, servos and lenses from Raiders, one pull of the cable, the list on I, and the first errand | Do you look at what a Raider left, or only press F? |
+| **2. Mass and containers** | Metal and ice, ten places, mass, the racks, the Stores. First simulated, as with the finds | Did you ever leave something behind, or choose another container? |
 | **3. The workshop** | Ore bin, field crate, beacon and probe | Did you save a part instead of using it? |
 | **4. Selling** | Captain Vos, credits, *keep* and *spare* | Did you think about selling something, or only press S? |
 | **5. Transfer** | After accounts and storage on a server (step 2 of [19](19-Servers.md#in-which-order)). Then 10,000 trades by simulated players, with servers switched off in the middle, and the count still right | Did somebody give something away, and why? |
@@ -249,7 +260,7 @@ Each step is one playtest, and each is useful when the next one never comes.
 
 **Steps 1 to 4 need no server.** Step 5 is where it gets expensive. If after step 3 nobody ever hesitates over a part, stop there: trading things that nobody wants does not make them wanted.
 
-**What it asks of the code.** A find keeps its one state ([ADR-018](ADR/ADR-018-finds-storage-and-hangar.md)) until step 5. A spare one, and whether you ever found a kind, do not fit in that list, so trading finds needs a new decision there. Beside it comes a list of kinds with numbers, in its own class, and a new version of `commander.json`. Everything now goes in pictures of at most 1,100 bytes, 40 times a second, that are never sent again ([ADR-007](ADR/ADR-007-two-ships-over-a-network.md)). A locker of 24 places fits, at about 50 bytes. Storage and a transfer do not belong there: they need messages that are sure to arrive, and those do not exist yet.
+**What it asks of the code.** A find keeps its one state ([ADR-018](ADR/ADR-018-finds-storage-and-hangar.md)) until step 5. A spare one, and whether you ever found a kind, do not fit in that list, so trading finds needs a new decision there. Beside it stands a list of kinds with numbers, in its own class ([ADR-021](ADR/ADR-021-small-parts.md)). Everything now goes in pictures of at most 1,100 bytes, 40 times a second, that are never sent again ([ADR-007](ADR/ADR-007-two-ships-over-a-network.md)). A locker of 24 places fits, at about 50 bytes. Storage and a transfer do not belong there: they need messages that are sure to arrive, and those do not exist yet.
 
 ## Weak points
 

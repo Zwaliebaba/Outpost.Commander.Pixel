@@ -177,7 +177,7 @@ StoryCommand StationView::Step(const BattleSnapshot& _state, const XMINT2& _mous
 
 StoryCommand StationView::Click(const BattleSnapshot& _state, const XMINT2& _pixel)
 {
-  const Story& _story = _state.story;
+  const Story& story = _state.story;
   StoryCommand command;
   ForEachRoom(
     [&](Room _room)
@@ -186,7 +186,7 @@ StoryCommand StationView::Click(const BattleSnapshot& _state, const XMINT2& _pix
       {
         m_room = _room;
         m_person.reset();
-        Say({}, SightOf(_room, _story));
+        Say({}, SightOf(_room, story));
       }
     });
   ForEachPerson(
@@ -195,13 +195,13 @@ StoryCommand StationView::Click(const BattleSnapshot& _state, const XMINT2& _pix
       if (AreaOf(_person).Contains(_pixel))
       {
         m_person = _person;
-        Say(_person, GreetingOf(_person, _story.power));
+        Say(_person, GreetingOf(_person, story.power));
       }
     });
   ForEachWord(WORD_COUNT,
               [&](Word _word)
               {
-                if (!_story.Knows(_word) || !AreaOf(_word, _story).Contains(_pixel))
+                if (!story.Knows(_word) || !AreaOf(_word, story).Contains(_pixel))
                 {
                   return;
                 }
@@ -215,7 +215,7 @@ StoryCommand StationView::Click(const BattleSnapshot& _state, const XMINT2& _pix
               });
   for (const Person receiver : RECEIVERS)
   {
-    if (_story.caller == CallerState::Aboard && AreaToGive(receiver).Contains(_pixel))
+    if (story.caller == CallerState::Aboard && AreaToGive(receiver).Contains(_pixel))
     {
       command = {.action = StoryAction::Give, .person = receiver, .word = Word::Caller};
       m_person = receiver;
@@ -225,7 +225,7 @@ StoryCommand StationView::Click(const BattleSnapshot& _state, const XMINT2& _pix
   ForEachWord(THING_COUNT,
               [&](Word _thing)
               {
-                if (RoomOf(_thing) == m_room && IsLit(m_room, _story.power) && AreaOfThing(_thing).Contains(_pixel))
+                if (RoomOf(_thing) == m_room && IsLit(m_room, story.power) && AreaOfThing(_thing).Contains(_pixel))
                 {
                   command = {.action = StoryAction::Look, .person = {}, .word = _thing};
                   Say({}, SightOf(_thing));
@@ -233,14 +233,14 @@ StoryCommand StationView::Click(const BattleSnapshot& _state, const XMINT2& _pix
               });
   if (m_person.has_value() && command.action == StoryAction::None && AreaToPay().Contains(_pixel))
   {
-    const Parts wanted = WantOf(_story, *m_person);
+    const Parts wanted = WantOf(story, *m_person);
     if (!wanted.IsEmpty() && _state.storedParts.Has(wanted))
     {
       command = {.action = StoryAction::Pay, .person = *m_person, .word = Word::Coils};
       Say(m_person, PaidText(*m_person));
     }
   }
-  if (_story.power == Power::BreakerAboard && m_room == Room::Hangar && AreaOfSwitchboard().Contains(_pixel))
+  if (story.power == Power::BreakerAboard && m_room == Room::Hangar && AreaOfSwitchboard().Contains(_pixel))
   {
     command = {.action = StoryAction::Repair, .person = {}, .word = {}};
     Say({}, RepairText());
@@ -367,7 +367,12 @@ void StationView::AddStorage(const BattleSnapshot& _state, const XMINT2& _mouseP
       }
     }
   }
-  const Parts wanted = m_person.has_value() ? WantOf(_state.story, *m_person) : Parts{};
+  if (!m_person.has_value())
+  {
+    return;
+  }
+  const Person person = *m_person;
+  const Parts wanted = WantOf(_state.story, person);
   if (wanted.IsEmpty())
   {
     return;
@@ -375,7 +380,7 @@ void StationView::AddStorage(const BattleSnapshot& _state, const XMINT2& _mouseP
   const bool isEnough = _state.storedParts.Has(wanted);
   const ScreenArea area = AreaToPay();
   AddRow(area, isEnough && area.Contains(_mousePixel), false);
-  AddText(Large(), std::format("{} {}", isEnough ? "Give it to" : "Not enough for", NameOf(*m_person)),
+  AddText(Large(), std::format("{} {}", isEnough ? "Give it to" : "Not enough for", NameOf(person)),
           {area.topLeft.x + 6, area.topLeft.y + 4}, isEnough ? QUEST_COLOR : QUIET_TEXT_COLOR);
   AddText(Small(), TextOf(wanted), {area.topLeft.x + 6, area.topLeft.y + 16}, isEnough ? TEXT_COLOR : QUIET_TEXT_COLOR);
 }

@@ -20,6 +20,7 @@ Status: 1 January 2027. One file for each decision about how the game is built. 
 | [018](ADR-018-finds-storage-and-hangar.md) | A find has one state and one place, and is drawn on top of the ship | `GameLogic`, `GameApp`, `Tools/RenderSprites.py` |
 | [019](ADR-019-arm64.md) | ARM64 next to x64, built and tested by Stefan and not by the workflow | All projects, `Build/CheckProjectFiles.py` |
 | [020](ADR-020-sectors.md) | Places are an int64 sector and a float inside it. A region lies in one sector | `GameCommon`, `GameLogic`, `GameApp` |
+| [021](ADR-021-small-parts.md) | Small parts are numbers beside the finds, and the same Raider always leaves the same | `GameCommon`, `GameLogic`, `GameApp` |
 
 ## A new one
 
