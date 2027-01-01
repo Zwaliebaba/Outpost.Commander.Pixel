@@ -58,8 +58,13 @@ The colors stand in `GameApp/GameCanvas.h`. Orange for heat must stay clearly di
 | `?` | A trace of heat, or where a Raider was last seen | Built |
 | Arrow at the edge, with a name | Something outside the picture. It can be clicked | Built |
 | Five blocks beside the odds | How good your chances are | Built |
+| A yellow diamond with `!` | What the first evening needs now, above it and in place of its name | Built |
+| An eye, open or struck out | The Raider you selected sees you, or not. Words stand there only for what lies between: *Watches you*, *Looks for you* | Built |
+| A picture of a find, and a check mark | In the hangar: what it is, and that it is on the ship | Built |
 | Chevron below the ship | Friend | Proposed |
 | Filled, half, crossed out, hollow slot | Working, damaged, off, empty | Proposed, with damage per slot |
+
+**An icon takes the place of words (decided by Stefan, 1 January 2027).** It never comes on top of them, or the screen gets busier instead of clearer. The icons are in `Art/MvpUi.png`. Most of the others wait for a screen that needs them. One trap: the five bars named *Threat* mean danger, while the five blocks beside the odds mean your chances, so they cannot be swapped.
 
 ## The interface in flight
 
