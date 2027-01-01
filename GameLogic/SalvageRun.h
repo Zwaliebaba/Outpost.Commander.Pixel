@@ -32,6 +32,8 @@ namespace Game
     /// Nothing is in reach any more.
     void LetGo() noexcept;
     void StepInHangar(CombatShip& _ship, const BattleCommand& _command) noexcept;
+    /// What the Raiders left in the stores at home goes into storage. Only the first time.
+    void FindInStores() noexcept;
     /// The ship is gone. Everything that was in it and on it floats where it was.
     void LoseShip(const DirectX::XMFLOAT2& _place) noexcept;
     /// What was in the hold is in storage, and whatever still floats lies in the wreck again.

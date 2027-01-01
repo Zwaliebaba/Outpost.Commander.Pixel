@@ -10,6 +10,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace Game
 {
@@ -37,8 +38,8 @@ namespace Game
     bool isHome = false; // It needs no name when it is in the picture.
   };
 
-  /// From the order until the first thing from the wreck is at home, the game leads by the hand (Design/22-Simple-Start.md). Then a box at
-  /// the top takes the place of everything else that talks or explains. The same box speaks in the escape pod, on every evening.
+  /// From the order until the list in the stores is read, the game leads by the hand (Design/22-Simple-Start.md, Design/23-Where-To.md).
+  /// Then one box takes the place of everything else that talks or explains. The same box speaks in the escape pod, on every evening.
   [[nodiscard]] bool IsLedByTheHand(const BattleSnapshot& _state) noexcept;
 
   /// Outside. What is about to happen to the ship comes first, then the fight, then what the key F does here, and then where to go.
@@ -55,15 +56,24 @@ namespace Game
     Talk
   };
   [[nodiscard]] EveningPage FirstPageOf(const Story& _story) noexcept;
-  /// The list on the wall beside the beds, or the log on the desk.
+  /// The list on the wall beside the beds, the log on the desk, or the list in the stores.
   [[nodiscard]] Neuron::ScreenArea AreaToRead(const Story& _story) noexcept;
   /// In the station. Nobody talks while there is something to see or to read.
   [[nodiscard]] std::optional<EveningText> EveningInside(const Story& _story, EveningPage _page);
-  /// The list or the log, as large as the screen allows.
-  void AddPaper(GameCanvas& _canvas, const Story& _story);
+  /// What there is to read, as large as the screen allows. What to press stands below it, unless somebody talks about it.
+  void AddPaper(GameCanvas& _canvas, const Story& _story, bool _isTalkedAbout);
 
   /// Nothing while the Raider is what matters, or in the pod.
   [[nodiscard]] std::optional<EveningGoal> EveningGoalOf(const BattleSnapshot& _state) noexcept;
+
+  /// The ways into the Warren, while the commander looks at it from outside and can choose. Otherwise nothing.
+  struct WayToChoose
+  {
+    DirectX::XMFLOAT2 place{};
+    std::string_view name;
+    std::string_view what; // One thing to know about it.
+  };
+  [[nodiscard]] std::vector<WayToChoose> WaysToChoose(const BattleSnapshot& _state);
 
   /// Always at the same place, outside and inside. At the bottom, because the outpost is high and stands above the ship.
   inline constexpr Neuron::ScreenArea EVENING_BOX{{(SCREEN_WIDTH - 400) / 2, SCREEN_HEIGHT - 64}, {400, 58}};

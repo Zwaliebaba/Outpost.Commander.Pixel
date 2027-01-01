@@ -70,6 +70,8 @@ namespace Game
 
   /// Something from the wreck is not at home and not on the ship.
   [[nodiscard]] bool IsAnyOutside(const BattleSnapshot& _state) noexcept;
+  /// The commander owns something from the wreck, and it is safe.
+  [[nodiscard]] bool IsAnyAtHome(const BattleSnapshot& _state) noexcept;
   /// Something from the wreck is at home, and nothing is on the ship.
   [[nodiscard]] bool HasOnlyStored(const BattleSnapshot& _state) noexcept;
 

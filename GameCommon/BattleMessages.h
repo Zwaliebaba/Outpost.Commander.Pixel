@@ -97,6 +97,7 @@ namespace Game
     bool isThrusting = false;
     bool isOpen = false;           // It has just attacked and cannot do anything. Every hit counts for more.
     bool isFleeing = false;        // Badly damaged. It turns back after a while.
+    bool isRunningHome = false;    // To the Warren, and it does not turn back. Whoever follows it sees where that is.
     bool isCalling = false;        // Another Raider just heard it, and comes.
     bool wouldBringOthers = false; // Another one is near enough to hear it, with no rock in between.
     float sinceHitSeconds = 1000.0F;

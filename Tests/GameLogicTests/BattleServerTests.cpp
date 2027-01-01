@@ -8,6 +8,7 @@
 #include "Prediction.h"
 #include "RegionHost.h"
 #include "TestFolder.h"
+#include "TrailPlayer.h"
 
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
 using namespace Neuron;
@@ -529,6 +530,43 @@ namespace GameLogicTests
       const std::optional<StoredCommander> stored = CommanderArchive(folder.Path()).Find(HashOf(key));
       Assert::IsTrue(stored.has_value() && stored->story == client.Latest().snapshot.story &&
                      stored->record.belongings == OwnedIn(client.Latest().snapshot));
+    }
+
+    TEST_METHOD(TheKeyComesHomeOnABadConnection)
+    {
+      constexpr std::uint32_t LIMIT_TICKS = 200 * TICKS_PER_SECOND;
+      constexpr std::uint32_t TICKS_PER_LOOK = 6; // Nobody looks more often, and playing ahead for every tick is slow.
+      const std::vector<Rock> rocks = BuildRockField();
+      Story story = StoryAfterTheEvening();
+      story.raiderCount = 1;
+      const TestFolder folder("WholeTrail");
+      const Digest key = RandomSecret();
+      CommanderArchive archive(folder.Path());
+      BattleServer server(Scenario::Salvage, {}, &archive);
+      TestClient client(server, {.roundTripSeconds = 0.1F, .lostFraction = 0.1F},
+                        {.belongings = {.stored = {}, .fitted = FindSet::FromBits(0b1)}, .story = story, .key = key});
+      TrailPlayer player(3, WarrenWay::Right, TrailPlayer::Habit::Slips); // The narrow way is the hard one.
+      BattleSnapshot seen;
+      Trail last = Trail::None;
+      bool hasHeatStore = false;
+      for (std::uint32_t i = 0; i < LIMIT_TICKS && last != Trail::ListRead; ++i)
+      {
+        if (i % TICKS_PER_LOOK == 0 && client.Latest().tick > 0)
+        {
+          seen = client.Predicted(rocks); // Between rocks it matters that commanders see their own ship where it is, and not where it was.
+        }
+        client.Step(client.Latest().tick > 0 ? player.Decide(seen, rocks) : BattleCommand{});
+        server.Step();
+        const BattleSnapshot& state = client.Latest().snapshot;
+        Assert::IsTrue(state.story.trail >= last); // What was done stays done.
+        last = state.story.trail;
+        hasHeatStore = state.finds[static_cast<std::size_t>(FindKind::HeatStore)].state == FindState::Stored;
+        Assert::IsTrue(hasHeatStore == (last == Trail::ListRead)); // The box comes with the list, in the same record.
+      }
+      Assert::IsTrue(hasHeatStore);
+      archive.Finish();
+      const std::optional<StoredCommander> stored = CommanderArchive(folder.Path()).Find(HashOf(key));
+      Assert::IsTrue(stored.has_value() && stored->story.trail == last && stored->record.belongings.stored.Has(FindKind::HeatStore));
     }
 
     TEST_METHOD(PartsArePaidOnceOnABadConnection)

@@ -99,8 +99,8 @@ namespace Game
 
   std::string_view RecordNameOf(FindKind _kind) noexcept
   {
-    constexpr std::array<std::string_view, FIND_COUNT> NAMES{"Focused scanner", "Prow plate",  "Short cannon",
-                                                             "Heat radiator",   "Deep shield", "Afterburner"};
+    constexpr std::array<std::string_view, FIND_COUNT> NAMES{"Focused scanner", "Prow plate",  "Short cannon", "Heat radiator",
+                                                             "Deep shield",     "Afterburner", "Heat store"};
     return NAMES[static_cast<std::size_t>(_kind)];
   }
 

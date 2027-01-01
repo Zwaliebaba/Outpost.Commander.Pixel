@@ -5,6 +5,7 @@
 #include "GameTexts.h"
 #include "GameTextures.h"
 #include "RandomSequence.h"
+#include "Warren.h"
 
 using namespace DirectX;
 using namespace Neuron;
@@ -206,6 +207,10 @@ namespace Game
   void MapView::AddPlaces(const BattleSnapshot& _state)
   {
     AddPlace(OUTPOST_PLACE, Mark::Home, TextOf(_state.story.power == Power::Dark ? TextId::PlaceOutpost : TextId::PlaceHome), TEXT_COLOR);
+    if (_state.story.trail >= Trail::WarrenSeen)
+    {
+      AddPlace(WARREN_PLACE, Mark::Raider, TextOf(TextId::MapHidingPlace), ENEMY_COLOR);
+    }
 
     // The signal alone is no place yet. It has a name once somebody was there, for the breaker or for a find.
     const bool isSearched = std::ranges::any_of(_state.finds, [](const Find& _find) { return _find.state != FindState::Unknown; });

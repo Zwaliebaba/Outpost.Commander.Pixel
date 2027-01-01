@@ -87,8 +87,8 @@ namespace GameAppTests
       {
         Assert::IsTrue(text.contains(std::format("\"{}\": ", name)));
       }
-      constexpr std::array<std::string_view, FIND_COUNT> FINDS{"Focused scanner", "Prow plate",  "Short cannon",
-                                                               "Heat radiator",   "Deep shield", "Afterburner"};
+      constexpr std::array<std::string_view, FIND_COUNT> FINDS{"Focused scanner", "Prow plate",  "Short cannon", "Heat radiator",
+                                                               "Deep shield",     "Afterburner", "Heat store"};
       for (std::size_t i = 0; i < FIND_COUNT; ++i)
       {
         Assert::IsTrue(RecordNameOf(static_cast<FindKind>(i)) == FINDS[i]);

@@ -120,9 +120,10 @@ namespace Game
     return {{SHIP.topLeft.x, SHIP.Bottom() + 7}, {SHIP.size.x, 19}};
   }
 
-  void HangarView::Open() noexcept
+  void HangarView::Open(std::optional<FindKind> _brought) noexcept
   {
     m_isOpen = true;
+    m_selected = _brought.has_value() ? _brought : m_selected;
     m_openSeconds = 0.0F;
   }
 

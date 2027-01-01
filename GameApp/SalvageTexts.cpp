@@ -34,9 +34,14 @@ namespace Game
     return TextsInUse().fitPlaces[static_cast<std::size_t>(_place)];
   }
 
+  std::span<const Find> FindsOfWreck(const BattleSnapshot& _state) noexcept
+  {
+    return std::span(_state.finds).first(WRECK_FIND_COUNT);
+  }
+
   std::string QuestText(const BattleSnapshot& _state)
   {
-    const auto outsideCount = std::ranges::count_if(_state.finds, IsOutside);
+    const auto outsideCount = std::ranges::count_if(FindsOfWreck(_state), IsOutside);
     if (HasSalvage(_state.scenario) && _state.ship.holdCount > 0)
     {
       const bool hasRoom = _state.ship.holdCount < HOLD_SIZE && outsideCount > 0;
@@ -49,7 +54,7 @@ namespace Game
                               {{"done", std::to_string(destroyedCount)}, {"all", std::to_string(RAIDER_COUNT)}});
     }
     std::size_t lostCount = 0; // Floats somewhere else: where a ship was lost, or where it was dropped.
-    for (std::size_t i = 0; i < FIND_COUNT; ++i)
+    for (std::size_t i = 0; i < WRECK_FIND_COUNT; ++i)
     {
       const Find& find = _state.finds[i];
       lostCount += find.state == FindState::Floating && DistanceBetween(find.position, FIND_PLACES[i]) > 1.0F ? 1 : 0;

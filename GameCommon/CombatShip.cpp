@@ -118,6 +118,7 @@ namespace Game
     {
       StartBurst(_ship, _command.input);
     }
+    const XMFLOAT2 before = _ship.flight.position;
     StepFlight(_ship.flight, input, TuningOf(_ship), TICK_SECONDS);
     if (_ship.burstSeconds > 0.0F)
     {
@@ -127,7 +128,7 @@ namespace Game
                     XMVectorMultiplyAdd(extra, XMVectorReplicate(TICK_SECONDS), XMLoadFloat2(&_ship.flight.position)));
       _ship.flight.velocity = _ship.burstVelocity;
     }
-    PushOutOfRocks(_ship.flight, CombatShip::RADIUS_UNITS, _rocks);
+    PushOutOfRocks(_ship.flight, before, CombatShip::RADIUS_UNITS, _rocks);
     SettleIn(_ship.sector, _ship.flight.position);
 
     if (input.thrust && _ship.fitted.Has(FindKind::Afterburner))
@@ -201,6 +202,12 @@ namespace Game
       return HeatState::Hot;
     }
     return heat < COLD_BELOW ? HeatState::Cold : HeatState::Warm;
+  }
+
+  HeatState CombatShip::ShownHeat() const noexcept
+  {
+    const HeatState real = Heat();
+    return real == HeatState::Warm && fitted.Has(FindKind::HeatStore) ? HeatState::Cold : real;
   }
 
   bool CombatShip::IsStill() const noexcept

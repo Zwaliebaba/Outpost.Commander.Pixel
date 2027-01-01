@@ -7,6 +7,7 @@
 #include "RockField.h"
 #include "SalvageRun.h"
 #include "StoryRun.h"
+#include "Warren.h"
 
 #include <DirectXMath.h>
 
@@ -117,6 +118,19 @@ namespace Game
     void AddRaider(const DirectX::XMFLOAT2& _start);
     /// Everybody here has the first evening behind them, and brought a find home. Before that one Raider at a time is enough to learn.
     [[nodiscard]] bool IsReadyForCamp() const noexcept;
+    /// This commander looks for the place where the Raiders hide, and needs one that runs there.
+    [[nodiscard]] static bool IsTracking(const Commander& _commander) noexcept;
+    /// Somebody looks for that place, or for what is in it. So long the Raiders keep to their part in the story.
+    [[nodiscard]] bool IsAnybodyOnTrail() const noexcept;
+    /// For whoever is tracking there is always a patrol near home, and in the Warren somebody guards each way.
+    void StepTrail();
+    /// Both are gone. Others come flying from where nobody can see it.
+    void SendPatrol();
+    void PostGuard(WarrenWay _way);
+    /// A Raider that nobody would miss, or the next one that did not come yet. Nothing when each of them is after somebody.
+    [[nodiscard]] std::optional<std::size_t> FreeRaider() const noexcept;
+    /// It was let go. Nobody has to have kept up with it.
+    void ArriveInWarren(std::size_t _raiderIndex) noexcept;
     /// Two Raiders on the way to the wreck, who hear each other. Only what is taken calls the third.
     void PlaceCamp();
     void PlaceFighters();
@@ -185,7 +199,10 @@ namespace Game
     Scenario m_scenario;
     std::optional<std::size_t> m_onlyRaider;
     LevelsAbove m_levelsAbove;
-    bool m_isFirstEvening = false; // This round began with the Raider that came to the outpost.
+    bool m_hasPatrol = false; // The two near home came in this round.
+    float m_withoutPatrolSeconds = 0.0F;
+    std::array<std::optional<std::size_t>, WARREN_WAY_COUNT> m_guards{}; // Which Raider keeps each way. A destroyed one still does.
+    bool m_isFirstEvening = false;                                       // This round began with the Raider that came to the outpost.
     std::size_t m_round = 0;
     std::uint8_t m_lowestLevel = 1;            // Of the commanders, when this round began.
     std::vector<Raider> m_raiders;             // Those that came so far, always in the same order.

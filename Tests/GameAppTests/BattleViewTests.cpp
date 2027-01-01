@@ -8,6 +8,7 @@
 #include "PartsTexts.h"
 #include "SalvageTexts.h"
 #include "StoryTexts.h"
+#include "Warren.h"
 #include "TestTextures.h"
 
 #include <algorithm>
@@ -93,10 +94,11 @@ namespace GameAppTests
       return story;
     }
 
-    /// Nobody leads by the hand any more, and the whole interface is there. That also takes a find at home.
+    /// Nobody leads by the hand any more, and the whole interface is there.
     void EndTheLeading(BattleSnapshot& _state)
     {
       _state.story = StoryAfterTheEvening();
+      _state.story.trail = Trail::ListRead;
       _state.finds[FIND_COUNT - 1].state = FindState::Stored;
     }
 
@@ -656,6 +658,9 @@ namespace GameAppTests
       }
       state.story.power = Power::BreakerAboard;
       Assert::IsTrue(marks(DOCK_PLACE).empty()); // Home needs no mark.
+      state.story = StoryAfterTheEvening();
+      state.story.trail = Trail::WarrenSeen;
+      Assert::AreEqual(std::size_t{2}, marks(WarrenPlace(0.0F, -360.0F)).size()); // Left or right.
     }
 
     TEST_METHOD(TheOutpostBeaconPulsesOnlyOnFullPower)

@@ -27,7 +27,7 @@ namespace Game
     return _scenario == Scenario::Salvage;
   }
 
-  /// What lies in the wreck (Design/06-Finds-and-Fitting.md). In the order of their places on the ship.
+  /// What can be found (Design/06-Finds-and-Fitting.md). The first six lie in the wreck, in the order of their places on the ship.
   enum class FindKind : std::uint8_t
   {
     Scanner,
@@ -35,9 +35,11 @@ namespace Game
     ShortCannon,
     Radiator,
     DeepShield,
-    Afterburner
+    Afterburner,
+    HeatStore // In the stores at home, behind a door that is shut at first (Design/23-Where-To.md).
   };
-  inline constexpr std::size_t FIND_COUNT = 6;
+  inline constexpr std::size_t FIND_COUNT = 7;
+  inline constexpr std::size_t WRECK_FIND_COUNT = 6;
 
   /// Where a find goes on the ship. There is room for one at each.
   enum class FitPlace : std::uint8_t
@@ -151,7 +153,7 @@ namespace Game
   inline constexpr float DOCK_RADIUS_UNITS = 50.0F;
   inline constexpr DirectX::XMFLOAT2 WRECK_PLACE{1100.0F, -1000.0F};
   /// Around the wreck, and so far apart that the cable reaches only one at a time.
-  inline constexpr std::array<DirectX::XMFLOAT2, FIND_COUNT> FIND_PLACES{
+  inline constexpr std::array<DirectX::XMFLOAT2, WRECK_FIND_COUNT> FIND_PLACES{
     {{1155.0F, -940.0F}, {1185.0F, -1020.0F}, {1130.0F, -1090.0F}, {1050.0F, -940.0F}, {1020.0F, -1035.0F}, {1055.0F, -1090.0F}}};
 
   inline constexpr float WORK_REACH_UNITS = 38.0F;

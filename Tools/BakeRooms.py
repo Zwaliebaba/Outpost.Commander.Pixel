@@ -296,13 +296,48 @@ def halden():
     return picture
 
 
+def stores():
+    """The stores behind the door that Commander Halden's key opens: racks that somebody emptied, one box, and a list that says which ships
+    flew in and out. Only as a whole screen."""
+    scene = Scene((0.0, 1.75, -3.0), [((0.0, 3.0, 0.2), 3.2), ((0.9, 2.3, 1.6), 1.1)], 0.1)
+    scene.box((-9, 9), (-1, 0), (-6, 5), "floor")
+    scene.box((-9, 9), (3.3, 4), (-6, 5), "wall")
+    scene.box((-9, 9), (0, 4), (3.6, 5), "wall")
+    for side in (-1, 1):
+        scene.box(sorted((side * 3.4, side * 9)), (0, 4), (-6, 5), "wall")
+    scene.box((-0.5, 0.5), (3.22, 3.3), (0, 0.5), "linen", 1.0)
+    # Racks along the wall, all of them empty, and one in front of the wall to the right.
+    for left in (-1.55, 0.05, 1.65):
+        for x in (left, left + 1.38):
+            scene.box((x, x + 0.08), (0, 2.6), (2.7, 2.78), "frame")
+            scene.box((x, x + 0.08), (0, 2.6), (3.4, 3.48), "frame")
+        for y in (0.35, 1.1, 1.85, 2.55):
+            scene.box((left, left + 1.46), (y, y + 0.06), (2.7, 3.5), "frame")
+    for y in (0.35, 1.1, 1.85):
+        scene.box((2.9, 3.3), (y, y + 0.06), (-0.6, 2.1), "frame")
+    for z in (-0.6, 0.7, 2.05):
+        scene.box((2.9, 2.97), (0, 2.3), (z, z + 0.07), "frame")
+    # The one box that is left, and two crates that nobody wanted.
+    scene.box((0.45, 1.05), (1.16, 1.5), (2.8, 3.2), "green", 0.6)
+    scene.box((0.58, 0.92), (1.5, 1.6), (2.85, 3.15), "linen", 0.4)
+    scene.box((-2.5, -1.9), (0, 0.5), (1.3, 1.9), "crate")
+    scene.box((1.5, 1.8), (0, 0.3), (1.2, 1.5), "crate")
+    # The list on its stand.
+    scene.box((-1.5, -0.9), (1.2, 2.15), (0.05, 0.1), "paper", 0.9)
+    for line in range(7):
+        scene.box((-1.43, -1.0 - 0.06 * (line % 3)), (2.02 - line * 0.11, 2.05 - line * 0.11), (0.03, 0.05), "soot", 0.2)
+    scene.box((-1.56, -0.84), (1.15, 2.2), (0.1, 0.15), "frame")
+    scene.box((-1.24, -1.16), (0, 1.15), (0.1, 0.16), "frame")
+    return scene.draw()
+
+
 def whole_screens():
-    """What fills the whole screen: the forty beds, the room of Commander Halden, the beds while the lamps come on, and the hangar. In the
-    order of ScenePicture in GameApp/GameTextures.h."""
+    """What fills the whole screen: the forty beds, the room of Commander Halden, the beds while the lamps come on, the hangar, and the
+    stores. In the order of ScenePicture in GameApp/GameTextures.h."""
     global WIDTH, HEIGHT, FOCAL_PIXELS
     before = WIDTH, HEIGHT, FOCAL_PIXELS
     WIDTH, HEIGHT, FOCAL_PIXELS = WIDTH * 2, HEIGHT * 2, 356.0
-    screens = np.stack([quarters(), halden(), quarters(False), quarters(lamp_count=1), quarters(lamp_count=2), hangar()])
+    screens = np.stack([quarters(), halden(), quarters(False), quarters(lamp_count=1), quarters(lamp_count=2), hangar(), stores()])
     WIDTH, HEIGHT, FOCAL_PIXELS = before
     return screens
 

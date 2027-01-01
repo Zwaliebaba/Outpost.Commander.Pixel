@@ -18,6 +18,9 @@
     <ClInclude Include="Newcomer.h">
       <Filter>Battle</Filter>
     </ClInclude>
+    <ClInclude Include="TrailPlayer.h">
+      <Filter>Battle</Filter>
+    </ClInclude>
     <ClInclude Include="EveningPlayer.h">
       <Filter>Battle</Filter>
     </ClInclude>
@@ -55,6 +58,9 @@
       <Filter>Battle</Filter>
     </ClCompile>
     <ClCompile Include="ConsiderTests.cpp">
+      <Filter>Battle</Filter>
+    </ClCompile>
+    <ClCompile Include="TrailTests.cpp">
       <Filter>Battle</Filter>
     </ClCompile>
     <ClCompile Include="LevelTests.cpp">

@@ -29,6 +29,7 @@ Status: 1 January 2027. One file for each decision about how the game is built. 
 | [027](ADR-027-universe-map.md) | The client alone remembers what the commander flew past, in `map.json` | `GameApp`, `OutpostCommander` |
 | [028](ADR-028-server-program.md) | `OutpostServer.exe`, a server without a window, and how it is measured | `OutpostServer`, `NeuronServer`, `GameLogic`, the workflow |
 | [029](ADR-029-reliable-stream.md) | Who you are, what you own and what you do in the station go over one reliable stream. A picture names the record it belongs to | `NeuronCore`, `GameCommon`, `GameLogic`, `GameApp` |
+| [030](ADR-030-warren.md) | The Warren is part of the rock field, its guards use the three places for Raiders, and no ship squeezes through a gap that is too narrow | `GameCommon/Warren`, `GameCommon/Obstacles`, `GameLogic/Battle` |
 | [031](ADR-031-own-server.md) | The game starts its own server, joins it, and leaves none behind | `OutpostCommander`, `OutpostServer`, the workflow |
 | [032](ADR-032-server-memory.md) | A server is known by its key and a player by a secret, and the server keeps one file for each commander | `NeuronCore`, `GameLogic`, `GameApp`, `OutpostServer` |
 

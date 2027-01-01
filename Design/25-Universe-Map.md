@@ -22,7 +22,7 @@ Status: 1 January 2027. **Decided:** a map that shows where you are in the unive
 ## What it keeps to itself
 
 - **No mark for what you have not found,** and no question mark either. The edge of the region is equally far to all sides, so it does not tell in which direction something lies.
-- **The Raiders' hiding place** gets its name when the commander has followed a Raider there. That comes with the next part of the story.
+- **The Raiders' hiding place** gets its name when the commander has followed a Raider there, or has found it alone ([23](23-Where-To.md)).
 - **The regions of part 2** do not exist on it before the jump ([01-Vision.md](01-Vision.md#the-universe-regions-each-with-its-own-rule)).
 - **No Raiders.** The arrows at the edge of the screen show those, and with them the map would be a second scanner.
 
