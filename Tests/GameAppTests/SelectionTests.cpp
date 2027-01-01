@@ -1,5 +1,6 @@
 #include "pch.h"
 
+#include "GameTexts.h"
 #include "Helm.h"
 #include "Selection.h"
 #include "TargetTexts.h"
