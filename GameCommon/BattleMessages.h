@@ -3,6 +3,7 @@
 #include "CombatShip.h"
 #include "FlightModel.h"
 #include "Salvage.h"
+#include "Sector.h"
 #include "Story.h"
 
 #include <DirectXMath.h>
@@ -155,12 +156,16 @@ struct Friend
 };
 
 /// Everything the server tells one commander about one moment. The client draws this and decides nothing.
+///
+/// What stands still is told in the sector of the region: the station, the wreck, the rocks, the finds and the caller. What moves is told in
+/// the sector of the ship. As long as the ship is in its region, that is the same.
 struct BattleSnapshot
 {
   Scenario scenario = Scenario::Salvage;
   Outcome outcome = Outcome::Waiting;
   float elapsedSeconds = 0.0F;
 
+  Sector region;       // The sector that the region lies in.
   CombatShip ship;     // All of it, because the client plays it on until the server has heard the newest command.
   bool isSeen = false; // A Raider sees the ship right now.
 
@@ -181,6 +186,17 @@ struct BattleSnapshot
   std::vector<Shot> shots;
   std::vector<Burst> bursts;
 };
+
+/// Outside its region a ship flies through empty space: nothing of the region can reach it, and it can reach nothing there.
+[[nodiscard]] inline bool IsInRegion(const BattleSnapshot& _state) noexcept
+{
+  return _state.ship.sector == _state.region;
+}
+/// Something that stands still, in the sector of the ship.
+[[nodiscard]] inline DirectX::XMFLOAT2 PlaceFromShip(const BattleSnapshot& _state, const DirectX::XMFLOAT2& _place) noexcept
+{
+  return PlaceSeenFrom(_state.ship.sector, _state.region, _place);
+}
 
 /// Whether the ship can do anything. Where there is an outpost to go back to, it goes on after the last Raider.
 [[nodiscard]] constexpr bool IsPlaying(Scenario _scenario, Outcome _outcome) noexcept

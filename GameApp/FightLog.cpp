@@ -277,12 +277,13 @@ void FightLog::AddState(const BattleSnapshot& _state, const LogFrame& _frame)
 {
   const CombatShip& ship = _state.ship;
   Note(
-    std::format("STATE    at {:.0f} {:.0f}, nose {:.0f}, speed {:.0f}, shield {:.0f}, hull {:.0f}, heat {:.0f}{}, holds [{}], attack {}, "
+    std::format("STATE    at {:.0f} {:.0f}{}, nose {:.0f}, speed {:.0f}, shield {:.0f}, hull {:.0f}, heat {:.0f}{}, holds [{}], attack {}, "
                 "cannon {}, target {}",
-                ship.flight.position.x, ship.flight.position.y, DirectX::XMConvertToDegrees(ship.flight.headingRadians),
-                XMVectorGetX(XMVector2Length(XMLoadFloat2(&ship.flight.velocity))), ship.shield, ship.HullFraction() * 100.0F,
-                ship.HeatFraction() * 100.0F, ship.isOverheated ? " overheated" : "", _frame.held, _frame.isAttacking ? "on" : "off",
-                NameOf(m_silence), DescribeTarget(_state, _frame.targetIndex)));
+                ship.flight.position.x, ship.flight.position.y,
+                IsInRegion(_state) ? std::string{} : std::format(" in sector {} {}", ship.sector.x, ship.sector.y),
+                DirectX::XMConvertToDegrees(ship.flight.headingRadians), XMVectorGetX(XMVector2Length(XMLoadFloat2(&ship.flight.velocity))),
+                ship.shield, ship.HullFraction() * 100.0F, ship.HeatFraction() * 100.0F, ship.isOverheated ? " overheated" : "",
+                _frame.held, _frame.isAttacking ? "on" : "off", NameOf(m_silence), DescribeTarget(_state, _frame.targetIndex)));
 }
 
 void FightLog::Summarize()

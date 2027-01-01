@@ -116,7 +116,9 @@ private:
   std::vector<Neuron::Light> m_lights;
   std::vector<Rock> m_rocks;
   std::int32_t m_holdCount = 0;
-  DirectX::XMINT2 m_camera{}; // The world pixel in the middle of the screen.
+  DirectX::XMINT2 m_camera{};     // The world pixel in the middle of the screen, told from the middle of the sector.
+  DirectX::XMINT2 m_starCamera{}; // The same for the stars, which go on from one sector to the next.
+  bool m_isInRegion = true;
   DirectX::XMFLOAT2 m_lead{}; // How far the camera looks from the ship towards the mouse, in pixels.
   struct HitNumber
   {

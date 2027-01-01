@@ -29,6 +29,8 @@ public:
   /// Plays one tick outside: the cable, and dropping what was taken last.
   SalvageEvent Step(CombatShip& _ship, const BattleCommand& _command, std::span<const Rock> _rocks) noexcept;
   /// Plays one tick in the station: whatever is in the hold goes into storage, and the commander changes what is on the ship.
+  /// Nothing is in reach any more.
+  void LetGo() noexcept;
   void StepInHangar(CombatShip& _ship, const BattleCommand& _command) noexcept;
   /// The ship is gone. Everything that was in it and on it floats where it was.
   void LoseShip(const DirectX::XMFLOAT2& _place) noexcept;

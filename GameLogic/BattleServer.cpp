@@ -27,8 +27,8 @@ void ForgetPresses(BattleCommand& _command) noexcept
 
 } // namespace
 
-BattleServer::BattleServer(Scenario _scenario)
-  : m_battle(_scenario)
+BattleServer::BattleServer(Scenario _scenario, const Sector& _sector)
+  : m_battle(_scenario, std::nullopt, Battle::ROUND_LEVELS, _sector)
 {
 }
 

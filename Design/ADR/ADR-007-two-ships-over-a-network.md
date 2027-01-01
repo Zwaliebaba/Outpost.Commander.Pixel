@@ -24,7 +24,7 @@ Many players will share one world ([09-Shared-World.md](../09-Shared-World.md)).
 
 **The server listens on UDP port 27437.** From 49152 on, Windows hands ports out and sets blocks of them aside, so a higher port cannot be used on every computer. On one computer the block was 50365 to 50464.
 
-**Versions.** The protocol is named `outpost-battle-2`, and `BattleWire.cpp` holds the version of the messages, now **12**. A message with another version is dropped, so client and server must be the same build. Whoever changes a message raises that number.
+**Versions.** The protocol is named `outpost-battle-2`, and `BattleWire.cpp` holds the version of the messages, now **14**. A message with another version is dropped, so client and server must be the same build. Whoever changes a message raises that number.
 
 ## Consequences
 
@@ -37,5 +37,6 @@ Many players will share one world ([09-Shared-World.md](../09-Shared-World.md)).
 ## What this does not solve
 
 - **Shots do not look back in time.** The server does not work out what a commander saw when they fired. Because everything is drawn at the moment the server will hear the command, aiming still works, but a Raider that turns in that short time is not where it was drawn.
+- **More than one region.** A ship can leave the region ([ADR-020](ADR-020-sectors.md)), but there is no other one to arrive in, and no other server.
 - **Who may see a friend.** Friends are always shown, wherever they are. In a region with many commanders that is too much to send.
 - The server lives inside a copy of the game. When that copy closes, the fight is over for everyone.

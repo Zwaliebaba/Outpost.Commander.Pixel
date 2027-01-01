@@ -33,4 +33,4 @@ One solution, `OutpostCommander.slnx`, with six static libraries and one executa
 
 - **Equal results are assumed.** Prediction and the shared rocks need client and server to calculate the same. Two builds with different compiler settings may not (R16 in `AGENTS.md`). Before the programs are split, either both are built the same way or the server sends the rocks.
 - **Shots are sent whole within 460 units, and flashes wherever they are,** also from a Raider that is out of sight. That is on purpose for now: you see where a shot comes from.
-- `GameLogic` plays up to four ships. Many players in one world is a different size, and is not designed yet.
+- `GameLogic` plays up to four ships. Many players in one world is a different size, and is only a proposal yet ([19-Servers.md](../19-Servers.md)).

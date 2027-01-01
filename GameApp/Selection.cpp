@@ -27,11 +27,12 @@ std::optional<XMFLOAT2> PlaceOf(const BattleSnapshot& _state, SelectedKind _kind
     return isThere ? std::optional{contact.position} : std::nullopt;
   }
   case SelectedKind::Find:
-    return _state.finds[_index].state == FindState::Floating ? std::optional{_state.finds[_index].position} : std::nullopt;
+    return _state.finds[_index].state == FindState::Floating ? std::optional{PlaceFromShip(_state, _state.finds[_index].position)}
+                                                             : std::nullopt;
   case SelectedKind::Wreck:
-    return HasSalvage(_state.scenario) ? std::optional{WRECK_PLACE} : std::nullopt;
+    return HasSalvage(_state.scenario) ? std::optional{PlaceFromShip(_state, WRECK_PLACE)} : std::nullopt;
   case SelectedKind::Outpost:
-    return HasSalvage(_state.scenario) ? std::optional{OUTPOST_PLACE} : std::nullopt;
+    return HasSalvage(_state.scenario) ? std::optional{PlaceFromShip(_state, OUTPOST_PLACE)} : std::nullopt;
   default:
     return std::nullopt;
   }

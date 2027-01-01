@@ -234,7 +234,7 @@ std::string_view StoryQuest(const BattleSnapshot& _state) noexcept
 
 std::string_view StoryPrompt(const BattleSnapshot& _state) noexcept
 {
-  if (!HasSalvage(_state.scenario) || _state.outcome == Outcome::Lost)
+  if (!HasSalvage(_state.scenario) || _state.outcome == Outcome::Lost || !IsInRegion(_state))
   {
     return {};
   }
@@ -265,8 +265,9 @@ std::string_view StoryCallout(const BattleSnapshot& _state) noexcept
   const XMFLOAT2& ship = _state.ship.flight.position;
   if (story.power == Power::Dark)
   {
-    return DistanceBetween(ship, DOCK_PLACE) < NEAR_UNITS ? "Ines: The generator is here. Stop in the ring, and hold F"
-                                                          : "Suri: No light, no voice, no answer";
+    return DistanceBetween(ship, PlaceFromShip(_state, DOCK_PLACE)) < NEAR_UNITS
+             ? "Ines: The generator is here. Stop in the ring, and hold F"
+             : "Suri: No light, no voice, no answer";
   }
   if (story.caller == CallerState::Floating)
   {
@@ -274,8 +275,8 @@ std::string_view StoryCallout(const BattleSnapshot& _state) noexcept
   }
   if (story.power == Power::Emergency)
   {
-    return DistanceBetween(ship, BREAKER_PLACE) < NEAR_UNITS ? "Ines: There, the breaker. Stop beside it, and hold F"
-                                                             : "Suri: Our own signal, from a ship. It is weak";
+    return DistanceBetween(ship, PlaceFromShip(_state, BREAKER_PLACE)) < NEAR_UNITS ? "Ines: There, the breaker. Stop beside it, and hold F"
+                                                                                    : "Suri: Our own signal, from a ship. It is weak";
   }
   const auto isAlone = [&](const Contact& _contact)
   {

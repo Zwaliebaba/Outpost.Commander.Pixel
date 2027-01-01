@@ -83,7 +83,7 @@ std::string QuestText(const BattleSnapshot& _state)
 
 std::string_view WorkPrompt(const BattleSnapshot& _state) noexcept
 {
-  if (!HasSalvage(_state.scenario) || !IsPlaying(_state))
+  if (!HasSalvage(_state.scenario) || !IsPlaying(_state) || !IsInRegion(_state))
   {
     return {};
   }
@@ -106,7 +106,7 @@ std::optional<FindKind> FindToExplain(const BattleSnapshot& _state) noexcept
   float bestDistance = CLOSE_UNITS;
   for (std::size_t i = 0; i < FIND_COUNT; ++i)
   {
-    const float distance = DistanceBetween(_state.finds[i].position, _state.ship.flight.position);
+    const float distance = DistanceBetween(PlaceFromShip(_state, _state.finds[i].position), _state.ship.flight.position);
     if (_state.finds[i].state == FindState::Floating && distance < bestDistance)
     {
       best = static_cast<FindKind>(i);
@@ -125,10 +125,10 @@ std::string_view SalvageCallout(const BattleSnapshot& _state) noexcept
     return {};
   }
   const std::uint8_t holdCount = _state.ship.holdCount;
-  const bool isAtWreck = DistanceBetween(_state.ship.flight.position, WRECK_PLACE) < NEAR_HOME_UNITS;
+  const bool isAtWreck = DistanceBetween(_state.ship.flight.position, PlaceFromShip(_state, WRECK_PLACE)) < NEAR_HOME_UNITS;
   if (holdCount > 0)
   {
-    if (DistanceBetween(_state.ship.flight.position, DOCK_PLACE) < NEAR_HOME_UNITS)
+    if (DistanceBetween(_state.ship.flight.position, PlaceFromShip(_state, DOCK_PLACE)) < NEAR_HOME_UNITS)
     {
       return "Ines: Into the lights and stop. I will unload it";
     }

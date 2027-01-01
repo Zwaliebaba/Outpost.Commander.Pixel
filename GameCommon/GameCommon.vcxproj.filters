@@ -36,6 +36,12 @@
     <ClCompile Include="Salvage.cpp">
       <Filter>Flight</Filter>
     </ClCompile>
+    <ClInclude Include="Sector.h">
+      <Filter>Flight</Filter>
+    </ClInclude>
+    <ClCompile Include="Sector.cpp">
+      <Filter>Flight</Filter>
+    </ClCompile>
     <ClInclude Include="BattleMessages.h">
       <Filter>Messages</Filter>
     </ClInclude>

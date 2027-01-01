@@ -18,6 +18,8 @@ Game::SnapshotPacket FullPacket()
   Game::BattleSnapshot& state = packet.snapshot;
   state.outcome = Game::Outcome::Fighting;
   state.isSeen = true;
+  state.region = {std::numeric_limits<std::int64_t>::min(), 5};
+  state.ship.sector = {-4'000'000'000, 6};
   state.ship.flight.position = {-5000.0F, 1234.5F}; // Far out, where nobody goes. It must work there too.
   state.ship.heat = 33.0F;
   state.ship.isOverheated = true;
@@ -115,6 +117,7 @@ public:
     Assert::IsTrue(read.tick == 900 && read.lastCommand == 800 && read.isIntroduced);
     const Game::BattleSnapshot& state = read.snapshot;
     Assert::IsTrue(state.outcome == Game::Outcome::Fighting && state.isSeen && state.ship.isOverheated);
+    Assert::IsTrue(state.region == packet.snapshot.region && state.ship.sector == packet.snapshot.ship.sector);
     Assert::AreEqual(1234.5F, state.ship.flight.position.y, 0.0F);
     Assert::AreEqual(33.0F, state.ship.heat, 0.0F);
     Assert::IsTrue(state.ship.progress == packet.snapshot.ship.progress && state.contacts[1].level == 7);
@@ -143,6 +146,18 @@ public:
     Assert::AreEqual(-4700.0F, state.shots.at(0).position.x, 0.05F);
     Assert::AreEqual(-800.0F, state.shots.at(0).velocity.x, 0.05F);
     Assert::AreEqual(30.0F, state.bursts.at(0).radiusUnits, 0.0F);
+  }
+
+  TEST_METHOD(AShipInItsRegionNeedsOneSectorOnly)
+  {
+    Game::SnapshotPacket packet = FullPacket();
+    const std::size_t apartBytes = Game::WriteSnapshot(packet).size();
+    packet.snapshot.ship.sector = packet.snapshot.region;
+    const std::vector<std::byte> bytes = Game::WriteSnapshot(packet);
+    Assert::AreEqual(apartBytes - sizeof(Game::Sector), bytes.size());
+    Game::SnapshotPacket read;
+    Assert::IsTrue(Game::ReadSnapshot(bytes, read));
+    Assert::IsTrue(Game::IsInRegion(read.snapshot) && read.snapshot.region == packet.snapshot.region);
   }
 
   TEST_METHOD(ABrokenMessageIsRefusedWhereverItBreaks)

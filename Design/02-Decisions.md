@@ -58,6 +58,8 @@ What follows from it is in [09-Shared-World.md](09-Shared-World.md).
 | **On day one** you find traces of others, such as beacons and wrecks, and can fight side by side. Everyone gets their own find | | 30 |
 | **Players do not attack each other on day one.** Later they interact more, and there may be regions where you can fight other players | Everyone serves in Farshield. Rejected: fighting each other everywhere; only in marked regions, from the start | 30 |
 | **After the story, a frontier that shifts.** Raiders take and lose regions, signals move, and all commanders push the front together | | 30 |
+| **Thousands of players, in a universe of int64 by int64.** They begin close together and spread out over time | The game has to be able to grow into that | 1 Jan |
+| **The sectors are built now, and the servers stay a design** | Positions get into messages and files, and are cheap to change only now. The servers in [19-Servers.md](19-Servers.md) are proposed | 1 Jan |
 
 ## Story
 

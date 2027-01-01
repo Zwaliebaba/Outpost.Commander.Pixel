@@ -1,6 +1,6 @@
 # Engineering decisions
 
-Status: 31 December 2026. One file for each decision about how the game is built. What the game is stands in the [design documents](../README.md), and what Stefan has decided about it in [02-Decisions.md](../02-Decisions.md). Each file says who chose what.
+Status: 1 January 2027. One file for each decision about how the game is built. What the game is stands in the [design documents](../README.md), and what Stefan has decided about it in [02-Decisions.md](../02-Decisions.md). Each file says who chose what.
 
 | Number | Decision | Touches |
 |---|---|---|
@@ -18,11 +18,12 @@ Status: 31 December 2026. One file for each decision about how the game is built
 | [016](ADR-016-levels-and-skills.md) | Progress travels with the ship and is kept in `commander.json` | `GameCommon`, `GameLogic`, `OutpostCommander` |
 | [017](ADR-017-story-of-one-commander.md) | Every commander has their own story. The server decides it, the client has the texts | `GameCommon`, `GameLogic`, `GameApp` |
 | [018](ADR-018-finds-storage-and-hangar.md) | A find has one state and one place, and is drawn on top of the ship | `GameLogic`, `GameApp`, `Tools/RenderSprites.py` |
+| [020](ADR-020-sectors.md) | Places are an int64 sector and a float inside it. A region lies in one sector | `GameCommon`, `GameLogic`, `GameApp` |
 
 ## A new one
 
 - **When:** a file format, a message, the shape of a subsystem, a new package, or an exception to a rule in `AGENTS.md`. Not for a number that is being tuned.
-- **The next number is 019.** The file is `ADR-019-<slug>.md`. Numbers are never used again, also not those of the list below.
+- **The next number is 021.** The file is `ADR-021-<slug>.md`. Numbers are never used again, also not those of the list below.
 - **In the same commit** as the change that it describes, with a line in the table above.
 - **It has** a title, the date, whether it is accepted, who chose what (Stefan, or Claude and not confirmed), the context, the decision and the consequences. The consequences say what it rules out.
 - **Figures are measured**, and the text says how.

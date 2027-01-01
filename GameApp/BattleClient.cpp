@@ -72,7 +72,7 @@ void BattleClient::Listen(Neuron::Link& _link)
     {
       continue;
     }
-    const std::array<XMFLOAT2, MOVER_COUNT> before = PlacesOf(Predict());
+    const BattleSnapshot predicted = Predict();
     const BattleSnapshot old = std::exchange(m_latest, std::move(packet.snapshot));
     const bool isFirst = std::exchange(m_tick, packet.tick) == 0;
     m_isIntroduced = m_isIntroduced || packet.isIntroduced;
@@ -81,7 +81,9 @@ void BattleClient::Listen(Neuron::Link& _link)
 
     // The server knows better. What is drawn slides to the right place instead of jumping there, unless it is something new.
     constexpr float JUMP_UNITS = 60.0F;
-    const std::array<XMFLOAT2, MOVER_COUNT> after = PlacesOf(Predict());
+    const BattleSnapshot corrected = Predict();
+    const std::array<XMFLOAT2, MOVER_COUNT> before = PlacesOf(predicted, corrected.ship.sector);
+    const std::array<XMFLOAT2, MOVER_COUNT> after = PlacesOf(corrected, corrected.ship.sector);
     for (std::size_t i = 0; i < MOVER_COUNT; ++i)
     {
       const XMVECTOR error = XMVectorSubtract(XMLoadFloat2(&before[i]), XMLoadFloat2(&after[i]));
@@ -93,10 +95,14 @@ void BattleClient::Listen(Neuron::Link& _link)
   }
 }
 
-std::array<XMFLOAT2, BattleClient::MOVER_COUNT> BattleClient::PlacesOf(const BattleSnapshot& _state) noexcept
+std::array<XMFLOAT2, BattleClient::MOVER_COUNT> BattleClient::PlacesOf(const BattleSnapshot& _state, const Sector& _viewer) noexcept
 {
   std::array<XMFLOAT2, MOVER_COUNT> places{_state.ship.flight.position};
   std::ranges::transform(_state.contacts, places.begin() + 1, &Contact::position);
+  for (XMFLOAT2& place : places)
+  {
+    place = PlaceSeenFrom(_viewer, _state.ship.sector, place);
+  }
   return places;
 }
 
