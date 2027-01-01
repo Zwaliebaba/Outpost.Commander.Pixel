@@ -267,9 +267,6 @@
     </AppxManifest>
   </ItemGroup>
   <ItemGroup>
-    <Content Include="..\packages\Microsoft.Native.Quic.MsQuic.Schannel.2.6.5\build\native\bin\x64\msquic.dll">
-      <Filter>Project Files</Filter>
-    </Content>
     <None Include="packages.config">
       <Filter>Project Files</Filter>
     </None>

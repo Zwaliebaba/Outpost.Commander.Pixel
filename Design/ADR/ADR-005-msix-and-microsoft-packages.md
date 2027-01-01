@@ -23,6 +23,6 @@ The versions are fixed in the `packages.config` beside each project, for these t
 ## Consequences
 
 - A build on a new machine needs the packages first. Visual Studio restores them by itself; the workflow on GitHub does it in its own step.
-- The executable stands in `x64/<Configuration>/OutpostCommander/`, beside its `Assets`, and not between the test libraries.
+- The executable stands in `<Platform>/<Configuration>/OutpostCommander/`, beside its `Assets`, and not between the test libraries.
 - `OutpostCommander/Assets/` is the one place besides the shaders where a project has subdirectories.
 - **Only what the project lists as content gets into the package.** The workflow opens the package on every build and fails when the executable, `msquic.dll`, a texture, `Audio.json` or a sound is missing.
