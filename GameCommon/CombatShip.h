@@ -126,6 +126,8 @@ namespace Game
     [[nodiscard]] float ShieldFraction() const noexcept;
     [[nodiscard]] float HeatFraction() const noexcept;
     [[nodiscard]] HeatState Heat() const noexcept;
+    /// Slow enough for Suri to hear something outside.
+    [[nodiscard]] bool IsStill() const noexcept;
   };
 
   /// True when the commander does anything at all. The first time, the fight begins.

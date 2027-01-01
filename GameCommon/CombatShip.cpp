@@ -184,4 +184,10 @@ namespace Game
     return heat < COLD_BELOW ? HeatState::Cold : HeatState::Warm;
   }
 
+  bool CombatShip::IsStill() const noexcept
+  {
+    constexpr float STILL_BELOW = 20.0F; // Units per second.
+    return XMVectorGetX(XMVector2Length(XMLoadFloat2(&flight.velocity))) < STILL_BELOW;
+  }
+
 } // namespace Game
