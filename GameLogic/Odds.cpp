@@ -10,7 +10,7 @@ Odds OddsAgainst(const Raider& _raider, const CombatShip& _ship) noexcept
   // One level more makes a Raider so much stronger: its hull and its damage grow, and what the ship does counts for less.
   constexpr float STRENGTH_PER_LEVEL = 1.33F;
   // How many levels weaker so many finds in the hold make a ship, and how many levels stronger each find that is fitted. Measured with
-  // simulated fights (Design/24-Finds-and-Fitting.md).
+  // simulated fights (Design/06-Finds-and-Fitting.md).
   constexpr std::array<float, HOLD_SIZE + 1> HOLD_LEVELS{0.0F, 0.4F, 0.9F, 1.7F, 2.4F};
   constexpr std::array<float, FIND_COUNT> FIND_LEVELS{-0.3F, 0.8F, 0.1F, 0.2F, 0.4F, 0.1F};
   // Alone, a Lurker eight levels up is beaten as surely as a Ram two levels up.

@@ -206,7 +206,7 @@ ABILITIES = (
 
 
 def write_dds(path, pixels):
-    """One uncompressed R8G8B8A8_UNORM texture with a DX10 header, the only kind the game reads (ADR-003)."""
+    """One uncompressed R8G8B8A8_UNORM texture with a DX10 header, the only kind the game reads (ADR-008)."""
     height, width = pixels.shape[:2]
     words = np.zeros(37, "<u4")
     words[0:6] = 0x20534444, 124, 0x100F, height, width, width * 4  # Magic, size, flags, height, width, pitch.

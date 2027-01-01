@@ -1,6 +1,6 @@
 # ADR-012: The client selects, the server considers
 
-31 December 2026. Accepted, for step 1 of [20-EverQuest-Interaction.md](../20-EverQuest-Interaction.md).
+31 December 2026. Accepted. Selecting and looking closer as in EverQuest is Stefan's choice. How it works is chosen by Claude. The rules of play are in [04-Raiders-and-Tactics.md](../04-Raiders-and-Tactics.md).
 
 ## Context
 
@@ -8,14 +8,13 @@ You select something, look closer at it, and decide when to attack. Other comman
 
 ## Decision
 
-- **The selection lives in the client** (`Selection`). It changes nothing in the world. Only the number of a contact and the wish to look closer go to the server.
-- **Looking closer happens on the server.** It counts the seconds for each commander and sends a trait, whether a Raider sees you, and the odds only once they are known. Until then the field says `Unknown`.
-- **What a commander learned about a kind stays** after losing the ship and in the next fight, until the server stops.
+- **The selection lives in the client** (`Selection`). It changes nothing in the world. Only the number of the selected Raider and the wish to look closer go to the server.
+- **Looking closer happens on the server.** It counts the seconds for each commander, four for each thing learned, and sends a trait, whether a Raider sees you, and the odds only once they are known. Until then the field says `Unknown`.
+- **What a commander learned about a kind stays** after losing the ship and in the next round, until the server stops. It is in no file.
 - **Whether you attack is held by the client** (`Helm`) and sent with every command as `fire`. The server needs no state for it ([ADR-014](ADR-014-one-fight.md)).
-- **The course is held by the client too.** It aims far ahead along the heading, so the rules of flying did not change.
+- **The course is held by the client too.** `Helm` remembers the heading and gives the server a place far ahead to point at.
 
 ## Consequences
 
-The wire format changed, together with that of [ADR-013](ADR-013-gunners-and-patient-raiders.md), so an older copy of the game cannot join.
-
-Other commanders cannot see that your guns are safe. Should Raiders or friends ever react to that, it has to move to the server.
+- Other commanders cannot see that your attack is on or off. Should Raiders or friends ever react to that, it has to move to the server.
+- A friend cannot be selected. `Selection` knows Raiders, finds, the wreck and the outpost.

@@ -20,7 +20,7 @@ inline constexpr std::int32_t SCREEN_HEIGHT = Neuron::SCENE_HEIGHT_PIXELS;
 inline constexpr std::int32_t CENTER_X = SCREEN_WIDTH / 2;
 inline constexpr std::int32_t CENTER_Y = SCREEN_HEIGHT / 2;
 
-// The colors have a fixed meaning (Design/06-Art-Direction.md).
+// The colors have a fixed meaning (Design/15-Look-and-Interface.md).
 inline constexpr Neuron::Tint TEXT_COLOR{232, 236, 248, 255};
 inline constexpr Neuron::Tint TEXT_SHADOW_COLOR{6, 6, 16, 255}; // Keeps letters apart from what they lie over.
 inline constexpr Neuron::Tint QUIET_TEXT_COLOR{146, 154, 184, 255};

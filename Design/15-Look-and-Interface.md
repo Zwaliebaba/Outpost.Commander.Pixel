@@ -1,0 +1,159 @@
+# Look and interface
+
+Status: 31 December 2026. **Decided:** open space without a ground shadow, the picture below as the reference for the look, light and shade only for the looks, the in-flight picture as the reference for the interface, one size of 640×360 with two alphabets, English first, and sprites rendered from 3D models. **Built:** the view, the interface of flight and fight, the station and hangar screens, both alphabets, and placeholder sounds. The rest is proposed and marked so. How a model becomes a sprite is in [16-Art-Pipeline.md](16-Art-Pipeline.md).
+
+![The reference for the look](Images/study-space-flight.png)
+
+**It must look like space.** Real black, visible stars, no colored floor and no shadow below ships (decided). A full-screen grid never appears, and stations and shade never get lines around them.
+
+## Frame and camera
+
+The game is drawn at 640×360 and enlarged by whole numbers only ([ADR-002](ADR/ADR-002-rendering-and-scaling.md)). The camera looks down at the classic 2:1 isometric angle, and never rotates or zooms: every sprite is drawn in advance from one side, and pixels only scale by whole numbers. There is no horizon. Planets and nebulae lie below the ships.
+
+**Everything flies at one level** (proposed as a rule, and so built). Then a ship's place on the screen is always its real place, and nobody has to judge heights. Shadows remain where they belong in space, on hulls and on other objects.
+
+**What the game does now.** The camera follows the ship and looks a little ahead of it: ahead of the nose, halfway to the target while the attack is on, or towards the mouse while the right button is held. After a hit the picture shakes for a quarter of a second. Three layers of stars pass at different speeds, and a very faint grid close to the ship shows speed and direction where there is nothing else to see it by.
+
+| Object | Longest side in the game, in pixels |
+|---|---|
+| Wren | 66 to 72, and up to 86 with the full flame |
+| Ram, Lurker | 56 to 68, 34 to 57, and up to 80 and 71 with the flame |
+| Freighter (model made, not in play yet) | up to 141, and 153 with the flame |
+| Farshield wreck | 137 |
+| Outpost | 166 |
+| Asteroids | 26 to 83 |
+
+**The outpost is smaller than in the reference picture,** where it is about 370 pixels wide. At that size it fills more than half the screen, the camera would have to shift towards it, and it could only grow upwards and in detail. At 166 pixels it fits, with less room to show what you built. Which size it gets in the end is open.
+
+## One light for the whole game
+
+Light always comes from the left of the screen and falls to the right. This is a production rule: with sprites rendered in advance, every new light direction doubles the number of sprites. Regions differ in the color and strength of light, never in its direction.
+
+An object behind a large body gets a darker, bluer palette on the same sprite (proposed). This is for the looks only (decided) and changes nothing in play. In shade the green of your own ship almost disappears, so small navigation lights should keep their color in the dark, as the engines do (proposed).
+
+**Explosions and shots light what is near them** (built). How strong and how far each light reaches is a first guess.
+
+## Color has meaning
+
+| Color | Meaning |
+|---|---|
+| Cyan | The scanner, the faint grid, looking closer, aim points |
+| Green | You: the accents on your ship and the hull bar. The selected outpost |
+| Light blue | Other commanders: the same ship in a blue light |
+| Red | Raiders, and the marks of their attacks |
+| Yellow | The task, something to pick up, your level. Also what is warm or uncertain |
+| Blue, yellow, orange | Heat: cold, warm, hot. The shield bar is blue as well |
+| Warm orange light | People, safety, home |
+| Violet | The Quiet. Never used before the device is found, so the player has not seen this color until then (proposed) |
+
+The colors stand in `GameApp/Canvas.h`. Orange for heat must stay clearly different from the red of the Raiders.
+
+**Heat should also be readable on the ships** (proposed, not built): engines and weapons that glow from blue through white to orange, in the same steps on every ship. Now heat is a bar under your own ship, and of a Raider it is a trait in its window.
+
+**Meaning never depends on color alone.** In a simulation of the most common color blindness, the green of friends and the red of Raiders become nearly the same yellow. Signs still tell them apart; the colors on the hulls do not.
+
+| Sign | Meaning | |
+|---|---|---|
+| Corner angles | What you selected | Built |
+| `?` | A trace of heat, or where a Raider was last seen | Built |
+| Arrow at the edge, with a name | Something outside the picture. It can be clicked | Built |
+| Five blocks beside the odds | How good your chances are | Built |
+| Chevron below the ship | Friend | Proposed |
+| Filled, half, crossed out, hollow slot | Working, damaged, off, empty | Proposed, with damage per slot |
+
+## The interface in flight
+
+![The reference for the interface in flight](Images/study-interface-flight.png)
+
+**This picture is the reference (decided).** The interface stays small: about 7% of the screen. The outline of your ship with its slots, shield, hull and heat is bottom left. The scanner is bottom right, an ellipse so that directions match the picture. An arrow at the edge points to anything important outside it.
+
+**What the game shows now** is in the pictures of [03-Flying-and-Fighting.md](03-Flying-and-Fighting.md), and it differs:
+
+| Place | In the game | In the reference |
+|---|---|---|
+| Upper left | The task, and below it always *Unseen*, *You are watched* or *They see you*. With finds on board, the list of the hold | The task |
+| Upper middle | One line of what the crew says, or a new level | Nothing |
+| Upper right | A window about what you selected: its hull, what you know, the odds. Notes on the network above it | Nothing. A name and a bar stand at the Raider itself |
+| Around your ship | Three short bars below it: shield, hull, heat. What is wrong when the cannon is silent. The arc of the guns while the attack is on | Nothing |
+| At a Raider | Name, level, hull bar, whether it notices you, what it prepares, and a number for each hit | Name and hull bar |
+| Lower middle | The action bar: 1 to 4, and E apart because it does not share their cooldown | Orders of the crew, while they run. They are gone: the crew takes no orders |
+| Lower left | Your level and what you just learned | The outline of the ship with its slots |
+| Lower right | Nothing | The scanner |
+
+**The reason for the bars at the ship:** in an earlier fight the panels were in the corners, and you had to look away from the ship to read them. **Still missing from the reference** are the scanner and the outline with slots. The outline waits for damage per slot. The scanner is needed for the story: the quiet patches ([12-Part-1.md](12-Part-1.md)) have no place to be seen without it.
+
+**What drawing the reference showed:**
+
+- **A quiet patch is too hard to see.** There is one in the scanner of the picture, left of the middle, and it is nearly invisible. Moving noise will help, but the patch must be larger or the noise denser, because the first clue to the Quiet depends on it.
+- **Text needs a dark backing** wherever it can lie over a planet or the outpost. Built: panels, and a dark pixel behind every letter.
+- **A type of Raider should show its strong and weak side on its hull,** once it has such sides. None has now.
+
+**The pointer** is an arrow, and a crosshair while the right button lets the mouse turn the ship.
+
+**All windows at once is not the answer.** Drawn with every window that EverQuest has, the interface covered 25% of the screen in small letters. It fitted, but every window was at an edge, where you do not look in a fight. So only what you ask for opens.
+
+**Proposed:** a log on the screen, three lines in small letters at the lower left that fade after a few seconds, and L for all of it. It earns its place after you lose: the last ten seconds answer *when you were hit, did you know why?* Now there is only the [file](17-Playing-and-Testing.md#the-log-of-the-fight). Also proposed: a very short stop of the picture on a heavy hit, and pieces that fly off.
+
+## The other screens
+
+| Screen | Holds | |
+|---|---|---|
+| Station | A picture of the room, the rooms and people on the left, the words on the right, a portrait with what somebody says, Suri's notebook below ([11-Station.md](11-Station.md)) | Built |
+| Hangar | The finds for each place, the ship as fitted, and what the selected find changes ([06-Finds-and-Fitting.md](06-Finds-and-Fitting.md)) | Built |
+| Skills, on K | What the crew has learned, over the fight, which goes on ([05-Levels-and-Skills.md](05-Levels-and-Skills.md)) | Built |
+| Chart, workshop and laboratory | Not drawn | Proposed |
+
+A screen that shows too much is not helped by smaller letters. What to leave out stays the first question.
+
+## Two alphabets
+
+**One size, two alphabets (decided, built).** The large letters are for where you glance while flying, the small ones for where you read or compare.
+
+| | Large | Small |
+|---|---|---|
+| For | The task, warnings, what the crew says, story, answers | Lists, values, item descriptions, names beside things, notes on the network |
+| Height of a capital | 7 pixels | 5 pixels |
+| Characters across the screen | about 120 | about 185 |
+| Lines of text | 32 | 45 |
+
+Both have lower case and a width per letter ([ADR-010](ADR/ADR-010-two-alphabets.md)).
+
+**Can you read it?** Height of a capital, in pixels on the monitor and in minutes of arc, which is how large it looks to the eye. About 20 is a comfortable size for reading and 16 is the usual minimum.
+
+| Monitor and distance | Large | Small |
+|---|---|---|
+| 24 inch, 1080p, 60 cm | 21 px, 33′ | 15 px, 24′ |
+| 15.6 inch laptop, 1080p, 50 cm | 21 px, 26′ | 15 px, 19′ |
+| 27 inch, 1440p, 60 cm | 28 px, 37′ | 20 px, 27′ |
+| 27 inch, 4K, 60 cm | 42 px, 37′ | 30 px, 27′ |
+
+**Weak points.** Five rows is little for a letter, so long story text in it is tiring. Whether the small letters stay readable while flying only a person can say. Portraits and the ship in the hangar stay as coarse as the world.
+
+**Language.** English first (decided). Another language can need a third more room, so no English text may fill its line. Accents need one or two rows more, which costs lines and higher letter cells.
+
+### Considered
+
+- **A finer layer for the interface** (960×540 over the same world). It gives about the same room as small letters at the same size to the eye, with better formed letters and portraits. It lost because 1440p does not divide evenly, so every screen has to work at several sizes, two sizes of pixel stand next to each other, and at 1280×720 it falls apart. If portraits or the ship in the hangar should show more, it wins. Screens without a world behind them could still get it later.
+- **Large letters only.** Not enough room: a conversation covered 28% of the screen, against 17% in small letters.
+- **A larger picture for everything.** The view and the ships are fine as they are.
+
+## Sound and response
+
+Every action gets one clear answer in picture and in sound, and important messages also work with the sound off. Sound comes from the place where it happens, and the engine of a Raider is heard only while it is seen ([ADR-009](ADR/ADR-009-sound.md)). All fourteen sound files are placeholders, and nobody has judged them by ear.
+
+| Event | Picture | Sound | |
+|---|---|---|---|
+| Your ship is hit | The picture shakes, and the bars fall | A dull hit, from that side | Built |
+| Your shot hits | Sparks, a flash, and a number | Impact | Built |
+| The cannon is silent | Why, below the ship | None | Built |
+| An attack is announced | A red mark in space, or an orange bar at the Raider | A warning from its place | Built |
+| Overheated | The heat bar blinks | A hiss | Built |
+| Burst, Vent, Jam | The ship jumps; the bars change; the attack stops | One sound at three pitches | Built |
+| A find is taken, or put in storage | It leaves space and stands in the hold | One sound for each | Built |
+| Something is destroyed | An explosion that lights the ships near it | A loud one, heard from far | Built |
+| The side that was hit | A flash on that side, and the slot blinks in the outline | | Proposed |
+| A new trait is learned | It appears letter by letter | A tone for each kind of trait | Proposed |
+| Jammed scanner | Noise over the scanner | Loud static | Proposed |
+| Docking | Hangar lights go on one by one | The engine fades and you hear the outpost | Proposed |
+
+**Space always has a soft background noise** (built). That is mood at first, and later the reason the Quiet can be noticed. The station and the caller have no sounds of their own yet.

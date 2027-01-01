@@ -2,6 +2,10 @@
 
 30 December 2026. Accepted. Stefan asked for XAudio2, 3D sound, `.wav` files that play once or loop, and `OutpostCommander/Assets/Audio.json` that says how. The rest follows from it.
 
+## Context
+
+The game needs sound that comes from a place, and it must be possible to change a sound without changing code.
+
 ## Decision
 
 **`Audio.json` has one entry for every sound of the game.** The names are those of `SoundId` in `GameApp/GameSounds.h`. File names count from the directory of `Audio.json`; ours are in `Assets/Audio/`.
@@ -24,17 +28,17 @@
 
 **A mistake in the file stops the game with a message that names the sound**, as a missing texture does. That includes a setting that does not exist, because a typing error that does nothing costs more time.
 
-**A frame of sound is a list, like a frame of sprites.** `BattleSounds` compares two snapshots and makes the list; `SoundEngine` plays it. A loop must be in the list in every frame and fades out when it is not, so nothing can be left on by mistake. The server sends no sounds, and the protocol did not change. A Raider is heard only while it is seen, or the ears would find what the scanner cannot.
+**A frame of sound is a list, like a frame of sprites.** `BattleSounds` compares two snapshots and makes the list; `SoundEngine` plays it. A loop must be in the list in every frame and fades out when it is not, so nothing can be left on by mistake. The server sends no sounds. The engine of a Raider is heard only while it is seen, or the ears would find what the scanner cannot.
 
 **X3DAudio finds the direction, and the game the loudness.** The ears are on the ship and look up the screen, so right on the screen is right in the ears. With two speakers the quieter one always gets a quarter of the louder one, because a sound in one ear only is unpleasant on headphones.
 
 **Without a sound device the game runs in silence** and looks again every five seconds. The same happens when the device is pulled out.
 
-**JSON is read by `NeuronCore/Json.h`, which is ours.** Nothing from third parties is allowed (R14). `Windows.Data.Json` was the alternative; it brings C++/WinRT into the engine and does not say on which line a mistake is.
+**JSON is read by `NeuronCore/Json.h`, which is ours.** Nothing from third parties is allowed (R14 in `AGENTS.md`). `Windows.Data.Json` was the alternative; it brings C++/WinRT into the engine and does not say on which line a mistake is.
 
 ## Consequences
 
-- All `.wav` files are in memory from the start. That is 2 MB now. Long music needs streaming, about 10 MB for each minute otherwise.
-- `Tools/BakeSounds.py` made the thirteen files there are now. They are placeholders, and nobody has judged them by ear yet.
-- Adding a sound is a name in `SoundId`, an entry in `Audio.json`, and the file in two project files. Replacing one is only the file.
+- All `.wav` files are in memory from the start. That is 2.1 MB for fourteen files (sizes on disk). Long music needs streaming, about 10 MB for each minute otherwise.
+- `Tools/BakeSounds.py` makes the files. They are placeholders, and nobody has judged them by ear yet.
+- Adding a sound is a name in `SoundId`, an entry in `Audio.json`, and the file in the two project files of the executable and of `GameAppTests`. `SOUND_COUNT` and the names in `GameSounds.cpp` go along. Replacing one is only the file.
 - There is no Doppler effect, no echo, and no virtual surround for headphones. Front and back sound the same on two speakers.
