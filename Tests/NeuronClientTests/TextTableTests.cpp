@@ -49,6 +49,14 @@ namespace NeuronClientTests
       Assert::IsTrue(MessageOf([] { TextTable(R"({"a": {"b": "1"}, "a.b": "2"})"); }).contains("a.b"));
     }
 
+    TEST_METHOD(InAListTheWayIsANumber)
+    {
+      TextTable table(R"({"scene": [{"ines": "Hello"}, "Bye"]})");
+      Assert::IsTrue(table.Take("scene.0.ines") == "Hello" && table.Find("scene.1") == "Bye");
+      Assert::IsFalse(table.Find("scene.2").has_value());
+      table.RefuseUntaken();
+    }
+
     TEST_METHOD(EachLanguageHasItsOwnOrder)
     {
       const std::string done = "2";

@@ -238,18 +238,21 @@ namespace Game
     {
       Note(std::format("STORY    lines heard: {}", now.lineCount));
     }
+    constexpr std::array<std::string_view, WORD_COUNT> WORDS{"The made beds", "The fire",       "The duty list", "The light switch",
+                                                             "The caller",    "The first line", "The coils",     "The still"};
+    constexpr std::array<std::string_view, PERSON_COUNT> PEOPLE{"Ines", "Renn", "Suri", "Marrow"};
     for (std::size_t word = 0; word < WORD_COUNT; ++word)
     {
       const Word about = static_cast<Word>(word);
       if (now.Knows(about) && !before.Knows(about))
       {
-        Note(std::format("STORY    knows: {}", NameOf(about)));
+        Note(std::format("STORY    knows: {}", WORDS[word]));
       }
       for (std::size_t person = 0; person < PERSON_COUNT; ++person)
       {
         if (now.HasAsked(static_cast<Person>(person), about) && !before.HasAsked(static_cast<Person>(person), about))
         {
-          Note(std::format("STORY    asks {} about: {}", NameOf(static_cast<Person>(person)), NameOf(about)));
+          Note(std::format("STORY    asks {} about: {}", PEOPLE[person], WORDS[word]));
         }
       }
     }
@@ -265,8 +268,9 @@ namespace Game
     if (ship.sinceShotSeconds < m_before.ship.sinceShotSeconds)
     {
       const Ability gun = ship.abilities.last;
+      constexpr std::array<std::string_view, ABILITY_COUNT + 1> ABILITIES{"", "Cannon", "Lance", "Burner", "Vent", "Jam"};
       m_shotCount += gun == Ability::Cannon ? 1 : 0;
-      Note(std::format("FIRES    {}", gun == Ability::Cannon ? "Cannon" : TextOf(gun).name));
+      Note(std::format("FIRES    {}", ABILITIES[static_cast<std::size_t>(gun)]));
     }
   }
 

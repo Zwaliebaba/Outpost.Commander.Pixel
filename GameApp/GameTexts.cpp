@@ -3,8 +3,8 @@
 #include "GameTexts.h"
 
 #include "BinaryFile.h"
-#include "StoryTexts.h"
 
+#include <charconv>
 #include <stdexcept>
 
 namespace Game
@@ -17,17 +17,249 @@ namespace Game
 
     // In the order of TextId.
     constexpr auto LINE_IDS = std::to_array<std::string_view>({
-      "advice.select",        "advice.attack",       "advice.behindRock",  "advice.outOfSight",
-      "advice.tooFar",        "advice.turnLeft",     "advice.turnRight",   "level.same",
-      "level.above",          "level.below",         "level.farBelow",     "quest.takeAnother",
-      "quest.bringHome",      "quest.destroy",       "quest.fetchLost",    "quest.searchWreck",
-      "quest.findSignal",     "prompt.unload",       "prompt.needsLight",  "prompt.take",
-      "prompt.holdFull",      "callout.volleyHide",  "callout.volleyJam",  "callout.volleyOther",
-      "callout.unload",       "callout.holdFull",    "callout.quietAgain", "callout.firstRaider",
-      "callout.secondRaider", "callout.thirdRaider", "callout.lightFirst", "callout.touchCallsRaider",
-      "callout.sixThings",    "callout.signal",
+      "advice.select",
+      "advice.attack",
+      "advice.behindRock",
+      "advice.outOfSight",
+      "advice.tooFar",
+      "advice.turnLeft",
+      "advice.turnRight",
+      "level.same",
+      "level.above",
+      "level.below",
+      "level.farBelow",
+      "quest.takeAnother",
+      "quest.bringHome",
+      "quest.destroy",
+      "quest.fetchLost",
+      "quest.searchWreck",
+      "quest.findSignal",
+      "prompt.unload",
+      "prompt.needsLight",
+      "prompt.take",
+      "prompt.holdFull",
+      "callout.volleyHide",
+      "callout.volleyJam",
+      "callout.volleyOther",
+      "callout.unload",
+      "callout.holdFull",
+      "callout.quietAgain",
+      "callout.firstRaider",
+      "callout.secondRaider",
+      "callout.thirdRaider",
+      "callout.lightFirst",
+      "callout.touchCallsRaider",
+      "callout.sixThings",
+      "callout.signal",
+      "paid.ines",
+      "paid.marrow",
+      "sight.hangar",
+      "sight.quarters",
+      "sight.quartersDark",
+      "sight.stores",
+      "sight.commandersRooms",
+      "sight.radioRoom",
+      "shut.noPower",
+      "shut.needsCard",
+      "shut.dark",
+      "question.whereTo",
+      "question.whatTheySay",
+      "question.whereAreThey",
+      "task.fetchBreaker",
+      "task.putBreaker",
+      "task.lookAround",
+      "task.destroyRaider",
+      "task.fetchFind",
+      "task.giveCaller",
+      "task.fit",
+      "task.askCoils",
+      "task.callRaider",
+      "task.listen",
+      "task.bringHome",
+      "quest.startGenerator",
+      "quest.flyToOutpost",
+      "quest.seeWhatIsLeft",
+      "quest.takeBreaker",
+      "quest.breakerHome",
+      "quest.lookAround",
+      "quest.callerHome",
+      "quest.fightOrHome",
+      "quest.fetchSomething",
+      "quest.itSawYou",
+      "quest.letSuriListen",
+      "quest.takeBait",
+      "quest.findRaider",
+      "quest.quiet",
+      "listening.close",
+      "listening.notClose",
+      "listening.still",
+      "listening.notStill",
+      "listening.cold",
+      "listening.notCold",
+      "listening.unseen",
+      "listening.seen",
+      "prompt.takeBreaker",
+      "prompt.startGenerator",
+      "prompt.goInside",
+      "callout.generatorHere",
+      "callout.generatorNear",
+      "callout.noAnswer",
+      "callout.stillTalking",
+      "callout.goHome",
+      "callout.lookAround",
+      "callout.breakerNear",
+      "callout.wreckOfOurs",
+      "callout.callIt",
+      "callout.hearsFar",
+      "callout.hearsNear",
+      "callout.writing",
+      "station.whomToAsk",
+      "station.title",
+      "station.leave",
+      "station.yourTask",
+      "station.rooms",
+      "station.crew",
+      "station.askAbout",
+      "station.canAsk",
+      "station.noWords",
+      "station.oneCaller",
+      "station.giveTo",
+      "station.notEnough",
+      "station.toSuri",
+      "station.toRenn",
+      "station.inStorage",
+      "station.fit",
+      "station.putBreaker",
+      "station.goOn",
+      "station.wantToKnow",
+      "station.know",
+      "station.wants",
+      "station.heard",
     });
-    static_assert(LINE_IDS.size() == TEXT_COUNT && static_cast<std::size_t>(TextId::CalloutSignal) + 1 == TEXT_COUNT);
+    static_assert(LINE_IDS.size() == TEXT_COUNT && static_cast<std::size_t>(TextId::StationHeard) + 1 == TEXT_COUNT);
+
+    constexpr std::array<std::string_view, PERSON_COUNT> PERSON_IDS{"ines", "renn", "suri", "marrow"};
+
+    void TakePeopleAndRooms(GameTexts& _texts)
+    {
+      for (std::size_t i = 0; i < PERSON_COUNT; ++i)
+      {
+        const auto take = [&](std::string_view _what) { return _texts.table.Take(std::format("person.{}.{}", PERSON_IDS[i], _what)); };
+        _texts.people[i] = {.name = take("name"), .work = take("work"), .greeting = take("greeting")};
+      }
+      constexpr std::array<std::string_view, ROOM_COUNT> ROOMS{"hangar", "quarters", "stores", "commandersRooms", "radioRoom"};
+      for (std::size_t i = 0; i < ROOM_COUNT; ++i)
+      {
+        _texts.rooms[i] = _texts.table.Take(std::format("room.{}.name", ROOMS[i]));
+      }
+    }
+
+    void TakeWords(GameTexts& _texts)
+    {
+      constexpr std::array<std::string_view, WORD_COUNT> IDS{"madeBeds", "fire",      "dutyList", "lightSwitch",
+                                                             "caller",   "firstLine", "coils",    "still"};
+      for (std::size_t i = 0; i < WORD_COUNT; ++i)
+      {
+        WordText& word = _texts.words[i];
+        word.name = _texts.table.Take(std::format("word.{}.name", IDS[i]));
+        word.note = _texts.table.Find(std::format("word.{}.note", IDS[i])).value_or(std::string_view{});
+        for (std::size_t person = 0; person < PERSON_COUNT; ++person)
+        {
+          word.answers[person] = _texts.table.Take(std::format("word.{}.answer.{}", IDS[i], PERSON_IDS[person]));
+        }
+      }
+    }
+
+    /// Nothing behind the last line of the scene.
+    std::optional<Spoken> FindSpoken(GameTexts& _texts, std::string_view _scene, std::size_t _line)
+    {
+      if (const auto text = _texts.table.Find(std::format("scene.{}.{}.nobody", _scene, _line)))
+      {
+        return Spoken{.speaker = std::nullopt, .text = *text};
+      }
+      for (std::size_t i = 0; i < PERSON_COUNT; ++i)
+      {
+        if (const auto text = _texts.table.Find(std::format("scene.{}.{}.{}", _scene, _line, PERSON_IDS[i])))
+        {
+          return Spoken{.speaker = static_cast<Person>(i), .text = *text};
+        }
+      }
+      return std::nullopt;
+    }
+
+    void TakeScenes(GameTexts& _texts)
+    {
+      // In the order of SceneId.
+      constexpr auto IDS = std::to_array<std::string_view>({
+        "redLight",
+        "withBreaker",
+        "lampsOn",
+        "beforeTheRaider",
+        "withCaller",
+        "home",
+        "repair",
+        "conclusion",
+        "toSuri",
+        "toRenn",
+        "unloaded",
+        "madeBeds",
+        "fire",
+        "dutyList",
+        "lightSwitch",
+      });
+      static_assert(IDS.size() == SCENE_COUNT && static_cast<std::size_t>(SceneId::LightSwitch) + 1 == SCENE_COUNT);
+      for (std::size_t i = 0; i < SCENE_COUNT; ++i)
+      {
+        while (const std::optional<Spoken> spoken = FindSpoken(_texts, IDS[i], _texts.scenes[i].size()))
+        {
+          _texts.scenes[i].push_back(*spoken);
+        }
+        if (_texts.scenes[i].empty())
+        {
+          throw std::runtime_error(std::format("nobody says anything in the scene \"{}\"", IDS[i]));
+        }
+      }
+    }
+
+    /// Reads "The/20 rocks/40 are/10 cold/8. We/2 wait/30.": behind each word stands how much Raider speech it takes.
+    std::vector<HeardWord> ReadRaiderLine(std::string_view _text)
+    {
+      std::vector<HeardWord> words;
+      while (!_text.empty())
+      {
+        const std::string_view token = _text.substr(0, _text.find(' '));
+        _text.remove_prefix(std::min(token.size() + 1, _text.size()));
+        const std::size_t slash = token.find('/');
+        int speech = 0;
+        const char* const end = token.data() + token.size();
+        const auto read = std::from_chars(slash < token.size() ? token.data() + slash + 1 : end, end, speech);
+        if (read.ec != std::errc{})
+        {
+          throw std::runtime_error(std::format("\"{}\" in a line of the Raiders needs / and a number", token));
+        }
+        words.push_back({.text = std::string(token.substr(0, slash)), .after = std::string(read.ptr, end), .speech = speech});
+        words.back().after += _text.empty() ? "" : " ";
+      }
+      return words;
+    }
+
+    void TakeRaiderLines(GameTexts& _texts)
+    {
+      for (std::size_t i = 0; i < LINE_COUNT; ++i)
+      {
+        _texts.raiderLines[i] = ReadRaiderLine(_texts.table.Take(std::format("raiderLine.{}", i)));
+      }
+    }
+
+    void TakeParts(GameTexts& _texts)
+    {
+      constexpr std::array<std::string_view, PART_COUNT> IDS{"coil", "servo", "lens"};
+      for (std::size_t i = 0; i < PART_COUNT; ++i)
+      {
+        _texts.parts[i] = {.one = _texts.table.Take(std::format("part.{}.one", IDS[i])),
+                           .many = _texts.table.Take(std::format("part.{}.many", IDS[i]))};
+      }
+    }
 
     void TakeSkills(GameTexts& _texts)
     {
@@ -45,7 +277,10 @@ namespace Game
       for (std::size_t i = 0; i < SKILL_COUNT; ++i)
       {
         const auto take = [&](std::string_view _what) { return _texts.table.Take(std::format("skill.{}.{}", ROWS[i].id, _what)); };
-        _texts.skills[i] = {.name = take("name"), .person = NameOf(ROWS[i].person), .gain = take("gain"), .practice = take("practice")};
+        _texts.skills[i] = {.name = take("name"),
+                            .person = _texts.people[static_cast<std::size_t>(ROWS[i].person)].name,
+                            .gain = take("gain"),
+                            .practice = take("practice")};
       }
     }
 
@@ -89,9 +324,15 @@ namespace Game
     std::ranges::transform(file, json.begin(), [](std::byte _byte) { return static_cast<char>(_byte); });
     try
     {
-      GameTexts texts{.table = Neuron::TextTable(json), .lines = {}, .skills = {}, .abilities = {}, .finds = {}, .fitPlaces = {}};
+      GameTexts texts;
+      texts.table = Neuron::TextTable(json);
       std::ranges::transform(LINE_IDS, texts.lines.begin(), [&](std::string_view _id) { return texts.table.Take(_id); });
-      TakeSkills(texts);
+      TakePeopleAndRooms(texts);
+      TakeWords(texts);
+      TakeScenes(texts);
+      TakeRaiderLines(texts);
+      TakeParts(texts);
+      TakeSkills(texts); // After the people, because it names them.
       TakeAbilities(texts);
       TakeFinds(texts);
       texts.table.RefuseUntaken();
@@ -113,9 +354,14 @@ namespace Game
     return g_texts;
   }
 
-  std::string_view Say(TextId _id) noexcept
+  std::string_view TextOf(TextId _id) noexcept
   {
     return g_texts.lines[static_cast<std::size_t>(_id)];
+  }
+
+  std::span<const Spoken> SpokenIn(SceneId _id) noexcept
+  {
+    return g_texts.scenes[static_cast<std::size_t>(_id)];
   }
 
 } // namespace Game

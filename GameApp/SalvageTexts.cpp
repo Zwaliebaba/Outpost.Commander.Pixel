@@ -40,12 +40,13 @@ namespace Game
     if (HasSalvage(_state.scenario) && _state.ship.holdCount > 0)
     {
       const bool hasRoom = _state.ship.holdCount < HOLD_SIZE && outsideCount > 0;
-      return std::string(Say(hasRoom ? TextId::QuestTakeAnother : TextId::QuestBringHome));
+      return std::string(TextOf(hasRoom ? TextId::QuestTakeAnother : TextId::QuestBringHome));
     }
     if (!HasSalvage(_state.scenario) || outsideCount == 0)
     {
       const auto destroyedCount = std::ranges::count(_state.contacts, ContactState::Destroyed, &Contact::state);
-      return Neuron::FillText(Say(TextId::QuestDestroy), {{"done", std::to_string(destroyedCount)}, {"all", std::to_string(RAIDER_COUNT)}});
+      return Neuron::FillText(TextOf(TextId::QuestDestroy),
+                              {{"done", std::to_string(destroyedCount)}, {"all", std::to_string(RAIDER_COUNT)}});
     }
     std::size_t lostCount = 0; // Floats somewhere else: where a ship was lost, or where it was dropped.
     for (std::size_t i = 0; i < FIND_COUNT; ++i)
@@ -55,11 +56,11 @@ namespace Game
     }
     if (lostCount > 0)
     {
-      return Neuron::FillText(Say(TextId::QuestFetchLost), {{"count", std::to_string(lostCount)}});
+      return Neuron::FillText(TextOf(TextId::QuestFetchLost), {{"count", std::to_string(lostCount)}});
     }
     const bool isWreckKnown = std::ranges::any_of(_state.finds, [](const Find& _find) { return _find.state != FindState::Unknown; });
-    return isWreckKnown ? Neuron::FillText(Say(TextId::QuestSearchWreck), {{"count", std::to_string(outsideCount)}})
-                        : std::string(Say(TextId::QuestFindSignal));
+    return isWreckKnown ? Neuron::FillText(TextOf(TextId::QuestSearchWreck), {{"count", std::to_string(outsideCount)}})
+                        : std::string(TextOf(TextId::QuestFindSignal));
   }
 
   std::string_view WorkPrompt(const BattleSnapshot& _state) noexcept
@@ -70,16 +71,16 @@ namespace Game
     }
     if (DistanceBetween(_state.ship.flight.position, DOCK_PLACE) < DOCK_RADIUS_UNITS)
     {
-      return _state.ship.holdCount > 0 && _state.story.power != Power::Dark ? Say(TextId::PromptUnload)
+      return _state.ship.holdCount > 0 && _state.story.power != Power::Dark ? TextOf(TextId::PromptUnload)
                                                                             : std::string_view{}; // Going inside belongs to the station.
     }
     if (const std::size_t inReach = FindInReach(_state.ship.flight, _state.finds); inReach < FIND_COUNT)
     {
       if (_state.story.power != Power::Full && IsInWreck(_state.finds[inReach], inReach))
       {
-        return Say(TextId::PromptNeedsLight);
+        return TextOf(TextId::PromptNeedsLight);
       }
-      return _state.ship.holdCount < HOLD_SIZE ? Say(TextId::PromptTake) : Say(TextId::PromptHoldFull);
+      return _state.ship.holdCount < HOLD_SIZE ? TextOf(TextId::PromptTake) : TextOf(TextId::PromptHoldFull);
     }
     return {};
   }
@@ -120,35 +121,35 @@ namespace Game
     {
       if (DistanceBetween(_state.ship.flight.position, PlaceFromShip(_state, DOCK_PLACE)) < NEAR_HOME_UNITS)
       {
-        return Say(TextId::CalloutUnload);
+        return TextOf(TextId::CalloutUnload);
       }
       if (holdCount == HOLD_SIZE)
       {
-        return Say(TextId::CalloutHoldFull);
+        return TextOf(TextId::CalloutHoldFull);
       }
       const auto destroyedCount = std::ranges::count(_state.contacts, ContactState::Destroyed, &Contact::state);
       if (destroyedCount >= std::min<std::ptrdiff_t>(holdCount, RAIDER_COUNT) || !isAtWreck)
       {
-        return isAtWreck ? Say(TextId::CalloutQuietAgain) : std::string_view{};
+        return isAtWreck ? TextOf(TextId::CalloutQuietAgain) : std::string_view{};
       }
       constexpr std::array<TextId, HOLD_SIZE - 1> WARNINGS{TextId::CalloutFirstRaider, TextId::CalloutSecondRaider,
                                                            TextId::CalloutThirdRaider};
-      return Say(WARNINGS[holdCount - 1U]);
+      return TextOf(WARNINGS[holdCount - 1U]);
     }
     const bool isUntouched = std::ranges::all_of(_state.finds, [](const Find& _find) { return _find.state == FindState::Floating; });
     if (isAtWreck && step == StoryStep::BringBreaker)
     {
-      return Say(TextId::CalloutLightFirst);
+      return TextOf(TextId::CalloutLightFirst);
     }
     if (isUntouched && isAtWreck && (step == StoryStep::LookAround || step == StoryStep::FirstRaider))
     {
-      return Say(TextId::CalloutTouchCallsRaider);
+      return TextOf(TextId::CalloutTouchCallsRaider);
     }
     if (isUntouched && isAtWreck)
     {
-      return Say(TextId::CalloutSixThings);
+      return TextOf(TextId::CalloutSixThings);
     }
-    return _state.elapsedSeconds < START_SECONDS && std::ranges::any_of(_state.finds, IsOutside) ? Say(TextId::CalloutSignal)
+    return _state.elapsedSeconds < START_SECONDS && std::ranges::any_of(_state.finds, IsOutside) ? TextOf(TextId::CalloutSignal)
                                                                                                  : std::string_view{};
   }
 

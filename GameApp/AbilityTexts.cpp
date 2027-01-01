@@ -82,17 +82,17 @@ namespace Game
     switch (_silence)
     {
     case Silence::NothingSelected:
-      return Say(TextId::AdviceSelect);
+      return TextOf(TextId::AdviceSelect);
     case Silence::SwitchedOff:
-      return Say(TextId::AdviceAttack);
+      return TextOf(TextId::AdviceAttack);
     case Silence::BehindRock:
-      return Say(TextId::AdviceBehindRock);
+      return TextOf(TextId::AdviceBehindRock);
     case Silence::OutOfSight:
-      return Say(TextId::AdviceOutOfSight);
+      return TextOf(TextId::AdviceOutOfSight);
     case Silence::TooFar:
-      return Say(TextId::AdviceTooFar);
+      return TextOf(TextId::AdviceTooFar);
     case Silence::BesideNose:
-      return TurnToContact(_state, _targetIndex) < 0.0F ? Say(TextId::AdviceTurnLeft) : Say(TextId::AdviceTurnRight);
+      return TurnToContact(_state, _targetIndex) < 0.0F ? TextOf(TextId::AdviceTurnLeft) : TextOf(TextId::AdviceTurnRight);
     default:
       return {};
     }
@@ -126,9 +126,9 @@ namespace Game
       {
         if (_state.ship.abilities.jamSeconds > 0.0F)
         {
-          return Say(TextId::CalloutVolleyHide);
+          return TextOf(TextId::CalloutVolleyHide);
         }
-        return i == _targetIndex ? Say(TextId::CalloutVolleyJam) : Say(TextId::CalloutVolleyOther);
+        return i == _targetIndex ? TextOf(TextId::CalloutVolleyJam) : TextOf(TextId::CalloutVolleyOther);
       }
     }
     return {};

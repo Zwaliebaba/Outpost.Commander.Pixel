@@ -13,9 +13,18 @@ namespace Neuron
   namespace
   {
 
-    /// Calls it with the id and the value of everything that is not an object.
+    /// Calls it with the id and the value of everything that is neither an object nor a list.
     template <typename Fn> void ForEachText(const JsonValue& _value, const std::string& _id, const Fn& _function)
     {
+      const std::string start = _id.empty() ? _id : _id + ".";
+      if (const auto* list = _value.As<std::vector<JsonValue>>())
+      {
+        for (std::size_t i = 0; i < list->size(); ++i)
+        {
+          ForEachText((*list)[i], start + std::to_string(i), _function);
+        }
+        return;
+      }
       const auto* members = _value.As<std::vector<JsonMember>>();
       if (members == nullptr)
       {
@@ -24,7 +33,7 @@ namespace Neuron
       }
       for (const JsonMember& member : *members)
       {
-        ForEachText(member.value, _id.empty() ? member.name : _id + "." + member.name, _function);
+        ForEachText(member.value, start + member.name, _function);
       }
     }
 
@@ -49,10 +58,20 @@ namespace Neuron
 
   std::string_view TextTable::Take(std::string_view _id)
   {
-    const auto found = m_entries.find(_id);
-    if (found == m_entries.end() || found->second.text.empty())
+    const std::optional<std::string_view> text = Find(_id);
+    if (!text.has_value() || text->empty())
     {
       throw std::runtime_error(std::format("the text \"{}\" is missing", _id));
+    }
+    return *text;
+  }
+
+  std::optional<std::string_view> TextTable::Find(std::string_view _id)
+  {
+    const auto found = m_entries.find(_id);
+    if (found == m_entries.end())
+    {
+      return std::nullopt;
     }
     found->second.isTaken = true;
     return found->second.text;

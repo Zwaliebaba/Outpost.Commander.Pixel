@@ -17,11 +17,11 @@ namespace Game
     const int above = _raiderLevel - _level;
     if (above == 0)
     {
-      return std::string(Say(TextId::LevelSame));
+      return std::string(TextOf(TextId::LevelSame));
     }
     constexpr float HARDLY = 0.1F;
     const TextId below = TeachingFactor(above) <= HARDLY ? TextId::LevelFarBelow : TextId::LevelBelow;
-    return Neuron::FillText(Say(above > 0 ? TextId::LevelAbove : below), {{"count", std::to_string(std::abs(above))}});
+    return Neuron::FillText(TextOf(above > 0 ? TextId::LevelAbove : below), {{"count", std::to_string(std::abs(above))}});
   }
 
 } // namespace Game

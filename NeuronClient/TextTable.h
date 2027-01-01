@@ -3,6 +3,7 @@
 #include <functional>
 #include <initializer_list>
 #include <map>
+#include <optional>
 #include <string>
 #include <string_view>
 
@@ -10,7 +11,7 @@ namespace Neuron
 {
 
   /// The texts of one language (ADR-025). The file is JSON with texts in objects in objects, and the id of a text is the way to it:
-  /// {"skill": {"lance": {"name": "Lance"}}} holds "skill.lance.name".
+  /// {"skill": {"lance": {"name": "Lance"}}} holds "skill.lance.name". In a list the way is a number, from 0.
   class TextTable
   {
   public:
@@ -21,6 +22,8 @@ namespace Neuron
     /// Stays where it is as long as the table lives, also when the table moves. Throws std::runtime_error when there is no such text, or
     /// when it is empty.
     [[nodiscard]] std::string_view Take(std::string_view _id);
+    /// The same for a text that does not have to be there. Nothing when there is none.
+    [[nodiscard]] std::optional<std::string_view> Find(std::string_view _id);
     /// Throws std::runtime_error when there is a text that nobody has taken. It is a typing error, or left over.
     void RefuseUntaken() const;
 

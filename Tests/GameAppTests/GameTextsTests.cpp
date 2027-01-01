@@ -1,7 +1,7 @@
 #include "pch.h"
 
 #include "GameTexts.h"
-#include "TestTextures.h"
+#include "TestTexts.h"
 
 #include <ranges>
 #include <string>
@@ -14,11 +14,6 @@ namespace GameAppTests
 
   namespace
   {
-
-    std::filesystem::path TextDirectory()
-    {
-      return ModuleDirectory(NeuronClientTests::ThisLibrary()) / L"Assets" / L"Texts";
-    }
 
     /// The names of the places in a text, sorted, because a language may have them in another order.
     std::vector<std::string_view> PlacesIn(std::string_view _text)
@@ -34,27 +29,40 @@ namespace GameAppTests
 
   } // namespace
 
-  // The other tests compare with the English texts.
-  TEST_MODULE_INITIALIZE(SpeakEnglish)
+  TEST_MODULE_INITIALIZE(StartInEnglish)
   {
-    UseTexts(LoadGameTexts(TextDirectory() / L"en.json"));
+    SpeakEnglish();
   }
 
   TEST_CLASS(GameTextsTests)
   {
   public:
-    TEST_METHOD(EveryLanguageIsComplete)
+    TEST_METHOD(EveryLanguageSaysTheSame)
     {
+      const GameTexts english = LoadGameTexts(TextDirectory() / L"en.json");
       std::size_t count = 0;
-      for (const auto& file : std::filesystem::directory_iterator(TextDirectory()))
-      {
-        const GameTexts texts = LoadGameTexts(file.path()); // Throws and names the text when one is missing or unknown.
-        for (const auto& [here, english] : std::views::zip(texts.lines, TextsInUse().lines))
+      InEveryLanguage(
+        [&]
         {
-          Assert::IsTrue(PlacesIn(here) == PlacesIn(english), std::wstring(here.begin(), here.end()).c_str());
-        }
-        ++count;
-      }
+          const GameTexts& here = TextsInUse();
+          for (const auto& [text, original] : std::views::zip(here.lines, english.lines))
+          {
+            Assert::IsTrue(PlacesIn(text) == PlacesIn(original), std::wstring(text.begin(), text.end()).c_str());
+          }
+          for (const auto& [part, original] : std::views::zip(here.parts, english.parts))
+          {
+            Assert::IsTrue(PlacesIn(part.one) == PlacesIn(original.one) && PlacesIn(part.many) == PlacesIn(original.many));
+          }
+          for (const auto& [word, original] : std::views::zip(here.words, english.words))
+          {
+            Assert::AreEqual(original.note.empty(), word.note.empty());
+          }
+          for (const auto& [scene, original] : std::views::zip(here.scenes, english.scenes))
+          {
+            Assert::IsTrue(std::ranges::equal(scene, original, {}, &Spoken::speaker, &Spoken::speaker));
+          }
+          ++count;
+        });
       Assert::IsTrue(count > 0);
     }
 
@@ -63,8 +71,11 @@ namespace GameAppTests
       Assert::IsTrue(TextOf(Skill::Jam).name == "Jam" && TextOf(Skill::Jam).person == "Suri");
       Assert::IsTrue(TextOf(Ability::None).name.empty() && TextOf(Ability::Jam).key == "E");
       Assert::IsTrue(TextOf(FindKind::Afterburner).name == "Afterburner" && NameOf(FitPlace::Stern) == "stern");
-      Assert::IsTrue(Say(TextId::AdviceSelect) == "Click a Raider, or press Tab");
-      Assert::IsTrue(Say(TextId::CalloutSignal) == "Suri: A signal. Metallic, cold, still");
+      Assert::IsTrue(TextOf(TextId::AdviceSelect) == "Click a Raider, or press Tab");
+      Assert::IsTrue(TextOf(TextId::CalloutSignal) == "Suri: A signal. Metallic, cold, still");
+      Assert::IsTrue(SpokenIn(SceneId::WithCaller).size() == 6 && !SpokenIn(SceneId::WithCaller).front().speaker.has_value());
+      Assert::IsTrue(NoteOf(Word::Coils).empty() && NameOf(Word::Still) == "The still");
+      Assert::IsTrue(TextOf(Parts{{2, 1, 2}}) == "2 coils, 1 servo, 2 lenses");
     }
   };
 

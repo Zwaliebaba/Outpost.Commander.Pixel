@@ -2,7 +2,7 @@
 
 #include "PartsTexts.h"
 
-#include <format>
+#include "GameTexts.h"
 
 namespace Game
 {
@@ -11,12 +11,6 @@ namespace Game
   using DirectX::XMVector2Length;
   using DirectX::XMVectorGetX;
   using DirectX::XMVectorSubtract;
-
-  std::string_view NameOf(PartKind _kind) noexcept
-  {
-    constexpr std::array<std::string_view, PART_COUNT> NAMES{"coil", "servo", "lens"};
-    return NAMES[static_cast<std::size_t>(_kind)];
-  }
 
   std::string TextOf(const Parts& _parts)
   {
@@ -27,8 +21,9 @@ namespace Game
       const int count = _parts.Of(kind);
       if (count > 0)
       {
-        const std::string_view ending = count == 1 ? "" : (kind == PartKind::Lens ? "es" : "s");
-        text += std::format("{}{} {}{}", text.empty() ? "" : ", ", count, NameOf(kind), ending);
+        const PartText& part = TextsInUse().parts[i];
+        text += text.empty() ? "" : ", ";
+        text += Neuron::FillText(count == 1 ? part.one : part.many, {{"count", std::to_string(count)}});
       }
     }
     return text;
@@ -45,7 +40,7 @@ namespace Game
       const auto apart = XMVectorSubtract(XMLoadFloat2(&_pile.position), XMLoadFloat2(&_state.ship.flight.position));
       return XMVectorGetX(XMVector2Length(apart)) < CALLER_REACH_UNITS;
     };
-    return std::ranges::any_of(_state.piles, isInReach) ? "Hold F: take it" : std::string_view{};
+    return std::ranges::any_of(_state.piles, isInReach) ? TextOf(TextId::PromptTake) : std::string_view{};
   }
 
 } // namespace Game
