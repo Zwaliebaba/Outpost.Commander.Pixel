@@ -67,7 +67,7 @@ The code already has the seam: a ship that flies over the edge of its sector is 
 
 ## What is written down, and when
 
-- **At once:** a level, a find that reaches the hangar, every step of the story.
+- **At once:** a level, a find that reaches the hangar, every step of the story. Later also every sale and every trade, with everything that both commanders carry ([20](20-Items-and-Trade.md#what-trading-needs-before-it-is-safe)).
 - **Once a minute, and when leaving:** experience, practice, hull, and the place.
 - **Never:** Raiders, shots and rocks. After a crash a region starts again as it does for a new round.
 

@@ -21,7 +21,7 @@ There is no hidden clock. Anything that can expire shows how many expeditions it
 | Drop | G, at once, the last one taken. It floats there until you fetch it | | **Built** |
 | Fly home | By yourself, always | | **Built** |
 | Dock | Stop in the ring and hold F. Everything in the hold goes into storage | Yes | **Built** |
-| Mine | Lie still close by, like taking a find | Yes | Proposed |
+| Mine | Lie still close by, like taking a find. It goes into the locker ([20](20-Items-and-Trade.md#the-locker)) | Yes | Proposed |
 | Tow | A cable. You turn half as fast and your engines run hot | Yes, let go | Proposed, not reconciled |
 | Skip the way home | Only through regions covered by your beacons, with nobody following you | | Proposed, not reconciled |
 
@@ -96,7 +96,7 @@ Levels, skills and finds have their own documents. Beside them progress has four
 
 ## Materials
 
-*Proposed, nothing is built.* Four kinds are enough, and each comes from another activity, so collecting stays varied.
+*Proposed, nothing is built.* How they are carried, kept, sold and traded is in [20-Items-and-Trade.md](20-Items-and-Trade.md). Four kinds are enough, and each comes from another activity, so collecting stays varied.
 
 | Material | Comes from | Used for |
 |---|---|---|
@@ -110,7 +110,7 @@ Levels, skills and finds have their own documents. Beside them progress has four
 - Relics cannot be farmed. Each exists once, and you know where you found it. Relics for hulls and objects for the story are separate, so they never compete.
 - **What is necessary is free:** repairs of the Wren and anything a mission needs. So no choice about spending can block the story.
 
-**The amounts are not reconciled.** The first plan was 3 to 4 crates from a good expedition, 3 crates for an item from a blueprint, and 6 crates with a relic for a hull. A crate took one space in the hold. Now the hold has four places that each cost a quarter of the shield, which is right for a find and far too much for a crate of metal. Raiders leave **small parts** in a locker of their own, without a price in shield (decided, not built, see [06-Finds-and-Fitting.md](06-Finds-and-Fitting.md)). Whether materials go there too, and whether parts and materials are the same thing, is open.
+**The amounts are not reconciled.** The first plan was 3 to 4 crates from a good expedition, 3 crates for an item from a blueprint, and 6 crates with a relic for a hull. A crate took one space in the hold. Now materials go into the locker beside the small parts, as another kind of thing under the same rules, and take no place in the hold ([20](20-Items-and-Trade.md#what-you-can-have), proposed). What a hull costs has to be counted again in pieces.
 
 ### The workshop
 
