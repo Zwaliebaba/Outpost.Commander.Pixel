@@ -68,11 +68,15 @@ namespace Game
   /// What keeps a room shut, in two or three words.
   [[nodiscard]] std::string_view WhyShut(Room _room) noexcept;
 
+  /// Something from the wreck is not at home and not on the ship.
+  [[nodiscard]] bool IsAnyOutside(const BattleSnapshot& _state) noexcept;
   /// Something from the wreck is at home, and nothing is on the ship.
   [[nodiscard]] bool HasOnlyStored(const BattleSnapshot& _state) noexcept;
 
   /// What the commander wants to know now. It stays in sight, inside and outside.
   [[nodiscard]] std::string_view QuestionOf(const Story& _story) noexcept;
+  /// Outside, where it also says so when there is no more story yet.
+  [[nodiscard]] std::string_view QuestionOf(const BattleSnapshot& _state) noexcept;
   /// What to do next, for inside the station. Never empty. It stands behind "Your task".
   [[nodiscard]] std::string StationGoal(const BattleSnapshot& _state);
   /// What Suri writes down about a word. Empty when that is not a fact.

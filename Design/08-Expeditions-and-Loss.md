@@ -44,7 +44,7 @@ There is no hidden clock. Anything that can expire shows how many expeditions it
 
 **Why the Wren cannot jump like that:** the drive of the pod works once, and only towards home.
 
-Everything that was in the hold and on the ship floats where it fell. The others fight on. Storage is safe, so you can put something else on the new ship and fly back. Level, skills and story stay. When the next round begins, whatever still floats lies in the wreck again.
+Everything that was in the hold and on the ship floats where it fell. The others fight on. Storage is safe, so you can put something else on the new ship and fly back. Level, skills and story stay. When the game starts again, whatever still floats lies in the wreck again.
 
 **What should happen later** *(proposed)*:
 

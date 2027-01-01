@@ -33,7 +33,7 @@ What there is to play now:
 | K | What the crew has learned. K or Esc closes it. The fight goes on behind it |
 | I | The locker: what is in it, what is at home, and who wants something of it. I or Esc closes it. It also shows itself for a moment when something goes in |
 | H | All keys. H or Esc closes them. The fight goes on behind it |
-| R | After the last Raider: the next round, with three new ones |
+| R | Only with F10: fight again after the last Raider, or after a lost ship. In the story new Raiders come while you are in the station |
 | Esc | Closes the keys, then the skills, then the locker, then lets go of the selection. Twice within 3 seconds, with nothing selected: leaves the game |
 
 ### In the station

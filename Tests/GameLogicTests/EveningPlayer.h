@@ -69,7 +69,7 @@ namespace GameLogicTests
       return isEnough(Game::Person::Ines) || isEnough(Game::Person::Marrow);
     }
 
-    /// Takes one find after another, because each of them calls a Raider, and plays another round when there is nobody left.
+    /// Takes one find after another, because each of them calls a Raider, and goes inside when there is nobody left.
     Game::BattleCommand BringMore(const Game::BattleSnapshot& _state, std::span<const Game::Rock> _rocks)
     {
       if (_state.ship.holdCount > 0)
@@ -78,7 +78,7 @@ namespace GameLogicTests
       }
       if (_state.outcome == Game::Outcome::Won)
       {
-        return {.input = {}, .aimPosition = {}, .restart = true};
+        return GoAndHold(_state, Game::DOCK_PLACE, Game::DOCK_RADIUS_UNITS, _rocks); // New ones come while nobody looks.
       }
       for (std::size_t i = 0; i < Game::FIND_COUNT; ++i)
       {

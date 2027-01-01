@@ -355,6 +355,12 @@ namespace GameAppTests
       says("Press H");
       state.finds[0].state = FindState::Fitted;
       says("bring home");
+      state.finds.fill({.state = FindState::Fitted});
+      says("All finds are home");
+      Assert::IsTrue(QuestionOf(state) != QuestionOf(state.story)); // There is no more story yet, and it says so.
+      state.finds = {};
+      state.finds[0].state = FindState::Fitted;
+      Assert::IsTrue(QuestionOf(state) == QuestionOf(state.story));
       state.story.caller = CallerState::Aboard;
       says("Give the caller");
       state.story.caller = CallerState::WithSuri;

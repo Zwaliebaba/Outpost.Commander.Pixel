@@ -92,7 +92,8 @@ How the parts and the locker work is in [20-Items-and-Trade.md](20-Items-and-Tra
 
 - **Nothing of the story is ever lost.** The caller stays with you when the ship is lost. One that still floats when the round ends is gone, and the next Raider leaves another.
 - **The station is safe.** A ship that is inside cannot be seen, hit or rammed, and is repaired. Outside everything goes on.
-- **The station does not end with the round.** After the third Raider you keep flying, and R brings three more.
+- **The region never stays empty.** After the third Raider it is quiet, and the next ones come while you are in the station, where nobody sees them arrive. No key calls them: Stefan pressed R after the last Raider and said "that does not make sense". What floats outside stays where it is. With other commanders they only come when nobody is near their posts.
+- **The story says where it stops.** When everything from the wreck is home, the question at the top becomes *That is the story so far. More is on its way.* That line goes when the next part is built.
 - **Everybody has their own story.** Who flies along does not see your caller, and your station is dark until you light it yourself.
 - **The caller takes no room in the hold.**
 - **It is remembered**, in `story.json`. F4 twice within three seconds starts everything over, as a new player.

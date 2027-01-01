@@ -42,7 +42,7 @@ Status: 31 December 2026. **Decided:** you carry four finds and use three, one e
 
 The next find is on board 4.2 and 8.2 seconds after the first, for somebody who hurries. The Raider that heard it is within 250 units after 2.4 and about 6 seconds. Whoever hurries and never fights brings home one, two or three finds every time. With four, half of the ships are lost.
 
-The third Raider keeps the round open: whoever goes home with two finds has met two Raiders, and the last one comes with the third find, now or on the next trip. When nothing is left to take, all three wait at their posts. After the last one everything goes on until you press R. Then the wreck holds everything that you do not own.
+The third Raider keeps the round open: whoever goes home with two finds has met two Raiders, and the last one comes with the third find, now or on the next trip. When nothing is left to take, all three wait at their posts. After the last one it is quiet until you go into the station. [New Raiders come while you are inside](11-Station.md).
 
 ## At home
 
