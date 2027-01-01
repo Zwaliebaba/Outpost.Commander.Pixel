@@ -44,8 +44,11 @@ namespace NeuronClientTests
 
     Canvas MakeCanvas()
     {
-      return Canvas(
-        {.textures = {{{380, 6}, false}, {{20, 10}, true}}, .white = {1, 1, 1, 1}, .large = Blocks(), .small = Blocks(), .shadow = SHADOW});
+      return Canvas({.textures = {{{380, 6}, false}, {{20, 10}, true}},
+                     .white = {1, 1, 1, 1},
+                     .largeLetters = Blocks(),
+                     .smallLetters = Blocks(),
+                     .shadow = SHADOW});
     }
 
     bool Is(const Sprite& _sprite, const ScreenArea& _area, Tint _tint) noexcept

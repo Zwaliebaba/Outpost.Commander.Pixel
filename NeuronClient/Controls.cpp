@@ -54,19 +54,19 @@ namespace Neuron
     constexpr std::int32_t INSET = 6;
     constexpr std::int32_t LINE_GAP = 5;
     const ScreenArea& area = _button.area;
-    const Alphabet& large = _canvas.Large();
-    const Alphabet& small = _canvas.Small();
+    const Alphabet& textLetters = _canvas.Large();
+    const Alphabet& noteLetters = _canvas.Small();
     Fill(_canvas, area, _button.isBelowMouse ? _style.litFill : _style.fill);
     if (_button.note.empty())
     {
-      const std::int32_t left = area.topLeft.x + (area.size.x - TextWidth(large, _button.text)) / 2;
-      _canvas.AddText(large, _button.text, {left, MiddleTop(area, large.capitalPixels)}, _button.tint);
+      const std::int32_t left = area.topLeft.x + (area.size.x - TextWidth(textLetters, _button.text)) / 2;
+      _canvas.AddText(textLetters, _button.text, {left, MiddleTop(area, textLetters.capitalPixels)}, _button.tint);
       return;
     }
     const std::int32_t left = area.topLeft.x + INSET;
-    const std::int32_t top = MiddleTop(area, large.capitalPixels + LINE_GAP + small.capitalPixels);
-    _canvas.AddText(large, _button.text, {left, top}, _button.tint);
-    _canvas.AddText(small, _button.note, {left, top + large.capitalPixels + LINE_GAP}, _button.noteTint);
+    const std::int32_t top = MiddleTop(area, textLetters.capitalPixels + LINE_GAP + noteLetters.capitalPixels);
+    _canvas.AddText(textLetters, _button.text, {left, top}, _button.tint);
+    _canvas.AddText(noteLetters, _button.note, {left, top + textLetters.capitalPixels + LINE_GAP}, _button.noteTint);
   }
 
   std::int32_t AddWrappedText(Canvas& _canvas, const Alphabet& _alphabet, std::string_view _text, const Paragraph& _place, Tint _tint)

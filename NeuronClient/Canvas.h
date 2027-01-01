@@ -31,9 +31,9 @@ namespace Neuron
     {
       std::vector<CanvasTexture> textures; // In the order of the renderer. The first one has the letters.
       SpriteRect white;                    // One white pixel in the first one, for bars.
-      Alphabet large;
-      Alphabet small;
-      Tint shadow; // Of letters and the arrow. Keeps them apart from what they lie over.
+      Alphabet largeLetters;
+      Alphabet smallLetters; // Not "small", which a header of Windows defines as char.
+      Tint shadow;           // Of letters and the arrow. Keeps them apart from what they lie over.
     };
 
     explicit Canvas(Desc _desc);
@@ -50,12 +50,12 @@ namespace Neuron
     /// For what has to be read at a glance.
     [[nodiscard]] const Alphabet& Large() const noexcept
     {
-      return m_desc.large;
+      return m_desc.largeLetters;
     }
     /// For names, lists, values and descriptions.
     [[nodiscard]] const Alphabet& Small() const noexcept
     {
-      return m_desc.small;
+      return m_desc.smallLetters;
     }
     /// In pixels.
     [[nodiscard]] const DirectX::XMINT2& PictureSize(std::uint32_t _texture) const noexcept

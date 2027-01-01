@@ -15,8 +15,8 @@ namespace Game
       const Neuron::Image& letters = _textures.images[static_cast<std::size_t>(TextureId::Interface)];
       Canvas::Desc desc{.textures = {},
                         .white = WHITE,
-                        .large = MeasureAlphabet(letters, LARGE_GLYPH_FIRST, 3),
-                        .small = MeasureAlphabet(letters, SMALL_GLYPH_FIRST, 2),
+                        .largeLetters = MeasureAlphabet(letters, LARGE_GLYPH_FIRST, 3),
+                        .smallLetters = MeasureAlphabet(letters, SMALL_GLYPH_FIRST, 2),
                         .shadow = TEXT_SHADOW_COLOR};
       for (std::size_t i = 0; i < TEXTURE_COUNT; ++i)
       {
