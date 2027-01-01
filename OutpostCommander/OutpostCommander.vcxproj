@@ -153,6 +153,7 @@
     <ClInclude Include="UserFolders.h" />
     <ClInclude Include="CommanderFile.h" />
     <ClInclude Include="StoryFile.h" />
+    <ClInclude Include="MapFile.h" />
     <ClInclude Include="Session.h" />
   </ItemGroup>
   <ItemGroup>
@@ -164,6 +165,7 @@
     <ClCompile Include="UserFolders.cpp" />
     <ClCompile Include="CommanderFile.cpp" />
     <ClCompile Include="StoryFile.cpp" />
+    <ClCompile Include="MapFile.cpp" />
     <ClCompile Include="Session.cpp" />
   </ItemGroup>
   <ItemGroup>

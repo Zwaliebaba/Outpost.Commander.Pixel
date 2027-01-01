@@ -42,6 +42,9 @@
     <ClCompile Include="HangarTests.cpp">
       <Filter>View</Filter>
     </ClCompile>
+    <ClCompile Include="MapTests.cpp">
+      <Filter>View</Filter>
+    </ClCompile>
     <ClCompile Include="SelectionTests.cpp">
       <Filter>View</Filter>
     </ClCompile>

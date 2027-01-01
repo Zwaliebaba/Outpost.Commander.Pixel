@@ -32,6 +32,7 @@ A space RPG in pixel art. You command for Farshield, bring an abandoned outpost 
 | [19-Servers.md](19-Servers.md) | How the servers could carry thousands of players, what that costs, in which order. Nothing of it is built |
 | [20-Items-and-Trade.md](20-Items-and-Trade.md) | Everything that is not a find: the locker, containers, mass, selling, trading, and what makes trading safe. Nothing of it is built |
 | [24-Client-and-Server.md](24-Client-and-Server.md) | Who decides what now, what a player could cheat with, and the steps to a server of its own. The plan is proposed |
+| [25-Universe-Map.md](25-Universe-Map.md) | The map on M: what it shows, what it keeps to itself, and how it grows |
 | [ADR/](ADR/README.md) | Engineering decisions, one file each |
 
 ## Three words for where you are

@@ -23,17 +23,6 @@
 namespace Game
 {
 
-  /// What an arrow or a name is about. Each has its own shape, so that it does not depend on the color alone.
-  enum class Mark : std::uint8_t
-  {
-    Home,
-    Task, // Where to go now.
-    Place,
-    Raider,
-    LostRaider, // Where it was, or where something warm is.
-    Friend
-  };
-
   /// Turns what the server last told into the list of sprites of one frame.
   class BattleView : private GameCanvas
   {
@@ -102,7 +91,6 @@ namespace Game
     void AddLight(const DirectX::XMFLOAT2& _place, float _reachPixels, float _strength, Neuron::Tint _color);
     /// Points at a place outside the picture, with its name. Returns true, and draws nothing, when the place is inside.
     bool AddEdgeArrow(const DirectX::XMFLOAT2& _place, std::string_view _name, Mark _mark, Neuron::Tint _tint);
-    void AddMark(const DirectX::XMINT2& _topLeft, Mark _mark, Neuron::Tint _tint);
     void AddContact(const BattleSnapshot& _state, std::size_t _index);
     /// The dock, the signal and the finds: their names, or arrows to them.
     void AddPlaces(const BattleSnapshot& _state);

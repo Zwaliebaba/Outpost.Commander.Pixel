@@ -17,6 +17,7 @@ One region, for up to four commanders over a network: a dark station, a wreck wi
 | Small parts from Raiders, the locker, and the first errand | [11](11-Station.md#the-first-errand), [20](20-Items-and-Trade.md#what-is-built) | Waits to be played |
 | The escape pod that you steer until it jumps home | [08](08-Expeditions-and-Loss.md#when-the-ship-is-destroyed) | Waits to be played |
 | A universe of int64 sectors, with one region in it | [ADR-020](ADR/ADR-020-sectors.md) | Nothing to see: the game plays as before |
+| The universe map on M, with one region on it | [25](25-Universe-Map.md) | He chose the drawing. Waits to be played |
 | Two alphabets, and placeholder sounds | [15](15-Look-and-Interface.md) | The alphabets are decided. Nobody has judged the sounds by ear |
 
 **Decided and not built:** the officer who decides what E does, your own name and portrait, levels that belong to a region, traces of other commanders, the quiet patches, aids for difficulty, the frontier, and the story from question 2 on, with the fuel that starts the workshop.

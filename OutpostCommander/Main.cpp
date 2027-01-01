@@ -9,6 +9,8 @@
 #include "HangarView.h"
 #include "Helm.h"
 #include "LogFile.h"
+#include "MapFile.h"
+#include "MapView.h"
 #include "Selection.h"
 #include "Session.h"
 #include "SoundEngine.h"
@@ -379,9 +381,12 @@ namespace
     {
       log.Note("NOTE     The story so far could not be read. It is kept beside this file, and the first evening begins again");
     }
+    MapFile mapFile;
+    ExploredRegion explored = mapFile.Loaded();
     Session session(commanderFile.Loaded(), storyFile.Loaded());
     BattleView view(textures);
     StationView station(textures);
+    MapView map(textures);
     BattleSounds sounds;
     Helm helm;
     Selection selection;
@@ -425,10 +430,14 @@ namespace
           commanderFile.PutAside();
           storyFile.Keep(session.Known());
           storyFile.PutAside();
+          mapFile.Finish(explored);
+          mapFile.PutAside();
+          explored = {};
           session.StartOver();
         }
         startingOverSeconds = startingOverSeconds > 0.0F ? 0.0F : DOUBT_SECONDS;
       }
+      MapInput mapInput{.closes = isTyping || startingOverSeconds > 0.0F};            // What is asked then has to be seen.
       const std::string pressedKeys = isTyping ? std::string{} : PressedKeys(window); // Never what somebody types.
       const XMINT2 mousePixel = ScenePixelBelowMouse(window);
       BattleCommand held;
@@ -483,7 +492,7 @@ namespace
                               .wantsNearest =
                                 usesWeapon || window.WasKeyPressed('1') || window.WasKeyPressed('E') || window.WasKeyPressed('T'),
                               .wantsCloserLook = window.WasKeyPressed('C')};
-        if (window.WasKeyPressed(VK_LBUTTON))
+        if (window.WasKeyPressed(VK_LBUTTON) && !map.IsOpen())
         {
           choice.clickPlace = view.PlaceClicked(mousePixel);
         }
@@ -495,13 +504,20 @@ namespace
         held = ReadHeld(window, helm, selection);
         AddPresses(window, helm, held, command);
         isTyping = window.WasKeyPressed(VK_F3);
+        mapInput.toggles = window.WasKeyPressed('M');
+        // Each of them is on the screen below it.
+        mapInput.closes = mapInput.closes || window.WasKeyPressed('K') || window.WasKeyPressed('I') || window.WasKeyPressed('H');
         showsSkills = window.WasKeyPressed('K') ? !showsSkills : showsSkills;
         showsLocker = window.WasKeyPressed('I') ? !showsLocker && snapshot.story.IsGiven() : showsLocker; // There are no parts before.
         showsKeys = window.WasKeyPressed('H') ? !showsKeys : showsKeys;
         if (window.WasKeyPressed(VK_ESCAPE))
         {
           constexpr float DOUBT_SECONDS = 3.0F;
-          if (showsKeys)
+          if (map.IsOpen())
+          {
+            mapInput.closes = true;
+          }
+          else if (showsKeys)
           {
             showsKeys = false;
           }
@@ -539,6 +555,12 @@ namespace
       snapshot = session.Picture(frameSeconds);
       commanderFile.Keep(session.Record());
       storyFile.Keep(session.Known());
+      if (session.IsReady())
+      {
+        map.Step(snapshot, mapInput);
+        explored.Step(snapshot);
+      }
+      mapFile.Keep(explored, frameSeconds);
       std::ranges::move(session.Notes(), std::back_inserter(notes));
       log.Step(snapshot, {.pressed = pressedKeys,
                           .held = HeldKeys(window),
@@ -581,14 +603,16 @@ namespace
       else
       {
         frame = snapshot.isDocked ? station.Build(snapshot, mousePixel) : view.Build(snapshot, mousePixel);
+        frame = map.IsOpen() ? map.Build(snapshot, explored, mousePixel) : frame;
       }
-      sprites.Draw(commands, slot, frame, snapshot.isDocked ? std::span<const Light>{} : view.Lights());
+      sprites.Draw(commands, slot, frame, snapshot.isDocked || map.IsOpen() ? std::span<const Light>{} : view.Lights());
       scene.End(commands);
       presenter.Draw(commands);
       graphics.EndFrame();
       presenter.Present();
     }
     commanderFile.Finish(session.Record());
+    mapFile.Finish(explored);
     log.Summarize();
     logFile.Write(log.TakeLines());
     graphics.WaitUntilIdle(); // Everything above dies here, and the GPU may still be reading it.
