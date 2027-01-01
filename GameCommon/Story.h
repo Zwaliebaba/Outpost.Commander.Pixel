@@ -70,12 +70,16 @@ namespace Game
     TakeKey,      // The commander has seen the Warren. In there is the key of Commander Halden.
     BringKey,     // It is on board.
     ReadList,     // The stores are open, and a list stands in there.
-    FindCourier,  // The next question. Nothing in the game answers it yet.
+    FindCourier,  // The next question. It is one of three wrecks, on the way to Earth.
+    ReadLetter,   // The commander has looked inside, and holds the letter of Commander Halden.
+    BringCourier, // On the cable, or where somebody let it go.
+    SendCourier,  // It stands in the hangar, and flies again.
+    FindForty,    // The next question. Nothing in the game answers it yet.
     GiveCaller,   // The caller is on board, and only Suri or Renn can have it. No Raider leaves one yet: it comes with the next question.
     WithCaller
   };
 
-  /// How far the commander is with the question where the crew was taken (Design/23-Where-To.md). It only ever goes up, and a lost ship
+  /// How far the commander is with the question where the crew was taken (Design/23-Where-To.md, Design/26-The-Courier.md). It only ever goes up, and a lost ship
   /// takes nothing of it away.
   enum class Trail : std::uint8_t
   {
@@ -84,7 +88,11 @@ namespace Game
     WarrenSeen,
     KeyAboard,
     StoresOpen,
-    ListRead
+    ListRead,
+    LetterFound,
+    CourierTowed,
+    CourierHome,
+    CourierSent
   };
 
   /// The box that Raiders talk with.

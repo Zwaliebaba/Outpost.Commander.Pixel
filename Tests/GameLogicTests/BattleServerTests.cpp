@@ -569,6 +569,42 @@ namespace GameLogicTests
       Assert::IsTrue(stored.has_value() && stored->story.trail == last && stored->record.belongings.stored.Has(FindKind::HeatStore));
     }
 
+    TEST_METHOD(TheCourierIsSentOnABadConnection)
+    {
+      constexpr std::uint32_t LIMIT_TICKS = 200 * TICKS_PER_SECOND;
+      constexpr std::uint32_t TICKS_PER_LOOK = 6;
+      const std::vector<Rock> rocks = BuildRockField();
+      Story story = StoryAfterTheEvening();
+      story.trail = Trail::ListRead;
+      const TestFolder folder("WholeCourier");
+      const Digest key = RandomSecret();
+      CommanderArchive archive(folder.Path());
+      BattleServer server(Scenario::Salvage, {}, &archive);
+      TestClient client(server, {.roundTripSeconds = 0.1F, .lostFraction = 0.1F},
+                        {.belongings = {.stored = {}, .fitted = FindSet::FromBits(0b1)}, .story = story, .key = key});
+      TrailPlayer player(3, WarrenWay::Left, TrailPlayer::Habit::Fights, TrailPlayer::WhenStopped::PullsOn);
+      BattleSnapshot seen;
+      Trail last = Trail::ListRead;
+      for (std::uint32_t i = 0; i < LIMIT_TICKS && last != Trail::CourierSent; ++i)
+      {
+        if (i % TICKS_PER_LOOK == 0 && client.Latest().tick > 0)
+        {
+          seen = client.Predicted(rocks);
+        }
+        client.Step(client.Latest().tick > 0 ? player.Decide(seen, rocks) : BattleCommand{});
+        server.Step();
+        if (client.Latest().tick > 0)
+        {
+          Assert::IsTrue(client.Latest().snapshot.story.trail >= last); // What was done stays done.
+          last = client.Latest().snapshot.story.trail;
+        }
+      }
+      Assert::IsTrue(last == Trail::CourierSent);
+      archive.Finish();
+      const std::optional<StoredCommander> stored = CommanderArchive(folder.Path()).Find(HashOf(key));
+      Assert::IsTrue(stored.has_value() && stored->story.trail == last);
+    }
+
     TEST_METHOD(PartsArePaidOnceOnABadConnection)
     {
       // From the lamps to the two things that people want: looking, asking, giving, bringing and paying.

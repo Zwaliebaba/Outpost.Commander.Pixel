@@ -94,9 +94,11 @@ namespace Game
     MvpEffects,
     Rooms,        // Of the station. Tools/BakeRooms.py makes them, and the next.
     FirstEvening, // As large as the screen: the forty beds, and the room of Commander Halden.
-    RadarDish
+    RadarDish,
+    Courier, // The scout in our colors. Tools/PaintCourier.py makes it, and the next.
+    CourierWreck
   };
-  inline constexpr std::size_t TEXTURE_COUNT = 26;
+  inline constexpr std::size_t TEXTURE_COUNT = 28;
 
   /// The on-disk contract of one game texture (ADR-008).
   struct TextureDescription

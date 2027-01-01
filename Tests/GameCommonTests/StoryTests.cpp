@@ -100,13 +100,15 @@ namespace GameCommonTests
       for (const auto& [trail, step] :
            {std::pair{Trail::None, StoryStep::Open}, std::pair{Trail::RaiderGotAway, StoryStep::FindWarren},
             std::pair{Trail::WarrenSeen, StoryStep::TakeKey}, std::pair{Trail::KeyAboard, StoryStep::BringKey},
-            std::pair{Trail::StoresOpen, StoryStep::ReadList}, std::pair{Trail::ListRead, StoryStep::FindCourier}})
+            std::pair{Trail::StoresOpen, StoryStep::ReadList}, std::pair{Trail::ListRead, StoryStep::FindCourier},
+            std::pair{Trail::LetterFound, StoryStep::ReadLetter}, std::pair{Trail::CourierTowed, StoryStep::BringCourier},
+            std::pair{Trail::CourierHome, StoryStep::SendCourier}, std::pair{Trail::CourierSent, StoryStep::FindForty}})
       {
         story.trail = trail;
         Assert::IsTrue(StepOf(story) == step && IsPossible(story));
         Assert::IsTrue(IsShut(Room::Stores, story) == (trail < Trail::StoresOpen) && IsShut(Room::CommandersRooms, story));
       }
-      story.trail = static_cast<Trail>(static_cast<int>(Trail::ListRead) + 1);
+      story.trail = static_cast<Trail>(static_cast<int>(Trail::CourierSent) + 1);
       Assert::IsFalse(IsPossible(story));
     }
 

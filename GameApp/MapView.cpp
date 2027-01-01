@@ -2,6 +2,7 @@
 
 #include "MapView.h"
 
+#include "FirstEvening.h"
 #include "GameTexts.h"
 #include "GameTextures.h"
 #include "RandomSequence.h"
@@ -124,7 +125,14 @@ namespace Game
     AddEarth();
     AddPlaces(_state);
     AddShip(_state);
-    AddText(Small(), TextOf(TextId::MapGoesOn), {MARGIN, SCREEN_HEIGHT - 13}, QUIET_TEXT_COLOR);
+    if (const std::optional<EveningText> text = EveningOnMap(_state); text.has_value())
+    {
+      AddEveningBox(*this, *text);
+    }
+    else
+    {
+      AddText(Small(), TextOf(TextId::MapGoesOn), {MARGIN, SCREEN_HEIGHT - 13}, QUIET_TEXT_COLOR);
+    }
     AddArrow(_mousePixel, TEXT_COLOR);
     return Sprites();
   }
@@ -210,6 +218,18 @@ namespace Game
     if (_state.story.trail >= Trail::WarrenSeen)
     {
       AddPlace(WARREN_PLACE, Mark::Raider, TextOf(TextId::MapHidingPlace), ENEMY_COLOR);
+    }
+
+    if (const std::optional<XMFLOAT2> courier = CourierOnMap(_state); courier.has_value())
+    {
+      constexpr std::int32_t DOT_COUNT = 24;
+      const XMINT2 from = PixelOf(DOCK_PLACE);
+      const XMINT2 to = PixelOf(*courier);
+      for (std::int32_t i = 2; i < DOT_COUNT; ++i) // Not below the marks at its ends.
+      {
+        AddBar({from.x + (to.x - from.x) * i / (DOT_COUNT + 1), from.y + (to.y - from.y) * i / (DOT_COUNT + 1)}, 2, 1, QUEST_COLOR);
+      }
+      AddPlace(*courier, Mark::Task, TextOf(TextId::CourierName), QUEST_COLOR);
     }
 
     // The signal alone is no place yet. It has a name once somebody was there, for the breaker or for a find.

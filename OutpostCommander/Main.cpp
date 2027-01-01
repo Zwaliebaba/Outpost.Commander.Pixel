@@ -106,7 +106,7 @@ namespace
     }
     _command.burst = _command.burst || _window.WasKeyPressed(VK_SPACE);
     _command.input = _command.burst ? _helm.InputFrom(ReadInput(_window), true) : _held.input;
-    _command.work = _held.work;
+    _command.work = _command.work || _held.work || _window.WasKeyPressed('F'); // A tap shorter than a frame lets go of the cable too.
     _command.drop = _command.drop || _window.WasKeyPressed('G');
     _command.restart = _command.restart || _window.WasKeyPressed('R');
     _command.callsRaider = _command.callsRaider || _window.WasKeyPressed('T');
@@ -398,6 +398,7 @@ namespace
     bool showsSkills = false;
     bool showsLocker = false;
     bool showsKeys = false;
+    bool hasSeenMap = false;
     auto previous = std::chrono::steady_clock::now();
     while (window.ProcessMessages())
     {
@@ -560,6 +561,7 @@ namespace
       if (session.IsReady())
       {
         map.Step(snapshot, mapInput);
+        hasSeenMap = hasSeenMap || map.IsOpen();
         explored.Step(snapshot);
       }
       if (session.OwnsFiles())
@@ -600,6 +602,7 @@ namespace
       view.ShowSkills(showsSkills);
       view.ShowLocker(showsLocker);
       view.ShowKeys(showsKeys);
+      view.NoteMap(hasSeenMap);
       view.Follow(snapshot, mousePixel, frameSeconds);
       const std::uint32_t slot = graphics.FrameSlot();
       ID3D12GraphicsCommandList* commands = graphics.BeginFrame();

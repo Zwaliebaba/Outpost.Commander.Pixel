@@ -2,6 +2,8 @@
 
 #include "Selection.h"
 
+#include "FirstEvening.h"
+
 using namespace DirectX;
 
 namespace Game
@@ -28,6 +30,8 @@ namespace Game
         return HasSalvage(_state.scenario) ? std::optional{PlaceFromShip(_state, WRECK_PLACE)} : std::nullopt;
       case SelectedKind::Outpost:
         return HasSalvage(_state.scenario) ? std::optional{PlaceFromShip(_state, OUTPOST_PLACE)} : std::nullopt;
+      case SelectedKind::DriftingWreck:
+        return IsAtWrecks(_state) ? std::optional{PlaceFromShip(_state, DRIFTING_WRECK_PLACES[_index])} : std::nullopt;
       default:
         return std::nullopt;
       }
@@ -50,10 +54,11 @@ namespace Game
       std::size_t count;
       float reachUnits; // About its size on the screen, and generous for what moves or is small.
     };
-    constexpr std::array<Candidate, 4> CANDIDATES{{
+    constexpr std::array<Candidate, 5> CANDIDATES{{
       {SelectedKind::Raider, RAIDER_COUNT, 45.0F},
       {SelectedKind::Find, FIND_COUNT, 30.0F},
       {SelectedKind::Wreck, 1, 55.0F},
+      {SelectedKind::DriftingWreck, DRIFTING_WRECK_COUNT, 45.0F},
       {SelectedKind::Outpost, 1, 110.0F}, // Also from the middle of the dock, where the arrow points.
     }};
     SelectedKind bestKind = SelectedKind::Nothing;
@@ -80,15 +85,15 @@ namespace Game
     Select(bestKind, bestIndex);
   }
 
-  void Selection::SelectNextRaider(const BattleSnapshot& _state) noexcept
+  void Selection::SelectNext(const BattleSnapshot& _state, SelectedKind _kind, std::size_t _count) noexcept
   {
-    const std::size_t start = m_kind == SelectedKind::Raider ? m_index : RAIDER_COUNT - 1;
-    for (std::size_t i = 1; i <= RAIDER_COUNT; ++i)
+    const std::size_t start = m_kind == _kind ? m_index : _count - 1;
+    for (std::size_t i = 1; i <= _count; ++i)
     {
-      const std::size_t index = (start + i) % RAIDER_COUNT;
-      if (PlaceOf(_state, SelectedKind::Raider, index).has_value())
+      const std::size_t index = (start + i) % _count;
+      if (PlaceOf(_state, _kind, index).has_value())
       {
-        Select(SelectedKind::Raider, index);
+        Select(_kind, index);
         return;
       }
     }
@@ -128,7 +133,15 @@ namespace Game
     }
     if (_input.wantsNext)
     {
-      SelectNextRaider(_state);
+      const bool isRaiderSeen = std::ranges::contains(_state.contacts, ContactState::Seen, &Contact::state);
+      if (IsAtWrecks(_state) && !isRaiderSeen)
+      {
+        SelectNext(_state, SelectedKind::DriftingWreck, DRIFTING_WRECK_COUNT);
+      }
+      else
+      {
+        SelectNext(_state, SelectedKind::Raider, RAIDER_COUNT);
+      }
     }
     if (_input.wantsNearest && m_kind != SelectedKind::Raider)
     {

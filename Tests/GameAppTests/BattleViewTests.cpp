@@ -98,7 +98,7 @@ namespace GameAppTests
     void EndTheLeading(BattleSnapshot& _state)
     {
       _state.story = StoryAfterTheEvening();
-      _state.story.trail = Trail::ListRead;
+      _state.story.trail = Trail::CourierSent;
       _state.finds[FIND_COUNT - 1].state = FindState::Stored;
     }
 
@@ -661,6 +661,30 @@ namespace GameAppTests
       state.story = StoryAfterTheEvening();
       state.story.trail = Trail::WarrenSeen;
       Assert::AreEqual(std::size_t{2}, marks(WarrenPlace(0.0F, -360.0F)).size()); // Left or right.
+    }
+
+    TEST_METHOD(TheThreeWrecksAndTheCourierAreDrawnWhereTheStoryNeedsThem)
+    {
+      BattleSnapshot state;
+      state.outcome = Outcome::Fighting;
+      state.story = StoryAfterTheEvening();
+      BattleView view(LoadTextures());
+      const auto count = [&](Trail _trail, const XMFLOAT2& _place, TextureId _texture)
+      {
+        state.story.trail = _trail;
+        state.ship.flight.position = _place;
+        view.Follow(state, {320, 180}, 0.0F);
+        return SpritesOf(view.Build(state, {}), _texture).size();
+      };
+      const XMFLOAT2 before{WRECKS_PLACE.x, WRECKS_PLACE.y + 165.0F};
+      Assert::AreEqual(std::size_t{1}, count(Trail::ListRead, before, TextureId::CourierWreck));
+      Assert::AreEqual(std::size_t{1}, count(Trail::CourierTowed, before, TextureId::CourierWreck));
+      state.courier.state = CourierState::Leaving;
+      state.courier.position = DOCK_PLACE;
+      Assert::AreEqual(std::size_t{1}, count(Trail::CourierSent, DOCK_PLACE, TextureId::Courier)); // It flies again.
+      state.courier.state = CourierState::Nowhere;
+      Assert::AreEqual(std::size_t{0}, count(Trail::CourierSent, DOCK_PLACE, TextureId::Courier));
+      Assert::AreEqual(std::size_t{0}, count(Trail::CourierSent, before, TextureId::CourierWreck));
     }
 
     TEST_METHOD(TheOutpostBeaconPulsesOnlyOnFullPower)

@@ -16,7 +16,7 @@ namespace Game
   namespace
   {
 
-    constexpr std::uint8_t TEXT_VERSION = 6;
+    constexpr std::uint8_t TEXT_VERSION = 7;            // With the courier.
     constexpr std::uint8_t VERSION_WITHOUT_TRAIL = 5;   // The story ended with the first evening.
     constexpr std::uint8_t VERSION_WITHOUT_LOG = 4;     // Nobody could read what Commander Halden wrote.
     constexpr std::uint8_t VERSION_WITHOUT_COUNT = 3;   // The first Raider left the caller.

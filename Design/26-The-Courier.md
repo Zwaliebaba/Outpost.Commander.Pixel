@@ -1,6 +1,6 @@
 # The courier
 
-Status: 1 January 2027. **Decided by Stefan: built as drawn, all eight screens together.** He rejected keeping the courier as a second ship. Nothing of it is built yet. It continues the story after [23-Where-To.md](23-Where-To.md) and is a simpler version of question 3 in [12-Part-1.md](12-Part-1.md#3-did-anybody-know). Spoilers for part 1.
+Status: 1 January 2027. **Decided by Stefan: built as drawn, all eight screens together.** He rejected keeping the courier as a second ship. **Built on 1 January, and waits to be played.** It continues the story after [23-Where-To.md](23-Where-To.md) and is a simpler version of question 3 in [12-Part-1.md](12-Part-1.md#3-did-anybody-know). Spoilers for part 1.
 
 **In short:** the courier on the list was on its way to Earth. You look for it in the dark part of the map, find out which of three wrecks it is, and read the letter it carried. Then you tow it home past two Raiders, and send it on. Only Ines talks, with one action at a time.
 
@@ -36,12 +36,34 @@ Status: 1 January 2027. **Decided by Stefan: built as drawn, all eight screens t
 | Captain Vos takes the letter along | The courier takes it | Nobody new has to be introduced |
 | Its receiver opens the radio room | Later | |
 
-## To settle before it is built
+## As built
 
-- **Both answers in screen 6 have to be good ones,** and neither the best for everybody. That is measured with simulated players first, as with the chase. If one always wins, the choice has to change.
-- **How slow towing is.** Long enough to feel heavy, and short enough not to bore. The flight home is about 1200 units.
-- **The planet behind home looks like Earth,** with blue seas and green land, while the story says that Earth is four months away. In this part everybody talks about Earth, so it should get other colors.
-- **The courier is the scout that is drawn already,** in our colors. No new ship has to be made.
+The order of the story is one number that only goes up, as with the Warren ([ADR-033](ADR/ADR-033-courier.md)).
+
+- **The wrecks** lie 1190 units from home, straight on the way to Earth, in a place without rocks. The courier flies straight and the other two tumble. At a wrong one Ines says why it is wrong, and nothing else happens.
+- **The cable** is 85 units long. With it on, a ship flies at 40% of its speed and turns at 45%, without burst and **without shield**.
+- **`F` does one thing at a time.** Look inside, tow, let go: for each the key has to be pressed again. Within 200 units of home the cable stays on, and `F` goes inside with the courier.
+- **Two Raiders, a Ram and a Lurker, come once,** when the ship is more than 300 units from the wrecks and no other Raider is in sight. They have seen you already. Until then no other Raiders appear.
+- **The courier waits** where you let it go, also when your own ship is destroyed. The screen and the map show where.
+- **The planet** behind home is now rust and mauve, so nobody takes it for Earth.
+
+### Let go or pull on
+
+600 simulated journeys at 40% speed, and everybody brought the courier home:
+
+| Answer | Towing | Lowest hull, average | Ships lost | Raiders destroyed |
+|---|---|---|---|---|
+| Pull on | 26 s | 42% | 6% | 0.1 |
+| Let go, fight, come back | 47 s | 60 to 75% | 0 to 4% | 2 |
+
+Pulling on is faster and costs hull. Fighting is slower and safer, and gives experience. **With the shield on, pulling on cost nothing** (97% of the hull was left), so there was no choice. At a third of the speed it cost too much: 11% lost their ship.
+
+## Weak points
+
+- **The fight is the safer answer for whoever fights well.** Then pulling on only saves time. Only a playtest shows whether anybody hesitates.
+- **After a restart the courier lies at its first place again,** and not where you let it go.
+- **Friends do not see each other's courier.** Everybody has their own story, so everybody has their own.
+- **From where you stop, the Ram's wreck is partly outside the picture.** Its arrow is there, and Tab names it.
 
 ## How we know it works
 

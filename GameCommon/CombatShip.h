@@ -114,6 +114,7 @@ namespace Game
     float sinceHurtSeconds = 1000.0F;
     std::uint8_t holdCount = 0; // Finds in the hold. Each makes the ship slower and takes a part of the shield.
     FindSet fitted;             // At most one at each place.
+    bool isTowing = false;      // Something heavy hangs behind it: slow, and no burst.
     bool isPod = false;         // The ship is lost, and the crew is in the escape pod. It has an engine, one jump home and nothing else.
     float jumpSeconds = 0.0F;   // Until the pod jumps.
     AbilityState abilities;

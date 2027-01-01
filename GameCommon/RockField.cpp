@@ -2,6 +2,7 @@
 
 #include "RockField.h"
 
+#include "Courier.h"
 #include "RandomSequence.h"
 #include "Salvage.h"
 #include "Warren.h"
@@ -118,6 +119,7 @@ namespace Game
     AddRocksAroundWreck(rocks);
     ThinOut(rocks);
     AddWarren(rocks);
+    ClearWrecks(rocks);
     return rocks;
   }
 

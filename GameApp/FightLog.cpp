@@ -231,9 +231,14 @@ namespace Game
     {
       Note(std::format("STORY    {}", _state.isDocked ? "goes into the station" : "leaves the station"));
     }
+    if (_state.ship.isTowing != m_before.ship.isTowing)
+    {
+      const XMFLOAT2& place = _state.courier.position;
+      Note(std::format("COURIER  {} at {:.0f} {:.0f}", _state.ship.isTowing ? "on the cable" : "off the cable", place.x, place.y));
+    }
     if (StepOf(now) != StepOf(before))
     {
-      constexpr std::array<std::string_view, 14> STEPS{"arrive",
+      constexpr std::array<std::string_view, 18> STEPS{"arrive",
                                                        "find the breaker",
                                                        "bring the breaker home",
                                                        "see the beds",
@@ -245,8 +250,13 @@ namespace Game
                                                        "bring the key home",
                                                        "read the list",
                                                        "find the courier",
+                                                       "read the letter",
+                                                       "bring the courier home",
+                                                       "send the courier off",
+                                                       "find the forty",
                                                        "give the caller away",
                                                        "with the caller"};
+      static_assert(STEPS.size() == static_cast<std::size_t>(StoryStep::WithCaller) + 1);
       Note(std::format("STEP     {}", STEPS[static_cast<std::size_t>(StepOf(now))]));
     }
     if (now.power != before.power)

@@ -145,6 +145,24 @@ namespace GameAppTests
       Assert::IsTrue(HasColor(map.Build(state, explored, {}), ENEMY_COLOR));
     }
 
+    TEST_METHOD(TheMapShowsWhereTheCourierWent)
+    {
+      MapView map(LoadTextures());
+      const ExploredRegion explored;
+      BattleSnapshot state = InFlightAt(DOCK_PLACE);
+      state.story.power = Power::Full;
+      state.story.Learn(Word::MadeBeds);
+      state.story.raiderCount = 1;
+      state.story.hasReadLog = true;
+      const auto spriteCount = [&](Trail _trail)
+      {
+        state.story.trail = _trail;
+        return map.Build(state, explored, {}).size();
+      };
+      Assert::IsTrue(spriteCount(Trail::ListRead) > spriteCount(Trail::CourierTowed)); // With the line, and with what Ines says.
+      Assert::IsTrue(spriteCount(Trail::CourierTowed) > spriteCount(Trail::CourierSent));
+    }
+
     TEST_METHOD(ARockShowsOnlyWhereSomebodyWas)
     {
       constexpr Tint ROCK_COLOR{150, 140, 138, 255};

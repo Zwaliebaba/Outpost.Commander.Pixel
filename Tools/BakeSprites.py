@@ -36,15 +36,16 @@ def planet():
     light = np.clip(0.15 + 0.9 * (-0.75 * u - 0.45 * v + 0.45 * height), 0, 1)
     bayer = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16.0
     level = np.clip(np.floor(light * 4 + bayer[yy % 4, xx % 4] * 0.9), 0, 4).astype(int)
-    sea = np.array([(8, 10, 30), (14, 26, 66), (22, 48, 108), (34, 78, 150), (60, 112, 184)])
-    land = np.array([(10, 14, 26), (24, 40, 46), (48, 72, 60), (86, 104, 70), (124, 128, 88)])
-    white = np.array([(16, 18, 40), (54, 62, 100), (104, 116, 156), (156, 168, 200), (196, 206, 226)])
+    # Not blue and green: Earth is four months away, and nobody may take this planet for it.
+    sea = np.array([(18, 10, 22), (48, 24, 42), (88, 46, 62), (130, 74, 78), (168, 106, 96)])
+    land = np.array([(20, 12, 18), (58, 34, 34), (104, 66, 50), (150, 104, 70), (190, 144, 98)])
+    white = np.array([(26, 18, 30), (76, 58, 72), (132, 106, 112), (184, 156, 148), (222, 200, 184)])
     color = np.where((noise / noise.std() > 0.55)[..., None], land[level], sea[level])
     color = np.where((cloud / cloud.std() > 1.0)[..., None], white[level], color) * 0.8
     image = np.zeros((size, size, 4))
     image[q < 1, :3] = color[q < 1]
     rim = (q >= 1) & (q < 1.022)
-    image[rim, :3] = (48, 84, 160)
+    image[rim, :3] = (132, 78, 92)
     image[(q < 1) | rim, 3] = 255
     return image
 

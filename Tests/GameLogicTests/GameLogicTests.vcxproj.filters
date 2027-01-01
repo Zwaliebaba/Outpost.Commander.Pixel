@@ -60,6 +60,9 @@
     <ClCompile Include="ConsiderTests.cpp">
       <Filter>Battle</Filter>
     </ClCompile>
+    <ClCompile Include="CourierTests.cpp">
+      <Filter>Battle</Filter>
+    </ClCompile>
     <ClCompile Include="TrailTests.cpp">
       <Filter>Battle</Filter>
     </ClCompile>

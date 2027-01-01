@@ -32,6 +32,7 @@ Status: 1 January 2027. One file for each decision about how the game is built. 
 | [030](ADR-030-warren.md) | The Warren is part of the rock field, its guards use the three places for Raiders, and no ship squeezes through a gap that is too narrow | `GameCommon/Warren`, `GameCommon/Obstacles`, `GameLogic/Battle` |
 | [031](ADR-031-own-server.md) | The game starts its own server, joins it, and leaves none behind | `OutpostCommander`, `OutpostServer`, the workflow |
 | [032](ADR-032-server-memory.md) | A server is known by its key and a player by a secret, and the server keeps one file for each commander | `NeuronCore`, `GameLogic`, `GameApp`, `OutpostServer` |
+| [033](ADR-033-courier.md) | Each commander has their own courier. It hangs on a cable with a longest length, and its place is not stored | `GameCommon/Courier`, `GameLogic/StoryRun`, `GameLogic/Battle` |
 
 ## A new one
 
