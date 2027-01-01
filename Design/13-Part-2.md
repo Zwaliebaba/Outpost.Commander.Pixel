@@ -16,7 +16,7 @@ Status: 31 December 2026. **Decided:** you are stranded for a while in a complet
 
 It should be shorter than part 1. Assignments 6 to 9 are the time that you are stranded, and the aim is two hours.
 
-As in part 1, the levels say where you are comfortable, and no door asks for one. The regions on this side, the Wrong Stars and the Veil, are never visible or announced before the jump ([09-Shared-World.md](09-Shared-World.md)).
+As in part 1, the levels say where you are comfortable, and no door asks for one. The regions on this side, the Wrong Stars and the Veil, are never visible or announced before the jump ([09-Shared-Universe.md](09-Shared-Universe.md)).
 
 ## Who you fight there: the old machines
 
@@ -121,7 +121,7 @@ Then she turns it further. Raiders, far off, giving orders. And behind them one 
 
 ## With others
 
-The far side is a shared region, and everyone there is stranded as well ([09-Shared-World.md](09-Shared-World.md)). A group that jumps together arrives together. **Whoever jumps alone cannot reach friends at home until assignment 9.** That is the price of being stranded, and the reason to keep those four short.
+The far side is a shared region, and everyone there is stranded as well ([09-Shared-Universe.md](09-Shared-Universe.md)). A group that jumps together arrives together. **Whoever jumps alone cannot reach friends at home until assignment 9.** That is the price of being stranded, and the reason to keep those four short.
 
 ## Weak points
 

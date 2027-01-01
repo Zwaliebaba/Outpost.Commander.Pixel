@@ -92,7 +92,7 @@ The upper right corner shows how long an answer takes. Other commanders are blue
 | 200 | 237 |
 | 300 | 345 |
 
-**What is known.** An earlier way of fighting still worked for a simulated player at 300 ms and with 10 of every 100 messages lost, and got worse at 500. **The fight of now has not been measured with delay.** After a hit by a Ram at 200 ms the ship can jump visibly once, because the client cannot know about the hit. And a fight gets easier with each friend ([09-Shared-World.md](09-Shared-World.md)).
+**What is known.** An earlier way of fighting still worked for a simulated player at 300 ms and with 10 of every 100 messages lost, and got worse at 500. **The fight of now has not been measured with delay.** After a hit by a Ram at 200 ms the ship can jump visibly once, because the client cannot know about the hit. And a fight gets easier with each friend ([09-Shared-Universe.md](09-Shared-Universe.md)).
 
 **What to find out by playing:**
 

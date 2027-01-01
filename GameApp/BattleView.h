@@ -52,7 +52,7 @@ public:
   void SayNobodyIsThere() noexcept;
   /// What a click on this pixel means: the place below it, or the place that an arrow at the edge points to. Call after Build.
   [[nodiscard]] DirectX::XMFLOAT2 PlaceClicked(const DirectX::XMINT2& _scenePixel) const noexcept;
-  /// The place in the world below a pixel of the scene. Call after Follow.
+  /// The place in the sector of the ship below a pixel of the scene. Call after Follow.
   [[nodiscard]] DirectX::XMFLOAT2 WorldBelow(const DirectX::XMINT2& _scenePixel) const noexcept;
 
 private:
@@ -128,7 +128,7 @@ private:
   };
   std::vector<HitNumber> m_hitNumbers;
   std::array<Contact, RAIDER_COUNT> m_contactsBefore{};
-  DirectX::XMINT2 m_shake{}; // Moves the world for a moment after a hit, but not the aim.
+  DirectX::XMINT2 m_shake{}; // Moves the picture for a moment after a hit, but not the aim.
   GrowthLines m_growth;
   bool m_showsSkills = false;
   bool m_isAttacking = false;

@@ -10,7 +10,7 @@ This is the only way to fight, everywhere: alone, over the network, in the first
 
 | Settled | Because |
 |---|---|
-| **One way to fight**, everywhere, without a pause | Nobody can stop a world that others share, and several ways side by side were a mess |
+| **One way to fight**, everywhere, without a pause | Nobody can stop a universe that others share, and several ways side by side were a mess |
 | **A and D turn the ship.** The nose never follows the target by itself, and there is no sliding sideways | You fly as in EverQuest |
 | **The ship stops when you let go of W** | Otherwise you fly past what you want to attack |
 | **Select, then 1 switches the automatic attack on.** Selecting alone does not attack | You select to look first. If a click also attacked, judging an enemy would be impossible |
@@ -163,7 +163,7 @@ Stefan played it with these in it and settled the way of fighting, so they are a
 
 | What it was | Why it went |
 |---|---|
-| **A command pause:** time stops, and you give each of six crew stations an order. Never built | Nobody can stop a world that others share, and Stefan wants one way of fighting everywhere |
+| **A command pause:** time stops, and you give each of six crew stations an order. Never built | Nobody can stop a universe that others share, and Stefan wants one way of fighting everywhere |
 | **Crew orders without the pause,** and a cannon that fired by itself | Four orders were too much to do while flying, and the cannon did not fire all the time |
 | **Four guns on 1 to 4,** with a locked target | Each gun only had to be ready, so there was nothing to choose: holding every key won 37 of 40 simulated fights, choosing 35. Steering and shooting also asked for the same fingers |
 | **The nose follows the mouse,** you slide with A and D, dodge and fire by hand | "Much better", and its difficulty was right. But Stefan wanted to fly as in EverQuest, with one way of interacting from start to end. The burst and the marks in space come from here |

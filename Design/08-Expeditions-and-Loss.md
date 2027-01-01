@@ -10,7 +10,7 @@ Status: 31 December 2026. **Decided:** a destroyed ship becomes a wreck that you
 | **Expeditions** | One step each time you return to a base | While you wait, build or talk at the base |
 | **Story** | Only through events you cause or are told about | Always, otherwise |
 
-There is no hidden clock. Anything that can expire shows how many expeditions it has left. Only the first clock exists in the game. In the shared world a fourth one runs, for events that belong to everybody ([09-Shared-World.md](09-Shared-World.md)).
+There is no hidden clock. Anything that can expire shows how many expeditions it has left. Only the first clock exists in the game. In the shared universe a fourth one runs, for events that belong to everybody ([09-Shared-Universe.md](09-Shared-Universe.md)).
 
 ## An expedition, step by step
 
@@ -27,7 +27,7 @@ There is no hidden clock. Anything that can expire shows how many expeditions it
 
 **The burst is never weakened by weight,** because a marked attack must always be avoidable. That is built.
 
-**Why skip the way at all.** It keeps the return exciting where it is dangerous and short where it is not, and it makes beacons worth placing. It leans on a rack that nobody can fit yet ([07-Ships.md](07-Ships.md#not-reconciled-yet)), and on a world with more than one map.
+**Why skip the way at all.** It keeps the return exciting where it is dangerous and short where it is not, and it makes beacons worth placing. It leans on a rack that nobody can fit yet ([07-Ships.md](07-Ships.md#not-reconciled-yet)), and on a universe with more than one region.
 
 **The danger is in staying, not in the flight.** A ship that keeps flying is hardly ever hit. So the pressure has to come from the place where you take things.
 
@@ -77,7 +77,7 @@ A wreck keeps ordinary cargo for **three expeditions**. No more than **three wre
 
 The game saves continuously, in one place for each commander. What you own, your level and your story are kept (built, see [17-Playing-and-Testing.md](17-Playing-and-Testing.md) for the files). With accounts, the server keeps them.
 
-An option for saving by hand was proposed when this was a game for one player. In a shared world it cannot exist.
+An option for saving by hand was proposed when this was a game for one player. In a shared universe it cannot exist.
 
 ## Difficulty
 

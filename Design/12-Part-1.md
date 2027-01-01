@@ -28,7 +28,7 @@ There is always at least one signal that has nothing to do with the story, and n
 
 ## The first hour, minute by minute
 
-This hour has to prove the whole game with one hull, a few finds, two kinds of armed enemies and one map: the outpost with the edge of the Belt beside it. If it is not fun, more content will not save it.
+This hour has to prove the whole game with one hull, a few finds, two kinds of armed enemies and one region: the outpost with the edge of the Belt beside it. If it is not fun, more content will not save it.
 
 | Minutes | What happens | What the player learns, without a tutorial text | State |
 |---|---|---|---|

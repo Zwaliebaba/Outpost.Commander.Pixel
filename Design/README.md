@@ -15,7 +15,7 @@ A space RPG in pixel art. You command for Farshield, bring an abandoned outpost 
 | [06-Finds-and-Fitting.md](06-Finds-and-Fitting.md) | Carrying four finds and using three: the hold, storage, the hangar, every find |
 | [07-Ships.md](07-Ships.md) | The Wren, the other hulls, places on a hull, escorts |
 | [08-Expeditions-and-Loss.md](08-Expeditions-and-Loss.md) | A trip step by step, losing the ship, materials, how the outpost grows |
-| [09-Shared-World.md](09-Shared-World.md) | Many players in one world |
+| [09-Shared-Universe.md](09-Shared-Universe.md) | Many players in one universe |
 | **Story** *(full spoilers)* | |
 | [10-Story.md](10-Story.md) | The whole plot, how it is told, the race, the Quiet, the crew |
 | [11-Station.md](11-Station.md) | The station and the first evening, as built *(spoilers for question 1 only)* |
@@ -29,6 +29,16 @@ A space RPG in pixel art. You command for Farshield, bring an abandoned outpost 
 | [18-Plan.md](18-Plan.md) | What is built, what comes next, open questions, the backlog |
 | [19-Servers.md](19-Servers.md) | How the servers could carry thousands of players, what that costs, in which order. Nothing of it is built |
 | [ADR/](ADR/README.md) | Engineering decisions, one file each |
+
+## Three words for where you are
+
+| Word | Means |
+|---|---|
+| **Universe** | Everything there is, shared by all players |
+| **Region** | The place you fly in, with a name of its own, such as the Belt. Players see this word |
+| **Sector** | The int64 address of a place ([ADR-020](ADR/ADR-020-sectors.md)). It stays in the code, and players never see it |
+
+"World" is none of them. It remains only in graphics, where world space is the opposite of the screen.
 
 ## How to read it
 

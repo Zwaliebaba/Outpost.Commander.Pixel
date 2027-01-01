@@ -30,7 +30,7 @@ What it means in play is in [03-Flying-and-Fighting.md](03-Flying-and-Fighting.m
 | **You select, look closer and pull,** as in EverQuest, before you attack | The rules and numbers stay proposed. Pulling needs Raiders that call each other, which are not built | 31 |
 | **Steering.** A and D turn the ship, W flies and S goes back. A click selects. No sliding sideways for now | Rejected: keys that give a direction on the screen | 30, 31 |
 | **The ship stops when you let go of W,** Raiders stay and face you, every hit of the cannon counts, and Raiders hit less hard | Four repairs in one step, because none of them worked alone ([17](17-Playing-and-Testing.md#why-the-whole-first)). Rejected: keeping the drift; changing the plan first | 31 |
-| **No pause in any fight,** also not in your own assignments | One way of fighting everywhere, and nobody can stop a shared world | 30 |
+| **No pause in any fight,** also not in your own assignments | One way of fighting everywhere, and nobody can stop a shared universe | 30 |
 | **Heat and cover are the source of tactics:** heat gives you away, and large bodies block shots and scanners | Light and shade are only for the looks. The rules and numbers stay proposed | 30 |
 | **The crew talks in a fight and takes no orders,** and the officer on duty decides what E does and what is called out. You choose that officer before the fight. *Not built* | No extra key. Four crew orders were too much | 30 |
 | **Fewer asteroids:** less than half are left. That those near the Raiders' posts stay is our choice | After playing | 31 |
@@ -49,16 +49,17 @@ What it means in play is in [03-Flying-and-Fighting.md](03-Flying-and-Fighting.m
 
 ## Many players
 
-What follows from it is in [09-Shared-World.md](09-Shared-World.md).
+What follows from it is in [09-Shared-Universe.md](09-Shared-Universe.md).
 
 | Decision | Reason, and what was rejected | Date |
 |---|---|---|
-| **Many players in one world.** This is what the client and the server are for | Rejected: one player with a clean split; a few friends together | 30 |
+| **Many players in one universe.** This is what the client and the server are for | Rejected: one player with a clean split; a few friends together | 30 |
 | **Shared space, own story.** Everyone flies the same regions and can meet; outpost and assignments are your own | Rejected: one war for everyone; own space with a shared base | 30 |
 | **On day one** you find traces of others, such as beacons and wrecks, and can fight side by side. Everyone gets their own find | | 30 |
 | **Players do not attack each other on day one.** Later they interact more, and there may be regions where you can fight other players | Everyone serves in Farshield. Rejected: fighting each other everywhere; only in marked regions, from the start | 30 |
 | **After the story, a frontier that shifts.** Raiders take and lose regions, signals move, and all commanders push the front together | | 30 |
 | **Thousands of players, in a universe of int64 by int64.** They begin close together and spread out over time | The game has to be able to grow into that | 1 Jan |
+| **Three words.** The *universe* is everything there is, shared by all. A *region* is the place you fly in, and has a name, such as the Belt. A *sector* is the int64 address of a place, and players never see it | "World" meant all of these, and in a space game it is read as a planet | 1 Jan |
 | **One crowd.** Any number of commanders can be in the same place. You see the nearest 30, and the game may slow down in a very large battle | Against Claude's advice. Rejected: copies of a place with about 40 in each; a queue at the door | 1 Jan |
 | **The sectors are built now, and the servers stay a design** | Positions get into messages and files, and are cheap to change only now. The servers in [19-Servers.md](19-Servers.md) are proposed | 1 Jan |
 
@@ -125,8 +126,8 @@ These were decided once and no longer hold. They are here so that nobody propose
 
 | Was | Until | Why |
 |---|---|---|
-| **A command pause:** real time, but time stops to give orders | 30 | Nobody can stop a shared world, and there is one way of fighting everywhere. Rejected beside it: pure action; turn-based on a grid |
-| **One player.** "Not multiplayer" was in the vision | 30 | Many players in one world |
+| **A command pause:** real time, but time stops to give orders | 30 | Nobody can stop a shared universe, and there is one way of fighting everywhere. Rejected beside it: pure action; turn-based on a grid |
+| **One player.** "Not multiplayer" was in the vision | 30 | Many players in one universe |
 | **A tactical grid that carries shadows below the ships** | 30 | It looked like flying over a floor |
 | **The Raiders are survivors of the station who were hiding you** | 30 | They are evil aliens, without a twist. Rejected beside it: only one group of them |
 | **A locked target and a gun each on 1 to 4** | 30 | Still not satisfying: holding every key won as often as choosing. It had itself replaced a cannon that fired by itself and four crew orders, which were too complex |

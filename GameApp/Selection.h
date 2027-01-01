@@ -24,7 +24,7 @@ struct SelectionInput
 {
   bool wantsNext = false;                                     // The next Raider that anything is known about.
   bool wantsNearest = false;                                  // The nearest Raider, one in sight before any other.
-  std::optional<DirectX::XMFLOAT2> clickPlace = std::nullopt; // In the world. Beside everything it selects nothing.
+  std::optional<DirectX::XMFLOAT2> clickPlace = std::nullopt; // In the sector of the ship. Beside everything it selects nothing.
   bool wantsCloserLook = false;
 };
 

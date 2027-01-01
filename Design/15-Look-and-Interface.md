@@ -127,13 +127,13 @@ Both have lower case and a width per letter ([ADR-010](ADR/ADR-010-two-alphabets
 | 27 inch, 1440p, 60 cm | 28 px, 37′ | 20 px, 27′ |
 | 27 inch, 4K, 60 cm | 42 px, 37′ | 30 px, 27′ |
 
-**Weak points.** Five rows is little for a letter, so long story text in it is tiring. Whether the small letters stay readable while flying only a person can say. Portraits and the ship in the hangar stay as coarse as the world.
+**Weak points.** Five rows is little for a letter, so long story text in it is tiring. Whether the small letters stay readable while flying only a person can say. Portraits and the ship in the hangar stay as coarse as space outside.
 
 **Language.** English first (decided). Another language can need a third more room, so no English text may fill its line. Accents need one or two rows more, which costs lines and higher letter cells.
 
 ### Considered
 
-- **A finer layer for the interface** (960×540 over the same world). It gives about the same room as small letters at the same size to the eye, with better formed letters and portraits. It lost because 1440p does not divide evenly, so every screen has to work at several sizes, two sizes of pixel stand next to each other, and at 1280×720 it falls apart. If portraits or the ship in the hangar should show more, it wins. Screens without a world behind them could still get it later.
+- **A finer layer for the interface** (960×540 over the same picture of space). It gives about the same room as small letters at the same size to the eye, with better formed letters and portraits. It lost because 1440p does not divide evenly, so every screen has to work at several sizes, two sizes of pixel stand next to each other, and at 1280×720 it falls apart. If portraits or the ship in the hangar should show more, it wins. Screens without space behind them could still get it later.
 - **Large letters only.** Not enough room: a conversation covered 28% of the screen, against 17% in small letters.
 - **A larger picture for everything.** The view and the ships are fine as they are.
 
