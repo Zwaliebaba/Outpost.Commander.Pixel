@@ -17,6 +17,7 @@
     <Project Path="Tests/GameLogicTests/GameLogicTests.vcxproj" />
     <Project Path="Tests/GameAppTests/GameAppTests.vcxproj" />
   </Folder>
+  <Project Path="OutpostServer/OutpostServer.vcxproj" />
   <Project Path="OutpostCommander/OutpostCommander.vcxproj" Id="4806ec71-7174-463a-9109-8cce7a0cd98d">
     <Deploy />
   </Project>

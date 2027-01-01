@@ -62,6 +62,12 @@
     <ClCompile Include="BattleServer.cpp">
       <Filter>Server</Filter>
     </ClCompile>
+    <ClCompile Include="RegionHost.cpp">
+      <Filter>Server</Filter>
+    </ClCompile>
+    <ClInclude Include="RegionHost.h">
+      <Filter>Server</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config">

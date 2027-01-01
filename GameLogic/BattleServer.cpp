@@ -28,7 +28,9 @@ namespace Game
   } // namespace
 
   BattleServer::BattleServer(Scenario _scenario, const Sector& _sector)
-    : m_battle(_scenario, std::nullopt, Battle::ROUND_LEVELS, _sector)
+    : m_scenario(_scenario),
+      m_sector(_sector),
+      m_battle(_scenario, std::nullopt, Battle::ROUND_LEVELS, _sector)
   {
   }
 
@@ -118,16 +120,21 @@ namespace Game
 
   void BattleServer::Step()
   {
-    std::erase_if(m_seats,
-                  [this](const Seat& _seat)
-                  {
-                    if (_seat.link->IsOpen())
-                    {
-                      return false;
-                    }
-                    m_battle.Leave(_seat.index);
-                    return true;
-                  });
+    const std::size_t leftCount = std::erase_if(m_seats,
+                                                [this](const Seat& _seat)
+                                                {
+                                                  if (_seat.link->IsOpen())
+                                                  {
+                                                    return false;
+                                                  }
+                                                  m_battle.Leave(_seat.index);
+                                                  return true;
+                                                });
+    if (leftCount > 0 && m_seats.empty())
+    {
+      // A server goes on when the last one leaves. Who comes next must not find the Raiders and the round of somebody else.
+      m_battle = Battle(m_scenario, std::nullopt, Battle::ROUND_LEVELS, m_sector);
+    }
     ++m_tick;
     std::array<BattleCommand, MAX_COMMANDERS> commands{};
     for (Seat& seat : m_seats)
