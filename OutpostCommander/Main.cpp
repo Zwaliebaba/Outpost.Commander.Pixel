@@ -561,9 +561,17 @@ void Play(HINSTANCE _instance)
 
 int WINAPI wWinMain(_In_ HINSTANCE _instance, _In_opt_ HINSTANCE /*_previous*/, _In_ PWSTR _commandLine, _In_ int /*_showCommand*/)
 {
+#if defined(_DEBUG)
+//  _CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
+#endif
+
   try
   {
+    if (!DirectX::XMVerifyCPUSupport())
+      throw std::runtime_error("CPU does not support the right technology");
+
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+
     // For XAudio2. It is never undone, because the thread ends together with the program.
     Neuron::ThrowIfFailed(CoInitializeEx(nullptr, COINIT_MULTITHREADED), "Starting COM");
     constexpr std::wstring_view ART_PREVIEW = L"--art-preview";
