@@ -90,7 +90,7 @@ namespace NeuronClientTests
         }
         catch (...)
         {
-          OutputDebugStringA("A directory of the sound tests stays behind.\n"); // No reason for a test to fail.
+          DebugTrace("A directory of the sound tests stays behind.\n"); // No reason for a test to fail.
         }
       }
       SoundDirectory(const SoundDirectory&) = delete;

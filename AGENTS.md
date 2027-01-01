@@ -44,7 +44,7 @@ If a rule here conflicts with a habit from another codebase, this file wins. If 
 | Local | `camelCase` | `shadedColor` |
 | Compile-time constant | `UPPER_CASE` | `WIDTH_PIXELS`, `CELL_PIXELS` |
 | Enumerator | `PascalCase` | `DeviceLost`, `OutOfVideoMemory` |
-| Macro | `UPPER_CASE` | `ENGINE_ASSERT` |
+| Macro | `UPPER_CASE` | `DEBUG_ASSERT` |
 | Namespace | `PascalCase` | `Neuron` |
 | File | `PascalCase.cpp` / `.h` | `SwapChainTarget.cpp` |
 
@@ -247,7 +247,7 @@ python Build\RunClangTidy.py          # needs a Developer PowerShell (INCLUDE mu
 
 **R12 — Graphics is Direct3D 12.** COM lifetimes are RAII from the first line — a raw `AddRef`/`Release` pair in new code is a defect, not a style. **The game is drawn at 640×360 and the art is pixel art**; those two are settled, and changing either is the owner's call. 640×360 divides the common 16:9 displays exactly — ×2 is 1280×720, ×3 is 1920×1080, ×4 is 2560×1440, ×6 is 3840×2160.
 
-**COM is C++/WinRT, and WRL is not used** ([ADR-022](Design/ADR/ADR-022-cppwinrt.md)). Include `<winrt/base.h>`, after `framework.h`. A COM object is held by `winrt::com_ptr`: `put()` for a function that fills it, `get()` for one that takes it, `as()` for another interface. A call that must succeed goes through `winrt::check_hresult`; do not write a wrapper around it. A call that may fail is tested with `FAILED` or `SUCCEEDED`. **`winrt::hresult_error` is not a `std::exception`**, so a handler for both needs two `catch` blocks. The one exception is `QuicLink.cpp`: MsQuic and its certificate are not COM, and the player reads the sentence that goes with each failure there.
+**COM is C++/WinRT, and WRL is not used** ([ADR-022](Design/ADR/ADR-022-cppwinrt.md)). Include `<winrt/base.h>`, after `NeuronCore.h`. A COM object is held by `winrt::com_ptr`: `put()` for a function that fills it, `get()` for one that takes it, `as()` for another interface. A call that must succeed goes through `winrt::check_hresult`; do not write a wrapper around it. A call that may fail is tested with `FAILED` or `SUCCEEDED`. **`winrt::hresult_error` is not a `std::exception`**, so a handler for both needs two `catch` blocks. The one exception is `QuicLink.cpp`: MsQuic and its certificate are not COM, and the player reads the sentence that goes with each failure there.
 
 How the renderer gets there — passes, render targets, scaling and filtering, what happens on a display that is not a whole multiple, window style — is in [ADR-002](Design/ADR/ADR-002-rendering-and-scaling.md). Text comes in two alphabets, a large and a small one ([ADR-010](Design/ADR/ADR-010-two-alphabets.md)). What several screens draw alike, such as a panel, a row or a button, comes from `Controls.h` in `NeuronClient` ([ADR-024](Design/ADR/ADR-024-canvas.md)). **Textures are DDS files**, uncompressed, one per object; an object holds material, light and normal, and the shader picks the color from the palette ([ADR-008](Design/ADR/ADR-008-surface-sprites.md)).
 
@@ -259,7 +259,7 @@ How the renderer gets there — passes, render targets, scaling and filtering, w
 
 For Direct3D that list means what the Windows SDK installs: `d3d12.h`, `dxgi1_6.h`, `DirectXMath.h` and the `fxc`/`dxc` compilers that `FXCompile` drives. `winrt/base.h` comes from the package `Microsoft.Windows.CppWinRT`, which every project has. The Agility SDK, DirectXTK12, DirectXTex and the shader compiler as a package come from Microsoft as well, so they are allowed, but the game uses none of them: adding one is a decision and gets an ADR. Until then, resource barriers and heap descriptions are written by hand.
 
-**R15 — Memory is plain C++.** `new`/`delete` where it must be, RAII everywhere, standard containers by default. No pool, slab or free-list allocator without a decision recorded in `Design/ADR/`.
+**R15 — Memory is plain C++.** RAII everywhere, standard containers and `std::make_unique` by default. Where a plain `new` must be, it is written **`NEW`**, from `Debug.h`: in Debug the leak report then names its file and line. No pool, slab or free-list allocator without a decision recorded in `Design/ADR/`.
 
 **R16 — The floating-point model and instruction set are stated, not inherited.** Every project compiles `/fp:precise`, and **`/arch:AVX2`** on x64 or **`/arch:armv8.7`** on ARM64, stated explicitly in the project file rather than inherited from an MSVC default — a default is not a decision, and the symptom of losing one is two builds of the same code disagreeing about the same sum with no line to blame. Both settings are identical in Debug and Release.
 
@@ -271,7 +271,19 @@ For Direct3D that list means what the Windows SDK installs: `d3d12.h`, `dxgi1_6.
 
 **R17 — A string you do not write is `const`.** `/permissive-` turns on `/Zc:strictStrings`: a literal is `const char[N]` and will not bind to `char*`. The fix is `const` on the signature, never a cast at the call site — a `const_cast` here is a lie about a literal that lives in a read-only section, and writing through it is a real crash rather than a theoretical one.
 
-**R18 and up are reserved.** A design document does not only say what to build; some of what it says constrains how the code is *shaped* — which state a decision routine may read, what an emitted event has to carry with it, where tuning values live. Those are conformance rules with a design source, and they are written here as R18 onward when there is a design to cite, without renumbering anything above. Until then, do not invent one and do not import one from another tree: a rule with no source behind it is a rule nobody can settle an argument with.
+**R18 — A mistake of ours stops the program, a problem from outside does not.** `NeuronCore/Debug.h` has the tools ([ADR-026](Design/ADR/ADR-026-debug.md)), and no other ones are used:
+
+| What | Use |
+|---|---|
+| Something that only a mistake in our code can break | `ASSERT`, or `ASSERT_TEXT` with an explanation. Also in Release. `Fatal` where there is no condition to test |
+| The same, where it is checked for every sprite or message | `DEBUG_ASSERT`, `DEBUG_ASSERT_TEXT`. Only in Debug |
+| A file, a device or Windows does not do what it should | An exception with a sentence for the player, as before |
+| What another computer sends | **Never an assert.** Refuse the message. An assert would stop the server for everybody |
+| Something that goes wrong and is skipped on purpose | `DebugTrace`, or `DEBUG_WARNING` with the condition that is *wrong*. The text ends with `\n` |
+
+An assert throws, so in a `noexcept` function it ends the program without a message box. An index into a standard container needs no assert: the Debug library checks it.
+
+**R19 and up are reserved.** A design document does not only say what to build; some of what it says constrains how the code is *shaped* — which state a decision routine may read, what an emitted event has to carry with it, where tuning values live. Those are conformance rules with a design source, and they are written here as R19 onward when there is a design to cite, without renumbering anything above. Until then, do not invent one and do not import one from another tree: a rule with no source behind it is a rule nobody can settle an argument with.
 
 ---
 

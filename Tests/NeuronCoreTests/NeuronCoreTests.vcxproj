@@ -162,6 +162,7 @@
     <ClCompile Include="pch.cpp">
       <PrecompiledHeader>Create</PrecompiledHeader>
     </ClCompile>
+    <ClCompile Include="DebugTests.cpp" />
     <ClCompile Include="RandomSequenceTests.cpp" />
     <ClCompile Include="ByteStreamTests.cpp" />
     <ClCompile Include="LinkTests.cpp" />

@@ -2,6 +2,8 @@
 
 #include "SoundEngine.h"
 
+#include "Debug.h"
+
 #include <winrt/base.h>
 
 #include <atomic>
@@ -150,8 +152,9 @@ namespace Neuron
       m_isSuspended = false;
       return true;
     }
-    catch (const hresult_error&)
+    catch (const hresult_error& error)
     {
+      DebugTrace("Sound: nothing to play on (0x{:08X}).\n", static_cast<std::uint32_t>(error.code().value));
       m_sinceTrySeconds = std::max(_frameSeconds, 0.001F); // No device, or it went away again. Later perhaps.
       return false;
     }
@@ -193,7 +196,8 @@ namespace Neuron
   void SoundEngine::Start(const SoundCue& _cue, const SoundListener& _listener)
   {
     using DirectX::XMLoadFloat3;
-    const SoundType& type = m_bank.sounds.at(_cue.soundIndex);
+    ASSERT(_cue.soundIndex < m_bank.sounds.size());
+    const SoundType& type = m_bank.sounds[_cue.soundIndex];
     const float distance = DirectX::XMVectorGetX(
       DirectX::XMVector3Length(DirectX::XMVectorSubtract(XMLoadFloat3(&_cue.position), XMLoadFloat3(&_listener.position))));
     if (type.isPositional && distance >= type.farUnits)

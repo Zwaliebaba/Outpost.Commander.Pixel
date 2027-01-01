@@ -6,6 +6,7 @@
 
 #include <msquic.h>
 
+#include "Debug.h"
 #include "QuicLink.h"
 
 #include <atomic>
@@ -253,6 +254,7 @@ namespace Neuron
       const std::span<const std::byte> bytes = std::as_bytes(std::span(_buffer.Buffer, _buffer.Length));
       if (bytes.size() > MAX_MESSAGE_BYTES)
       {
+        DebugTrace("Network: a message of {} bytes is too long, and is dropped.\n", bytes.size());
         return;
       }
       const std::scoped_lock lock(mutex);
@@ -270,8 +272,9 @@ namespace Neuron
         static_cast<State*>(_context)->Handle(*_event);
         return QUIC_STATUS_SUCCESS;
       }
-      catch (const std::exception&)
+      catch (const std::exception& error)
       {
+        DebugTrace("Network: an event of a connection failed: {}\n", error.what());
         return QUIC_STATUS_OUT_OF_MEMORY; // An exception must not reach MsQuic. What was arriving is lost, as any message may be.
       }
     }
@@ -342,6 +345,7 @@ namespace Neuron
 
   void QuicLink::Send(std::span<const std::byte> _message)
   {
+    DEBUG_ASSERT_TEXT(_message.size() <= MAX_MESSAGE_BYTES, "The other side drops a message of {} bytes.", _message.size());
     if (!IsConnected() || !IsOpen())
     {
       return;
@@ -355,6 +359,10 @@ namespace Neuron
     {
       // The callback deletes it. It also comes when the connection ends before it was sent.
       [[maybe_unused]] const State::Outgoing* sent = outgoing.release();
+    }
+    else
+    {
+      DebugTrace("Network: a message was not sent (0x{:08X}).\n", static_cast<std::uint32_t>(result));
     }
   }
 
@@ -399,8 +407,9 @@ namespace Neuron
       {
         return static_cast<State*>(_context)->Welcome(_event->NEW_CONNECTION.Connection);
       }
-      catch (const std::exception&)
+      catch (const std::exception& error)
       {
+        DebugTrace("Network: nobody could be welcomed: {}\n", error.what());
         return QUIC_STATUS_OUT_OF_MEMORY; // An exception must not reach MsQuic.
       }
     }

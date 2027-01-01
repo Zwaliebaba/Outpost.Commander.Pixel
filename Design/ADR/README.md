@@ -25,6 +25,7 @@ Status: 1 January 2027. One file for each decision about how the game is built. 
 | [023](ADR-023-story-steps.md) | The step of the story follows from the story, and is not stored | `GameCommon`, `GameLogic`, `GameApp` |
 | [024](ADR-024-canvas.md) | Letters, panels, rows and buttons are in the engine. One area for drawing and for clicking | `NeuronClient`, `GameApp` |
 | [025](ADR-025-texts.md) | One JSON file with texts per language. The code decides which one is shown | `NeuronClient`, `GameApp`, `Assets` |
+| [026](ADR-026-debug.md) | One header for `NEW`, `DebugTrace`, `Fatal` and the asserts. An assert is for our own mistakes, never for what arrives | `NeuronCore`, `Build/CheckProjectFiles.py` |
 
 ## A new one
 

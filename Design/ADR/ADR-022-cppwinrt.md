@@ -10,7 +10,7 @@ Direct3D, DXGI and XAudio2 are COM. The code held them with `Microsoft::WRL::Com
 
 - **`winrt::com_ptr` holds every COM object, `winrt::check_hresult` checks every call that must succeed,** and `winrt::init_apartment` starts COM. `ThrowIfFailed` is gone from `NeuronClient`.
 - **Only `<winrt/base.h>` is included.** It is the part for classic COM. A projection of a Windows namespace, such as `winrt/Windows.Storage.h`, is allowed by this decision but needs a reason: it costs build time.
-- **`framework.h` includes `<unknwn.h>`.** C++/WinRT supports the interfaces of classic COM only when that comes first.
+- **`NeuronCore.h` includes `<unknwn.h>`.** C++/WinRT supports the interfaces of classic COM only when that comes first.
 - **The place replaces the text.** `ThrowIfFailed` took a sentence for each step, and `check_hresult` does not. C++/WinRT does pass the file and the line to `winrt_throw_hresult_handler`, so `wWinMain` sets that handler and shows both, with the code and the text of Windows.
 - **`QuicLink.cpp` keeps its own check.** MsQuic and the certificate are not COM, and a player who cannot join reads the sentence that belongs to the failure.
 

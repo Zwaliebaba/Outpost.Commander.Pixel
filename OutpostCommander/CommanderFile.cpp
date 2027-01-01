@@ -86,11 +86,12 @@ void CommanderFile::Write(const CommanderRecord& _record)
   std::ofstream file(unfinished, std::ios::binary | std::ios::trunc);
   file << WriteCommanderText(_record);
   file.close();
+  std::error_code error;
   if (file)
   {
-    std::error_code ignored;
-    std::filesystem::rename(unfinished, m_path, ignored);
+    std::filesystem::rename(unfinished, m_path, error);
   }
+  DEBUG_WARNING(!file || error, "commander.json could not be written: {}\n", error ? error.message() : "the disk may be full");
 }
 
 void CommanderFile::PutAside() const
