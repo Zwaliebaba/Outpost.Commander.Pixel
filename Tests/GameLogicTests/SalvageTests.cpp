@@ -11,379 +11,379 @@ using namespace Game;
 namespace GameLogicTests
 {
 
-namespace
-{
+  namespace
+  {
 
-constexpr std::uint32_t SECOND = TICKS_PER_SECOND;
+    constexpr std::uint32_t SECOND = TICKS_PER_SECOND;
 
-/// One commander from the dock to the last Raider.
-class SoloSalvage
-{
-public:
-  SoloSalvage()
-  {
-    m_battle.Introduce(m_battle.Join().value_or(0), {}, {}, {.power = Power::Full}); // Without light the finds stay in the wreck.
-  }
-
-  void Step(const BattleCommand& _command)
-  {
-    m_battle.Step(std::array<BattleCommand, MAX_COMMANDERS>{_command});
-  }
-  [[nodiscard]] BattleSnapshot Snapshot() const
-  {
-    return m_battle.Snapshot(0);
-  }
-  /// Lets a pilot play until something is true, or until time is up.
-  template <typename Fn> bool PlayUntil(SalvagePilot& _pilot, std::uint32_t _seconds, Fn _isDone)
-  {
-    for (std::uint32_t i = 0; i < _seconds * SECOND; ++i)
+    /// One commander from the dock to the last Raider.
+    class SoloSalvage
     {
-      const BattleSnapshot state = Snapshot();
-      if (_isDone(state))
+    public:
+      SoloSalvage()
       {
-        return true;
+        m_battle.Introduce(m_battle.Join().value_or(0), {}, {}, {.power = Power::Full}); // Without light the finds stay in the wreck.
       }
-      BattleCommand command = _pilot.Decide(state, m_rocks);
-      command.restart = state.outcome == Outcome::Lost;
-      Step(command);
-    }
-    return false;
-  }
 
-private:
-  Battle m_battle;
-  std::vector<Rock> m_rocks = BuildRockField();
-};
+      void Step(const BattleCommand& _command)
+      {
+        m_battle.Step(std::array<BattleCommand, MAX_COMMANDERS>{_command});
+      }
+      [[nodiscard]] BattleSnapshot Snapshot() const
+      {
+        return m_battle.Snapshot(0);
+      }
+      /// Lets a pilot play until something is true, or until time is up.
+      template <typename Fn> bool PlayUntil(SalvagePilot& _pilot, std::uint32_t _seconds, Fn _isDone)
+      {
+        for (std::uint32_t i = 0; i < _seconds * SECOND; ++i)
+        {
+          const BattleSnapshot state = Snapshot();
+          if (_isDone(state))
+          {
+            return true;
+          }
+          BattleCommand command = _pilot.Decide(state, m_rocks);
+          command.restart = state.outcome == Outcome::Lost;
+          Step(command);
+        }
+        return false;
+      }
 
-bool IsLoaded(const BattleSnapshot& _state)
-{
-  return _state.ship.holdCount > 0;
-}
+    private:
+      Battle m_battle;
+      std::vector<Rock> m_rocks = BuildRockField();
+    };
 
-FindState StateIn(const FindList& _finds, FindKind _kind)
-{
-  return _finds[static_cast<std::size_t>(_kind)].state;
-}
-
-std::size_t KnownCount(const BattleSnapshot& _state)
-{
-  return RAIDER_COUNT - static_cast<std::size_t>(std::ranges::count(_state.contacts, ContactState::Unknown, &Contact::state));
-}
-
-/// A ship that is put where the test wants it, and nobody else.
-class Workshop
-{
-public:
-  explicit Workshop(const Belongings& _belongings = {})
-    : m_run(_belongings)
-  {
-    m_run.Load(ship);
-  }
-
-  void HoldWork(float _seconds)
-  {
-    for (int i = 0; i < static_cast<int>(_seconds * static_cast<float>(SECOND)); ++i)
+    bool IsLoaded(const BattleSnapshot& _state)
     {
-      static_cast<void>(m_run.Step(ship, {.input = {}, .work = true}, {}));
+      return _state.ship.holdCount > 0;
     }
-  }
-  void Press(const BattleCommand& _command)
-  {
-    static_cast<void>(m_run.Step(ship, _command, {}));
-  }
-  void Take(FindKind _kind)
-  {
-    ship.flight.position = FIND_PLACES[static_cast<std::size_t>(_kind)];
-    HoldWork(TAKE_SECONDS);
-    Press({});
-  }
-  void GoInside(const BattleCommand& _command)
-  {
-    m_run.StepInHangar(ship, _command);
-  }
-  void Change(FindKind _kind)
-  {
-    GoInside({.input = {}, .changedFind = static_cast<std::uint8_t>(_kind)});
-  }
-  [[nodiscard]] FindState StateOf(FindKind _kind) const
-  {
-    return StateIn(m_run.Finds(), _kind);
-  }
-  [[nodiscard]] SalvageRun& Run()
-  {
-    return m_run;
-  }
 
-  CombatShip ship;
+    FindState StateIn(const FindList& _finds, FindKind _kind)
+    {
+      return _finds[static_cast<std::size_t>(_kind)].state;
+    }
 
-private:
-  static constexpr float TAKE_SECONDS = 2.6F;
-  SalvageRun m_run;
-};
+    std::size_t KnownCount(const BattleSnapshot& _state)
+    {
+      return RAIDER_COUNT - static_cast<std::size_t>(std::ranges::count(_state.contacts, ContactState::Unknown, &Contact::state));
+    }
 
-} // namespace
+    /// A ship that is put where the test wants it, and nobody else.
+    class Workshop
+    {
+    public:
+      explicit Workshop(const Belongings& _belongings = {})
+        : m_run(_belongings)
+      {
+        m_run.Load(ship);
+      }
 
-TEST_CLASS(SalvageTests)
-{
-public:
-  TEST_METHOD(SomeFindsCanBeBroughtHomeInOneFlightAndTheRestCanBeWon)
+      void HoldWork(float _seconds)
+      {
+        for (int i = 0; i < static_cast<int>(_seconds * static_cast<float>(SECOND)); ++i)
+        {
+          static_cast<void>(m_run.Step(ship, {.input = {}, .work = true}, {}));
+        }
+      }
+      void Press(const BattleCommand& _command)
+      {
+        static_cast<void>(m_run.Step(ship, _command, {}));
+      }
+      void Take(FindKind _kind)
+      {
+        ship.flight.position = FIND_PLACES[static_cast<std::size_t>(_kind)];
+        HoldWork(TAKE_SECONDS);
+        Press({});
+      }
+      void GoInside(const BattleCommand& _command)
+      {
+        m_run.StepInHangar(ship, _command);
+      }
+      void Change(FindKind _kind)
+      {
+        GoInside({.input = {}, .changedFind = static_cast<std::uint8_t>(_kind)});
+      }
+      [[nodiscard]] FindState StateOf(FindKind _kind) const
+      {
+        return StateIn(m_run.Finds(), _kind);
+      }
+      [[nodiscard]] SalvageRun& Run()
+      {
+        return m_run;
+      }
+
+      CombatShip ship;
+
+    private:
+      static constexpr float TAKE_SECONDS = 2.6F;
+      SalvageRun m_run;
+    };
+
+  } // namespace
+
+  TEST_CLASS(SalvageTests)
   {
-    SoloSalvage game;
-    SalvagePilot pilot{FindKind::Scanner, FindKind::Radiator, FindKind::Afterburner}; // Each brings one Raider, and all three have to go.
-    Assert::IsTrue(game.PlayUntil(pilot, 60, [](const BattleSnapshot& _s) { return _s.ship.holdCount == 3; }));
-    Assert::IsTrue(game.PlayUntil(pilot, 420, [](const BattleSnapshot& _s) { return _s.outcome == Outcome::Won; }));
-    const BattleSnapshot end = game.Snapshot();
-    Assert::IsTrue(end.ship.fitted == Wearing({FindKind::Scanner, FindKind::Radiator, FindKind::Afterburner}).fitted);
-    Assert::IsTrue(end.ship.holdCount == 0);
-  }
+  public:
+    TEST_METHOD(SomeFindsCanBeBroughtHomeInOneFlightAndTheRestCanBeWon)
+    {
+      SoloSalvage game;
+      SalvagePilot pilot{FindKind::Scanner, FindKind::Radiator, FindKind::Afterburner}; // Each brings one Raider, and all three have to go.
+      Assert::IsTrue(game.PlayUntil(pilot, 60, [](const BattleSnapshot& _s) { return _s.ship.holdCount == 3; }));
+      Assert::IsTrue(game.PlayUntil(pilot, 420, [](const BattleSnapshot& _s) { return _s.outcome == Outcome::Won; }));
+      const BattleSnapshot end = game.Snapshot();
+      Assert::IsTrue(end.ship.fitted == Wearing({FindKind::Scanner, FindKind::Radiator, FindKind::Afterburner}).fitted);
+      Assert::IsTrue(end.ship.holdCount == 0);
+    }
 
-  TEST_METHOD(NothingThreatensUntilSomethingIsTaken)
-  {
-    SoloSalvage game;
-    SalvagePilot pilot{FindKind::Radiator};
-    Assert::IsTrue(game.PlayUntil(pilot, 60,
-                                  [](const BattleSnapshot& _s)
-                                  {
-                                    Assert::IsTrue(_s.marks.empty() && !_s.isSeen);
-                                    Assert::AreEqual(std::size_t{0}, KnownCount(_s));
-                                    return IsLoaded(_s);
-                                  }));
-    Assert::IsTrue(game.PlayUntil(pilot, 30, [](const BattleSnapshot& _s) { return KnownCount(_s) > 0; }));
-  }
-
-  TEST_METHOD(EachFindTakenBringsAStrongerRaiderBeforeTheNextIsOnBoard)
-  {
-    SoloSalvage game;
-    SalvagePilot pilot{FindKind::Scanner, FindKind::Plate, FindKind::ShortCannon};
-    std::array<std::size_t, HOLD_SIZE> known{};
-    Assert::IsTrue(game.PlayUntil(pilot, 60,
-                                  [&](const BattleSnapshot& _s)
-                                  {
-                                    if (_s.ship.holdCount < 3)
+    TEST_METHOD(NothingThreatensUntilSomethingIsTaken)
+    {
+      SoloSalvage game;
+      SalvagePilot pilot{FindKind::Radiator};
+      Assert::IsTrue(game.PlayUntil(pilot, 60,
+                                    [](const BattleSnapshot& _s)
                                     {
-                                      known[_s.ship.holdCount] = std::max(known[_s.ship.holdCount], KnownCount(_s));
-                                      return false;
-                                    }
-                                    return true;
-                                  }));
-    Assert::AreEqual(std::size_t{0}, known[0]);
-    Assert::AreEqual(std::size_t{1}, known[1]);
-    Assert::AreEqual(std::size_t{2}, known[2]);
-    const BattleSnapshot state = game.Snapshot();
-    Assert::IsTrue(state.contacts[0].level < state.contacts[1].level);
-  }
-
-  TEST_METHOD(WhoeverOwnsEverythingFindsTheRaidersAtTheirPosts)
-  {
-    Battle battle;
-    Belongings all{.stored = FindSet::FromBits(0xFF), .fitted = {}};
-    battle.Introduce(battle.Join().value_or(0), {}, all, {.power = Power::Full});
-    const std::vector<Rock> rocks = BuildRockField();
-    Pilot pilot;
-    for (std::uint32_t i = 0; i < 300 * SECOND && battle.Snapshot(0).outcome <= Outcome::Fighting; ++i)
-    {
-      battle.Step(std::array<BattleCommand, MAX_COMMANDERS>{pilot.Decide(battle.Snapshot(0), rocks)});
+                                      Assert::IsTrue(_s.marks.empty() && !_s.isSeen);
+                                      Assert::AreEqual(std::size_t{0}, KnownCount(_s));
+                                      return IsLoaded(_s);
+                                    }));
+      Assert::IsTrue(game.PlayUntil(pilot, 30, [](const BattleSnapshot& _s) { return KnownCount(_s) > 0; }));
     }
-    Assert::IsTrue(battle.Snapshot(0).outcome == Outcome::Won);
-    Assert::IsTrue(BelongingsIn(battle.Snapshot(0).finds) == all);
-  }
 
-  TEST_METHOD(TheHoldTakesFourAndNotOneMore)
-  {
-    Workshop shop;
-    for (const FindKind kind : {FindKind::Scanner, FindKind::Plate, FindKind::ShortCannon, FindKind::Radiator, FindKind::DeepShield})
+    TEST_METHOD(EachFindTakenBringsAStrongerRaiderBeforeTheNextIsOnBoard)
     {
-      shop.Take(kind);
+      SoloSalvage game;
+      SalvagePilot pilot{FindKind::Scanner, FindKind::Plate, FindKind::ShortCannon};
+      std::array<std::size_t, HOLD_SIZE> known{};
+      Assert::IsTrue(game.PlayUntil(pilot, 60,
+                                    [&](const BattleSnapshot& _s)
+                                    {
+                                      if (_s.ship.holdCount < 3)
+                                      {
+                                        known[_s.ship.holdCount] = std::max(known[_s.ship.holdCount], KnownCount(_s));
+                                        return false;
+                                      }
+                                      return true;
+                                    }));
+      Assert::AreEqual(std::size_t{0}, known[0]);
+      Assert::AreEqual(std::size_t{1}, known[1]);
+      Assert::AreEqual(std::size_t{2}, known[2]);
+      const BattleSnapshot state = game.Snapshot();
+      Assert::IsTrue(state.contacts[0].level < state.contacts[1].level);
     }
-    Assert::IsTrue(shop.ship.holdCount == HOLD_SIZE && shop.StateOf(FindKind::DeepShield) == FindState::Floating);
-    shop.Press({.input = {}, .drop = true});
-    Assert::IsTrue(shop.StateOf(FindKind::Radiator) == FindState::Floating); // The last one goes first.
-    shop.Press({.input = {}, .drop = true});
-    Assert::IsTrue(shop.StateOf(FindKind::ShortCannon) == FindState::Floating && shop.ship.holdCount == 2);
-    shop.Press({.input = {}, .drop = true});
-    shop.Press({.input = {}, .drop = true});
-    shop.Press({.input = {}, .drop = true}); // Nothing left. Nothing happens.
-    Assert::IsTrue(shop.ship.holdCount == 0 && shop.StateOf(FindKind::Scanner) == FindState::Floating);
-  }
 
-  TEST_METHOD(TheHoldMakesAShipSlowerAndTakesItsShield)
-  {
-    const auto speedOf = [](std::uint8_t _holdCount)
+    TEST_METHOD(WhoeverOwnsEverythingFindsTheRaidersAtTheirPosts)
     {
-      CombatShip ship;
-      ship.holdCount = _holdCount;
-      const BattleCommand command{.input = {.thrust = true}, .aimPosition = {10000.0F, 0.0F}};
-      for (std::uint32_t i = 0; i < 4 * SECOND; ++i)
+      Battle battle;
+      Belongings all{.stored = FindSet::FromBits(0xFF), .fitted = {}};
+      battle.Introduce(battle.Join().value_or(0), {}, all, {.power = Power::Full});
+      const std::vector<Rock> rocks = BuildRockField();
+      Pilot pilot;
+      for (std::uint32_t i = 0; i < 300 * SECOND && battle.Snapshot(0).outcome <= Outcome::Fighting; ++i)
       {
-        StepShipFlight(ship, command, {});
+        battle.Step(std::array<BattleCommand, MAX_COMMANDERS>{pilot.Decide(battle.Snapshot(0), rocks)});
       }
-      Assert::AreEqual(CombatShip::FIRST_SHIELD * ShieldLeft(_holdCount), ship.shield, 0.01F);
-      return ship.flight.velocity.x;
-    };
-    for (std::uint8_t count = 1; count <= HOLD_SIZE; ++count)
-    {
-      Assert::IsTrue(speedOf(count) < speedOf(static_cast<std::uint8_t>(count - 1)) - 5.0F);
+      Assert::IsTrue(battle.Snapshot(0).outcome == Outcome::Won);
+      Assert::IsTrue(BelongingsIn(battle.Snapshot(0).finds) == all);
     }
-  }
 
-  TEST_METHOD(TheStationTakesEverythingInAndTheDockAloneDoesNot)
-  {
-    Workshop shop;
-    shop.Take(FindKind::Scanner);
-    shop.Take(FindKind::Afterburner);
-    shop.ship.flight.position = DOCK_PLACE;
-    shop.HoldWork(5.0F);
-    Assert::IsTrue(shop.StateOf(FindKind::Scanner) == FindState::Carried && shop.ship.holdCount == 2);
-    shop.GoInside({});
-    shop.GoInside({});
-    Assert::IsTrue(shop.StateOf(FindKind::Scanner) == FindState::Stored && shop.StateOf(FindKind::Afterburner) == FindState::Stored);
-    Assert::IsTrue(shop.ship.holdCount == 0 && shop.ship.fitted.IsEmpty() && shop.Run().HangarVisits() == 1);
-  }
-
-  TEST_METHOD(FindsAreChangedOnlyInTheStationAndEachPlaceHoldsOne)
-  {
-    Workshop shop({.stored = FindSet::FromBits(0xFF), .fitted = {}});
-    shop.ship.flight.position = DOCK_PLACE;
-    shop.Press({.input = {}, .changedFind = static_cast<std::uint8_t>(FindKind::Scanner)});
-    Assert::IsTrue(shop.ship.fitted.IsEmpty());
-    for (std::size_t i = 0; i < FIND_COUNT; ++i)
+    TEST_METHOD(TheHoldTakesFourAndNotOneMore)
     {
-      shop.Change(static_cast<FindKind>(i));
-      Assert::IsTrue(shop.ship.fitted.Has(static_cast<FindKind>(i)));
-      Assert::IsTrue(IsPossible(BelongingsIn(shop.Run().Finds())));
-    }
-    Assert::IsTrue(shop.StateOf(FindKind::Scanner) == FindState::Stored && shop.ship.fitted.At(FitPlace::Nose) == FindKind::ShortCannon);
-    shop.Change(FindKind::ShortCannon); // Again: off.
-    Assert::IsFalse(shop.ship.fitted.At(FitPlace::Nose).has_value());
-    shop.GoInside({.input = {}, .changedFind = 200}); // No such find.
-    Assert::IsTrue(shop.ship.fitted.Has(FindKind::DeepShield));
-  }
-
-  TEST_METHOD(ANewRoundKeepsWhatWasTakenAndOffersTheRestAgain)
-  {
-    Workshop shop;
-    shop.Take(FindKind::Scanner);
-    shop.Take(FindKind::Plate);
-    shop.ship.flight.position = {};
-    shop.Press({.input = {}, .drop = true});
-    shop.Run().BeginRound();
-    Assert::IsTrue(shop.StateOf(FindKind::Scanner) == FindState::Stored && shop.StateOf(FindKind::Plate) == FindState::Unknown);
-    Assert::IsTrue(shop.Run().HasMoreInWreck());
-  }
-
-  TEST_METHOD(ALostShipLosesNothingForGood)
-  {
-    SoloSalvage game;
-    SalvagePilot pilot{FindKind::Radiator};
-    Assert::IsTrue(game.PlayUntil(pilot, 60, IsLoaded));
-    // Flies to the Raider and waits there for what it does.
-    for (std::uint32_t i = 0; i < 300 * SECOND && game.Snapshot().outcome == Outcome::Fighting; ++i)
-    {
-      const Contact raider = game.Snapshot().contacts[0];
-      const bool isNear = DistanceBetween(raider.position, game.Snapshot().ship.flight.position) < 90.0F;
-      const bool isKnown = raider.state != ContactState::Unknown;
-      game.Step({.input = {.thrust = isKnown && !isNear, .brake = isNear}, .aimPosition = raider.position});
-    }
-    const BattleSnapshot lost = game.Snapshot();
-    Assert::IsTrue(lost.outcome == Outcome::Lost);
-    const Find& radiator = lost.finds[static_cast<std::size_t>(FindKind::Radiator)];
-    Assert::IsTrue(radiator.state == FindState::Floating);
-    Assert::IsTrue(DistanceBetween(radiator.position, lost.ship.flight.position) < WORK_REACH_UNITS);
-    game.Step({.input = {}, .restart = true});
-    const BattleSnapshot again = game.Snapshot();
-    Assert::IsTrue(again.outcome == Outcome::Fighting && again.ship.holdCount == 0 && IsAtDock(again.ship.flight));
-    Assert::IsTrue(StateIn(again.finds, FindKind::Radiator) == FindState::Floating);
-    Assert::IsTrue(game.PlayUntil(pilot, 420, [](const BattleSnapshot& _s) { return _s.ship.fitted.Has(FindKind::Radiator); }));
-  }
-
-  TEST_METHOD(EachCommanderHasTheirOwnFinds)
-  {
-    Battle battle;
-    for (int i = 0; i < 2; ++i)
-    {
-      battle.Introduce(battle.Join().value_or(0), {}, {}, {.power = Power::Full});
-    }
-    const std::vector<Rock> rocks = BuildRockField();
-    std::array<SalvagePilot, 2> pilots{SalvagePilot{FindKind::Scanner}, SalvagePilot{FindKind::Scanner}};
-    std::array<bool, 2> hasTaken{};
-    for (std::uint32_t i = 0; i < 60 * SECOND && !(hasTaken[0] && hasTaken[1]); ++i)
-    {
-      std::array<BattleCommand, MAX_COMMANDERS> commands{};
-      for (std::size_t j = 0; j < pilots.size(); ++j)
+      Workshop shop;
+      for (const FindKind kind : {FindKind::Scanner, FindKind::Plate, FindKind::ShortCannon, FindKind::Radiator, FindKind::DeepShield})
       {
-        const BattleSnapshot state = battle.Snapshot(j);
-        hasTaken[j] = hasTaken[j] || state.finds[0].state == FindState::Carried;
-        commands[j] = pilots[j].Decide(state, rocks);
+        shop.Take(kind);
       }
-      battle.Step(commands);
+      Assert::IsTrue(shop.ship.holdCount == HOLD_SIZE && shop.StateOf(FindKind::DeepShield) == FindState::Floating);
+      shop.Press({.input = {}, .drop = true});
+      Assert::IsTrue(shop.StateOf(FindKind::Radiator) == FindState::Floating); // The last one goes first.
+      shop.Press({.input = {}, .drop = true});
+      Assert::IsTrue(shop.StateOf(FindKind::ShortCannon) == FindState::Floating && shop.ship.holdCount == 2);
+      shop.Press({.input = {}, .drop = true});
+      shop.Press({.input = {}, .drop = true});
+      shop.Press({.input = {}, .drop = true}); // Nothing left. Nothing happens.
+      Assert::IsTrue(shop.ship.holdCount == 0 && shop.StateOf(FindKind::Scanner) == FindState::Floating);
     }
-    Assert::IsTrue(hasTaken[0] && hasTaken[1]);
-  }
 
-  TEST_METHOD(NobodyCanHaveAFindTwiceOrTwoAtOnePlace)
-  {
-    Belongings belongings{.stored = FindSet::FromBits(0xFF), .fitted = {}};
-    Assert::IsTrue(IsPossible(belongings));
-    belongings.fitted.Add(FindKind::Plate);
-    Assert::IsFalse(IsPossible(belongings));
-    belongings.stored = {};
-    Assert::IsTrue(IsPossible(belongings));
-    belongings.fitted.Add(FindKind::Scanner);
-    Assert::IsFalse(IsPossible(belongings));
-  }
+    TEST_METHOD(TheHoldMakesAShipSlowerAndTakesItsShield)
+    {
+      const auto speedOf = [](std::uint8_t _holdCount)
+      {
+        CombatShip ship;
+        ship.holdCount = _holdCount;
+        const BattleCommand command{.input = {.thrust = true}, .aimPosition = {10000.0F, 0.0F}};
+        for (std::uint32_t i = 0; i < 4 * SECOND; ++i)
+        {
+          StepShipFlight(ship, command, {});
+        }
+        Assert::AreEqual(CombatShip::FIRST_SHIELD * ShieldLeft(_holdCount), ship.shield, 0.01F);
+        return ship.flight.velocity.x;
+      };
+      for (std::uint8_t count = 1; count <= HOLD_SIZE; ++count)
+      {
+        Assert::IsTrue(speedOf(count) < speedOf(static_cast<std::uint8_t>(count - 1)) - 5.0F);
+      }
+    }
 
-  TEST_METHOD(EachFindGivesAndCostsWhatItSays)
-  {
-    struct Trial
+    TEST_METHOD(TheStationTakesEverythingInAndTheDockAloneDoesNot)
     {
-      std::size_t shotCount = 0;
-      float damage = 0.0F;
-      float heat = 0.0F;
-    };
-    const auto fireWith = [](std::initializer_list<FindKind> _kinds)
+      Workshop shop;
+      shop.Take(FindKind::Scanner);
+      shop.Take(FindKind::Afterburner);
+      shop.ship.flight.position = DOCK_PLACE;
+      shop.HoldWork(5.0F);
+      Assert::IsTrue(shop.StateOf(FindKind::Scanner) == FindState::Carried && shop.ship.holdCount == 2);
+      shop.GoInside({});
+      shop.GoInside({});
+      Assert::IsTrue(shop.StateOf(FindKind::Scanner) == FindState::Stored && shop.StateOf(FindKind::Afterburner) == FindState::Stored);
+      Assert::IsTrue(shop.ship.holdCount == 0 && shop.ship.fitted.IsEmpty() && shop.Run().HangarVisits() == 1);
+    }
+
+    TEST_METHOD(FindsAreChangedOnlyInTheStationAndEachPlaceHoldsOne)
     {
-      const AimTarget target{.position = {120.0F, 0.0F}};
+      Workshop shop({.stored = FindSet::FromBits(0xFF), .fitted = {}});
+      shop.ship.flight.position = DOCK_PLACE;
+      shop.Press({.input = {}, .changedFind = static_cast<std::uint8_t>(FindKind::Scanner)});
+      Assert::IsTrue(shop.ship.fitted.IsEmpty());
+      for (std::size_t i = 0; i < FIND_COUNT; ++i)
+      {
+        shop.Change(static_cast<FindKind>(i));
+        Assert::IsTrue(shop.ship.fitted.Has(static_cast<FindKind>(i)));
+        Assert::IsTrue(IsPossible(BelongingsIn(shop.Run().Finds())));
+      }
+      Assert::IsTrue(shop.StateOf(FindKind::Scanner) == FindState::Stored && shop.ship.fitted.At(FitPlace::Nose) == FindKind::ShortCannon);
+      shop.Change(FindKind::ShortCannon); // Again: off.
+      Assert::IsFalse(shop.ship.fitted.At(FitPlace::Nose).has_value());
+      shop.GoInside({.input = {}, .changedFind = 200}); // No such find.
+      Assert::IsTrue(shop.ship.fitted.Has(FindKind::DeepShield));
+    }
+
+    TEST_METHOD(ANewRoundKeepsWhatWasTakenAndOffersTheRestAgain)
+    {
+      Workshop shop;
+      shop.Take(FindKind::Scanner);
+      shop.Take(FindKind::Plate);
+      shop.ship.flight.position = {};
+      shop.Press({.input = {}, .drop = true});
+      shop.Run().BeginRound();
+      Assert::IsTrue(shop.StateOf(FindKind::Scanner) == FindState::Stored && shop.StateOf(FindKind::Plate) == FindState::Unknown);
+      Assert::IsTrue(shop.Run().HasMoreInWreck());
+    }
+
+    TEST_METHOD(ALostShipLosesNothingForGood)
+    {
+      SoloSalvage game;
+      SalvagePilot pilot{FindKind::Radiator};
+      Assert::IsTrue(game.PlayUntil(pilot, 60, IsLoaded));
+      // Flies to the Raider and waits there for what it does.
+      for (std::uint32_t i = 0; i < 300 * SECOND && game.Snapshot().outcome == Outcome::Fighting; ++i)
+      {
+        const Contact raider = game.Snapshot().contacts[0];
+        const bool isNear = DistanceBetween(raider.position, game.Snapshot().ship.flight.position) < 90.0F;
+        const bool isKnown = raider.state != ContactState::Unknown;
+        game.Step({.input = {.thrust = isKnown && !isNear, .brake = isNear}, .aimPosition = raider.position});
+      }
+      const BattleSnapshot lost = game.Snapshot();
+      Assert::IsTrue(lost.outcome == Outcome::Lost);
+      const Find& radiator = lost.finds[static_cast<std::size_t>(FindKind::Radiator)];
+      Assert::IsTrue(radiator.state == FindState::Floating);
+      Assert::IsTrue(DistanceBetween(radiator.position, lost.ship.flight.position) < WORK_REACH_UNITS);
+      game.Step({.input = {}, .restart = true});
+      const BattleSnapshot again = game.Snapshot();
+      Assert::IsTrue(again.outcome == Outcome::Fighting && again.ship.holdCount == 0 && IsAtDock(again.ship.flight));
+      Assert::IsTrue(StateIn(again.finds, FindKind::Radiator) == FindState::Floating);
+      Assert::IsTrue(game.PlayUntil(pilot, 420, [](const BattleSnapshot& _s) { return _s.ship.fitted.Has(FindKind::Radiator); }));
+    }
+
+    TEST_METHOD(EachCommanderHasTheirOwnFinds)
+    {
+      Battle battle;
+      for (int i = 0; i < 2; ++i)
+      {
+        battle.Introduce(battle.Join().value_or(0), {}, {}, {.power = Power::Full});
+      }
+      const std::vector<Rock> rocks = BuildRockField();
+      std::array<SalvagePilot, 2> pilots{SalvagePilot{FindKind::Scanner}, SalvagePilot{FindKind::Scanner}};
+      std::array<bool, 2> hasTaken{};
+      for (std::uint32_t i = 0; i < 60 * SECOND && !(hasTaken[0] && hasTaken[1]); ++i)
+      {
+        std::array<BattleCommand, MAX_COMMANDERS> commands{};
+        for (std::size_t j = 0; j < pilots.size(); ++j)
+        {
+          const BattleSnapshot state = battle.Snapshot(j);
+          hasTaken[j] = hasTaken[j] || state.finds[0].state == FindState::Carried;
+          commands[j] = pilots[j].Decide(state, rocks);
+        }
+        battle.Step(commands);
+      }
+      Assert::IsTrue(hasTaken[0] && hasTaken[1]);
+    }
+
+    TEST_METHOD(NobodyCanHaveAFindTwiceOrTwoAtOnePlace)
+    {
+      Belongings belongings{.stored = FindSet::FromBits(0xFF), .fitted = {}};
+      Assert::IsTrue(IsPossible(belongings));
+      belongings.fitted.Add(FindKind::Plate);
+      Assert::IsFalse(IsPossible(belongings));
+      belongings.stored = {};
+      Assert::IsTrue(IsPossible(belongings));
+      belongings.fitted.Add(FindKind::Scanner);
+      Assert::IsFalse(IsPossible(belongings));
+    }
+
+    TEST_METHOD(EachFindGivesAndCostsWhatItSays)
+    {
+      struct Trial
+      {
+        std::size_t shotCount = 0;
+        float damage = 0.0F;
+        float heat = 0.0F;
+      };
+      const auto fireWith = [](std::initializer_list<FindKind> _kinds)
+      {
+        const AimTarget target{.position = {120.0F, 0.0F}};
+        CombatShip ship;
+        ship.fitted = Wearing(_kinds).fitted;
+        std::vector<FiredShot> fired;
+        for (std::uint32_t i = 0; i < 10 * SECOND; ++i)
+        {
+          static_cast<void>(StepShipAbilities(ship, {.input = {}, .fire = true}, target, fired));
+        }
+        return Trial{.shotCount = fired.size(), .damage = fired.front().damage, .heat = ship.heat};
+      };
+      const Trial bare = fireWith({});
+      Assert::IsTrue(fireWith({FindKind::Scanner}).shotCount < bare.shotCount);
+      Assert::IsTrue(fireWith({FindKind::Radiator}).shotCount > bare.shotCount);
+      Assert::AreEqual(1.4F * bare.damage, fireWith({FindKind::ShortCannon}).damage, 0.01F);
+
       CombatShip ship;
-      ship.fitted = Wearing(_kinds).fitted;
-      std::vector<FiredShot> fired;
+      ship.fitted = Wearing({FindKind::ShortCannon}).fitted;
+      Assert::IsTrue(ReachUnits(ship, Ability::Cannon) < ReachUnits(ship, Ability::Lance));
+
+      ship.fitted = Wearing({FindKind::DeepShield, FindKind::Afterburner}).fitted;
+      ship.shield = 10.0F;
+      ship.heat = 0.0F;
       for (std::uint32_t i = 0; i < 10 * SECOND; ++i)
       {
-        static_cast<void>(StepShipAbilities(ship, {.input = {}, .fire = true}, target, fired));
+        StepShipFlight(ship, {.input = {.thrust = true}, .aimPosition = {10000.0F, 0.0F}}, {});
       }
-      return Trial{.shotCount = fired.size(), .damage = fired.front().damage, .heat = ship.heat};
-    };
-    const Trial bare = fireWith({});
-    Assert::IsTrue(fireWith({FindKind::Scanner}).shotCount < bare.shotCount);
-    Assert::IsTrue(fireWith({FindKind::Radiator}).shotCount > bare.shotCount);
-    Assert::AreEqual(1.4F * bare.damage, fireWith({FindKind::ShortCannon}).damage, 0.01F);
-
-    CombatShip ship;
-    ship.fitted = Wearing({FindKind::ShortCannon}).fitted;
-    Assert::IsTrue(ReachUnits(ship, Ability::Cannon) < ReachUnits(ship, Ability::Lance));
-
-    ship.fitted = Wearing({FindKind::DeepShield, FindKind::Afterburner}).fitted;
-    ship.shield = 10.0F;
-    ship.heat = 0.0F;
-    for (std::uint32_t i = 0; i < 10 * SECOND; ++i)
-    {
-      StepShipFlight(ship, {.input = {.thrust = true}, .aimPosition = {10000.0F, 0.0F}}, {});
+      Assert::AreEqual(10.0F, ship.shield, 0.0F); // It never fills by itself.
+      Assert::AreEqual(CombatShip::FIRST_SHIELD + 40.0F, ship.FullShield(), 0.01F);
+      Assert::IsTrue(ship.flight.velocity.x > 1.2F * TuningOf(CombatShip{}).maxSpeedUnitsPerSecond);
     }
-    Assert::AreEqual(10.0F, ship.shield, 0.0F); // It never fills by itself.
-    Assert::AreEqual(CombatShip::FIRST_SHIELD + 40.0F, ship.FullShield(), 0.01F);
-    Assert::IsTrue(ship.flight.velocity.x > 1.2F * TuningOf(CombatShip{}).maxSpeedUnitsPerSecond);
-  }
 
-  TEST_METHOD(APlateHelpsWhoeverFacesTheRaiderAndADeepShieldOnlyWhoeverVents)
-  {
-    constexpr std::uint32_t ROUND_COUNT = 24;
-    const Progress progress = ProgressAt(1, 0.0F);
-    const auto percent = [&](std::initializer_list<FindKind> _kinds, KeyHabit _habit)
-    { return PercentWon(progress, {0, 0, 0}, ROUND_COUNT, _habit, Wearing(_kinds)); };
-    const int bare = percent({}, KeyHabit::OnlyAttacks);
-    Assert::IsTrue(percent({FindKind::Plate}, KeyHabit::OnlyAttacks) > bare + 40);
-    Assert::IsTrue(percent({FindKind::DeepShield}, KeyHabit::OnlyAttacks) <= bare);
-    Assert::IsTrue(percent({FindKind::DeepShield}, KeyHabit::Chooses) > 80);
-  }
-};
+    TEST_METHOD(APlateHelpsWhoeverFacesTheRaiderAndADeepShieldOnlyWhoeverVents)
+    {
+      constexpr std::uint32_t ROUND_COUNT = 24;
+      const Progress progress = ProgressAt(1, 0.0F);
+      const auto percent = [&](std::initializer_list<FindKind> _kinds, KeyHabit _habit)
+      { return PercentWon(progress, {0, 0, 0}, ROUND_COUNT, _habit, Wearing(_kinds)); };
+      const int bare = percent({}, KeyHabit::OnlyAttacks);
+      Assert::IsTrue(percent({FindKind::Plate}, KeyHabit::OnlyAttacks) > bare + 40);
+      Assert::IsTrue(percent({FindKind::DeepShield}, KeyHabit::OnlyAttacks) <= bare);
+      Assert::IsTrue(percent({FindKind::DeepShield}, KeyHabit::Chooses) > 80);
+    }
+  };
 
 } // namespace GameLogicTests

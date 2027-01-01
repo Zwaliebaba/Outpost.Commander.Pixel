@@ -308,7 +308,9 @@ namespace Neuron
   };
 
   QuicLink::QuicLink(std::shared_ptr<State> _state) noexcept
-    : m_state(std::move(_state)) {}
+    : m_state(std::move(_state))
+  {
+  }
 
   QuicLink::~QuicLink()
   {
@@ -346,10 +348,7 @@ namespace Neuron
     }
     auto outgoing = std::make_unique<State::Outgoing>();
     outgoing->bytes.resize(_message.size());
-    std::ranges::transform(_message, outgoing->bytes.begin(), [](std::byte _byte)
-    {
-      return std::to_integer<std::uint8_t>(_byte);
-    });
+    std::ranges::transform(_message, outgoing->bytes.begin(), [](std::byte _byte) { return std::to_integer<std::uint8_t>(_byte); });
     outgoing->buffer = {static_cast<std::uint32_t>(outgoing->bytes.size()), outgoing->bytes.data()};
     const HRESULT result = m_state->api->DatagramSend(m_state->connection, &outgoing->buffer, 1, QUIC_SEND_FLAG_NONE, outgoing.get());
     if (SUCCEEDED(result))
