@@ -351,7 +351,6 @@ namespace Game
 
   void Battle::StepStory(std::size_t _index, const BattleCommand& _command)
   {
-    constexpr float SILENT_UNITS_PER_SECOND = 20.0F;
     Commander& commander = m_commanders[_index];
     std::array<float, RAIDER_COUNT> distances{};
     distances.fill(std::numeric_limits<float>::max());
@@ -365,8 +364,7 @@ namespace Game
 
     // Raiders talk as long as they feel alone, and only a ship that lies cold and still can hear them.
     const XMVECTOR here = XMLoadFloat2(&commander.ship.flight.position);
-    const bool isSilent = !commander.isSeen && commander.ship.Heat() == HeatState::Cold &&
-                          XMVectorGetX(XMVector2Length(XMLoadFloat2(&commander.ship.flight.velocity))) < SILENT_UNITS_PER_SECOND;
+    const bool isSilent = !commander.isSeen && commander.ship.Heat() == HeatState::Cold && commander.ship.IsStill();
     for (std::size_t i = 0; i < m_raiders.size() && !commander.story.IsDocked(); ++i)
     {
       const Raider& raider = m_raiders[i];

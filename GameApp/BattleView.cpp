@@ -228,7 +228,7 @@ namespace Game
       {
         return "Suri: We are hit! Press 1 to attack";
       }
-      if (IsWatched(_state))
+      if (_state.hearing != Hearing::Listening && IsWatched(_state))
       {
         return "Suri: It is watching us. Get out of its sight, or strike first";
       }
@@ -1293,6 +1293,10 @@ namespace Game
 
   void BattleView::AddSilence(const BattleSnapshot& _state)
   {
+    if (ShowsListening(_state))
+    {
+      return; // That is not the moment to ask for a fight.
+    }
     if (_state.outcome != Outcome::Fighting)
     {
       return;
@@ -1531,6 +1535,33 @@ namespace Game
     {
       AddRing(OnScreen(_state.ship.flight.position), RADIUS_PIXELS, _state.listenFraction, SCANNER_COLOR);
     }
+    if (!ShowsListening(_state) || m_isAttacking || IsFirstFight(_state))
+    {
+      return;
+    }
+    constexpr std::string_view TITLE = "To hear a Raider talk";
+    constexpr std::int32_t LINE_HEIGHT = 11;
+    constexpr std::int32_t WIDTH = 196;
+    constexpr std::int32_t HEIGHT = 5 * LINE_HEIGHT + 13;
+    constexpr XMINT2 AREA{(SCREEN_WIDTH - WIDTH) / 2, ACTION_BAR_TOP - 10 - HEIGHT};
+    constexpr std::int32_t LEFT = AREA.x + PANEL_MARGIN;
+    AddBar(AREA, WIDTH, HEIGHT, PANEL_COLOR);
+    std::int32_t y = AREA.y + 4;
+    AddText(Small(), TITLE, {LEFT, y}, QUIET_TEXT_COLOR);
+    for (const auto& [text, isMet] : ListeningConditions(_state))
+    {
+      y += LINE_HEIGHT;
+      // A full box is done, and an empty one is not.
+      AddBar({LEFT, y + 1}, 7, 7, isMet ? SCANNER_COLOR : QUEST_COLOR);
+      if (!isMet)
+      {
+        AddBar({LEFT + 1, y + 2}, 5, 5, EMPTY_BAR_COLOR);
+      }
+      AddText(Large(), text, {LEFT + 13, y}, isMet ? SCANNER_COLOR : QUEST_COLOR);
+    }
+    constexpr std::int32_t BAR_WIDTH = WIDTH - 2 * PANEL_MARGIN;
+    AddBar({LEFT, y + LINE_HEIGHT + 3}, BAR_WIDTH, 4, EMPTY_BAR_COLOR);
+    AddBar({LEFT, y + LINE_HEIGHT + 3}, WholePixel(_state.listenFraction * static_cast<float>(BAR_WIDTH)), 4, SCANNER_COLOR);
   }
 
   void BattleView::AddRing(const XMINT2& _center, float _radiusPixels, float _fraction, Tint _tint)

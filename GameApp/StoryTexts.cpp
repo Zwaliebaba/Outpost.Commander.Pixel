@@ -52,6 +52,17 @@ namespace Game
       return std::ranges::any_of(_state.contacts, isAround);
     }
 
+    bool HasNoticed(const Contact& _contact) noexcept
+    {
+      return _contact.state == ContactState::Seen && _contact.noticeFraction >= 1.0F;
+    }
+
+    /// Suri has the caller, and has not heard anything outside yet.
+    bool IsFirstListening(const Story& _story) noexcept
+    {
+      return StepOf(_story) == StoryStep::Open && _story.IsHeard() && _story.lineCount == 1;
+    }
+
   } // namespace
 
   std::string_view NameOf(Person _person) noexcept
@@ -185,10 +196,14 @@ namespace Game
     static constexpr std::array<Spoken, 1> BEFORE_THE_RAIDER{
       {{Person::Renn, "That wreck has things we can use. But there are Raiders out there. They take ships and metal, and they shoot first. "
                       "Touch it, and one comes to look."}}};
-    static constexpr std::array<Spoken, 3> WITH_CALLER{{
-      {{}, "The box that the Raider left lies on the hangar floor, and it whispers. They talk to each other with it. There is only one."},
-      {Person::Suri, "Give it to me. In a quiet ship I can write down what they say, until we understand them."},
-      {Person::Renn, "Give it to me. I call one of them away from the others, and that one comes alone."},
+    // First what it is, then why it matters, and only then who wants it.
+    static constexpr std::array<Spoken, 6> WITH_CALLER{{
+      {{}, "What the Raider left lies on the hangar floor. It is a small black box, and it whispers."},
+      {Person::Ines, "It is a radio, and not one of ours. The Raiders talk to each other with it. Let us name it the caller."},
+      {Person::Suri, "So they do talk. Then one of them may say what happened to our forty. This is the first thing that can tell us."},
+      {Person::Ines, "We have only one, and two of us can use it. You decide who gets it, Commander."},
+      {Person::Suri, "I would listen with it. I write down what they say to each other, until we understand them."},
+      {Person::Renn, "I would speak with it. I call one Raider away from the others, and then we fight one and not three."},
     }};
     static constexpr std::array<Spoken, 1> HOME{{{{}, "Home. The hull is being looked after, and nobody can reach you here."}}};
     switch (_step)
@@ -230,15 +245,18 @@ namespace Game
   {
     static constexpr Spoken FIRST_LINE{
       Person::Suri, "Quiet, all of you. That is a Raider, talking. Five words, always the same five. I cannot read them yet."};
-    static constexpr std::array<Spoken, 2> TO_SURI{{
+    static constexpr std::array<Spoken, 3> TO_SURI{{
       FIRST_LINE,
-      {Person::Suri, "Bring me close to more of them, cold and still. Every new line helps me with the old ones."},
+      {Person::Suri, "I need to hear more of them, and they only talk while they feel alone. So it must not notice us."},
+      {Person::Suri,
+       "Take something from the wreck, and one comes to look. Fly a little away, stop, and let the ship get cold. Then I listen."},
     }};
     static constexpr std::array<Spoken, 2> TO_RENN{{
       FIRST_LINE,
-      {Person::Renn, "My turn. Select one that has not seen us, and press T. It comes to look, and it comes alone."},
+      {Person::Renn,
+       "My turn. Take something from the wreck, and one comes to look. Select it before it notices us, and press T. Then it comes alone."},
     }};
-    return _receiver == Person::Suri ? TO_SURI : TO_RENN;
+    return _receiver == Person::Suri ? std::span<const Spoken>(TO_SURI) : TO_RENN;
   }
 
   std::span<const Spoken> UnloadedScene() noexcept
@@ -299,7 +317,7 @@ namespace Game
     {
       return "Fly out, select a Raider and press T";
     }
-    return story.IsHeard() && story.lineCount < LINE_COUNT ? "Fly out, and lie still near a Raider"
+    return story.IsHeard() && story.lineCount < LINE_COUNT ? "Lure a Raider to the wreck, and listen"
                                                            : "Fly out, and bring home what you find";
   }
 
@@ -371,13 +389,45 @@ namespace Game
       }
       break;
     default:
-      if (story.IsHeard() && story.lineCount == 1 && isRaiderAround && _state.ship.holdCount == 0)
+      if (IsFirstListening(story) && _state.outcome != Outcome::Won)
       {
-        return "Lie still near a Raider";
+        if (std::ranges::any_of(_state.contacts, HasNoticed))
+        {
+          return "It saw you. Fight it, or get away";
+        }
+        if (isRaiderAround)
+        {
+          return "Let Suri listen to the Raider";
+        }
+        // Nobody is out there before something is taken.
+        const bool isBait = std::ranges::any_of(_state.finds, [](const Find& _f) { return _f.state <= FindState::Floating; });
+        return isBait ? "Take something from the wreck, and a Raider comes" : "Find a Raider, and let Suri listen";
       }
       break;
     }
     return _state.outcome == Outcome::Won ? "It is quiet now. R: more Raiders" : "";
+  }
+
+  std::array<Condition, 4> ListeningConditions(const BattleSnapshot& _state) noexcept
+  {
+    const bool isClose = _state.hearing >= Hearing::Disturbed;
+    const bool isStill = _state.ship.IsStill();
+    const bool isCold = _state.ship.Heat() == HeatState::Cold;
+    return {{{isClose ? "You are close enough" : "Fly closer, or let it come", isClose},
+             {isStill ? "The ship lies still" : "Stop: let go of W", isStill},
+             {isCold ? "The ship is cold" : "Do nothing until the ship is cold", isCold},
+             {_state.isSeen ? "It sees you: get out of its sight" : "It does not see you", !_state.isSeen}}};
+  }
+
+  bool ShowsListening(const BattleSnapshot& _state) noexcept
+  {
+    const Story& story = _state.story;
+    if (!HasSalvage(_state.scenario) || !IsInRegion(_state) || !IsPlaying(_state) || _state.isDocked || !story.IsHeard() ||
+        story.lineCount >= LINE_COUNT || std::ranges::any_of(_state.contacts, HasNoticed))
+    {
+      return false;
+    }
+    return _state.hearing >= Hearing::Disturbed || (IsFirstListening(story) && (_state.hearing == Hearing::Far || IsRaiderAround(_state)));
   }
 
   std::string_view StoryPrompt(const BattleSnapshot& _state) noexcept

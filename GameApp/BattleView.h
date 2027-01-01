@@ -112,6 +112,7 @@ namespace Game
     void AddRing(const DirectX::XMINT2& _center, float _radiusPixels, float _fraction, Neuron::Tint _tint);
     void AddCrew();
     /// How far Suri is with the line that she listens to, around the ship.
+    /// What Suri needs to hear a Raider, what is missing, and how much she has.
     void AddListening(const BattleSnapshot& _state);
     /// The level, and what was learned just now.
     void AddGrowth(const BattleSnapshot& _state);
