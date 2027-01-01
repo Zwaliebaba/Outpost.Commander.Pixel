@@ -133,8 +133,8 @@ namespace GameLogicTests
           const StoryStep step = StepOf(_s.story);
           Assert::IsTrue(step == last || static_cast<int>(step) == static_cast<int>(last) + 1); // No step is skipped, and none comes back.
           last = step;
-          lossCount += _s.outcome == Outcome::Lost && !wasLost ? 1 : 0;
-          wasLost = _s.outcome == Outcome::Lost;
+          lossCount += _s.ship.isPod && !wasLost ? 1 : 0;
+          wasLost = _s.ship.isPod;
           const bool isAlone = std::ranges::all_of(_s.contacts, [](const Contact& _c) { return _c.state == ContactState::Unknown; });
           Assert::IsTrue(step >= StoryStep::FirstRaider || (isAlone && !_s.isSeen && _s.marks.empty())); // One thing at a time.
           Assert::IsTrue(step == StoryStep::Open ||
@@ -163,7 +163,7 @@ namespace GameLogicTests
       for (std::uint32_t i = 0; i < 90 * SECOND && StepOf(game.Story()) == StoryStep::FirstRaider; ++i)
       {
         const BattleSnapshot state = game.Snapshot();
-        Assert::IsTrue(state.outcome != Outcome::Lost);
+        Assert::IsFalse(state.ship.isPod);
         isComing = isComing || state.contacts[0].state == ContactState::Seen;
         Assert::IsTrue(isComing || i < 15 * SECOND); // Nobody has to look for it.
         BattleCommand command{.input = {}, .aimPosition = {}, .fire = true};
@@ -186,7 +186,7 @@ namespace GameLogicTests
       for (int i = 0; i < 240 && !isLost; ++i)
       {
         game.Hold(1.0F, idle);
-        isLost = game.Snapshot().outcome == Outcome::Lost;
+        isLost = game.Snapshot().ship.isPod;
       }
       Assert::IsTrue(isLost && StepOf(game.Story()) == StoryStep::FirstRaider);
       EveningPlayer player(2);
@@ -208,11 +208,13 @@ namespace GameLogicTests
         std::uint32_t firstTicks = 0;
         int lossCount = 0;
         int roundCount = 0;
+        bool wasPod = false;
         Outcome before = Outcome::Waiting;
         const auto isDone = [&](const BattleSnapshot& _s)
         {
           ++ticks;
-          lossCount += _s.outcome != before && _s.outcome == Outcome::Lost ? 1 : 0;
+          lossCount += _s.ship.isPod && !wasPod ? 1 : 0;
+          wasPod = _s.ship.isPod;
           roundCount += _s.outcome != before && _s.outcome == Outcome::Won ? 1 : 0;
           before = _s.outcome;
           const bool hasStill = _s.story.Knows(Word::Still);
@@ -358,7 +360,6 @@ namespace GameLogicTests
       EveningPlayer player(5);
       // Somebody who lies still in the open until the ship is lost, or for two minutes.
       game.Hold(120.0F, {.input = {}, .aimPosition = {}, .restart = false});
-      game.Step({.input = {}, .aimPosition = {}, .restart = true});
       Assert::IsTrue(HasCaller(game.Snapshot()));
       // Only Suri and Renn know what to do with it.
       Assert::IsTrue(game.PlayUntil(player, 120, IsDocked));

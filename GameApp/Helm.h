@@ -51,6 +51,7 @@ namespace Game
     bool m_isAttacking = false;
     bool m_isSteering = false;
     bool m_wasFlying = false;
+    bool m_wasPod = false;
     float m_headingRadians = 0.0F; // What the nose keeps to while nobody steers.
     DirectX::XMFLOAT2 m_aimPosition{};
   };

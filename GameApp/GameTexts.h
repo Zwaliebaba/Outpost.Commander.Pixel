@@ -208,10 +208,6 @@ namespace Game
     KeysStart,
     KeysClose,
 
-    OverCrewSafe,
-    OverLeftThings,
-    OverOnlyTime,
-    OverNewShip,
     OverWon,
     OverLost,
     OverResult,
@@ -318,6 +314,9 @@ namespace Game
     EveningTaken,
     EveningFlyOut,
     EveningNext,
+    EveningPod,
+    EveningPodLeftThings,
+    EveningPodSteer,
 
     NoteJoin,
     NoteStartOver,
@@ -332,7 +331,7 @@ namespace Game
     NoteAdded,
     NoteAddedNoPrediction
   };
-  inline constexpr std::size_t TEXT_COUNT = 276;
+  inline constexpr std::size_t TEXT_COUNT = 275;
 
   /// What is said one after the other. The file says who speaks, and how many lines there are.
   enum class SceneId : std::uint8_t

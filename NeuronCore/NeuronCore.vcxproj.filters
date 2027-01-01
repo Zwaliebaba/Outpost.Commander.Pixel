@@ -24,9 +24,8 @@
     <ClInclude Include="pch.h">
       <Filter>Project Files</Filter>
     </ClInclude>
-    <ClInclude Include="framework.h">
-      <Filter>Project Files</Filter>
-    </ClInclude>
+    <ClInclude Include="NeuronCore.h" />
+    <ClInclude Include="Debug.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config">

@@ -15,8 +15,6 @@
 #include "StationView.h"
 #include "StoryFile.h"
 
-#include <winrt/base.h>
-
 #include <filesystem>
 #include <format>
 #include <iterator>
@@ -614,8 +612,8 @@ namespace
 
 int WINAPI wWinMain(_In_ HINSTANCE _instance, _In_opt_ HINSTANCE /*_previous*/, _In_ PWSTR _commandLine, _In_ int /*_showCommand*/)
 {
-#if defined(_DEBUG)
-//  _CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
+#ifdef _DEBUG
+  _CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
 #endif
 
   winrt_throw_hresult_handler = &RememberFailure;

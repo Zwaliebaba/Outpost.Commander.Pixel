@@ -44,13 +44,13 @@ The third Raider keeps the round open: whoever goes home with two finds has met 
 
 ## At home
 
-![The hangar in the game](Images/hangar-test.png)
+![The hangar in the game, with the large parts that the ship had until 1 January](Images/hangar-test.png)
 
 - **At the dock** hold F to go inside, and everything in the hold goes into storage at once. Storage has no limit and is safe.
 - **The hangar** is a room of the [station](11-Station.md). It opens by itself when you bring something home, or with H. It compares the ship with and without the selected find in numbers, and says in words what a find is good and bad for.
 - **Changing is free and takes no time,** as often as you like, but only here. What you put on before you leave is the decision.
 - **A find that you do not have shows as *Not found yet*** under its place. You see that there is more, and not what it is.
-- **You see what is fitted on the hull.**
+- **You see what is fitted on the hull (decided),** in flight and in the hangar. The parts are small, follow the shape of the hull and mostly use its colors: a glass tip for the scanner, a gray sleeve on the nose for the plate, two barrels beside the nose, slats on the engines with one red line for the radiator, a blue ring around each engine for the shield, and a third nozzle for the burner.
 - **No menu in flight.** The hold is a short list on the screen, and G is the only thing you can do with it.
 
 **When you lose the ship,** what was on it and in its hold floats where it fell. So you can put something else on the new Wren and go back. It also makes you think twice about taking your best three into a hard fight. The rest of losing a ship is in [08-Expeditions-and-Loss.md](08-Expeditions-and-Loss.md).

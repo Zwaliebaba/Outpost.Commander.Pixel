@@ -75,15 +75,32 @@ namespace Game
              std::ranges::none_of(_state.contacts, isAround) && DistanceTo(_state, WRECK_PLACE) > NEAR_UNITS;
     }
 
+    /// Whether something floats that was on board: a find away from its place in the wreck, or what was in the locker.
+    bool HasLeftSomething(const BattleSnapshot& _state) noexcept
+    {
+      for (std::size_t i = 0; i < FIND_COUNT; ++i)
+      {
+        if (_state.finds[i].state == FindState::Floating && !IsInWreck(_state.finds[i], i))
+        {
+          return true;
+        }
+      }
+      return !_state.piles.empty();
+    }
+
   } // namespace
 
   bool IsLedByTheHand(const BattleSnapshot& _state) noexcept
   {
-    return HasSalvage(_state.scenario) && (StepOf(_state.story) < StoryStep::Open || IsBeforeTheFirstFind(_state));
+    return HasSalvage(_state.scenario) && (_state.ship.isPod || StepOf(_state.story) < StoryStep::Open || IsBeforeTheFirstFind(_state));
   }
 
   EveningText EveningOutside(const BattleSnapshot& _state, bool _isAttacking, std::string_view _advice) noexcept
   {
+    if (_state.ship.isPod)
+    {
+      return SaidByInes(HasLeftSomething(_state) ? TextId::EveningPodLeftThings : TextId::EveningPod, TextId::EveningPodSteer);
+    }
     switch (StepOf(_state.story))
     {
     case StoryStep::Arrive:
@@ -121,6 +138,10 @@ namespace Game
 
   std::optional<EveningGoal> EveningGoalOf(const BattleSnapshot& _state) noexcept
   {
+    if (_state.ship.isPod)
+    {
+      return std::nullopt; // It finds the way by itself.
+    }
     const EveningGoal outpost{.place = PlaceFromShip(_state, DOCK_PLACE), .name = TextOf(TextId::PlaceOutpost), .isHome = true};
     switch (StepOf(_state.story))
     {

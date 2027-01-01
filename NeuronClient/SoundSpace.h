@@ -1,6 +1,6 @@
 #pragma once
 
-#include "framework.h"
+#include "NeuronCore.h"
 
 #include <xaudio2.h>
 #include <x3daudio.h>

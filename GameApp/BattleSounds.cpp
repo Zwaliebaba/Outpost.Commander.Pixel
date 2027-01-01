@@ -140,6 +140,10 @@ namespace Game
     {
       Add(SoundId::Dodge, here, 1.0F, 1.6F);
     }
+    if (before.isPod && !ship.isPod)
+    {
+      Add(SoundId::Dodge, here, 1.0F, 0.4F); // The jump home.
+    }
     bool isMovedAtHome = false; // One sound, also when four of them go into storage together.
     for (std::size_t i = 0; i < FIND_COUNT; ++i)
     {

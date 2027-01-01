@@ -1,6 +1,6 @@
 #include "pch.h"
 
-#include "framework.h"
+#include "NeuronCore.h"
 
 #include <wincrypt.h>
 

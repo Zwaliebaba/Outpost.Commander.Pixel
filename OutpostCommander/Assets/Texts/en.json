@@ -519,10 +519,6 @@
     "close": "H: these keys   F9: fight log   F11: window   Esc twice: quit   H: close"
   },
   "over": {
-    "crewSafe": "Your ship is lost. The crew is safe",
-    "leftThings": "What it had on board floats where it fell. What is in storage is safe",
-    "onlyTime": "Nothing is lost but time",
-    "newShip": "R: a new Wren at home",
     "won": "All Raiders destroyed",
     "lost": "Your ship is lost",
     "result": "{seconds} seconds, hull {percent}%",
@@ -663,6 +659,9 @@
     "goOn": "Click: go on",
     "taken": "The Raiders took the forty alive. Next: find out where to.",
     "flyOut": "Click: fly out",
-    "next": "That wreck has more things we can use. They make our ship stronger."
+    "next": "That wreck has more things we can use. They make our ship stronger.",
+    "pod": "Our ship is gone, but we are all in the pod. It can jump once, and only home.",
+    "podLeftThings": "We are all in the pod, and it jumps home. What we carried floats where the ship was.",
+    "podSteer": "The jump drive is charging. W, A and D: steer"
   }
 }

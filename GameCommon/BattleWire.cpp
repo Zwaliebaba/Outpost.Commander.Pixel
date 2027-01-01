@@ -16,7 +16,7 @@ namespace Game
   {
 
     // A change in anything below needs a new version. Two versions do not understand each other, and say so by staying silent.
-    constexpr std::uint8_t VERSION = 17;
+    constexpr std::uint8_t VERSION = 18;
 
     enum class MessageKind : std::uint8_t
     {
@@ -244,6 +244,8 @@ namespace Game
       }
       _writer.Write(_ship.flight.isThrusting);
       _writer.Write(_ship.isOverheated);
+      _writer.Write(_ship.isPod);
+      _writer.Write(_ship.jumpSeconds);
       _writer.Write(_ship.holdCount);
       _writer.Write(_ship.fitted.Bits());
       _writer.Write(_ship.abilities.aimPoints);
@@ -267,6 +269,8 @@ namespace Game
       }
       ship.flight.isThrusting = _reader.Read<bool>();
       ship.isOverheated = _reader.Read<bool>();
+      ship.isPod = _reader.Read<bool>();
+      ship.jumpSeconds = _reader.Read<float>();
       ship.holdCount = std::min(_reader.Read<std::uint8_t>(), HOLD_SIZE);
       ship.fitted = FindSet::FromBits(_reader.Read<std::uint8_t>());
       ship.abilities.aimPoints = _reader.Read<std::uint8_t>();
@@ -337,6 +341,7 @@ namespace Game
       _writer.Write(_friend.headingRadians);
       _writer.Write(_friend.hullFraction);
       _writer.Write(_friend.isThrusting);
+      _writer.Write(_friend.isPod);
       _writer.Write(_friend.fitted.Bits());
     }
 
@@ -348,6 +353,7 @@ namespace Game
       other.headingRadians = _reader.Read<float>();
       other.hullFraction = _reader.Read<float>();
       other.isThrusting = _reader.Read<bool>();
+      other.isPod = _reader.Read<bool>();
       other.fitted = FindSet::FromBits(_reader.Read<std::uint8_t>());
       return other;
     }

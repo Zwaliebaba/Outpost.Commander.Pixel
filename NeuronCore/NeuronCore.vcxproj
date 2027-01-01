@@ -137,8 +137,9 @@
     <ClCompile Include="Json.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Debug.h" />
     <ClInclude Include="pch.h" />
-    <ClInclude Include="framework.h" />
+    <ClInclude Include="NeuronCore.h" />
     <ClInclude Include="RandomSequence.h" />
     <ClInclude Include="ByteStream.h" />
     <ClInclude Include="Link.h" />

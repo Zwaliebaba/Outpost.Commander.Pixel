@@ -43,6 +43,7 @@ What it means in play is in [03-Flying-and-Fighting.md](03-Flying-and-Fighting.m
 | **Levels and limits, as in EverQuest.** Skills improve through use, a level sets their limit, and both make the ship stronger. Raiders and regions get levels | Against Claude's advice. Rejected: practice that only opens new ways; small numbers of at most 20%. The rules in [05-Levels-and-Skills.md](05-Levels-and-Skills.md) stay proposed | 31 |
 | **The first step of it:** levels 1 to 5, six fighting skills and Raiders with levels. Raiders that call each other wait for step 2 | | 31 |
 | **Carry four finds, use three.** Storage at the outpost, one find each on the nose, the spine and the stern, changed only at home. Each find in the hold takes a quarter of the shield | Rejected: only slower when loaded. The nine finds and the other numbers in [06-Finds-and-Fitting.md](06-Finds-and-Fitting.md) stay proposed | 31 |
+| **Fitted parts are small and in the colors of the ship,** in flight and in the hangar | The first ones were "way too visible" and did not make the ship look nicer. Rejected: showing them only in the hangar; not showing them at all | 1 Jan |
 | **Ordinary Raiders leave small parts,** in a separate locker, without a price in shield. For errands and later for making things, not for fitting | Rejected: only wrecks hold something. Built together with the [first errand](11-Station.md#the-first-errand) | 31 |
 | **Items in the full EverQuest style:** containers, mass, selling, and trading between players. Only the first step is built: the locker with small parts from Raiders, and the first errand | How it works in [20-Items-and-Trade.md](20-Items-and-Trade.md) is proposed. The hold for four finds and the locker for small parts stay | 1 Jan |
 | **Commanders trade everything except relics, things of the story, and finds that were fitted once.** *Not built* | Later EverQuest does this too. Rejected: finds never, which Claude advised; every find always | 1 Jan |
@@ -50,6 +51,7 @@ What it means in play is in [03-Flying-and-Fighting.md](03-Flying-and-Fighting.m
 | **Everything has a name that fits a spaceship,** and never a word such as *bag* | The list of names is proposed in [20](20-Items-and-Trade.md#the-names) | 1 Jan |
 | **Equipment on fixed hulls** | Far less art and easier to balance. Rejected: modules on a small grid; free-form | 30 |
 | **A destroyed ship becomes a wreck that you can recover.** Blueprints and crew are never lost | Failure creates the next quest. Rejected: return to the last save; permanent loss | 30 |
+| **When the ship is destroyed you steer the escape pod** for a few seconds while its jump drive charges, and then it jumps to the station | A message alone says that the crew is safe and lets you do nothing. Rejected: flying the whole way, at least nine seconds of empty space after every defeat; a jump at once, which is the message with a nicer picture | 1 Jan |
 
 ## Many players
 

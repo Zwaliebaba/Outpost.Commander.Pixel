@@ -148,6 +148,8 @@ namespace Game
     Power m_powerBefore = Power::Dark;
     float m_fullPowerSeconds = 0.0F; // Time left for the exterior lights after the breaker is replaced.
     bool m_wasDocked = false;
+    float m_jumpSeconds = 0.0F; // How long the flash of a jump still lasts.
+    bool m_wasPod = false;
     DirectX::XMINT2 m_camera{};     // The world pixel in the middle of the screen, told from the middle of the sector.
     DirectX::XMINT2 m_starCamera{}; // The same for the stars, which go on from one sector to the next.
     bool m_isInRegion = true;
