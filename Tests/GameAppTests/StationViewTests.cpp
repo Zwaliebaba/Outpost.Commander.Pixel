@@ -655,8 +655,10 @@ namespace GameAppTests
       Assert::IsTrue(click(AreaToRead(state.story).Middle()) == StoryAction::None);
       Assert::IsTrue(click({1, 1}) == StoryAction::None); // That puts it away, and Ines says what it means.
       Assert::IsTrue(click({1, 1}) == StoryAction::GoOn);
-      state.story.trail = Trail::ListRead;
+      state.story.trail = Trail::ListRead; // The find itself comes one message later.
+      static_cast<void>(view.Step(state, {1, 1}, false));
       state.finds[static_cast<std::size_t>(FindKind::HeatStore)].state = FindState::Stored;
+      ++state.hangarVisits;
       static_cast<void>(view.Step(state, {1, 1}, false));
       Assert::IsTrue(view.IsHaulShown() && !StationView::IsScene(state.story) && StationView::CanFit(state.story));
       static_cast<void>(view.Step(state, {1, 1}, false));

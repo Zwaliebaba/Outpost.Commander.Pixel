@@ -194,8 +194,9 @@ namespace Game
     for (int i = 0; i < STEP_COUNT * STEP_COUNT; ++i)
     {
       const auto shape = SMALLEST_SHAPE + static_cast<std::uint32_t>(i) % ROCK_VARIANTS_PER_SIZE;
+      const int row = i / STEP_COUNT;
       const Rock rock{{WARREN_PLACE.x - WARREN_UNITS + static_cast<float>(i % STEP_COUNT) * STEP_UNITS,
-                       WARREN_PLACE.y - WARREN_UNITS + static_cast<float>(i / STEP_COUNT) * STEP_UNITS},
+                       WARREN_PLACE.y - WARREN_UNITS + static_cast<float>(row) * STEP_UNITS},
                       ROCK_RADIUS_UNITS.back(),
                       shape};
       const float extraUnits = FITS_UNITS - rock.radiusUnits;

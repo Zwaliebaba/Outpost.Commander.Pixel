@@ -266,6 +266,10 @@ namespace Game
     if (hasUnloaded && _state.isDocked && step >= StoryStep::Open && step != StoryStep::GiveCaller) // The story comes first.
     {
       m_haul = m_carried;
+      if (m_isFromStores) // The story may come one message before the find.
+      {
+        m_haul.push_back(FindKind::HeatStore);
+      }
       m_sinceSeconds = _state.elapsedSeconds;
       const auto isHome = [](const Find& _find) { return _find.state == FindState::Stored || _find.state == FindState::Fitted; };
       m_isFirstHaul = std::ranges::count_if(_state.finds, isHome) <= static_cast<std::ptrdiff_t>(m_haul.size());

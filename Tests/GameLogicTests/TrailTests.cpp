@@ -82,7 +82,7 @@ namespace GameLogicTests
       Assert::IsTrue(std::ranges::all_of(journeys, &Journey::isOver));
       const auto atOnce = std::ranges::count_if(journeys, [](const Journey& _journey) { return _journey.runnerCount <= 1; });
       Logger::WriteMessage(std::format("{} of {} with the first one\n", atOnce, COUNT).c_str());
-      Assert::IsTrue(atOnce * 100 >= 80 * COUNT, std::to_wstring(atOnce).c_str());
+      Assert::IsTrue(static_cast<std::uint32_t>(atOnce) * 100 >= 80 * COUNT, std::to_wstring(atOnce).c_str());
     }
 
     TEST_METHOD(EverybodyBringsTheKeyHomeWhicheverWayTheyChoose)
@@ -118,7 +118,7 @@ namespace GameLogicTests
       const auto play = [&](std::uint32_t _seed)
       {
         Battle battle;
-        std::vector<Newcomer> hunters;
+        std::deque<Newcomer> hunters; // Nobody has to move to make room for the next.
         for (std::uint32_t i = 0; i < MAX_COMMANDERS; ++i)
         {
           battle.Introduce(battle.Join().value_or(0), ProgressAt(5, 0.5F), SCANNER_HOME, StoryOfTheTrail(Trail::None));
