@@ -5,6 +5,7 @@
 #include "DelayedLink.h"
 #include "LocalLink.h"
 #include "Prediction.h"
+#include "RegionHost.h"
 
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
 using namespace Neuron;
@@ -112,6 +113,50 @@ namespace GameLogicTests
       Assert::AreEqual(MAX_COMMANDERS - 1, server.CommanderCount());
       clients.push_back(std::make_unique<TestClient>(server));
       Assert::AreEqual(MAX_COMMANDERS, server.CommanderCount());
+    }
+
+    TEST_METHOD(WhoComesAfterTheLastOneLeftFindsANewRound)
+    {
+      BattleServer server(Scenario::FightOnly);
+      auto first = std::make_unique<TestClient>(server);
+      for (int i = 0; i < 60; ++i)
+      {
+        first->Step({.input = {}, .aimPosition = {}, .fire = true});
+        server.Step();
+      }
+      Assert::IsTrue(first->Latest().snapshot.outcome == Outcome::Fighting);
+      first.reset();
+      server.Step();
+      TestClient second(server);
+      for (std::uint32_t i = 0; i < 2 * TICKS_PER_SNAPSHOT; ++i)
+      {
+        second.Step({});
+        server.Step();
+      }
+      Assert::IsTrue(second.Latest().snapshot.outcome == Outcome::Waiting);
+      Assert::AreEqual(0.0F, second.Latest().snapshot.elapsedSeconds);
+    }
+
+    TEST_METHOD(AHostFillsOneRegionAfterTheOther)
+    {
+      RegionHost host(2);
+      std::vector<std::unique_ptr<LocalLink>> clients;
+      const auto comesIn = [&]
+      {
+        auto [here, there] = LocalLink::CreatePair();
+        clients.push_back(std::move(here));
+        return host.Add(std::move(there));
+      };
+      for (std::size_t i = 0; i < 2 * MAX_COMMANDERS; ++i)
+      {
+        Assert::IsTrue(comesIn());
+      }
+      Assert::IsFalse(comesIn());
+      Assert::IsFalse(clients.back()->IsOpen());
+      Assert::AreEqual(2 * MAX_COMMANDERS, host.CommanderCount());
+      clients.front().reset();
+      host.Step();
+      Assert::IsTrue(comesIn());
     }
 
     TEST_METHOD(ThePredictedShipIsWhereTheServerPutsIt)

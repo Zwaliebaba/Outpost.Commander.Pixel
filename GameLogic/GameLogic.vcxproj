@@ -140,6 +140,7 @@
     <ClCompile Include="SalvageRun.cpp" />
     <ClCompile Include="StoryRun.cpp" />
     <ClCompile Include="BattleServer.cpp" />
+    <ClCompile Include="RegionHost.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="pch.h" />
@@ -150,6 +151,7 @@
     <ClInclude Include="SalvageRun.h" />
     <ClInclude Include="StoryRun.h" />
     <ClInclude Include="BattleServer.h" />
+    <ClInclude Include="RegionHost.h" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\NeuronCore\NeuronCore.vcxproj">

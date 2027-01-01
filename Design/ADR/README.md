@@ -27,12 +27,13 @@ Status: 1 January 2027. One file for each decision about how the game is built. 
 | [025](ADR-025-texts.md) | One JSON file with texts per language. The code decides which one is shown | `NeuronClient`, `GameApp`, `Assets` |
 | [026](ADR-026-debug.md) | One header for `NEW`, `DebugTrace`, `Fatal` and the asserts. An assert is for our own mistakes, never for what arrives | `NeuronCore`, `Build/CheckProjectFiles.py` |
 | [027](ADR-027-universe-map.md) | The client alone remembers what the commander flew past, in `map.json` | `GameApp`, `OutpostCommander` |
+| [028](ADR-028-server-program.md) | `OutpostServer.exe`, a server without a window, and how it is measured | `OutpostServer`, `NeuronServer`, `GameLogic`, the workflow |
 | [029](ADR-029-warren.md) | The Warren is part of the rock field, its guards use the three places for Raiders, and no ship squeezes through a gap that is too narrow | `GameCommon/Warren`, `GameCommon/Obstacles`, `GameLogic/Battle` |
 
 ## A new one
 
 - **When:** a file format, a message, the shape of a subsystem, a new package, or an exception to a rule in `AGENTS.md`. Not for a number that is being tuned.
-- **The next number is 030.** The file is `ADR-030-<slug>.md`. 028 is taken by work that is under way. Numbers are never used again, also not those of the list below.
+- **The next number is 030.** The file is `ADR-030-<slug>.md`. Numbers are never used again, also not those of the list below.
 - **In the same commit** as the change that it describes, with a line in the table above.
 - **It has** a title, the date, whether it is accepted, who chose what (Stefan, or Claude and not confirmed), the context, the decision and the consequences. The consequences say what it rules out.
 - **Figures are measured**, and the text says how.

@@ -26,6 +26,10 @@ namespace Game
     {
       return m_seats.size();
     }
+    [[nodiscard]] bool IsFull() const noexcept
+    {
+      return m_seats.size() >= MAX_COMMANDERS;
+    }
 
   private:
     /// One commander and what they sent.
@@ -45,6 +49,8 @@ namespace Game
     [[nodiscard]] static BattleCommand NextCommand(Seat& _seat);
     static void ShortenQueue(Seat& _seat);
 
+    Scenario m_scenario;
+    Sector m_sector;
     Battle m_battle;
     std::vector<Seat> m_seats;
     std::uint32_t m_tick = 0;

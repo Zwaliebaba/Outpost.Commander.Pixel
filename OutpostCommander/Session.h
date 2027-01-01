@@ -16,8 +16,6 @@
 class Session
 {
 public:
-  static constexpr std::uint16_t PORT = 27437; // Below 49152, where Windows hands ports out and sets whole blocks of them aside.
-
   /// For a commander who has come this far.
   explicit Session(const Game::CommanderRecord& _record, const Game::Story& _story = {});
 

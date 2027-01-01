@@ -10,6 +10,9 @@
 namespace Game
 {
 
+  /// Where a server listens, over UDP. Below 49152, where Windows hands ports out and sets whole blocks of them aside.
+  inline constexpr std::uint16_t SERVER_PORT = 27437;
+
   /// How often each side speaks, in ticks. Both add little delay next to that of the connection itself.
   inline constexpr std::uint32_t TICKS_PER_COMMAND_PACKET = 2;
   inline constexpr std::uint32_t TICKS_PER_SNAPSHOT = 3;
