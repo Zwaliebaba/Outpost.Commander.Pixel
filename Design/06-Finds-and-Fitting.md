@@ -36,6 +36,8 @@ Status: 31 December 2026. **Decided:** you carry four finds and use three, one e
 | The third | A Ram, four levels above you | 2% |
 | The fourth | Nothing new. If you got this far, you earned it | |
 
+**Only right after the first evening the Raiders are weaker:** the Lurker came to the outpost already, so the first find brings a Ram of your own level and the second a Ram two levels above you. You have only just learned to fight ([22-Simple-Start.md](22-Simple-Start.md#the-first-trip)).
+
 **That makes G a decision.** Drop the load, let your shield fill, fight the third Raider at full strength and fetch everything again: then the newcomer wins 52%. Or go home with three. Nobody has to explain that choice.
 
 The next find is on board 4.2 and 8.2 seconds after the first, for somebody who hurries. The Raider that heard it is within 250 units after 2.4 and about 6 seconds. Whoever hurries and never fights brings home one, two or three finds every time. With four, half of the ships are lost.
@@ -47,7 +49,7 @@ The third Raider keeps the round open: whoever goes home with two finds has met 
 ![The hangar in the game, with the large parts that the ship had until 1 January](Images/hangar-test.png)
 
 - **At the dock** hold F to go inside, and everything in the hold goes into storage at once. Storage has no limit and is safe.
-- **The hangar** is a room of the [station](11-Station.md). It opens by itself when you bring something home, or with H. It compares the ship with and without the selected find in numbers, and says in words what a find is good and bad for.
+- **The hangar** is a room of the [station](11-Station.md). When you bring something home, you first see what it is and that it is safe, and a click opens the hangar. H opens it at any time. It compares the ship with and without the selected find in numbers, and says in words what a find is good and bad for.
 - **Changing is free and takes no time,** as often as you like, but only here. What you put on before you leave is the decision.
 - **A find that you do not have shows as *Not found yet*** under its place. You see that there is more, and not what it is.
 - **You see what is fitted on the hull (decided),** in flight and in the hangar. The parts are small, follow the shape of the hull and mostly use its colors: a glass tip for the scanner, a gray sleeve on the nose for the plate, two barrels beside the nose, slats on the engines with one red line for the radiator, a blue ring around each engine for the shield, and a third nozzle for the burner.

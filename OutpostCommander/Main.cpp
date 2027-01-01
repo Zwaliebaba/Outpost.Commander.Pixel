@@ -445,8 +445,9 @@ namespace
                            .targetIndex = selection.ContactIndex(),
                            .mousePlace = held.aimPosition});
       const bool isInScene = snapshot.isDocked && Game::StationView::IsScene(snapshot.story); // There every way out goes on.
-      const bool goesOn = window.WasKeyPressed(VK_LBUTTON) || (isInScene && WantsToLeave(window));
-      const StoryCommand wish = station.Step(snapshot, mousePixel, !isTyping && !wasInHangar && goesOn);
+      const bool isFree = !isTyping && !wasInHangar;
+      const StoryCommand wish =
+        station.Step(snapshot, mousePixel, isFree && window.WasKeyPressed(VK_LBUTTON), isFree && isInScene && WantsToLeave(window));
       if (isTyping)
       {
         held.aimPosition = helm.AimPosition();

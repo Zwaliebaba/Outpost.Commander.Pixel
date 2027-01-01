@@ -51,6 +51,10 @@ namespace Game
   /// Whether this is the moment for an ability. The bar lights up only for what a commander could miss; the rest is theirs to weigh.
   [[nodiscard]] bool IsMomentFor(Ability _ability, const BattleSnapshot& _state, std::uint8_t _targetIndex) noexcept;
 
+  /// Whether the commander has met this ability. One more comes with each Raider that is destroyed, so that there is one new key at a time.
+  /// A key that is not shown yet works all the same.
+  [[nodiscard]] bool IsKnown(Ability _ability, const BattleSnapshot& _state) noexcept;
+
   /// What somebody on the bridge shouts when a volley is being prepared, or nothing. It is about a key to press now.
   [[nodiscard]] std::string_view VolleyCallout(const BattleSnapshot& _state, std::uint8_t _targetIndex) noexcept;
 

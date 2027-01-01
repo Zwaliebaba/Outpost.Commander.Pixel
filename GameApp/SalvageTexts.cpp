@@ -119,8 +119,10 @@ namespace Game
       {
         return TextOf(TextId::CalloutHoldFull);
       }
-      const auto destroyedCount = std::ranges::count(_state.contacts, ContactState::Destroyed, &Contact::state);
-      if (destroyedCount >= std::min<std::ptrdiff_t>(holdCount, RAIDER_COUNT) || !isAtWreck)
+      // Who was destroyed before this trip says nothing about who is on the way now.
+      const auto isAround = [](const Contact& _contact)
+      { return _contact.state != ContactState::Unknown && _contact.state != ContactState::Destroyed; };
+      if (!isAtWreck || std::ranges::none_of(_state.contacts, isAround))
       {
         return isAtWreck ? TextOf(TextId::CalloutQuietAgain) : std::string_view{};
       }

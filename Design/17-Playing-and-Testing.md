@@ -41,7 +41,7 @@ What there is to play now:
 | Key | What it does |
 |---|---|
 | Click | On the first evening it goes on, and so do W and Esc. Later it chooses a room, a thing, a person or a word. Gives the caller or parts to somebody. While somebody speaks, it goes on |
-| H | The hangar, where finds are put on the ship. It opens by itself when you bring something home |
+| H | The hangar, where finds are put on the ship. When you bring something home, a click on what you brought opens it |
 | Up, down or click, then Enter or a second click | In the hangar: choose a find, and put it on the ship or take it off |
 | Esc | From the hangar back into the station, and from the station into the ship |
 | W, or arrow up | Straight into the ship. In the hangar, arrow up chooses a find |

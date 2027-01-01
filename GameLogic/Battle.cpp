@@ -180,6 +180,7 @@ namespace Game
   void Battle::Restart()
   {
     m_raiders.clear();
+    m_isFirstEvening = false;
     m_isPaid = {};
     std::optional<std::uint8_t> lowest;
     for (const Commander& commander : m_commanders)
@@ -293,7 +294,9 @@ namespace Game
     // The Lurker comes first, because it is the softer one. The strongest is the last, and has to be a Ram to be one.
     constexpr std::array<RaiderKind, RAIDER_COUNT> KINDS{RaiderKind::Lurker, RaiderKind::Ram, RaiderKind::Ram};
     const std::size_t index = m_raiders.size();
-    m_raiders.emplace_back(KINDS[index], _start, static_cast<std::uint8_t>(std::max(1, m_lowestLevel + m_levelsAbove[index])));
+    // Who came to the outpost does not count. The first one at the wreck has to be a fight that a beginner can win.
+    const std::size_t place = m_isFirstEvening && index > 0 ? index - 1 : index;
+    m_raiders.emplace_back(KINDS[index], _start, static_cast<std::uint8_t>(std::max(1, m_lowestLevel + m_levelsAbove[place])));
   }
 
   bool Battle::IsReadyForCamp() const noexcept
@@ -430,6 +433,7 @@ namespace Game
     const auto first = std::ranges::find_if(m_raiders, &Raider::IsAlive);
     if (first == m_raiders.end())
     {
+      m_isFirstEvening = m_isFirstEvening || m_raiders.empty();
       CallRaider(&place);
     }
     else if (first->NoticeFraction() < 1.0F)

@@ -124,6 +124,17 @@ namespace Neuron
 
   void Canvas::AddText(const Alphabet& _alphabet, std::string_view _text, const XMINT2& _topLeft, Tint _tint)
   {
+    AddGlyphs(_alphabet, _text, {_topLeft.x + 1, _topLeft.y + 1}, m_desc.shadow);
+    AddGlyphs(_alphabet, _text, _topLeft, _tint);
+  }
+
+  void Canvas::AddInk(const Alphabet& _alphabet, std::string_view _text, const XMINT2& _topLeft, Tint _tint)
+  {
+    AddGlyphs(_alphabet, _text, _topLeft, _tint);
+  }
+
+  void Canvas::AddGlyphs(const Alphabet& _alphabet, std::string_view _text, const XMINT2& _topLeft, Tint _tint)
+  {
     std::int32_t x = _topLeft.x;
     while (!_text.empty())
     {
@@ -136,7 +147,6 @@ namespace Neuron
       SpriteRect glyph = CellOf(_alphabet.rows, index);
       glyph.width = _alphabet.widthPixels[index];
       const std::int32_t y = _topLeft.y - (index < ASCII_GLYPH_COUNT ? 0 : _alphabet.rows.risePixels);
-      Add(glyph, {x + 1, y + 1}, m_desc.shadow);
       Add(glyph, {x, y}, _tint);
       x += glyph.width + 1;
     }

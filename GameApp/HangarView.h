@@ -28,8 +28,7 @@ namespace Game
   class HangarView
   {
   public:
-    /// Opens by itself when finds were brought home after the first evening, and closes when the ship leaves the station. Returns the number of the find to change, or
-    /// NO_FIND.
+    /// Closes when the ship leaves the station. Returns the number of the find to change, or NO_FIND.
     [[nodiscard]] std::uint8_t Step(const BattleSnapshot& _state, const HangarInput& _input);
     /// From the station.
     void Open() noexcept;
@@ -54,7 +53,6 @@ namespace Game
     void DrawDetails(GameCanvas& _canvas, const BattleSnapshot& _state) const;
 
     bool m_isOpen = false;
-    std::uint8_t m_visits = 0; // Of the snapshot before.
     std::optional<FindKind> m_selected;
     float m_openSeconds = 0.0F;
   };

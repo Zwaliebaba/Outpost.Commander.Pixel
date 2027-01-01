@@ -116,6 +116,26 @@ namespace Game
            (_ability == Ability::Jam && target->castFraction > 0.0F);
   }
 
+  bool IsKnown(Ability _ability, const BattleSnapshot& _state) noexcept
+  {
+    if (!HasSalvage(_state.scenario))
+    {
+      return true; // Three Raiders at once, for whoever wants to practice.
+    }
+    const std::uint8_t destroyed = _state.story.raiderCount;
+    switch (_ability)
+    {
+    case Ability::Lance:
+      return destroyed >= 1;
+    case Ability::Vent:
+      return destroyed >= 2 || _state.ship.fitted.Has(FindKind::DeepShield); // Nothing else fills that shield.
+    case Ability::Burner:
+      return destroyed >= 3;
+    default:
+      return true;
+    }
+  }
+
   std::string_view VolleyCallout(const BattleSnapshot& _state, std::uint8_t _targetIndex) noexcept
   {
     // What a Ram is about to do is marked in space, and whoever steps aside is safe. A volley follows the ship.

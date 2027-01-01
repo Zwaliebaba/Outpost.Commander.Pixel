@@ -128,16 +128,9 @@ namespace Game
 
   std::uint8_t HangarView::Step(const BattleSnapshot& _state, const HangarInput& _input)
   {
-    const bool hasUnloaded = _state.hangarVisits != m_visits && _state.hangarVisits != 0; // Zero is another game that has just begun.
-    m_visits = _state.hangarVisits;
     if (_input.leaves || !_state.isDocked)
     {
       m_isOpen = false;
-    }
-    else if (hasUnloaded && StepOf(_state.story) >= StoryStep::Open &&
-             StepOf(_state.story) != StoryStep::GiveCaller) // The story comes first.
-    {
-      Open();
     }
     if (!m_isOpen)
     {
