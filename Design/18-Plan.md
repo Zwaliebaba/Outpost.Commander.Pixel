@@ -48,9 +48,8 @@ Every step is one playtest. What to look for is in [17-Playing-and-Testing.md](1
 |---|---|---|
 | Is the Warren the next thing to design and build? | Yes, after playing what is there | Step 2 |
 | When you are alone, is Pim your party? | Only after Raiders call each other, because a second ship makes an easy fight easier | Step 4 |
-| How does a fight grow with the number of commanders? | None yet. Now it gets easier with each friend | Step 4 |
+| How does a fight grow with the number of commanders? | More Raiders, spread over the region, because a crowd has to find some too ([09](09-Shared-World.md#five-hundred-commanders-in-one-place)). How many is not worked out. Now it gets easier with each friend | Step 4 |
 | Does a level gate anything, or only comfort? | Only comfort. A door asks for a thing | Step 2 |
-| What happens when a place is full: copies, one crowd, or a queue? | Copies, with places kept for friends ([09](09-Shared-World.md#five-hundred-commanders-at-one-dock)) | A server of its own |
 | How large is the outpost in the picture, 166 or 370 pixels? | None yet | When it grows |
 
 **Where the plans do not fit together yet.** Nobody should build from these before they are worked out:
