@@ -20,31 +20,32 @@ namespace NeuronClientTests
     constexpr Tint MARK{0, 0, 200, 255};
     constexpr Tint INK{255, 255, 255, 255};
     constexpr Tint SHADOW{1, 2, 3, 255};
-    constexpr SpriteRect CELL{0, 0, 4, 6};
+    constexpr GlyphRows ROWS{.ascii = {0, 0, 4, 6}, .accented = {0, 6, 4, 8}, .risePixels = 2};
 
-    /// Letters that are blocks: each fills its cell up to a width of one to three pixels, and five rows of the six.
+    /// Letters that are blocks: each fills its cell up to a width of one to three pixels, and all rows but the last.
     Alphabet Blocks()
     {
       Image picture;
-      picture.widthPixels = static_cast<std::uint32_t>(CELL.width) * static_cast<std::uint32_t>(GLYPH_COUNT);
-      picture.heightPixels = static_cast<std::uint32_t>(CELL.height);
+      picture.widthPixels = static_cast<std::uint32_t>(ROWS.accented.width) * static_cast<std::uint32_t>(ACCENTED_GLYPH_COUNT);
+      picture.heightPixels = static_cast<std::uint32_t>(ROWS.ascii.height + ROWS.accented.height);
       picture.bytes.resize(std::size_t{4} * picture.widthPixels * picture.heightPixels);
       for (std::size_t glyph = 1; glyph < GLYPH_COUNT; ++glyph)
       {
-        for (std::size_t y = 0; y < 5; ++y)
+        const SpriteRect cell = CellOf(ROWS, glyph);
+        for (std::int32_t y = cell.y; y < cell.y + cell.height - 1; ++y)
         {
-          for (std::size_t x = 0; x <= glyph % 3; ++x)
+          for (std::int32_t x = cell.x; x <= cell.x + static_cast<std::int32_t>(glyph % 3); ++x)
           {
-            picture.bytes[(y * picture.widthPixels + glyph * 4 + x) * 4 + 3] = std::byte{255};
+            picture.bytes[(static_cast<std::size_t>(y) * picture.widthPixels + static_cast<std::size_t>(x)) * 4 + 3] = std::byte{255};
           }
         }
       }
-      return MeasureAlphabet(picture, CELL, 2);
+      return MeasureAlphabet(picture, ROWS, 2);
     }
 
     Canvas MakeCanvas()
     {
-      return Canvas({.textures = {{{380, 6}, false}, {{20, 10}, true}},
+      return Canvas({.textures = {{{384, 14}, false}, {{20, 10}, true}},
                      .white = {1, 1, 1, 1},
                      .largeLetters = Blocks(),
                      .smallLetters = Blocks(),
@@ -71,6 +72,24 @@ namespace NeuronClientTests
       Assert::AreEqual(1 + 1 + 2, TextWidth(blocks, "#!"));
       Assert::AreEqual(1 + 1 + 2 + 1, TextWidth(blocks, "# #"));
       Assert::AreEqual(0, TextWidth(blocks, ""));
+    }
+
+    TEST_METHOD(ALetterWithAnAccentIsOneLetter)
+    {
+      const Alphabet blocks = Blocks();
+      std::string_view text = "\xC3\xA9"
+                              "A";
+      Assert::AreEqual(ASCII_GLYPH_COUNT + 0xE9 - 0xA0, TakeGlyph(text)); // e with an acute accent.
+      Assert::AreEqual(std::size_t{'A' - ' '}, TakeGlyph(text));
+      Assert::IsTrue(text.empty());
+      Assert::AreEqual(blocks.widthPixels[ASCII_GLYPH_COUNT + 0xE9 - 0xA0], TextWidth(blocks, "\xC3\xA9"));
+      Assert::IsTrue(CanWrite(blocks, "A \xC3\xA9") && !CanWrite(blocks, "\xE2\x82\xAC")); // The euro is not among them.
+      Assert::IsFalse(CanWrite(blocks, "\xC3"));                                           // Half a character.
+
+      Canvas canvas = MakeCanvas();
+      canvas.AddText(canvas.Large(), "\xC3\xA9", {10, 20}, INK);
+      const Sprite& letter = canvas.Sprites().back();
+      Assert::IsTrue(letter.y == 20 - ROWS.risePixels && letter.height == ROWS.accented.height); // The mark is above the line.
     }
 
     TEST_METHOD(ATextBreaksBetweenItsWords)

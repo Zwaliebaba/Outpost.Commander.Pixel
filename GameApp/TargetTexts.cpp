@@ -54,11 +54,7 @@ namespace Game
       add(MOTIONS, static_cast<std::size_t>(_contact.motion));
       add(MATERIALS, static_cast<std::size_t>(_contact.material));
       add(RHYTHMS, static_cast<std::size_t>(_contact.rhythm));
-      if (!text.empty())
-      {
-        text[0] = static_cast<char>(text[0] - 'a' + 'A');
-      }
-      return text;
+      return Capitalized(text);
     }
 
     void AddLook(TargetText& _text, const Contact& _contact, bool _isConsidering)

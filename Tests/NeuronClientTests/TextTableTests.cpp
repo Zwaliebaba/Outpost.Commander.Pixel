@@ -57,6 +57,15 @@ namespace NeuronClientTests
       table.RefuseUntaken();
     }
 
+    TEST_METHOD(ALetterMayBeTwoBytes)
+    {
+      Assert::AreEqual(std::size_t{3}, LetterCount("\xC3\xA9\xC3\xA9n"));
+      Assert::IsTrue(Capitalized("warm") == "Warm" && Capitalized("\xC3\xA9"
+                                                                  "en") == "\xC3\x89"
+                                                                           "en");
+      Assert::IsTrue(Capitalized("").empty() && Capitalized("3 m") == "3 m" && Capitalized("\xC3\x9F") == "\xC3\x9F");
+    }
+
     TEST_METHOD(EachLanguageHasItsOwnOrder)
     {
       const std::string done = "2";

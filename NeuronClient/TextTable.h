@@ -2,6 +2,7 @@
 
 #include <initializer_list>
 #include <optional>
+#include <span>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -14,6 +15,13 @@ namespace Neuron
   class TextTable
   {
   public:
+    struct Entry
+    {
+      std::string id;
+      std::string text;
+      bool isTaken = false;
+    };
+
     TextTable() = default;
     ~TextTable() = default;
     TextTable(TextTable&&) noexcept = default;
@@ -31,13 +39,13 @@ namespace Neuron
     /// Throws std::runtime_error when there is a text that nobody has taken. It is a typing error, or left over.
     void RefuseUntaken() const;
 
-  private:
-    struct Entry
+    /// Sorted by id.
+    [[nodiscard]] std::span<const Entry> Entries() const noexcept
     {
-      std::string id;
-      std::string text;
-      bool isTaken = false;
-    };
+      return m_entries;
+    }
+
+  private:
     std::vector<Entry> m_entries; // Sorted by id. It never grows after the constructor, so its texts stay where they are.
   };
 
@@ -51,5 +59,9 @@ namespace Neuron
   /// Puts the values into the places of a text, such as {count}. Each language has them in its own order. A place without a value stays
   /// as it is, so that it can be seen.
   [[nodiscard]] std::string FillText(std::string_view _text, std::initializer_list<TextPart> _parts);
+  /// Counts characters, not bytes: a text is UTF-8.
+  [[nodiscard]] std::size_t LetterCount(std::string_view _text) noexcept;
+  /// The same text with a capital at the start. Knows the letters of Western Europe.
+  [[nodiscard]] std::string Capitalized(std::string_view _text);
 
 } // namespace Neuron

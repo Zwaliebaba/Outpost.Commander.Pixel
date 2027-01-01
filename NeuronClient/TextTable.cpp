@@ -107,4 +107,25 @@ namespace Neuron
     return filled.append(_text);
   }
 
+  std::size_t LetterCount(std::string_view _text) noexcept
+  {
+    const auto startsLetter = [](char _byte) { return (static_cast<unsigned char>(_byte) & 0xC0U) != 0x80U; };
+    return static_cast<std::size_t>(std::ranges::count_if(_text, startsLetter));
+  }
+
+  std::string Capitalized(std::string_view _text)
+  {
+    constexpr char TO_CAPITAL = 'a' - 'A'; // The same distance from U+00E0 to U+00C0, in the second byte.
+    std::string text(_text);
+    if (!text.empty() && text[0] >= 'a' && text[0] <= 'z')
+    {
+      text[0] = static_cast<char>(text[0] - TO_CAPITAL);
+    }
+    else if (text.size() > 1 && text[0] == '\xC3' && text[1] >= '\xA0' && text[1] <= '\xBE' && text[1] != '\xB7') // Not the division sign.
+    {
+      text[1] = static_cast<char>(text[1] - TO_CAPITAL);
+    }
+    return text;
+  }
+
 } // namespace Neuron

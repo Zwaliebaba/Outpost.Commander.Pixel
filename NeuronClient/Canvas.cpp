@@ -125,19 +125,19 @@ namespace Neuron
   void Canvas::AddText(const Alphabet& _alphabet, std::string_view _text, const XMINT2& _topLeft, Tint _tint)
   {
     std::int32_t x = _topLeft.x;
-    for (const char character : _text)
+    while (!_text.empty())
     {
-      const std::int32_t index = character - ' ';
-      if (index <= 0 || index >= static_cast<std::int32_t>(GLYPH_COUNT))
+      const std::size_t index = TakeGlyph(_text);
+      if (index == 0)
       {
         x += _alphabet.spacePixels;
         continue;
       }
-      SpriteRect glyph = _alphabet.first;
-      glyph.x += index * glyph.width;
-      glyph.width = _alphabet.widthPixels[static_cast<std::size_t>(index)];
-      Add(glyph, {x + 1, _topLeft.y + 1}, m_desc.shadow);
-      Add(glyph, {x, _topLeft.y}, _tint);
+      SpriteRect glyph = CellOf(_alphabet.rows, index);
+      glyph.width = _alphabet.widthPixels[index];
+      const std::int32_t y = _topLeft.y - (index < ASCII_GLYPH_COUNT ? 0 : _alphabet.rows.risePixels);
+      Add(glyph, {x + 1, y + 1}, m_desc.shadow);
+      Add(glyph, {x, y}, _tint);
       x += glyph.width + 1;
     }
   }
