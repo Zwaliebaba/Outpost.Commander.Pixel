@@ -34,7 +34,8 @@ namespace Game
     /// Black, with nothing but the notes: for as long as there is no state to draw.
     [[nodiscard]] std::span<const Neuron::Sprite> BuildBlank();
     /// Native-scale in-game art inspection, including textures whose gameplay is still being built.
-    [[nodiscard]] std::span<const Neuron::Sprite> BuildArtPreview(TextureId _texture, std::uint32_t _slice, bool _lightsOn);
+    [[nodiscard]] std::span<const Neuron::Sprite> BuildArtPreview(TextureId _texture, std::uint32_t _slice, bool _lightsOn,
+                                                                  float _animationSeconds = 0.0F);
     [[nodiscard]] std::span<const Neuron::Sprite> BuildArtLineup(bool _lightsOn);
     /// What shines on the ships and rocks of the frame that Build made last.
     [[nodiscard]] std::span<const Neuron::Light> Lights() const noexcept
@@ -76,6 +77,7 @@ namespace Game
     void AddBackground();
     void AddGrid(const DirectX::XMFLOAT2& _around);
     void AddObjects(const BattleSnapshot& _state);
+    void AddRadarDish(const DirectX::XMINT2& _outpostCenter, std::uint32_t _slice);
     /// Where attacks are about to be.
     void AddMarks(const BattleSnapshot& _state);
     void AddQuad(const std::array<DirectX::XMINT2, 4>& _corners, Neuron::Tint _fill, Neuron::Tint _edge);

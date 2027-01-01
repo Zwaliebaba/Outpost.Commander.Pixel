@@ -40,9 +40,11 @@ namespace Game
     constexpr std::int32_t ABILITY_SLOT_PIXELS = 22;
     constexpr std::int32_t ACTION_BAR_TOP = SCREEN_HEIGHT - 35;
 
-    constexpr float BURST_SECONDS = 0.5F;            // How long an explosion is seen.
+    constexpr float BURST_SECONDS = 0.5F;                 // How long an explosion is seen.
     constexpr float JUMP_FLASH_SECONDS = 0.5F;            // When the escape pod has jumped.
-    constexpr float FULL_POWER_STAGE_SECONDS = 0.4F; // Each of the three steps from red lamps to warm ones and a lit window.
+    constexpr float FULL_POWER_STAGE_SECONDS = 0.4F;      // Each of the three steps from red lamps to warm ones and a lit window.
+    constexpr XMINT2 RADAR_ROOF_OFFSET_PIXELS{56, -40};   // The mount on the rear quarters roof, relative to the outpost's center.
+    constexpr XMFLOAT2 WRECK_BEACON_OFFSET{27.0F, 25.0F}; // Farshield's distress buoy, beside the wreck and in its selection area.
 
     /// The smallest whole number not below zero with the same remainder.
     constexpr std::int32_t Wrap(std::int32_t _value, std::int32_t _size) noexcept
@@ -77,11 +79,11 @@ namespace Game
       return {static_cast<std::int32_t>(rounded.x), static_cast<std::int32_t>(rounded.y)};
     }
 
-    /// The picture of a ship that points along a heading. Every row has all facings.
-    std::uint32_t FacingSlice(float _headingRadians, std::int32_t _row) noexcept
+    /// The facing of a ship that points along a heading. Every engine and navigation lamp row has the same facings.
+    std::uint32_t FacingOf(float _headingRadians) noexcept
     {
       constexpr float FACINGS_PER_RADIAN = static_cast<float>(FACING_COUNT) / XM_2PI;
-      return static_cast<std::uint32_t>(_row * FACING_COUNT + Wrap(WholePixel(_headingRadians * FACINGS_PER_RADIAN), FACING_COUNT));
+      return static_cast<std::uint32_t>(Wrap(WholePixel(_headingRadians * FACINGS_PER_RADIAN), FACING_COUNT));
     }
 
     /// A rock turns at its own pace. The order of the field is fixed, as are the rocks' centers and collision radii.
@@ -101,8 +103,6 @@ namespace Game
     /// The generator lights the hangar red. The breaker restores its warm lights and first window, then the mast gives a short, regular pulse.
     OutpostFrame FrameOfOutpost(const BattleSnapshot& _state, float _fullPowerSeconds) noexcept
     {
-      constexpr float BEACON_PERIOD_SECONDS = 3.0F;
-      constexpr float BEACON_LIT_SECONDS = 0.4F;
       if (_state.story.power == Power::Full)
       {
         // The breaker is replaced inside. Show the outside reward on leaving, when the commander can see it.
@@ -114,8 +114,7 @@ namespace Game
           }
           return _fullPowerSeconds > FULL_POWER_STAGE_SECONDS ? OutpostFrame::FullPowerHangar : OutpostFrame::FullPowerWindow;
         }
-        return std::fmod(_state.elapsedSeconds, BEACON_PERIOD_SECONDS) < BEACON_LIT_SECONDS ? OutpostFrame::Restored
-                                                                                            : OutpostFrame::RestoredBeaconDark;
+        return OutpostMastFrame(_state.elapsedSeconds);
       }
       if (_state.story.power == Power::Emergency || _state.story.power == Power::BreakerAboard)
       {
@@ -140,7 +139,14 @@ namespace Game
       return _state.workFraction >= 0.45F ? OutpostFrame::EmergencyHangar : OutpostFrame::EmergencyFirstLamp;
     }
 
-    /// Changes a few times per second, for flames and warnings.
+    /// The communications dish starts when the full-power sequence has finished. Under emergency power, it stays parked.
+    bool IsRadarPowered(OutpostFrame _frame) noexcept
+    {
+      return _frame == OutpostFrame::Restored || _frame == OutpostFrame::RestoredBeaconDark || _frame == OutpostFrame::Supplied ||
+             _frame == OutpostFrame::SuppliedBeaconDark;
+    }
+
+    /// Changes a few times per second, for warnings.
     bool IsBlinkOn(float _seconds, float _timesPerSecond) noexcept
     {
       return Wrap(static_cast<std::int32_t>(_seconds * _timesPerSecond * 2.0F), 2) == 0;
@@ -489,7 +495,7 @@ namespace Game
     return Sprites();
   }
 
-  std::span<const Sprite> BattleView::BuildArtPreview(TextureId _texture, std::uint32_t _slice, bool _lightsOn)
+  std::span<const Sprite> BattleView::BuildArtPreview(TextureId _texture, std::uint32_t _slice, bool _lightsOn, float _animationSeconds)
   {
     Clear();
     m_lights.clear();
@@ -501,6 +507,17 @@ namespace Game
     const TextureDescription& description = DescribeTexture(_texture);
     const XMINT2& size = PictureSize(_texture);
     AddPicture(_texture, _slice, {CENTER_X - size.x / 2, CENTER_Y - size.y / 2});
+    if (_texture == TextureId::Outpost)
+    {
+      AddRadarDish({CENTER_X, CENTER_Y}, RadarDishSlice(_animationSeconds, IsRadarPowered(static_cast<OutpostFrame>(_slice))));
+    }
+    if (_texture == TextureId::Wreck)
+    {
+      const XMINT2 offset = WholePixels(WorldToScreen(XMLoadFloat2(&WRECK_BEACON_OFFSET)));
+      const XMINT2& beacon = PictureSize(TextureId::Beacon);
+      AddPicture(TextureId::Beacon, static_cast<std::uint32_t>(ActiveBeaconFrame(_animationSeconds)),
+                 {CENTER_X + offset.x - beacon.x / 2, CENTER_Y + offset.y - beacon.y / 2});
+    }
     if (_lightsOn && description.isSurface)
     {
       const float reach = std::max(64.0F, static_cast<float>(std::max(size.x, size.y)) * 0.7F);
@@ -537,6 +554,7 @@ namespace Game
       AddText(Small(), _name, {_center.x - TextWidth(Small(), _name) / 2, _labelY}, TEXT_COLOR);
     };
     show(TextureId::Outpost, static_cast<std::uint32_t>(OutpostFrame::Supplied), {176, 108}, "Supplied outpost", 194);
+    AddRadarDish({176, 108}, RADAR_DISH_FRAME_COUNT / 4U);
     show(TextureId::Freighter, 24, {465, 107}, "Supply freighter", 173);
     show(TextureId::Wren, 8, {66, 228}, "Wren", 265);
     show(TextureId::Ram, 8, {193, 228}, "Ram", 265);
@@ -663,7 +681,7 @@ namespace Game
       FindSet fitted{}; // Of a Wren. Drawn on top of it.
     };
     std::vector<Object> objects;
-    objects.reserve(m_rocks.size() + RAIDER_COUNT + MAX_COMMANDERS + FIND_COUNT + MOST_PILES + 4);
+    objects.reserve(m_rocks.size() + RAIDER_COUNT + MAX_COMMANDERS + FIND_COUNT + MOST_PILES + 5);
     const auto rocks = IsInRegion(_state) ? std::span<const Rock>(m_rocks) : std::span<const Rock>{};
     for (std::size_t i = 0; i < rocks.size(); ++i)
     {
@@ -681,7 +699,9 @@ namespace Game
       {
         objects.push_back({_state.callerPlace, TextureId::CargoCrate, 0, ENEMY_COLOR});
       }
-      objects.push_back({WRECK_PLACE, TextureId::Wreck, 0});
+      objects.push_back({WRECK_PLACE, TextureId::Wreck, WreckAnimationSlice(TextureId::Wreck, 0, _state.elapsedSeconds)});
+      const XMFLOAT2 buoy{WRECK_PLACE.x + WRECK_BEACON_OFFSET.x, WRECK_PLACE.y + WRECK_BEACON_OFFSET.y};
+      objects.push_back({buoy, TextureId::Beacon, static_cast<std::uint32_t>(ActiveBeaconFrame(_state.elapsedSeconds))});
       if (_state.story.power == Power::Emergency)
       {
         objects.push_back({BREAKER_PLACE, TextureId::CargoCrate, 0, QUEST_COLOR});
@@ -694,29 +714,34 @@ namespace Game
         }
       }
     }
-    for (const Contact& contact : _state.contacts)
+    for (std::size_t i = 0; i < _state.contacts.size(); ++i)
     {
+      const Contact& contact = _state.contacts[i];
       if (contact.state == ContactState::Seen)
       {
         const TextureId texture = contact.kind == RaiderKind::Ram ? TextureId::Ram : TextureId::Lurker;
         const bool isHit = contact.sinceHitSeconds < HIT_FLASH_SECONDS;
-        objects.push_back(
-          {contact.position, texture, FacingSlice(contact.headingRadians, contact.isThrusting ? 1 : 0), isHit ? HOT_COLOR : Tint{}});
+        const float phaseSeconds = 0.37F * static_cast<float>(i + 1U);
+        const std::uint32_t slice =
+          ShipAnimationSlice(FacingOf(contact.headingRadians), _state.elapsedSeconds + phaseSeconds, contact.isThrusting);
+        objects.push_back({contact.position, texture, slice, isHit ? HOT_COLOR : Tint{}});
       }
     }
-    for (const Friend& other : _state.friends)
+    for (std::size_t i = 0; i < _state.friends.size(); ++i)
     {
-      // The same ship in another light, so that nobody takes it for their own.
-      objects.push_back(
-        {other.position, other.isPod ? TextureId::EscapePod : TextureId::Wren, FacingSlice(other.headingRadians, other.isThrusting ? 1 : 0), FRIEND_COLOR, other.fitted});
+      // The same ship in another light, so that nobody takes it for their own. Its engine and lamps have their own phase.
+      const Friend& other = _state.friends[i];
+      const float phaseSeconds = 0.83F + 0.41F * static_cast<float>(i);
+      const std::uint32_t slice =
+        ShipAnimationSlice(FacingOf(other.headingRadians), _state.elapsedSeconds + phaseSeconds, other.isThrusting);
+      objects.push_back({other.position, other.isPod ? TextureId::EscapePod : TextureId::Wren, slice, FRIEND_COLOR, other.fitted});
     }
     if (_state.outcome != Outcome::Lost)
     {
-      // The full flame flickers, which costs one sprite and keeps the engine alive.
-      const std::int32_t flame = IsBlinkOn(_state.elapsedSeconds, 12.0F) ? 2 : 1;
       const CombatShip& ship = _state.ship;
-      objects.push_back({ship.flight.position, ship.isPod ? TextureId::EscapePod : TextureId::Wren,
-                         FacingSlice(ship.flight.headingRadians, ship.flight.isThrusting ? flame : 0), Tint{}, ship.fitted});
+      const std::uint32_t slice =
+        ShipAnimationSlice(FacingOf(ship.flight.headingRadians), _state.elapsedSeconds, ship.flight.isThrusting, ship.burstSeconds > 0.0F);
+      objects.push_back({ship.flight.position, ship.isPod ? TextureId::EscapePod : TextureId::Wren, slice, Tint{}, ship.fitted});
     }
 
     // What is nearer to the viewer is drawn later.
@@ -727,6 +752,10 @@ namespace Game
       const XMINT2 center = OnScreen(object.position);
       const XMINT2 topLeft{center.x - size.x / 2, center.y - size.y / 2};
       AddPicture(object.texture, object.slice, topLeft, object.tint);
+      if (object.texture == TextureId::Outpost)
+      {
+        AddRadarDish(center, RadarDishSlice(_state.elapsedSeconds, IsRadarPowered(static_cast<OutpostFrame>(object.slice))));
+      }
       for (std::size_t i = 0; i < FIND_COUNT; ++i)
       {
         const auto kind = static_cast<FindKind>(i);
@@ -736,6 +765,13 @@ namespace Game
         }
       }
     }
+  }
+
+  void BattleView::AddRadarDish(const XMINT2& _outpostCenter, std::uint32_t _slice)
+  {
+    const XMINT2& size = PictureSize(TextureId::RadarDish);
+    AddPicture(TextureId::RadarDish, _slice,
+               {_outpostCenter.x + RADAR_ROOF_OFFSET_PIXELS.x - size.x / 2, _outpostCenter.y + RADAR_ROOF_OFFSET_PIXELS.y - size.y / 2});
   }
 
   void BattleView::AddQuad(const std::array<XMINT2, 4>& _corners, Tint _fill, Tint _edge)
@@ -955,11 +991,14 @@ namespace Game
     {
       return;
     }
+    // The first one is a Raider and no more. That there are kinds of them comes with the second.
+    const bool isNamed = !HasSalvage(_state.scenario) || StepOf(_state.story) >= StoryStep::Open;
+    const std::string_view name = isNamed ? std::string_view(TextOf(contact.kind).name) : TextOf(TextId::EveningRaiderName);
     const bool isSeen = contact.state == ContactState::Seen;
     const Tint tint = isSeen ? ENEMY_COLOR : WARM_COLOR;
     const XMINT2 place = OnScreen(contact.position);
 
-    if (!AddEdgeArrow(contact.position, TextOf(contact.kind).name, tint))
+    if (!AddEdgeArrow(contact.position, name, tint))
     {
       return;
     }
@@ -988,7 +1027,7 @@ namespace Game
     }
     else
     {
-      AddText(Small(), TextOf(contact.kind).name, {place.x - HALF, top - 7}, TEXT_COLOR);
+      AddText(Small(), name, {place.x - HALF, top - 7}, TEXT_COLOR);
     }
     // Its level beside the hull, so that whoever looks for somebody to fight sees it without selecting them.
     AddTextRight(Small(), std::format("{}", contact.level), {place.x - HALF - 2, top - 1}, QUEST_COLOR);

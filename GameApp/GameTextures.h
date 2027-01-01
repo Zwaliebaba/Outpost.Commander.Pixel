@@ -16,9 +16,15 @@ namespace Game
 {
 
   inline constexpr std::int32_t FACING_COUNT = 16; // Of every ship.
-  inline constexpr std::int32_t FLAME_COUNT = 3;   // Of the Wren: engines off, a small flame and a full one.
+  inline constexpr std::int32_t FLAME_COUNT = 3;   // Engines off, a small flame and a full one.
+  inline constexpr std::uint32_t SHIP_SLICE_COUNT =
+    2U * static_cast<std::uint32_t>(FLAME_COUNT * FACING_COUNT); // With the secondary lamp off or on.
 
   inline constexpr std::uint32_t ROCK_ROTATION_FRAME_COUNT = 32; // For each shape, one full turn around its axis.
+  inline constexpr std::uint32_t RADAR_DISH_FRAME_COUNT = 24;
+  inline constexpr std::uint32_t WRECK_DEBRIS_FRAME_COUNT = 8;
+  inline constexpr std::uint32_t SHIP_WRECK_DEBRIS_FRAME_COUNT = 4;
+  inline constexpr std::uint32_t WRECK_SPARK_COUNT = 2; // The same debris angles, with sparks absent or present.
 
   /// The slices of Outpost.dds, in the order of its frame collections. Red lamps signal emergency power; yellow ones signal full power.
   enum class OutpostFrame : std::uint32_t
@@ -35,6 +41,17 @@ namespace Game
     EmergencyHangar
   };
   inline constexpr std::uint32_t OUTPOST_FRAME_COUNT = 10;
+
+  /// The buoy's three states, followed by two extra pictures of its active signal.
+  enum class BeaconFrame : std::uint32_t
+  {
+    Offline,
+    Active,
+    Damaged,
+    ActiveDark,
+    ActivePulse
+  };
+  inline constexpr std::uint32_t BEACON_FRAME_COUNT = 5;
 
   /// Each is one DDS file of the same name in Assets/Textures. Tools/RenderSprites.py makes the objects, Tools/BakeSprites.py the rest.
   enum class TextureId : std::uint8_t
@@ -62,10 +79,11 @@ namespace Game
     MvpUi,
     CrewPortraits,
     MvpEffects,
-    Rooms,       // Of the station. Tools/BakeRooms.py makes them, and the next.
-    FirstEvening // As large as the screen: the forty beds, and the room of Commander Halden.
+    Rooms,        // Of the station. Tools/BakeRooms.py makes them, and the next.
+    FirstEvening, // As large as the screen: the forty beds, and the room of Commander Halden.
+    RadarDish
   };
-  inline constexpr std::size_t TEXTURE_COUNT = 25;
+  inline constexpr std::size_t TEXTURE_COUNT = 26;
 
   /// The on-disk contract of one game texture (ADR-008).
   struct TextureDescription
@@ -83,6 +101,17 @@ namespace Game
   }
 
   [[nodiscard]] const TextureDescription& DescribeTexture(TextureId _texture) noexcept;
+
+  /// A ship has the same facing in every engine and navigation lamp state. The primary lamps are always illuminated.
+  [[nodiscard]] std::uint32_t ShipAnimationSlice(std::uint32_t _facing, float _elapsedSeconds, bool _isThrusting,
+                                                 bool _isBoosting = false) noexcept;
+  [[nodiscard]] OutpostFrame OutpostMastFrame(float _elapsedSeconds, bool _isSupplied = false) noexcept;
+  [[nodiscard]] std::uint32_t RadarDishSlice(float _elapsedSeconds, bool _isPowered) noexcept;
+  [[nodiscard]] BeaconFrame ActiveBeaconFrame(float _elapsedSeconds) noexcept;
+  /// The shipwreck hull keeps its facing. Loose fragments revolve in place and the exposed machinery occasionally sparks.
+  [[nodiscard]] std::uint32_t WreckAnimationSlice(TextureId _texture, std::uint32_t _facing, float _elapsedSeconds) noexcept;
+  /// The art inspector plays an object's animation while keeping its selected facing or story state.
+  [[nodiscard]] std::uint32_t PreviewAnimationSlice(TextureId _texture, std::uint32_t _slice, float _elapsedSeconds) noexcept;
 
   /// Everything the renderer needs, with the textures in the order of TextureId.
   struct GameTextures

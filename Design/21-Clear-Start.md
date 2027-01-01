@@ -1,6 +1,6 @@
 # A clear start
 
-Status: 1 January 2027. **Decided:** the start goes step by step. **Built,** and how it works is our choice until Stefan has played it. How the station works after the first evening is in [11-Station.md](11-Station.md), and how the steps are made in [ADR-023](ADR/ADR-023-story-steps.md). Spoilers for question 1.
+Status: 1 January 2027. **Replaced by the [simple start](22-Simple-Start.md)** after Stefan had played it. This stays as the review of the first two versions, because the rules that it found still hold. Spoilers for question 1.
 
 Stefan played the start and found the story messy: it is not easy to understand what happens, and it should go more step by step. This document looked at that start as somebody who knows nothing of the story, and describes the one that replaced it.
 

@@ -275,6 +275,10 @@
       <Link>Assets\Textures\FirstEvening.dds</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <Content Include="Assets\Textures\RadarDish.dds">
+      <Link>Assets\Textures\RadarDish.dds</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <Content Include="Assets\Textures\MvpEffects.dds">
       <Link>Assets\Textures\MvpEffects.dds</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

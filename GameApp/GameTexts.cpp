@@ -271,6 +271,7 @@ namespace Game
       "evening.coming",
       "evening.wait",
       "evening.raider",
+      "evening.raiderName",
       "evening.attack",
       "evening.keepNose",
       "evening.gone",

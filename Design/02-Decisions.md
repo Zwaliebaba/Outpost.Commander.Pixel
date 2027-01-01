@@ -94,8 +94,9 @@ The whole plot is in [10-Story.md](10-Story.md). **These rows give it away.**
 | **The Raider attack is always stopped.** Then you decide who gets the devices, which changes the closing scenes | Rejected: one fixed ending; a war you can lose | 30 |
 | **The last battle is built at your station first.** The Raiders' yard and Earth's door stay in the design for later | | 31 |
 | **The station needs a breaker** from a wreck before its lamps come on | Stefan's idea. How it works is ours | 1 Jan |
-| **The start goes step by step.** Seven steps, with one new thing in each. The finds stay fastened until the lamps are on. Once per story | After playing: "the story is a bit messy", and "we need to take it more step by step". Proposed by Claude. Rejected: only explaining it better, and locking nothing. How it works is in [21](21-Clear-Start.md) | 1 Jan |
-| **The third Raider leaves the caller,** and the choice between Suri and Renn comes with it. The first two leave only parts | After playing: "That is too early in the game, right?" Rejected: giving it to Suri without a choice; keeping it with the first Raider and explaining it better | 1 Jan |
+| **The start goes step by step.** *Replaced by the simple start, the same day* | After playing: "the story is a bit messy". Rejected: only explaining it better, and locking nothing. What was learned is in [21](21-Clear-Start.md) | 1 Jan |
+| **The start is eight screens:** one question, one person who talks, one action at a time. The finds come right after it, and the other people, parts and errands later | After playing the steps: "There are too much topics running in parallel", "Keep it simple with not too many people you can talk to". How it works is in [22](22-Simple-Start.md) | 1 Jan |
+| **The caller is out of the start, and comes later** | "We need to remove the phone, that comes later." Tried before, the same day: the first Raider leaves it, and then the third | 1 Jan |
 | **Fuel for the station comes later,** in question 2: once, from ice, and it starts the workshop. *Not built* | Proposed by Claude. Rejected: mining and making fuel before the first evening can go on, because nobody has learned to fight by then | 1 Jan |
 | **Part 1 is being built** | That it begins with the first evening is ours, because everything after it needs the station, the people and the words | 31 |
 
@@ -106,6 +107,7 @@ The whole plot is in [10-Story.md](10-Story.md). **These rows give it away.**
 | **Open space.** The [in-flight picture](Images/study-space-flight.png) is the reference: black space, stars, at most a faint grid near the ship | Rejected: the game above a planet's rings; a mix of both; a full-screen grid; lines around stations or shade | 30 |
 | **No shadows on a ground plane.** Shade falls only on ships and objects | With a ground shadow it no longer looks like space | 30 |
 | **Light and shade are only for the looks** | Rejected: a rule of play | 30 |
+| **Ambient object animation.** Powered radar dishes, distress pulses, sparks and rotating loose debris, navigation lamps and changing exhaust | Stefan requested the P1 animations. These visuals follow power and motion while the existing scanner, heat and combat rules carry gameplay | 1 Jan |
 | **Sprites are rendered from 3D models,** then touched up | Shadows and facings come from one model. Rejected: everything by hand; an artist or bought assets | 30 |
 | **The interface in flight** follows its [reference picture](Images/study-interface-flight.png) | Rejected: less in flight | 30 |
 | **One size, 640×360, with two alphabets:** the small one for lists, values and item descriptions, the large one for story, crew talk and warnings | Rejected: a finer layer for the interface; large letters only; a larger picture for everything | 31 |

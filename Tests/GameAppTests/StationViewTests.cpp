@@ -1,5 +1,6 @@
 #include "pch.h"
 
+#include "FirstEvening.h"
 #include "GameTextures.h"
 #include "StationView.h"
 #include "StoryRecord.h"
@@ -29,10 +30,22 @@ namespace GameAppTests
     {
       Story story;
       story.power = Power::Full;
-      story.raiderCount = RAIDERS_BEFORE_CALLER;
+      story.hasReadLog = true;
+      story.raiderCount = MOST_RAIDERS;
       story.caller = CallerState::Aboard;
       story.words = static_cast<std::uint8_t>(~(1U << static_cast<unsigned>(Word::FirstLine)));
       story.Ask(Person::Marrow, Word::Coils);
+      return story;
+    }
+
+    /// The first evening is over, and nobody has found a caller yet.
+    Story StoryAfterTheEvening()
+    {
+      Story story;
+      story.power = Power::Full;
+      story.Learn(Word::MadeBeds);
+      story.raiderCount = 1;
+      story.hasReadLog = true;
       return story;
     }
 
@@ -82,20 +95,14 @@ namespace GameAppTests
               fits(spoken.text, spoken.speaker.has_value() ? BESIDE_A_PORTRAIT : WHOLE_WIDTH);
             }
           };
-          sceneFits(RepairScene());
-          sceneFits(ConclusionScene());
           sceneFits(UnloadedScene());
           sceneFits(GivingScene(Person::Suri));
           sceneFits(GivingScene(Person::Renn));
-          for (std::size_t step = 0; step <= static_cast<std::size_t>(StoryStep::Open); ++step)
+          for (std::size_t step = 0; step <= static_cast<std::size_t>(StoryStep::WithCaller); ++step)
           {
             sceneFits(SceneOf(static_cast<StoryStep>(step)));
           }
-          Story withoutBreaker;
-          withoutBreaker.power = Power::Emergency;
-          Story withBreaker;
-          withBreaker.power = Power::BreakerAboard;
-          for (const Story& story : {Story{}, withoutBreaker, withBreaker, FullStory()})
+          for (const Story& story : {Story{}, FullStory()})
           {
             for (std::size_t room = 0; room < ROOM_COUNT; ++room)
             {
@@ -151,7 +158,8 @@ namespace GameAppTests
       StationView view(textures);
       BattleSnapshot state;
       state.isDocked = true;
-      state.story.power = Power::Full;
+      state.story = FullStory();
+      state.story.caller = CallerState::WithSuri;
       Assert::IsTrue(view.Step(state, {0, 0}, true).action == StoryAction::None);
       Assert::IsFalse(view.Text().empty());
       const auto click = [&](const ScreenArea& _area) { return view.Step(state, _area.Middle(), true); };
@@ -207,75 +215,66 @@ namespace GameAppTests
     TEST_METHOD(EachStepShowsOnlyWhatCanBeUsed)
     {
       Story story;
-      const auto shownRooms = [&]
-      {
-        std::size_t count = 0;
-        for (std::size_t i = 0; i < ROOM_COUNT; ++i)
-        {
-          count += StationView::IsShown(static_cast<Room>(i), story) ? 1 : 0;
-        }
-        return count;
-      };
-      for (const Power power : {Power::Dark, Power::Emergency, Power::BreakerAboard})
+      for (const Power power : {Power::Dark, Power::Emergency, Power::BreakerAboard, Power::Full})
       {
         story.power = power;
-        Assert::IsTrue(shownRooms() == 0 && !StationView::AreCrewShown(story) && !StationView::CanFit(story));
+        Assert::IsTrue(StationView::IsScene(story) && !StationView::IsCrewShown(story) && !StationView::CanFit(story));
       }
-      story.power = Power::Full;
-      Assert::IsTrue(shownRooms() == 2 && !StationView::AreCrewShown(story));
-      story.Learn(Word::Fire);
-      Assert::IsTrue(StationView::AreCrewShown(story) && !StationView::CanFit(story));
-      for (std::size_t i = 0; i < THING_COUNT; ++i)
-      {
-        story.Learn(static_cast<Word>(i));
-      }
-      Assert::IsTrue(shownRooms() == ROOM_COUNT && StationView::CanFit(story));
-      story.raiderCount = 1; // What the next Raider needs is on the ship.
-      Assert::IsTrue(StationView::CanFit(story));
+      story = StoryAfterTheEvening();
+      Assert::IsTrue(!StationView::IsScene(story) && !StationView::IsCrewShown(story) && StationView::CanFit(story));
       story.caller = CallerState::Aboard;
-      Assert::IsFalse(StationView::CanFit(story));
+      Assert::IsTrue(StationView::IsCrewShown(story) && !StationView::CanFit(story));
       story.caller = CallerState::WithRenn;
-      Assert::IsTrue(StationView::CanFit(story));
+      Assert::IsTrue(StationView::IsCrewShown(story) && StationView::CanFit(story));
     }
 
-    TEST_METHOD(AClickWhileSomebodySpeaksOnlyGoesOn)
+    TEST_METHOD(OnTheFirstEveningEveryClickGoesOn)
+    {
+      const GameTextures textures = LoadTextures();
+      StationView view(textures);
+      BattleSnapshot state;
+      const auto click = [&]
+      {
+        Assert::IsFalse(view.Build(state, {320, 180}).empty());
+        return view.Step(state, {320, 180}, true).action;
+      };
+      state.isDocked = true;
+      state.story.power = Power::Full;
+      Assert::IsTrue(click() == StoryAction::None); // The click that came in with the ship.
+      Assert::IsTrue(click() == StoryAction::GoOn);
+      state.isDocked = false;
+      static_cast<void>(click());
+      state.isDocked = true;
+      state.story.Learn(Word::MadeBeds);
+      state.story.raiderCount = 1;
+      for (std::size_t page = 0; page < LOG_PAGE_COUNT; ++page)
+      {
+        Assert::IsTrue(click() == StoryAction::None); // Coming in, and then each page but the last.
+      }
+      Assert::IsTrue(click() == StoryAction::GoOn);
+    }
+
+    TEST_METHOD(AfterTheFirstEveningThereIsOnlyTheShipToFit)
     {
       const GameTextures textures = LoadTextures();
       StationView view(textures);
       BattleSnapshot state;
       state.isDocked = true;
-      state.story.power = Power::BreakerAboard;
+      state.story = StoryAfterTheEvening();
+      state.finds[0].state = FindState::Stored;
       const auto click = [&](const ScreenArea& _area) { return view.Step(state, _area.Middle(), true).action; };
-      static_cast<void>(click(StationView::AreaOfSwitchboard())); // The click that came in with the ship.
-      Assert::IsTrue(click(StationView::AreaOfSwitchboard()) == StoryAction::Repair && view.HasMoreToSay());
-      state.story.power = Power::Full;
-      Assert::IsTrue(click(StationView::AreaOfThing(Word::Fire)) == StoryAction::None && !view.HasMoreToSay());
-      for (std::size_t i = 0; i < THING_COUNT; ++i)
+      static_cast<void>(click(StationView::AreaOfFitting()));
+      Assert::IsTrue(view.Text() == SceneOf(StoryStep::Open).front().text && view.HasMoreToSay());
+      static_cast<void>(click(StationView::AreaOfFitting())); // Somebody speaks, so that only goes on.
+      Assert::IsTrue(view.Text() == UnloadedScene().front().text && !view.WantsFitting());
+      for (const ScreenArea& nothing : {StationView::AreaOf(Room::Quarters), StationView::AreaOf(Person::Suri),
+                                        StationView::AreaOfThing(Word::Fire), StationView::AreaOf(Word::MadeBeds, state.story)})
       {
-        const auto thing = static_cast<Word>(i);
-        Assert::IsFalse(view.HasMoreToSay());
-        static_cast<void>(click(StationView::AreaOf(RoomOf(thing))));
-        Assert::IsTrue(click(StationView::AreaOfThing(thing)) == StoryAction::Look);
-        state.story.Learn(thing);
+        Assert::IsTrue(click(nothing) == StoryAction::None && view.Text() == UnloadedScene().front().text);
+        Assert::IsTrue(view.ShownRoom() == Room::Hangar);
       }
-      static_cast<void>(click(StationView::AreaOfFitting())); // Marrow has an answer to the question about the switch.
-      Assert::IsTrue(view.Text() == ClueOf(Word::LightSwitch).back().text);
-      // After the last one the crew says what it makes of it, and then what comes next.
-      for (const Spoken& spoken : ConclusionScene())
-      {
-        Assert::IsTrue(view.HasMoreToSay());
-        static_cast<void>(click(StationView::AreaOfFitting()));
-        Assert::IsTrue(view.Text() == spoken.text && !view.WantsFitting());
-        Assert::IsFalse(view.Build(state, {320, 180}).empty());
-      }
-      static_cast<void>(click(StationView::AreaOfFitting()));
-      Assert::IsTrue(view.Text() == SceneOf(StoryStep::FirstRaider).front().text && !view.HasMoreToSay());
-      // Coming back, the same thing is said once more.
-      state.isDocked = false;
-      static_cast<void>(click(StationView::AreaOfFitting()));
-      state.isDocked = true;
-      static_cast<void>(click(StationView::AreaOfFitting()));
-      Assert::IsTrue(view.Text() == SceneOf(StoryStep::FirstRaider).front().text);
+      Assert::IsTrue(click(StationView::AreaOfFitting()) == StoryAction::None && view.WantsFitting());
+      Assert::IsFalse(view.Build(state, {320, 180}).empty());
     }
 
     TEST_METHOD(TheStationAlwaysSaysWhatComesNext)
@@ -289,33 +288,12 @@ namespace GameAppTests
         const std::string goal = StationGoal(state);
         Assert::IsTrue(goal.contains(_part) && TextWidth(large, goal) <= BEHIND_THE_LABEL, std::wstring(goal.begin(), goal.end()).c_str());
       };
-      state.story.power = Power::Emergency;
-      says("fetch its breaker");
-      state.story.power = Power::BreakerAboard;
-      says("switchboard");
-      state.story.power = Power::Full;
-      says("0 of 4");
-      state.story.Learn(Word::Fire);
-      says("1 of 4");
-      for (std::size_t i = 0; i < THING_COUNT; ++i)
-      {
-        state.story.Learn(static_cast<Word>(i));
-      }
-      says("from the wreck");
-      state.finds[0].state = FindState::Stored; // Somebody who got away with it, and the Raider waits.
-      state.contacts[0].state = ContactState::Seen;
-      says("Destroy the Raider");
-      state.contacts[0].state = ContactState::Unknown;
-      state.story.raiderCount = 1;
+      state.story = StoryAfterTheEvening();
+      says("bring home");
+      state.finds[0].state = FindState::Stored;
       says("Press H");
       state.finds[0].state = FindState::Fitted;
-      says("1 of 3");
-      Assert::IsTrue(SceneOf(state.story).front().text != SceneOf(StoryStep::FirstRaider).front().text);
-      const std::string_view afterFirst = SceneOf(state.story).front().text;
-      state.story.raiderCount = 2;
-      Assert::IsTrue(SceneOf(state.story).front().text != afterFirst);
-      says("2 of 3");
-      state.finds[0].state = FindState::Unknown;
+      says("bring home");
       state.story.caller = CallerState::Aboard;
       says("Give the caller");
       state.story.caller = CallerState::WithSuri;
@@ -332,37 +310,14 @@ namespace GameAppTests
       says("bring home");
     }
 
-    TEST_METHOD(WithoutTheBreakerOnlyTheHangarHasLight)
-    {
-      const GameTextures textures = LoadTextures();
-      StationView view(textures);
-      BattleSnapshot state;
-      state.isDocked = true;
-      const auto click = [&](const ScreenArea& _area) { return view.Step(state, _area.Middle(), true).action; };
-      const ScreenArea board = StationView::AreaOfSwitchboard();
-      for (const Power power : {Power::Emergency, Power::BreakerAboard, Power::Full})
-      {
-        state.story.power = power;
-        static_cast<void>(click(StationView::AreaOf(Room::Quarters)));
-        const bool isLit = power == Power::Full;
-        Assert::IsTrue(click(StationView::AreaOfThing(Word::MadeBeds)) == (isLit ? StoryAction::Look : StoryAction::None));
-        static_cast<void>(click(StationView::AreaOf(Room::Hangar))); // Without light nobody has left it.
-        Assert::IsTrue(click(StationView::AreaOfThing(Word::Fire)) == (isLit ? StoryAction::Look : StoryAction::None));
-        const bool canRepair = power == Power::BreakerAboard;
-        Assert::IsTrue(click(board) == (canRepair ? StoryAction::Repair : StoryAction::None));
-        Assert::IsTrue((view.Text() == RepairScene().front().text) == canRepair);
-        static_cast<void>(click(StationView::AreaOfFitting())); // Ines goes on with what she says.
-        Assert::IsFalse(view.Build(state, {320, 180}).empty());
-      }
-    }
-
     TEST_METHOD(WhoeverWantsPartsCanBeGivenThem)
     {
       const GameTextures textures = LoadTextures();
       StationView view(textures);
       BattleSnapshot state;
       state.isDocked = true;
-      state.story.power = Power::Full;
+      state.story = StoryAfterTheEvening();
+      state.story.caller = CallerState::WithSuri;
       state.story.Learn(Word::Coils);
       state.storedParts = {{2, 0, 0}};
       const auto click = [&](const ScreenArea& _area) { return view.Step(state, _area.Middle(), true); };
@@ -406,7 +361,7 @@ namespace GameAppTests
         Assert::IsTrue(story.has_value());
         return story->raiderCount;
       };
-      Assert::IsTrue(countOf(2, 31) == RAIDERS_BEFORE_CALLER && countOf(0, 15) == 0);
+      Assert::IsTrue(countOf(2, 31) == MOST_RAIDERS && countOf(0, 15) == 0);
     }
 
     TEST_METHOD(AStoryFromBeforeTheBreakerKeepsItsLight)
@@ -445,40 +400,85 @@ namespace GameAppTests
       Assert::IsFalse(ReadStoryText(WriteStoryText(story)).has_value());
     }
 
+    TEST_METHOD(TheBoxAlwaysSaysTheOneThingToDo)
+    {
+      BattleSnapshot state;
+      state.outcome = Outcome::Fighting;
+      const auto asks = [&](std::string_view _action, std::string_view _arrow)
+      {
+        const EveningText text = EveningOutside(state, false, {});
+        Assert::IsTrue(IsLedByTheHand(state) && !text.line.empty() && text.action.contains(_action),
+                       std::wstring(text.action.begin(), text.action.end()).c_str());
+        const std::optional<EveningGoal> goal = EveningGoalOf(state);
+        Assert::IsTrue((goal.has_value() ? goal->name : std::string_view{}) == _arrow);
+      };
+      state.ship.flight.position = {330.0F, 330.0F};
+      asks("W: fly", "Outpost");
+      Assert::IsFalse(EveningOutside(state, false, {}).face.has_value()); // An order from far away.
+      state.ship.flight.position = {100.0F, 100.0F};
+      asks("Let go of W", "Outpost");
+      Assert::IsTrue(EveningOutside(state, false, {}).face == Person::Ines);
+      state.ship.flight.position = DOCK_PLACE;
+      asks("Hold F: start the generator", "Outpost");
+      state.story.power = Power::Emergency;
+      asks("to the wreck", "Wreck");
+      state.ship.flight.position = {BREAKER_PLACE.x + 100.0F, BREAKER_PLACE.y};
+      asks("Stop beside it", "Breaker");
+      state.ship.flight.position = BREAKER_PLACE;
+      asks("Hold F: take the breaker", "Breaker");
+      state.story.power = Power::BreakerAboard;
+      asks("home", "Outpost");
+      state.ship.flight.position = DOCK_PLACE;
+      asks("Hold F: put the breaker in", "Outpost");
+      state.story.power = Power::Full;
+      asks("Hold F: go inside", "Outpost");
+      state.story.Learn(Word::MadeBeds);
+      asks("Stay", "");
+      state.contacts[0].state = ContactState::Seen;
+      asks("1: attack it", "");
+      Assert::IsTrue(EveningOutside(state, true, {}).action.contains("nose"));
+      Assert::IsTrue(EveningOutside(state, true, "A: turn left to it").action == "A: turn left to it");
+      state.contacts[0].state = ContactState::Destroyed;
+      state.story.raiderCount = 1;
+      asks("Hold F: go inside", "Outpost");
+      state.story.hasReadLog = true;
+      asks("to the wreck", "Wreck");
+      state.ship.flight.position = WRECK_PLACE;
+      Assert::IsFalse(IsLedByTheHand(state)); // From here the commander decides.
+      state.ship.flight.position = DOCK_PLACE;
+      state.finds[0].state = FindState::Stored;
+      Assert::IsFalse(IsLedByTheHand(state));
+      state.story = {};
+      state.scenario = Scenario::FightOnly;
+      Assert::IsFalse(IsLedByTheHand(state));
+    }
+
+    TEST_METHOD(WhatIsInTheBoxFits)
+    {
+      const GameTextures textures = LoadTextures();
+      const Alphabet large = MeasureAlphabet(textures.images[0], LARGE_GLYPHS, 3);
+      InEveryLanguage(
+        [&]
+        {
+          for (auto id = static_cast<std::size_t>(TextId::EveningOrder); id <= static_cast<std::size_t>(TextId::EveningNext); ++id)
+          {
+            constexpr std::size_t MOST_LINES = 2;
+            const std::string_view text = TextOf(static_cast<TextId>(id));
+            Assert::IsTrue(CanWrite(large, text) && WrapText(large, text, EVENING_TEXT_WIDTH).size() <= MOST_LINES,
+                           std::wstring(text.begin(), text.end()).c_str());
+          }
+        });
+    }
+
     TEST_METHOD(TheTaskFollowsTheStory)
     {
       BattleSnapshot state;
       state.outcome = Outcome::Fighting;
-      Assert::IsTrue(StoryPrompt(state).contains("generator"));
-      state.ship.flight.position = {330.0F, 330.0F};
-      Assert::IsTrue(StoryQuest(state) == "Fly to the outpost" && StoryPrompt(state).empty());
-      state.ship.flight.position = DOCK_PLACE;
-      Assert::IsTrue(StoryQuest(state) == "Start the generator");
-      state.story.power = Power::Emergency;
-      Assert::IsTrue(StoryQuest(state).contains("Find the wreck") && StoryPrompt(state).contains("inside"));
-      state.ship.flight.position = BREAKER_PLACE;
-      Assert::IsTrue(StoryPrompt(state).contains("breaker") && StoryCallout(state).contains("breaker"));
-      state.story.power = Power::BreakerAboard;
-      Assert::IsTrue(StoryQuest(state).contains("home") && StoryPrompt(state).empty());
-      state.ship.flight.position = {};
-      state.story.power = Power::Full;
-      Assert::IsTrue(StoryQuest(state).contains("Look around the station  0 of 4") && StoryPrompt(state).contains("inside"));
-      for (std::size_t i = 0; i < THING_COUNT; ++i)
-      {
-        state.story.Learn(static_cast<Word>(i));
-      }
-      Assert::IsTrue(StoryQuest(state) == "Fetch something from the wreck");
+      state.story = StoryAfterTheEvening();
+      Assert::IsTrue(StoryQuest(state).empty() && StoryPrompt(state).contains("inside")); // What to fetch is for the finds to say.
       state.contacts[0].state = ContactState::Seen;
       Assert::IsTrue(StoryQuest(state) == "Fight it off, or get home");
       state.contacts[0].state = ContactState::Destroyed;
-      state.story.raiderCount = 1;
-      state.piles.push_back({.position = {}, .parts = {{2, 0, 0}}});
-      Assert::IsTrue(StoryQuest(state).contains("a Raider comes") && StoryCallout(state).contains("whispered"));
-      state.piles.clear();
-      state.ship.holdCount = 1; // Another one, or home: that is for the finds to say.
-      Assert::IsTrue(StoryQuest(state).empty() && StoryCallout(state).empty());
-      state.ship.holdCount = 0;
-      state.story.raiderCount = RAIDERS_BEFORE_CALLER;
       state.story.caller = CallerState::Floating;
       state.callerPlace = {800.0F, 0.0F};
       Assert::IsTrue(StoryQuest(state).contains("left behind"));
@@ -494,11 +494,7 @@ namespace GameAppTests
     {
       BattleSnapshot state;
       state.outcome = Outcome::Fighting;
-      state.story.power = Power::Full;
-      for (std::size_t i = 0; i < THING_COUNT; ++i)
-      {
-        state.story.Learn(static_cast<Word>(i));
-      }
+      state.story = StoryAfterTheEvening();
       state.story.caller = CallerState::WithSuri;
       state.story.lineCount = 1;
       Assert::IsTrue(StoryQuest(state).contains("Take something") && !ShowsListening(state));

@@ -97,7 +97,7 @@ namespace Game
     static constexpr float RADIUS_UNITS = 13.0F;
     static constexpr float FIRST_HULL = 100.0F; // At level 1, and with nothing learned.
     static constexpr float FIRST_SHIELD = 40.0F;
-    static constexpr float POD_JUMP_SECONDS = 4.0F; // Long enough to see what happened, and too short to become a chore.
+    static constexpr float POD_JUMP_SECONDS = 4.0F;   // Long enough to see what happened, and too short to become a chore.
     static constexpr float SHOT_REACH_UNITS = 460.0F; // Further away nobody sees a shot.
 
     Sector sector; // Where the position below is in.

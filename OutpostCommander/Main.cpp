@@ -285,12 +285,15 @@ namespace
       }
     }
     bool isAnimating = false;
-    float frameAge = 0.0F;
+    float animationSeconds = 0.0F;
     auto previous = std::chrono::steady_clock::now();
     while (window.ProcessMessages())
     {
       const auto now = std::chrono::steady_clock::now();
-      frameAge += std::chrono::duration<float>(now - previous).count();
+      if (isAnimating)
+      {
+        animationSeconds += std::chrono::duration<float>(now - previous).count();
+      }
       previous = now;
       if (window.IsMinimized())
       {
@@ -310,6 +313,7 @@ namespace
       {
         selected = (selected + (window.WasKeyPressed(VK_DOWN) ? 1 : TEXTURE_COUNT - 1)) % TEXTURE_COUNT;
         slice = 0;
+        animationSeconds = 0.0F;
         showLineup = false;
       }
       const auto texture = static_cast<TextureId>(selected);
@@ -318,17 +322,20 @@ namespace
       if (window.WasKeyPressed(VK_LEFT) || window.WasKeyPressed(VK_RIGHT))
       {
         slice = (slice + (window.WasKeyPressed(VK_RIGHT) ? 1 : count - 1)) % count;
+        animationSeconds = 0.0F;
         showLineup = false;
       }
       if (window.WasKeyPressed(VK_SPACE))
       {
+        if (isAnimating)
+        {
+          slice = PreviewAnimationSlice(texture, slice, animationSeconds);
+        }
+        else
+        {
+          animationSeconds = 0.0F;
+        }
         isAnimating = !isAnimating;
-      }
-      constexpr float ANIMATION_STEP_SECONDS = 0.16F;
-      if (isAnimating && !showLineup && frameAge >= ANIMATION_STEP_SECONDS)
-      {
-        slice = (slice + 1) % count;
-        frameAge = 0.0F;
       }
       if (window.WasKeyPressed('L'))
       {
@@ -338,7 +345,9 @@ namespace
       const std::uint32_t slot = graphics.FrameSlot();
       ID3D12GraphicsCommandList* commands = graphics.BeginFrame();
       scene.Begin(commands);
-      const std::span<const Sprite> frame = showLineup ? view.BuildArtLineup(lightsOn) : view.BuildArtPreview(texture, slice, lightsOn);
+      const std::uint32_t picture = isAnimating ? PreviewAnimationSlice(texture, slice, animationSeconds) : slice;
+      const std::span<const Sprite> frame =
+        showLineup ? view.BuildArtLineup(lightsOn) : view.BuildArtPreview(texture, picture, lightsOn, animationSeconds);
       sprites.Draw(commands, slot, frame, view.Lights());
       scene.End(commands);
       presenter.Draw(commands);

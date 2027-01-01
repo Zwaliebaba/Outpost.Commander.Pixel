@@ -8,7 +8,7 @@ The game is for Windows 11, or Windows Server 2022 or newer (decided). Only play
 
 What there is to play now:
 
-1. **The first evening at the station** ([11-Station.md](11-Station.md)): a dark outpost, a broken breaker, four clues and the first Raider, [step by step](21-Clear-Start.md).
+1. **The first evening at the station** ([11-Station.md](11-Station.md)): a dark outpost, a broken breaker, forty made beds and the first Raider, in [eight screens](22-Simple-Start.md).
 2. **The wreck and the way home** ([06-Finds-and-Fitting.md](06-Finds-and-Fitting.md)): six finds, and a Raider for each of the first three that you take.
 3. **The fight** ([03-Flying-and-Fighting.md](03-Flying-and-Fighting.md)), alone or with up to four commanders.
 4. **Levels 1 to 5 and six skills** ([05-Levels-and-Skills.md](05-Levels-and-Skills.md)), which are kept.
@@ -40,8 +40,8 @@ What there is to play now:
 
 | Key | What it does |
 |---|---|
-| Click | Chooses a room, a thing, a person or a word. Gives the caller or parts to somebody. While somebody speaks, it goes on |
-| H | The hangar, where finds are put on the ship. It opens by itself when you bring something home, once the caller has been given away |
+| Click | On the first evening it goes on, and so do W and Esc. Later it chooses a room, a thing, a person or a word. Gives the caller or parts to somebody. While somebody speaks, it goes on |
+| H | The hangar, where finds are put on the ship. It opens by itself when you bring something home |
 | Up, down or click, then Enter or a second click | In the hangar: choose a find, and put it on the ship or take it off |
 | Esc | From the hangar back into the station, and from the station into the ship |
 | W, or arrow up | Straight into the ship. In the hangar, arrow up chooses a find |

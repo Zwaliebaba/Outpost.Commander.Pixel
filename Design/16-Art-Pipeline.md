@@ -66,12 +66,14 @@ The tool does not use Blender's own renderer. It reads the geometry, modifiers i
 |---|---|
 | `Tools/RenderSprites.py` | Every object with a model that the game loads |
 | `Tools/BakeSprites.py` | `Interface.dds`, `Planet.dds` |
-| `Tools/BakeRooms.py` | `Rooms.dds`, the pictures of the station |
+| `Tools/BakeRooms.py` | `Rooms.dds`, the pictures of the station, and `FirstEvening.dds`, the two that fill the screen |
 | `Tools/BakeMvpAtlases.py` | `CrewPortraits.dds`, `MvpUi.dds`, `MvpEffects.dds`, from the PNG files in `Art/` |
 | `Tools/BakeSounds.py` | The placeholder sounds |
 | `Tools/Studies/Draw.py` | The drawn pictures with which the design was worked out. [What each of them draws](../Tools/Studies/README.md) |
 
-**Made and loaded, but not in play:** the Freighter, Scout, escape pod, beacon, access card, the wrecks of the Wren and the Raiders, and the atlases for effects and interface. They wait for what they are for. The cargo crate is in play as the caller. The mine has a model and no DDS.
+The outpost has a separately baked rotating radar dish that follows its full-power state. Farshield's wreck has rotating loose debris and brief sparks, and its distress signal is visible as a pulsing buoy nearby. The Wren and Raiders use six rows for engine and lamp states at each original facing. [Art/MvpAssets.md](../Art/MvpAssets.md) records the animation layouts.
+
+**Made and loaded, but not in play:** the Freighter, Scout, escape pod, access card, recoverable shipwrecks and the atlases for effects and interface. Their animated hulls and wrecks can be inspected with `--art-preview`. The cargo crate is in play as the caller. The mine has a model and no DDS.
 
 ## Light in the game
 
