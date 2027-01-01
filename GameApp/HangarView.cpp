@@ -4,8 +4,8 @@
 
 #include "Abilities.h"
 #include "Controls.h"
+#include "GameTexts.h"
 #include "GameTextures.h"
-#include "SalvageTexts.h"
 
 #include <format>
 #include <string>
@@ -94,13 +94,6 @@ namespace Game
         index = (index + _step) % FIND_COUNT;
       } while (!IsOwned(_state, static_cast<FindKind>(index)) && index != static_cast<std::size_t>(_from));
       return static_cast<FindKind>(index);
-    }
-
-    std::string Capitalized(std::string_view _text)
-    {
-      std::string text(_text);
-      text.front() = static_cast<char>(std::toupper(static_cast<unsigned char>(text.front())));
-      return text;
     }
 
     /// The ship as it would be after the change.
@@ -195,9 +188,10 @@ namespace Game
       _canvas.AddBar({0, y}, SCREEN_WIDTH, 1, GRID);
     }
     _canvas.AddBar({0, 0}, SCREEN_WIDTH, BAR_HEIGHT, HEAD_COLOR);
-    _canvas.AddText(_canvas.Large(), "Hangar", {INSET, 6}, QUEST_COLOR);
-    _canvas.AddText(_canvas.Small(), std::format("Wren, level {}", _state.ship.progress.level), {74, 7}, QUIET_TEXT_COLOR);
-    _canvas.AddTextRight(_canvas.Small(), "Esc: the station   W: back into the ship", {SCREEN_WIDTH - INSET, 7}, QUIET_TEXT_COLOR);
+    _canvas.AddText(_canvas.Large(), TextOf(TextId::HangarTitle), {INSET, 6}, QUEST_COLOR);
+    _canvas.AddText(_canvas.Small(), FillText(TextOf(TextId::HangarShip), {{"level", std::to_string(_state.ship.progress.level)}}), {74, 7},
+                    QUIET_TEXT_COLOR);
+    _canvas.AddTextRight(_canvas.Small(), TextOf(TextId::HangarLeave), {SCREEN_WIDTH - INSET, 7}, QUIET_TEXT_COLOR);
     DrawList(_canvas, _state);
     DrawShip(_canvas, _state);
     DrawDetails(_canvas, _state);
@@ -205,11 +199,11 @@ namespace Game
     if (m_selected.has_value())
     {
       const bool isFitted = StateOf(_state, *m_selected) == FindState::Fitted;
-      _canvas.AddText(_canvas.Small(), "Up and down, or click: choose a find", {INSET, FOOT_TOP + 7}, QUIET_TEXT_COLOR);
-      AddButton(_canvas, {.area = AreaOfFitting(), .text = isFitted ? "Take it off" : "Put it on the ship", .tint = QUEST_COLOR},
+      _canvas.AddText(_canvas.Small(), TextOf(TextId::HangarChoose), {INSET, FOOT_TOP + 7}, QUIET_TEXT_COLOR);
+      AddButton(_canvas,
+                {.area = AreaOfFitting(), .text = TextOf(isFitted ? TextId::HangarTakeOff : TextId::HangarPutOn), .tint = QUEST_COLOR},
                 {.fill = FINDS.litFill, .litFill = FINDS.litFill});
-      _canvas.AddTextRight(_canvas.Small(), "Enter does the same. It costs nothing", {SCREEN_WIDTH - INSET, FOOT_TOP + 7},
-                           QUIET_TEXT_COLOR);
+      _canvas.AddTextRight(_canvas.Small(), TextOf(TextId::HangarEnter), {SCREEN_WIDTH - INSET, FOOT_TOP + 7}, QUIET_TEXT_COLOR);
     }
   }
 
@@ -220,16 +214,16 @@ namespace Game
     {
       if (!line.kind.has_value())
       {
-        _canvas.AddText(_canvas.Large(), Capitalized(NameOf(line.place)), {LIST.topLeft.x + INSET, line.area.topLeft.y + 4}, QUEST_COLOR);
+        _canvas.AddText(_canvas.Large(), TextOf(line.place).name, {LIST.topLeft.x + INSET, line.area.topLeft.y + 4}, QUEST_COLOR);
         continue;
       }
       const bool isOwned = IsOwned(_state, *line.kind);
       const bool isFitted = StateOf(_state, *line.kind) == FindState::Fitted;
       const Tint quiet = isOwned ? TEXT_COLOR : MISSING_COLOR;
-      const std::string_view where = isFitted ? "on the ship" : "in storage";
+      const std::string_view where = TextOf(isFitted ? TextId::HangarOnShip : TextId::HangarInStorage);
       AddRow(_canvas, _canvas.Small(),
              {.area = line.area,
-              .text = isOwned ? TextOf(*line.kind).name : "Not found yet",
+              .text = isOwned ? TextOf(*line.kind).name : TextOf(TextId::HangarNotFound),
               .tint = isFitted ? HULL_COLOR : quiet,
               .note = isOwned ? where : std::string_view{},
               .noteTint = isFitted ? HULL_COLOR : QUIET_TEXT_COLOR,
@@ -238,7 +232,7 @@ namespace Game
               .noteInset = 6},
              FINDS);
     }
-    _canvas.AddText(_canvas.Small(), "In storage nothing can be lost.", {LIST.topLeft.x + INSET, LIST.Bottom() - 16}, QUIET_TEXT_COLOR);
+    _canvas.AddText(_canvas.Small(), TextOf(TextId::HangarSafe), {LIST.topLeft.x + INSET, LIST.Bottom() - 16}, QUIET_TEXT_COLOR);
   }
 
   void HangarView::DrawShip(GameCanvas& _canvas, const BattleSnapshot& _state) const
@@ -267,9 +261,9 @@ namespace Game
       const auto place = static_cast<FitPlace>(i);
       const std::optional<FindKind> kind = _state.ship.fitted.At(place);
       const std::int32_t x = SHIP.topLeft.x + MARGIN + i * COLUMN;
-      _canvas.AddText(_canvas.Small(), Capitalized(NameOf(place)), {x, SHIP.topLeft.y + MARGIN}, QUEST_COLOR);
-      _canvas.AddText(_canvas.Small(), kind.has_value() ? TextOf(*kind).name : "Empty", {x, SHIP.topLeft.y + 2 * MARGIN},
-                      kind.has_value() ? TEXT_COLOR : MISSING_COLOR);
+      _canvas.AddText(_canvas.Small(), TextOf(place).name, {x, SHIP.topLeft.y + MARGIN}, QUEST_COLOR);
+      _canvas.AddText(_canvas.Small(), kind.has_value() ? TextOf(*kind).name : TextOf(TextId::HangarEmpty),
+                      {x, SHIP.topLeft.y + 2 * MARGIN}, kind.has_value() ? TEXT_COLOR : MISSING_COLOR);
     }
     DrawNumbers(_canvas, _state);
   }
@@ -278,18 +272,17 @@ namespace Game
   {
     struct Number
     {
-      std::string_view name;
+      TextId name;
       float (*valueOf)(const CombatShip&);
       int digits;
     };
     constexpr std::array<Number, 6> NUMBERS{{
-      {"Hull", [](const CombatShip& _ship) { return _ship.FullHull(); }, 0},
-      {"Shield", [](const CombatShip& _ship) { return _ship.WholeShield(); }, 0},
-      {"Top speed", [](const CombatShip& _ship) { return TuningOf(_ship).maxSpeedUnitsPerSecond; }, 0},
-      {"Turning, degrees a second",
-       [](const CombatShip& _ship) { return DirectX::XMConvertToDegrees(TuningOf(_ship).turnRadiansPerSecond); }, 0},
-      {"Cannon, damage a second", [](const CombatShip& _ship) { return CannonDamage(_ship) / CannonSeconds(_ship); }, 1},
-      {"Cannon reaches", [](const CombatShip& _ship) { return ReachUnits(_ship, Ability::Cannon); }, 0},
+      {TextId::HangarHull, [](const CombatShip& _ship) { return _ship.FullHull(); }, 0},
+      {TextId::HangarShield, [](const CombatShip& _ship) { return _ship.WholeShield(); }, 0},
+      {TextId::HangarSpeed, [](const CombatShip& _ship) { return TuningOf(_ship).maxSpeedUnitsPerSecond; }, 0},
+      {TextId::HangarTurning, [](const CombatShip& _ship) { return DirectX::XMConvertToDegrees(TuningOf(_ship).turnRadiansPerSecond); }, 0},
+      {TextId::HangarDamage, [](const CombatShip& _ship) { return CannonDamage(_ship) / CannonSeconds(_ship); }, 1},
+      {TextId::HangarReach, [](const CombatShip& _ship) { return ReachUnits(_ship, Ability::Cannon); }, 0},
     }};
     constexpr std::int32_t ROW_HEIGHT = 12;
     constexpr std::int32_t NOW_RIGHT = SHIP.Right() - 54;
@@ -299,16 +292,17 @@ namespace Game
     now.isOverheated = false;
     const std::optional<CombatShip> then = m_selected.has_value() ? std::optional{Changed(now, *m_selected)} : std::nullopt;
     std::int32_t y = SHIP.Bottom() - 10 - (static_cast<std::int32_t>(NUMBERS.size()) + 1) * ROW_HEIGHT;
-    _canvas.AddTextRight(_canvas.Small(), "now", {NOW_RIGHT, y}, QUIET_TEXT_COLOR);
+    _canvas.AddTextRight(_canvas.Small(), TextOf(TextId::HangarNow), {NOW_RIGHT, y}, QUIET_TEXT_COLOR);
     if (then.has_value())
     {
-      _canvas.AddTextRight(_canvas.Small(), now.fitted.Has(*m_selected) ? "without" : "with it", {THEN_RIGHT, y}, QUIET_TEXT_COLOR);
+      _canvas.AddTextRight(_canvas.Small(), TextOf(now.fitted.Has(*m_selected) ? TextId::HangarWithout : TextId::HangarWithIt),
+                           {THEN_RIGHT, y}, QUIET_TEXT_COLOR);
     }
     for (const Number& number : NUMBERS)
     {
       y += ROW_HEIGHT;
       const float before = number.valueOf(now);
-      _canvas.AddText(_canvas.Small(), number.name, {SHIP.topLeft.x + 10, y}, QUIET_TEXT_COLOR);
+      _canvas.AddText(_canvas.Small(), TextOf(number.name), {SHIP.topLeft.x + 10, y}, QUIET_TEXT_COLOR);
       _canvas.AddTextRight(_canvas.Small(), std::format("{:.{}f}", before, number.digits), {NOW_RIGHT, y}, TEXT_COLOR);
       if (!then.has_value())
       {
@@ -330,15 +324,14 @@ namespace Game
     std::int32_t y = DETAILS.topLeft.y + INSET;
     if (!m_selected.has_value())
     {
-      _canvas.AddText(_canvas.Large(), "Empty shelves", {LEFT, y}, QUEST_COLOR);
-      AddWrappedText(_canvas, _canvas.Small(), "Whatever you bring home is kept here. Then you choose what goes on the ship.",
-                     {{LEFT, y + 20}, WIDTH, LINE_HEIGHT}, TEXT_COLOR);
+      _canvas.AddText(_canvas.Large(), TextOf(TextId::HangarEmptyShelves), {LEFT, y}, QUEST_COLOR);
+      AddWrappedText(_canvas, _canvas.Small(), TextOf(TextId::HangarKept), {{LEFT, y + 20}, WIDTH, LINE_HEIGHT}, TEXT_COLOR);
       return;
     }
     const FindText& text = TextOf(*m_selected);
     const FitPlace place = FitPlaceOf(*m_selected);
     _canvas.AddText(_canvas.Large(), text.name, {LEFT, y}, QUEST_COLOR);
-    _canvas.AddTextRight(_canvas.Small(), Capitalized(NameOf(place)), {RIGHT, y + 1}, HULL_COLOR);
+    _canvas.AddTextRight(_canvas.Small(), TextOf(place).name, {RIGHT, y + 1}, HULL_COLOR);
     struct Part
     {
       std::string_view head;
@@ -346,8 +339,10 @@ namespace Game
       Tint tint;
     };
     y += 22;
-    for (const Part& part : {Part{"Gives", text.gain, HULL_COLOR}, Part{"Costs", text.cost, HOT_COLOR},
-                             Part{"Good for", text.goodFor, QUIET_TEXT_COLOR}, Part{"Bad for", text.badFor, QUIET_TEXT_COLOR}})
+    for (const Part& part :
+         {Part{TextOf(TextId::HangarGives), text.gain, HULL_COLOR}, Part{TextOf(TextId::HangarCosts), text.cost, HOT_COLOR},
+          Part{TextOf(TextId::HangarGoodFor), text.goodFor, QUIET_TEXT_COLOR},
+          Part{TextOf(TextId::HangarBadFor), text.badFor, QUIET_TEXT_COLOR}})
     {
       _canvas.AddText(_canvas.Small(), part.head, {LEFT, y}, part.tint);
       y = AddWrappedText(_canvas, _canvas.Small(), part.text, {{LEFT, y + LINE_HEIGHT}, WIDTH, LINE_HEIGHT}, TEXT_COLOR) + 7;
@@ -356,7 +351,7 @@ namespace Game
     if (before.has_value() && before != m_selected)
     {
       _canvas.AddBar({LEFT, y}, WIDTH, 1, FRAME_COLOR);
-      _canvas.AddText(_canvas.Small(), "Takes the place of", {LEFT, y + 7}, QUIET_TEXT_COLOR);
+      _canvas.AddText(_canvas.Small(), TextOf(TextId::HangarReplaces), {LEFT, y + 7}, QUIET_TEXT_COLOR);
       _canvas.AddTextRight(_canvas.Small(), TextOf(*before).name, {RIGHT, y + 7}, TEXT_COLOR);
     }
 
@@ -366,7 +361,7 @@ namespace Game
     constexpr std::int32_t WORDS_LEFT = LEFT + FACE + 8;
     _canvas.AddBar({LEFT - 1, FACE_TOP - 1}, FACE + 2, FACE + 2, FRAME_COLOR);
     _canvas.AddPart(TextureId::CrewPortraits, 0, {0, 0, FACE, FACE}, {LEFT, FACE_TOP});
-    _canvas.AddText(_canvas.Large(), "Ines", {WORDS_LEFT, FACE_TOP}, HULL_COLOR);
+    _canvas.AddText(_canvas.Large(), NameOf(Person::Ines), {WORDS_LEFT, FACE_TOP}, HULL_COLOR);
     AddWrappedText(_canvas, _canvas.Small(), text.advice, {{WORDS_LEFT, FACE_TOP + 14}, RIGHT - WORDS_LEFT, LINE_HEIGHT}, TEXT_COLOR);
   }
 

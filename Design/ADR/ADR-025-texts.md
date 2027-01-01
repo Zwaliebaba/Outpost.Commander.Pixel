@@ -19,7 +19,7 @@ Every text was in the code, so a better sentence was a change in C++, and anothe
 
 ## Consequences
 
-- **Moved so far:** skills, abilities, finds, parts, the story and the station. The hangar, the window of the target and the rest of the flight screen still have their texts in the code.
+- **Everything that a player reads is in the file.** The code keeps the log, the boxes that say why the game cannot start, and the viewer for the art, because only developers read those. The reasons why a connection or the sound fails are in English as well.
 - A new text needs a line in `TextId`, its id in `GameTexts.cpp`, and a line in every language. The tests load every file, compare the places and the speakers, and check that the story fits its boxes. A new language file has to be in the project files of the game and of `GameAppTests`.
 - The alphabets have no accents yet ([ADR-010](ADR-010-two-alphabets.md)). Languages need those first.
 - **Conditions do not go into the JSON.** Which text is shown is decided in the code. A file with conditions would be a programming language without a compiler.

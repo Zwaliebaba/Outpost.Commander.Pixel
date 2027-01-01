@@ -22,7 +22,12 @@ namespace Game
   };
   [[nodiscard]] const FindText& TextOf(FindKind _kind) noexcept;
 
-  [[nodiscard]] std::string_view NameOf(FitPlace _place) noexcept;
+  struct FitPlaceText
+  {
+    std::string_view name;
+    std::string_view goesOn; // A find that goes there.
+  };
+  [[nodiscard]] const FitPlaceText& TextOf(FitPlace _place) noexcept;
 
   /// The one line that says what to do next.
   [[nodiscard]] std::string QuestText(const BattleSnapshot& _state);

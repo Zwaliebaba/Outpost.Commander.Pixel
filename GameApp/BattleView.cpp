@@ -3,6 +3,7 @@
 #include "BattleView.h"
 
 #include "AbilityTexts.h"
+#include "GameTexts.h"
 #include "GameTextures.h"
 #include "PartsTexts.h"
 #include "RandomSequence.h"
@@ -156,12 +157,6 @@ namespace Game
       }
     }
 
-    std::string_view NameOf(RaiderKind _kind) noexcept
-    {
-      constexpr std::array<std::string_view, 3> NAMES{"?", "Ram", "Lurker"};
-      return NAMES[static_cast<std::size_t>(_kind)];
-    }
-
     /// The camera as the stars see it. Ours is told from the middle of the sector, and the stars must not jump where the next one begins. Each
     /// layer repeats after the screen times its slowness, and only what is left of that counts.
     XMINT2 StarCamera(const Sector& _sector, const XMINT2& _camera) noexcept
@@ -217,7 +212,7 @@ namespace Game
         const XMVECTOR there = XMVectorSubtract(XMLoadFloat2(&mark.from), ship);
         if (XMVectorGetX(XMVector2Dot(there, DirectionOf(_state.ship.flight.headingRadians))) < 0.0F)
         {
-          return "Suri: Behind us!";
+          return TextOf(TextId::CalloutBehindUs);
         }
       }
       if (const std::string_view callout = VolleyCallout(_state, _targetIndex); !callout.empty())
@@ -226,23 +221,23 @@ namespace Game
       }
       if (!_isAttacking && _state.ship.sinceHurtSeconds < JUST_HIT_SECONDS)
       {
-        return "Suri: We are hit! Press 1 to attack";
+        return TextOf(TextId::CalloutHit);
       }
       if (_state.hearing != Hearing::Listening && IsWatched(_state))
       {
-        return "Suri: It is watching us. Get out of its sight, or strike first";
+        return TextOf(TextId::CalloutWatched);
       }
       if (_state.ship.isOverheated || _state.ship.HeatFraction() > WARN_FROM_HEAT)
       {
-        return "Engine room: Too hot! 4 turns it into shield";
+        return TextOf(TextId::CalloutTooHot);
       }
       if (std::ranges::any_of(_state.contacts, &Contact::isOpen))
       {
-        return "Suri: It is open. Hit it now!";
+        return TextOf(TextId::CalloutOpen);
       }
       if (_state.ship.HullFraction() < LOW_HULL)
       {
-        return "Engine room: The hull will not take much more";
+        return TextOf(TextId::CalloutLowHull);
       }
       const std::string_view callout = StoryCallout(_state);
       return callout.empty() ? SalvageCallout(_state) : callout;
@@ -336,7 +331,7 @@ namespace Game
     if (_state.story.lineCount > m_lineCount && m_lineCount > 0) // The first one is heard in the station.
     {
       constexpr float READ_SECONDS = 6.0F;
-      m_heard = std::format("Suri: I have a line.  {}", RaiderLine(_state.story.lineCount - 1U, RaiderSpeech(_state.story)));
+      m_heard = FillText(TextOf(TextId::CalloutNewLine), {{"line", RaiderLine(_state.story.lineCount - 1U, RaiderSpeech(_state.story))}});
       m_heardSeconds = READ_SECONDS;
     }
     m_lineCount = _state.story.lineCount;
@@ -357,7 +352,7 @@ namespace Game
     m_learnedSeconds -= _frameSeconds;
     if (callout.empty() && m_learnedSeconds > 0.0F)
     {
-      callout = AdviceAgainst(m_learnedKind);
+      callout = TextOf(m_learnedKind).advice;
     }
     // A volley is about a key to press now, so it does not wait for its turn.
     const bool isUrgent = !callout.empty() && callout == VolleyCallout(_state, targetIndex);
@@ -893,7 +888,7 @@ namespace Game
     const Tint tint = isSeen ? ENEMY_COLOR : WARM_COLOR;
     const XMINT2 place = OnScreen(contact.position);
 
-    if (!AddEdgeArrow(contact.position, NameOf(contact.kind), tint))
+    if (!AddEdgeArrow(contact.position, TextOf(contact.kind).name, tint))
     {
       return;
     }
@@ -905,7 +900,7 @@ namespace Game
       {
         AddText(Large(), "?", {place.x - 2, place.y - 4}, tint);
       }
-      const std::string_view text = isTrace ? "Heat" : "Last seen";
+      const std::string_view text = TextOf(isTrace ? TextId::ContactHeat : TextId::ContactLastSeen);
       AddText(Small(), text, {place.x - TextWidth(Small(), text) / 2, place.y + 8}, tint);
       return;
     }
@@ -918,11 +913,11 @@ namespace Game
     const bool showsOpen = contact.isOpen && IsBlinkOn(_state.elapsedSeconds, 5.0F);
     if (showsOpen)
     {
-      AddText(Large(), "Open", {place.x - HALF, top - 9}, QUEST_COLOR);
+      AddText(Large(), TextOf(TextId::ContactOpen), {place.x - HALF, top - 9}, QUEST_COLOR);
     }
     else
     {
-      AddText(Small(), NameOf(contact.kind), {place.x - HALF, top - 7}, TEXT_COLOR);
+      AddText(Small(), TextOf(contact.kind).name, {place.x - HALF, top - 7}, TEXT_COLOR);
     }
     // Its level beside the hull, so that whoever looks for somebody to fight sees it without selecting them.
     AddTextRight(Small(), std::format("{}", contact.level), {place.x - HALF - 2, top - 1}, QUEST_COLOR);
@@ -978,7 +973,8 @@ namespace Game
     AddBar(_place, WholePixel(_contact.noticeFraction * static_cast<float>(WIDTH)), 4, WARM_COLOR);
     if (!_contact.isSeeingYou || IsBlinkOn(_elapsedSeconds, 3.0F))
     {
-      AddText(Small(), _contact.isSeeingYou ? "Watching" : "Unsure", {_place.x, _place.y + 7}, WARM_COLOR);
+      AddText(Small(), TextOf(_contact.isSeeingYou ? TextId::ContactWatching : TextId::ContactUnsure), {_place.x, _place.y + 7},
+              WARM_COLOR);
     }
   }
 
@@ -1079,7 +1075,7 @@ namespace Game
     const XMFLOAT2 wreck = PlaceFromShip(_state, WRECK_PLACE);
     if (_state.story.power == Power::Dark)
     {
-      static_cast<void>(AddEdgeArrow(dock, "Outpost", QUEST_COLOR)); // Suri hears the signal only when there is power.
+      static_cast<void>(AddEdgeArrow(dock, TextOf(TextId::PlaceOutpost), QUEST_COLOR)); // Suri hears the signal only when there is power.
       return;
     }
     const bool needsBreaker = _state.story.power == Power::Emergency;
@@ -1097,7 +1093,7 @@ namespace Game
     };
     if (_state.story.caller == CallerState::Floating)
     {
-      addStoryThing(PlaceFromShip(_state, _state.callerPlace), "Left behind");
+      addStoryThing(PlaceFromShip(_state, _state.callerPlace), TextOf(TextId::PlaceLeftBehind));
     }
     for (const PartPile& pile : _state.piles)
     {
@@ -1116,7 +1112,7 @@ namespace Game
     }
     // Yellow is where the task is. The rest stays quiet, but it is always there to go back to.
     const bool isLoaded = (_state.ship.holdCount > 0 && !needsBreaker) || isStoryAtHome;
-    static_cast<void>(AddEdgeArrow(dock, "Home", isLoaded ? QUEST_COLOR : QUIET_TEXT_COLOR));
+    static_cast<void>(AddEdgeArrow(dock, TextOf(TextId::PlaceHome), isLoaded ? QUEST_COLOR : QUIET_TEXT_COLOR));
     const Tint tint = isLoaded || isStoryOutside ? QUIET_TEXT_COLOR : QUEST_COLOR;
     // From far away one arrow for all that is still in the wreck, and from nearby one for each.
     constexpr float NEAR_UNITS = 230.0F;
@@ -1127,7 +1123,7 @@ namespace Game
     constexpr std::int32_t BELOW = 22;
     if (needsBreaker)
     {
-      addStoryThing(PlaceFromShip(_state, BREAKER_PLACE), isNear ? "Breaker" : "Wreck");
+      addStoryThing(PlaceFromShip(_state, BREAKER_PLACE), TextOf(isNear ? TextId::PlaceBreaker : TextId::PlaceWreck));
     }
     bool isWreckNamed = needsBreaker; // One arrow to the same place is enough.
     for (std::size_t i = 0; i < FIND_COUNT; ++i)
@@ -1139,7 +1135,7 @@ namespace Game
       {
         if (!isWreckNamed)
         {
-          static_cast<void>(AddEdgeArrow(wreck, isKnown ? "Wreck" : "Signal", tint));
+          static_cast<void>(AddEdgeArrow(wreck, TextOf(isKnown ? TextId::PlaceWreck : TextId::PlaceSignal), tint));
           isWreckNamed = true;
         }
         continue;
@@ -1167,14 +1163,14 @@ namespace Game
     {
       return;
     }
-    m_lockerLines.push_back({"Locker", QUEST_COLOR});
-    m_lockerLines.push_back(_state.locker.IsEmpty() ? LockerLine{"Empty", QUIET_TEXT_COLOR}
+    m_lockerLines.push_back({std::string(TextOf(TextId::LockerTitle)), QUEST_COLOR});
+    m_lockerLines.push_back(_state.locker.IsEmpty() ? LockerLine{std::string(TextOf(TextId::LockerEmpty)), QUIET_TEXT_COLOR}
                                                     : LockerLine{TextOf(_state.locker), TEXT_COLOR});
     if (m_showsLocker)
     {
       if (!_state.storedParts.IsEmpty())
       {
-        m_lockerLines.push_back({"At home", QUIET_TEXT_COLOR});
+        m_lockerLines.push_back({std::string(TextOf(TextId::LockerAtHome)), QUIET_TEXT_COLOR});
         m_lockerLines.push_back({TextOf(_state.storedParts), TEXT_COLOR});
       }
       for (std::size_t i = 0; i < PERSON_COUNT; ++i)
@@ -1182,7 +1178,7 @@ namespace Game
         const auto person = static_cast<Person>(i);
         if (const Parts wanted = WantOf(_state.story, person); !wanted.IsEmpty())
         {
-          m_lockerLines.push_back({std::format("{} wants", NameOf(person)), QUIET_TEXT_COLOR});
+          m_lockerLines.push_back({FillText(TextOf(TextId::LockerWants), {{"person", std::string(NameOf(person))}}), QUIET_TEXT_COLOR});
           m_lockerLines.push_back({TextOf(wanted), TEXT_COLOR});
         }
       }
@@ -1203,7 +1199,8 @@ namespace Game
       AddText(Small(), text, {HOLD_LEFT, y}, tint);
       y += HOLD_LINE_HEIGHT;
     }
-    AddTextRight(Small(), m_showsLocker ? "I: close" : "I: more", {HOLD_WIDTH - HOLD_LEFT, m_lockerTop + 4}, QUIET_TEXT_COLOR);
+    AddTextRight(Small(), TextOf(m_showsLocker ? TextId::LockerClose : TextId::LockerMore), {HOLD_WIDTH - HOLD_LEFT, m_lockerTop + 4},
+                 QUIET_TEXT_COLOR);
   }
 
   void BattleView::AddHold(const BattleSnapshot& _state)
@@ -1217,8 +1214,12 @@ namespace Game
     constexpr std::int32_t LINE_HEIGHT = HOLD_LINE_HEIGHT;
     constexpr std::int32_t WIDTH = HOLD_WIDTH;
     AddBar({0, TOP}, WIDTH, HoldBottom(_state.ship.holdCount) - TOP, PANEL_COLOR);
-    AddText(Small(), std::format("Hold {} of {}", _state.ship.holdCount, HOLD_SIZE), {LEFT, TOP + 4}, QUEST_COLOR);
-    AddTextRight(Small(), std::format("shield {:.0f}%", ShieldLeft(_state.ship.holdCount) * 100.0F), {WIDTH - LEFT, TOP + 4}, SHIELD_COLOR);
+    AddText(Small(),
+            FillText(TextOf(TextId::HoldTitle), {{"count", std::to_string(_state.ship.holdCount)}, {"size", std::to_string(HOLD_SIZE)}}),
+            {LEFT, TOP + 4}, QUEST_COLOR);
+    AddTextRight(Small(),
+                 FillText(TextOf(TextId::HoldShield), {{"percent", std::format("{:.0f}", ShieldLeft(_state.ship.holdCount) * 100.0F)}}),
+                 {WIDTH - LEFT, TOP + 4}, SHIELD_COLOR);
     // The last one below, because that is the one that goes first.
     std::vector<std::size_t> carried;
     for (std::size_t i = 0; i < FIND_COUNT; ++i)
@@ -1235,7 +1236,7 @@ namespace Game
       y += LINE_HEIGHT;
       AddText(Small(), TextOf(static_cast<FindKind>(index)).name, {LEFT, y}, TEXT_COLOR);
     }
-    AddTextRight(Small(), "G: drop it", {WIDTH - LEFT, y}, QUIET_TEXT_COLOR);
+    AddTextRight(Small(), TextOf(TextId::HoldDrop), {WIDTH - LEFT, y}, QUIET_TEXT_COLOR);
   }
 
   void BattleView::AddWork(const BattleSnapshot& _state)
@@ -1318,7 +1319,7 @@ namespace Game
     const bool isWish =
       silence == Silence::NothingSelected ? isAnybodySeen : (m_isAttacking || CanUse(Ability::Cannon, _state, targetIndex));
     const std::string_view advice = isWish ? AdviceFor(silence, _state, targetIndex) : std::string_view{};
-    const std::string_view text = advice.empty() && m_nobodySeconds > 0.0F ? "Nobody to attack: no Raider is known yet" : advice;
+    const std::string_view text = advice.empty() && m_nobodySeconds > 0.0F ? TextOf(TextId::AdviceNobody) : advice;
     if (text.empty())
     {
       return;
@@ -1349,7 +1350,7 @@ namespace Game
         const XMINT2 bar{place.x - HALF, place.y + BELOW};
         AddBar({bar.x - 1, bar.y - 1}, BAR_WIDTH + 2, 6, TEXT_SHADOW_COLOR);
         AddBar(bar, WholePixel(contact.castFraction * static_cast<float>(BAR_WIDTH)), 4, HOT_COLOR);
-        AddText(Small(), contact.kind == RaiderKind::Ram ? "Charge" : "Volley", {bar.x, bar.y + 7}, HOT_COLOR);
+        AddText(Small(), TextOf(contact.kind).attack, {bar.x, bar.y + 7}, HOT_COLOR);
       }
       if (contact.burnSeconds > 0.0F)
       {
@@ -1478,7 +1479,7 @@ namespace Game
       AddBar({_topLeft.x, _topLeft.y + ABILITY_SLOT_PIXELS - shadeHeight}, ABILITY_SLOT_PIXELS, shadeHeight, SHADE);
     }
     const AbilityText& text = TextOf(_ability);
-    const std::string_view name = isAttack && m_isAttacking ? "Attack on" : text.name;
+    const std::string_view name = isAttack && m_isAttacking ? TextOf(TextId::FightAttackOn) : text.name;
     AddText(Small(), text.key, {_topLeft.x + 2, _topLeft.y + 2}, QUEST_COLOR);
     const std::int32_t middle = _topLeft.x + ABILITY_SLOT_PIXELS / 2;
     AddText(Small(), name, {middle - TextWidth(Small(), name) / 2, _topLeft.y + ABILITY_SLOT_PIXELS + 3},
@@ -1491,22 +1492,20 @@ namespace Game
     {
       return;
     }
-    constexpr std::array<std::string_view, 3> LINES{"A Raider. Click it, or press Tab. Then 1: the cannon fires by itself",
-                                                    "Out of what is marked red: Space, with A or D to that side",
-                                                    "4 turns heat into shield.  E stops an attack that is orange.  H: all keys"};
+    constexpr std::array<TextId, 3> LINES{TextId::FightFirstSelect, TextId::FightFirstDodge, TextId::FightFirstVent};
     constexpr std::int32_t LINE_HEIGHT = 12;
     constexpr std::int32_t HEIGHT = static_cast<std::int32_t>(LINES.size()) * LINE_HEIGHT + 6;
     constexpr std::int32_t TOP = ACTION_BAR_TOP - 8 - HEIGHT;
     std::int32_t width = 0;
-    for (const std::string_view line : LINES)
+    for (const TextId line : LINES)
     {
-      width = std::max(width, TextWidth(Large(), line) + 2 * PANEL_MARGIN);
+      width = std::max(width, TextWidth(Large(), TextOf(line)) + 2 * PANEL_MARGIN);
     }
     AddBar({(SCREEN_WIDTH - width) / 2, TOP}, width, HEIGHT, PANEL_COLOR);
     std::int32_t y = TOP + 5;
-    for (const std::string_view line : LINES)
+    for (const TextId line : LINES)
     {
-      AddTextCentered(Large(), line, y, TEXT_COLOR);
+      AddTextCentered(Large(), TextOf(line), y, TEXT_COLOR);
       y += LINE_HEIGHT;
     }
   }
@@ -1532,7 +1531,9 @@ namespace Game
     {
       constexpr XMINT2 CALL{LEFT + WIDTH + PANEL_MARGIN + 6, ACTION_BAR_TOP + 7};
       const bool isReady = _state.callSeconds <= 0.0F;
-      const std::string call = isReady ? "T: call it here" : std::format("T: again in {:.0f}", std::ceil(_state.callSeconds));
+      const std::string call =
+        isReady ? std::string(TextOf(TextId::FightCall))
+                : FillText(TextOf(TextId::FightCallAgain), {{"seconds", std::format("{:.0f}", std::ceil(_state.callSeconds))}});
       AddBar({CALL.x - 4, CALL.y - 4}, TextWidth(Large(), call) + 8, 15, PANEL_COLOR);
       AddText(Large(), call, CALL, isReady ? TEXT_COLOR : QUIET_TEXT_COLOR);
     }
@@ -1549,7 +1550,6 @@ namespace Game
     {
       return;
     }
-    constexpr std::string_view TITLE = "To hear a Raider talk";
     constexpr std::int32_t LINE_HEIGHT = 11;
     constexpr std::int32_t WIDTH = 196;
     constexpr std::int32_t HEIGHT = 5 * LINE_HEIGHT + 13;
@@ -1557,7 +1557,7 @@ namespace Game
     constexpr std::int32_t LEFT = AREA.x + PANEL_MARGIN;
     AddBar(AREA, WIDTH, HEIGHT, PANEL_COLOR);
     std::int32_t y = AREA.y + 4;
-    AddText(Small(), TITLE, {LEFT, y}, QUIET_TEXT_COLOR);
+    AddText(Small(), TextOf(TextId::ListeningTitle), {LEFT, y}, QUIET_TEXT_COLOR);
     for (const auto& [text, isMet] : ListeningConditions(_state))
     {
       y += LINE_HEIGHT;
@@ -1608,7 +1608,7 @@ namespace Game
     for (const Friend& other : _state.friends)
     {
       const XMINT2 ship = OnScreen(other.position);
-      if (!AddEdgeArrow(other.position, "Friend", FRIEND_COLOR))
+      if (!AddEdgeArrow(other.position, TextOf(TextId::PlaceFriend), FRIEND_COLOR))
       {
         continue;
       }
@@ -1672,7 +1672,7 @@ namespace Game
     constexpr std::int32_t MARGIN = 6;
     constexpr std::array<Tint, 3> TONES{TEXT_COLOR, SCANNER_COLOR, QUEST_COLOR};
     const Progress& progress = _state.ship.progress;
-    const std::string level = std::format("Level {}", progress.level);
+    const std::string level = FillText(TextOf(TextId::GrowthLevel), {{"level", std::to_string(progress.level)}});
     const std::int32_t barLeft = LEFT + MARGIN + TextWidth(Small(), level) + MARGIN;
     AddBar({LEFT, LEVEL_TOP}, barLeft + BAR_WIDTH + MARGIN - LEFT, 14, PANEL_COLOR);
     AddText(Small(), level, {LEFT + MARGIN, LEVEL_TOP + 4}, QUEST_COLOR);
@@ -1711,7 +1711,7 @@ namespace Game
     constexpr std::int32_t RIGHT = SCREEN_WIDTH - MARGIN;
     AddBar({0, 0}, SCREEN_WIDTH, SCREEN_HEIGHT, BEHIND);
     AddBar({0, 0}, SCREEN_WIDTH, HEAD_HEIGHT, EMPTY_BAR_COLOR);
-    const std::string title = std::format("Commander, level {}", _progress.level);
+    const std::string title = FillText(TextOf(TextId::SkillsTitle), {{"level", std::to_string(_progress.level)}});
     AddText(Large(), title, {MARGIN, 8}, QUEST_COLOR);
     const bool isHighest = _progress.level >= HIGHEST_LEVEL;
     const float needed = ExperienceNeeded(_progress.level);
@@ -1720,22 +1720,22 @@ namespace Game
     AddBar({barLeft, 9}, BAR_WIDTH, 5, TEXT_SHADOW_COLOR);
     AddBar({barLeft, 9}, WholePixel((isHighest ? 1.0F : _progress.experience / needed) * static_cast<float>(BAR_WIDTH)), 5, QUEST_COLOR);
     AddText(Small(),
-            isHighest
-              ? "The highest level for now"
-              : std::format("{:.0f} of {:.0f} experience to level {}", std::floor(_progress.experience), needed, _progress.level + 1),
+            isHighest ? std::string(TextOf(TextId::SkillsHighest))
+                      : FillText(TextOf(TextId::SkillsExperience), {{"points", std::format("{:.0f}", std::floor(_progress.experience))},
+                                                                    {"needed", std::format("{:.0f}", needed)},
+                                                                    {"level", std::to_string(_progress.level + 1)}}),
             {barLeft + BAR_WIDTH + 8, 9}, TEXT_COLOR);
-    AddTextRight(Small(), "K or Esc: back", {RIGHT, 9}, TEXT_COLOR);
+    AddTextRight(Small(), TextOf(TextId::SkillsBack), {RIGHT, 9}, TEXT_COLOR);
 
     AddText(Small(),
-            std::format("At level {} a skill goes up to {}. Every level adds 5 to that, and 5% to your hull", _progress.level,
-                        SkillLimitAt(_progress.level)),
+            FillText(TextOf(TextId::SkillsLimit),
+                     {{"level", std::to_string(_progress.level)}, {"limit", std::to_string(SkillLimitAt(_progress.level))}}),
             {MARGIN, 36}, QUIET_TEXT_COLOR);
     for (std::size_t i = 0; i < SKILL_COUNT; ++i)
     {
       AddSkill(_progress, static_cast<Skill>(i), FIRST_TOP + static_cast<std::int32_t>(i) * ROW_HEIGHT);
     }
-    AddText(Small(), "The fight goes on while you read this. A Raider far below your level teaches little, one above it teaches more",
-            {MARGIN, SCREEN_HEIGHT - 16}, QUIET_TEXT_COLOR);
+    AddText(Small(), TextOf(TextId::SkillsGoesOn), {MARGIN, SCREEN_HEIGHT - 16}, QUIET_TEXT_COLOR);
   }
 
   void BattleView::AddSkill(const Progress& _progress, Skill _skill, std::int32_t _top)
@@ -1754,11 +1754,13 @@ namespace Game
     AddText(Small(), text.person, {LEFT, _top + 13}, QUIET_TEXT_COLOR);
     AddBar({BAR_LEFT, _top + 1}, BAR_WIDTH, 6, EMPTY_BAR_COLOR);
     AddBar({BAR_LEFT, _top + 1}, barOf(static_cast<float>(skill.points) / static_cast<float>(limit)), 6, SCANNER_COLOR);
-    AddText(Small(), std::format("{} of {}", skill.points, limit), {NUMBER_LEFT, _top + 1}, TEXT_COLOR);
+    AddText(Small(), FillText(TextOf(TextId::SkillsPoints), {{"points", std::to_string(skill.points)}, {"limit", std::to_string(limit)}}),
+            {NUMBER_LEFT, _top + 1}, TEXT_COLOR);
     AddBar({BAR_LEFT, _top + 14}, BAR_WIDTH, 2, EMPTY_BAR_COLOR);
     AddBar({BAR_LEFT, _top + 14}, barOf(isAtLimit ? 0.0F : skill.practice / PracticeNeeded(skill.points)), 2, QUEST_COLOR);
-    AddText(Small(), isAtLimit ? "next level" : "practice", {NUMBER_LEFT, _top + 12}, QUIET_TEXT_COLOR);
-    AddText(Small(), std::format("{}: +{}%", text.gain, skill.points), {TEXT_LEFT, _top + 1}, HULL_COLOR);
+    AddText(Small(), TextOf(isAtLimit ? TextId::SkillsNextLevel : TextId::SkillsPractice), {NUMBER_LEFT, _top + 12}, QUIET_TEXT_COLOR);
+    AddText(Small(), FillText(TextOf(TextId::SkillsGain), {{"gain", std::string(text.gain)}, {"percent", std::to_string(skill.points)}}),
+            {TEXT_LEFT, _top + 1}, HULL_COLOR);
     AddText(Small(), text.practice, {TEXT_LEFT, _top + 12}, QUIET_TEXT_COLOR);
   }
 
@@ -1779,7 +1781,7 @@ namespace Game
     // Who is seen, and why, is the heart of this fight. So it is always on the screen.
     const bool isWatched = IsWatched(_state);
     const Tint seenTint = isWatched ? WARM_COLOR : ENEMY_COLOR;
-    AddText(Large(), isWatched ? "You are watched" : (_state.isSeen ? "They see you" : "Unseen"), {6, 16},
+    AddText(Large(), TextOf(isWatched ? TextId::SeenUnsure : (_state.isSeen ? TextId::SeenSure : TextId::SeenNobody)), {6, 16},
             _state.isSeen ? seenTint : COLD_COLOR);
   }
 
@@ -1792,49 +1794,47 @@ namespace Game
     }
     struct Line
     {
-      std::string text;
+      std::string_view text;
       Tint tint;
     };
     std::vector<Line> lines;
+    std::string result; // Holds what a line shows.
     const bool isSalvage = _state.scenario == Scenario::Salvage;
     if (isWaiting && !m_showsKeys && isSalvage && StepOf(_state.story) == StoryStep::Arrive)
     {
       lines = {
-        {"Order from Farshield, the fleet that protects Earth", QUIET_TEXT_COLOR},
+        {TextOf(TextId::IntroOrder), QUIET_TEXT_COLOR},
         {"", TEXT_COLOR},
-        {"Ten months ago this outpost stopped answering", TEXT_COLOR},
-        {"Forty people lived here. Nobody knows what happened to them", TEXT_COLOR},
-        {"Find the forty", QUEST_COLOR},
+        {TextOf(TextId::IntroSilent), TEXT_COLOR},
+        {TextOf(TextId::IntroForty), TEXT_COLOR},
+        {TextOf(TextId::IntroFind), QUEST_COLOR},
         {"", TEXT_COLOR},
-        {"You have one small ship, and a crew of four:", TEXT_COLOR},
-        {"Ines the engineer, Renn the gunner, Suri at the scanner, and Marrow for the cargo", TEXT_COLOR},
+        {TextOf(TextId::IntroShip), TEXT_COLOR},
+        {TextOf(TextId::IntroCrew), TEXT_COLOR},
         {"", TEXT_COLOR},
-        {"Hold W to fly to the outpost.   A and D: turn", QUEST_COLOR},
-        {"H: all keys   Esc twice: quit", QUIET_TEXT_COLOR},
+        {TextOf(TextId::IntroFly), QUEST_COLOR},
+        {TextOf(TextId::IntroKeys), QUIET_TEXT_COLOR},
       };
     }
     else if (isWaiting || m_showsKeys)
     {
       lines = {
-        {!isSalvage ? "Three Raiders are between these rocks. Take them one by one" : std::string(QuestionOf(_state.story)), QUEST_COLOR},
-        {"W: forward   S: back   A D: turn   Hold right: turn with the mouse", TEXT_COLOR},
-        {"Click, or Tab for a Raider: select   C: look closer   Esc: let go", TEXT_COLOR},
-        {"1 Attack: the cannon fires by itself, and aims better each time, up to three", TEXT_COLOR},
-        {"2 Lance: uses all of that aim   3 Burner: burns for 8 seconds", TEXT_COLOR},
-        {"4 Vent: turns your heat into shield   E Jam: stops an attack that is orange", TEXT_COLOR},
-        {"A Raider watches before it attacks. Get out of its sight, or strike first", TEXT_COLOR},
-        {"Space: burst out of the way of what is marked red, with A or D to that side", TEXT_COLOR},
+        {!isSalvage ? TextOf(TextId::KeysThreeRaiders) : QuestionOf(_state.story), QUEST_COLOR},
+        {TextOf(TextId::KeysFly), TEXT_COLOR},
+        {TextOf(TextId::KeysSelect), TEXT_COLOR},
+        {TextOf(TextId::KeysAttack), TEXT_COLOR},
+        {TextOf(TextId::KeysLance), TEXT_COLOR},
+        {TextOf(TextId::KeysVent), TEXT_COLOR},
+        {TextOf(TextId::KeysWatch), TEXT_COLOR},
+        {TextOf(TextId::KeysBurst), TEXT_COLOR},
       };
       if (isSalvage)
       {
-        lines.push_back({"Hold F: take what is in reach, or go inside at home   G: drop the last find", TEXT_COLOR});
+        lines.push_back({TextOf(TextId::KeysTake), TEXT_COLOR});
       }
-      lines.push_back({"K: what your crew has learned. They get better by doing it   I: your locker", TEXT_COLOR});
-      lines.push_back(
-        {"F1: new round   F4 twice: the story from the start   F2: be the server   F3: join   F5 F6: delay   F7: loss", QUIET_TEXT_COLOR});
-      lines.push_back(
-        {std::string("H: these keys   F9: fight log   F11: window   Esc twice: quit   ") + (isWaiting ? "W to start" : "H: close"),
-         QUIET_TEXT_COLOR});
+      lines.push_back({TextOf(TextId::KeysLearned), TEXT_COLOR});
+      lines.push_back({TextOf(TextId::KeysRounds), QUIET_TEXT_COLOR});
+      lines.push_back({TextOf(isWaiting ? TextId::KeysStart : TextId::KeysClose), QUIET_TEXT_COLOR});
     }
     else if (_state.outcome == Outcome::Lost && isSalvage)
     {
@@ -1851,20 +1851,21 @@ namespace Game
         hasLeftSomething = hasLeftSomething || XMVectorGetX(XMVector2Length(apart)) < 1.0F; // The locker.
       }
       lines = {
-        {"Your ship is lost. The crew is safe", ENEMY_COLOR},
-        {hasLeftSomething ? "What it had on board floats where it fell. What is in storage is safe" : "Nothing is lost but time",
-         TEXT_COLOR},
-        {"R: a new Wren at home", QUIET_TEXT_COLOR},
+        {TextOf(TextId::OverCrewSafe), ENEMY_COLOR},
+        {TextOf(hasLeftSomething ? TextId::OverLeftThings : TextId::OverOnlyTime), TEXT_COLOR},
+        {TextOf(TextId::OverNewShip), QUIET_TEXT_COLOR},
       };
     }
     else
     {
       const bool hasWon = _state.outcome == Outcome::Won;
+      result = FillText(TextOf(TextId::OverResult), {{"seconds", std::format("{:.0f}", _state.elapsedSeconds)},
+                                                     {"percent", std::format("{:.0f}", _state.ship.HullFraction() * 100.0F)}});
       lines = {
-        {hasWon ? "All Raiders destroyed" : "Your ship is lost", hasWon ? QUEST_COLOR : ENEMY_COLOR},
-        {std::format("{:.0f} seconds, hull {:.0f}%", _state.elapsedSeconds, _state.ship.HullFraction() * 100.0F), TEXT_COLOR},
-        {"The next three: one of your level, one 2 above and one 4 above", TEXT_COLOR},
-        {isSalvage ? "R: the next round. The wreck keeps what you left in it   K: skills" : "R: fight again   K: skills", QUIET_TEXT_COLOR},
+        {TextOf(hasWon ? TextId::OverWon : TextId::OverLost), hasWon ? QUEST_COLOR : ENEMY_COLOR},
+        {result, TEXT_COLOR},
+        {TextOf(TextId::OverNext), TEXT_COLOR},
+        {TextOf(isSalvage ? TextId::OverNextRound : TextId::OverAgain), QUIET_TEXT_COLOR},
       };
     }
     constexpr std::int32_t LINE_HEIGHT = 13;

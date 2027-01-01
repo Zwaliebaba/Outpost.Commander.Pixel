@@ -29,7 +29,7 @@ namespace Game
     return TextsInUse().finds[static_cast<std::size_t>(_kind)];
   }
 
-  std::string_view NameOf(FitPlace _place) noexcept
+  const FitPlaceText& TextOf(FitPlace _place) noexcept
   {
     return TextsInUse().fitPlaces[static_cast<std::size_t>(_place)];
   }

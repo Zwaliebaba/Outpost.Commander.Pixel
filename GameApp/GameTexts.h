@@ -5,6 +5,7 @@
 #include "SalvageTexts.h"
 #include "SkillTexts.h"
 #include "StoryTexts.h"
+#include "TargetTexts.h"
 #include "TextTable.h"
 
 #include <array>
@@ -19,7 +20,7 @@ namespace Game
 {
 
   /// Each is one line in the file of every language, Assets/Texts/en.json for English (ADR-025). GameTexts.cpp says which.
-  enum class TextId : std::uint8_t
+  enum class TextId : std::uint16_t
   {
     AdviceSelect,
     AdviceAttack,
@@ -152,9 +153,192 @@ namespace Game
     StationWantToKnow,
     StationKnow,
     StationWants,
-    StationHeard
+    StationHeard,
+
+    CalloutBehindUs,
+    CalloutHit,
+    CalloutWatched,
+    CalloutTooHot,
+    CalloutOpen,
+    CalloutLowHull,
+    CalloutNewLine,
+
+    AdviceNobody,
+
+    ListeningTitle,
+
+    ContactHeat,
+    ContactLastSeen,
+    ContactWatching,
+    ContactUnsure,
+    ContactOpen,
+
+    PlaceOutpost,
+    PlaceHome,
+    PlaceWreck,
+    PlaceSignal,
+    PlaceBreaker,
+    PlaceLeftBehind,
+    PlaceFriend,
+
+    LockerTitle,
+    LockerEmpty,
+    LockerAtHome,
+    LockerWants,
+    LockerMore,
+    LockerClose,
+
+    HoldTitle,
+    HoldShield,
+    HoldDrop,
+
+    FightAttackOn,
+    FightFirstSelect,
+    FightFirstDodge,
+    FightFirstVent,
+    FightCall,
+    FightCallAgain,
+
+    SeenUnsure,
+    SeenSure,
+    SeenNobody,
+
+    GrowthLevel,
+    GrowthBetter,
+    GrowthBest,
+    GrowthExperience,
+    GrowthNewLevel,
+
+    SkillsTitle,
+    SkillsHighest,
+    SkillsExperience,
+    SkillsBack,
+    SkillsLimit,
+    SkillsPoints,
+    SkillsNextLevel,
+    SkillsPractice,
+    SkillsGain,
+    SkillsGoesOn,
+
+    IntroOrder,
+    IntroSilent,
+    IntroForty,
+    IntroFind,
+    IntroShip,
+    IntroCrew,
+    IntroFly,
+    IntroKeys,
+
+    KeysThreeRaiders,
+    KeysFly,
+    KeysSelect,
+    KeysAttack,
+    KeysLance,
+    KeysVent,
+    KeysWatch,
+    KeysBurst,
+    KeysTake,
+    KeysLearned,
+    KeysRounds,
+    KeysStart,
+    KeysClose,
+
+    OverCrewSafe,
+    OverLeftThings,
+    OverOnlyTime,
+    OverNewShip,
+    OverWon,
+    OverLost,
+    OverResult,
+    OverNext,
+    OverNextRound,
+    OverAgain,
+
+    OddsLeave,
+    OddsBad,
+    OddsEven,
+    OddsGood,
+    OddsEasy,
+
+    TraitCold,
+    TraitWarm,
+    TraitStill,
+    TraitDrifting,
+    TraitTurning,
+    TraitUnderPower,
+    TraitMetallic,
+    TraitSteady,
+    TraitIrregular,
+
+    TargetSomething,
+    TargetLevel,
+    TargetLooking,
+    TargetLook,
+    TargetAttack,
+    TargetOutOfSight,
+    TargetTooFar,
+    TargetTurn,
+    TargetFires,
+    TargetSeesYou,
+    TargetWatchesYou,
+    TargetLooksForYou,
+    TargetNotSeenYou,
+    TargetNeverFought,
+    TargetLastKnown,
+    TargetOnlyEyes,
+    TargetCarries,
+    TargetHoldRoom,
+    TargetHoldFull,
+    TargetWreck,
+    TargetWreckTraits,
+    TargetFindsLeft,
+    TargetOutpost,
+    TargetRepairs,
+    TargetKeeps,
+
+    HangarTitle,
+    HangarShip,
+    HangarLeave,
+    HangarChoose,
+    HangarTakeOff,
+    HangarPutOn,
+    HangarEnter,
+    HangarOnShip,
+    HangarInStorage,
+    HangarNotFound,
+    HangarSafe,
+    HangarEmpty,
+    HangarNow,
+    HangarWithout,
+    HangarWithIt,
+    HangarHull,
+    HangarShield,
+    HangarSpeed,
+    HangarTurning,
+    HangarDamage,
+    HangarReach,
+    HangarEmptyShelves,
+    HangarKept,
+    HangarGives,
+    HangarCosts,
+    HangarGoodFor,
+    HangarBadFor,
+    HangarReplaces,
+
+    NoteJoin,
+    NoteStartOver,
+    NoteLeave,
+    NoteLog,
+    NoteNoLog,
+    NoteServer,
+    NoteOtherServer,
+    NoteConnecting,
+    NoteNoConnection,
+    NoteAnswer,
+    NoteAdded,
+    NoteAddedNoPrediction
   };
-  inline constexpr std::size_t TEXT_COUNT = 118;
+  inline constexpr std::size_t TEXT_COUNT = 282;
 
   /// What is said one after the other. The file says who speaks, and how many lines there are.
   enum class SceneId : std::uint8_t
@@ -185,7 +369,8 @@ namespace Game
     std::array<SkillText, SKILL_COUNT> skills;
     std::array<AbilityText, ABILITY_COUNT + 1> abilities; // The first is none.
     std::array<FindText, FIND_COUNT> finds;
-    std::array<std::string_view, FIT_PLACE_COUNT> fitPlaces;
+    std::array<FitPlaceText, FIT_PLACE_COUNT> fitPlaces;
+    std::array<RaiderText, RAIDER_KIND_COUNT> raiders; // The first is for a kind that nobody knows yet.
     std::array<PartText, PART_COUNT> parts;
     std::array<PersonText, PERSON_COUNT> people;
     std::array<std::string_view, ROOM_COUNT> rooms;

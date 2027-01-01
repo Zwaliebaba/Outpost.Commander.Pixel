@@ -55,6 +55,10 @@ namespace GameAppTests
           {
             Assert::IsTrue(PlacesIn(part.one) == PlacesIn(original.one) && PlacesIn(part.many) == PlacesIn(original.many));
           }
+          for (const auto& [raider, original] : std::views::zip(here.raiders, english.raiders))
+          {
+            Assert::IsTrue(PlacesIn(raider.destroyed) == PlacesIn(original.destroyed));
+          }
           for (const auto& [word, original] : std::views::zip(here.words, english.words))
           {
             Assert::AreEqual(original.note.empty(), word.note.empty());
@@ -72,7 +76,9 @@ namespace GameAppTests
     {
       Assert::IsTrue(TextOf(Skill::Jam).name == "Jam" && TextOf(Skill::Jam).person == "Suri");
       Assert::IsTrue(TextOf(Ability::None).name.empty() && TextOf(Ability::Jam).key == "E");
-      Assert::IsTrue(TextOf(FindKind::Afterburner).name == "Afterburner" && NameOf(FitPlace::Stern) == "stern");
+      Assert::IsTrue(TextOf(FindKind::Afterburner).name == "Afterburner" && TextOf(FitPlace::Stern).name == "Stern");
+      Assert::IsTrue(TextOf(FitPlace::Nose).goesOn == "Goes on the nose" && TextOf(RaiderKind::Lurker).attack == "Volley");
+      Assert::IsTrue(TextOf(RaiderKind::Unknown).name == "?" && TextOf(TextId::NoteLeave) == "Esc again leaves the game");
       Assert::IsTrue(TextOf(TextId::AdviceSelect) == "Click a Raider, or press Tab");
       Assert::IsTrue(TextOf(TextId::CalloutSignal) == "Suri: A signal. Metallic, cold, still");
       Assert::IsTrue(SpokenIn(SceneId::WithCaller).size() == 6 && !SpokenIn(SceneId::WithCaller).front().speaker.has_value());

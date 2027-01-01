@@ -2,6 +2,7 @@
 
 #include "Session.h"
 
+#include "GameTexts.h"
 #include "LocalLink.h"
 
 #include <format>
@@ -145,22 +146,24 @@ std::vector<std::string> Session::Notes() const
   }
   if (m_place == Place::Server)
   {
-    notes.push_back(std::format("Server on port {}, {} here", PORT, m_server->CommanderCount()));
+    notes.push_back(
+      FillText(TextOf(TextId::NoteServer), {{"port", std::to_string(PORT)}, {"count", std::to_string(m_server->CommanderCount())}}));
   }
   if (m_place == Place::Guest)
   {
-    const std::string_view online = m_client->HasPicture() ? "On another server" : "Connecting";
-    notes.emplace_back(m_link->IsOpen() ? online : "No connection. F1 to play alone, F3 to join again");
+    const std::string_view online = TextOf(m_client->HasPicture() ? TextId::NoteOtherServer : TextId::NoteConnecting);
+    notes.emplace_back(m_link->IsOpen() ? online : TextOf(TextId::NoteNoConnection));
   }
   const bool isTroubled = m_trouble.roundTripSeconds > 0.0F || m_trouble.lostFraction > 0.0F || !m_isPredicting;
   if (m_place != Place::Alone || isTroubled)
   {
-    notes.push_back(std::format("Answer after {:.0f} ms", m_client->AnswerSeconds() * 1000.0F));
+    notes.push_back(FillText(TextOf(TextId::NoteAnswer), {{"milliseconds", std::format("{:.0f}", m_client->AnswerSeconds() * 1000.0F)}}));
   }
   if (isTroubled)
   {
-    notes.push_back(std::format("Added: {:.0f} ms, {:.0f} of 100 lost{}", m_trouble.roundTripSeconds * 1000.0F,
-                                m_trouble.lostFraction * 100.0F, m_isPredicting ? "" : ", no prediction"));
+    notes.push_back(FillText(TextOf(m_isPredicting ? TextId::NoteAdded : TextId::NoteAddedNoPrediction),
+                             {{"milliseconds", std::format("{:.0f}", m_trouble.roundTripSeconds * 1000.0F)},
+                              {"percent", std::format("{:.0f}", m_trouble.lostFraction * 100.0F)}}));
   }
   return notes;
 }

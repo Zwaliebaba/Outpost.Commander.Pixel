@@ -89,9 +89,18 @@
     }
   },
   "fitPlace": {
-    "nose": "nose",
-    "spine": "spine",
-    "stern": "stern"
+    "nose": {
+      "name": "Nose",
+      "goesOn": "Goes on the nose"
+    },
+    "spine": {
+      "name": "Spine",
+      "goesOn": "Goes on the spine"
+    },
+    "stern": {
+      "name": "Stern",
+      "goesOn": "Goes on the stern"
+    }
   },
   "advice": {
     "select": "Click a Raider, or press Tab",
@@ -100,7 +109,8 @@
     "outOfSight": "Out of sight: fly closer",
     "tooFar": "Too far: fly closer",
     "turnLeft": "A: turn left to it",
-    "turnRight": "D: turn right to it"
+    "turnRight": "D: turn right to it",
+    "nobody": "Nobody to attack: no Raider is known yet"
   },
   "level": {
     "same": "Your level",
@@ -164,7 +174,14 @@
     "callIt": "Renn: Select it and press T. It will come alone",
     "hearsFar": "Suri: One of them is talking, somewhere. Too far for words",
     "hearsNear": "Suri: I can hear it. Stop, and stay cold",
-    "writing": "Suri: Shh. I am writing"
+    "writing": "Suri: Shh. I am writing",
+    "behindUs": "Suri: Behind us!",
+    "hit": "Suri: We are hit! Press 1 to attack",
+    "watched": "Suri: It is watching us. Get out of its sight, or strike first",
+    "tooHot": "Engine room: Too hot! 4 turns it into shield",
+    "open": "Suri: It is open. Hit it now!",
+    "lowHull": "Engine room: The hull will not take much more",
+    "newLine": "Suri: I have a line.  {line}"
   },
   "person": {
     "ines": {
@@ -408,7 +425,8 @@
     "cold": "The ship is cold",
     "notCold": "Do nothing until the ship is cold",
     "unseen": "It does not see you",
-    "seen": "It sees you: get out of its sight"
+    "seen": "It sees you: get out of its sight",
+    "title": "To hear a Raider talk"
   },
   "station": {
     "whomToAsk": "Whom do you want to ask? Click on somebody of the crew first.",
@@ -433,5 +451,208 @@
     "know": "We know",
     "wants": "{person} wants {parts}.",
     "heard": "What the Raiders say.   Raider speech {points}"
+  },
+  "contact": {
+    "heat": "Heat",
+    "lastSeen": "Last seen",
+    "watching": "Watching",
+    "unsure": "Unsure",
+    "open": "Open"
+  },
+  "place": {
+    "outpost": "Outpost",
+    "home": "Home",
+    "wreck": "Wreck",
+    "signal": "Signal",
+    "breaker": "Breaker",
+    "leftBehind": "Left behind",
+    "friend": "Friend"
+  },
+  "locker": {
+    "title": "Locker",
+    "empty": "Empty",
+    "atHome": "At home",
+    "wants": "{person} wants",
+    "more": "I: more",
+    "close": "I: close"
+  },
+  "hold": {
+    "title": "Hold {count} of {size}",
+    "shield": "shield {percent}%",
+    "drop": "G: drop it"
+  },
+  "fight": {
+    "attackOn": "Attack on",
+    "firstSelect": "A Raider. Click it, or press Tab. Then 1: the cannon fires by itself",
+    "firstDodge": "Out of what is marked red: Space, with A or D to that side",
+    "firstVent": "4 turns heat into shield.  E stops an attack that is orange.  H: all keys",
+    "call": "T: call it here",
+    "callAgain": "T: again in {seconds}"
+  },
+  "seen": {
+    "unsure": "You are watched",
+    "sure": "They see you",
+    "nobody": "Unseen"
+  },
+  "growth": {
+    "level": "Level {level}",
+    "better": "Better at {skill}: {points}",
+    "best": "Better at {skill}: {points}, the most at this level",
+    "experience": "Experience: {points}",
+    "newLevel": "Level {level}. The crew can learn more now"
+  },
+  "skills": {
+    "title": "Commander, level {level}",
+    "highest": "The highest level for now",
+    "experience": "{points} of {needed} experience to level {level}",
+    "back": "K or Esc: back",
+    "limit": "At level {level} a skill goes up to {limit}. Every level adds 5 to that, and 5% to your hull",
+    "points": "{points} of {limit}",
+    "nextLevel": "next level",
+    "practice": "practice",
+    "gain": "{gain}: +{percent}%",
+    "goesOn": "The fight goes on while you read this. A Raider far below your level teaches little, one above it teaches more"
+  },
+  "intro": {
+    "order": "Order from Farshield, the fleet that protects Earth",
+    "silent": "Ten months ago this outpost stopped answering",
+    "forty": "Forty people lived here. Nobody knows what happened to them",
+    "find": "Find the forty",
+    "ship": "You have one small ship, and a crew of four:",
+    "crew": "Ines the engineer, Renn the gunner, Suri at the scanner, and Marrow for the cargo",
+    "fly": "Hold W to fly to the outpost.   A and D: turn",
+    "keys": "H: all keys   Esc twice: quit"
+  },
+  "keys": {
+    "threeRaiders": "Three Raiders are between these rocks. Take them one by one",
+    "fly": "W: forward   S: back   A D: turn   Hold right: turn with the mouse",
+    "select": "Click, or Tab for a Raider: select   C: look closer   Esc: let go",
+    "attack": "1 Attack: the cannon fires by itself, and aims better each time, up to three",
+    "lance": "2 Lance: uses all of that aim   3 Burner: burns for 8 seconds",
+    "vent": "4 Vent: turns your heat into shield   E Jam: stops an attack that is orange",
+    "watch": "A Raider watches before it attacks. Get out of its sight, or strike first",
+    "burst": "Space: burst out of the way of what is marked red, with A or D to that side",
+    "take": "Hold F: take what is in reach, or go inside at home   G: drop the last find",
+    "learned": "K: what your crew has learned. They get better by doing it   I: your locker",
+    "rounds": "F1: new round   F4 twice: the story from the start   F2: be the server   F3: join   F5 F6: delay   F7: loss",
+    "start": "H: these keys   F9: fight log   F11: window   Esc twice: quit   W to start",
+    "close": "H: these keys   F9: fight log   F11: window   Esc twice: quit   H: close"
+  },
+  "over": {
+    "crewSafe": "Your ship is lost. The crew is safe",
+    "leftThings": "What it had on board floats where it fell. What is in storage is safe",
+    "onlyTime": "Nothing is lost but time",
+    "newShip": "R: a new Wren at home",
+    "won": "All Raiders destroyed",
+    "lost": "Your ship is lost",
+    "result": "{seconds} seconds, hull {percent}%",
+    "next": "The next three: one of your level, one 2 above and one 4 above",
+    "nextRound": "R: the next round. The wreck keeps what you left in it   K: skills",
+    "again": "R: fight again   K: skills"
+  },
+  "odds": {
+    "leave": "Leave now",
+    "bad": "Bad odds",
+    "even": "Even fight",
+    "good": "Good odds",
+    "easy": "Easy"
+  },
+  "trait": {
+    "cold": "cold",
+    "warm": "warm",
+    "still": "still",
+    "drifting": "drifting",
+    "turning": "turning",
+    "underPower": "under power",
+    "metallic": "metallic",
+    "steady": "steady",
+    "irregular": "irregular"
+  },
+  "target": {
+    "something": "Something",
+    "level": "{name}, level {level}",
+    "looking": "Looking closer",
+    "look": "C: look closer",
+    "attack": "1: attack",
+    "outOfSight": "Out of sight, the guns wait",
+    "tooFar": "Too far for the guns",
+    "turn": "Turn the nose towards it",
+    "fires": "The guns fire",
+    "seesYou": "Sees you",
+    "watchesYou": "Watches you",
+    "looksForYou": "Looks for you",
+    "notSeenYou": "Has not seen you",
+    "neverFought": "Never fought one of these",
+    "lastKnown": "It was here. Now nobody knows",
+    "onlyEyes": "Only your eyes can tell more",
+    "carries": "Carries {parts}",
+    "holdRoom": "Your hold has room for {count}",
+    "holdFull": "Your hold is full",
+    "wreck": "Farshield wreck",
+    "wreckTraits": "Metallic, cold, still",
+    "findsLeft": "{count} of {all} finds left",
+    "outpost": "Your outpost",
+    "repairs": "Repairs you while you lie still",
+    "keeps": "Keeps and fits what you bring"
+  },
+  "hangar": {
+    "title": "Hangar",
+    "ship": "Wren, level {level}",
+    "leave": "Esc: the station   W: back into the ship",
+    "choose": "Up and down, or click: choose a find",
+    "takeOff": "Take it off",
+    "putOn": "Put it on the ship",
+    "enter": "Enter does the same. It costs nothing",
+    "onShip": "on the ship",
+    "inStorage": "in storage",
+    "notFound": "Not found yet",
+    "safe": "In storage nothing can be lost.",
+    "empty": "Empty",
+    "now": "now",
+    "without": "without",
+    "withIt": "with it",
+    "hull": "Hull",
+    "shield": "Shield",
+    "speed": "Top speed",
+    "turning": "Turning, degrees a second",
+    "damage": "Cannon, damage a second",
+    "reach": "Cannon reaches",
+    "emptyShelves": "Empty shelves",
+    "kept": "Whatever you bring home is kept here. Then you choose what goes on the ship.",
+    "gives": "Gives",
+    "costs": "Costs",
+    "goodFor": "Good for",
+    "badFor": "Bad for",
+    "replaces": "Takes the place of"
+  },
+  "note": {
+    "join": "JOIN {address}_   ENTER, OR ESC",
+    "startOver": "F4 again: the story from the start",
+    "leave": "Esc again leaves the game",
+    "log": "The log is in Documents, OutpostCommander",
+    "noLog": "The log could not be written",
+    "server": "Server on port {port}, {count} here",
+    "otherServer": "On another server",
+    "connecting": "Connecting",
+    "noConnection": "No connection. F1 to play alone, F3 to join again",
+    "answer": "Answer after {milliseconds} ms",
+    "added": "Added: {milliseconds} ms, {percent} of 100 lost",
+    "addedNoPrediction": "Added: {milliseconds} ms, {percent} of 100 lost, no prediction"
+  },
+  "raider": {
+    "ram": {
+      "name": "Ram",
+      "attack": "Charge",
+      "weakness": "Open after its charge",
+      "advice": "Renn: Out of the red. Then it lies open",
+      "destroyed": "The Ram of level {level} is destroyed"
+    },
+    "lurker": {
+      "name": "Lurker",
+      "attack": "Volley",
+      "weakness": "Lies open after its shots",
+      "advice": "Renn: Let it shoot. Then it lies open",
+      "destroyed": "The Lurker of level {level} is destroyed"
+    }
   }
 }
