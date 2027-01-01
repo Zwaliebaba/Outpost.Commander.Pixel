@@ -382,6 +382,7 @@ void Play(HINSTANCE _instance)
   bool isTyping = false;
   bool showsSkills = false;
   bool showsLocker = false;
+  bool showsKeys = false;
   auto previous = std::chrono::steady_clock::now();
   while (window.ProcessMessages())
   {
@@ -442,12 +443,13 @@ void Play(HINSTANCE _instance)
     {
       held = {};
       showsSkills = false;
+      showsKeys = false;
       const std::uint8_t waiting = command.changedFind; // No tick may have heard it yet.
       const std::uint8_t changed =
         hangar.Step(snapshot, hangar.IsOpen() ? ReadHangarInput(window, mousePixel, frameSeconds) : HangarInput{});
       AddStationWish(window, wish, wasInHangar, command);
       command.changedFind = changed != NO_FIND ? changed : waiting;
-      if (!wasInHangar && (station.WantsFitting() || window.WasKeyPressed('H')))
+      if (!wasInHangar && (station.WantsFitting() || (window.WasKeyPressed('H') && Game::StationView::CanFit(snapshot.story))))
       {
         hangar.Open();
       }
@@ -474,10 +476,15 @@ void Play(HINSTANCE _instance)
       isTyping = window.WasKeyPressed(VK_F3);
       showsSkills = window.WasKeyPressed('K') ? !showsSkills : showsSkills;
       showsLocker = window.WasKeyPressed('I') ? !showsLocker : showsLocker;
+      showsKeys = window.WasKeyPressed('H') ? !showsKeys : showsKeys;
       if (window.WasKeyPressed(VK_ESCAPE))
       {
         constexpr float DOUBT_SECONDS = 3.0F;
-        if (showsSkills)
+        if (showsKeys)
+        {
+          showsKeys = false;
+        }
+        else if (showsSkills)
         {
           showsSkills = false;
         }
@@ -540,6 +547,7 @@ void Play(HINSTANCE _instance)
     view.SetHelm(helm.IsAttacking(), helm.IsSteering(), selection);
     view.ShowSkills(showsSkills);
     view.ShowLocker(showsLocker);
+    view.ShowKeys(showsKeys);
     view.Follow(snapshot, mousePixel, frameSeconds);
     const std::uint32_t slot = graphics.FrameSlot();
     ID3D12GraphicsCommandList* commands = graphics.BeginFrame();

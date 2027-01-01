@@ -213,6 +213,12 @@ void FightLog::StepStory(const BattleSnapshot& _state)
   {
     Note(std::format("STORY    {}", _state.isDocked ? "goes into the station" : "leaves the station"));
   }
+  if (StepOf(now) != StepOf(before))
+  {
+    constexpr std::array<std::string_view, 7> STEPS{
+      "arrive", "find the breaker", "bring the breaker home", "look around", "the first Raider", "give the caller away", "open"};
+    Note(std::format("STEP     {}", STEPS[static_cast<std::size_t>(StepOf(now))]));
+  }
   if (now.power != before.power)
   {
     constexpr std::array<std::string_view, 4> POWERS{"dark", "emergency light", "the breaker is on board", "all lamps on"};

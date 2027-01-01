@@ -57,6 +57,35 @@ public:
     Assert::IsTrue(isRefused([](Story& _s) { _s.Ask(Person::Renn, Word::Fire); })); // An unknown word.
   }
 
+  TEST_METHOD(EachStepOfTheFirstEveningFollowsFromTheOneBefore)
+  {
+    Story story;
+    for (const auto& [power, step] : {std::pair{Power::Dark, StoryStep::Arrive}, std::pair{Power::Emergency, StoryStep::FindBreaker},
+                                      std::pair{Power::BreakerAboard, StoryStep::BringBreaker}})
+    {
+      story.power = power;
+      Assert::IsTrue(StepOf(story) == step);
+    }
+    story.power = Power::Full;
+    for (std::size_t i = 0; i < THING_COUNT; ++i)
+    {
+      Assert::IsTrue(ClueCount(story) == i && StepOf(story) == StoryStep::LookAround);
+      story.caller = CallerState::Aboard; // Whoever flew out too early still looks around first.
+      Assert::IsTrue(StepOf(story) == StoryStep::LookAround);
+      story.caller = CallerState::Nowhere;
+      story.Learn(static_cast<Word>(i));
+    }
+    Assert::IsTrue(StepOf(story) == StoryStep::FirstRaider);
+    story.caller = CallerState::Floating;
+    Assert::IsTrue(StepOf(story) == StoryStep::FirstRaider);
+    story.caller = CallerState::Aboard;
+    Assert::IsTrue(StepOf(story) == StoryStep::GiveCaller);
+    story.caller = CallerState::WithRenn;
+    Assert::IsTrue(StepOf(story) == StoryStep::Open);
+    story.words = 0; // From before the steps: what somebody has done stays done.
+    Assert::IsTrue(StepOf(story) == StoryStep::Open);
+  }
+
   TEST_METHOD(OnlyNewLinesTeachSuriToUnderstandRaiders)
   {
     Story story;

@@ -22,6 +22,12 @@ bool IsSlow(const ShipState& _ship) noexcept
 
 } // namespace
 
+bool IsInWreck(const Find& _find, std::size_t _index) noexcept
+{
+  return _find.state == FindState::Unknown ||
+         (_find.state == FindState::Floating && _find.position.x == FIND_PLACES[_index].x && _find.position.y == FIND_PLACES[_index].y);
+}
+
 std::size_t FindInReach(const ShipState& _ship, std::span<const Find, FIND_COUNT> _finds) noexcept
 {
   std::size_t best = FIND_COUNT;

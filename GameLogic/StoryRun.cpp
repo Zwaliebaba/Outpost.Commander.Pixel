@@ -107,7 +107,7 @@ void StoryRun::StepInStation(const StoryCommand& _command) noexcept
     m_isDocked = false;
     return;
   case StoryAction::Look:
-    if (static_cast<std::size_t>(_command.word) < THING_COUNT && IsLit(RoomOf(_command.word), m_story.power))
+    if (static_cast<std::size_t>(_command.word) < THING_COUNT && m_story.power == Power::Full) // In red light nobody can tell what it is.
     {
       m_story.Learn(_command.word);
     }
@@ -131,7 +131,7 @@ void StoryRun::StepInStation(const StoryCommand& _command) noexcept
 
 void StoryRun::Give(Person _person) noexcept
 {
-  if (m_story.caller != CallerState::Aboard || (_person != Person::Suri && _person != Person::Renn))
+  if (StepOf(m_story) != StoryStep::GiveCaller || (_person != Person::Suri && _person != Person::Renn))
   {
     return;
   }

@@ -1,14 +1,14 @@
 # A clear start
 
-Status: 1 January 2027. **A review of the first evening, and a proposal. Nothing here is decided or built.** What is in the game now is in [11-Station.md](11-Station.md). Spoilers for question 1.
+Status: 1 January 2027. **Decided:** the start goes step by step. **Built,** and how it works is our choice until Stefan has played it. How the station works after the first evening is in [11-Station.md](11-Station.md), and how the steps are made in [ADR-022](ADR/ADR-022-story-steps.md). Spoilers for question 1.
 
-Stefan played the start and found the story messy: it is not easy to understand what happens, and it should go more step by step. This document looks at the start as somebody who knows nothing of the story.
+Stefan played the start and found the story messy: it is not easy to understand what happens, and it should go more step by step. This document looked at that start as somebody who knows nothing of the story, and describes the one that replaced it.
 
-**In short: the flow is the problem more than the amount of explanation.** The game never says what the question is, opens everything at once, and lets you walk past the clues that matter. Three things need explaining that are not explained now: who you are and what you look for, who the Raiders are, and what a clue means. Most other texts can wait, and some can go.
+**In short: the flow is the problem more than the amount of explanation.** The game never said what the question is, opened everything at once, and let you walk past the clues that matter. Three things needed explaining: who you are and what you look for, who the Raiders are, and what a clue means. Most other texts could wait, and some could go.
 
-![Now on the left, proposed on the right](Images/clear-start-now-and-proposed.png)
+![Before on the left, the proposal on the right](Images/clear-start-now-and-proposed.png)
 
-*The right side is a quick version made in the real game to show the idea. It is not in the build.*
+*The right side is the quick version that showed the idea. The build differs in details.*
 
 ## How it was looked at
 
@@ -31,9 +31,9 @@ Stefan played the start and found the story messy: it is not easy to understand 
 
 **The mystery stands on forty made beds and a fire from within. You can finish the evening without either, and nothing tells you.**
 
-## Where a new player gets lost
+## Where a new player got lost
 
-In the order of how much harm it does.
+As it was before the steps, in the order of how much harm it does.
 
 1. **The question is never asked.** The first goal is *Find out why the outpost is dark*. The generator answers that after ten seconds. That forty people are missing is said nowhere, unless you click on the beds or the list. So the clues are answers to a question that you do not have.
 2. **Everything arrives together.** The finds float around the breaker, and while the goal says *Bring the breaker home*, Ines says that six things still work and you can carry four. After that one screen offers the breaker, the caller, a word, the coils, the fire, fitting the ship and a second room.
@@ -57,21 +57,27 @@ In the order of how much harm it does.
 | **1. The order** | Read five short lines, press W | Who you are, that forty people lived here, and that you look for them | W, A and D | *Fly to the outpost* |
 | **2. Dark** | Stop in the ring, hold F | Ines speaks when it comes into sight | F. No fighting keys in the picture yet | *Start the generator* |
 | **3. Red light** | One look, and out again | Only the hangar, and Ines with one problem. No list of rooms or people | The station | *Find a breaker on one of our ships* |
-| **4. The breaker** | Fetch it, 15 seconds each way | The wreck. The finds are visible, but they stay fastened: *Light first, Commander* | The yellow arrow | *Bring the breaker home* |
+| **4. The breaker** | Fetch it, 15 seconds each way | The wreck. The finds are visible, but they stay fastened: *Light first, Commander*. Only the breaker is yellow | The yellow arrow | *Bring the breaker home* |
 | **5. The lamps** | Put it in, and look at four things | Each thing has one person who says what it means. After the fourth they draw the conclusion together | The quarters, and after the first clue the crew and the words | *Look around the station 1 of 4* |
 | **6. The first Raider** | Take a find from the wreck, and fight | Renn says who the Raiders are before you leave. The keys for fighting appear when the first one does | Fighting, finds, the hold | *Fetch something from the wreck that helps us* |
-| **7. The voice** | Bring the caller home and give it away | The caller comes first. Fitting the ship waits until you open it. Suri plays the first line, and a new question closes the evening | The caller, then fitting the ship, then the coils | *Lie still near a Raider, so that Suri can listen,* or *Call a Raider with T* |
+| **7. The voice** | Bring the caller home and give it away | The caller comes first. Fitting the ship waits until you open it. Suri plays the first line, and a new question closes the evening | The caller, then fitting the ship, then the coils | *Put what you found on the ship,* then *Lie still near a Raider* |
 
-**After step 7 everything is open,** as it is now: the other finds, the errand with the coils, the six lines.
+**After step 7 everything is open:** the other finds, the errand with the coils, the six lines.
+
+Three things that the table does not say:
+
+- **The caller can only be given away after all four clues.** You may fly out after one and take a find, because the lamps are on. But whatever you bring home, the clues and the conclusion come first.
+- **No Raider comes by itself before the lamps are on.** With friends along, the finds still bring them for whoever is further.
+- **While somebody speaks, a click only goes on.** W and Esc always leave, and what was not heard is said again the next time you come in.
 
 ### What is said
 
-New or replaced lines, about as long as what the box holds now.
+The lines that carry the steps. All of them are in `GameApp/StoryTexts.cpp`.
 
 | Where | Text |
 |---|---|
 | **The order** | *Order from Farshield, the fleet that protects Earth. Ten months ago this outpost stopped answering. Forty people lived here. Nobody knows what happened to them. You have one small ship, and a crew of four. **Find the forty.*** |
-| **Ines,** at the outpost | *Ines here, engineer. No power at all. The generator is in front of us: stop in the ring, and hold F.* |
+| **Ines,** at the outpost | *Ines, your engineer: There is the generator. Stop in the ring of lamps. S flies back.* Inside the ring: *The generator is right here. Hold F.* |
 | **Ines,** in red light | *Red lamps only. One breaker is burnt through, and there is no spare here. Every ship of ours carries the same one. Suri hears one out there.* |
 | **Suri,** the made beds | *Forty beds, and all of them made. Whoever lived here did not run.* |
 | **Ines,** the fire | *This fire was lit in here, on our side of the door. And nobody forced the door.* |
@@ -79,15 +85,15 @@ New or replaced lines, about as long as what the box holds now.
 | **Marrow,** the light switch | *Behind the pipe. It is always behind the pipe.* |
 | **The conclusion** | **Renn:** *No fight, and no bodies. They did not die here.* **Suri:** *Then they left here alive. I want to know where to.* |
 | **Renn,** before you go out | *That wreck has things we can use. But there are Raiders out there. They take ships and metal, and they shoot first. Touch it, and one comes to look.* |
-| **Suri,** the first line | *That is a Raider, talking. Five words, always the same five. I cannot read them yet. Bring me more.* |
+| **Suri,** the first line | *That is a Raider, talking. Five words, always the same five. I cannot read them yet.* And when she has the caller: *Bring me close to more of them, cold and still.* |
 
-**Suri's notebook carries the question** in yellow above the notes. First: *Forty people lived here. Where are they?* After the four clues: *They left here alive. Where to?* After the first line: *What do the Raiders keep saying, so close to our outpost?*
+**Suri's notebook carries the question** in yellow above the notes. First: *Forty people lived here. Where are they?* After the four clues: *They left here alive. Where to?* After the first line: *What do the Raiders keep saying?* It is also under the goal while you fly.
 
 Marrow is the one who explains nothing. That stands out more when the other three do.
 
-### What goes away, or waits
+### What is gone, or waits
 
-- The lines about keys on the first screen. Each key is named when it is first needed, and the whole list stays one key away.
+- The lines about keys on the first screen. Each key is named when it is first needed, the keys for fighting appear with the first Raider, and the whole list is on H.
 - Looking at the fire in red light. It is the first of the four clues instead, in good light.
 - The three shut doors, until the conclusion. Then they answer a question: *what is behind them?*
 - The coils as a word, until the caller has been given away. You can still pick them up.
@@ -95,17 +101,15 @@ Marrow is the one who explains nothing. That stands out more when the other thre
 
 ## What it costs
 
-- **It is less free.** Now you may take finds before the breaker, and four clues are optional. In the proposal the finds wait for the light. A player who has played before will feel the hand. The story is remembered, so it happens once.
-- **It bends two rules of ours.** [10-Story.md](10-Story.md#how-the-story-is-told) says that the notebook gives no orders, and [11-Station.md](11-Station.md#the-first-errand) that nobody hands you an errand. The proposal keeps both from question 2 on. The first evening teaches how the game works, and a player who does not know that there is a question cannot enjoy searching for the answer.
+- **It is less free.** Before, you could take finds before the breaker, and the four clues were optional. A player who has played before will feel the hand. The story is remembered, so it happens once.
+- **It bends two rules of ours.** [10-Story.md](10-Story.md#how-the-story-is-told) says that the notebook gives no orders, and [11-Station.md](11-Station.md#the-first-errand) that nobody hands you an errand. Both hold again after the first evening. The first evening teaches how the game works, and a player who does not know that there is a question cannot enjoy searching for the answer.
 - **The trip for the breaker stays quiet.** It was a [weak point](11-Station.md#weak-points) and becomes a certainty, because the danger moves to step 6. What speaks for it: it is half a minute of flying, and the only time to learn that in peace.
 - ***1 of 4* is a counter,** and counters turn looking into ticking off. It is the plainest way to say that there is more to see. If it feels like a list, the marks in the picture are enough.
 - **It does not repair the fight after it.** In the session two Rams of level 3 and 5 waited outside, called by the second and the third find. That is a question of levels, and not of the story.
 
-**The lighter way** keeps the order as it is and locks nothing: the order on the first screen, the question and the next step inside the station, one person per clue, and the conclusion. It repairs 1, 3, 5 and 7 of the list above, and not 2. In the session, 2 is where it went wrong.
-
 ## How we know it works
 
-**Before anybody plays:** the simulated beginner finishes the evening, sees all four clues every time, and never has the caller before the conclusion. Stories saved before this keep what they have.
+**Measured before anybody played:** the [simulated beginner](11-Station.md#what-was-measured) finished 20 of 20 evenings, had seen all four clues every time, and never gave the caller away before the conclusion. Without light no find came loose and nobody came. The game itself was played with real key presses from the order to the first line. Stories saved before this go on where they are.
 
 **In the playtest,** best by somebody who has never seen the game:
 

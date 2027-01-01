@@ -56,6 +56,18 @@ enum class Word : std::uint8_t
 inline constexpr std::size_t WORD_COUNT = 8;
 inline constexpr std::size_t THING_COUNT = 4;
 
+/// How far the first evening is (Design/11-Station.md). Each step brings one new thing, and what comes later stays out of sight.
+enum class StoryStep : std::uint8_t
+{
+  Arrive,       // To the dark outpost, and start the generator.
+  FindBreaker,  // Red light.
+  BringBreaker, // It is on board.
+  LookAround,   // All lamps are on, and four things tell what happened.
+  FirstRaider,  // Something from the wreck, and whoever comes for it.
+  GiveCaller,   // It is on board, and only Suri or Renn can have it.
+  Open          // From here on the commander decides what comes next.
+};
+
 /// The box that Raiders talk with.
 enum class CallerState : std::uint8_t
 {
@@ -102,6 +114,11 @@ struct Story
 
   [[nodiscard]] bool operator==(const Story&) const = default;
 };
+
+/// Follows from what is known and done, so nobody has to remember it.
+[[nodiscard]] StoryStep StepOf(const Story& _story) noexcept;
+/// How many of the things in the rooms somebody has looked at, up to THING_COUNT.
+[[nodiscard]] std::size_t ClueCount(const Story& _story) noexcept;
 
 /// The parts that somebody would like to have, and told you so when you asked about the coils. Empty when they want nothing now.
 [[nodiscard]] Parts WantOf(const Story& _story, Person _person) noexcept;

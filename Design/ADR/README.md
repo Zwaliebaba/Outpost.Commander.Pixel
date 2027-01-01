@@ -21,11 +21,12 @@ Status: 1 January 2027. One file for each decision about how the game is built. 
 | [019](ADR-019-arm64.md) | ARM64 next to x64, built and tested by Stefan and not by the workflow | All projects, `Build/CheckProjectFiles.py` |
 | [020](ADR-020-sectors.md) | Places are an int64 sector and a float inside it. A region lies in one sector | `GameCommon`, `GameLogic`, `GameApp` |
 | [021](ADR-021-small-parts.md) | Small parts are numbers beside the finds, and the same Raider always leaves the same | `GameCommon`, `GameLogic`, `GameApp` |
+| [022](ADR-022-story-steps.md) | The step of the story follows from the story, and is not stored | `GameCommon`, `GameLogic`, `GameApp` |
 
 ## A new one
 
 - **When:** a file format, a message, the shape of a subsystem, a new package, or an exception to a rule in `AGENTS.md`. Not for a number that is being tuned.
-- **The next number is 021.** The file is `ADR-021-<slug>.md`. Numbers are never used again, also not those of the list below.
+- **The next number is 023.** The file is `ADR-023-<slug>.md`. Numbers are never used again, also not those of the list below.
 - **In the same commit** as the change that it describes, with a line in the table above.
 - **It has** a title, the date, whether it is accepted, who chose what (Stefan, or Claude and not confirmed), the context, the decision and the consequences. The consequences say what it rules out.
 - **Figures are measured**, and the text says how.

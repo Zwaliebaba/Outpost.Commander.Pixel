@@ -118,7 +118,7 @@ bool SalvageRun::HasMoreInWreck() const noexcept
   return false;
 }
 
-SalvageEvent SalvageRun::Step(CombatShip& _ship, const BattleCommand& _command, std::span<const Rock> _rocks) noexcept
+SalvageEvent SalvageRun::Step(CombatShip& _ship, const BattleCommand& _command, std::span<const Rock> _rocks, bool _isWreckOpen) noexcept
 {
   LookForWreck(_ship, _rocks);
   SalvageEvent event = SalvageEvent::None;
@@ -130,7 +130,8 @@ SalvageEvent SalvageRun::Step(CombatShip& _ship, const BattleCommand& _command, 
   const bool isWorking = _command.work && speed < WORK_SPEED_UNITS_PER_SECOND && _ship.sinceHurtSeconds > STARTLED_SECONDS;
   const std::size_t inReach = FindInReach(_ship.flight, m_finds);
   // In front of the station the crew goes inside first.
-  if (isWorking && !IsAtDock(_ship.flight) && inReach < FIND_COUNT && CountIn(m_finds, FindState::Carried) < HOLD_SIZE)
+  const bool isLoose = inReach < FIND_COUNT && (_isWreckOpen || !IsInWreck(m_finds[inReach], inReach));
+  if (isWorking && !IsAtDock(_ship.flight) && isLoose && CountIn(m_finds, FindState::Carried) < HOLD_SIZE)
   {
     if (Work(TAKE_SECONDS))
     {

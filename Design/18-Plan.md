@@ -12,7 +12,7 @@ One region, for up to four commanders over a network: a dark station, a wreck wi
 | Two ships over a network, with adjustable delay | [17](17-Playing-and-Testing.md#two-ships-over-a-network) | Waits to be played |
 | Levels 1 to 5, six skills, Raiders with levels | [05](05-Levels-and-Skills.md) | Waits to be played |
 | Carry four finds, use three, six finds | [06](06-Finds-and-Fitting.md) | Waits to be played |
-| The first evening at the station, with the breaker | [11](11-Station.md) | Waits to be played |
+| The first evening at the station, in seven steps | [21](21-Clear-Start.md), [11](11-Station.md) | The first version was "a bit messy". The steps wait to be played |
 | Small parts from Raiders, the locker, and the first errand | [11](11-Station.md#the-first-errand), [20](20-Items-and-Trade.md#what-is-built) | Waits to be played |
 | A universe of int64 sectors, with one region in it | [ADR-020](ADR/ADR-020-sectors.md) | Nothing to see: the game plays as before |
 | Two alphabets, and placeholder sounds | [15](15-Look-and-Interface.md) | The alphabets are decided. Nobody has judged the sounds by ear |

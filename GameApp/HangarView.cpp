@@ -153,7 +153,7 @@ std::uint8_t HangarView::Step(const BattleSnapshot& _state, const HangarInput& _
   {
     m_isOpen = false;
   }
-  else if (hasUnloaded)
+  else if (hasUnloaded && StepOf(_state.story) == StoryStep::Open) // On the first evening the story comes first.
   {
     Open();
   }

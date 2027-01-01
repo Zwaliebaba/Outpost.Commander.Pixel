@@ -18,6 +18,8 @@ BattleSnapshot AtHome(std::initializer_list<FindKind> _stored)
   state.outcome = Outcome::Fighting;
   state.ship.flight.position = DOCK_PLACE;
   state.isDocked = true;
+  state.story.power = Power::Full;
+  state.story.caller = CallerState::WithSuri;
   for (const FindKind kind : _stored)
   {
     state.finds[static_cast<std::size_t>(kind)].state = FindState::Stored;
@@ -53,6 +55,19 @@ public:
     static_cast<void>(hangar.Step(state, {}));
     Assert::IsFalse(hangar.IsOpen());
     hangar.Open(); // From the station.
+    static_cast<void>(hangar.Step(state, {}));
+    Assert::IsTrue(hangar.IsOpen());
+  }
+
+  TEST_METHOD(OnTheFirstEveningItWaitsForTheStory)
+  {
+    HangarView hangar;
+    BattleSnapshot state = AtHome({FindKind::Plate});
+    state.story.caller = CallerState::Aboard;
+    state.hangarVisits = 1;
+    static_cast<void>(hangar.Step(state, {}));
+    Assert::IsFalse(hangar.IsOpen());
+    hangar.Open();
     static_cast<void>(hangar.Step(state, {}));
     Assert::IsTrue(hangar.IsOpen());
   }
