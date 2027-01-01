@@ -12,9 +12,9 @@ Many players will share one universe ([09-Shared-Universe.md](../09-Shared-Unive
 
 **The client predicts its own ship.** Each answer from the server says which command it has played. The client takes that picture and plays every later command on top of it (`Prediction.cpp`), with the same code as the server (`CombatShip.cpp` and `Abilities.cpp` in `GameCommon`). So ship, guns and heat answer at once, and only hits wait for the server. Raiders, friends and shots are moved forward to the same moment, so a marked attack comes when it seems to come. A correction fades in about a quarter of a second, and jumps when it is larger than 60 units.
 
-**Everything is a datagram of at most 1100 bytes.** Nothing is sent again. A client repeats its unconfirmed commands, at most 64 in a packet, 60 times a second. The server sends a whole picture 40 times a second, so a lost message is overtaken by the next one. A picture that does not fit leaves out shots of commanders before those of Raiders.
+**Keys and pictures are datagrams of at most 1100 bytes.** Nothing of it is sent again. What must arrive goes over a stream beside them ([ADR-029](ADR-029-reliable-stream.md)). A client repeats its unconfirmed commands, at most 64 in a packet, 60 times a second. The server sends a whole picture 40 times a second, so a lost message is overtaken by the next one. A picture that does not fit leaves out shots of commanders before those of Raiders.
 
-**A client introduces itself first.** The level, the finds and the story of a commander go to the server before the first command ([ADR-016](ADR-016-levels-and-skills.md)).
+**A client introduces itself first,** over the stream. The level, the finds and the story of a commander go to the server before the first command ([ADR-016](ADR-016-levels-and-skills.md)).
 
 **Nothing from outside is trusted.** Every number that arrives is checked, and a message that is too short, too long or nonsense is dropped whole. Tests cut and damage messages at every place.
 
@@ -24,7 +24,7 @@ Many players will share one universe ([09-Shared-Universe.md](../09-Shared-Unive
 
 **The server listens on UDP port 27437.** From 49152 on, Windows hands ports out and sets blocks of them aside, so a higher port cannot be used on every computer. On one computer the block was 50365 to 50464.
 
-**Versions.** The protocol is named `outpost-battle-2`, and `BattleWire.cpp` holds the version of the messages. A message with another version is dropped, so client and server must be the same build. Whoever changes a message raises that number.
+**Versions.** The protocol is named `outpost-battle-3`, and `BattleWire.cpp` holds the version of the messages. A server answers another version that it is another one, so client and server must be the same build. Whoever changes a message raises that number.
 
 ## Consequences
 

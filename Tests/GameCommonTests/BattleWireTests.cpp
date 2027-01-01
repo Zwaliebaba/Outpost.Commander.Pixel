@@ -15,7 +15,7 @@ namespace GameCommonTests
 
     SnapshotPacket FullPacket()
     {
-      SnapshotPacket packet{.tick = 900, .lastCommand = 800, .isIntroduced = true, .snapshot = {}};
+      SnapshotPacket packet{.tick = 900, .lastCommand = 800, .recordNumber = 12, .snapshot = {}};
       BattleSnapshot& state = packet.snapshot;
       state.outcome = Outcome::Fighting;
       state.isSeen = true;
@@ -100,9 +100,7 @@ namespace GameCommonTests
       packet.commands[0].isConsidering = true;
       packet.commands[0].fire = true;
       packet.commands[0].pressedAbility = Ability::Jam;
-      packet.commands[1].changedFind = 4;
       packet.commands[0].callsRaider = true;
-      packet.commands[1].story = {.action = StoryAction::Ask, .person = Person::Suri, .word = Word::Caller};
       CommandPacket read;
       Assert::IsTrue(ReadCommands(WriteCommands(packet), read));
       Assert::IsTrue(read.firstNumber == 77 && read.commands.size() == 3);
@@ -114,11 +112,55 @@ namespace GameCommonTests
       Assert::IsTrue(read.commands[0].targetIndex == 2 && read.commands[1].targetIndex == NO_TARGET);
       Assert::IsTrue(read.commands[0].isConsidering && !read.commands[1].isConsidering);
       Assert::IsTrue(read.commands[0].fire);
-      Assert::IsTrue(read.commands[1].changedFind == 4 && read.commands[0].changedFind == NO_FIND);
       Assert::IsTrue(read.commands[0].pressedAbility == Ability::Jam);
       Assert::IsTrue(read.commands[0].callsRaider && !read.commands[1].callsRaider);
-      Assert::IsTrue(read.commands[0].story.action == StoryAction::None && read.commands[1].story.action == StoryAction::Ask);
-      Assert::IsTrue(read.commands[1].story.person == Person::Suri && read.commands[1].story.word == Word::Caller);
+    }
+
+    TEST_METHOD(ADeedSurvivesTheWayAndDoesNotTravelWithTheKeys)
+    {
+      const Deed deed{.command = 77, .changedFind = 4, .story = {.action = StoryAction::Ask, .person = Person::Suri, .word = Word::Caller}};
+      Deed read;
+      Assert::IsTrue(ReadDeed(WriteDeed(deed), read));
+      Assert::IsTrue(read.command == 77 && read.changedFind == 4 && read.story.action == StoryAction::Ask);
+      Assert::IsTrue(read.story.person == Person::Suri && read.story.word == Word::Caller);
+      BattleCommand command;
+      Assert::IsFalse(HasDeed(command));
+      const std::size_t emptyBytes = WriteCommands({.firstNumber = 1, .commands = {command}}).size();
+      command.changedFind = 4;
+      Assert::IsTrue(HasDeed(command));
+      command.story = deed.story;
+      Assert::AreEqual(emptyBytes, WriteCommands({.firstNumber = 1, .commands = {command}}).size());
+    }
+
+    TEST_METHOD(AnAnswerIsUnderstoodByEveryVersion)
+    {
+      const RockMark rocks{.count = 3, .sum = {10.0F, -20.0F}};
+      const std::vector<std::byte> welcome = WriteAnswer({.answer = Answer::Welcome, .rocks = rocks});
+      AnswerPacket read;
+      Assert::IsTrue(ReadAnswer(welcome, read) && read.answer == Answer::Welcome && AreSame(read.rocks, rocks));
+      Assert::IsFalse(AreSame(rocks, {.count = 3, .sum = {12.0F, -20.0F}}));
+      std::vector<std::byte> later = welcome; // A version that does not exist yet, and says more.
+      later[0] = std::byte{99};
+      later.push_back(std::byte{1});
+      Assert::IsTrue(ReadAnswer(later, read) && read.answer == Answer::OtherVersion);
+
+      std::vector<std::byte> hello = WriteHello({}, {}, {});
+      Hello heard;
+      Assert::IsTrue(ReadHello(hello, heard) && heard.isSameVersion);
+      hello[0] = std::byte{99};
+      hello.resize(2);
+      Assert::IsTrue(ReadHello(hello, heard) && !heard.isSameVersion);
+      Assert::IsFalse(ReadHello(welcome, heard) || ReadAnswer(hello, read));
+    }
+
+    TEST_METHOD(OnlyPracticeDoesNotMakeANewRecord)
+    {
+      const RecordPacket record = RecordOf(FullPacket().snapshot, 1);
+      RecordPacket other = record;
+      other.progress.skills[2].practice += 1.0F;
+      Assert::IsTrue(AreSameButForPractice(record, other) && !HaveSamePractice(record, other));
+      other.finds[0].state = FindState::Carried;
+      Assert::IsFalse(AreSameButForPractice(record, other));
     }
 
     TEST_METHOD(ASnapshotSurvivesTheWay)
@@ -126,7 +168,11 @@ namespace GameCommonTests
       const SnapshotPacket packet = FullPacket();
       SnapshotPacket read;
       Assert::IsTrue(ReadSnapshot(WriteSnapshot(packet), read));
-      Assert::IsTrue(read.tick == 900 && read.lastCommand == 800 && read.isIntroduced);
+      Assert::IsTrue(read.tick == 900 && read.lastCommand == 800 && read.recordNumber == 12);
+      Assert::IsTrue(read.snapshot.story == Story{} && read.snapshot.finds[0].state == FindState::Unknown); // Those are in the record.
+      RecordPacket record;
+      Assert::IsTrue(ReadRecord(WriteRecord(RecordOf(packet.snapshot, 12)), record) && record.number == 12);
+      PutInto(read.snapshot, record);
       const BattleSnapshot& state = read.snapshot;
       Assert::IsTrue(state.outcome == Outcome::Fighting && state.isSeen && state.ship.isOverheated);
       Assert::IsTrue(state.region == packet.snapshot.region && state.ship.sector == packet.snapshot.ship.sector);
@@ -193,6 +239,13 @@ namespace GameCommonTests
       Assert::IsFalse(ReadSnapshot(otherVersion, read));
       CommandPacket commands;
       Assert::IsFalse(ReadCommands(whole, commands));
+      const std::vector<std::byte> record = WriteRecord(RecordOf(FullPacket().snapshot, 1));
+      RecordPacket readRecord;
+      for (std::size_t length = 0; length < record.size(); ++length)
+      {
+        Assert::IsFalse(ReadRecord(std::span(record).first(length), readRecord));
+      }
+      Assert::IsFalse(ReadSnapshot(record, read) || ReadRecord(whole, readRecord));
     }
 
     TEST_METHOD(AFullFightFitsInOnePacketAndKeepsTheShotsOfRaiders)

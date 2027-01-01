@@ -134,6 +134,7 @@
     <ClCompile Include="LocalLink.cpp" />
     <ClCompile Include="DelayedLink.cpp" />
     <ClCompile Include="QuicLink.cpp" />
+    <ClCompile Include="MessageFrames.cpp" />
     <ClCompile Include="BinaryFile.cpp" />
     <ClCompile Include="Json.cpp" />
   </ItemGroup>
@@ -147,6 +148,7 @@
     <ClInclude Include="LocalLink.h" />
     <ClInclude Include="DelayedLink.h" />
     <ClInclude Include="QuicLink.h" />
+    <ClInclude Include="MessageFrames.h" />
     <ClInclude Include="BinaryFile.h" />
     <ClInclude Include="Json.h" />
   </ItemGroup>

@@ -15,13 +15,10 @@ namespace Game
 
   bool RegionHost::Add(std::unique_ptr<Neuron::Link> _link)
   {
-    const auto region = std::ranges::find_if(m_regions, [](const auto& _region) { return !_region->IsFull(); });
-    if (region == m_regions.end())
-    {
-      return false;
-    }
-    (*region)->Add(std::move(_link));
-    return true;
+    const auto region = std::ranges::find_if(m_regions, [](const auto& _region) { return _region->HasRoom(); });
+    const bool hasRoom = region != m_regions.end();
+    (hasRoom ? *region : m_regions.back())->Add(std::move(_link));
+    return hasRoom;
   }
 
   void RegionHost::Step()

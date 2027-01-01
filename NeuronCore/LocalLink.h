@@ -14,18 +14,28 @@ namespace Neuron
   {
   public:
     using Queue = std::deque<std::vector<std::byte>>;
+    /// What is under way in one direction.
+    struct Way
+    {
+      Queue plain;
+      Queue sure;
+    };
 
-    LocalLink(std::shared_ptr<Queue> _outgoing, std::shared_ptr<Queue> _incoming) noexcept;
+    LocalLink(std::shared_ptr<Way> _outgoing, std::shared_ptr<Way> _incoming) noexcept;
 
     [[nodiscard]] static std::pair<std::unique_ptr<LocalLink>, std::unique_ptr<LocalLink>> CreatePair();
 
     void Send(std::span<const std::byte> _message) override;
     [[nodiscard]] bool Receive(std::vector<std::byte>& _message) override;
+    void SendSurely(std::span<const std::byte> _message) override;
+    [[nodiscard]] bool ReceiveSure(std::vector<std::byte>& _message) override;
     [[nodiscard]] bool IsOpen() const override;
 
   private:
-    std::shared_ptr<Queue> m_outgoing;
-    std::shared_ptr<Queue> m_incoming;
+    [[nodiscard]] static bool Take(Queue& _queue, std::vector<std::byte>& _message);
+
+    std::shared_ptr<Way> m_outgoing;
+    std::shared_ptr<Way> m_incoming;
   };
 
 } // namespace Neuron

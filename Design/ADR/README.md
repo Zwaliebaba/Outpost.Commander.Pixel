@@ -8,7 +8,7 @@ Status: 1 January 2027. One file for each decision about how the game is built. 
 | [004](ADR-004-client-server-libraries.md) | Six libraries, so that client and server can part. The server decides, the client draws | All projects, `Build/CheckProjectFiles.py` |
 | [005](ADR-005-msix-and-microsoft-packages.md) | The game is an MSIX package. NuGet packages from Microsoft are allowed, nothing else | `OutpostCommander`, the workflow |
 | [006](ADR-006-msquic-and-pix.md) | MsQuic for the network, PIX events for the renderer | `NeuronCore`, `NeuronClient` |
-| [007](ADR-007-two-ships-over-a-network.md) | Numbered commands, whole pictures, and a client that predicts its own ship | `GameLogic`, `GameCommon`, `GameApp`, `NeuronCore` |
+| [007](ADR-007-two-ships-over-a-network.md) | In datagrams: numbered commands, whole pictures, and a client that predicts its own ship | `GameLogic`, `GameCommon`, `GameApp`, `NeuronCore` |
 | [008](ADR-008-surface-sprites.md) | One DDS per object with material, light and normal. The shader picks the color | `NeuronClient`, `GameApp`, `Tools`, `Art` |
 | [009](ADR-009-sound.md) | XAudio2 with 3D sound, described by `Audio.json` | `NeuronClient`, `GameApp`, `Assets` |
 | [010](ADR-010-two-alphabets.md) | A large and a small alphabet, with a width per letter | `NeuronClient`, `GameApp`, `Tools/BakeSprites.py` |
@@ -28,11 +28,12 @@ Status: 1 January 2027. One file for each decision about how the game is built. 
 | [026](ADR-026-debug.md) | One header for `NEW`, `DebugTrace`, `Fatal` and the asserts. An assert is for our own mistakes, never for what arrives | `NeuronCore`, `Build/CheckProjectFiles.py` |
 | [027](ADR-027-universe-map.md) | The client alone remembers what the commander flew past, in `map.json` | `GameApp`, `OutpostCommander` |
 | [028](ADR-028-server-program.md) | `OutpostServer.exe`, a server without a window, and how it is measured | `OutpostServer`, `NeuronServer`, `GameLogic`, the workflow |
+| [029](ADR-029-reliable-stream.md) | Who you are, what you own and what you do in the station go over one reliable stream. A picture names the record it belongs to | `NeuronCore`, `GameCommon`, `GameLogic`, `GameApp` |
 
 ## A new one
 
 - **When:** a file format, a message, the shape of a subsystem, a new package, or an exception to a rule in `AGENTS.md`. Not for a number that is being tuned.
-- **The next number is 029.** The file is `ADR-029-<slug>.md`. Numbers are never used again, also not those of the list below.
+- **The next number is 030.** The file is `ADR-030-<slug>.md`. Numbers are never used again, also not those of the list below.
 - **In the same commit** as the change that it describes, with a line in the table above.
 - **It has** a title, the date, whether it is accepted, who chose what (Stefan, or Claude and not confirmed), the context, the decision and the consequences. The consequences say what it rules out.
 - **Figures are measured**, and the text says how.

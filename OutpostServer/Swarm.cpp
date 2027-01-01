@@ -15,6 +15,11 @@ Swarm::Swarm(std::string _address, std::uint16_t _port, std::size_t _count)
 void Swarm::Listen(Player& _player)
 {
   std::vector<std::byte> message;
+  while (_player.link->ReceiveSure(message))
+  {
+    RecordPacket record;
+    _player.recordCount += ReadRecord(message, record) ? 1U : 0U;
+  }
   SnapshotPacket packet;
   while (_player.link->Receive(message))
   {
@@ -69,6 +74,7 @@ void Swarm::Step()
   {
     Player player;
     player.link = Neuron::QuicLink::Connect(m_address, m_port);
+    player.link->SendSurely(WriteHello({}, {}, {}));
     m_players.push_back(std::move(player));
   }
   ++m_tick;
@@ -84,7 +90,8 @@ void Swarm::Step()
 
 std::size_t Swarm::ArrivedCount() const noexcept
 {
-  return static_cast<std::size_t>(std::ranges::count_if(m_players, [](const Player& _player) { return _player.pictureCount > 0; }));
+  return static_cast<std::size_t>(
+    std::ranges::count_if(m_players, [](const Player& _player) { return _player.pictureCount > 0 && _player.recordCount > 0; }));
 }
 
 float Swarm::HeardPercent() const noexcept

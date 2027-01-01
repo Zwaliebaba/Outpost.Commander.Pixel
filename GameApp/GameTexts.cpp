@@ -350,6 +350,8 @@ namespace Game
       "note.otherServer",
       "note.connecting",
       "note.noConnection",
+      "note.full",
+      "note.otherVersion",
       "note.answer",
       "note.added",
       "note.addedNoPrediction",

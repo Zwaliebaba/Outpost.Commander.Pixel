@@ -1,6 +1,7 @@
 #pragma once
 
 #include "BattleMessages.h"
+#include "RockField.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -29,24 +30,95 @@ namespace Game
 
   struct SnapshotPacket
   {
-    std::uint32_t tick = 0;        // Of the server. An older snapshot can arrive after a newer one.
-    std::uint32_t lastCommand = 0; // The number of the last command that is in this snapshot.
-    bool isIntroduced = false;     // The server knows who this is. Before that, what the snapshot says about their progress is not theirs.
+    std::uint32_t tick = 0;         // Of the server. An older snapshot can arrive after a newer one.
+    std::uint32_t lastCommand = 0;  // The number of the last command that is in this snapshot.
+    std::uint32_t recordNumber = 0; // Of the record that belongs to it. Without that one it is not whole.
     BattleSnapshot snapshot;
   };
 
+  // What follows travels surely: once, in order, and apart from the pictures (Design/ADR/ADR-029-reliable-stream.md).
+
+  /// The first thing that a client says: how far its commander has come, what they own, and what they know.
+  struct Hello
+  {
+    bool isSameVersion = false; // If not, nothing else of it can be read.
+    Progress progress;
+    Belongings belongings;
+    Story story;
+  };
+
+  enum class Answer : std::uint8_t
+  {
+    None, // Not yet.
+    Welcome,
+    Full,
+    OtherVersion
+  };
+
+  /// Enough to notice that client and server fly between different rocks. Not every last bit, because x64 and ARM64 round differently.
+  struct RockMark
+  {
+    std::uint8_t count = 0;
+    DirectX::XMFLOAT2 sum{}; // Of all places.
+  };
+  [[nodiscard]] RockMark MarkOf(std::span<const Rock> _rocks) noexcept;
+  [[nodiscard]] bool AreSame(const RockMark& _a, const RockMark& _b) noexcept;
+
+  /// What the server says to a hello.
+  struct AnswerPacket
+  {
+    Answer answer = Answer::None;
+    RockMark rocks;
+  };
+
+  /// Something that a commander does to what they own or to the story. It may not get lost, and it may not happen twice.
+  struct Deed
+  {
+    std::uint32_t command = 0; // In which one it was pressed. It is done with that one or later, and never before.
+    std::uint8_t changedFind = NO_FIND;
+    StoryCommand story;
+  };
+  [[nodiscard]] bool HasDeed(const BattleCommand& _command) noexcept;
+
+  /// What belongs to the commander and not to the moment. It is sent when it changes, and a picture leaves it out.
+  struct RecordPacket
+  {
+    std::uint32_t number = 0; // Goes up whenever anything but the practice changes.
+    Progress progress;
+    FindList finds{};
+    std::uint8_t hangarVisits = 0;
+    Parts locker;
+    Parts storedParts;
+    Story story;
+  };
+  [[nodiscard]] RecordPacket RecordOf(const BattleSnapshot& _snapshot, std::uint32_t _number);
+  /// Makes a picture whole again.
+  void PutInto(BattleSnapshot& _snapshot, const RecordPacket& _record) noexcept;
+  /// Whether a picture may be shown with either of them. Experience and practice change with every hit, and nothing depends on them.
+  [[nodiscard]] bool AreSameButForPractice(const RecordPacket& _a, const RecordPacket& _b) noexcept;
+  [[nodiscard]] bool HaveSamePractice(const RecordPacket& _a, const RecordPacket& _b) noexcept;
+
   /// Structures to bytes and back. Reading returns false for anything that is not exactly a message of this version, and leaves the
   /// packet in no particular state.
-  /// The first thing that a client says: how far its commander has come, what they own, and what they know. It says so until a snapshot tells
-  /// that the server heard it.
-  [[nodiscard]] std::vector<std::byte> WriteIntroduction(const Progress& _progress, const Belongings& _belongings, const Story& _story);
-  [[nodiscard]] bool ReadIntroduction(std::span<const std::byte> _bytes, Progress& _progress, Belongings& _belongings, Story& _story);
 
+  /// A hello and an answer are understood as such by every version, now and later. So two that do not match can say so.
+  [[nodiscard]] std::vector<std::byte> WriteHello(const Progress& _progress, const Belongings& _belongings, const Story& _story);
+  [[nodiscard]] bool ReadHello(std::span<const std::byte> _bytes, Hello& _hello);
+  [[nodiscard]] std::vector<std::byte> WriteAnswer(const AnswerPacket& _packet);
+  [[nodiscard]] bool ReadAnswer(std::span<const std::byte> _bytes, AnswerPacket& _packet);
+
+  [[nodiscard]] std::vector<std::byte> WriteDeed(const Deed& _deed);
+  [[nodiscard]] bool ReadDeed(std::span<const std::byte> _bytes, Deed& _deed);
+  [[nodiscard]] std::vector<std::byte> WriteRecord(const RecordPacket& _packet);
+  [[nodiscard]] bool ReadRecord(std::span<const std::byte> _bytes, RecordPacket& _packet);
+
+  /// Without the deed, if there is one. That travels surely.
   [[nodiscard]] std::vector<std::byte> WriteCommands(const CommandPacket& _packet);
   [[nodiscard]] bool ReadCommands(std::span<const std::byte> _bytes, CommandPacket& _packet);
 
   /// Never longer than one packet may be. When a fight is too full, the oldest flashes are left out first and then the shots of
   /// commanders, but never a mark and hardly ever a shot of a Raider.
+  /// It leaves out what is in the record.
   [[nodiscard]] std::vector<std::byte> WriteSnapshot(const SnapshotPacket& _packet);
   [[nodiscard]] bool ReadSnapshot(std::span<const std::byte> _bytes, SnapshotPacket& _packet);
 

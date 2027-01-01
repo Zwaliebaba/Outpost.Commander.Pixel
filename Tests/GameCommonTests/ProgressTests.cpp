@@ -71,7 +71,7 @@ namespace GameCommonTests
       Assert::IsTrue(isRefused([](Progress& _p) { _p.experience = std::numeric_limits<float>::quiet_NaN(); }));
     }
 
-    TEST_METHOD(AnIntroductionSurvivesTheWay)
+    TEST_METHOD(AHelloSurvivesTheWay)
     {
       Progress progress;
       progress.level = 4;
@@ -84,13 +84,10 @@ namespace GameCommonTests
       story.power = Power::Full;
       story.Learn(Word::DutyList);
       story.Ask(Person::Marrow, Word::DutyList);
-      const std::vector<std::byte> bytes = WriteIntroduction(progress, belongings, story);
-      Progress read;
-      Belongings readBelongings;
-      Story readStory;
-      Assert::IsTrue(ReadIntroduction(bytes, read, readBelongings, readStory) && read == progress && readStory == story);
-      Assert::IsTrue(readBelongings == belongings);
-      Assert::IsFalse(ReadIntroduction(std::span(bytes).first(bytes.size() - 1), read, readBelongings, readStory));
+      const std::vector<std::byte> bytes = WriteHello(progress, belongings, story);
+      Hello read;
+      Assert::IsTrue(ReadHello(bytes, read) && read.progress == progress && read.story == story && read.belongings == belongings);
+      Assert::IsFalse(ReadHello(std::span(bytes).first(bytes.size() - 1), read));
       CommandPacket commands;
       Assert::IsFalse(ReadCommands(bytes, commands));
     }
