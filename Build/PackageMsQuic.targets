@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!--
+    The NuGet package copies msquic.dll beside the executable, but only what is listed here also gets into the MSIX package.
+    There is no Condition on purpose: a missing DLL has to stop the build, not disappear from the package.
+
+    This is not in OutpostCommander.vcxproj, because the path differs per platform and Visual Studio does not support that for an
+    item in the project file itself. The version is the one in packages.config.
+  -->
+  <ItemGroup>
+    <Content Include="$(MSBuildThisFileDirectory)..\packages\Microsoft.Native.Quic.MsQuic.Schannel.2.6.5\build\native\bin\$(Platform)\msquic.dll">
+      <Link>msquic.dll</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+</Project>

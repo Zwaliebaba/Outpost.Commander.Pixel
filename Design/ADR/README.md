@@ -18,6 +18,7 @@ Status: 1 January 2027. One file for each decision about how the game is built. 
 | [016](ADR-016-levels-and-skills.md) | Progress travels with the ship and is kept in `commander.json` | `GameCommon`, `GameLogic`, `OutpostCommander` |
 | [017](ADR-017-story-of-one-commander.md) | Every commander has their own story. The server decides it, the client has the texts | `GameCommon`, `GameLogic`, `GameApp` |
 | [018](ADR-018-finds-storage-and-hangar.md) | A find has one state and one place, and is drawn on top of the ship | `GameLogic`, `GameApp`, `Tools/RenderSprites.py` |
+| [019](ADR-019-arm64.md) | ARM64 next to x64, built and tested by Stefan and not by the workflow | All projects, `Build/CheckProjectFiles.py` |
 | [020](ADR-020-sectors.md) | Places are an int64 sector and a float inside it. A region lies in one sector | `GameCommon`, `GameLogic`, `GameApp` |
 
 ## A new one
