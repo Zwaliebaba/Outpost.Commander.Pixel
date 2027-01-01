@@ -243,9 +243,10 @@ namespace GameAppTests
       Helm helm;
       state.ship.flight.headingRadians = 2.0F;
       helm.Step(state, {});
-      state.outcome = Outcome::Lost;
+      state.ship.isPod = true; // It points where the ship did, and is steered away.
+      state.ship.flight.headingRadians = 1.0F;
       helm.Step(state, {});
-      state.outcome = Outcome::Fighting;
+      state.ship.isPod = false;
       state.ship.flight.headingRadians = -0.5F;
       helm.Step(state, {});
       Assert::AreEqual(-0.5F, HeadingOfAim(helm, state), 0.01F);

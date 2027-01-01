@@ -43,9 +43,7 @@ namespace GameLogicTests
           {
             return true;
           }
-          BattleCommand command = _pilot.Decide(state, m_rocks);
-          command.restart = state.outcome == Outcome::Lost;
-          Step(command);
+          Step(_pilot.Decide(state, m_rocks));
         }
         return false;
       }
@@ -271,13 +269,13 @@ namespace GameLogicTests
       Assert::IsTrue(shop.Run().HasMoreInWreck());
     }
 
-    TEST_METHOD(ALostShipLosesNothingForGood)
+    TEST_METHOD(ALostShipLosesNothingForGoodAndThePodJumpsHome)
     {
       SoloSalvage game;
       SalvagePilot pilot{FindKind::Radiator};
       Assert::IsTrue(game.PlayUntil(pilot, 60, IsLoaded));
       // Flies to the Raider and waits there for what it does.
-      for (std::uint32_t i = 0; i < 300 * SECOND && game.Snapshot().outcome == Outcome::Fighting; ++i)
+      for (std::uint32_t i = 0; i < 300 * SECOND && !game.Snapshot().ship.isPod; ++i)
       {
         const Contact raider = game.Snapshot().contacts[0];
         const bool isNear = DistanceBetween(raider.position, game.Snapshot().ship.flight.position) < 90.0F;
@@ -285,13 +283,34 @@ namespace GameLogicTests
         game.Step({.input = {.thrust = isKnown && !isNear, .brake = isNear}, .aimPosition = raider.position});
       }
       const BattleSnapshot lost = game.Snapshot();
-      Assert::IsTrue(lost.outcome == Outcome::Lost);
+      Assert::IsTrue(lost.outcome == Outcome::Fighting && lost.ship.isPod && lost.ship.holdCount == 0 && lost.ship.fitted.IsEmpty());
       const Find& radiator = lost.finds[static_cast<std::size_t>(FindKind::Radiator)];
       Assert::IsTrue(radiator.state == FindState::Floating);
       Assert::IsTrue(DistanceBetween(radiator.position, lost.ship.flight.position) < WORK_REACH_UNITS);
-      game.Step({.input = {}, .restart = true});
+      // Away from there, with every key that a ship has. Nothing hurts it, it fires nothing, and it takes nothing along.
+      std::uint32_t podTicks = 0;
+      BattleSnapshot state = lost;
+      DirectX::XMFLOAT2 farthest = lost.ship.flight.position;
+      for (; podTicks < 10 * SECOND && state.ship.isPod; ++podTicks)
+      {
+        farthest = state.ship.flight.position;
+        game.Step({.input = {.thrust = true},
+                   .aimPosition = {farthest.x + 400.0F, farthest.y},
+                   .fire = true,
+                   .burst = true,
+                   .work = podTicks < SECOND / 2, // It brakes as well.
+                   .restart = true,
+                   .targetIndex = 0,
+                   .pressedAbility = Ability::Lance});
+        state = game.Snapshot();
+        Assert::AreEqual(1.0F, state.ship.HullFraction(), 0.0F);
+        Assert::IsTrue(std::ranges::none_of(state.contacts, &Contact::isSeeingYou));
+        Assert::IsTrue(!state.ship.isPod || (state.ship.sinceShotSeconds >= lost.ship.sinceShotSeconds && state.ship.holdCount == 0));
+      }
+      Assert::AreEqual(CombatShip::POD_JUMP_SECONDS, static_cast<float>(podTicks) * TICK_SECONDS, 0.05F);
+      Assert::IsTrue(DistanceBetween(farthest, lost.ship.flight.position) > 150.0F);
       const BattleSnapshot again = game.Snapshot();
-      Assert::IsTrue(again.outcome == Outcome::Fighting && again.ship.holdCount == 0 && IsAtDock(again.ship.flight));
+      Assert::IsTrue(again.outcome == Outcome::Fighting && !again.ship.isPod && again.ship.holdCount == 0 && IsAtDock(again.ship.flight));
       Assert::IsTrue(StateIn(again.finds, FindKind::Radiator) == FindState::Floating);
       Assert::IsTrue(game.PlayUntil(pilot, 420, [](const BattleSnapshot& _s) { return _s.ship.fitted.Has(FindKind::Radiator); }));
     }

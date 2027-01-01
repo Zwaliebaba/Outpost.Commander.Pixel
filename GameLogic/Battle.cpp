@@ -414,14 +414,13 @@ namespace Game
 
   void Battle::AnswerRestart(std::size_t _index)
   {
+    if (m_commanders[_index].ship.isPod)
+    {
+      return; // It is on its way home already.
+    }
     if (m_scenario == Scenario::Salvage && m_outcome != Outcome::Won)
     {
-      // A lost ship is not the end here: the finds wait where it fell.
-      if (m_commanders[_index].isLost)
-      {
-        GiveNewShip(_index);
-      }
-      return;
+      return; // A lost ship is not the end here: the finds wait where it fell, and the pod jumps home by itself.
     }
     bool isAnybodyFighting = false;
     for (std::size_t i = 0; i < MAX_COMMANDERS; ++i)
@@ -499,7 +498,11 @@ namespace Game
       {
         UpdateTracks(m_commanders[i]);
       }
-      if (IsFlying(i))
+      if (IsFlying(i) && m_commanders[i].ship.isPod)
+      {
+        StepPod(i);
+      }
+      else if (IsFlying(i))
       {
         StepConsider(m_commanders[i], commands[i]);
         StepAbilities(i, commands[i]);
@@ -524,6 +527,38 @@ namespace Game
     EndIfOver();
   }
 
+  void Battle::StepPod(std::size_t _index)
+  {
+    constexpr float JUMP_UNITS = 12.0F;
+    Commander& commander = m_commanders[_index];
+    if (commander.ship.jumpSeconds > 0.0F)
+    {
+      return;
+    }
+    if (IsHere(commander))
+    {
+      m_bursts.push_back({commander.ship.flight.position, JUMP_UNITS, 0.0F});
+    }
+    GiveNewShip(_index);
+    m_bursts.push_back({commander.ship.flight.position, JUMP_UNITS, 0.0F});
+  }
+
+  void Battle::LoseShip(std::size_t _index)
+  {
+    Commander& commander = m_commanders[_index];
+    const XMFLOAT2 place = commander.ship.flight.position;
+    m_bursts.push_back({place, EXPLOSION_UNITS, 0.0F});
+    if (m_scenario != Scenario::Salvage)
+    {
+      commander.isLost = true;
+      return;
+    }
+    commander.salvage.LoseShip(place);
+    commander.parts.LoseShip(PlaceSeenFrom(m_sector, commander.ship.sector, place));
+    commander.isSeen = false;
+    EjectPod(commander.ship);
+  }
+
   void Battle::EndIfOver()
   {
     bool isAnybodyFlying = false;
@@ -532,15 +567,9 @@ namespace Game
     {
       if (IsFlying(i) && m_commanders[i].ship.hull <= 0.0F)
       {
-        m_commanders[i].isLost = true;
-        if (m_scenario == Scenario::Salvage) // Where there is no way home, nothing is left behind.
-        {
-          m_commanders[i].salvage.LoseShip(m_commanders[i].ship.flight.position);
-          m_commanders[i].parts.LoseShip(PlaceSeenFrom(m_sector, m_commanders[i].ship.sector, m_commanders[i].ship.flight.position));
-        }
-        m_bursts.push_back({m_commanders[i].ship.flight.position, EXPLOSION_UNITS, 0.0F});
+        LoseShip(i);
       }
-      isAnybodyFlying = isAnybodyFlying || IsFlying(i);
+      isAnybodyFlying = isAnybodyFlying || (IsFlying(i) && !m_commanders[i].ship.isPod);
       isAnybodyLoaded = isAnybodyLoaded || (IsFlying(i) && m_commanders[i].ship.holdCount > 0);
     }
     if (!isAnybodyFlying)
@@ -812,7 +841,7 @@ namespace Game
         track.position = raider.Ship().position;
         track.isIdentified = true;
         track.hasPosition = true;
-        track.isSeeingYou = Sees(raider, _commander.ship) &&
+        track.isSeeingYou = !_commander.ship.isPod && Sees(raider, _commander.ship) &&
                             !(m_scenario == Scenario::Salvage && IsHiddenAtDock(_commander.ship) && !IsFirstFight(_commander));
         isUnderstood = isUnderstood || raider.IsOpen(); // It has just shown how it attacks.
         continue;
@@ -1035,6 +1064,7 @@ namespace Game
                                     .headingRadians = ship.flight.headingRadians,
                                     .hullFraction = ship.HullFraction(),
                                     .isThrusting = ship.flight.isThrusting,
+                                    .isPod = ship.isPod,
                                     .fitted = ship.fitted});
       }
     }

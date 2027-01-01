@@ -166,6 +166,10 @@ namespace Game
   bool StepShipAbilities(CombatShip& _ship, const BattleCommand& _command, const std::optional<AimTarget>& _target,
                          std::vector<FiredShot>& _fired)
   {
+    if (_ship.isPod)
+    {
+      return false;
+    }
     AbilityState& state = _ship.abilities;
     for (float* seconds : {&state.sharedSeconds, &state.ventSeconds, &state.jamSeconds, &state.queuedSeconds, &_ship.cannonSeconds})
     {

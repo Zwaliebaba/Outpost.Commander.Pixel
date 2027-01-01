@@ -95,6 +95,14 @@ namespace Game
         Summarize();
       }
     }
+    if (_state.ship.isPod != m_before.ship.isPod)
+    {
+      Note(_state.ship.isPod ? "POD      the ship is lost, and the pod charges its jump" : "POD      jumped home. A new Wren");
+      if (_state.ship.isPod)
+      {
+        Summarize();
+      }
+    }
     StepProgress(_state);
     StepFinds(_state);
     StepParts(_state);
@@ -266,7 +274,7 @@ namespace Game
   void FightLog::StepShip(const BattleSnapshot& _state)
   {
     const CombatShip& ship = _state.ship;
-    if (ship.sinceHurtSeconds < m_before.ship.sinceHurtSeconds)
+    if (ship.sinceHurtSeconds < m_before.ship.sinceHurtSeconds && !ship.isPod)
     {
       Note(std::format("HURT     shield {:.0f}, hull {:.0f} of 100", ship.shield, ship.HullFraction() * 100.0F));
     }

@@ -93,6 +93,10 @@ namespace Game
     void AnswerRestart(std::size_t _index);
     void GiveNewShip(std::size_t _index);
     void EndIfOver();
+    /// What was on board floats where the ship was, and the crew goes on in the pod. Where there is no way home, the fight is over for them.
+    void LoseShip(std::size_t _index);
+    /// When the pod has jumped, a new ship is ready at the station.
+    void StepPod(std::size_t _index);
     /// The cable, the hangar, and which Raiders that calls.
     void StepSalvage(std::size_t _index, const BattleCommand& _command);
     /// The next Raider of a round with salvage. It comes to where somebody took something, or waits between the rocks when nobody did.
@@ -148,10 +152,10 @@ namespace Game
     {
       return _commander.isPresent && _commander.ship.sector == m_sector;
     }
-    /// Flying in the region, and not in the station.
+    /// Flying a ship in the region, and not in the station. Only such a ship has anything to do with a Raider: nobody hunts a pod.
     [[nodiscard]] bool IsOutside(std::size_t _index) const noexcept
     {
-      return IsFlying(_index) && IsHere(m_commanders[_index]) && !m_commanders[_index].story.IsDocked();
+      return IsFlying(_index) && !m_commanders[_index].ship.isPod && IsHere(m_commanders[_index]) && !m_commanders[_index].story.IsDocked();
     }
 
     Sector m_sector;

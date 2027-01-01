@@ -1,6 +1,6 @@
 # Expeditions and loss
 
-Status: 31 December 2026. **Decided:** a destroyed ship becomes a wreck that you can recover, blueprints and crew are never lost, one level of difficulty with separate aids, no pause in any fight. **Built:** taking finds, the way home, storage, losing the Wren and fetching what it carried. The rest is proposed. **The proposals about crates, towing, beacons and three expeditions are older than the hold for four** and are marked where they stand.
+Status: 31 December 2026. **Decided:** a destroyed ship becomes a wreck that you can recover, blueprints and crew are never lost, one level of difficulty with separate aids, no pause in any fight. **Built:** taking finds, the way home, storage, losing the Wren, the escape pod, and fetching what it carried. The rest is proposed. **The proposals about crates, towing, beacons and three expeditions are older than the hold for four** and are marked where they stand.
 
 ## Time
 
@@ -40,12 +40,16 @@ There is no hidden clock. Anything that can expire shows how many expeditions it
 
 ## When the ship is destroyed
 
-**What happens now.** Everything that was in the hold and on the ship floats where it fell. R gives you a new Wren at home, while the others fight on. Storage is safe, so you can put something else on the new ship and fly back. Level, skills and story stay. When the next round begins, whatever still floats lies in the wreck again.
+**What happens now.** The crew shoots out in the **escape pod**. You steer it with W, A and D for **four seconds** while its jump drive charges, which a ring around it shows. Then it jumps to the station, where a new Wren is ready. In the box at the top Ines says that everybody is on board, and whether you left something behind. The pod has no guns, cable or hold. Raiders leave it alone and nothing can hurt it, so there is no way to lose twice.
+
+**Why the Wren cannot jump like that:** the drive of the pod works once, and only towards home.
+
+Everything that was in the hold and on the ship floats where it fell. The others fight on. Storage is safe, so you can put something else on the new ship and fly back. Level, skills and story stay. When the next round begins, whatever still floats lies in the wreck again.
 
 **What should happen later** *(proposed)*:
 
-1. The crew escapes in a pod. The screen goes dark.
-2. You wake at the outpost. The ship lies where it fell, with its equipment and cargo.
+1. The crew escapes in the pod, which jumps to the outpost (built).
+2. The ship lies where it fell, with its equipment and cargo.
 3. You leave in another ship. If you have none, a spare Wren is always ready.
 4. The wreck stays on the chart, as a signal like any other. It can be towed home and repaired. Leave it, and you build the hull again from its blueprint.
 
@@ -53,9 +57,9 @@ There is no hidden clock. Anything that can expire shows how many expeditions it
 |---|---|---|
 | Blueprints and crew (decided). Level, skills, the chart, everything you know, things of the story | The ship, what was on it and in its hold | Ordinary cargo, after three expeditions |
 
-**Without a base**, in the first minutes and just after the jump, you fly the **pod** yourself. It is slow, cannot shoot, and has the basic scanner. Reach the wreck, and the crew patches the hull on the spot until it can fly again. Without a tow cable a wreck can always be patched on the spot, or emptied in several trips, so there is no dead end. As soon as there is a camp, the pod comes back by itself, and nobody saw how. In part 1 the outpost's rescue drone brings it.
+**Without a base**, just after the jump of the story, the pod has nowhere to jump to, and you fly it yourself. There it is slow, cannot shoot, and has the basic scanner. Reach the wreck, and the crew patches the hull on the spot until it can fly again. Without a tow cable a wreck can always be patched on the spot, or emptied in several trips, so there is no dead end. As soon as there is a camp, the pod comes back by itself, and nobody saw how. In part 1 the outpost's rescue drone brings it.
 
-**The first minutes hardly need this.** Nothing attacks a new commander before a find is taken, and by then the station is normally lit. It matters for the jump.
+**The first minutes hardly need this.** The first Raider comes only when the lamps are on, so there is always a station to jump to. It matters for the jump.
 
 ### The numbers, not reconciled
 
@@ -69,7 +73,7 @@ A wreck keeps ordinary cargo for **three expeditions**. No more than **three wre
 
 **Losing on purpose.** Being destroyed must never be the quickest way home. What you carried stays behind, so you still have to fetch it.
 
-**Losing costs little now.** The price is the flight back. That is mild, and whether it makes anybody careful has to come out of playing.
+**Losing costs little now.** The price is the four seconds in the pod and the flight back. That is mild, and whether it makes anybody careful has to come out of playing.
 
 **Closing the game with a full hold** means that those finds lie in the wreck again the next time. The other way round, closing the game would be a way to escape with everything.
 
