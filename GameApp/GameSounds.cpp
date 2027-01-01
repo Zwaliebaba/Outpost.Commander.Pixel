@@ -11,8 +11,9 @@ namespace Game
   Neuron::SoundBank LoadGameSounds(const std::filesystem::path& _audioFile)
   {
     constexpr std::array<std::string_view, SOUND_COUNT> NAMES{
-      "SpaceBackground", "Engine",  "CannonShot", "LanceShot", "BurnerLaunch", "RaiderShot", "Dodge",     "Overheated",
-      "AttackWarning",   "ShipHit", "Impact",     "Explosion", "Taken",        "Fitted",     "Generator", "StationLights",
+      "SpaceBackground", "StationInside", "Engine",        "CannonShot",   "LanceShot", "BurnerLaunch", "RaiderShot",
+      "Dodge",           "Overheated",    "AttackWarning", "ShipHit",      "Impact",    "Explosion",    "Taken",
+      "Recovered",       "Fitted",        "Generator",     "StationWakes", "Victory",   "HomeSafe",     "StationLights",
     };
     Neuron::SoundBank bank = Neuron::LoadSoundBank(_audioFile, NAMES);
     for (std::size_t i = 0; i < SOUND_COUNT; ++i)

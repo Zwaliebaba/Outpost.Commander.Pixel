@@ -115,8 +115,70 @@ def generator():
     return over(length, coughs + [(0.0, run * np.clip((length - t) / 0.9, 0, 1))])
 
 
+LAMP_SECONDS = (0.6, 1.2, 1.8)  # When StationView lights the three lamps over the beds, counted from the switch.
+D3, A3, D4, FSHARP4, A4, D5 = 146.83, 220.0, 293.66, 369.99, 440.0, 587.33  # The key moments share these, so that they belong together.
+
+
+def bell(pitch, length):
+    """A clear tone that rings out. The higher parts die first."""
+    parts = ((1, 1.0, 5), (2, 0.45, 8), (3, 0.2, 12), (4.2, 0.1, 18))
+    return sum(sweep(length, pitch * k, pitch * k) * volume * fall(length, speed, 0.004) for k, volume, speed in parts)
+
+
+def pad(pitch, length, rise):
+    """A warm tone that swells and goes, a little out of tune with itself."""
+    t = seconds(length)
+    tone = sum(np.sin(2 * np.pi * pitch * k * detune * t) / k**2 for k in (1, 2, 3, 4) for detune in (0.997, 1.003))
+    return tone * 0.5 * np.minimum(t / rise, 1) * np.minimum((length - t) / (length * 0.5), 1)
+
+
+def station_inside():
+    # Air, and machines far away. It is what silence sounds like where somebody could live.
+    length = 10
+    t = seconds(length)
+    hum = sum(np.sin(2 * np.pi * 60 * k * t) * volume for k, volume in ((1, 1.0), (2, 0.5), (3, 0.25), (5, 0.1)))
+    sides = []
+    for seed in (40, 41):
+        breath = 0.8 + 0.2 * np.sin(2 * np.pi * t / length + seed)
+        sides.append(noise(length, 90, 1600, seed, -0.7) * 1.2 * breath + hum * 0.18)
+    return np.stack(sides, axis=1)
+
+
+def station_wakes():
+    # A relay for every lamp, and under it the machines that come up to speed and stay there until StationInside has taken over.
+    length = 5.2
+    t = seconds(length)
+    speed = np.clip((t - 0.3) / 2.1, 0, 1)
+    pitch = 24 + 96 * speed**1.5
+    turning = soft_square(2 * np.pi * np.cumsum(pitch) / RATE) * 0.3 + np.sin(4 * np.pi * np.cumsum(pitch) / RATE) * 0.3
+    air = noise(length, 90, 2400, 42, -0.5) * 0.9 * speed
+    machines = (turning * np.minimum(speed * 4, 1) + air) * np.clip((length - t) / 2.4, 0, 1)
+    relays = [(lamp, (clank(210 - 25 * i, 43 + i) + sweep(0.5, 95, 45) * fall(0.5, 6) * 1.4) * 0.8) for i, lamp in enumerate(LAMP_SECONDS)]
+    return over(length, [(0.0, machines)] + relays)
+
+
+def victory():
+    # It lets the explosion speak first, and then it climbs.
+    notes = ((0.7, D4, 1.2), (0.95, FSHARP4, 1.2), (1.2, A4, 1.2), (1.45, D5, 2.0))
+    parts = [(start, bell(pitch, length)) for start, pitch, length in notes]
+    chord = sum(pad(pitch, 2.3, 0.25) for pitch in (D3, A3, D4, FSHARP4)) * 0.3
+    return over(3.8, parts + [(1.45, chord)])
+
+
+def recovered():
+    return over(0.95, [(0.0, bell(A4, 0.6) * 0.8), (0.13, bell(D5, 0.8))])
+
+
+def home_safe():
+    # Two clamps, the air that comes in, and a chord that has arrived.
+    air = noise(0.9, 1200, 9000, 46, -0.4) * fall(0.9, 4, 0.08) * 0.5
+    chord = sum(pad(pitch, 2.0, 0.35) for pitch in (D3, A3, D4, FSHARP4)) * 0.45
+    return over(2.7, [(0.0, clank(160, 47) * 0.7), (0.16, clank(130, 48) * 0.8), (0.35, air), (0.6, chord), (0.6, bell(D4, 1.6) * 0.5)])
+
+
 SOUNDS = {
     "SpaceBackground": space_background,
+    "StationInside": station_inside,
     "Engine": engine,
     "CannonShot": lambda: (sweep(0.16, 1100, 180, soft_square) + noise(0.16, 500, 6000, 4) * 0.5) * fall(0.16, 5),
     "LanceShot": lambda: (sweep(0.6, 2400, 90) + sweep(0.6, 1210, 60, soft_square) * 0.4 + noise(0.6, 800, 9000, 5) * 0.3) * fall(0.6, 5),
@@ -129,8 +191,12 @@ SOUNDS = {
     "Impact": lambda: (noise(0.14, 700, 8000, 11, -0.4) + sweep(0.14, 600, 150) * 0.4) * fall(0.14, 6),
     "Explosion": lambda: (noise(1.4, 25, 2200, 12, -0.9) + sweep(1.4, 80, 28) * 0.5) * fall(1.4, 5),
     "Taken": lambda: clank(240, 13),
+    "Recovered": recovered,
     "Fitted": fitted,
     "Generator": generator,
+    "StationWakes": station_wakes,
+    "Victory": victory,
+    "HomeSafe": home_safe,
     "StationLights": station_lights,
 }
 
