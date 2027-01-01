@@ -410,9 +410,8 @@ namespace Game
     }
     if (m_jumpSeconds > 0.0F)
     {
-      constexpr Tint WHITE{255, 255, 255, 255};
-      Tint flash = WHITE;
-      flash.alpha = static_cast<std::uint8_t>(m_jumpSeconds / JUMP_FLASH_SECONDS * 255.0F);
+      const auto alpha = static_cast<std::uint8_t>(m_jumpSeconds / JUMP_FLASH_SECONDS * 255.0F);
+      const Tint flash{255, 255, 255, alpha};
       AddBar({0, 0}, SCREEN_WIDTH, SCREEN_HEIGHT, flash);
     }
     AddPointer(_mousePixel);
