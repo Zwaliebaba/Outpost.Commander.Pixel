@@ -83,6 +83,8 @@ namespace Neuron
     void AddCentered(const SpriteRect& _source, const DirectX::XMINT2& _center, Tint _tint = {});
     void AddBar(const DirectX::XMINT2& _topLeft, std::int32_t _width, std::int32_t _height, Tint _tint);
     void AddText(const Alphabet& _alphabet, std::string_view _text, const DirectX::XMINT2& _topLeft, Tint _tint);
+    /// Without the shadow, for dark writing on light paper.
+    void AddInk(const Alphabet& _alphabet, std::string_view _text, const DirectX::XMINT2& _topLeft, Tint _tint);
     /// In the middle of the scene.
     void AddTextCentered(const Alphabet& _alphabet, std::string_view _text, std::int32_t _y, Tint _tint);
     void AddTextRight(const Alphabet& _alphabet, std::string_view _text, const DirectX::XMINT2& _topRight, Tint _tint);
@@ -91,6 +93,7 @@ namespace Neuron
     void AddArrow(const DirectX::XMINT2& _pixel, Tint _tint);
 
   private:
+    void AddGlyphs(const Alphabet& _alphabet, std::string_view _text, const DirectX::XMINT2& _topLeft, Tint _tint);
     /// Every sprite goes through here, and loses what lies outside the clip.
     void Push(const Sprite& _sprite);
 

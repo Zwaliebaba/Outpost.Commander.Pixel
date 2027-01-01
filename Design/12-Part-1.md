@@ -2,7 +2,7 @@
 
 Status: 1 January 2027. **Full spoilers.** Decided: what the Raiders want, that the crew was taken for what it knows and is still missing when part 1 ends, that it ends with the jump and an empty prisoners' deck, and that the station is a safe home. Built: question 1, in the form of [the first evening](11-Station.md), with the finds, and the side errand with the still. Everything else is proposed. The plot as a whole is in [10-Story.md](10-Story.md).
 
-**The first evening was made simpler after this was written** ([22-Simple-Start.md](22-Simple-Start.md)). Halden's log now says on that evening that the Raiders took the crew alive, and the caller, the clues and the choice between Suri and Renn come later. Question 1 below still tells the longer version, and the questions after it have to be fitted to this.
+**The first evening was made simpler after this was written** ([22-Simple-Start.md](22-Simple-Start.md)). Halden's page now says on that evening that the Raiders took the crew alive, that there are forty of them, and that the beds are made so that whoever finds them knows they did not run. The caller, the clues and the choice between Suri and Renn come later. Question 1 below still tells the longer version, and the questions after it have to be fitted to this.
 
 ## Overview
 

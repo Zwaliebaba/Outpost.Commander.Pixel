@@ -40,8 +40,11 @@ namespace Game
     constexpr std::int32_t ABILITY_SLOT_PIXELS = 22;
     constexpr std::int32_t ACTION_BAR_TOP = SCREEN_HEIGHT - 35;
 
-    constexpr float BURST_SECONDS = 0.5F;                 // How long an explosion is seen.
-    constexpr float JUMP_FLASH_SECONDS = 0.5F;            // When the escape pod has jumped.
+    constexpr float BURST_SECONDS = 0.5F;      // How long an explosion is seen.
+    constexpr float JUMP_FLASH_SECONDS = 0.5F; // When the escape pod has jumped.
+    constexpr float VICTORY_SECONDS = 5.0F;
+    constexpr float VICTORY_TALK_SECONDS = 2.6F; // The last part of it. Before that nobody says anything.
+    constexpr float WRECKAGE_SECONDS = 2.4F;
     constexpr float FULL_POWER_STAGE_SECONDS = 0.4F;      // Each of the three steps from red lamps to warm ones and a lit window.
     constexpr XMINT2 RADAR_ROOF_OFFSET_PIXELS{56, -40};   // The mount on the rear quarters roof, relative to the outpost's center.
     constexpr XMFLOAT2 WRECK_BEACON_OFFSET{27.0F, 25.0F}; // Farshield's distress buoy, beside the wreck and in its selection area.
@@ -186,6 +189,24 @@ namespace Game
       return std::ranges::any_of(_state.contacts, isUnsure) && std::ranges::none_of(_state.contacts, isSure);
     }
 
+    /// A Raider is after somebody, and near enough to matter.
+    bool IsInFight(const BattleSnapshot& _state) noexcept
+    {
+      constexpr float FIGHT_UNITS = 280.0F;
+      const auto isFighting = [&](const Contact& _contact)
+      {
+        const XMVECTOR apart = XMVectorSubtract(XMLoadFloat2(&_contact.position), XMLoadFloat2(&_state.ship.flight.position));
+        return _contact.state == ContactState::Seen && _contact.noticeFraction >= 1.0F &&
+               XMVectorGetX(XMVector2Length(apart)) < FIGHT_UNITS;
+      };
+      return std::ranges::any_of(_state.contacts, isFighting);
+    }
+
+    bool IsFindInReach(const BattleSnapshot& _state) noexcept
+    {
+      return FindInReach(_state.ship.flight, _state.finds) < FIND_COUNT;
+    }
+
     /// What somebody on the bridge would shout now. Empty when there is nothing to say.
     std::string_view CalloutFor(const BattleSnapshot& _state, std::uint8_t _targetIndex, bool _isAttacking) noexcept
     {
@@ -238,6 +259,10 @@ namespace Game
       {
         return TextOf(TextId::CalloutLowHull);
       }
+      if (FindToExplain(_state).has_value() && !IsInFight(_state))
+      {
+        return {}; // The find explains itself, and one voice at a time is enough.
+      }
       const std::string_view callout = StoryCallout(_state);
       return callout.empty() ? SalvageCallout(_state) : callout;
     }
@@ -273,7 +298,14 @@ namespace Game
       constexpr float NOSE_LEAD_UNITS = 45.0F;
       wanted = WorldToScreen(XMVectorScale(DirectionOf(_state.ship.flight.headingRadians), NOSE_LEAD_UNITS));
     }
-    if (IsLedByTheHand(_state) && !m_isAttacking)
+    if (m_victorySeconds > 0.0F)
+    {
+      // There it happened, and there the commander should look.
+      constexpr XMVECTORF32 FURTHEST{{{180.0F, 110.0F, 0.0F, 0.0F}}};
+      const XMVECTOR apart = XMVectorSubtract(XMLoadFloat2(&m_victoryPlace), XMLoadFloat2(&_state.ship.flight.position));
+      wanted = XMVectorClamp(XMVectorScale(WorldToScreen(apart), 0.8F), XMVectorNegate(FURTHEST), FURTHEST);
+    }
+    else if (IsLedByTheHand(_state) && !m_isAttacking)
     {
       // The box takes the top of the picture, so what matters moves to the middle of what is left. Near home that is the outpost as well.
       constexpr XMVECTORF32 BELOW_BOX{{{0.0F, -28.0F, 0.0F, 0.0F}}};
@@ -327,6 +359,21 @@ namespace Game
                WholePixel(std::cos(_state.ship.sinceHurtSeconds * 70.0F) * shake)};
 
     NoteHits(_state, _frameSeconds);
+    for (const Wreckage& wreckage : m_wreckage)
+    {
+      const float left = std::max(0.0F, 1.0F - wreckage.ageSeconds / SHAKE_SECONDS) * SHAKE_PIXELS;
+      m_shake.x += WholePixel(std::sin(wreckage.ageSeconds * 95.0F) * left);
+      m_shake.y += WholePixel(std::cos(wreckage.ageSeconds * 70.0F) * left);
+    }
+    m_newKeySeconds = std::max(0.0F, m_newKeySeconds - _frameSeconds);
+    const std::uint8_t destroyed = _state.story.raiderCount;
+    if (HasSalvage(_state.scenario) && destroyed > m_destroyedBefore && m_destroyedBefore > 0 && destroyed > 1)
+    {
+      constexpr float READ_SECONDS = 6.0F;
+      m_newKey = destroyed == 2 ? TextId::NewKeyVent : TextId::NewKeyBurner;
+      m_newKeySeconds = READ_SECONDS;
+    }
+    m_destroyedBefore = destroyed;
     m_growth.Step(_state, _frameSeconds);
 
     // Whatever is said stays long enough to be read.
@@ -403,6 +450,7 @@ namespace Game
     {
       AddContact(_state, i);
     }
+    AddWreckage();
     AddHitNumbers();
     if (isLed)
     {
@@ -434,6 +482,24 @@ namespace Game
       AddMessage(_state);
       return;
     }
+    if (m_victorySeconds > 0.0F && !_state.ship.isPod)
+    {
+      constexpr std::int32_t TITLE_TOP = 26;
+      if (m_victorySeconds > VICTORY_TALK_SECONDS)
+      {
+        const std::string_view title = TextOf(TextId::EveningDestroyed);
+        const std::int32_t width = TextWidth(Large(), title) + 40;
+        AddBar({(SCREEN_WIDTH - width) / 2, TITLE_TOP - 9}, width, 1, QUEST_COLOR);
+        AddBar({(SCREEN_WIDTH - width) / 2, TITLE_TOP + 17}, width, 1, QUEST_COLOR);
+        AddTextCentered(Large(), title, TITLE_TOP, QUEST_COLOR);
+      }
+      else
+      {
+        AddEveningBox(*this, EveningVictory());
+      }
+      AddNotes();
+      return;
+    }
     if (const std::optional<EveningGoal> goal = EveningGoalOf(_state);
         goal.has_value() && AddEdgeArrow(goal->place, goal->name, QUEST_COLOR) && !goal->isHome)
     {
@@ -461,14 +527,18 @@ namespace Game
     }
     if (isAnybodySeen || isAttacking)
     {
-      // One Raider, one key. The others follow when the commander flies on.
-      constexpr std::int32_t LEFT = (SCREEN_WIDTH - ABILITY_SLOT_PIXELS) / 2;
-      AddBar({LEFT - PANEL_MARGIN, ACTION_BAR_TOP - 5}, ABILITY_SLOT_PIXELS + 2 * PANEL_MARGIN, SCREEN_HEIGHT - ACTION_BAR_TOP + 5,
-             PANEL_COLOR);
-      AddAbility(_state, Ability::Cannon, {LEFT, ACTION_BAR_TOP});
+      AddPreparations(_state); // When it takes aim is what the key E is about.
+      AddKnownAbilities(_state);
+    }
+    const bool isBarShown = isAnybodySeen || isAttacking;
+    if (StepOf(_state.story) == StoryStep::Open && !ship.isPod && (!isBarShown || IsFindInReach(_state)))
+    {
+      AddFindPanel(_state, isBarShown ? ACTION_BAR_TOP - 10 : SCREEN_HEIGHT - 8);
     }
     AddEveningBox(
-      *this, EveningOutside(_state, isAttacking, AdviceFor(WhySilent(_state, targetIndex, m_isAttacking, m_rocks), _state, targetIndex)));
+      *this, EveningOutside(_state, {.isAttacking = isAttacking,
+                                     .targetIndex = targetIndex,
+                                     .advice = AdviceFor(WhySilent(_state, targetIndex, m_isAttacking, m_rocks), _state, targetIndex)}));
     AddNotes();
     if (m_showsKeys)
     {
@@ -1052,6 +1122,12 @@ namespace Game
       number.ageSeconds += _frameSeconds;
     }
     std::erase_if(m_hitNumbers, [](const HitNumber& _number) { return _number.ageSeconds > NUMBER_SECONDS; });
+    m_victorySeconds = _state.isDocked ? 0.0F : std::max(0.0F, m_victorySeconds - _frameSeconds);
+    for (Wreckage& wreckage : m_wreckage)
+    {
+      wreckage.ageSeconds += _frameSeconds;
+    }
+    std::erase_if(m_wreckage, [](const Wreckage& _wreckage) { return _wreckage.ageSeconds > WRECKAGE_SECONDS; });
     for (std::size_t i = 0; i < RAIDER_COUNT; ++i)
     {
       const Contact& now = _state.contacts[i];
@@ -1060,11 +1136,57 @@ namespace Game
       // What burns loses hull all the time. Only a hit starts the clock again.
       const bool isHit = now.state == ContactState::Seen && now.sinceHitSeconds < before.sinceHitSeconds;
       const float lost = (before.hullFraction - (isDestroyed ? 0.0F : now.hullFraction)) * FullHullOf(before.kind, before.level);
+      if (isDestroyed && before.state == ContactState::Seen)
+      {
+        m_wreckage.push_back({.position = before.position});
+        if (HasSalvage(_state.scenario) && StepOf(_state.story) <= StoryStep::ComeHome)
+        {
+          m_victorySeconds = VICTORY_SECONDS;
+          m_victoryPlace = before.position;
+        }
+      }
       if (before.state == ContactState::Seen && (isHit || isDestroyed) && lost >= 1.0F)
       {
         m_hitNumbers.push_back({.position = before.position, .damage = WholePixel(lost)});
       }
       m_contactsBefore[i] = now;
+    }
+  }
+
+  void BattleView::AddWreckage()
+  {
+    constexpr std::uint32_t PIECE_COUNT = 46;
+    constexpr float FURTHEST_PIXELS = 74.0F;
+    for (const Wreckage& wreckage : m_wreckage)
+    {
+      const float age = wreckage.ageSeconds / WRECKAGE_SECONDS;
+      const float slowing = 1.0F - (1.0F - age) * (1.0F - age); // Fast at first.
+      const XMINT2 center = OnScreen(wreckage.position);
+      const auto alpha = static_cast<std::uint8_t>(255.0F * (1.0F - age));
+      if (age < 0.5F)
+      {
+        AddRing(center, 8.0F + 120.0F * slowing, 1.0F, Tint{255, 214, 140, alpha});
+      }
+      constexpr float FIREBALL_AGE = 0.18F;
+      if (age < FIREBALL_AGE)
+      {
+        const auto half = static_cast<std::int32_t>(30.0F * (1.0F - age / FIREBALL_AGE)) + 4;
+        for (std::int32_t y = -half; y <= half; y += 2)
+        {
+          const auto reach = static_cast<std::int32_t>(std::sqrt(static_cast<float>(half * half - y * y)));
+          AddBar({center.x - reach, center.y + y}, 2 * reach, 2, Tint{255, 244, 214, 230});
+        }
+      }
+      RandomSequence random(PIECE_COUNT);
+      for (std::uint32_t i = 0; i < PIECE_COUNT; ++i)
+      {
+        const float angle = random.Between(0.0F, XM_2PI);
+        const float reach = random.Between(0.15F, 1.0F) * FURTHEST_PIXELS * slowing;
+        const std::int32_t size = i % 5 == 0 && age < 0.7F ? 4 : 2;
+        const Tint hot = i % 2 == 0 ? Tint{255, 236, 180, alpha} : Tint{255, 128, 56, alpha};
+        const Tint tint = i % 5 == 0 ? Tint{150, 44, 52, alpha} : hot; // Some of it is a piece of the hull.
+        AddBar({center.x + WholePixel(std::cos(angle) * reach), center.y + WholePixel(std::sin(angle) * reach * 0.7F)}, size, size, tint);
+      }
     }
   }
 
@@ -1349,17 +1471,9 @@ namespace Game
     {
       return;
     }
-    if (const std::optional<FindKind> kind = FindToExplain(_state); kind.has_value())
+    if (!IsInFight(_state) || IsFindInReach(_state)) // Nobody takes one without knowing its price.
     {
-      constexpr std::int32_t TOP = ACTION_BAR_TOP - 48;
-      constexpr std::int32_t HEIGHT = 36;
-      const FindText& text = TextOf(*kind);
-      const std::int32_t width =
-        std::max({TextWidth(Large(), text.name), TextWidth(Small(), text.gain), TextWidth(Small(), text.cost)}) + 2 * PANEL_MARGIN;
-      AddBar({(SCREEN_WIDTH - width) / 2, TOP}, width, HEIGHT, PANEL_COLOR);
-      AddTextCentered(Large(), text.name, TOP + 5, QUEST_COLOR);
-      AddTextCentered(Small(), text.gain, TOP + 17, HULL_COLOR);
-      AddTextCentered(Small(), text.cost, TOP + 26, HOT_COLOR);
+      AddFindPanel(_state, ACTION_BAR_TOP - 10);
     }
 
     // The crew takes a find first, and has time for the rest after that.
@@ -1379,6 +1493,31 @@ namespace Game
     AddRing(ship, RADIUS_PIXELS, _state.workFraction, QUEST_COLOR);
   }
 
+  void BattleView::AddFindPanel(const BattleSnapshot& _state, std::int32_t _bottom)
+  {
+    const std::optional<FindKind> kind = FindToExplain(_state);
+    if (!kind.has_value())
+    {
+      return;
+    }
+    const FindText& text = TextOf(*kind);
+    const int holdCount = _state.ship.holdCount;
+    const auto percent = [](int _count) { return std::format("{:.0f}", ShieldLeft(_count) * 100.0F); };
+    const std::string price = holdCount < HOLD_SIZE
+                                ? FillText(TextOf(TextId::HoldCost), {{"now", percent(holdCount)}, {"then", percent(holdCount + 1)}})
+                                : std::string(TextOf(TextId::PromptHoldFull));
+    constexpr std::int32_t HEIGHT = 50;
+    const std::int32_t top = _bottom - HEIGHT;
+    const std::int32_t width =
+      std::max({TextWidth(Large(), text.name), TextWidth(Small(), text.gain), TextWidth(Small(), text.cost), TextWidth(Large(), price)}) +
+      2 * PANEL_MARGIN;
+    AddBar({(SCREEN_WIDTH - width) / 2, top}, width, HEIGHT, PANEL_COLOR);
+    AddTextCentered(Large(), text.name, top + 5, QUEST_COLOR);
+    AddTextCentered(Small(), text.gain, top + 17, HULL_COLOR);
+    AddTextCentered(Small(), text.cost, top + 26, HOT_COLOR);
+    AddTextCentered(Large(), price, top + 37, SHIELD_COLOR); // Before it is taken, and not after.
+  }
+
   void BattleView::AddShipBars(const BattleSnapshot& _state)
   {
     if (_state.outcome == Outcome::Lost || _state.ship.isPod)
@@ -1396,6 +1535,13 @@ namespace Game
     constexpr Tint TAKEN_COLOR{92, 58, 66, 255};
     const std::int32_t takenWidth = WIDTH / HOLD_SIZE * _state.ship.holdCount;
     AddBar({shield.x + WIDTH - takenWidth, shield.y}, takenWidth, 3, TAKEN_COLOR);
+    const bool isAboutToTake =
+      HasSalvage(_state.scenario) && StepOf(_state.story) >= StoryStep::Open && _state.ship.holdCount < HOLD_SIZE && IsFindInReach(_state);
+    if (isAboutToTake && IsBlinkOn(_state.elapsedSeconds, 2.0F))
+    {
+      // The part that the next one would take.
+      AddBar({shield.x + WIDTH - takenWidth - WIDTH / HOLD_SIZE, shield.y}, WIDTH / HOLD_SIZE, 3, WARM_COLOR);
+    }
     AddBar(hull, WIDTH, 3, EMPTY_BAR_COLOR);
     AddBar(hull, WholePixel(_state.ship.HullFraction() * static_cast<float>(WIDTH)), 3, HULL_COLOR);
     const XMINT2 heat{shield.x, hull.y + 4};
@@ -1408,7 +1554,7 @@ namespace Game
 
   void BattleView::AddSilence(const BattleSnapshot& _state)
   {
-    if (ShowsListening(_state))
+    if (ShowsListening(_state) || (IsFindInReach(_state) && !m_isAttacking))
     {
       return; // That is not the moment to ask for a fight.
     }
@@ -1418,7 +1564,7 @@ namespace Game
     }
     const std::uint8_t targetIndex = m_selection.ContactIndex();
     const Silence silence = WhySilent(_state, targetIndex, m_isAttacking, m_rocks);
-    const bool isAnybodySeen = std::ranges::any_of(_state.contacts, [](const Contact& _c) { return _c.state == ContactState::Seen; });
+    const bool isAnybodySeen = IsInFight(_state); // Whoever only flies by is no reason to ask for an attack.
     // Whoever has not switched the attack on may only be looking, and hears no more than how it is done.
     const bool isWish =
       silence == Silence::NothingSelected ? isAnybodySeen : (m_isAttacking || CanUse(Ability::Cannon, _state, targetIndex));
@@ -1464,7 +1610,8 @@ namespace Game
       }
     }
     const std::uint8_t targetIndex = m_selection.ContactIndex();
-    if (targetIndex >= RAIDER_COUNT || _state.contacts[targetIndex].state != ContactState::Seen || _state.outcome != Outcome::Fighting)
+    if (targetIndex >= RAIDER_COUNT || _state.contacts[targetIndex].state != ContactState::Seen || _state.outcome != Outcome::Fighting ||
+        !IsKnown(Ability::Lance, _state))
     {
       return;
     }
@@ -1597,6 +1744,29 @@ namespace Game
             isMoment ? QUEST_COLOR : QUIET_TEXT_COLOR);
   }
 
+  void BattleView::AddKnownAbilities(const BattleSnapshot& _state)
+  {
+    constexpr std::int32_t PITCH = ABILITY_SLOT_PIXELS + 6;
+    constexpr std::int32_t JAM_GAP = 8; // It does not share the cooldown of the others, so it stands apart.
+    std::vector<Ability> known;
+    for (std::size_t i = 1; i <= ABILITY_COUNT; ++i)
+    {
+      if (IsKnown(static_cast<Ability>(i), _state))
+      {
+        known.push_back(static_cast<Ability>(i));
+      }
+    }
+    const std::int32_t width = static_cast<std::int32_t>(known.size()) * PITCH - 6 + JAM_GAP;
+    std::int32_t left = (SCREEN_WIDTH - width) / 2;
+    AddBar({left - PANEL_MARGIN, ACTION_BAR_TOP - 5}, width + 2 * PANEL_MARGIN, SCREEN_HEIGHT - ACTION_BAR_TOP + 5, PANEL_COLOR);
+    for (const Ability ability : known)
+    {
+      left += ability == Ability::Jam ? JAM_GAP : 0;
+      AddAbility(_state, ability, {left, ACTION_BAR_TOP});
+      left += PITCH;
+    }
+  }
+
   void BattleView::AddActionBar(const BattleSnapshot& _state)
   {
     if (_state.outcome == Outcome::Lost || (_state.outcome == Outcome::Won && !IsPlaying(_state)))
@@ -1604,15 +1774,9 @@ namespace Game
       return;
     }
     constexpr std::int32_t PITCH = ABILITY_SLOT_PIXELS + 6;
-    constexpr std::int32_t JAM_GAP = 8; // It does not share the cooldown of the others, so it stands apart.
-    constexpr std::int32_t WIDTH = static_cast<std::int32_t>(ABILITY_COUNT) * PITCH - 6 + JAM_GAP;
+    constexpr std::int32_t WIDTH = static_cast<std::int32_t>(ABILITY_COUNT) * PITCH + 2; // With all of them.
     constexpr std::int32_t LEFT = (SCREEN_WIDTH - WIDTH) / 2;
-    AddBar({LEFT - PANEL_MARGIN, ACTION_BAR_TOP - 5}, WIDTH + 2 * PANEL_MARGIN, SCREEN_HEIGHT - ACTION_BAR_TOP + 5, PANEL_COLOR);
-    for (std::int32_t i = 0; i < static_cast<std::int32_t>(ABILITY_COUNT); ++i)
-    {
-      const auto ability = static_cast<Ability>(i + 1);
-      AddAbility(_state, ability, {LEFT + i * PITCH + (ability == Ability::Jam ? JAM_GAP : 0), ACTION_BAR_TOP});
-    }
+    AddKnownAbilities(_state);
     if (_state.story.IsCalling())
     {
       constexpr XMINT2 CALL{LEFT + WIDTH + PANEL_MARGIN + 6, ACTION_BAR_TOP + 7};
@@ -1734,7 +1898,8 @@ namespace Game
   void BattleView::AddCrew()
   {
     const bool isNewLevel = !m_growth.Headline().empty();
-    const std::string_view said = m_heardSeconds > 0.0F ? std::string_view(m_heard) : m_callout;
+    const std::string_view told = m_newKeySeconds > 0.0F ? TextOf(m_newKey) : m_callout;
+    const std::string_view said = m_heardSeconds > 0.0F ? std::string_view(m_heard) : told;
     const std::string_view text = isNewLevel ? std::string_view(m_growth.Headline()) : said;
     if (!text.empty())
     {

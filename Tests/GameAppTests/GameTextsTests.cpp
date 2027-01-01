@@ -39,12 +39,12 @@ namespace GameAppTests
       {"advice.", true, 300},        {"callout.", true, 450},      {"contact.", false, 60},
       {"fight.attackOn", false, 32}, {"fight.", true, 480},        {"fitPlace.", false, 64},
       {"growth.", false, 200},       {"hangar.kept", false, 1000}, // Goes on over several lines.
-      {"hangar.", false, 180},       {"hold.", false, 70},         {"intro.", true, 600},
-      {"keys.", true, 600},          {"locker.", false, 130},      {"note.", false, 250},
-      {"odds.", false, 122},         {"over.", true, 600},         {"place.", false, 80},
-      {"prompt.", true, 300},        {"quest.", true, 300},        {"seen.", true, 120},
-      {"skills.goesOn", false, 608}, {"skills.limit", false, 608}, {"skills.", false, 220},
-      {"target.", false, 122}, // The window of what is selected.
+      {"hangar.", false, 180},       {"hold.cost", true, 300},     // In the panel of a find.
+      {"hold.", false, 70},          {"intro.", true, 600},        {"keys.", true, 600},
+      {"locker.", false, 130},       {"note.", false, 250},        {"odds.", false, 122},
+      {"over.", true, 600},          {"place.", false, 80},        {"prompt.", true, 300},
+      {"quest.", true, 300},         {"seen.", true, 120},         {"skills.goesOn", false, 608},
+      {"skills.limit", false, 608},  {"skills.", false, 220},      {"target.", false, 122}, // The window of what is selected.
       {"trait.", false, 60},
     });
 

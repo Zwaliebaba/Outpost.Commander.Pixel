@@ -83,6 +83,8 @@ Selecting costs nothing, gives nothing away and works at any distance. One thing
 - **The attack goes off** when the Raider is destroyed, when you let go of it or when you lose the ship. If you go straight from one Raider to the next, with Tab or a click, it stays on. Pressing 1 while the cannon cannot reach its target never switches it off.
 - **There are no dice.** Who points at the target hits it, and a cannon hit always does the same.
 
+**In the story the abilities come one by one:** 1 and E in the first fight, then one more after each of the first three Raiders ([22-Simple-Start.md](22-Simple-Start.md#the-first-trip)).
+
 The action bar shows which ability is ready, and lights up the Lance at three aim points, and the Jam while the selected Raider prepares something within reach. In a fight the crew says the one line that matters, such as *It is open. Hit it now!* That an officer on duty decides what E does is decided and not built; until then E is always the Jam ([04-Raiders-and-Tactics.md](04-Raiders-and-Tactics.md)).
 
 ## Heat, shield and hull
