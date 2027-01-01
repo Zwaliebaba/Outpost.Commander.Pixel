@@ -469,7 +469,9 @@ namespace GameLogicTests
 
     TEST_METHOD(AfterTheLastRaiderNewOnesComeWhileTheShipIsInside)
     {
-      SoloStory game(StoryAfterTheEvening());
+      Story story = StoryAfterTheEvening();
+      story.trail = Trail::ListRead; // Before that, two fly their rounds and show the way.
+      SoloStory game(story);
       SalvagePilot pilot{FindKind::Scanner, FindKind::Radiator, FindKind::Afterburner}; // All three Raiders come.
       Assert::IsTrue(game.PlayUntil(pilot, 420, [](const BattleSnapshot& _s) { return _s.outcome == Outcome::Won; }));
       Assert::IsTrue(game.Snapshot().piles.empty() && game.Story().caller == CallerState::Nowhere); // Nobody has a use for those yet.
@@ -493,7 +495,9 @@ namespace GameLogicTests
     {
       // Everything is home, so all three stand at their posts, and only the station brings the next three.
       constexpr Belongings ALL{.stored = FindSet::FromBits(0xFF), .fitted = {}};
-      SoloStory game(StoryAfterTheEvening(), ALL);
+      Story story = StoryAfterTheEvening();
+      story.trail = Trail::ListRead; // Before that, two fly their rounds and show the way.
+      SoloStory game(story, ALL);
       const auto isWon = [](const BattleSnapshot& _s) { return _s.outcome == Outcome::Won; };
       for (int round = 0; round < 2; ++round)
       {

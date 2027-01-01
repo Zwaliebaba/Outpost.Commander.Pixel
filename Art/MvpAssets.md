@@ -2,7 +2,7 @@
 
 The original MVP base is `main` at `c90df0a60e8c79c5f304235085a0c2e2c0bbe89f`. P1 object animations are based on `main` at `4819f8066db4d73354f835cb6f80d04be3f98511`. MVP scope follows the first hour in `Design/12-Part-1.md`. What has been decided and built since is in `Design/02-Decisions.md` and `Design/18-Plan.md`.
 
-Editable models and 2D atlases live here in `Art`. Production DDS files are in `OutpostCommander/Assets/Textures`. The actual game already implements salvage, finds, all six Wren fits, the two combat experiments and an audio bank. The new pack supplies the visuals for the remaining first-hour assets and the proposed interaction presentation. Their gameplay consumers can use the registered textures as they are developed.
+Editable models and 2D atlases live here in `Art`. Production DDS files are in `OutpostCommander/Assets/Textures`. The actual game already implements salvage, finds, all seven Wren fits, the two combat experiments and an audio bank. The new pack supplies the visuals for the remaining first-hour assets and the proposed interaction presentation. Their gameplay consumers can use the registered textures as they are developed.
 
 ## Surface assets
 
@@ -11,14 +11,14 @@ Every model has the object origin at the preview cell center. Ships share +X nos
 | Stem | Purpose | Cell (px) | Facings × rows = DDS slices | State / fit order | Status |
 |---|---|---:|---:|---|---|
 | `Wren` | Player and shared commanders | 112×80 | 16 × 6 = 96 | Three engine states, each with a secondary lamp off or lit | Animated |
-| `WrenFits` | Six fitted equipment overlays | 112×80 | 16 × 6 = 96 | One row per find, in `FindKind` order | Fit overlays |
+| `WrenFits` | Seven fitted equipment overlays | 112×80 | 16 × 7 = 112 | One row per find, in `FindKind` order | Fit overlays |
 | `Ram` | Armored Raider | 104×80 | 16 × 6 = 96 | Three engine states and two secondary lamp states | Animated |
 | `Lurker` | Ambush Raider | 96×80 | 16 × 6 = 96 | Three engine states and two secondary lamp states | Animated |
 | `Rock` | Rotating asteroid cover | 96×96 | 32 × 9 = 288 | Nine shapes, 32 consecutive rotation angles per shape | Animated |
 | `Outpost` | Home, story states and power-up | 256×208 | 1 × 10 = 10 | Story states (0–2), beacon dark (3–4), full-power stages (5–7), emergency lamps (8–9) | Animated |
 | `RadarDish` | Rotating roof-mounted communications dish | 48×48 | 24 × 1 = 24 | One full turn | Animated |
 | `Wreck` | Farshield exploration wreck | 208×144 | 1 × 16 = 16 | Eight debris angles, each with sparks absent or present | Animated |
-| `Finds` | The six first-hour equipment finds | 48×48 | 1 × 6 = 6 | In `FindKind` order | Existing, validated |
+| `Finds` | The six first-hour equipment finds, and the Heat store | 48×48 | 1 × 7 = 7 | In `FindKind` order | Existing, validated |
 | `Freighter` | Supply convoy | 184×116 | 16 × 6 = 96 | Three engine states and two secondary lamp states | Animated, preview |
 | `Scout` | Unarmed Raider scout | 72×54 | 16 × 6 = 96 | Three engine states and two secondary lamp states | Animated, preview |
 | `EscapePod` | Flyable recovery pod | 56×44 | 16 × 6 = 96 | Three engine states and two secondary lamp states | Animated, preview |
@@ -70,11 +70,11 @@ The escape pod is in the game. The Freighter, Scout and the four recoverable hul
 |---|---|---|
 | `Interface.dds` | 576×32, 1 slice | Existing `Tools/BakeSprites.py` — both alphabets, arrows, grid and ability icons |
 | `Planet.dds` | 440×440, 1 slice | Existing `Tools/BakeSprites.py` |
-| `MvpUi.dds` | 128×144, 1 slice, 66 16×16 entries | `MvpUi.png` and `MvpAtlases.json`. The game draws ten of them: the quest mark, the two eyes, the check mark and the six finds are named in `GameApp/GameTextures.h` |
+| `MvpUi.dds` | 128×144, 1 slice, 66 16×16 entries | `MvpUi.png` and `MvpAtlases.json`. The game draws eleven of them: the quest mark, the two eyes, the check mark and the seven finds are named in `GameApp/GameTextures.h` |
 | `CrewPortraits.dds` | 192×96, 1 slice, 8 48×48 entries | New `CrewPortraits.png` — Ines, Renn, Suri, Marrow, Pim, three commander options |
 | `MvpEffects.dds` | 256×192, 1 slice, 48 32×32 frames | New `MvpEffects.png` — six 8-frame families (shield impact, scan pulse, pickup, repair, boost and docking cue) |
 | `Rooms.dds` | 320×180, 6 slices | `Tools/BakeRooms.py` — hangar, quarters, a shut door, the first two again without the breaker, and the hangar with the still of Marrow, for the screen of the station |
-| `FirstEvening.dds` | 640×360, 2 slices | `Tools/BakeRooms.py` — the forty beds and the room of Commander Halden, as large as the screen |
+| `FirstEvening.dds` | 640×360, 7 slices | `Tools/BakeRooms.py` — the forty beds with their lamps, the room of Commander Halden, the hangar and the stores, as large as the screen |
 | `Palette.dds` | 5×15, 1 slice | `Palette.json` with emissive navigation colors appended; existing material order and color steps preserved |
 
 `MvpAtlases.json` gives the exact label and rectangle for every icon, portrait and effect frame. The UI covers the original four items and blueprints, materials, access card, cargo, docking/repair, beacon/quest/own trace, affiliation and selection shapes, consider/hail/use, safe/live cursors, heat, visibility, scanner and neutral no-reading/jamming states, slot statuses, reusable panel parts, dialogue/keywords/loot/hangar, routes and rescue. The updated interaction proposal can use these without changing the existing two alphabets.

@@ -4,6 +4,7 @@
 
 #include "RandomSequence.h"
 #include "Salvage.h"
+#include "Warren.h"
 
 using namespace DirectX;
 
@@ -116,6 +117,7 @@ namespace Game
     }
     AddRocksAroundWreck(rocks);
     ThinOut(rocks);
+    AddWarren(rocks);
     return rocks;
   }
 

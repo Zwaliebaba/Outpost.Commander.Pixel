@@ -124,7 +124,7 @@ namespace GameAppTests
       BattleSnapshot state = InFlightAt(DOCK_PLACE);
       const auto spriteCount = [&] { return map.Build(state, explored, {}).size(); };
       const std::size_t before = spriteCount();
-      for (std::size_t i = 0; i < FIND_COUNT; ++i)
+      for (std::size_t i = 0; i < WRECK_FIND_COUNT; ++i)
       {
         state.finds[i] = {.state = FindState::Floating, .position = FIND_PLACES[i]};
       }
@@ -132,6 +132,17 @@ namespace GameAppTests
       Assert::IsTrue(found > before);
       state.finds[0].position = {300.0F, 300.0F}; // Somebody dropped it there.
       Assert::IsTrue(spriteCount() > found);
+    }
+
+    TEST_METHOD(TheHidingPlaceIsNamedOnceTheCommanderHasSeenIt)
+    {
+      MapView map(LoadTextures());
+      const ExploredRegion explored;
+      BattleSnapshot state = InFlightAt(DOCK_PLACE);
+      state.story.trail = Trail::RaiderGotAway;
+      Assert::IsFalse(HasColor(map.Build(state, explored, {}), ENEMY_COLOR));
+      state.story.trail = Trail::WarrenSeen; // Also for somebody who was never in the wreck.
+      Assert::IsTrue(HasColor(map.Build(state, explored, {}), ENEMY_COLOR));
     }
 
     TEST_METHOD(ARockShowsOnlyWhereSomebodyWas)

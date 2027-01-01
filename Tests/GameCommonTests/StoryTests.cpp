@@ -88,6 +88,28 @@ namespace GameCommonTests
       Assert::IsTrue(StepOf(story) == StoryStep::WithCaller);
     }
 
+    TEST_METHOD(TheTrailGoesOnWhereTheEveningEnds)
+    {
+      Story story;
+      story.power = Power::Full;
+      story.Learn(Word::MadeBeds);
+      story.raiderCount = 1;
+      story.trail = Trail::RaiderGotAway;
+      Assert::IsFalse(IsPossible(story)); // Nobody looks for the crew before the log is read.
+      story.hasReadLog = true;
+      for (const auto& [trail, step] :
+           {std::pair{Trail::None, StoryStep::Open}, std::pair{Trail::RaiderGotAway, StoryStep::FindWarren},
+            std::pair{Trail::WarrenSeen, StoryStep::TakeKey}, std::pair{Trail::KeyAboard, StoryStep::BringKey},
+            std::pair{Trail::StoresOpen, StoryStep::ReadList}, std::pair{Trail::ListRead, StoryStep::FindCourier}})
+      {
+        story.trail = trail;
+        Assert::IsTrue(StepOf(story) == step && IsPossible(story));
+        Assert::IsTrue(IsShut(Room::Stores, story) == (trail < Trail::StoresOpen) && IsShut(Room::CommandersRooms, story));
+      }
+      story.trail = static_cast<Trail>(static_cast<int>(Trail::ListRead) + 1);
+      Assert::IsFalse(IsPossible(story));
+    }
+
     TEST_METHOD(OnlyNewLinesTeachSuriToUnderstandRaiders)
     {
       Story story;

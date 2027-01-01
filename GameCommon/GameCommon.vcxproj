@@ -135,6 +135,7 @@
     </ClCompile>
     <ClCompile Include="FlightModel.cpp" />
     <ClCompile Include="RockField.cpp" />
+    <ClCompile Include="Warren.cpp" />
     <ClCompile Include="Parts.cpp" />
     <ClCompile Include="Salvage.cpp" />
     <ClCompile Include="Sector.cpp" />
@@ -150,6 +151,7 @@
     <ClInclude Include="pch.h" />
     <ClInclude Include="FlightModel.h" />
     <ClInclude Include="RockField.h" />
+    <ClInclude Include="Warren.h" />
     <ClInclude Include="Parts.h" />
     <ClInclude Include="Salvage.h" />
     <ClInclude Include="Sector.h" />

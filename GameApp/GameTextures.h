@@ -61,9 +61,10 @@ namespace Game
     BedsInRed, // Before the breaker does its work. Then the lamps come on, the furthest one first.
     BedsOneLamp,
     BedsTwoLamps,
-    Hangar
+    Hangar,
+    Stores // Open, with the list of the ships.
   };
-  inline constexpr std::uint32_t SCENE_PICTURE_COUNT = 6;
+  inline constexpr std::uint32_t SCENE_PICTURE_COUNT = 7;
 
   /// Each is one DDS file of the same name in Assets/Textures. Tools/RenderSprites.py makes the objects, Tools/BakeSprites.py the rest.
   enum class TextureId : std::uint8_t
@@ -152,8 +153,8 @@ namespace Game
   inline constexpr Neuron::SpriteRect SEEN_ICON = IconAt(0, 7);
   inline constexpr Neuron::SpriteRect UNSEEN_ICON = IconAt(1, 7);
   /// In the order of FindKind.
-  inline constexpr std::array<Neuron::SpriteRect, FIND_COUNT> FIND_ICONS{IconAt(2, 0), IconAt(0, 8), IconAt(0, 0),
-                                                                         IconAt(3, 0), IconAt(1, 0), IconAt(1, 8)};
+  inline constexpr std::array<Neuron::SpriteRect, FIND_COUNT> FIND_ICONS{IconAt(2, 0), IconAt(0, 8), IconAt(0, 0), IconAt(3, 0),
+                                                                         IconAt(1, 0), IconAt(1, 8), IconAt(2, 3)};
 
   /// Throws std::runtime_error when a file is missing or its picture count does not match the game.
   [[nodiscard]] GameTextures LoadGameTextures(const std::filesystem::path& _directory);

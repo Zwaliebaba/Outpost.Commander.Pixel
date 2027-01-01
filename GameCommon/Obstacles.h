@@ -14,8 +14,12 @@ namespace Game
   [[nodiscard]] const Rock* XM_CALLCONV FindRockBetween(DirectX::FXMVECTOR _from, DirectX::FXMVECTOR _to,
                                                         std::span<const Rock> _rocks) noexcept;
 
-  /// Moves a ship out of any rock it is in and lets it bounce. Returns true when it touched one.
-  bool PushOutOfRocks(ShipState& _ship, float _radiusUnits, std::span<const Rock> _rocks) noexcept;
+  /// Moves a ship out of any rock it is in and lets it bounce. Returns true when it touched one. Where it does not fit between two of them,
+  /// it stays where it was before.
+  bool PushOutOfRocks(ShipState& _ship, const DirectX::XMFLOAT2& _before, float _radiusUnits, std::span<const Rock> _rocks) noexcept;
+
+  /// Puts a ship there, unless it would end up in a rock.
+  void XM_CALLCONV ShoveTo(ShipState& _ship, DirectX::FXMVECTOR _place, float _radiusUnits, std::span<const Rock> _rocks) noexcept;
 
   /// How far a round thing gets along a direction of length one before it touches a rock.
   [[nodiscard]] float XM_CALLCONV ReachUntilRock(DirectX::FXMVECTOR _from, DirectX::FXMVECTOR _direction, float _radiusUnits,

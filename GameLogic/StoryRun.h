@@ -28,9 +28,12 @@ namespace Game
     }
 
     /// Plays one tick: holding F, and what the commander does in the station. While the crew is busy with a find, everything else waits.
-    void Step(CombatShip& _ship, const BattleCommand& _command, bool _isCrewBusy) noexcept;
+    /// Whoever brought a first find home looks for the place where the Raiders hide.
+    void Step(CombatShip& _ship, const BattleCommand& _command, bool _isCrewBusy, bool _knowsWhatToLookFor = false) noexcept;
     /// A Raider that this commander hit is destroyed.
     void DestroyRaider() noexcept;
+    /// A Raider that this commander let go has reached the place where it hides.
+    void LoseRaider() noexcept;
     /// A Raider leaves its caller there. None does yet: it comes with the question after the first evening.
     void LeaveCaller(const DirectX::XMFLOAT2& _place) noexcept;
     /// How far away each Raider is that talks now, and whether the ship is so silent that Suri can listen. It has to go on for a while, and

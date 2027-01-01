@@ -13,6 +13,7 @@
 #include "SkillTexts.h"
 #include "StoryTexts.h"
 #include "TargetTexts.h"
+#include "Warren.h"
 
 #include <format>
 #include <functional>
@@ -204,6 +205,10 @@ namespace Game
       return std::ranges::any_of(_state.contacts, isFighting);
     }
 
+    /// What the Raiders stole lies around the key.
+    constexpr std::array<XMFLOAT2, 5> HOARD_CRATES{WarrenPlace(-46.0F, 158.0F), WarrenPlace(-26.0F, 172.0F), WarrenPlace(30.0F, 176.0F),
+                                                   WarrenPlace(48.0F, 150.0F), WarrenPlace(-50.0F, 118.0F)};
+
     bool IsFindInReach(const BattleSnapshot& _state) noexcept
     {
       return FindInReach(_state.ship.flight, _state.finds) < FIND_COUNT;
@@ -315,7 +320,9 @@ namespace Game
       constexpr float HOME_UNITS = 380.0F;
       const XMFLOAT2 home = PlaceFromShip(_state, OUTPOST_PLACE);
       const XMVECTOR toHome = XMVectorSubtract(XMLoadFloat2(&home), XMLoadFloat2(&_state.ship.flight.position));
-      const bool isNearHome = XMVectorGetX(XMVector2Length(toHome)) < HOME_UNITS;
+      const std::optional<EveningGoal> goal = EveningGoalOf(_state);
+      const bool isAboutHome = StepOf(_state.story) < StoryStep::Open || (goal.has_value() && goal->isHome);
+      const bool isNearHome = isAboutHome && XMVectorGetX(XMVector2Length(toHome)) < HOME_UNITS;
       wanted = isNearHome ? XMVectorAdd(XMVectorScale(WorldToScreen(toHome), 0.5F), MAST) : wanted;
     }
     if (isLed)
@@ -450,6 +457,7 @@ namespace Game
     AddScannerArc(_state);
     AddMarks(_state);
     AddObjects(_state);
+    AddHoard(_state);
     AddShots(_state);
     AddLights(_state);
     AddFriendBars(_state);
@@ -522,6 +530,7 @@ namespace Game
       const XMINT2 place = OnScreen(goal->place);
       AddPart(TextureId::MvpUi, 0, QUEST_ICON, {place.x - ICON_PIXELS / 2, std::max(place.y - ABOVE, 2)});
     }
+    AddWaysToChoose(_state);
     constexpr float WORK_RADIUS_PIXELS = 26.0F;
     const CombatShip& ship = _state.ship;
     const float ringFraction = ship.isPod ? 1.0F - ship.jumpSeconds / CombatShip::POD_JUMP_SECONDS : _state.workFraction;
@@ -545,7 +554,7 @@ namespace Game
       AddKnownAbilities(_state);
     }
     const bool isBarShown = isAnybodySeen || isAttacking;
-    if (StepOf(_state.story) == StoryStep::Open && !ship.isPod && (!isBarShown || IsFindInReach(_state)))
+    if (StepOf(_state.story) >= StoryStep::Open && !ship.isPod && (!isBarShown || IsFindInReach(_state)))
     {
       AddFindPanel(_state, isBarShown ? m_actionBarTop - 10 : EVENING_BOX.topLeft.y - 6);
     }
@@ -794,6 +803,10 @@ namespace Game
       objects.push_back({WRECK_PLACE, TextureId::Wreck, WreckAnimationSlice(TextureId::Wreck, 0, _state.elapsedSeconds)});
       const XMFLOAT2 buoy{WRECK_PLACE.x + WRECK_BEACON_OFFSET.x, WRECK_PLACE.y + WRECK_BEACON_OFFSET.y};
       objects.push_back({buoy, TextureId::Beacon, static_cast<std::uint32_t>(ActiveBeaconFrame(_state.elapsedSeconds))});
+      for (const XMFLOAT2& crate : HOARD_CRATES)
+      {
+        objects.push_back({crate, TextureId::CargoCrate, 1});
+      }
       if (_state.story.power == Power::Emergency)
       {
         objects.push_back({BREAKER_PLACE, TextureId::CargoCrate, 0, QUEST_COLOR});
@@ -856,6 +869,57 @@ namespace Game
           AddPicture(TextureId::WrenFits, FitSlice(kind, object.slice % static_cast<std::uint32_t>(FACING_COUNT)), topLeft, object.tint);
         }
       }
+    }
+  }
+
+  void BattleView::AddHoard(const BattleSnapshot& _state)
+  {
+    const StoryStep step = StepOf(_state.story);
+    if (!HasSalvage(_state.scenario) || !IsInRegion(_state) || step < StoryStep::Open || step > StoryStep::TakeKey)
+    {
+      return; // The key is somewhere else, or nobody knows that there is one.
+    }
+    // A key of brass, large enough to see what it is. A card would look like a phone.
+    constexpr Tint DARK{96, 66, 20, 255};
+    constexpr Tint GOLD{255, 206, 84, 255};
+    constexpr Tint LIGHT{255, 240, 180, 255};
+    struct Part
+    {
+      XMINT2 topLeft;
+      XMINT2 size;
+      Tint tint;
+    };
+    constexpr std::array<Part, 12> KEY{{{{-13, -6}, {11, 12}, DARK},
+                                        {{-12, -5}, {9, 10}, GOLD},
+                                        {{-10, -3}, {5, 6}, DARK},
+                                        {{-3, -2}, {17, 5}, DARK},
+                                        {{-3, -1}, {16, 3}, GOLD},
+                                        {{6, 2}, {4, 5}, DARK},
+                                        {{7, 2}, {2, 4}, GOLD},
+                                        {{11, 2}, {4, 6}, DARK},
+                                        {{12, 2}, {2, 5}, GOLD},
+                                        {{-11, -5}, {7, 1}, LIGHT},
+                                        {{-2, -1}, {14, 1}, LIGHT},
+                                        {{-12, -4}, {1, 7}, LIGHT}}};
+    const XMINT2 place = OnScreen(KEY_PLACE);
+    for (const Part& part : KEY)
+    {
+      AddBar({place.x + part.topLeft.x, place.y + part.topLeft.y}, part.size.x, part.size.y, part.tint);
+    }
+  }
+
+  void BattleView::AddWaysToChoose(const BattleSnapshot& _state)
+  {
+    for (const WayToChoose& way : WaysToChoose(_state))
+    {
+      if (!AddEdgeArrow(way.place, way.name, Mark::Task, QUEST_COLOR))
+      {
+        continue;
+      }
+      const XMINT2 place = OnScreen(way.place);
+      AddPart(TextureId::MvpUi, 0, QUEST_ICON, {place.x - ICON_PIXELS / 2, place.y - 24});
+      AddText(Large(), way.name, {place.x - TextWidth(Large(), way.name) / 2, place.y - 4}, QUEST_COLOR);
+      AddText(Small(), way.what, {place.x - TextWidth(Small(), way.what) / 2, place.y + 9}, TEXT_COLOR);
     }
   }
 

@@ -129,6 +129,8 @@ namespace Game
     [[nodiscard]] float ShieldFraction() const noexcept;
     [[nodiscard]] float HeatFraction() const noexcept;
     [[nodiscard]] HeatState Heat() const noexcept;
+    /// As a Raider sees it from far away. The Heat store hides what is only warm.
+    [[nodiscard]] HeatState ShownHeat() const noexcept;
     /// Slow enough for Suri to hear something outside.
     [[nodiscard]] bool IsStill() const noexcept;
   };

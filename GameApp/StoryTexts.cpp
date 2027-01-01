@@ -4,6 +4,7 @@
 
 #include "GameTexts.h"
 #include "Salvage.h"
+#include "SalvageTexts.h"
 
 #include <array>
 #include <ranges>
@@ -32,12 +33,26 @@ namespace Game
     /// Something is left to take, which is what calls a Raider.
     bool IsBaitLeft(const BattleSnapshot& _state) noexcept
     {
-      return std::ranges::any_of(_state.finds, [](const Find& _f) { return _f.state <= FindState::Floating; });
+      return std::ranges::any_of(FindsOfWreck(_state), [](const Find& _f) { return _f.state <= FindState::Floating; });
     }
 
     bool HasNoticed(const Contact& _contact) noexcept
     {
       return _contact.state == ContactState::Seen && _contact.noticeFraction >= 1.0F;
+    }
+
+    /// What to fly out for, until somebody else on the station has an errand.
+    TextId NextOutside(const BattleSnapshot& _state) noexcept
+    {
+      switch (StepOf(_state.story))
+      {
+      case StoryStep::Open:
+        return IsAnyAtHome(_state) ? TextId::TaskFollowRaider : TextId::TaskBringHome;
+      case StoryStep::FindCourier:
+        return IsAnyOutside(_state) ? TextId::TaskBringHome : TextId::TaskNothingLeft;
+      default:
+        return TextId::TaskFindWarren;
+      }
     }
 
     /// Suri has the caller, and has not heard anything outside yet.
@@ -107,8 +122,14 @@ namespace Game
 
   bool IsAnyOutside(const BattleSnapshot& _state) noexcept
   {
-    return std::ranges::any_of(_state.finds,
+    return std::ranges::any_of(FindsOfWreck(_state),
                                [](const Find& _find) { return _find.state == FindState::Unknown || _find.state == FindState::Floating; });
+  }
+
+  bool IsAnyAtHome(const BattleSnapshot& _state) noexcept
+  {
+    return std::ranges::any_of(_state.finds,
+                               [](const Find& _find) { return _find.state == FindState::Stored || _find.state == FindState::Fitted; });
   }
 
   bool HasOnlyStored(const BattleSnapshot& _state) noexcept
@@ -142,7 +163,13 @@ namespace Game
   {
     switch (StepOf(_story))
     {
+    case StoryStep::FindCourier:
+      return TextOf(TextId::QuestionSoFar);
     case StoryStep::Open:
+    case StoryStep::FindWarren:
+    case StoryStep::TakeKey:
+    case StoryStep::BringKey:
+    case StoryStep::ReadList:
     case StoryStep::GiveCaller:
       return TextOf(TextId::QuestionWhereTo);
     case StoryStep::WithCaller:
@@ -154,7 +181,7 @@ namespace Game
 
   std::string_view QuestionOf(const BattleSnapshot& _state) noexcept
   {
-    return StepOf(_state.story) == StoryStep::Open && !IsAnyOutside(_state) ? TextOf(TextId::QuestionSoFar) : QuestionOf(_state.story);
+    return QuestionOf(_state.story);
   }
 
   std::string StationGoal(const BattleSnapshot& _state)
@@ -165,10 +192,9 @@ namespace Game
     {
       return std::string(TextOf(TextId::TaskGiveCaller));
     }
-    if (step == StoryStep::Open)
+    if (step >= StoryStep::Open && step <= StoryStep::FindCourier)
     {
-      const TextId goOut = IsAnyOutside(_state) ? TextId::TaskBringHome : TextId::TaskNothingLeft;
-      return std::string(TextOf(HasOnlyStored(_state) ? TextId::TaskFit : goOut));
+      return std::string(TextOf(HasOnlyStored(_state) ? TextId::TaskFit : NextOutside(_state)));
     }
     const bool isFirstEvening = story.lineCount == 1;
     if (isFirstEvening && HasOnlyStored(_state))

@@ -481,7 +481,7 @@ namespace
         command.changedFind = changed != NO_FIND ? changed : waiting;
         if (!wasInHangar && (station.WantsFitting() || (window.WasKeyPressed('H') && Game::StationView::CanFit(snapshot.story))))
         {
-          hangar.Open();
+          hangar.Open(station.Brought());
         }
       }
       else

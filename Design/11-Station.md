@@ -12,7 +12,7 @@ Nothing attacks you here while you look around. The danger is in the Belt and be
 |---|---|---|---|---|
 | **Hangar** | Open, at first in red light | | Soot on the inside of the door | Fitting the ship, see [06-Finds-and-Fitting.md](06-Finds-and-Fitting.md) |
 | **Quarters** | Dark, and open once the breaker is in | The breaker | Forty beds, all made. A list with forty names. A light switch | Your home |
-| **Stores** | Shut | Halden's card | Emptied. That is what Raiders do | One piece of equipment, and later the workshop |
+| **Stores** | Shut | Halden's key | Emptied. That is what Raiders do | One piece of equipment, and later the workshop |
 | **Halden's rooms** | Shut | The same card | Every page about Earth's defenses is gone | A place to live, later, for somebody |
 | **Radio room** | Shut | The courier's receiver | Ten months of recorded noise, some of it Raider speech | Suri hears further |
 
