@@ -20,7 +20,7 @@ The game needs sound that comes from a place, and it must be possible to change 
 | `loop` | `false` | Goes on for as long as the game asks for it |
 | `loopStartSeconds`, `loopEndSeconds` | whole file | The part that repeats. What is before it plays once |
 | `fadeSeconds` | 0.1 | How long a loop takes to come and to go |
-| `positional` | `true` | Comes from a place in the world, and must be mono. `false` is for background and music |
+| `positional` | `true` | Comes from a place in the region, and must be mono. `false` is for background and music |
 | `nearUnits`, `farUnits` | 50, 500 | Full volume up to the first, silence from the second |
 | `volume` | 1 | 0 to 4 |
 | `pitchVariation` | 0 | 0.1 plays it up to 10% higher or lower, differently every time |

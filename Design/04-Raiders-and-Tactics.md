@@ -85,7 +85,7 @@ At most two Raiders attack at the same time, and two attacks never begin within 
 
 So you look at a camp, find the one behind the rock, wake it cold, and fight it where the others cannot see it. The fight begins before the first shot. This is also the best repair for a fight that is too easy: with all three awake at once the simulated newcomer wins 60% against its own level, 14% at one level above, and nothing at three above.
 
-**Weak points.** Whoever can pull one can pull them all, one by one, and then a camp is only slow. Against that: a patrol that passes, and a camp that starts searching when somebody has been missing for a minute. And in a shared world people lead Raiders to others for fun, so a Raider follows only the group that woke it, until somebody else shoots at it.
+**Weak points.** Whoever can pull one can pull them all, one by one, and then a camp is only slow. Against that: a patrol that passes, and a camp that starts searching when somebody has been missing for a minute. And in a shared universe people lead Raiders to others for fun, so a Raider follows only the group that woke it, until somebody else shoots at it.
 
 ### Example: ambush at the asteroid
 
@@ -110,7 +110,7 @@ Noticing the trace, choosing whom to attack first and knowing when to stop decid
 
 If you cool down your number becomes 1.36: it no longer sees you, and turns to the friend who runs hot. **Running hot is the taunt, cooling down is letting go, and a rock is the way out.** Nothing new to learn and no window. A Raider changes its mind only for somebody who stands out a fifth more, and never during a marked attack, because the mark must stay true. Alone, threat does nothing.
 
-What commanders can do for each other beyond that is in [09-Shared-World.md](09-Shared-World.md).
+What commanders can do for each other beyond that is in [09-Shared-Universe.md](09-Shared-Universe.md).
 
 ## Who you meet
 

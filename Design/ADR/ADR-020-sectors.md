@@ -4,7 +4,7 @@
 
 ## Context
 
-Every position was a pair of floats, measured from the station. A float has 24 bits for its digits, so the steps between two places grow with the distance: a sixteenth of a unit at a million units, and a whole unit at 16 million. A slow ship then stands still, because what it flies in one tick is less than half a step. Thousands of players ([09-Shared-World.md](../09-Shared-World.md#when-there-are-thousands)) need far more room than that, and positions will soon be in messages and in storage, where they are expensive to change.
+Every position was a pair of floats, measured from the station. A float has 24 bits for its digits, so the steps between two places grow with the distance: a sixteenth of a unit at a million units, and a whole unit at 16 million. A slow ship then stands still, because what it flies in one tick is less than half a step. Thousands of players ([09-Shared-Universe.md](../09-Shared-Universe.md#when-there-are-thousands)) need far more room than that, and positions will soon be in messages and in storage, where they are expensive to change.
 
 ## Decision
 

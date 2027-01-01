@@ -4,7 +4,7 @@ Status: 1 January 2027. **The order below is proposed,** except where it says de
 
 ## What is in the game
 
-One map, for up to four commanders over a network: a dark station, a wreck with its breaker and six finds, 72 rocks, and three Raiders in each round.
+One region, for up to four commanders over a network: a dark station, a wreck with its breaker and six finds, 72 rocks, and three Raiders in each round.
 
 | Part | Built | Stefan's verdict |
 |---|---|---|
@@ -27,7 +27,7 @@ Every step is one playtest. What to look for is in [17-Playing-and-Testing.md](1
 | **1. Play what is there** | Four parts wait for a verdict, and the next steps lean on them | Is it fun beyond a fight? |
 | **2. The Warren** *(question 2 of [part 1](12-Part-1.md#2-who-had-our-card))* | A place that stays, with its own levels, and Raiders that [call each other](04-Raiders-and-Tactics.md#choosing-your-fight) and come back. The supply ship that follows you, Captain Vos and Pim, Halden's card, the first small parts, and the ice for the workshop | Do you wait and plan before you press 1? Do you go deeper than you had to? |
 | **3. More ways** | What levels open, the scanner and salvage skills, the far wreck with three more finds, signals that tell what is there | Do you fit the ship for what you expect? |
-| **4. Together** | Threat by heat, selecting what a friend selected, shield for a friend, short calls, and the lowered veteran ([09](09-Shared-World.md#doing-something-for-each-other)) | Does somebody do something for somebody else? |
+| **4. Together** | Threat by heat, selecting what a friend selected, shield for a friend, short calls, and the lowered veteran ([09](09-Shared-Universe.md#doing-something-for-each-other)) | Does somebody do something for somebody else? |
 | **5. The workshop** | Two or three kinds of parts, and two recipes that want the same one | Do you save a part instead of using it? |
 | **Then** | Questions 3 to 5 of part 1, and the Lantern | |
 | **Later** | Parts 2 and 3, accounts and a server of its own ([19](19-Servers.md#in-which-order)), the frontier | |
@@ -48,7 +48,7 @@ Every step is one playtest. What to look for is in [17-Playing-and-Testing.md](1
 |---|---|---|
 | Is the Warren the next thing to design and build? | Yes, after playing what is there | Step 2 |
 | When you are alone, is Pim your party? | Only after Raiders call each other, because a second ship makes an easy fight easier | Step 4 |
-| How does a fight grow with the number of commanders? | More Raiders, spread over the region, because a crowd has to find some too ([09](09-Shared-World.md#five-hundred-commanders-in-one-place)). How many is not worked out. Now it gets easier with each friend | Step 4 |
+| How does a fight grow with the number of commanders? | More Raiders, spread over the region, because a crowd has to find some too ([09](09-Shared-Universe.md#five-hundred-commanders-in-one-place)). How many is not worked out. Now it gets easier with each friend | Step 4 |
 | Does a level gate anything, or only comfort? | Only comfort. A door asks for a thing | Step 2 |
 | How large is the outpost in the picture, 166 or 370 pixels? | None yet | When it grows |
 
@@ -77,6 +77,6 @@ Ideas that are wanted or at least worth keeping, and not planned. **Nothing here
 | Combinations of Raiders, a Raider with a name, Raiders that adapt | Raiders that call each other |
 | Reputation, after the jump | Part 2 |
 | Trade between players | Accounts, and a reason to trade while everybody gets their own finds |
-| Regions where players fight each other | A shared world that works |
+| Regions where players fight each other | A shared universe that works |
 | A target to practice on, that teaches up to a low limit | Whether practice needs it, since every lesson now asks for a Raider |
 | Pictures with a finer grid for the hangar and the star chart | Whether the small letters fall short |

@@ -91,11 +91,11 @@ If you lose a part, you play that part again. Not the whole battle.
 
 ## The end
 
-**Who gets the devices?** Earth, the strangers, or your outpost, under your own watch. No answer is wrong, and each has somebody in the crew who disagrees. It changes the closing pictures and not the world.
+**Who gets the devices?** Earth, the strangers, or your outpost, under your own watch. No answer is wrong, and each has somebody in the crew who disagrees. It changes the closing pictures and not the universe.
 
 **The last picture:** everybody is asleep, and the first device lights up. Nobody touched it.
 
-**After that** the frontier goes on for all commanders together ([09-Shared-World.md](09-Shared-World.md)). Raiders take stations and lose them, and other crews are waiting for somebody to come.
+**After that** the frontier goes on for all commanders together ([09-Shared-Universe.md](09-Shared-Universe.md)). Raiders take stations and lose them, and other crews are waiting for somebody to come.
 
 ## What the mechanics of EverQuest do here
 

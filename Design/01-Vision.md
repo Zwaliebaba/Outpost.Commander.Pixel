@@ -1,6 +1,6 @@
 # Vision
 
-Status: 31 December 2026. **Decided:** open space without a ground shadow, one ship under your control, the outpost and the crew as screens, one world with many players and a story of your own, levels and skills, 10 to 15 hours, one difficulty, keyboard and mouse first, English first. **Built:** flying, one way of fighting, a wreck to empty, fitting finds, levels 1 to 5 and the first evening at the station. The rest of this document is proposed. It names the later regions, so it gives away a little of the story.
+Status: 31 December 2026. **Decided:** open space without a ground shadow, one ship under your control, the outpost and the crew as screens, one universe with many players and a story of your own, levels and skills, 10 to 15 hours, one difficulty, keyboard and mouse first, English first. **Built:** flying, one way of fighting, a wreck to empty, fitting finds, levels 1 to 5 and the first evening at the station. The rest of this document is proposed. It names the later regions, so it gives away a little of the story.
 
 ## The game in one paragraph
 
@@ -32,7 +32,7 @@ Discovery leads because it connects the other two: finds change the ship, and th
 
 **Collecting materials pulls towards Submission**, the "pastime" kind of fun. It is the default in this genre and works against Challenge. The proposed rule is that no quest or recipe asks for a quantity that requires repeating an activity the player has already mastered.
 
-**Discovery is the most expensive fun to make.** A secret is used up once found, and hand-made secrets do not scale for a small team. It needs systems that produce discoveries, such as reading signals, listening to Raiders and trying out finds, with a small number of hand-made places on top. In a shared world it is harder still ([09-Shared-World.md](09-Shared-World.md)).
+**Discovery is the most expensive fun to make.** A secret is used up once found, and hand-made secrets do not scale for a small team. It needs systems that produce discoveries, such as reading signals, listening to Raiders and trying out finds, with a small number of hand-made places on top. In a shared universe it is harder still ([09-Shared-Universe.md](09-Shared-Universe.md)).
 
 **Escort missions are a known sore point**, because success depends on a slow companion that you do not control. The rules in [14-Part-3.md](14-Part-3.md#an-escort-that-you-lead) are the answer on paper.
 
@@ -75,7 +75,7 @@ The scanner shows a signal's traits, such as *metallic, cold, still*, and never 
 
 Later in the game the *absence* of a signal becomes a find as well ([10-Story.md](10-Story.md)).
 
-## The world: regions, each with its own rule
+## The universe: regions, each with its own rule
 
 *Proposed. Regions get levels (decided); how high each stands is in the documents of the parts.*
 
@@ -90,7 +90,7 @@ Later in the game the *absence* of a signal becomes a find as well ([10-Story.md
 
 The regions of part 2 must never be visible or announced before the jump. [Part 2](13-Part-2.md) calls its dangerous place *the old place*, and nobody has said yet whether that lies in the Veil.
 
-What exists today is one map: the outpost, the wreck, and 72 rocks between them.
+What exists today is one region: the outpost, the wreck, and 72 rocks between them.
 
 ## What the first picture asked for
 
@@ -108,4 +108,4 @@ This mock-up was the start. Three things follow from it.
 
 It is not a space simulator with real flight physics, not an economy or trading game, and not an endless procedural galaxy.
 
-**It must be fun with nobody else online**, even though it is one world with many players.
+**It must be fun with nobody else online**, even though it is one universe with many players.

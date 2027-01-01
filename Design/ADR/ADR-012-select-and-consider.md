@@ -8,7 +8,7 @@ You select something, look closer at it, and decide when to attack. Other comman
 
 ## Decision
 
-- **The selection lives in the client** (`Selection`). It changes nothing in the world. Only the number of the selected Raider and the wish to look closer go to the server.
+- **The selection lives in the client** (`Selection`). It changes nothing in the region. Only the number of the selected Raider and the wish to look closer go to the server.
 - **Looking closer happens on the server.** It counts the seconds for each commander, four for each thing learned, and sends a trait, whether a Raider sees you, and the odds only once they are known. Until then the field says `Unknown`.
 - **What a commander learned about a kind stays** after losing the ship and in the next round, until the server stops. It is in no file.
 - **Whether you attack is held by the client** (`Helm`) and sent with every command as `fire`. The server needs no state for it ([ADR-014](ADR-014-one-fight.md)).

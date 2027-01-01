@@ -4,7 +4,7 @@
 
 ## Context
 
-Many players will share one world ([09-Shared-World.md](../09-Shared-World.md)). The riskiest part is how steering feels when the server is far away, so that is built first and small: up to four commanders between the same rocks.
+Many players will share one universe ([09-Shared-Universe.md](../09-Shared-Universe.md)). The riskiest part is how steering feels when the server is far away, so that is built first and small: up to four commanders between the same rocks.
 
 ## Decision
 

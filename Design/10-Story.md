@@ -67,11 +67,11 @@ An assignment is a question, a place where the answer lies, and something you ca
 | 12 | Are we ready? | What you choose to prepare |
 | 13 | Can we hold? | The end of the story |
 
-**The last choice** is about the devices: hand them to Earth, leave them with the strangers, or keep them at the station under your own watch. No option is wrong, each has somebody in the crew who disagrees, and it changes your own closing scenes and not the world.
+**The last choice** is about the devices: hand them to Earth, leave them with the strangers, or keep them at the station under your own watch. No option is wrong, each has somebody in the crew who disagrees, and it changes your own closing scenes and not the universe.
 
 **The last image:** the first device lights up. Nobody touched it.
 
-**After the story** the race goes on for all commanders together, as the frontier that shifts (decided, see [09-Shared-World.md](09-Shared-World.md)). Other stations have lost their people too.
+**After the story** the race goes on for all commanders together, as the frontier that shifts (decided, see [09-Shared-Universe.md](09-Shared-Universe.md)). Other stations have lost their people too.
 
 ## How the story is told
 

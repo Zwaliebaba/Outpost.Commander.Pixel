@@ -17,7 +17,7 @@ struct HelmInput
   bool holdsRight = false;
   FlightInput keys{}; // W, S, A and D, as slides.
   std::uint8_t targetIndex = NO_TARGET;
-  DirectX::XMFLOAT2 mousePlace{}; // In the world.
+  DirectX::XMFLOAT2 mousePlace{}; // In the sector of the ship, and not on the screen.
 };
 
 /// Flies the ship with the keys, and remembers whether the attack is on. The mouse is free to select things: the nose stays as it is until

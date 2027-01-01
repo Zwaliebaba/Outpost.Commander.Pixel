@@ -1,6 +1,6 @@
 # Servers for thousands of players
 
-Status: 1 January 2027. **Decided:** the universe is divided into int64 sectors, and that is built ([ADR-020](ADR/ADR-020-sectors.md)). **Decided:** the servers are a design for now, and a place has no copies: everybody who is there is in one crowd. **Everything else below is proposed, and nothing of it is built.** What many players do to the game itself is in [09-Shared-World.md](09-Shared-World.md#when-there-are-thousands).
+Status: 1 January 2027. **Decided:** the universe is divided into int64 sectors, and that is built ([ADR-020](ADR/ADR-020-sectors.md)). **Decided:** the servers are a design for now, and a place has no copies: everybody who is there is in one crowd. **Everything else below is proposed, and nothing of it is built.** What many players do to the game itself is in [09-Shared-Universe.md](09-Shared-Universe.md#when-there-are-thousands).
 
 ## In short
 
@@ -112,4 +112,4 @@ Each step is useful without the next one.
 - **The measurements are small.** They say nothing about a crowd with many Raiders, and nothing about the network of a real server.
 - **One region cannot be larger than one server.** There are no copies, so a few thousand in one place will slow down, whatever we do.
 - **Everything hangs on the directory and the storage.** When either is down, those who play go on, and nobody can change regions or sign in.
-- **A server for a continent.** Commanders far from it have a large delay. With servers on two continents there are two worlds, or a delay between them. Nobody has chosen yet.
+- **A server for a continent.** Commanders far from it have a large delay. With servers on two continents there are two universes, or a delay between them. Nobody has chosen yet.

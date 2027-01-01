@@ -78,7 +78,7 @@ This is the first thing in the game where you want a Raider near you and do not 
 ## The rules
 
 - **Nothing of the story is ever lost.** The caller stays with you when the ship is lost. One that still floats when the round ends is gone, and the next Raider leaves another.
-- **The station is safe.** A ship that is inside cannot be seen, hit or rammed, and is repaired. The world goes on outside.
+- **The station is safe.** A ship that is inside cannot be seen, hit or rammed, and is repaired. Outside everything goes on.
 - **The station does not end with the round.** After the third Raider you keep flying, and R brings three more.
 - **Everybody has their own story.** Who flies along does not see your caller, and your station is dark until you light it yourself.
 - **The caller takes no room in the hold.**

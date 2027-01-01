@@ -1,10 +1,10 @@
-# Many players in one world
+# Many players in one universe
 
 Status: 1 January 2027. **Decided:** what stands under [What is decided](#what-is-decided). **Built:** up to four commanders in one fight over a network. The rest is proposed. How the network works is in [ADR-007](ADR/ADR-007-two-ships-over-a-network.md), how to start it in [17-Playing-and-Testing.md](17-Playing-and-Testing.md).
 
 ## What is decided
 
-- **One world with many players.** This is what the client and the server are for.
+- **One universe with many players.** This is what the client and the server are for.
 - **Shared space, own story.** Everyone flies the same regions and can meet. Your outpost and your assignments are your own.
 - **No fight has a pause**, also not in your own assignments.
 - **On day one players leave traces and can fight side by side.** You find the beacons and wrecks of other commanders, and can help in a fight. Everyone gets their own find.
@@ -35,9 +35,9 @@ Status: 1 January 2027. **Decided:** what stands under [What is decided](#what-i
 | **You save the outpost, you find the device** | A thousand commanders cannot all be the only one. So the story is your own, in places that only you and your group enter. All of you recover the same station, which is odd, and I would accept it and not explain it |
 | **Dangerous places** | Shared. You meet others there and can help. What a card or a word told you is known only to you |
 | **Stranded after the jump** | The far side is a shared region too, and everyone there is stranded as well. A group that jumps together arrives together. Whoever jumps alone cannot reach friends at home until assignment 9, so that part stays short |
-| **The Raider attack is always stopped, and you decide who gets the devices** | The choice changes your own story, not the world |
-| **10 to 15 hours of story** | A shared world needs a reason to come back after it: the frontier. It is the most expensive part here |
-| **The clock counts your expeditions** | Your outpost is safe while you are away. World events run on real time |
+| **The Raider attack is always stopped, and you decide who gets the devices** | The choice changes your own story, not the universe |
+| **10 to 15 hours of story** | A shared universe needs a reason to come back after it: the frontier. It is the most expensive part here |
+| **The clock counts your expeditions** | Your outpost is safe while you are away. Events of the universe run on real time |
 | **One difficulty with aids** | In a shared fight only aids for seeing, hearing and controls can work |
 | **Wrecks and what is in them** | Counted for each commander, and nobody can empty yours |
 
@@ -63,20 +63,20 @@ So a new Wren is useful beside a commander of a hundred hours **in a group, and 
 
 **The universe is large enough** (decided and built): int64 by int64 sectors of 65,536 units. A Wren crosses one sector in six and a half minutes, and nobody will ever see the last one.
 
-**So the danger is not too little space, but too much.** A thousand commanders who spread out never meet, and then the world feels empty although it is full. Players begin close together and spread out over time (Stefan), and the rules below are there to keep that from going too fast.
+**So the danger is not too little space, but too much.** A thousand commanders who spread out never meet, and then the universe feels empty although it is full. Players begin close together and spread out over time (Stefan), and the rules below are there to keep that from going too fast.
 
-### How the world grows
+### How the universe grows
 
 **A region has no copies** (decided), so a crowd can only be spread by opening more regions. A new region opens when its neighbors were full for weeks, and not for one busy evening, or it stands empty the next morning.
 
 - **New regions open next to those that are full,** around the place where everybody begins. Nobody can fly past the last open region.
 - **A region never closes.** One that has become quiet stays reachable, and is where traces of others are the oldest. That is worth something for Discovery.
 - **Between regions you jump or follow a beacon.** Flying there yourself takes minutes with nothing to see, and is only for whoever wants to.
-- **Most of it has to be made by rules and not by hand.** What is made by hand goes into regions of the story, where it is seen by everybody. [01-Vision.md](01-Vision.md#the-world-regions-each-with-its-own-rule) gives each region a rule of its own, and we have six of those. Beyond that the regions begin to look alike. **This is the real limit of the size of the world, and not the numbers.**
+- **Most of it has to be made by rules and not by hand.** What is made by hand goes into regions of the story, where it is seen by everybody. [01-Vision.md](01-Vision.md#the-universe-regions-each-with-its-own-rule) gives each region a rule of its own, and we have six of those. Beyond that the regions begin to look alike. **This is the real limit of the size of the universe, and not the numbers.**
 
 ### Five hundred commanders in one place
 
-**One crowd** (decided): everybody is in the same place, you see those nearest to you, and the game may slow down in a very large battle. Whoever is somewhere can be met there, so "one world" is meant as it is said. Rejected: copies of a place with about 40 commanders in each; a queue at the door.
+**One crowd** (decided): everybody is in the same place, you see those nearest to you, and the game may slow down in a very large battle. Whoever is somewhere can be met there, so "one universe" is meant as it is said. Rejected: copies of a place with about 40 commanders in each; a queue at the door.
 
 *The rest is proposed.*
 
@@ -112,7 +112,7 @@ With two commanders one can run hot while the other comes in cold. The Moth of [
 - **How does a fight grow with the number of commanders?** More Raiders, stronger ones, or a Raider that takes on two at once?
 - **How do we stop players from harming each other in other ways?** Taking what somebody fought for, leading Raiders to them, blocking a dock. Proposed: everyone who took part gets their own find, ships do not collide with each other near a base, and a Raider follows only the group that woke it until somebody else shoots at it. Shots that pass through friends are built.
 - **What does the frontier do when few people play?** A front that needs a hundred commanders falls on a quiet evening. Proposed: it moves with what each commander does, compared with how many are there.
-- **Do players trade?** Nothing is decided. While everybody gets their own finds there is little to trade, so it can wait. The world has no shop and no prices either way (proposed).
+- **Do players trade?** Nothing is decided. While everybody gets their own finds there is little to trade, so it can wait. The universe has no shop and no prices either way (proposed).
 - **Which places are only for you and your group,** and which for everybody? In the test everyone sees the same wreck.
 
 ## Dividing nothing
@@ -124,7 +124,7 @@ Everybody gets their own find, so there is no quarrel about loot. **What that co
 - Accounts, hosting and backups, for as long as anybody plays. The game stops existing when the server does.
 - Cheating, abuse and moderation, and the privacy law that comes with keeping data about people.
 - **When accounts come, everybody starts again at level 1.** Until then your level is in a file of your own, and the server cannot know which file is honest.
-- A world with ten players in it feels emptier than a game for one.
+- A universe with ten players in it feels emptier than a game for one.
 
 ## What it asks of the code
 
@@ -138,4 +138,4 @@ All three are built, small:
 
 ## Order
 
-Accounts, storage and a world that remains come only after the fight over a network feels good to a person. With which delay it stops feeling good is not known yet.
+Accounts, storage and a universe that remains come only after the fight over a network feels good to a person. With which delay it stops feeling good is not known yet.
