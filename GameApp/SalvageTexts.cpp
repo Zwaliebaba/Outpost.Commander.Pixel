@@ -88,8 +88,12 @@ std::string_view WorkPrompt(const BattleSnapshot& _state) noexcept
     return _state.ship.holdCount > 0 && _state.story.power != Power::Dark ? "Hold F: unload"
                                                                           : std::string_view{}; // Going inside belongs to the station.
   }
-  if (FindInReach(_state.ship.flight, _state.finds) < FIND_COUNT)
+  if (const std::size_t inReach = FindInReach(_state.ship.flight, _state.finds); inReach < FIND_COUNT)
   {
+    if (_state.story.power != Power::Full && IsInWreck(_state.finds[inReach], inReach))
+    {
+      return "This can wait. The station needs its light first";
+    }
     return _state.ship.holdCount < HOLD_SIZE ? "Hold F: take it" : "The hold is full. G drops the last one";
   }
   return {};
@@ -99,6 +103,10 @@ std::optional<FindKind> FindToExplain(const BattleSnapshot& _state) noexcept
 {
   constexpr float CLOSE_UNITS = 75.0F;
   std::optional<FindKind> best;
+  if (_state.story.power != Power::Full)
+  {
+    return best; // It cannot be taken yet, so nobody has to choose.
+  }
   float bestDistance = CLOSE_UNITS;
   for (std::size_t i = 0; i < FIND_COUNT; ++i)
   {
@@ -121,6 +129,7 @@ std::string_view SalvageCallout(const BattleSnapshot& _state) noexcept
     return {};
   }
   const std::uint8_t holdCount = _state.ship.holdCount;
+  const StoryStep step = StepOf(_state.story);
   const bool isAtWreck = DistanceBetween(_state.ship.flight.position, PlaceFromShip(_state, WRECK_PLACE)) < NEAR_HOME_UNITS;
   if (holdCount > 0)
   {
@@ -143,6 +152,14 @@ std::string_view SalvageCallout(const BattleSnapshot& _state) noexcept
     return WARNINGS[holdCount];
   }
   const bool isUntouched = std::ranges::all_of(_state.finds, [](const Find& _find) { return _find.state == FindState::Floating; });
+  if (isAtWreck && step == StoryStep::BringBreaker)
+  {
+    return "Ines: More here that still works. But light first, Commander";
+  }
+  if (isUntouched && isAtWreck && (step == StoryStep::LookAround || step == StoryStep::FirstRaider))
+  {
+    return "Renn: Touch one of those, and a Raider comes to look";
+  }
   if (isUntouched && isAtWreck)
   {
     return "Ines: One of ours. Six things still work, and we can carry four";

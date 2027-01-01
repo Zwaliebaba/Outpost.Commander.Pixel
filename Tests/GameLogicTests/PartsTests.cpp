@@ -121,6 +121,7 @@ public:
   {
     Story story;
     story.power = Power::Full;
+    story.Learn(Word::Coils); // Otherwise that waits until somebody has the caller.
     Battle battle;
     battle.Introduce(battle.Join().value_or(0), {}, {.stored = {}, .fitted = {}, .parts = {{9, 9, 9}}}, story);
     const auto step = [&](const BattleCommand& _command) { battle.Step(std::array<BattleCommand, MAX_COMMANDERS>{_command}); };

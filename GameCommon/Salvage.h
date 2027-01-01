@@ -160,6 +160,9 @@ inline constexpr float WORK_SPEED_UNITS_PER_SECOND = 35.0F; // Anything faster, 
 /// How far to either side of the nose the focused scanner looks.
 inline constexpr float SCANNER_HALF_ARC_RADIANS = 0.4F;
 
+/// Whether this one floats where it always lay, and not where somebody dropped it or was lost.
+[[nodiscard]] bool IsInWreck(const Find& _find, std::size_t _index) noexcept;
+
 /// The number of the floating find that the cable reaches, or FIND_COUNT.
 [[nodiscard]] std::size_t FindInReach(const ShipState& _ship, std::span<const Find, FIND_COUNT> _finds) noexcept;
 

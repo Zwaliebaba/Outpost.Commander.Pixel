@@ -4,6 +4,8 @@
 #include "Story.h"
 
 #include <cstddef>
+#include <optional>
+#include <span>
 #include <string>
 #include <string_view>
 
@@ -21,19 +23,33 @@ namespace Game
 /// What somebody says about something. Everybody has an answer to every word, and not all of them are true.
 [[nodiscard]] std::string_view AnswerOf(Person _person, Word _word) noexcept;
 /// What somebody says when you turn to them.
-[[nodiscard]] std::string_view GreetingOf(Person _person, Power _power) noexcept;
-/// The moment when the breaker goes in.
-[[nodiscard]] std::string_view RepairText() noexcept;
-/// Suri or Renn, with the caller in their hands.
-[[nodiscard]] std::string_view ThanksOf(Person _receiver) noexcept;
+[[nodiscard]] std::string_view GreetingOf(Person _person) noexcept;
 /// Somebody has the parts that they wanted.
 [[nodiscard]] std::string_view PaidText(Person _person) noexcept;
 /// What you see when you go into a room, or stand in front of its door.
 [[nodiscard]] std::string_view SightOf(Room _room, const Story& _story) noexcept;
-/// What you see when you look closer at a thing in a room.
-[[nodiscard]] std::string_view SightOf(Word _thing) noexcept;
-/// Coming in through the hangar.
-[[nodiscard]] std::string_view WelcomeText(const Story& _story) noexcept;
+
+/// One thing that is said in the station. Without a speaker it is what the commander sees.
+struct Spoken
+{
+  std::optional<Person> speaker;
+  std::string_view text;
+};
+/// Looking closer at a thing in a room. One person says what it means, and the others can be asked.
+[[nodiscard]] Spoken ClueOf(Word _thing) noexcept;
+/// What is said one after the other at the beginning of a step, and each time that the commander comes in.
+[[nodiscard]] std::span<const Spoken> SceneOf(StoryStep _step) noexcept;
+/// The moment when the breaker goes in.
+[[nodiscard]] std::span<const Spoken> RepairScene() noexcept;
+/// What the crew makes of it, when everything has been looked at.
+[[nodiscard]] std::span<const Spoken> ConclusionScene() noexcept;
+/// Suri or Renn, with the caller in their hands. Whoever gets it, Suri plays the first line.
+[[nodiscard]] std::span<const Spoken> GivingScene(Person _receiver) noexcept;
+
+/// What the commander wants to know now. It stays in sight, inside and outside.
+[[nodiscard]] std::string_view QuestionOf(const Story& _story) noexcept;
+/// What to do next, for inside the station. Never empty.
+[[nodiscard]] std::string StationGoal(const BattleSnapshot& _state);
 /// What Suri writes down about a word. Empty when that is not a fact.
 [[nodiscard]] std::string_view NoteOf(Word _word) noexcept;
 
@@ -41,7 +57,7 @@ namespace Game
 [[nodiscard]] std::string RaiderLine(std::size_t _index, int _speech);
 
 /// The one line that says what to do next. Empty when the story has nothing to ask at the moment.
-[[nodiscard]] std::string_view StoryQuest(const BattleSnapshot& _state) noexcept;
+[[nodiscard]] std::string StoryQuest(const BattleSnapshot& _state);
 /// What the key F would do here for the story. Empty when it does nothing.
 [[nodiscard]] std::string_view StoryPrompt(const BattleSnapshot& _state) noexcept;
 /// What the crew says outside. Empty when there is nothing to say.

@@ -8,7 +8,7 @@ The game is for Windows 11, or Windows Server 2022 or newer (decided). Only play
 
 What there is to play now:
 
-1. **The first evening at the station** ([11-Station.md](11-Station.md)): a dark outpost, a broken breaker, four people and six words.
+1. **The first evening at the station** ([11-Station.md](11-Station.md)): a dark outpost, a broken breaker, four clues and the first Raider, [step by step](21-Clear-Start.md).
 2. **The wreck and the way home** ([06-Finds-and-Fitting.md](06-Finds-and-Fitting.md)): six finds, and a Raider for each of the first three that you take.
 3. **The fight** ([03-Flying-and-Fighting.md](03-Flying-and-Fighting.md)), alone or with up to four commanders.
 4. **Levels 1 to 5 and six skills** ([05-Levels-and-Skills.md](05-Levels-and-Skills.md)), which are kept.
@@ -32,15 +32,16 @@ What there is to play now:
 | T | Renn calls the selected Raider, if he has the caller, or Ines laid her line |
 | K | What the crew has learned. K or Esc closes it. The fight goes on behind it |
 | I | The locker: what is in it, what is at home, and who wants something of it. I or Esc closes it. It also shows itself for a moment when something goes in |
+| H | All keys. H or Esc closes them. The fight goes on behind it |
 | R | After losing the ship: a new Wren at home. After the last Raider: the next round, with three new ones |
-| Esc | Closes the skills, then the locker, then lets go of the selection. Twice within 3 seconds, with nothing selected: leaves the game |
+| Esc | Closes the keys, then the skills, then the locker, then lets go of the selection. Twice within 3 seconds, with nothing selected: leaves the game |
 
 ### In the station
 
 | Key | What it does |
 |---|---|
-| Click | Chooses a room, a thing, a person or a word. Gives the caller or parts to somebody |
-| H | The hangar, where finds are put on the ship. It opens by itself when you bring something home |
+| Click | Chooses a room, a thing, a person or a word. Gives the caller or parts to somebody. While somebody speaks, it goes on |
+| H | The hangar, where finds are put on the ship. It opens by itself when you bring something home, once the caller has been given away |
 | Up, down or click, then Enter or a second click | In the hangar: choose a find, and put it on the ship or take it off |
 | Esc | From the hangar back into the station, and from the station into the ship |
 | W, or arrow up | Straight into the ship. In the hangar, arrow up chooses a find |

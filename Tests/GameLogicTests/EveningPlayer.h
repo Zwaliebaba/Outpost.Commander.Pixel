@@ -11,10 +11,10 @@ namespace GameLogicTests
 class EveningPlayer
 {
 public:
-  EveningPlayer(std::uint32_t _seed, Game::Person _receiver, bool _isGreedy = false)
+  EveningPlayer(std::uint32_t _seed, Game::Person _receiver, bool _isHasty = false)
     : m_newcomer(_seed + 11, 0.4F + 0.5F * static_cast<float>(_seed * 37 % 101) / 100.0F, true),
       m_receiver(_receiver),
-      m_isGreedy(_isGreedy)
+      m_isHasty(_isHasty)
   {
   }
 
@@ -55,8 +55,7 @@ public:
       return GoAndHold(_state, Game::BREAKER_PLACE, Game::WORK_REACH_UNITS, _rocks);
     }
     const bool hasFind = std::ranges::any_of(_state.finds, [](const Game::Find& _f) { return _f.state >= Game::FindState::Carried; });
-    const bool wantsFind = story.power == Game::Power::Full || (m_isGreedy && isRunning);
-    if (wantsFind && story.caller == Game::CallerState::Nowhere && !hasFind)
+    if (story.power == Game::Power::Full && story.caller == Game::CallerState::Nowhere && !hasFind)
     {
       return GoAndHold(_state, Game::FIND_PLACES[0], Game::WORK_REACH_UNITS, _rocks);
     }
@@ -120,10 +119,15 @@ private:
     {
       return {.action = Game::StoryAction::Repair, .person = {}, .word = {}};
     }
+    const bool hasFind = std::ranges::any_of(_state.finds, [](const Game::Find& _f) { return _f.state >= Game::FindState::Carried; });
+    if (story.power != Game::Power::Full || (m_isHasty && story.caller == Game::CallerState::Nowhere && !hasFind))
+    {
+      return {.action = Game::StoryAction::Leave, .person = {}, .word = {}};
+    }
     for (std::size_t word = 0; word < Game::WORD_COUNT; ++word)
     {
       const Game::Word asked = static_cast<Game::Word>(word);
-      if (!story.Knows(asked) && word < Game::THING_COUNT && Game::IsLit(Game::RoomOf(asked), story.power))
+      if (!story.Knows(asked) && word < Game::THING_COUNT)
       {
         return {.action = Game::StoryAction::Look, .person = {}, .word = asked};
       }
@@ -154,7 +158,7 @@ private:
 
   Newcomer m_newcomer;
   Game::Person m_receiver;
-  bool m_isGreedy; // Takes a find along with the breaker, instead of going home first.
+  bool m_isHasty; // Flies out as soon as the lamps are on, and looks around only when there is no way around it.
   std::uint32_t m_tick = 0;
 };
 

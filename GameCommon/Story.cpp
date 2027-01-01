@@ -51,6 +51,41 @@ bool Story::IsCalling() const noexcept
   return caller == CallerState::WithRenn || (isCallerShared && IsGiven());
 }
 
+std::size_t ClueCount(const Story& _story) noexcept
+{
+  std::size_t count = 0;
+  for (std::size_t i = 0; i < THING_COUNT; ++i)
+  {
+    count += _story.Knows(static_cast<Word>(i)) ? 1 : 0;
+  }
+  return count;
+}
+
+StoryStep StepOf(const Story& _story) noexcept
+{
+  // The light comes first, also for a story from before the breaker, when the caller could be given away in the dark.
+  switch (_story.power)
+  {
+  case Power::Dark:
+    return StoryStep::Arrive;
+  case Power::Emergency:
+    return StoryStep::FindBreaker;
+  case Power::BreakerAboard:
+    return StoryStep::BringBreaker;
+  default:
+    break;
+  }
+  if (_story.IsGiven())
+  {
+    return StoryStep::Open;
+  }
+  if (ClueCount(_story) < THING_COUNT)
+  {
+    return StoryStep::LookAround;
+  }
+  return _story.caller == CallerState::Aboard ? StoryStep::GiveCaller : StoryStep::FirstRaider;
+}
+
 Parts WantOf(const Story& _story, Person _person) noexcept
 {
   // Both want coils, and a round has only enough for one of them. Nobody can be served after the first Raider.

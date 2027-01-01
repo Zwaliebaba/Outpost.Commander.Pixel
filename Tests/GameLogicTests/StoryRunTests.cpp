@@ -18,6 +18,14 @@ constexpr std::uint32_t TicksOf(float _seconds) noexcept
   return static_cast<std::uint32_t>(_seconds * static_cast<float>(SECOND)) + 1;
 }
 
+void LearnClues(Story& _story)
+{
+  for (std::size_t i = 0; i < THING_COUNT; ++i)
+  {
+    _story.Learn(static_cast<Word>(i));
+  }
+}
+
 /// The story of somebody who has given the caller away.
 Story StoryAfterGiving(CallerState _receiver)
 {
@@ -25,6 +33,7 @@ Story StoryAfterGiving(CallerState _receiver)
   story.power = Power::Full;
   story.caller = _receiver;
   story.lineCount = 1;
+  LearnClues(story);
   story.Learn(Word::Caller);
   story.Learn(Word::FirstLine);
   return story;
@@ -118,6 +127,10 @@ public:
       const auto isDone = [](const BattleSnapshot& _s)
       {
         const bool isPeaceful = std::ranges::none_of(_s.finds, [](const Find& _f) { return _f.state >= FindState::Carried; });
+        const bool hasLight = _s.story.power == Power::Full;
+        Assert::IsTrue(hasLight || (isPeaceful && _s.story.words == 0 && !_s.isSeen)); // One thing at a time.
+        Assert::IsTrue(!_s.story.IsGiven() || ClueCount(_s.story) == THING_COUNT);
+        Assert::IsTrue(!_s.story.Knows(Word::Coils) || _s.story.IsGiven());
         Assert::IsTrue(!isPeaceful || (!_s.isSeen && _s.marks.empty()) || _s.story.caller != CallerState::Nowhere);
         return !_s.isDocked && _s.story.power == Power::Full && _s.story.lineCount > 0 &&
                std::ranges::all_of(_s.story.asked, [](std::uint8_t _asked) { return (_asked & 63) == 63; });
@@ -191,8 +204,8 @@ public:
     game.Do(StoryAction::Look, {}, Word::MadeBeds); // It is dark in there.
     game.Do(StoryAction::Repair);                   // With what?
     Assert::IsTrue(game.Story().words == 0 && game.Story().power == Power::Emergency);
-    game.Do(StoryAction::Look, {}, Word::Fire);
-    Assert::IsTrue(game.Story().Knows(Word::Fire));
+    game.Do(StoryAction::Look, {}, Word::Fire); // In red light soot is only a dark wall.
+    Assert::IsTrue(game.Story().words == 0);
     const auto isTaken = [](const BattleSnapshot& _s) { return _s.story.power == Power::BreakerAboard; };
     Assert::IsTrue(game.PlayUntil(player, 60, isTaken));
     // It takes no room, calls nobody, and is still there with the next ship.
@@ -205,6 +218,38 @@ public:
     next.Do(StoryAction::Repair);
     next.Do(StoryAction::Look, {}, Word::MadeBeds);
     Assert::IsTrue(next.Story().power == Power::Full && next.Story().Knows(Word::MadeBeds));
+  }
+
+  TEST_METHOD(WithoutLightTheWreckKeepsItsFindsAndNobodyComes)
+  {
+    const auto reachesForScanner = [](const Story& _story, const Belongings& _belongings = {})
+    {
+      SoloStory game(_story, _belongings);
+      Newcomer pilot(4, 0.4F, false);
+      for (std::uint32_t i = 0; i < 40 * SECOND; ++i)
+      {
+        const ShipState ship = game.Snapshot().ship.flight;
+        const bool isThere = DistanceBetween(ship.position, FIND_PLACES[0]) < 20.0F;
+        BattleCommand command;
+        pilot.Fly(command, ship, FIND_PLACES[0], isThere, game.Rocks());
+        command.work = isThere;
+        game.Step(command);
+      }
+      return game.Snapshot();
+    };
+    const auto isAlone = [](const BattleSnapshot& _state)
+    { return std::ranges::all_of(_state.contacts, [](const Contact& _c) { return _c.state == ContactState::Unknown; }); };
+    Story story;
+    for (const Power power : {Power::Emergency, Power::BreakerAboard})
+    {
+      story.power = power;
+      const BattleSnapshot state = reachesForScanner(story);
+      Assert::IsTrue(state.ship.holdCount == 0 && state.finds[0].state == FindState::Floating && isAlone(state));
+      // Somebody who owns everything from an earlier story starts over in peace as well.
+      Assert::IsTrue(isAlone(reachesForScanner(story, {.stored = FindSet::FromBits(0b111111), .fitted = {}})));
+    }
+    story.power = Power::Full;
+    Assert::IsTrue(reachesForScanner(story).finds[0].state != FindState::Floating);
   }
 
   TEST_METHOD(TheBreakerLiesFreeAndOutOfReachOfEveryFind)
@@ -257,7 +302,7 @@ public:
   TEST_METHOD(TheCallerOnBoardIsNeverLost)
   {
     SoloStory game;
-    EveningPlayer player(5, Person::Suri);
+    EveningPlayer player(5, Person::Suri, true);
     Assert::IsTrue(game.PlayUntil(player, 400, HasCaller));
     // Somebody who lies still in the open until the ship is lost, or for two minutes.
     game.Hold(120.0F, {.input = {}, .aimPosition = {}, .restart = false});
@@ -265,6 +310,14 @@ public:
     Assert::IsTrue(HasCaller(game.Snapshot()));
     // Only Suri and Renn know what to do with it.
     Assert::IsTrue(game.PlayUntil(player, 120, IsDocked));
+    game.Do(StoryAction::Give, Person::Suri); // First the four things in the rooms.
+    Assert::IsTrue(HasCaller(game.Snapshot()) && ClueCount(game.Story()) == 0);
+    for (std::size_t i = 0; i < THING_COUNT; ++i)
+    {
+      Assert::IsTrue(StepOf(game.Story()) == StoryStep::LookAround);
+      game.Do(StoryAction::Look, {}, static_cast<Word>(i));
+    }
+    Assert::IsTrue(StepOf(game.Story()) == StoryStep::GiveCaller);
     game.Do(StoryAction::Give, Person::Ines);
     Assert::IsTrue(HasCaller(game.Snapshot()));
     game.Do(StoryAction::Give, Person::Renn);
