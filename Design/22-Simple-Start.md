@@ -2,6 +2,8 @@
 
 Status: 1 January 2027. **Proposed by Claude, not built and not decided.** Asked by Stefan, after playing the [step by step start](21-Clear-Start.md): "the story line is still not very clear. There are too much topics running in parallel", "Keep it simple with not too many people you can talk to and unclear actions you need to take". The drawings are mock-ups made with the real art. Spoilers for part 1.
 
+Decided by Stefan on 1 January, after he saw the first drawing: "We need to remove the phone, that comes later." The phone is the caller. In that drawing the Raider also left an access card that looks like a phone, so the card is out as well.
+
 **In short: one question, one person who talks, one action at a time.** The question is *where are the forty?* Ines is the only one who talks, always in the same box at the top of the screen, outside and inside. The box holds one line and one action.
 
 ![The start in eight screens](Images/simple-start-storyboard.png)
@@ -20,7 +22,7 @@ The start was made clearer three times by adding: steps, explanations, panels. I
 | 4 | The wreck, with only the breaker beside it | *There, that is the breaker.* | Hold F: take it. Then the arrow points home |
 | 5 | The lamps come on: forty beds, all made | *Light! Forty beds, and all of them made. So where are the forty?* | Click: look outside |
 | 6 | One Raider, and one key on the action bar | *Somebody saw our light. That is a Raider, and it shoots.* | 1: attack it |
-| 7 | What it leaves: an access card | *It carried a card. A card of this outpost! It opens a door at home.* | Hold F: take it. Then the arrow points home |
+| 7 | The Raider is gone, and an arrow points home | *It is gone! And I have the door of Commander Halden open. Come home.* | Fly home to the outpost |
 | 8 | Commander Halden's room, with the log open | *Commander Halden wrote this: the Raiders are inside, and they want us alive.* | The evening ends with an answer, *we know who took them*, and the next question: *where to?* |
 
 After that you fly freely: the finds in the wreck and the other Raiders are there, as now.
