@@ -150,11 +150,11 @@ namespace GameAppTests
       constexpr std::array<DirectX::XMFLOAT2, 4> FAR_AWAY{{{9000.0F, 0.0F}, {-9000.0F, 0.0F}, {9000.0F, 9000.0F}, {-9000.0F, -9000.0F}}};
       MapView map(LoadTextures());
       ExploredRegion explored;
-      for (float x = -2000.0F; x <= 2000.0F; x += 100.0F)
+      for (int x = -2000; x <= 2000; x += 100)
       {
-        for (float y = -2000.0F; y <= 2000.0F; y += 100.0F)
+        for (int y = -2000; y <= 2000; y += 100)
         {
-          explored.Step(InFlightAt({x, y}));
+          explored.Step(InFlightAt({static_cast<float>(x), static_cast<float>(y)}));
         }
       }
       for (const DirectX::XMFLOAT2& place : FAR_AWAY)
