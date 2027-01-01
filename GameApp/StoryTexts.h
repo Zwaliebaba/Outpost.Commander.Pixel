@@ -36,7 +36,7 @@ namespace Game
     std::string_view text;
   };
   /// Looking closer at a thing in a room. One person says what it means, and the others can be asked.
-  [[nodiscard]] Spoken ClueOf(Word _thing) noexcept;
+  [[nodiscard]] std::span<const Spoken> ClueOf(Word _thing) noexcept;
   /// What is said one after the other at the beginning of a step, and each time that the commander comes in.
   [[nodiscard]] std::span<const Spoken> SceneOf(StoryStep _step) noexcept;
   /// The moment when the breaker goes in.
@@ -45,10 +45,18 @@ namespace Game
   [[nodiscard]] std::span<const Spoken> ConclusionScene() noexcept;
   /// Suri or Renn, with the caller in their hands. Whoever gets it, Suri plays the first line.
   [[nodiscard]] std::span<const Spoken> GivingScene(Person _receiver) noexcept;
+  /// After that, when something from the wreck is in storage and nothing is on the ship.
+  [[nodiscard]] std::span<const Spoken> UnloadedScene() noexcept;
+
+  /// What keeps a room shut, in two or three words.
+  [[nodiscard]] std::string_view WhyShut(Room _room) noexcept;
+
+  /// Something from the wreck is at home, and nothing is on the ship.
+  [[nodiscard]] bool HasOnlyStored(const BattleSnapshot& _state) noexcept;
 
   /// What the commander wants to know now. It stays in sight, inside and outside.
   [[nodiscard]] std::string_view QuestionOf(const Story& _story) noexcept;
-  /// What to do next, for inside the station. Never empty.
+  /// What to do next, for inside the station. Never empty. It stands behind "Your task".
   [[nodiscard]] std::string StationGoal(const BattleSnapshot& _state);
   /// What Suri writes down about a word. Empty when that is not a fact.
   [[nodiscard]] std::string_view NoteOf(Word _word) noexcept;

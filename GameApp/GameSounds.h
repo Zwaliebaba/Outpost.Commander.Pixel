@@ -25,9 +25,11 @@ namespace Game
     Impact,
     Explosion,
     Taken,
-    Fitted
+    Fitted,
+    Generator,
+    StationLights
   };
-  inline constexpr std::size_t SOUND_COUNT = 14;
+  inline constexpr std::size_t SOUND_COUNT = 16;
 
   /// The sounds in the order of SoundId. Throws std::runtime_error when Audio.json or a .wav file is missing or makes no sense, or when a
   /// sound loops that should not, or the other way around.

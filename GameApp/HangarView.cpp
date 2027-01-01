@@ -122,6 +122,11 @@ namespace Game
 
   } // namespace
 
+  ScreenArea HangarView::AreaOfFitting() noexcept
+  {
+    return {{SHIP.topLeft.x, SHIP.Bottom() + 7}, {SHIP.size.x, 19}};
+  }
+
   void HangarView::Open() noexcept
   {
     m_isOpen = true;
@@ -162,6 +167,7 @@ namespace Game
     bool confirms = _input.confirms;
     if (_input.clickPixel.has_value())
     {
+      confirms = confirms || AreaOfFitting().Contains(*_input.clickPixel);
       for (const Line& line : LinesOfList())
       {
         if (line.kind.has_value() && IsOwned(_state, *line.kind) && line.area.Contains(*_input.clickPixel))
@@ -200,9 +206,10 @@ namespace Game
     {
       const bool isFitted = StateOf(_state, *m_selected) == FindState::Fitted;
       _canvas.AddText(_canvas.Small(), "Up and down, or click: choose a find", {INSET, FOOT_TOP + 7}, QUIET_TEXT_COLOR);
-      _canvas.AddTextRight(_canvas.Small(),
-                           isFitted ? "Enter, or click again: take it off" : "Enter, or click again: put it on the ship. It costs nothing",
-                           {SCREEN_WIDTH - INSET, FOOT_TOP + 7}, TEXT_COLOR);
+      AddButton(_canvas, {.area = AreaOfFitting(), .text = isFitted ? "Take it off" : "Put it on the ship", .tint = QUEST_COLOR},
+                {.fill = FINDS.litFill, .litFill = FINDS.litFill});
+      _canvas.AddTextRight(_canvas.Small(), "Enter does the same. It costs nothing", {SCREEN_WIDTH - INSET, FOOT_TOP + 7},
+                           QUIET_TEXT_COLOR);
     }
   }
 

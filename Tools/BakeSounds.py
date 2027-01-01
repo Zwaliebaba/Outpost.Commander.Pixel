@@ -4,8 +4,11 @@
 They are placeholders. Replace any file by a better one of the same name, or name another file in Assets/Audio.json, and take it
 out of SOUNDS below. Needs numpy, which does not ship with the game.
 
-    python Tools/BakeSounds.py
+    python Tools/BakeSounds.py StationLights Generator
+
+Without names it makes all of them, also those that were edited by hand after this made them.
 """
+import sys
 import wave
 from pathlib import Path
 
@@ -81,6 +84,37 @@ def fitted():
     return np.concatenate([clank(300, 14)[: int(0.22 * RATE)], clank(380, 15)[: int(0.3 * RATE)], hum])
 
 
+def over(length, parts):
+    """Several sounds on top of each other, each from its own second."""
+    samples = np.zeros(int(length * RATE))
+    for start, part in parts:
+        first = int(start * RATE)
+        samples[first : first + len(part)] += part[: len(samples) - first]
+    return samples
+
+
+def station_lights():
+    # A heavy switch, and then one lamp after another, each deeper in the station and softer than the one before.
+    length = 3.6
+    parts = [(0.0, clank(150, 20) * 1.1)]
+    for lamp in range(5):
+        buzz = sweep(0.3, 240, 240, soft_square) * fall(0.3, 6) * 0.5
+        volume = 0.85 ** lamp
+        parts += [(0.5 + 0.38 * lamp, clank(520 - 45 * lamp, 21 + lamp) * 0.45 * volume), (0.54 + 0.38 * lamp, buzz * volume)]
+    t = seconds(length)
+    hum = sum(np.sin(2 * np.pi * 60 * k * t) / k for k in (1, 2, 3)) * 0.2
+    return over(length, parts + [(0.0, hum * np.clip((t - 0.5) / 1.5, 0, 1) * np.clip((length - t) / 1.0, 0, 1))])
+
+
+def generator():
+    # It turns over three times, and the third time it runs.
+    length = 2.4
+    t = seconds(length)
+    run = (sweep(length, 28, 62, soft_square) * 0.5 + noise(length, 40, 500, 30, -0.6) * 0.5) * np.clip((t - 0.7) / 0.6, 0, 1)
+    coughs = [(0.25 * k, (sweep(0.22, 50, 30, soft_square) + noise(0.22, 40, 700, 31 + k) * 0.6) * fall(0.22, 4) * 0.8) for k in range(3)]
+    return over(length, coughs + [(0.0, run * np.clip((length - t) / 0.9, 0, 1))])
+
+
 SOUNDS = {
     "SpaceBackground": space_background,
     "Engine": engine,
@@ -96,13 +130,15 @@ SOUNDS = {
     "Explosion": lambda: (noise(1.4, 25, 2200, 12, -0.9) + sweep(1.4, 80, 28) * 0.5) * fall(1.4, 5),
     "Taken": lambda: clank(240, 13),
     "Fitted": fitted,
+    "Generator": generator,
+    "StationLights": station_lights,
 }
 
 
 def main():
     TARGET.mkdir(parents=True, exist_ok=True)
-    for name, make in SOUNDS.items():
-        samples = make()
+    for name in sys.argv[1:] or SOUNDS:
+        samples = SOUNDS[name]()
         samples = np.round(samples / np.abs(samples).max() * 0.9 * 32767).astype("<i2")
         with wave.open(str(TARGET / f"{name}.wav"), "wb") as file:
             file.setnchannels(1 if samples.ndim == 1 else samples.shape[1])

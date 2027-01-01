@@ -82,6 +82,7 @@ namespace GameAppTests
       };
       sceneFits(RepairScene());
       sceneFits(ConclusionScene());
+      sceneFits(UnloadedScene());
       sceneFits(GivingScene(Person::Suri));
       sceneFits(GivingScene(Person::Renn));
       for (std::size_t step = 0; step <= static_cast<std::size_t>(StoryStep::Open); ++step)
@@ -101,10 +102,9 @@ namespace GameAppTests
       }
       for (std::size_t thing = 0; thing < THING_COUNT; ++thing)
       {
-        const Spoken clue = ClueOf(static_cast<Word>(thing));
-        fits(clue.text, clue.speaker.has_value() ? BESIDE_A_PORTRAIT : WHOLE_WIDTH);
+        sceneFits(ClueOf(static_cast<Word>(thing)));
       }
-      constexpr std::int32_t NOTEBOOK_COLUMN = 300;
+      constexpr std::int32_t NOTEBOOK_COLUMN = 224;
       for (std::size_t i = 0; i < WORD_COUNT; ++i)
       {
         Assert::IsTrue(TextWidth(large, NoteOf(static_cast<Word>(i))) <= NOTEBOOK_COLUMN);
@@ -159,7 +159,11 @@ namespace GameAppTests
         Assert::IsTrue(click(StationView::AreaOf(RoomOf(thing))).action == StoryAction::None);
         const StoryCommand look = click(StationView::AreaOfThing(thing));
         Assert::IsTrue(look.action == StoryAction::Look && look.word == thing);
-        Assert::IsTrue(view.Text() == ClueOf(thing).text);
+        Assert::IsTrue(view.Text() == ClueOf(thing).front().text);
+        while (view.HasMoreToSay())
+        {
+          static_cast<void>(click(StationView::AreaOf(Room::Stores)));
+        }
       }
       state.story = FullStory();
       static_cast<void>(click(StationView::AreaOf(Room::Hangar)));
@@ -246,6 +250,8 @@ namespace GameAppTests
         Assert::IsTrue(click(StationView::AreaOfThing(thing)) == StoryAction::Look);
         state.story.Learn(thing);
       }
+      static_cast<void>(click(StationView::AreaOfFitting())); // Marrow has an answer to the question about the switch.
+      Assert::IsTrue(view.Text() == ClueOf(Word::LightSwitch).back().text);
       // After the last one the crew says what it makes of it, and then what comes next.
       for (const Spoken& spoken : ConclusionScene())
       {
@@ -268,16 +274,15 @@ namespace GameAppTests
     {
       const GameTextures textures = LoadTextures();
       const Alphabet large = MeasureAlphabet(textures.images[0], LARGE_GLYPH_FIRST, 3);
-      constexpr std::int32_t BESIDE_THE_WAY_OUT = 400;
+      constexpr std::int32_t BEHIND_THE_LABEL = 262;
       BattleSnapshot state;
       const auto says = [&](std::string_view _part)
       {
         const std::string goal = StationGoal(state);
-        Assert::IsTrue(goal.contains(_part) && TextWidth(large, goal) <= BESIDE_THE_WAY_OUT,
-                       std::wstring(goal.begin(), goal.end()).c_str());
+        Assert::IsTrue(goal.contains(_part) && TextWidth(large, goal) <= BEHIND_THE_LABEL, std::wstring(goal.begin(), goal.end()).c_str());
       };
       state.story.power = Power::Emergency;
-      says("find a breaker");
+      says("fetch its breaker");
       state.story.power = Power::BreakerAboard;
       says("switchboard");
       state.story.power = Power::Full;
@@ -289,20 +294,25 @@ namespace GameAppTests
         state.story.Learn(static_cast<Word>(i));
       }
       says("from the wreck");
+      state.finds[0].state = FindState::Stored; // Somebody who got away with it, and the Raider waits.
+      state.contacts[0].state = ContactState::Seen;
+      says("Destroy the Raider");
+      state.contacts[0].state = ContactState::Unknown;
+      state.finds[0].state = FindState::Unknown;
       state.story.caller = CallerState::Aboard;
-      says("give the caller");
+      says("Give the caller");
       state.story.caller = CallerState::WithSuri;
       state.story.lineCount = 1;
       state.finds[0].state = FindState::Stored;
-      says("with H");
+      says("Press H");
       state.finds[0].state = FindState::Fitted;
-      says("bring Suri close");
+      says("near a Raider");
       state.story.Learn(Word::Coils);
-      says("ask the crew");
+      says("Ask Ines and Marrow");
       state.story.Ask(Person::Ines, Word::Coils);
-      says("bring Suri close");
+      says("near a Raider");
       state.story.lineCount = LINE_COUNT;
-      says("The station");
+      says("bring home");
     }
 
     TEST_METHOD(WithoutTheBreakerOnlyTheHangarHasLight)
@@ -413,7 +423,7 @@ namespace GameAppTests
       state.ship.flight.position = DOCK_PLACE;
       Assert::IsTrue(StoryQuest(state) == "Start the generator");
       state.story.power = Power::Emergency;
-      Assert::IsTrue(StoryQuest(state).contains("Find a breaker") && StoryPrompt(state).contains("inside"));
+      Assert::IsTrue(StoryQuest(state).contains("Find the wreck") && StoryPrompt(state).contains("inside"));
       state.ship.flight.position = BREAKER_PLACE;
       Assert::IsTrue(StoryPrompt(state).contains("breaker") && StoryCallout(state).contains("breaker"));
       state.story.power = Power::BreakerAboard;

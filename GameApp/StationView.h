@@ -82,6 +82,7 @@ namespace Game
     /// After what is being said now.
     void SayNext(std::span<const Spoken> _scene);
     [[nodiscard]] StoryCommand ClickInRoom(const Story& _story, const DirectX::XMINT2& _pixel);
+    void AddTask(std::string_view _goal);
     void AddRooms(const Story& _story, const DirectX::XMINT2& _mousePixel);
     void AddPeople(const Story& _story, const DirectX::XMINT2& _mousePixel);
     void AddWords(const Story& _story, const DirectX::XMINT2& _mousePixel);

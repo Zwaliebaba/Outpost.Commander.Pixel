@@ -42,6 +42,8 @@ namespace Game
     {
       return m_selected;
     }
+    /// The button that puts the chosen find on the ship, or takes it off.
+    [[nodiscard]] static Neuron::ScreenArea AreaOfFitting() noexcept;
     void Draw(GameCanvas& _canvas, const BattleSnapshot& _state) const;
 
   private:

@@ -90,6 +90,17 @@ namespace GameAppTests
       Assert::IsTrue(hangar.Selected() == FindKind::DeepShield);
     }
 
+    TEST_METHOD(TheButtonPutsTheChosenOneOnTheShip)
+    {
+      HangarView hangar;
+      BattleSnapshot state = AtHome({FindKind::Plate});
+      state.hangarVisits = 1;
+      const auto button = HangarView::AreaOfFitting().Middle();
+      Assert::IsTrue(hangar.Step(state, {.clickPixel = button}) == static_cast<std::uint8_t>(FindKind::Plate));
+      state.finds[static_cast<std::size_t>(FindKind::Plate)].state = FindState::Unknown;
+      Assert::IsTrue(hangar.Step(state, {.clickPixel = button}) == NO_FIND);
+    }
+
     TEST_METHOD(WithNothingAtHomeThereIsNothingToChoose)
     {
       HangarView hangar;

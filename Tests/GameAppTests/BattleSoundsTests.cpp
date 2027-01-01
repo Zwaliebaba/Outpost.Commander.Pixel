@@ -109,6 +109,26 @@ namespace GameAppTests
       Assert::AreEqual(std::size_t{1}, CountOf(sounds.Listen(state, FRAME_SECONDS), SoundId::Fitted));
     }
 
+    TEST_METHOD(TheStationIsHeardWhenItComesOn)
+    {
+      BattleSounds sounds;
+      BattleSnapshot state = QuietFight();
+      state.isDocked = true;
+      static_cast<void>(sounds.Listen(state, FRAME_SECONDS));
+      const auto countAfter = [&](Power _power, SoundId _sound)
+      {
+        LetTimePass(state);
+        state.story.power = _power;
+        return CountOf(sounds.Listen(state, FRAME_SECONDS), _sound);
+      };
+      Assert::AreEqual(std::size_t{1}, countAfter(Power::Emergency, SoundId::Generator));
+      Assert::AreEqual(std::size_t{0}, countAfter(Power::BreakerAboard, SoundId::Generator));
+      Assert::AreEqual(std::size_t{1}, countAfter(Power::Full, SoundId::StationLights));
+      Assert::AreEqual(std::size_t{0}, countAfter(Power::Full, SoundId::StationLights));
+      static_cast<void>(countAfter(Power::Dark, SoundId::Generator));
+      Assert::AreEqual(std::size_t{0}, countAfter(Power::Full, SoundId::StationLights)); // A story from its file.
+    }
+
     TEST_METHOD(TheSoundsOfTheGameLoad)
     {
       std::vector<wchar_t> modulePath(32768);
@@ -117,7 +137,7 @@ namespace GameAppTests
       const SoundBank bank = LoadGameSounds(directory / L"Assets" / L"Audio.json");
       Assert::AreEqual(SOUND_COUNT, bank.sounds.size());
       Assert::AreEqual(std::string("SpaceBackground"), bank.sounds.front().name);
-      Assert::AreEqual(std::string("Fitted"), bank.sounds.back().name);
+      Assert::AreEqual(std::string("StationLights"), bank.sounds.back().name);
     }
 
     TEST_METHOD(TheBackgroundIsAlwaysThere)
