@@ -1,6 +1,6 @@
 # Items and trade
 
-Status: 1 January 2027. **Decided:** items work in the full EverQuest style, with containers, mass, selling and trading between players, and everything has a name that fits a spaceship. What was decided before stays: you carry four finds and use three, each find in the hold takes a quarter of the shield, and small parts have a locker of their own. **Everything else here is proposed.** Nothing is built, simulated or played, and nothing is approved to be built. The finds themselves are in [06-Finds-and-Fitting.md](06-Finds-and-Fitting.md).
+Status: 1 January 2027. **Decided:** items work in the full EverQuest style, with containers, mass, selling and trading between players, and everything has a name that fits a spaceship. What was decided before stays: you carry four finds and use three, each find in the hold takes a quarter of the shield, and small parts have a locker of their own. **Everything else here is proposed.** Nothing is built, simulated or played. Stefan said yes to building [step 1](#in-which-order), the locker with small parts, and to nothing after it yet. The finds themselves are in [06-Finds-and-Fitting.md](06-Finds-and-Fitting.md).
 
 ## The short version
 
