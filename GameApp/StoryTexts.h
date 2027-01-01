@@ -10,7 +10,7 @@
 namespace Game
 {
 
-// Everything that is said on the first evening (Design/28-First-Evening.md).
+// Everything that is said on the first evening (Design/11-Station.md).
 
 [[nodiscard]] std::string_view NameOf(Person _person) noexcept;
 [[nodiscard]] std::string_view NameOf(Room _room) noexcept;

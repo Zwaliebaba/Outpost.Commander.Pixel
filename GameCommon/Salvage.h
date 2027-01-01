@@ -26,7 +26,7 @@ enum class Scenario : std::uint8_t
   return _scenario == Scenario::Salvage;
 }
 
-/// What lies in the wreck (Design/24-Finds-and-Fitting.md). In the order of their places on the ship.
+/// What lies in the wreck (Design/06-Finds-and-Fitting.md). In the order of their places on the ship.
 enum class FindKind : std::uint8_t
 {
   Scanner,
@@ -136,7 +136,7 @@ using FindList = std::array<Find, FIND_COUNT>;
 inline constexpr std::uint8_t HOLD_SIZE = 4;
 
 /// What is left of the shield with so many finds in the hold. It is the price of carrying: a slow ship alone got home as safely as an
-/// empty one (Design/24-Finds-and-Fitting.md).
+/// empty one (Design/06-Finds-and-Fitting.md).
 [[nodiscard]] constexpr float ShieldLeft(int _holdCount) noexcept
 {
   return 1.0F - static_cast<float>(_holdCount) / static_cast<float>(HOLD_SIZE);

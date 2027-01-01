@@ -4,7 +4,7 @@ Operating instructions for every agent (and human) writing code for **Outpost:Co
 
 This repository is a greenfield C++23 game and a hobby project with one developer: a Direct3D 12 game built on Windows with MSVC. This file is about **how code is written here** — naming, layout, build settings and the standing rules of the codebase. It is not the design: beyond the facts below, what the game *is* belongs in the design documents, indexed in [`Design/README.md`](Design/README.md).
 
-**What is being built.** The owner has settled these; every other settled point about the game is in the decision log in [`Design/03-Questions.md`](Design/03-Questions.md):
+**What is being built.** The owner has settled these; every other settled point about the game is in the decision log in [`Design/02-Decisions.md`](Design/02-Decisions.md):
 
 | | |
 |---|---|
@@ -15,7 +15,7 @@ This repository is a greenfield C++23 game and a hobby project with one develope
 
 The colon belongs to the title only: it is legal in neither a Windows file name nor a C++ identifier, so files, projects and namespaces are spelled without it.
 
-**The code is young.** The first of it is the first test ([`Design/13-First-Test.md`](Design/13-First-Test.md)). Nothing below is a target to migrate towards; it describes the code as it must be written from the first line. There is no legacy here and nothing is grandfathered, so a whole-tree run of any checker comes back clean.
+**The code is young.** What is in the game so far is in [`Design/18-Plan.md`](Design/18-Plan.md#what-is-in-the-game). Nothing below is a target to migrate towards; it describes the code as it must be written from the first line. There is no legacy here and nothing is grandfathered, so a whole-tree run of any checker comes back clean.
 
 **Where these rules come from.** They are carried over from two sibling repositories: `Outpost.Warzone`, where the formatter and linter settings were measured against roughly 223,000 lines, and `Nomad-Commander`. That lineage is why `.clang-format` and `.clang-tidy` are what they are, and it is why code can move between the trees without a rename or a reflow pass. **What did not come across is the other trees' design, their decisions or their plan.** A decision taken there binds nothing here.
 
@@ -25,7 +25,7 @@ The colon belongs to the title only: it is legal in neither a Windows file name 
 2. **`Design/ADR/`** — engineering decisions taken while building, one file per decision (§6). Numbering starts at `ADR-001` in this repository and does not continue another's.
 3. **The surrounding code** — for anything neither of the above covers, match the file you are editing.
 
-The design documents sit alongside rather than above: they say what is built and this file says how. **Only what is in the decision log in `Design/03-Questions.md` is settled; everything else in `Design/` is a proposal**, and a task that depends on a proposal, or needs a design answer that is not there, asks the owner and gets the answer into that log before the code is written.
+The design documents sit alongside rather than above: they say what is built and this file says how. **Only what is in the decision log in `Design/02-Decisions.md` is settled; everything else in `Design/` is a proposal**, and a task that depends on a proposal, or needs a design answer that is not there, asks the owner and gets the answer into that log before the code is written.
 
 If a rule here conflicts with a habit from another codebase, this file wins. If you think a rule is wrong or your task cannot be done without deviating, **say so in your report — never deviate silently.**
 
@@ -272,13 +272,13 @@ For Direct3D that list means what the Windows SDK installs: `d3d12.h`, `dxgi1_6.
 
 **Change how the game plays in this order.** Several fights were built from a description and did not survive being played. The one that stayed was made this way, so a change to flying, fighting or the controls follows it:
 
-1. **Look at the whole before repairing a part.** Follow one moment of play from start to end, write down everything that breaks it, and say what the target is ([`Design/22-EverQuest-Gap.md`](Design/22-EverQuest-Gap.md) is the example). Repairs that only work together are built together, as one change.
+1. **Look at the whole before repairing a part.** Follow one moment of play from start to end, write down everything that breaks it, and say what the target is ([`Design/17-Playing-and-Testing.md`](Design/17-Playing-and-Testing.md#why-the-whole-first) shows why). Repairs that only work together are built together, as one change.
 2. **Write the checks before the code**, with numbers: what must be possible, how often, for how long.
 3. **Let clumsy players try it.** `Newcomer` in `Tests/GameLogicTests` sees late, turns badly and never dodges. `Pilot` reacts faster than a person and hides defects, so a `Pilot` that wins proves nothing.
 4. **Play the real game with real key presses** and read the fight log. Tests know nothing of the screen, the keys and the selection.
 5. **Then one playtest by the owner**, with the checks that failed named beforehand. Whether it is fun is their verdict and nobody else's.
 
-What the owner has settled stays settled: the way of fighting is in [`Design/13-First-Test.md`](Design/13-First-Test.md#what-is-settled).
+What the owner has settled stays settled: the way of fighting is in [`Design/03-Flying-and-Fighting.md`](Design/03-Flying-and-Fighting.md#what-is-settled).
 
 **Record decisions as ADRs.** An engineering decision — a file format, a wire protocol, a subsystem's shape, an exception to a rule here — goes in `Design/ADR/` as one file per decision, numbered in order from `ADR-001-<slug>.md`, stating the context, the decision and what it forecloses, in the same commit as the change that implements it. Figures in an ADR are measured, not estimated — if you quote one, say how you measured it. A decision nobody wrote down gets re-litigated every few months by whoever forgot it.
 

@@ -1,6 +1,6 @@
 # MVP art assets
 
-Base reviewed: `main` at `c90df0a60e8c79c5f304235085a0c2e2c0bbe89f`. MVP scope follows `Design/08-First-Hour.md` and `13-First-Test.md`, with the latest interaction and shared-world decisions in `03-Questions.md`, `15-Shared-World.md`, `18-Interface-Room.md`, `19-Locked-Fight.md` and `20-EverQuest-Interaction.md`.
+Base reviewed: `main` at `c90df0a60e8c79c5f304235085a0c2e2c0bbe89f`. MVP scope follows the first hour in `Design/12-Part-1.md`. What has been decided and built since is in `Design/02-Decisions.md` and `Design/18-Plan.md`.
 
 Editable models and 2D atlases live here in `Art`. Production DDS files are in `OutpostCommander/Assets/Textures`. The actual game already implements salvage, finds, all four Wren fits, the two combat experiments and an audio bank. The new pack supplies the visuals for the remaining first-hour assets and the proposed interaction presentation. Their gameplay consumers can use the registered textures as they are developed.
 

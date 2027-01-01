@@ -23,7 +23,7 @@ struct HangarInput
   float frameSeconds = 0.0F;
 };
 
-/// The room at home where the finds are kept, and put on the ship (Design/24-Finds-and-Fitting.md). It only shows and asks: the server
+/// The room at home where the finds are kept, and put on the ship (Design/06-Finds-and-Fitting.md). It only shows and asks: the server
 /// decides what is where.
 class HangarView
 {

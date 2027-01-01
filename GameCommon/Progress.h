@@ -7,7 +7,7 @@
 namespace Game
 {
 
-/// What the crew gets better at by doing it (Design/23-Levels-and-Skills.md).
+/// What the crew gets better at by doing it (Design/05-Levels-and-Skills.md).
 enum class Skill : std::uint8_t
 {
   Cannon,

@@ -45,7 +45,7 @@ int PointsOf(const Game::Progress& _progress, Game::Skill _skill)
 TEST_CLASS(LevelTests)
 {
 public:
-  // The checks of Design/23-Levels-and-Skills.md with fewer rounds, and with so much more room for chance.
+  // The checks of Design/05-Levels-and-Skills.md with fewer rounds, and with so much more room for chance.
   TEST_METHOD(TheLevelOfARaiderSaysHowTheFightGoes)
   {
     Assert::IsTrue(PercentWonAt(1, 0, 8) == 100);

@@ -1,42 +1,66 @@
-# Outpost:Commander — design
+# Outpost:Commander, the design
+
+A space RPG in pixel art. You command for Farshield, bring an abandoned outpost back to life, and find out what happened to its people. This folder describes the game as it is decided and as it is built.
+
+**Start with** [01-Vision.md](01-Vision.md) for what the game is, [03-Flying-and-Fighting.md](03-Flying-and-Fighting.md) for how it plays, and [18-Plan.md](18-Plan.md) for what is built and what comes next.
 
 | Document | What it holds |
 |---|---|
-| [01-Vision.md](01-Vision.md) | What the game is, who it is for, the three kinds of fun and what they cost |
-| [02-Ideas.md](02-Ideas.md) | Proposed setting, core loop and systems |
-| [03-Questions.md](03-Questions.md) | Open decisions with a recommendation each, and the log of decisions taken |
-| [04-Combat.md](04-Combat.md) | What stands around a fight: the crew, resources, enemies, a worked example |
-| [05-Ships.md](05-Ships.md) | Hulls, slot positions, equipment and blueprints |
-| [24-Finds-and-Fitting.md](24-Finds-and-Fitting.md) | Carrying many finds and using three: the hold, storage, places on the ship, nine finds, and how they stay in balance with levels |
-| [06-Art-Direction.md](06-Art-Direction.md) | Camera, light, colour and the route from 3D model to sprite |
-| [07-Story-and-Crew.md](07-Story-and-Crew.md) | The whole storyline in thirteen assignments, the device, the crew (full spoilers) |
-| [08-First-Hour.md](08-First-Hour.md) | The first hour of play, minute by minute |
-| [09-Loss-and-Progress.md](09-Loss-and-Progress.md) | Losing a ship, getting stronger, materials, outpost growth |
-| [10-Part-1.md](10-Part-1.md) | Assignments 1 to 5 in full: finds, enemies, choices, equipment (full spoilers) |
-| [11-Rules.md](11-Rules.md) | The working rules: time, energy, heat, orders, damage, scanner, losing a ship |
-| [12-Quest-State.md](12-Quest-State.md) | What the game remembers, so every route leads on (full spoilers) |
-| [13-First-Test.md](13-First-Test.md) | What the first playable version contains and has to prove. **Holds the settled way of fighting** |
-| [14-Review-Response.md](14-Review-Response.md) | The design review of 30 December: what was taken over and what was not |
-| [15-Shared-World.md](15-Shared-World.md) | Many players in one world: what holds, what breaks, what to choose first |
-| [16-Fight-Controls.md](16-Fight-Controls.md) | Why the first two fights did not feel right, three ways to steer, and the one that was chosen then |
-| [20-EverQuest-Interaction.md](20-EverQuest-Interaction.md) | Interacting the way EverQuest does: select, consider, pull, threat, asking about words, and what that means for the fight |
-| [17-Art-Pipeline.md](17-Art-Pipeline.md) | From a Blender model to the game: one DDS per object, the tool, normal maps |
-| [18-Interface-Room.md](18-Interface-Room.md) | More room for the interface: three ways compared, and why it became two alphabets |
-| [19-Locked-Fight.md](19-Locked-Fight.md) | The World of Warcraft way of fighting, once a second mode: what the pilot measured and what came along |
-| [21-Backlog.md](21-Backlog.md) | Ideas that are wanted but not planned, with what must be settled first |
-| [22-EverQuest-Gap.md](22-EverQuest-Gap.md) | What the fight lacks compared with EverQuest, what breaks it, one target and the build order |
-| [23-Levels-and-Skills.md](23-Levels-and-Skills.md) | Levels, skills that improve through use, and Raiders with levels: the rules, what was measured, and what it costs |
-| [25-EverQuest-Guide-Gap.md](25-EverQuest-Guide-Gap.md) | Stefan's EverQuest guide as one of our expeditions, and what is missing for it in the plans and in the game |
-| [26-Abandoned-Station.md](26-Abandoned-Station.md) | The original mystery told with the mechanics of EverQuest: the station as a home with closed rooms, asking about words, and what happened to its people (full spoilers) |
-| [27-Part-2.md](27-Part-2.md) | Assignments 6 to 10: stranded, the way home, and talking without delay (full spoilers) |
-| [28-First-Evening.md](28-First-Evening.md) | The first evening of part 1 as it is built: the station, the crew, the words and the caller (spoilers for question 1) |
-| [29-Part-3.md](29-Part-3.md) | Assignments 11 to 13: freeing the crew, getting ready, and the attack (full spoilers) |
-| [ADR/](ADR/) | Engineering decisions, one file each |
+| [01-Vision.md](01-Vision.md) | What the game is, the three kinds of fun, the core loop, the regions |
+| [02-Decisions.md](02-Decisions.md) | **What is settled,** why, and what was rejected |
+| **Playing** | |
+| [03-Flying-and-Fighting.md](03-Flying-and-Fighting.md) | The settled way of fighting: keys, abilities, how Raiders fight, what was tried before |
+| [04-Raiders-and-Tactics.md](04-Raiders-and-Tactics.md) | Heat and cover, the scanner, the odds, whom to attack and when, all enemies |
+| [05-Levels-and-Skills.md](05-Levels-and-Skills.md) | Levels, skills that improve through use, Raiders with levels |
+| [06-Finds-and-Fitting.md](06-Finds-and-Fitting.md) | Carrying four finds and using three: the hold, storage, the hangar, every find |
+| [07-Ships.md](07-Ships.md) | The Wren, the other hulls, places on a hull, escorts |
+| [08-Expeditions-and-Loss.md](08-Expeditions-and-Loss.md) | A trip step by step, losing the ship, materials, how the outpost grows |
+| [09-Shared-World.md](09-Shared-World.md) | Many players in one world |
+| **Story** *(full spoilers)* | |
+| [10-Story.md](10-Story.md) | The whole plot, how it is told, the race, the Quiet, the crew |
+| [11-Station.md](11-Station.md) | The station and the first evening, as built *(spoilers for question 1 only)* |
+| [12-Part-1.md](12-Part-1.md) | The outpost: questions 1 to 5, the first hour, the device, what the game remembers |
+| [13-Part-2.md](13-Part-2.md) | The wrong stars: questions 6 to 10 |
+| [14-Part-3.md](14-Part-3.md) | Bringing them home: questions 11 to 13 |
+| **Making it** | |
+| [15-Look-and-Interface.md](15-Look-and-Interface.md) | Camera, light, color, the interface, the two alphabets, sound and response |
+| [16-Art-Pipeline.md](16-Art-Pipeline.md) | From a Blender model to a sprite in the game |
+| [17-Playing-and-Testing.md](17-Playing-and-Testing.md) | How to start it, every key, what was measured, how to change it, what to ask |
+| [18-Plan.md](18-Plan.md) | What is built, what comes next, open questions, the backlog |
+| [ADR/](ADR/README.md) | Engineering decisions, one file each |
 
-Where two documents disagree, the decision log comes first, then 11 and 12, then 08, then the rest.
+## How to read it
 
-Documents 01 to 14 were written for one player. Where 15 says that something breaks, 15 is right.
+| Word | Means |
+|---|---|
+| **Decided** | It stands in [02-Decisions.md](02-Decisions.md). Changing it is Stefan's choice |
+| **Built** | It is in the game. That does not make it decided |
+| **Proposed** | Everything else, also where nobody says so |
 
-Everything is **proposed** until it appears in the decision log in 03-Questions.md. Technology and code are out of scope here.
+**Where two documents disagree,** the decisions come first, and then the document that a subject belongs to. For what is built, the code is right and the document has to be corrected.
 
-Images: [reference mock-up](Images/reference-mockup.png) (Stefan), [in flight](Images/study-space-flight.png) and [command pause](Images/study-space-pause.png) (the look is the current direction, the pause is gone), [starting ship](Images/wren-sheet.png) (current, before touch-up, still with the dropped ground shadow), rejected: [grid with ground shadows](Images/study-grid.png), [ring](Images/study-ring.png), [void](Images/study-void.png) (native 640×360, view at 200% or more without smoothing).
+## How to keep it
+
+- **Describe the game as it is now.** What changed goes into [02-Decisions.md](02-Decisions.md), and what was built and dropped in one line where somebody might propose it again.
+- **One home for each fact.** Other documents link to it.
+- **A proposal that is built** gets rewritten to what it became, with its measurements.
+- **Pictures** come from the game where they can. A study goes when the game shows the same thing.
+
+## Old numbers
+
+On 31 December 2026 the documents were rewritten and got new numbers. Pull requests, commits and older notes use the old ones. The old texts are in the history of the repository, in commit `0834ff6`.
+
+| Old | Now in | Old | Now in |
+|---|---|---|---|
+| 01, 02 | 01 | 15 | 09 |
+| 03 | 02 | 16, 19 | 03 |
+| 04 | 03, 04 | 17 | 16 |
+| 05 | 07 | 18 | 15 |
+| 06 | 15, 16 | 20 | 03, 04, 10 |
+| 07 | 10, 12 | 21, 25 | 18, 09, 12 |
+| 08 | 12 | 22 | 03, 04, 17 |
+| 09 | 08 | 23 | 05 |
+| 10, 12 | 12 | 24 | 06 |
+| 11 | 04, 07, 08 | 26, 28 | 10, 11 |
+| 13 | 03, 17 | 27 | 13 |
+| 14 | *Gone: the answers to an outside review, worked into the other documents* | 29 | 14 |

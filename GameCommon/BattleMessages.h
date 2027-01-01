@@ -43,7 +43,7 @@ enum class ContactState : std::uint8_t
   Destroyed
 };
 
-// What considering something out of sight tells, trait by trait. Unknown until then (Design/11-Rules.md).
+// What considering something out of sight tells, trait by trait. Unknown until then (Design/04-Raiders-and-Tactics.md).
 enum class HeatTrait : std::uint8_t
 {
   Unknown,

@@ -1,26 +1,28 @@
 # ADR-005: The game is an MSIX package, and Microsoft's NuGet packages are allowed
 
-30 December 2026. Accepted (Stefan's choice).
+30 December 2026. Accepted. Stefan's choice.
 
 ## Context
 
-`OutpostCommander` became a packaged Windows app, so that it can be installed and removed cleanly. The project that Visual Studio makes for that needs build tools that only exist as NuGet packages. The rules allowed no package at all.
+`OutpostCommander` is a packaged Windows app, so that it can be installed and removed cleanly. Making the package needs build tools that only exist as NuGet packages.
 
 ## Decision
 
-**NuGet packages published by Microsoft are allowed. Nothing else is.** Every new one gets an ADR that says what it buys. The first three are build tools that the game does not call. [ADR-006](ADR-006-msquic-and-pix.md) adds two that it will:
+**NuGet packages published by Microsoft are allowed. Nothing else is.** Every new one gets an ADR that says what it buys. These three are for building the package, and the game calls none of them:
 
-| Package | What it is for |
-|---|---|
-| `Microsoft.Windows.SDK.BuildTools.MSIX` | Makes the MSIX package |
-| `Microsoft.Windows.SDK.BuildTools` | The SDK tools that the one above uses |
-| `Microsoft.Windows.CppWinRT` | Comes with the project template. No code uses it yet |
+| Package | Version | What it is for |
+|---|---|---|
+| `Microsoft.Windows.SDK.BuildTools.MSIX` | 1.7.261119100 | Makes the MSIX package |
+| `Microsoft.Windows.SDK.BuildTools` | 10.0.28000.3231 | The SDK tools that the one above uses |
+| `Microsoft.Windows.CppWinRT` | 3.1.261203.4 | Comes with the project template. No code uses it |
 
-The versions are fixed in `OutpostCommander/packages.config`. The project keeps every compiler setting of `AGENTS.md` §3.
+The two packages that the game itself uses are in [ADR-006](ADR-006-msquic-and-pix.md).
+
+The versions are fixed in the `packages.config` beside each project, for these three `OutpostCommander/packages.config`. The packaged project keeps every compiler setting of `AGENTS.md` §3.
 
 ## Consequences
 
-- A build on a new machine needs the packages first. Visual Studio restores them by itself; GitHub does it in its own step.
-- The executable stands in `x64/<Configuration>/OutpostCommander/`, beside its `Assets`, and no longer between the test libraries.
-- The solution names the GUID of this project, so `Build/CheckProjectFiles.py` takes it from there.
+- A build on a new machine needs the packages first. Visual Studio restores them by itself; the workflow on GitHub does it in its own step.
+- The executable stands in `x64/<Configuration>/OutpostCommander/`, beside its `Assets`, and not between the test libraries.
 - `OutpostCommander/Assets/` is the one place besides the shaders where a project has subdirectories.
+- **Only what the project lists as content gets into the package.** The workflow opens the package on every build and fails when the executable, `msquic.dll`, a texture, `Audio.json` or a sound is missing.

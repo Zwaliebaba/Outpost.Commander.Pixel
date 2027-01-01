@@ -9,7 +9,7 @@
 namespace Game
 {
 
-/// Who is on board from the first evening (Design/28-First-Evening.md).
+/// Who is on board from the first evening (Design/11-Station.md).
 enum class Person : std::uint8_t
 {
   Ines,

@@ -1,0 +1,81 @@
+# Plan
+
+Status: 31 December 2026. **The order below is proposed,** except where it says decided. This document says what is in the game, what could come next, what is open, and which ideas wait.
+
+## What is in the game
+
+One map, for up to four commanders over a network: a dark station, a wreck with six finds, 72 rocks, and three Raiders in each round.
+
+| Part | Built | Stefan's verdict |
+|---|---|---|
+| Flying and the one fight | [03](03-Flying-and-Fighting.md) | **Settled** |
+| Two ships over a network, with adjustable delay | [17](17-Playing-and-Testing.md#two-ships-over-a-network) | Waits to be played |
+| Levels 1 to 5, six skills, Raiders with levels | [05](05-Levels-and-Skills.md) | Waits to be played |
+| Carry four finds, use three, six finds | [06](06-Finds-and-Fitting.md) | Waits to be played |
+| The first evening at the station | [11](11-Station.md) | Waits to be played |
+| Two alphabets, and placeholder sounds | [15](15-Look-and-Interface.md) | The alphabets are decided. Nobody has judged the sounds by ear |
+
+**Decided and not built:** the officer who decides what E does, your own name and portrait, small parts and their locker, levels that belong to a region, traces of other commanders, the quiet patches, aids for difficulty, the frontier, and the story from question 2 on.
+
+## What could come next
+
+Every step is one playtest. What to look for is in [17-Playing-and-Testing.md](17-Playing-and-Testing.md#what-to-ask-while-playing).
+
+| Step | What | You play to find out |
+|---|---|---|
+| **1. Play what is there** | Four parts wait for a verdict, and the next steps lean on them | Is it fun beyond a fight? |
+| **2. The Warren** *(question 2 of [part 1](12-Part-1.md#2-who-had-our-card))* | A place that stays, with its own levels, and Raiders that [call each other](04-Raiders-and-Tactics.md#choosing-your-fight) and come back. The supply ship that follows you, Captain Vos and Pim, Halden's card, the first small parts | Do you wait and plan before you press 1? Do you go deeper than you had to? |
+| **3. More ways** | What levels open, the scanner and salvage skills, the far wreck with three more finds, signals that tell what is there | Do you fit the ship for what you expect? |
+| **4. Together** | Threat by heat, selecting what a friend selected, shield for a friend, short calls, and the lowered veteran ([09](09-Shared-World.md#doing-something-for-each-other)) | Does somebody do something for somebody else? |
+| **5. The workshop** | Two or three kinds of parts, and two recipes that want the same one | Do you save a part instead of using it? |
+| **Then** | Questions 3 to 5 of part 1, and the Lantern | |
+| **Later** | Parts 2 and 3, accounts and a server of its own, the frontier | |
+
+**What has to hold before you play,** for Raiders that call each other: simulated players that pull one at a time win clearly more than those that charge in, and a fleeing Raider is caught about half the time. For step 4: it works at 100 and 200 ms delay, and heat changes whom a Raider goes for.
+
+**Step 2 is one step on purpose.** The place without the question is only a harder fight, and the question without the place is only fetching. It is also more than a small step in the code, because the server knows exactly three Raiders and one end for everybody.
+
+**Its weak point:** it is large, and it puts Raiders that call each other, the escort and the talking into one playtest. If something is not good, it will be hard to see which. The escort is the first thing to leave out.
+
+**If the whole game turns out to be too much work,** part 3 is shortened first, and never the moment of the jump. What to measure for that is in [17](17-Playing-and-Testing.md#what-to-measure-for-the-whole-game).
+
+## Open questions
+
+**For Stefan, before the part it is about is built:**
+
+| Question | Our advice | Needed for |
+|---|---|---|
+| Is the Warren the next thing to design and build? | Yes, after playing what is there | Step 2 |
+| When you are alone, is Pim your party? | Only after Raiders call each other, because a second ship makes an easy fight easier | Step 4 |
+| How does a fight grow with the number of commanders? | None yet. Now it gets easier with each friend | Step 4 |
+| Does a level gate anything, or only comfort? | Only comfort. A door asks for a thing | Step 2 |
+| How large is the outpost in the picture, 166 or 370 pixels? | None yet | When it grows |
+
+**Where the plans do not fit together yet.** Nobody should build from these before they are worked out:
+
+- **Raiders follow the level of the commander** in the code, and regions get levels by decision. The first was right for testing. If it stays, growing changes nothing.
+- **Materials and the hold.** Four materials in crates were planned before the hold for four finds. What a crate costs, and whether materials and small parts are the same thing, is open ([08](08-Expeditions-and-Loss.md#materials)).
+- **Energy, damage per place, and the older list of twelve items** come from before the one fight ([07](07-Ships.md#not-reconciled-yet)).
+- **Old wrecks and safe finds.** One plan gives the equipment of the oldest wreck to the Raiders, and the finds are never gone ([08](08-Expeditions-and-Loss.md#the-numbers-not-reconciled)).
+- **Traits of hulls** that need a shutdown or an attack in passes do not fit how a ship flies now ([07](07-Ships.md#hulls)).
+- **Who commands the station while you are away,** and what Ines has to choose in part 3, have no place in the written-out story yet ([10](10-Story.md#the-crew), [13](13-Part-2.md)).
+
+**Known weak points that playing has to judge** stand at the end of each document. The three that matter most: the fight is easy against your own level, a Lurker is far too easy for its level, and whoever goes home with two finds is never in danger.
+
+## Backlog
+
+Ideas that are wanted or at least worth keeping, and not planned. **Nothing here is decided, and nothing here is built until it is picked up.** An entry says what must be settled first. An idea that is picked up goes into the document it belongs to, and leaves this list.
+
+| Idea | Settle first |
+|---|---|
+| All keys can be changed | Nothing |
+| A cannon that does more damage from behind | A Raider has to be busy with somebody else, so not before step 4 |
+| Walking through the station instead of clicking | Whether the list with a picture feels like a menu ([11](11-Station.md#weak-points)) |
+| Finds that react to each other without the game saying so | More finds |
+| Blueprints by taking a find apart | Something to build, and a second copy to take apart |
+| Combinations of Raiders, a Raider with a name, Raiders that adapt | Raiders that call each other |
+| Reputation, after the jump | Part 2 |
+| Trade between players | Accounts, and a reason to trade while everybody gets their own finds |
+| Regions where players fight each other | A shared world that works |
+| A target to practice on, that teaches up to a low limit | Whether practice needs it, since every lesson now asks for a Raider |
+| Pictures with a finer grid for the hangar and the star chart | Whether the small letters fall short |
