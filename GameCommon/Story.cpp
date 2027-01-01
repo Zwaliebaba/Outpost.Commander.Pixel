@@ -83,7 +83,11 @@ namespace Game
     {
       return StoryStep::LookAround;
     }
-    return _story.caller == CallerState::Aboard ? StoryStep::GiveCaller : StoryStep::FirstRaider;
+    if (_story.caller == CallerState::Aboard)
+    {
+      return StoryStep::GiveCaller;
+    }
+    return _story.raiderCount == 0 ? StoryStep::FirstRaider : StoryStep::MoreRaiders;
   }
 
   Parts WantOf(const Story& _story, Person _person) noexcept
@@ -137,6 +141,7 @@ namespace Game
     }
     return _story.power <= Power::Full && isSeenInLight && isAskedKnown && _story.lineCount <= LINE_COUNT &&
            _story.caller <= CallerState::WithRenn && (_story.power != Power::Dark || (_story.asked == Story{}.asked && !isGiven)) &&
+           _story.raiderCount <= RAIDERS_BEFORE_CALLER && (!hasTaken || _story.raiderCount == RAIDERS_BEFORE_CALLER) &&
            hasTaken == _story.Knows(Word::Caller) && isGiven == _story.Knows(Word::FirstLine) && isGiven == (_story.lineCount > 0) &&
            (_story.lineCount <= 1 || _story.IsHeard()) &&
            (!_story.isCallerShared || (isGiven && _story.power == Power::Full && _story.HasAsked(Person::Ines, Word::Coils))) &&

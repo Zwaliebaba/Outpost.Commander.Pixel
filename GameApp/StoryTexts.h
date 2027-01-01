@@ -60,6 +60,8 @@ namespace Game
   [[nodiscard]] std::span<const Spoken> ClueOf(Word _thing) noexcept;
   /// What is said one after the other at the beginning of a step, and each time that the commander comes in.
   [[nodiscard]] std::span<const Spoken> SceneOf(StoryStep _step) noexcept;
+  /// The same for where a story is now. Between the first and the last Raider it also says how far that is.
+  [[nodiscard]] std::span<const Spoken> SceneOf(const Story& _story) noexcept;
   /// The moment when the breaker goes in.
   [[nodiscard]] std::span<const Spoken> RepairScene() noexcept;
   /// What the crew makes of it, when everything has been looked at.

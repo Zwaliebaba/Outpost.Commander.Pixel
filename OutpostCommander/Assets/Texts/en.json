@@ -167,6 +167,7 @@
     "generatorNear": "Ines, your engineer: There is the generator. Stop in the ring of lamps. S flies back",
     "noAnswer": "Suri, at the scanner: No light, no voice, no answer",
     "stillTalking": "Suri: It left something behind, and that is still talking",
+    "whisper": "Suri: Did you hear that? Something in it whispered",
     "goHome": "Renn: We have what we came for. Home, before more of them come",
     "lookAround": "Ines: The lamps are on, and nobody has looked around yet",
     "breakerNear": "Ines: There, the breaker. Stop beside it, and hold F",
@@ -315,10 +316,18 @@
     "beforeTheRaider": [
       { "renn": "That wreck has things we can use. But there are Raiders out there. They take ships and metal, and they shoot first. Touch it, and one comes to look." }
     ],
+    "afterFirstRaider": [
+      { "renn": "One less. But where one comes from there are more, and the next one is stronger. So use what you brought home." },
+      { "suri": "When it broke apart I heard something, Commander. A whisper, and not one of ours. Then it was gone." }
+    ],
+    "afterSecondRaider": [
+      { "suri": "There it was again, the same whisper. Something in those Raiders talks, and it breaks when they do. I want one that is whole." },
+      { "renn": "Then we need one more of them. It may be the strongest so far, so put on what helps you most." }
+    ],
     "withCaller": [
-      { "nobody": "What the Raider left lies on the hangar floor. It is a small black box, and it whispers." },
+      { "nobody": "What the last Raider left lies on the hangar floor. It is a small black box, and it whispers. Now everybody hears it." },
       { "ines": "It is a radio, and not one of ours. The Raiders talk to each other with it. Let us name it the caller." },
-      { "suri": "So they do talk. Then one of them may say what happened to our forty. This is the first thing that can tell us." },
+      { "suri": "So this is what I heard. They do talk, and one of them may say what happened to our forty." },
       { "ines": "We have only one, and two of us can use it. You decide who gets it, Commander." },
       { "suri": "I would listen with it. I write down what they say to each other, until we understand them." },
       { "renn": "I would speak with it. I call one Raider away from the others, and then we fight one and not three." }
@@ -410,6 +419,7 @@
     "lookAround": "Look at what they left behind  {done} of {all}",
     "destroyRaider": "Destroy the Raider that waits outside",
     "fetchFind": "Fetch something useful from the wreck",
+    "moreRaiders": "Back to the wreck. Raiders destroyed  {done} of {all}",
     "giveCaller": "Give the caller to Suri or to Renn",
     "fit": "Press H, and put a find on the ship",
     "askCoils": "Ask Ines and Marrow about the coils",

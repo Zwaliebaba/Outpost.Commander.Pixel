@@ -216,8 +216,8 @@ namespace Game
     }
     if (StepOf(now) != StepOf(before))
     {
-      constexpr std::array<std::string_view, 7> STEPS{
-        "arrive", "find the breaker", "bring the breaker home", "look around", "the first Raider", "give the caller away", "open"};
+      constexpr std::array<std::string_view, 8> STEPS{"arrive",           "find the breaker", "bring the breaker home", "look around",
+                                                      "the first Raider", "more Raiders",     "give the caller away",   "open"};
       Note(std::format("STEP     {}", STEPS[static_cast<std::size_t>(StepOf(now))]));
     }
     if (now.power != before.power)
@@ -233,6 +233,10 @@ namespace Game
     if (now.isCallerShared && !before.isCallerShared)
     {
       Note("STORY    Ines laid a line: both have the caller");
+    }
+    if (now.raiderCount != before.raiderCount)
+    {
+      Note(std::format("STORY    Raiders destroyed: {} of {}", now.raiderCount, RAIDERS_BEFORE_CALLER));
     }
     if (now.lineCount != before.lineCount)
     {

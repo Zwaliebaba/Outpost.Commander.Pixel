@@ -32,6 +32,7 @@ namespace GameLogicTests
       Story story;
       story.power = Power::Full;
       story.caller = _receiver;
+      story.raiderCount = RAIDERS_BEFORE_CALLER;
       story.lineCount = 1;
       LearnClues(story);
       story.Learn(Word::Caller);
@@ -131,7 +132,8 @@ namespace GameLogicTests
           Assert::IsTrue(hasLight || (isPeaceful && _s.story.words == 0 && !_s.isSeen)); // One thing at a time.
           Assert::IsTrue(!_s.story.IsGiven() || ClueCount(_s.story) == THING_COUNT);
           Assert::IsTrue(!_s.story.Knows(Word::Coils) || _s.story.IsGiven());
-          Assert::IsTrue(!isPeaceful || (!_s.isSeen && _s.marks.empty()) || _s.story.caller != CallerState::Nowhere);
+          Assert::IsTrue(!isPeaceful || (!_s.isSeen && _s.marks.empty()) || _s.story.raiderCount > 0);
+          Assert::IsTrue(_s.story.caller == CallerState::Nowhere || _s.story.raiderCount == RAIDERS_BEFORE_CALLER);
           return !_s.isDocked && _s.story.power == Power::Full && _s.story.lineCount > 0 &&
                  std::ranges::all_of(_s.story.asked, [](std::uint8_t _asked) { return (_asked & 63) == 63; });
         };
@@ -301,9 +303,14 @@ namespace GameLogicTests
 
     TEST_METHOD(TheCallerOnBoardIsNeverLost)
     {
-      SoloStory game;
+      // From before the four things had to come first.
+      Story taken;
+      taken.power = Power::Full;
+      taken.raiderCount = RAIDERS_BEFORE_CALLER;
+      taken.caller = CallerState::Aboard;
+      taken.Learn(Word::Caller);
+      SoloStory game(taken);
       EveningPlayer player(5, Person::Suri, true);
-      Assert::IsTrue(game.PlayUntil(player, 400, HasCaller));
       // Somebody who lies still in the open until the ship is lost, or for two minutes.
       game.Hold(120.0F, {.input = {}, .aimPosition = {}, .restart = false});
       game.Step({.input = {}, .aimPosition = {}, .restart = true});
@@ -386,15 +393,19 @@ namespace GameLogicTests
       Assert::IsTrue(game.Snapshot().outcome == Outcome::Won);
     }
 
-    TEST_METHOD(ACallerThatFloatedIsLeftByTheNextRaiderAgain)
+    TEST_METHOD(TheThirdRaiderLeavesTheCallerAndTheNextOneAgainWhenItFloatedAway)
     {
       StoryRun run;
-      run.LeaveCaller({10.0F, 20.0F});
-      run.LeaveCaller({500.0F, 500.0F}); // Only the first one counts.
+      run.DestroyRaider({1.0F, 2.0F});
+      run.BeginRound(); // They count over all rounds.
+      run.DestroyRaider({3.0F, 4.0F});
+      Assert::IsTrue(run.Known().caller == CallerState::Nowhere && run.Known().raiderCount == 2);
+      run.DestroyRaider({10.0F, 20.0F});
+      run.DestroyRaider({500.0F, 500.0F}); // There is only one caller.
       Assert::AreEqual(20.0F, run.CallerPlace().y);
       run.BeginRound();
       Assert::IsTrue(run.Known().caller == CallerState::Nowhere);
-      run.LeaveCaller({30.0F, 40.0F});
+      run.DestroyRaider({30.0F, 40.0F});
       Assert::IsTrue(run.Known().caller == CallerState::Floating);
     }
 

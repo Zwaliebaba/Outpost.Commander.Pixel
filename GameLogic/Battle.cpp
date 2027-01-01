@@ -626,7 +626,7 @@ namespace Game
           commander.ship.hull += commander.ship.FullHull() - hullBefore; // What a new level adds is whole.
           if (HasSalvage(m_scenario))
           {
-            commander.story.LeaveCaller(m_raiders[i].Ship().position);
+            commander.story.DestroyRaider(m_raiders[i].Ship().position);
             commander.parts.Leave(m_raiders[i].Ship().position, PartsLeftBy(i));
           }
         }

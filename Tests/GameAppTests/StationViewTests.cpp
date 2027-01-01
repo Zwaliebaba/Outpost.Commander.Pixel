@@ -29,6 +29,7 @@ namespace GameAppTests
     {
       Story story;
       story.power = Power::Full;
+      story.raiderCount = RAIDERS_BEFORE_CALLER;
       story.caller = CallerState::Aboard;
       story.words = static_cast<std::uint8_t>(~(1U << static_cast<unsigned>(Word::FirstLine)));
       story.Ask(Person::Marrow, Word::Coils);
@@ -229,6 +230,8 @@ namespace GameAppTests
         story.Learn(static_cast<Word>(i));
       }
       Assert::IsTrue(shownRooms() == ROOM_COUNT && StationView::CanFit(story));
+      story.raiderCount = 1; // What the next Raider needs is on the ship.
+      Assert::IsTrue(StationView::CanFit(story));
       story.caller = CallerState::Aboard;
       Assert::IsFalse(StationView::CanFit(story));
       story.caller = CallerState::WithRenn;
@@ -303,6 +306,15 @@ namespace GameAppTests
       state.contacts[0].state = ContactState::Seen;
       says("Destroy the Raider");
       state.contacts[0].state = ContactState::Unknown;
+      state.story.raiderCount = 1;
+      says("Press H");
+      state.finds[0].state = FindState::Fitted;
+      says("1 of 3");
+      Assert::IsTrue(SceneOf(state.story).front().text != SceneOf(StoryStep::FirstRaider).front().text);
+      const std::string_view afterFirst = SceneOf(state.story).front().text;
+      state.story.raiderCount = 2;
+      Assert::IsTrue(SceneOf(state.story).front().text != afterFirst);
+      says("2 of 3");
       state.finds[0].state = FindState::Unknown;
       state.story.caller = CallerState::Aboard;
       says("Give the caller");
@@ -382,6 +394,21 @@ namespace GameAppTests
       Assert::IsTrue(ReadStoryText(WriteStoryText(shared)) == shared);
     }
 
+    TEST_METHOD(AStoryFromBeforeTheCountKeepsItsCaller)
+    {
+      // Then the first Raider left the caller.
+      const auto countOf = [](int _caller, int _words)
+      {
+        const std::optional<Story> story = ReadStoryText(
+          std::format("{{\"version\": 3, \"power\": 3, \"caller\": {}, \"lineCount\": 0, \"words\": {}, \"isCallerShared\": 0, "
+                      "\"askedInes\": 0, \"askedRenn\": 0, \"askedSuri\": 0, \"askedMarrow\": 0}}",
+                      _caller, _words));
+        Assert::IsTrue(story.has_value());
+        return story->raiderCount;
+      };
+      Assert::IsTrue(countOf(2, 31) == RAIDERS_BEFORE_CALLER && countOf(0, 15) == 0);
+    }
+
     TEST_METHOD(AStoryFromBeforeTheBreakerKeepsItsLight)
     {
       // As the first version wrote it.
@@ -444,6 +471,14 @@ namespace GameAppTests
       state.contacts[0].state = ContactState::Seen;
       Assert::IsTrue(StoryQuest(state) == "Fight it off, or get home");
       state.contacts[0].state = ContactState::Destroyed;
+      state.story.raiderCount = 1;
+      state.piles.push_back({.position = {}, .parts = {{2, 0, 0}}});
+      Assert::IsTrue(StoryQuest(state).contains("a Raider comes") && StoryCallout(state).contains("whispered"));
+      state.piles.clear();
+      state.ship.holdCount = 1; // Another one, or home: that is for the finds to say.
+      Assert::IsTrue(StoryQuest(state).empty() && StoryCallout(state).empty());
+      state.ship.holdCount = 0;
+      state.story.raiderCount = RAIDERS_BEFORE_CALLER;
       state.story.caller = CallerState::Floating;
       state.callerPlace = {800.0F, 0.0F};
       Assert::IsTrue(StoryQuest(state).contains("left behind"));

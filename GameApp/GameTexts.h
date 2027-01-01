@@ -84,6 +84,7 @@ namespace Game
     TaskLookAround,
     TaskDestroyRaider,
     TaskFetchFind,
+    TaskMoreRaiders,
     TaskGiveCaller,
     TaskFit,
     TaskAskCoils,
@@ -123,6 +124,7 @@ namespace Game
     CalloutGeneratorNear,
     CalloutNoAnswer,
     CalloutStillTalking,
+    CalloutWhisper,
     CalloutGoHome,
     CalloutLookAround,
     CalloutBreakerNear,
@@ -338,7 +340,7 @@ namespace Game
     NoteAdded,
     NoteAddedNoPrediction
   };
-  inline constexpr std::size_t TEXT_COUNT = 282;
+  inline constexpr std::size_t TEXT_COUNT = 284;
 
   /// What is said one after the other. The file says who speaks, and how many lines there are.
   enum class SceneId : std::uint8_t
@@ -347,6 +349,8 @@ namespace Game
     WithBreaker,
     LampsOn,
     BeforeTheRaider,
+    AfterFirstRaider,
+    AfterSecondRaider,
     WithCaller,
     Home,
     Repair,
@@ -359,7 +363,7 @@ namespace Game
     DutyList,
     LightSwitch
   };
-  inline constexpr std::size_t SCENE_COUNT = 15;
+  inline constexpr std::size_t SCENE_COUNT = 17;
 
   /// Everything that the player reads, in one language. What belongs to a thing in the game stands in the order of that thing.
   struct GameTexts

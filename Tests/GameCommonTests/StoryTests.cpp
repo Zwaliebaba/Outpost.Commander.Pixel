@@ -19,6 +19,7 @@ namespace GameCommonTests
       story.Learn(Word::MadeBeds);
       story.Ask(Person::Ines, Word::MadeBeds);
       Assert::IsTrue(IsPossible(story));
+      story.raiderCount = RAIDERS_BEFORE_CALLER;
       story.caller = CallerState::Aboard;
       story.Learn(Word::Caller);
       Assert::IsTrue(IsPossible(story));
@@ -51,6 +52,8 @@ namespace GameCommonTests
       Assert::IsTrue(isRefused([](Story& _s) { _s.power = Power::Emergency; })); // Nobody has seen the beds without light.
       Assert::IsTrue(isRefused([](Story& _s) { _s.lineCount = LINE_COUNT + 1; }));
       Assert::IsTrue(isRefused([](Story& _s) { _s.lineCount = 0; }));
+      Assert::IsTrue(isRefused([](Story& _s) { _s.raiderCount = 2; })); // Nobody can have left a caller yet.
+      Assert::IsTrue(isRefused([](Story& _s) { ++_s.raiderCount; }));
       Assert::IsTrue(isRefused([](Story& _s) { _s.words = 0xFF; }));
       Assert::IsTrue(isRefused([](Story& _s) { _s.caller = CallerState::WithRenn; })); // He hears nothing new.
       Assert::IsTrue(isRefused([](Story& _s) { _s.caller = CallerState::Floating; }));
@@ -76,8 +79,11 @@ namespace GameCommonTests
         story.Learn(static_cast<Word>(i));
       }
       Assert::IsTrue(StepOf(story) == StoryStep::FirstRaider);
+      story.raiderCount = 1;
+      Assert::IsTrue(StepOf(story) == StoryStep::MoreRaiders);
+      story.raiderCount = RAIDERS_BEFORE_CALLER;
       story.caller = CallerState::Floating;
-      Assert::IsTrue(StepOf(story) == StoryStep::FirstRaider);
+      Assert::IsTrue(StepOf(story) == StoryStep::MoreRaiders);
       story.caller = CallerState::Aboard;
       Assert::IsTrue(StepOf(story) == StoryStep::GiveCaller);
       story.caller = CallerState::WithRenn;

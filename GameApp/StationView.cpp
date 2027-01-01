@@ -146,7 +146,7 @@ namespace Game
   bool StationView::CanFit(const Story& _story) noexcept
   {
     const StoryStep step = StepOf(_story);
-    return step == StoryStep::FirstRaider || step == StoryStep::Open;
+    return step == StoryStep::FirstRaider || step == StoryStep::MoreRaiders || step == StoryStep::Open;
   }
 
   bool StationView::IsShown(Room _room, const Story& _story) noexcept
@@ -184,7 +184,11 @@ namespace Game
       m_room = Room::Hangar;
       m_person.reset();
       m_scene.clear();
-      SayNext(SceneOf(StepOf(_state.story)));
+      SayNext(SceneOf(_state.story));
+      if (StepOf(_state.story) == StoryStep::MoreRaiders && HasOnlyStored(_state))
+      {
+        SayNext(UnloadedScene());
+      }
       return {};
     }
     if (_isClicked && HasMoreToSay())
@@ -292,7 +296,7 @@ namespace Game
                   if (StepOf(_story) == StoryStep::LookAround && StepOf(after) != StoryStep::LookAround)
                   {
                     SayNext(ConclusionScene());
-                    SayNext(SceneOf(StepOf(after)));
+                    SayNext(SceneOf(after));
                   }
                 });
     return command;
