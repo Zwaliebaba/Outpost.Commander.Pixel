@@ -941,11 +941,14 @@ namespace Game
     {
       return;
     }
+    // The first one is a Raider and no more. That there are kinds of them comes with the second.
+    const bool isNamed = !HasSalvage(_state.scenario) || StepOf(_state.story) >= StoryStep::Open;
+    const std::string_view name = isNamed ? std::string_view(TextOf(contact.kind).name) : TextOf(TextId::EveningRaiderName);
     const bool isSeen = contact.state == ContactState::Seen;
     const Tint tint = isSeen ? ENEMY_COLOR : WARM_COLOR;
     const XMINT2 place = OnScreen(contact.position);
 
-    if (!AddEdgeArrow(contact.position, TextOf(contact.kind).name, tint))
+    if (!AddEdgeArrow(contact.position, name, tint))
     {
       return;
     }
@@ -974,7 +977,7 @@ namespace Game
     }
     else
     {
-      AddText(Small(), TextOf(contact.kind).name, {place.x - HALF, top - 7}, TEXT_COLOR);
+      AddText(Small(), name, {place.x - HALF, top - 7}, TEXT_COLOR);
     }
     // Its level beside the hull, so that whoever looks for somebody to fight sees it without selecting them.
     AddTextRight(Small(), std::format("{}", contact.level), {place.x - HALF - 2, top - 1}, QUEST_COLOR);

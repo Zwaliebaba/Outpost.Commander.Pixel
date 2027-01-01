@@ -64,6 +64,17 @@ namespace GameAppTests
       return lamps;
     }
 
+    /// Nobody leads by the hand any more, and the whole interface is there.
+    Story StoryAfterTheEvening()
+    {
+      Story story;
+      story.power = Power::Full;
+      story.Learn(Word::MadeBeds);
+      story.raiderCount = 2;
+      story.hasReadLog = true;
+      return story;
+    }
+
   } // namespace
 
   TEST_CLASS(BattleViewTests)
@@ -532,6 +543,8 @@ namespace GameAppTests
       const auto isIcon = [](const Sprite& _sprite)
       { return _sprite.textureIndex == 0 && _sprite.source.y == ABILITY_FIRST.y && _sprite.source.x >= ABILITY_FIRST.x; };
       view.Follow(state, {320, 180}, 0.0F);
+      Assert::IsTrue(std::ranges::count_if(view.Build(state, {}), isIcon) == 1); // On the first evening there is one key to press.
+      state.story = StoryAfterTheEvening();
       const std::span<const Sprite> idle = view.Build(state, {});
       const std::size_t idleCount = idle.size();
       Assert::IsTrue(std::ranges::count_if(idle, isIcon) == static_cast<std::ptrdiff_t>(ABILITY_COUNT));
@@ -574,9 +587,19 @@ namespace GameAppTests
         return view.Build(state, {320, 180}).size();
       };
       state.outcome = Outcome::Fighting;
+      state.story.power = Power::Full;
+      state.story.Learn(Word::MadeBeds);
       const std::size_t quiet = count();
+      const auto showsAction = [&]
+      {
+        return std::ranges::any_of(
+          view.Build(state, {320, 180}), [](const Sprite& _sprite)
+          { return _sprite.textureIndex == 0 && _sprite.source.y == ABILITY_FIRST.y && _sprite.source.x >= ABILITY_FIRST.x; });
+      };
+      Assert::IsFalse(showsAction());
       state.contacts[0] = {.state = ContactState::Seen};
-      Assert::IsTrue(count() > quiet + 100); // The actions, and how to fight.
+      static_cast<void>(count());
+      Assert::IsTrue(showsAction());
       state.contacts[0] = {};
       view.ShowKeys(true);
       Assert::IsTrue(count() > quiet + 300);
@@ -604,7 +627,7 @@ namespace GameAppTests
       BattleView view(textures);
       BattleSnapshot state;
       state.outcome = Outcome::Fighting;
-      state.story.power = Power::Full;
+      state.story = StoryAfterTheEvening();
       const auto countAfter = [&](float _seconds)
       {
         view.Follow(state, {320, 180}, _seconds);
@@ -657,8 +680,6 @@ namespace GameAppTests
       state.ship.flight.position = FIND_PLACES[0];
       Assert::IsTrue(WorkPrompt(state).empty()); // Nobody has seen it yet.
       state.finds[0] = {.state = FindState::Floating, .position = FIND_PLACES[0]};
-      Assert::IsTrue(WorkPrompt(state).contains("light first") && !FindToExplain(state).has_value());
-      state.story.power = Power::Full;
       Assert::IsTrue(WorkPrompt(state) == "Hold F: take it");
       Assert::IsTrue(FindToExplain(state) == std::optional{FindKind::Scanner});
       state.ship.holdCount = HOLD_SIZE;
@@ -667,9 +688,6 @@ namespace GameAppTests
       state.ship.holdCount = 1;
       Assert::IsTrue(QuestText(state) == "Take another, or bring them home");
       state.ship.flight.position = DOCK_PLACE;
-      state.story.power = Power::Dark;
-      Assert::IsTrue(WorkPrompt(state).empty()); // The generator comes first.
-      state.story.power = Power::Full;
       Assert::IsTrue(WorkPrompt(state) == "Hold F: unload");
       state.ship.holdCount = 0;
       Assert::IsTrue(WorkPrompt(state).empty());

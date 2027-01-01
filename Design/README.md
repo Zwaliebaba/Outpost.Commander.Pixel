@@ -19,8 +19,8 @@ A space RPG in pixel art. You command for Farshield, bring an abandoned outpost 
 | **Story** *(full spoilers)* | |
 | [10-Story.md](10-Story.md) | The whole plot, how it is told, the race, the Quiet, the crew |
 | [11-Station.md](11-Station.md) | The station and the first evening, as built *(spoilers for question 1 only)* |
-| [21-Clear-Start.md](21-Clear-Start.md) | The start in seven steps: where a new player got lost, the rules that follow from it, and what to ask after playing *(spoilers for question 1 only)* |
-| [22-Simple-Start.md](22-Simple-Start.md) | **Proposed:** the start again, much simpler, in eight drawn screens *(spoilers for part 1)* |
+| [21-Clear-Start.md](21-Clear-Start.md) | The review of the first two starts: where a new player got lost, and the rules that follow from it *(spoilers for question 1 only)* |
+| [22-Simple-Start.md](22-Simple-Start.md) | The start as built: eight screens, one person who talks, one action at a time *(spoilers for part 1)* |
 | [12-Part-1.md](12-Part-1.md) | The outpost: questions 1 to 5, the first hour, the device, what the game remembers |
 | [13-Part-2.md](13-Part-2.md) | The wrong stars: questions 6 to 10 |
 | [14-Part-3.md](14-Part-3.md) | Bringing them home: questions 11 to 13 |

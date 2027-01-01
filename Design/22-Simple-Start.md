@@ -1,8 +1,8 @@
 # A simple start
 
-Status: 1 January 2027. **Proposed by Claude, not built and not decided.** Asked by Stefan, after playing the [step by step start](21-Clear-Start.md): "the story line is still not very clear. There are too much topics running in parallel", "Keep it simple with not too many people you can talk to and unclear actions you need to take". The drawings are mock-ups made with the real art. Spoilers for part 1.
+Status: 1 January 2027. **Decided by Stefan and built.** He chose these eight screens, without the phone. How it is made is in [ADR-023](ADR/ADR-023-story-steps.md), and the texts are ours until he has played it. It replaces the [step by step start](21-Clear-Start.md), about which he said: "the story line is still not very clear. There are too much topics running in parallel", "Keep it simple with not too many people you can talk to and unclear actions you need to take". The drawings are mock-ups made with the real art. Spoilers for part 1.
 
-Decided by Stefan on 1 January, after he saw the first drawing: "We need to remove the phone, that comes later." The phone is the caller. In that drawing the Raider also left an access card that looks like a phone, so the card is out as well.
+On the way there he said: "We need to remove the phone, that comes later." The phone is the caller. In the first drawing the Raider also left an access card that looks like a phone, so the card is out as well.
 
 **In short: one question, one person who talks, one action at a time.** The question is *where are the forty?* Ines is the only one who talks, always in the same box at the top of the screen, outside and inside. The box holds one line and one action.
 
@@ -25,7 +25,19 @@ The start was made clearer three times by adding: steps, explanations, panels. I
 | 7 | The Raider is gone, and an arrow points home | *It is gone! And I have the door of Commander Halden open. Come home.* | Fly home to the outpost |
 | 8 | Commander Halden's room, with the log open | *Commander Halden wrote this: the Raiders are inside, and they want us alive.* | The evening ends with an answer, *we know who took them*, and the next question: *where to?* |
 
-After that you fly freely: the finds in the wreck and the other Raiders are there, as now.
+After that you fly freely. The box points once more to the wreck, until the first find is on board or a Raider comes: then the finds and the other Raiders are there, as before.
+
+## What was decided while building
+
+- **The camera makes room for the box.** Near home it looks at the ship and the outpost together, or the box would hide the outpost in the moment that its lamps come on.
+- **The Raider comes to you.** It is a Lurker of level 1, it is called to the ship, and staying in the ring is enough to meet it. The dock repairs as always, but it hides nobody in this fight, or the Raider would leave again.
+- **It is called a Raider** and nothing else. That there are kinds of them comes with the second one.
+- **The action follows the fight:** press 1, turn to it, fly closer, keep the nose on it.
+- **In red light nobody goes in,** because there is nothing to see. The breaker goes in at once when you come home with it.
+- **The finds beside the wreck stay out of sight** until the evening is over.
+- **W and Esc do the same as a click** inside, so nobody gets out without the one line that matters.
+
+A simulated beginner who presses 1 and turns, and does nothing else, played the whole evening twenty times without losing a ship, in 40 to 48 seconds of flying and fighting. The game itself was played with real keys, from the order to the first find.
 
 ## What moves to later
 

@@ -1,6 +1,6 @@
 # The station and the first evening
 
-Status: 1 January 2027. **Decided:** the station is a safe home, outpost and crew are screens you click through, part 1 is being built, and the station needs a breaker from a wreck before its lamps come on. **Built:** the first evening, which is question 1 of [part 1](12-Part-1.md), and the [first errand](#the-first-errand). Also decided: the start goes [step by step](21-Clear-Start.md). That it starts with question 1, and how everything below works, is our choice until Stefan has played it. **Proposed:** what opens the shut doors, and everything under *Not built yet*. Spoilers for question 1. How it is made is in [ADR-017](ADR/ADR-017-story-of-one-commander.md).
+Status: 1 January 2027. **Decided:** the station is a safe home, outpost and crew are screens you click through, part 1 is being built, and the station needs a breaker from a wreck before its lamps come on. **Built:** the first evening, which is question 1 of [part 1](12-Part-1.md), and the [first errand](#the-first-errand). Also decided: the evening is the [simple start](22-Simple-Start.md) with eight screens, and the caller comes later. **Built and asleep:** the rooms, the people, the words, the notebook, the caller and the errand. They wait for the caller, and no Raider leaves one yet. That it starts with question 1, and how everything below works, is our choice until Stefan has played it. **Proposed:** what opens the shut doors, and everything under *Not built yet*. Spoilers for question 1. How it is made is in [ADR-017](ADR/ADR-017-story-of-one-commander.md).
 
 ![The hangar with all lamps on, with the task above the picture and what we know below it](Images/first-evening-station.png)
 
@@ -24,20 +24,11 @@ There is a sixth, the laboratory, that opens with the device. The game does not 
 
 ## The first evening, as it plays
 
-The order is fixed, and [21-Clear-Start.md](21-Clear-Start.md) says why. What to do next stands at the top of the screen, outside and inside.
+What happens, and what is said, is in [22-Simple-Start.md](22-Simple-Start.md). In short: you start the generator, fetch a breaker from the wreck, see forty made beds, destroy the Raider that saw the light, and read what Commander Halden wrote: the Raiders took them alive.
 
-1. **The order.** Farshield lost this outpost ten months ago, with forty people. *Find the forty.* Nothing attacks you.
-2. **You start the generator.** Stop in the ring and hold F for 2.5 seconds. Only red lamps come on in the hangar, and you are inside. After this, going in takes 0.8 seconds.
-3. **Something is broken.** One breaker in the switchboard is burnt through, and there is no other one here. That is all there is in red light.
-4. **You fetch the breaker.** A ship of ours drifts between the rocks, and it has the same one. Hold F beside it for 1.5 seconds. Nobody hears that. The six finds beside it stay fastened until the station has light.
-5. **You put it in.** One click on the switchboard, and all the lamps come on. Outside, the first window has light in it.
-6. **You look at four things:** the fire in the hangar, and in the quarters the made beds, the duty list and the light switch. One person says what each of them means. The crew and the words appear with the first, and everybody has an answer to every word. Not every answer is true. After the fourth they draw the conclusion: the forty left here alive.
-7. **You fetch something from the wreck.** The first three finds that you take bring a Raider each ([06-Finds-and-Fitting.md](06-Finds-and-Fitting.md)). When the first one breaks apart, Suri hears a whisper. At home you put the finds on the ship.
-8. **You destroy two more.** They count over all rounds, so nobody has to win the hardest fight: whoever loses it gets an easier one in the next round. Suri hears the whisper again in the second. The third leaves a *caller* behind, the box that Raiders talk with. Hold F within 60 units for 1.5 seconds.
-9. **You give it away.** To Suri or to Renn. There is only one. Only after this does the screen for fitting the ship open by itself, and the coils become something to ask about.
-10. **Suri plays the first line**, whoever got it: `~~~ ~~~~~~~~~ ~~~ ~~~~~ ~~~~.` It is noise. She keeps it.
+After that the station is one screen with one thing to do: what goes on the ship. Everything that follows on this page appears with the caller. **It is built and tested, and nothing in the game leads to it at the moment.** Each part comes back alone, and then this page says how.
 
-![The hangar in red light, with the breaker in your hands](Images/first-evening-breaker.png)
+![The hangar in red light, as it was before the simple start](Images/first-evening-breaker.png)
 
 ### The breaker
 
@@ -45,12 +36,12 @@ Stefan's idea: the station should ask for some work before it runs. It gives you
 
 - **It is one trip,** because *the machine is broken, fetch a part* is the oldest errand in games.
 - **It takes no room in the hold, and it cannot be lost.** It lies beside the wreck until you take it, and stays with you when the ship is lost.
-- **The finds beside it wait until the lamps are on.** So it is one errand and not two.
+- **The finds beside it are not there until the evening is over.** So it is one errand and not two.
 - **Whoever had the station running before this was built keeps the light,** and never has to look for it.
 
 ### The words
 
-The first evening has six words, and four people make 24 answers of them. Two examples of how they differ:
+*Asleep until the caller is back.* There are six words, and four people make 24 answers of them. Two examples of how they differ:
 
 | | Ines | Renn | Suri | Marrow |
 |---|---|---|---|---|
@@ -62,6 +53,8 @@ The other words are the fire, the duty list, the caller and the first line. All 
 **At the bottom of the screen** stands what you want to know, and below it a short note of Suri for each thing you know: *Forty beds, all made. No bodies.* Beside it stand the lines of the Raiders, as far as she can read them.
 
 ## The caller
+
+*Asleep: no Raider leaves one. It comes with the question* where to?
 
 | | What it does | What you do for it |
 |---|---|---|
@@ -80,7 +73,7 @@ Whoever did not get it can have it too, once Ines has what she needs for it. Tha
 
 ## The first errand
 
-**Raiders leave small parts,** and two people want them. No marker appears. After the first evening the station reminds you once that nobody has been asked about the coils, and the rest is up to you. You have a coil, you ask about it, and somebody tells you what they would do with one.
+*Asleep with the caller.* **Raiders leave small parts,** and two people want them. No marker appears. After the first evening the station reminds you once that nobody has been asked about the coils, and the rest is up to you. You have a coil, you ask about it, and somebody tells you what they would do with one.
 
 ![Marrow has what was missing, and the still runs](Images/errand-still.png)
 
@@ -106,7 +99,7 @@ How the parts and the locker work is in [20-Items-and-Trade.md](20-Items-and-Tra
 
 ## What was measured
 
-A simulated beginner played the whole evening twenty times. That player reacts after 0.4 to 0.9 seconds, never dodges, and clicks once a second.
+*Before the simple start, whose numbers are in [22-Simple-Start.md](22-Simple-Start.md#what-was-decided-while-building).* A simulated beginner played the whole evening twenty times. That player reacts after 0.4 to 0.9 seconds, never dodges, and clicks once a second.
 
 | | |
 |---|---|
@@ -130,11 +123,11 @@ After that the game itself was played with real key presses, from the order to t
 6. **The errand lasts two rounds, and then parts are good for nothing.** They pile up at home until there is a workshop.
 7. **It asks for what you do anyway.** You destroy Raiders and press F. Only whom you serve first is a choice, and both get it in the end.
 
-8. **The start leads you by the hand.** What that costs is in [21-Clear-Start.md](21-Clear-Start.md#what-it-costs).
+8. **The start leads you by the hand.** What that costs is in [22-Simple-Start.md](22-Simple-Start.md#what-it-costs).
 
 ## What to look at while playing
 
-- Everything about the start is asked in [21-Clear-Start.md](21-Clear-Start.md#how-we-know-it-works).
+- Everything about the start is asked in [22-Simple-Start.md](22-Simple-Start.md#how-we-know-it-works).
 - Does it feel good when the lamps come on, or were you only fetching something?
 - Do you ask everybody everything, or do you stop? After how many?
 - Renn asks how Marrow knew the switch. Do you start to wonder about Marrow?

@@ -1,20 +1,21 @@
 # ADR-023: The step of the story follows from the story
 
-1 January 2027. Accepted. That the start goes step by step is Stefan's choice. How it is made is chosen by Claude. What the steps are is in [21-Clear-Start.md](../21-Clear-Start.md).
+1 January 2027. Accepted. Changed the same day for the [simple start](../22-Simple-Start.md), which is Stefan's choice. How it is made is chosen by Claude.
 
 ## Context
 
-The start has seven steps, and server and client both have to know which one a commander is in: the server to keep the finds fastened, the client to show one thing at a time. `story.json` and the messages already say how much power there is, what has been looked at, and who has the caller ([ADR-017](ADR-017-story-of-one-commander.md)).
+The start has six steps, and server and client both have to know which one a commander is in: the server to bring the first Raider and to keep the finds away, the client to show one thing at a time. `story.json` and the messages already say how much power there is, what has been looked at, and who has the caller ([ADR-017](ADR-017-story-of-one-commander.md)).
 
 ## Decision
 
-- **`StepOf(story)` in `GameCommon` works the step out** each time. It is stored nowhere, so it can never disagree with the story. `story.json` stays at version 3 and the messages at 15, and a story from before the steps has a step at once.
-- **The server guards what changes the game:** finds in the wreck come loose with full power, nothing can be looked at in red light, and the caller can only be given away at its own step. A find that has already drifted from the wreck can always be taken.
-- **No Raider comes by itself while a commander in the round has no light.** Finds taken by others still call one.
-- **The client hides what has no use yet,** and never decides anything by that. `StationView` asks the step what to show, and plays what people say as a list of lines. A click goes on, and the list starts again when the commander comes in again. So nobody has to store which line was heard.
+- **`StepOf(story)` in `GameCommon` works the step out** each time. It is stored nowhere, so it can never disagree with the story. The only thing that had to be added is `hasReadLog`, because reading leaves no other trace. `story.json` is at version 5 and the messages at 17. Whoever had given the caller away in an older file has read the log.
+- **The server guards what changes the game.** The finds in the wreck are not in the picture and cannot be taken before the evening is over. In red light and with a Raider at the door nobody goes in. `GoOn` is the one thing a commander can do inside, and it means what the step needs.
+- **The server brings the first Raider** (`Battle::BringFirstRaider`), and no other comes before the evening is over. In that fight the dock hides nobody.
+- **The client asks `FirstEvening.h`.** `IsLedByTheHand` says whether the box takes the place of the whole interface, `EveningOutside` and `EveningInside` say what is in it, and `EveningGoalOf` where the arrow points. All of it follows from the snapshot, so nothing has to be remembered.
+- **What comes later stays in the code,** behind the steps `GiveCaller` and `WithCaller`. `StoryRun::LeaveCaller` is the only way to them, and nothing calls it but the tests.
 
 ## Consequences
 
-- A new step needs something in the story that tells it apart. For a step that leaves no trace there, a field and a new version of the file would be needed.
-- A scene cannot continue where it was left. With at most three lines that costs two clicks.
-- Two commanders in one round can be in different steps. A find that one of them cannot take yet is there for the other.
+- A new step needs something in the story that tells it apart.
+- Code that nothing in the game reaches gets old. The tests keep it alive, and the next storyboard decides what returns.
+- Two commanders in one round can be in different steps. Each sees the finds and the first Raider by their own step.

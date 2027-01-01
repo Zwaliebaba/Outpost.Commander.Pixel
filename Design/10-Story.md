@@ -94,7 +94,7 @@ An assignment is a question, a place where the answer lies, and something you ca
 **EverQuest is a bad teacher in one thing: most of its players never knew its story.** They read on a website who wanted the item. Three rules against that:
 
 - **Every find gives a word,** and every word gets a real answer from at least two people.
-- **You never have to guess where to go next.** Suri keeps a notebook of what you know and what does not fit. It gives no orders: *Forty beds, all made. No bodies.* On the [first evening](21-Clear-Start.md) the game does say what to do next, because you still have to learn what the question is.
+- **You never have to guess where to go next.** Suri keeps a notebook of what you know and what does not fit. It gives no orders: *Forty beds, all made. No bodies.* On the [first evening](22-Simple-Start.md) the game does say what to do next, because you still have to learn what the question is.
 - **Something changes when you are right.** A door opens, a window lights up, and Marrow stops lying.
 
 **A level must not stop the story.** Whoever is caught by the question at level 2 does not want to fight for an hour to hear the next line. So a door asks for a thing and never for a level, and what the story itself gives has to carry you most of the way. That has not been measured.

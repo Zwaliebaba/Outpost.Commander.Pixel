@@ -312,6 +312,7 @@ namespace Game
     EveningComing,
     EveningWait,
     EveningRaider,
+    EveningRaiderName,
     EveningAttack,
     EveningKeepNose,
     EveningGone,
@@ -334,7 +335,7 @@ namespace Game
     NoteAdded,
     NoteAddedNoPrediction
   };
-  inline constexpr std::size_t TEXT_COUNT = 278;
+  inline constexpr std::size_t TEXT_COUNT = 279;
 
   /// What is said one after the other. The file says who speaks, and how many lines there are.
   enum class SceneId : std::uint8_t

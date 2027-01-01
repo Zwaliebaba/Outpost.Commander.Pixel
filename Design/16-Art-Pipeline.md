@@ -66,7 +66,7 @@ The tool does not use Blender's own renderer. It reads the geometry, modifiers i
 |---|---|
 | `Tools/RenderSprites.py` | Every object with a model that the game loads |
 | `Tools/BakeSprites.py` | `Interface.dds`, `Planet.dds` |
-| `Tools/BakeRooms.py` | `Rooms.dds`, the pictures of the station |
+| `Tools/BakeRooms.py` | `Rooms.dds`, the pictures of the station, and `FirstEvening.dds`, the two that fill the screen |
 | `Tools/BakeMvpAtlases.py` | `CrewPortraits.dds`, `MvpUi.dds`, `MvpEffects.dds`, from the PNG files in `Art/` |
 | `Tools/BakeSounds.py` | The placeholder sounds |
 | `Tools/Studies/Draw.py` | The drawn pictures with which the design was worked out. [What each of them draws](../Tools/Studies/README.md) |
