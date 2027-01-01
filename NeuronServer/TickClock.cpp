@@ -2,6 +2,8 @@
 
 #include "TickClock.h"
 
+#include "Debug.h"
+
 #include <algorithm>
 
 namespace Neuron
@@ -15,6 +17,7 @@ namespace Neuron
   TickClock::TickClock(std::uint32_t _ticksPerSecond) noexcept
     : m_secondsPerTick(1.0F / static_cast<float>(_ticksPerSecond))
   {
+    DEBUG_ASSERT(_ticksPerSecond > 0);
   }
 
   std::uint32_t TickClock::Advance(float _seconds) noexcept

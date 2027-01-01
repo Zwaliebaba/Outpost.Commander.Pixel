@@ -72,11 +72,12 @@ void StoryFile::Keep(const Story& _story)
   std::ofstream file(unfinished, std::ios::binary | std::ios::trunc);
   file << WriteStoryText(_story);
   file.close();
+  std::error_code error;
   if (file)
   {
-    std::error_code ignored;
-    std::filesystem::rename(unfinished, m_path, ignored);
+    std::filesystem::rename(unfinished, m_path, error);
   }
+  DEBUG_WARNING(!file || error, "story.json could not be written: {}\n", error ? error.message() : "the disk may be full");
 }
 
 void StoryFile::PutAside() const

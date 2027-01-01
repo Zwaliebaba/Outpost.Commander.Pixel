@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
+    <Filter Include="Debugging">
+      <UniqueIdentifier>{5B0E4A57-3C0D-5D0B-9A57-7E1B3A6C2F48}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Files">
       <UniqueIdentifier>{87248FD2-D430-56E4-A021-BFAE1459F169}</UniqueIdentifier>
     </Filter>
@@ -24,8 +27,15 @@
     <ClInclude Include="pch.h">
       <Filter>Project Files</Filter>
     </ClInclude>
-    <ClInclude Include="NeuronCore.h" />
-    <ClInclude Include="Debug.h" />
+    <ClInclude Include="NeuronCore.h">
+      <Filter>Project Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Debug.h">
+      <Filter>Debugging</Filter>
+    </ClInclude>
+    <ClCompile Include="Debug.cpp">
+      <Filter>Debugging</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config">
