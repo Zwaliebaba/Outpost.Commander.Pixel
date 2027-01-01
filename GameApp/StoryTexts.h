@@ -21,7 +21,9 @@ namespace Game
 /// What somebody says about something. Everybody has an answer to every word, and not all of them are true.
 [[nodiscard]] std::string_view AnswerOf(Person _person, Word _word) noexcept;
 /// What somebody says when you turn to them.
-[[nodiscard]] std::string_view GreetingOf(Person _person) noexcept;
+[[nodiscard]] std::string_view GreetingOf(Person _person, Power _power) noexcept;
+/// The moment when the breaker goes in.
+[[nodiscard]] std::string_view RepairText() noexcept;
 /// Suri or Renn, with the caller in their hands.
 [[nodiscard]] std::string_view ThanksOf(Person _receiver) noexcept;
 /// What you see when you go into a room, or stand in front of its door.

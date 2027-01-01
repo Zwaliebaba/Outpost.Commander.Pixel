@@ -242,7 +242,7 @@ public:
     Assert::IsTrue(Game::QuestText(state) == "Take another, or bring them home");
     state.ship.flight.position = Game::DOCK_PLACE;
     Assert::IsTrue(Game::WorkPrompt(state).empty()); // The generator comes first.
-    state.story.isPowered = true;
+    state.story.power = Game::Power::Full;
     Assert::IsTrue(Game::WorkPrompt(state) == "Hold F: unload");
     state.ship.holdCount = 0;
     Assert::IsTrue(Game::WorkPrompt(state).empty());

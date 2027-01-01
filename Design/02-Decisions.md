@@ -1,8 +1,8 @@
 # Decisions
 
-Status: 31 December 2026. **Only what stands here is settled.** Everything else in `Design/` is a proposal, also when it is built. A new decision is added here first, and then worked into the document it is about. When a decision is replaced, it moves to [Replaced](#replaced). Where two documents disagree, this one is right.
+Status: 1 January 2027. **Only what stands here is settled.** Everything else in `Design/` is a proposal, also when it is built. A new decision is added here first, and then worked into the document it is about. When a decision is replaced, it moves to [Replaced](#replaced). Where two documents disagree, this one is right.
 
-All decisions are Stefan's. *Proposed by Claude* means that he agreed with a proposal. The dates are in December 2026. What is still open is in [18-Plan.md](18-Plan.md#open-questions).
+All decisions are Stefan's. *Proposed by Claude* means that he agreed with a proposal. The dates are in December 2026, and *1 Jan* is in 2027. What is still open is in [18-Plan.md](18-Plan.md#open-questions).
 
 ## The game
 
@@ -85,6 +85,8 @@ The whole plot is in [10-Story.md](10-Story.md). **These rows give it away.**
 | **The crew comes home in a transport that you escort** | Rejected: carrying them in your own hold. The rules of the escort are proposed | 31 |
 | **The Raider attack is always stopped.** Then you decide who gets the devices, which changes the closing scenes | Rejected: one fixed ending; a war you can lose | 30 |
 | **The last battle is built at your station first.** The Raiders' yard and Earth's door stay in the design for later | | 31 |
+| **The station needs a breaker** from a wreck before its lamps come on | Stefan's idea. How it works is ours | 1 Jan |
+| **Fuel for the station comes later,** in question 2: once, from ice, and it starts the workshop. *Not built* | Proposed by Claude. Rejected: mining and making fuel before the first evening can go on, because nobody has learned to fight by then | 1 Jan |
 | **Part 1 is being built** | That it begins with the first evening is ours, because everything after it needs the station, the people and the words | 31 |
 
 ## Look and interface

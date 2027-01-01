@@ -8,7 +8,7 @@ The game is for Windows 11, or Windows Server 2022 or newer (decided). Only play
 
 What there is to play now:
 
-1. **The first evening at the station** ([11-Station.md](11-Station.md)): a dark outpost, four people and six words.
+1. **The first evening at the station** ([11-Station.md](11-Station.md)): a dark outpost, a broken breaker, four people and six words.
 2. **The wreck and the way home** ([06-Finds-and-Fitting.md](06-Finds-and-Fitting.md)): six finds, and a Raider for each of the first three that you take.
 3. **The fight** ([03-Flying-and-Fighting.md](03-Flying-and-Fighting.md)), alone or with up to four commanders.
 4. **Levels 1 to 5 and six skills** ([05-Levels-and-Skills.md](05-Levels-and-Skills.md)), which are kept.

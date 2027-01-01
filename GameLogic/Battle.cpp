@@ -219,7 +219,7 @@ void Battle::Restart()
       m_commanders[i].salvage.BeginRound();
       m_commanders[i].story.BeginRound();
       GiveNewShip(i);
-      if (HasSalvage(m_scenario) && !m_commanders[i].story.Known().isPowered)
+      if (HasSalvage(m_scenario) && m_commanders[i].story.Known().power == Power::Dark)
       {
         ShipState& flight = m_commanders[i].ship.flight;
         XMStoreFloat2(&flight.position, XMVectorAdd(XMLoadFloat2(&flight.position), XMLoadFloat2(&ARRIVAL_OFFSET)));

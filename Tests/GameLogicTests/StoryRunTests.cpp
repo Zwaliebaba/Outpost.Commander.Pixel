@@ -21,7 +21,7 @@ constexpr std::uint32_t TicksOf(float _seconds) noexcept
 Game::Story StoryAfterGiving(Game::CallerState _receiver)
 {
   Game::Story story;
-  story.isPowered = true;
+  story.power = Game::Power::Full;
   story.caller = _receiver;
   story.lineCount = 1;
   story.Learn(Game::Word::Caller);
@@ -113,12 +113,13 @@ public:
     for (std::uint32_t i = 0; i < EVENING_COUNT; ++i)
     {
       SoloStory game;
-      EveningPlayer player(i, i % 2 == 0 ? Game::Person::Suri : Game::Person::Renn);
+      EveningPlayer player(i, i % 2 == 0 ? Game::Person::Suri : Game::Person::Renn, i % 4 >= 2);
       const auto isDone = [](const Game::BattleSnapshot& _s)
       {
         const bool isPeaceful = std::ranges::none_of(_s.finds, [](const Game::Find& _f) { return _f.state >= Game::FindState::Carried; });
         Assert::IsTrue(!isPeaceful || (!_s.isSeen && _s.marks.empty()) || _s.story.caller != Game::CallerState::Nowhere);
-        return !_s.isDocked && _s.story.lineCount > 0 && _s.story.asked == std::array<std::uint8_t, 4>{63, 63, 63, 63};
+        return !_s.isDocked && _s.story.power == Game::Power::Full && _s.story.lineCount > 0 &&
+               _s.story.asked == std::array<std::uint8_t, 4>{63, 63, 63, 63};
       };
       doneCount += game.PlayUntil(player, LIMIT_SECONDS, isDone) ? 1U : 0U;
       Assert::IsTrue(Game::IsPossible(game.Story()));
@@ -138,19 +139,56 @@ public:
                                   [](const Game::BattleSnapshot& _s)
                                   {
                                     Assert::IsTrue(!_s.isSeen && _s.marks.empty());
-                                    Assert::AreEqual(_s.isDocked, _s.story.isPowered);
+                                    Assert::AreEqual(_s.isDocked, _s.story.power == Game::Power::Emergency);
                                     return _s.isDocked;
                                   }));
     // Whoever was here before starts at the dock.
     Game::Story known;
-    known.isPowered = true;
+    known.power = Game::Power::Full;
     Assert::AreEqual(0.0F, DistanceBetween(SoloStory(known).Snapshot().ship.flight.position, Game::DOCK_PLACE), 0.01F);
+  }
+
+  TEST_METHOD(TheBreakerFromTheWreckBringsTheLightBack)
+  {
+    SoloStory game;
+    EveningPlayer player(3, Game::Person::Suri);
+    Assert::IsTrue(game.PlayUntil(player, 40, IsDocked));
+    game.Do(Game::StoryAction::Look, {}, Game::Word::MadeBeds); // It is dark in there.
+    game.Do(Game::StoryAction::Repair);                         // With what?
+    Assert::IsTrue(game.Story().words == 0 && game.Story().power == Game::Power::Emergency);
+    game.Do(Game::StoryAction::Look, {}, Game::Word::Fire);
+    Assert::IsTrue(game.Story().Knows(Game::Word::Fire));
+    const auto isTaken = [](const Game::BattleSnapshot& _s) { return _s.story.power == Game::Power::BreakerAboard; };
+    Assert::IsTrue(game.PlayUntil(player, 60, isTaken));
+    // It takes no room, calls nobody, and is still there with the next ship.
+    Assert::IsTrue(game.Snapshot().ship.holdCount == 0);
+    Assert::IsTrue(
+      std::ranges::all_of(game.Snapshot().contacts, [](const Game::Contact& _c) { return _c.state == Game::ContactState::Unknown; }));
+    SoloStory next(game.Story());
+    Assert::AreEqual(0.0F, DistanceBetween(next.Snapshot().ship.flight.position, Game::DOCK_PLACE), 0.01F);
+    Assert::IsTrue(next.PlayUntil(player, 10, IsDocked));
+    Assert::IsTrue(isTaken(next.Snapshot()));
+    next.Do(Game::StoryAction::Repair);
+    next.Do(Game::StoryAction::Look, {}, Game::Word::MadeBeds);
+    Assert::IsTrue(next.Story().power == Game::Power::Full && next.Story().Knows(Game::Word::MadeBeds));
+  }
+
+  TEST_METHOD(TheBreakerLiesFreeAndOutOfReachOfEveryFind)
+  {
+    for (const DirectX::XMFLOAT2& find : Game::FIND_PLACES)
+    {
+      Assert::IsTrue(DistanceBetween(find, Game::BREAKER_PLACE) > 2.0F * Game::WORK_REACH_UNITS);
+    }
+    for (const Game::Rock& rock : Game::BuildRockField())
+    {
+      Assert::IsTrue(DistanceBetween(rock.position, Game::BREAKER_PLACE) > rock.radiusUnits + Game::WORK_REACH_UNITS);
+    }
   }
 
   TEST_METHOD(InTheStationTheControlsDoNothingAndLeavingGivesThemBack)
   {
     Game::Story known;
-    known.isPowered = true;
+    known.power = Game::Power::Full;
     SoloStory game(known);
     game.Hold(1.0F, HOLD_F);
     Assert::IsTrue(game.Snapshot().isDocked);
@@ -167,7 +205,7 @@ public:
   TEST_METHOD(OnlyWhatIsKnownCanBeAskedAndOnlyThere)
   {
     Game::Story known;
-    known.isPowered = true;
+    known.power = Game::Power::Full;
     SoloStory game(known);
     game.Do(Game::StoryAction::Look, {}, Game::Word::MadeBeds); // Not in the station yet.
     Assert::IsTrue(game.Story() == known);
@@ -252,7 +290,7 @@ public:
   TEST_METHOD(AfterTheLastRaiderTheStationIsStillThere)
   {
     Game::Story known;
-    known.isPowered = true;
+    known.power = Game::Power::Full;
     SoloStory game(known);
     SalvagePilot pilot{Game::FindKind::Scanner, Game::FindKind::Radiator, Game::FindKind::Afterburner}; // All three Raiders come.
     Assert::IsTrue(game.PlayUntil(pilot, 420, [](const Game::BattleSnapshot& _s) { return _s.outcome == Game::Outcome::Won; }));

@@ -57,6 +57,8 @@ public:
   [[nodiscard]] static ScreenArea AreaOf(Word _word, const Story& _story) noexcept;
   /// In the picture of its room.
   [[nodiscard]] static ScreenArea AreaOfThing(Word _thing) noexcept;
+  /// The switchboard in the picture of the hangar, where the breaker goes.
+  [[nodiscard]] static ScreenArea AreaOfSwitchboard() noexcept;
   /// Where Suri or Renn can be given the caller.
   [[nodiscard]] static ScreenArea AreaToGive(Person _receiver) noexcept;
 
@@ -74,7 +76,7 @@ private:
   [[nodiscard]] StoryCommand Click(const Story& _story, const DirectX::XMINT2& _pixel);
   void Say(std::optional<Person> _speaker, std::string_view _text) noexcept;
   void AddRow(const ScreenArea& _area, bool _isBelowMouse, bool _isChosen);
-  void AddRooms(const DirectX::XMINT2& _mousePixel);
+  void AddRooms(const Story& _story, const DirectX::XMINT2& _mousePixel);
   void AddPeople(const Story& _story, const DirectX::XMINT2& _mousePixel);
   void AddWords(const Story& _story, const DirectX::XMINT2& _mousePixel);
   void AddRoomPicture(const Story& _story, const DirectX::XMINT2& _mousePixel);

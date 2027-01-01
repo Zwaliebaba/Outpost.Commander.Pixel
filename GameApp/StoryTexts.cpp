@@ -100,8 +100,23 @@ std::string_view AnswerOf(Person _person, Word _word) noexcept
   return ANSWERS[static_cast<std::size_t>(_word)][static_cast<std::size_t>(_person)];
 }
 
-std::string_view GreetingOf(Person _person) noexcept
+std::string_view RepairText() noexcept
 {
+  return "Ines counts to three. Lamp after lamp comes on, away from you, into the station, and one window has light in it. There should "
+         "be more, says Marrow. Look around, and ask them.";
+}
+
+std::string_view GreetingOf(Person _person, Power _power) noexcept
+{
+  constexpr std::array<std::string_view, PERSON_COUNT> WITHOUT_BREAKER{
+    "The main breaker is burnt through. I can't make one, and we need ours to fly. Every ship of ours has one.",
+    "Red light and no eyes. I don't like standing here. Where do we get that part?",
+    "Something out there still sends our signal. Very weak. A ship, and nobody on it answers.",
+    "On a ship of ours the breaker sits behind the hatch on the left. It is always on the left."};
+  if (_power == Power::Emergency)
+  {
+    return WITHOUT_BREAKER[static_cast<std::size_t>(_person)];
+  }
   constexpr std::array<std::string_view, PERSON_COUNT> GREETINGS{
     "Ask me about anything that has a bolt in it.", "Commander. Tell me that we go out again.", "Shh. No, go on. I can do both.",
     "The cargo is counted. That was quick. There is none."};
@@ -122,6 +137,10 @@ std::string_view SightOf(Room _room, const Story& _story) noexcept
   case Room::Hangar:
     return "The hangar. The big door stands open, and the soot is on the inside.";
   case Room::Quarters:
+    if (!IsLit(_room, _story.power))
+    {
+      return "It is black in here. Beds, more than your lamp can reach, and a list that you cannot read. This side waits for the breaker.";
+    }
     return _story.Knows(Word::LightSwitch) ? "The quarters. It is very quiet here."
                                            : "It is dark in here. Then Marrow reaches past you, and the light is on.";
   case Room::Stores:
@@ -145,6 +164,15 @@ std::string_view SightOf(Word _thing) noexcept
 
 std::string_view WelcomeText(const Story& _story) noexcept
 {
+  if (_story.power == Power::Emergency)
+  {
+    return "The generator runs, and only the red lamps come on. Ines opens the switchboard: one breaker is burnt through. There is no "
+           "other one here, she says. But one of our ships may still have it.";
+  }
+  if (_story.power == Power::BreakerAboard)
+  {
+    return "You have the breaker, and Ines holds the switchboard open for you.";
+  }
   if (_story.words == 0)
   {
     return "The generator runs. Ines counts one window with a light in it. There should be more, says Marrow. Look around, and ask them.";
@@ -181,13 +209,21 @@ std::string_view StoryQuest(const BattleSnapshot& _state) noexcept
   {
     return {};
   }
-  if (!_state.story.isPowered)
+  if (_state.story.power == Power::Dark)
   {
     return "Find out why the outpost is dark";
   }
   if (_state.story.caller == CallerState::Floating)
   {
     return "See what the Raider left behind";
+  }
+  if (_state.story.power == Power::Emergency)
+  {
+    return "Find a breaker for the station";
+  }
+  if (_state.story.power == Power::BreakerAboard)
+  {
+    return "Bring the breaker home";
   }
   if (_state.story.caller == CallerState::Aboard)
   {
@@ -207,9 +243,13 @@ std::string_view StoryPrompt(const BattleSnapshot& _state) noexcept
   {
     return "Hold F: take it";
   }
+  if (_state.story.power == Power::Emergency && DistanceBetween(ship, BREAKER_PLACE) < WORK_REACH_UNITS)
+  {
+    return "Hold F: take the breaker";
+  }
   if (DistanceBetween(ship, DOCK_PLACE) < DOCK_RADIUS_UNITS)
   {
-    return _state.story.isPowered ? "Hold F: go inside" : "Hold F: start the generator";
+    return _state.story.power == Power::Dark ? "Hold F: start the generator" : "Hold F: go inside";
   }
   return {};
 }
@@ -223,7 +263,7 @@ std::string_view StoryCallout(const BattleSnapshot& _state) noexcept
   }
   const Story& story = _state.story;
   const XMFLOAT2& ship = _state.ship.flight.position;
-  if (!story.isPowered)
+  if (story.power == Power::Dark)
   {
     return DistanceBetween(ship, DOCK_PLACE) < NEAR_UNITS ? "Ines: The generator is here. Stop in the ring, and hold F"
                                                           : "Suri: No light, no voice, no answer";
@@ -231,6 +271,11 @@ std::string_view StoryCallout(const BattleSnapshot& _state) noexcept
   if (story.caller == CallerState::Floating)
   {
     return "Suri: It left something behind, and that is still talking";
+  }
+  if (story.power == Power::Emergency)
+  {
+    return DistanceBetween(ship, BREAKER_PLACE) < NEAR_UNITS ? "Ines: There, the breaker. Stop beside it, and hold F"
+                                                             : "Suri: Our own signal, from a ship. It is weak";
   }
   const auto isAlone = [&](const Contact& _contact)
   {

@@ -12,7 +12,7 @@
 namespace Game
 {
 
-/// The story of one commander while they play: the generator, the station, the caller, and what Suri hears. It decides everything that
+/// The story of one commander while they play: the generator and its breaker, the station, the caller, and what Suri hears. It decides everything that
 /// Story remembers.
 class StoryRun
 {

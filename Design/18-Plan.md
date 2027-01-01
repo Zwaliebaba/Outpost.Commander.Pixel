@@ -1,10 +1,10 @@
 # Plan
 
-Status: 31 December 2026. **The order below is proposed,** except where it says decided. This document says what is in the game, what could come next, what is open, and which ideas wait.
+Status: 1 January 2027. **The order below is proposed,** except where it says decided. This document says what is in the game, what could come next, what is open, and which ideas wait.
 
 ## What is in the game
 
-One map, for up to four commanders over a network: a dark station, a wreck with six finds, 72 rocks, and three Raiders in each round.
+One map, for up to four commanders over a network: a dark station, a wreck with its breaker and six finds, 72 rocks, and three Raiders in each round.
 
 | Part | Built | Stefan's verdict |
 |---|---|---|
@@ -12,10 +12,10 @@ One map, for up to four commanders over a network: a dark station, a wreck with 
 | Two ships over a network, with adjustable delay | [17](17-Playing-and-Testing.md#two-ships-over-a-network) | Waits to be played |
 | Levels 1 to 5, six skills, Raiders with levels | [05](05-Levels-and-Skills.md) | Waits to be played |
 | Carry four finds, use three, six finds | [06](06-Finds-and-Fitting.md) | Waits to be played |
-| The first evening at the station | [11](11-Station.md) | Waits to be played |
+| The first evening at the station, with the breaker | [11](11-Station.md) | Waits to be played |
 | Two alphabets, and placeholder sounds | [15](15-Look-and-Interface.md) | The alphabets are decided. Nobody has judged the sounds by ear |
 
-**Decided and not built:** the officer who decides what E does, your own name and portrait, small parts and their locker, levels that belong to a region, traces of other commanders, the quiet patches, aids for difficulty, the frontier, and the story from question 2 on.
+**Decided and not built:** the officer who decides what E does, your own name and portrait, small parts and their locker, levels that belong to a region, traces of other commanders, the quiet patches, aids for difficulty, the frontier, and the story from question 2 on, with the fuel that starts the workshop.
 
 ## What could come next
 
@@ -24,7 +24,7 @@ Every step is one playtest. What to look for is in [17-Playing-and-Testing.md](1
 | Step | What | You play to find out |
 |---|---|---|
 | **1. Play what is there** | Four parts wait for a verdict, and the next steps lean on them | Is it fun beyond a fight? |
-| **2. The Warren** *(question 2 of [part 1](12-Part-1.md#2-who-had-our-card))* | A place that stays, with its own levels, and Raiders that [call each other](04-Raiders-and-Tactics.md#choosing-your-fight) and come back. The supply ship that follows you, Captain Vos and Pim, Halden's card, the first small parts | Do you wait and plan before you press 1? Do you go deeper than you had to? |
+| **2. The Warren** *(question 2 of [part 1](12-Part-1.md#2-who-had-our-card))* | A place that stays, with its own levels, and Raiders that [call each other](04-Raiders-and-Tactics.md#choosing-your-fight) and come back. The supply ship that follows you, Captain Vos and Pim, Halden's card, the first small parts, and the ice for the workshop | Do you wait and plan before you press 1? Do you go deeper than you had to? |
 | **3. More ways** | What levels open, the scanner and salvage skills, the far wreck with three more finds, signals that tell what is there | Do you fit the ship for what you expect? |
 | **4. Together** | Threat by heat, selecting what a friend selected, shield for a friend, short calls, and the lowered veteran ([09](09-Shared-World.md#doing-something-for-each-other)) | Does somebody do something for somebody else? |
 | **5. The workshop** | Two or three kinds of parts, and two recipes that want the same one | Do you save a part instead of using it? |

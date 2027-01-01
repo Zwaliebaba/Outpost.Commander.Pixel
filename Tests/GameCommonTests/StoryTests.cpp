@@ -14,7 +14,7 @@ public:
   {
     Game::Story story;
     Assert::IsTrue(Game::IsPossible(story));
-    story.isPowered = true;
+    story.power = Game::Power::Full;
     story.Learn(Game::Word::MadeBeds);
     story.Ask(Game::Person::Ines, Game::Word::MadeBeds);
     Assert::IsTrue(Game::IsPossible(story));
@@ -32,7 +32,8 @@ public:
       _change(changed);
       return !Game::IsPossible(changed);
     };
-    Assert::IsTrue(isRefused([](Game::Story& _s) { _s.isPowered = false; }));
+    Assert::IsTrue(isRefused([](Game::Story& _s) { _s.power = Game::Power::Dark; }));
+    Assert::IsTrue(isRefused([](Game::Story& _s) { _s.power = Game::Power::Emergency; })); // Nobody has seen the beds without light.
     Assert::IsTrue(isRefused([](Game::Story& _s) { _s.lineCount = Game::LINE_COUNT + 1; }));
     Assert::IsTrue(isRefused([](Game::Story& _s) { _s.lineCount = 0; }));
     Assert::IsTrue(isRefused([](Game::Story& _s) { _s.words = 0xFF; }));

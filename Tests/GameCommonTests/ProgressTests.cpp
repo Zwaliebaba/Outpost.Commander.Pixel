@@ -82,7 +82,7 @@ public:
     belongings.stored.Add(Game::FindKind::Plate);
     belongings.fitted.Add(Game::FindKind::DeepShield);
     Game::Story story;
-    story.isPowered = true;
+    story.power = Game::Power::Full;
     story.Learn(Game::Word::DutyList);
     story.Ask(Game::Person::Marrow, Game::Word::DutyList);
     const std::vector<std::byte> bytes = Game::WriteIntroduction(progress, belongings, story);

@@ -16,7 +16,7 @@ namespace
 {
 
 // A change in anything below needs a new version. Two versions do not understand each other, and say so by staying silent.
-constexpr std::uint8_t VERSION = 12;
+constexpr std::uint8_t VERSION = 13;
 
 enum class MessageKind : std::uint8_t
 {
@@ -133,7 +133,7 @@ BattleCommand ReadCommand(ByteReader& _reader) noexcept
   command.targetIndex = _reader.Read<std::uint8_t>();
   command.pressedAbility = _reader.ReadUpTo(Ability::Jam);
   command.changedFind = _reader.Read<std::uint8_t>();
-  command.story.action = _reader.ReadUpTo(StoryAction::Give);
+  command.story.action = _reader.ReadUpTo(StoryAction::Repair);
   if (command.story.action != StoryAction::None)
   {
     command.story.person = _reader.ReadUpTo(Person::Marrow);
@@ -168,7 +168,7 @@ Progress ReadProgress(ByteReader& _reader) noexcept
 
 void WriteStory(ByteWriter& _writer, const Story& _story)
 {
-  _writer.Write(_story.isPowered);
+  _writer.Write(_story.power);
   _writer.Write(_story.caller);
   _writer.Write(_story.lineCount);
   _writer.Write(_story.words);
@@ -181,7 +181,7 @@ void WriteStory(ByteWriter& _writer, const Story& _story)
 Story ReadStory(ByteReader& _reader) noexcept
 {
   Story story;
-  story.isPowered = _reader.Read<bool>();
+  story.power = _reader.ReadUpTo(Power::Full);
   story.caller = _reader.ReadUpTo(CallerState::WithRenn);
   story.lineCount = _reader.Read<std::uint8_t>();
   story.words = _reader.Read<std::uint8_t>();
