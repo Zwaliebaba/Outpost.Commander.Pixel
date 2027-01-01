@@ -261,10 +261,10 @@ public:
     Assert::IsTrue(countAfter(0.1F) > without);
 
     // Everything that it can say fits into it.
-    const Game::Alphabet small = Game::MeasureAlphabet(textures.images[0], Game::SMALL_GLYPH_FIRST, 2);
+    const Game::Alphabet alphabet = Game::MeasureAlphabet(textures.images[0], Game::SMALL_GLYPH_FIRST, 2);
     constexpr std::int32_t INNER_WIDTH = 130;
     Assert::AreEqual(std::string("255 coils, 1 servo, 255 lenses"), Game::TextOf(Game::Parts{{255, 1, 255}}));
-    Assert::IsTrue(Game::TextWidth(small, Game::TextOf(Game::Parts{{99, 99, 99}})) <= INNER_WIDTH);
+    Assert::IsTrue(Game::TextWidth(alphabet, Game::TextOf(Game::Parts{{99, 99, 99}})) <= INNER_WIDTH);
     Assert::IsTrue(Game::TextOf(Game::Parts{}).empty());
 
     state.piles.push_back({.position = {800.0F, 0.0F}, .parts = {{0, 1, 0}}});
