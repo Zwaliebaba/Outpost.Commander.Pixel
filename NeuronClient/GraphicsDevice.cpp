@@ -2,6 +2,7 @@
 
 #include "GraphicsDevice.h"
 
+#include "Debug.h"
 #include "GraphicsHelpers.h"
 
 using namespace winrt;
@@ -18,6 +19,10 @@ namespace Neuron
     {
       debug->EnableDebugLayer();
     }
+    else
+    {
+      DebugTrace("Graphics: no debug layer. It comes with the Graphics Tools of Windows.\n");
+    }
 #endif
 
     check_hresult(CreateDXGIFactory2(0, IID_PPV_ARGS(m_factory.put())));
@@ -29,6 +34,8 @@ namespace Neuron
     }
     if (FAILED(result))
     {
+      DEBUG_WARNING(_kind == AdapterKind::Hardware, "Graphics: no graphics card for Direct3D 12 (0x{:08X}), so the processor draws.\n",
+                    static_cast<std::uint32_t>(result));
       com_ptr<IDXGIAdapter> warp;
       check_hresult(m_factory->EnumWarpAdapter(IID_PPV_ARGS(warp.put())));
       check_hresult(D3D12CreateDevice(warp.get(), D3D_FEATURE_LEVEL_11_0, IID_PPV_ARGS(m_device.put())));

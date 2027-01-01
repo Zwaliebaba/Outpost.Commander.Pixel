@@ -2,6 +2,7 @@
 
 #include "SpriteRenderer.h"
 
+#include "Debug.h"
 #include "GraphicsHelpers.h"
 #include "SceneTarget.h"
 
@@ -154,10 +155,7 @@ namespace Neuron
 
   void SpriteRenderer::UploadTextures(GraphicsDevice& _graphics, std::span<const Image> _textures, const Image& _palette)
   {
-    if (_textures.size() > MAX_TEXTURES)
-    {
-      throw std::runtime_error("There are more textures than the sprite shader has room for.");
-    }
+    ASSERT_TEXT(_textures.size() <= MAX_TEXTURES, "The sprite shader has no room for {} textures.", _textures.size());
     ID3D12Device* device = _graphics.Device();
     D3D12_DESCRIPTOR_HEAP_DESC heapDesc{};
     heapDesc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV;
@@ -197,6 +195,7 @@ namespace Neuron
   void SpriteRenderer::Draw(ID3D12GraphicsCommandList* _commands, std::uint32_t _frameSlot, std::span<const Sprite> _sprites,
                             std::span<const Light> _lights)
   {
+    DEBUG_WARNING(_sprites.size() > MAX_SPRITES, "Graphics: {} sprites, and only {} are drawn.\n", _sprites.size(), MAX_SPRITES);
     const std::span<const Sprite> drawn = _sprites.first(std::min<std::size_t>(_sprites.size(), MAX_SPRITES));
     if (drawn.empty())
     {

@@ -2,6 +2,7 @@
 
 #include "StoryRecord.h"
 
+#include "Debug.h"
 #include "Json.h"
 
 #include <format>
@@ -93,8 +94,9 @@ namespace Game
       }
       return IsPossible(story) ? std::optional{story} : std::nullopt;
     }
-    catch (const std::runtime_error&)
+    catch (const std::runtime_error& error)
     {
+      Neuron::DebugTrace("story.json cannot be read: {}\n", error.what());
       return std::nullopt; // A person may have changed it, or the disk was full.
     }
   }

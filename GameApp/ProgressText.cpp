@@ -2,6 +2,7 @@
 
 #include "ProgressText.h"
 
+#include "Debug.h"
 #include "Json.h"
 #include "PartsTexts.h"
 #include "SalvageTexts.h"
@@ -172,8 +173,9 @@ namespace Game
       }
       return IsPossible(progress) && IsPossible(record.belongings) ? std::optional{record} : std::nullopt;
     }
-    catch (const std::runtime_error&)
+    catch (const std::runtime_error& error)
     {
+      Neuron::DebugTrace("commander.json cannot be read: {}\n", error.what());
       return std::nullopt; // A person may have changed it, or the disk was full.
     }
   }

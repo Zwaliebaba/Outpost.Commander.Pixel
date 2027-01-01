@@ -129,6 +129,7 @@
     <ClCompile Include="pch.cpp">
       <PrecompiledHeader>Create</PrecompiledHeader>
     </ClCompile>
+    <ClCompile Include="Debug.cpp" />
     <ClCompile Include="RandomSequence.cpp" />
     <ClCompile Include="LocalLink.cpp" />
     <ClCompile Include="DelayedLink.cpp" />
