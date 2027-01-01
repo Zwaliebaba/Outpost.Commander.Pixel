@@ -154,6 +154,7 @@
     <ClInclude Include="CommanderFile.h" />
     <ClInclude Include="StoryFile.h" />
     <ClInclude Include="MapFile.h" />
+    <ClInclude Include="ServerProcess.h" />
     <ClInclude Include="Session.h" />
   </ItemGroup>
   <ItemGroup>
@@ -166,6 +167,7 @@
     <ClCompile Include="CommanderFile.cpp" />
     <ClCompile Include="StoryFile.cpp" />
     <ClCompile Include="MapFile.cpp" />
+    <ClCompile Include="ServerProcess.cpp" />
     <ClCompile Include="Session.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -413,6 +415,12 @@
     <ProjectReference Include="..\NeuronServer\NeuronServer.vcxproj">
       <Project>{f87d6328-5ee7-2ac0-8f2c-a782976e4bad}</Project>
     </ProjectReference>
+    <!-- Built first, but not linked: the game starts it as a program (Build/PackageServer.targets). -->
+    <ProjectReference Include="..\OutpostServer\OutpostServer.vcxproj">
+      <Project>{c5b098ff-4901-c78b-15be-3a08bad00459}</Project>
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+      <LinkLibraryDependencies>false</LinkLibraryDependencies>
+    </ProjectReference>
   </ItemGroup>
   <PropertyGroup Condition="'$(DisableHasPackageAndPublishMenuAddedByProject)'!='true' and '$(EnableMsixTooling)'=='true'">
     <HasPackageAndPublishMenu>true</HasPackageAndPublishMenu>
@@ -420,6 +428,7 @@
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
     <Import Project="..\Build\PackageMsQuic.targets" />
+    <Import Project="..\Build\PackageServer.targets" />
     <Import Project="..\packages\Microsoft.Windows.CppWinRT.3.1.261203.4\build\native\Microsoft.Windows.CppWinRT.targets" Condition="Exists('..\packages\Microsoft.Windows.CppWinRT.3.1.261203.4\build\native\Microsoft.Windows.CppWinRT.targets')" />
     <Import Project="..\packages\Microsoft.Windows.SDK.BuildTools.10.0.28000.3231\build\Microsoft.Windows.SDK.BuildTools.targets" Condition="Exists('..\packages\Microsoft.Windows.SDK.BuildTools.10.0.28000.3231\build\Microsoft.Windows.SDK.BuildTools.targets')" />
     <Import Project="..\packages\Microsoft.Windows.SDK.BuildTools.MSIX.1.7.261119100\build\Microsoft.Windows.SDK.BuildTools.MSIX.targets" Condition="Exists('..\packages\Microsoft.Windows.SDK.BuildTools.MSIX.1.7.261119100\build\Microsoft.Windows.SDK.BuildTools.MSIX.targets')" />

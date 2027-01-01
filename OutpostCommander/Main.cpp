@@ -224,15 +224,11 @@ namespace
   {
     if (_window.WasKeyPressed(VK_F1))
     {
-      _session.PlayAlone(Scenario::Salvage);
+      _session.PlayAtHome();
     }
     if (_window.WasKeyPressed(VK_F10))
     {
-      _session.PlayAlone(Scenario::FightOnly); // To test the fight without the way to it.
-    }
-    if (_window.WasKeyPressed(VK_F2))
-    {
-      _session.BeServer();
+      _session.PlayFightOnly(); // To test the fight without the way to it.
     }
     if (_window.WasKeyPressed(VK_F5))
     {
@@ -383,7 +379,7 @@ namespace
     }
     MapFile mapFile;
     ExploredRegion explored = mapFile.Loaded();
-    Session session(commanderFile.Loaded(), storyFile.Loaded());
+    Session session(ModuleDirectory(_instance) / L"OutpostServer.exe", commanderFile.Loaded(), storyFile.Loaded());
     BattleView view(textures);
     StationView station(textures);
     MapView map(textures);
@@ -562,6 +558,10 @@ namespace
       }
       mapFile.Keep(explored, frameSeconds);
       std::ranges::move(session.Notes(), std::back_inserter(notes));
+      for (const std::string& news : session.TakeNews())
+      {
+        log.Note("SERVER   " + news);
+      }
       log.Step(snapshot, {.pressed = pressedKeys,
                           .held = HeldKeys(window),
                           .targetIndex = selection.ContactIndex(),

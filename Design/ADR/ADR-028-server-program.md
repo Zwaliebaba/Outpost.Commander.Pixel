@@ -18,9 +18,9 @@ The server was a part of the game. It ticked in the picture loop of whoever pres
 
 ## Consequences
 
-- **The game still has a server inside,** for playing alone and for F2. Stefan has decided that everybody plays on a server, also alone. That can only happen when the server remembers commanders, so until then both exist, with the same code.
+- **The game starts this program for itself** ([ADR-030](ADR-030-own-server.md)). It still has a server inside, with the same code, for when that fails.
 - **The server remembers nothing.** Who joins still says how far they have come ([ADR-016](ADR-016-levels-and-skills.md)).
-- It is not in the MSIX package of the game. It needs `msquic.dll` beside it.
+- It is in the MSIX package of the game. It needs `msquic.dll` beside it.
 - Everything runs on one thread, apart from MsQuic's own. Whether that is enough is measured below.
 - The simulated players run in the same program and take their part of the processor, so what is measured is the worse case.
 

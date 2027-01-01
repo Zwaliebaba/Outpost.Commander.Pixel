@@ -39,4 +39,4 @@ Many players will share one universe ([09-Shared-Universe.md](../09-Shared-Unive
 - **Shots do not look back in time.** The server does not work out what a commander saw when they fired. Because everything is drawn at the moment the server will hear the command, aiming still works, but a Raider that turns in that short time is not where it was drawn.
 - **More than one region.** A ship can leave the region ([ADR-020](ADR-020-sectors.md)), but there is no other one to arrive in, and no other server.
 - **Who may see a friend.** Friends are always shown, wherever they are. In a region with many commanders that is too much to send.
-- **Who the server is.** With F2 it still lives inside a copy of the game, and when that copy closes, the fight is over for everyone. `OutpostServer.exe` ([ADR-028](ADR-028-server-program.md)) goes on.
+- **Who the server is.** It is a program on the computer of one of the players, and it stops with their game unless it was started by hand ([ADR-030](ADR-030-own-server.md)).

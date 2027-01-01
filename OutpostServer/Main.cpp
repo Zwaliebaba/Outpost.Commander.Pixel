@@ -2,9 +2,12 @@
 
 #include "QuicLink.h"
 #include "RegionHost.h"
+#include "ServerProgram.h"
 #include "Swarm.h"
 #include "TickMeter.h"
 #include "TickTimer.h"
+
+#include <winrt/base.h>
 
 #include <charconv>
 
@@ -22,15 +25,48 @@ namespace
     return TRUE;
   }
 
+  /// The game that started this server holds the other end of the input. When that game is gone, however it ended, so is the input.
+  void StopWithTheGame() noexcept
+  {
+    std::array<char, 64> ignored{};
+    DWORD readBytes = 0;
+    while (ReadFile(GetStdHandle(STD_INPUT_HANDLE), ignored.data(), static_cast<DWORD>(ignored.size()), &readBytes, nullptr) != FALSE &&
+           readBytes > 0)
+    {
+    }
+    g_isStopping = true;
+  }
+
+  /// Of two servers on one port only one can work. Kept as long as the program runs.
+  class OnlyOne
+  {
+  public:
+    explicit OnlyOne(std::uint16_t _port)
+      : m_mutex(CreateMutexW(nullptr, FALSE, std::format(L"Local\\OutpostServer-{}", _port).c_str())),
+        m_isFirst(GetLastError() != ERROR_ALREADY_EXISTS)
+    {
+    }
+    [[nodiscard]] bool IsFirst() const noexcept
+    {
+      return m_isFirst;
+    }
+
+  private:
+    winrt::handle m_mutex;
+    bool m_isFirst;
+  };
+
   struct Options
   {
+    bool isForGame = false; // A game started it for itself.
     std::uint16_t port = SERVER_PORT;
     std::uint32_t playerCount = 0; // Simulated. Zero for a real server.
     std::uint32_t seconds = 0;     // Until it stops by itself. Zero is never.
   };
 
   constexpr std::string_view USAGE =
-    "OutpostServer [--port <number>] [--measure <simulated players> <seconds>]\n"
+    "OutpostServer [--for-game] [--port <number>] [--measure <simulated players> <seconds>]\n"
+    "  --for-game Stops when the standard input ends. The game starts its own server with it.\n"
     "  --port     The UDP port to listen on, 27437 when it is left out.\n"
     "  --measure  Lets simulated players connect over the network of this computer, and tells how it went.\n";
 
@@ -52,7 +88,12 @@ namespace
     Options options;
     for (std::size_t i = 0; i < _words.size();)
     {
-      if (_words[i] == "--port" && i + 1 < _words.size())
+      if (_words[i] == FOR_GAME_OPTION)
+      {
+        options.isForGame = true;
+        ++i;
+      }
+      else if (_words[i] == "--port" && i + 1 < _words.size())
       {
         const std::optional<std::uint32_t> port = NumberIn(_words[i + 1], HIGHEST_PORT);
         if (!port.has_value())
@@ -138,7 +179,13 @@ namespace
   {
     RegionHost host;
     QuicListener listener(_options.port);
-    Say(std::format("Outpost:Commander server. Listening on UDP port {}. Press Ctrl+C to stop.", _options.port));
+    Say(std::format("Outpost:Commander server. Listening on UDP port {}.{}", _options.port,
+                    _options.isForGame ? " It stops together with the game." : " Press Ctrl+C to stop."));
+    if (_options.isForGame)
+    {
+      std::thread(&StopWithTheGame).detach(); // It waits in Windows, and the end of the program ends it.
+      Say(SERVER_READY);
+    }
     Say(Describe(Serve(host, listener, 0)));
   }
 
@@ -197,6 +244,12 @@ int main(int _count, char** _words)
       return 2;
     }
     SetConsoleCtrlHandler(&StopOnSignal, TRUE);
+    const OnlyOne onlyOne(options->port);
+    if (!onlyOne.IsFirst())
+    {
+      Say("This computer has a server on that port already.");
+      return SERVER_RUNS_ALREADY;
+    }
     if (options->playerCount > 0)
     {
       return Measure(*options) ? 0 : 1;

@@ -150,7 +150,7 @@ jobs:
         if: steps.solution.outputs.path != ''
         shell: pwsh
         run: |
-          $needed = @('OutpostCommander.exe', 'msquic.dll') + @(Get-ChildItem OutpostCommander/Assets/Textures -Filter *.dds | ForEach-Object { "Assets/Textures/$($_.Name)" })
+          $needed = @('OutpostCommander.exe', 'OutpostServer.exe', 'msquic.dll') + @(Get-ChildItem OutpostCommander/Assets/Textures -Filter *.dds | ForEach-Object { "Assets/Textures/$($_.Name)" })
           $needed += @('Assets/Audio.json') + @(Get-ChildItem OutpostCommander/Assets/Audio -Filter *.wav | ForEach-Object { "Assets/Audio/$($_.Name)" })
           $needed += @(Get-ChildItem OutpostCommander/Assets/Texts -Filter *.json | ForEach-Object { "Assets/Texts/$($_.Name)" })
           Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -207,6 +207,15 @@ jobs:
         run: |
           & "x64\$env:CONFIGURATION\OutpostServer.exe" --measure 100 30
           if ($LASTEXITCODE -ne 0) { throw "The server did not carry its simulated players." }
+
+      # The real game with its real window, on a processor that draws (ADR-030). It looks at the processes and at the log of the game.
+      - name: Let the game start and stop its own server
+        if: steps.solution.outputs.path != ''
+        shell: pwsh
+        run: |
+          $game = @(Get-ChildItem "x64\$env:CONFIGURATION" -Recurse -Filter OutpostCommander.exe | Where-Object { Test-Path (Join-Path $_.DirectoryName 'OutpostServer.exe') })
+          if ($game.Count -eq 0) { throw 'No game with a server beside it.' }
+          .\Build\CheckOwnServer.ps1 -Game $game[0].FullName
 
       - name: Upload the build log
         if: always()

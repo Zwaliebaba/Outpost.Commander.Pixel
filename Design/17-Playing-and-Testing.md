@@ -51,10 +51,9 @@ What there is to play now:
 
 | Key | What it does |
 |---|---|
-| F1 | Play alone, from the start of a round. Level, story and what is at home or on the ship are kept |
-| F2 | Be the server, and play yourself |
-| F3 | In flight: join a server. Type its address and press Enter. 127.0.0.1 is this computer |
-| F4 twice, within 3 seconds | Everything from the start, alone, as a new player: level, skills, finds, parts and story. The delay and the loss of F5 to F7 stay |
+| F1 | Play on your own server, from the start of a round. Level, story and what is at home or on the ship are kept |
+| F3 | In flight: join a server. Type its address and press Enter. 127.0.0.1 is this computer, and the same as F1 |
+| F4 twice, within 3 seconds | Everything from the start, on your own server, as a new player: level, skills, finds, parts and story. The delay and the loss of F5 to F7 stay |
 | F5, F6 | 50 ms less or more delay, up to 500. Also works alone |
 | F7 | Loses 0, 5 or 10 of every 100 messages. What must arrive comes later instead |
 | F8 | Prediction off and on, to feel what it does |
@@ -87,10 +86,11 @@ It holds every key, what was selected, whether the attack was on, each shot and 
 
 Up to four copies of the game fly around the same rocks and fight the same Raiders. The server listens on UDP port 27437, and all copies must be the same build. How it works is in [ADR-007](ADR/ADR-007-two-ships-over-a-network.md).
 
-**Two ways to have a server:**
+**The game starts its own server** and stops it again ([ADR-030](ADR/ADR-030-own-server.md)). Friends join it with F3 and the address of your computer. A second copy of the game on the same computer joins it by itself. When you close the game, it is over for them as well. Windows can ask once whether others may reach the server. Saying no only keeps friends out.
 
-- **F2** makes your copy of the game the server. When you close it, the fight is over for everybody.
-- **`OutpostServer.exe`** is a server without a window ([ADR-028](ADR/ADR-028-server-program.md)). Visual Studio builds it beside the game, in a folder of its own. Start the Release build with a double click, and let every copy of the game join with F3, also the one on the same computer, with 127.0.0.1. It says how many commanders are there, and Ctrl+C stops it. When the last one leaves, the region begins anew. It remembers nobody: how far you are still comes from your own files. When it is full, or another version of the game, the corner says so.
+**To let a server go on without you,** start `OutpostServer.exe` with a double click before the game ([ADR-028](ADR/ADR-028-server-program.md)). Take the Release build. The game then plays on that one and does not stop it. It says how many commanders are there, and Ctrl+C stops it.
+
+When the last commander leaves, the region begins anew. A server remembers nobody: how far you are still comes from your own files. When it is full, or another version of the game, the corner says so.
 
 The upper right corner shows how long an answer takes. Other commanders are blue. Shots pass through friends, and whoever loses their ship jumps home in the pod while the others fight on.
 

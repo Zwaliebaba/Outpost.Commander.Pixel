@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!--
+    The game starts OutpostServer.exe from its own folder (ADR-030), so it is copied there, and into the MSIX package. The project
+    reference in OutpostCommander.vcxproj builds it first. There is no Condition on purpose: a missing server has to stop the build.
+
+    Like PackageMsQuic.targets, this is a file of its own because the path differs per platform.
+  -->
+  <ItemGroup>
+    <Content Include="$(MSBuildThisFileDirectory)..\$(Platform)\$(Configuration)\OutpostServer.exe">
+      <Link>OutpostServer.exe</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+</Project>

@@ -328,10 +328,16 @@
     <ClInclude Include="LogFile.h">
       <Filter>App</Filter>
     </ClInclude>
+    <ClInclude Include="ServerProcess.h">
+      <Filter>App</Filter>
+    </ClInclude>
     <ClInclude Include="Session.h">
       <Filter>App</Filter>
     </ClInclude>
     <ClCompile Include="LogFile.cpp">
+      <Filter>App</Filter>
+    </ClCompile>
+    <ClCompile Include="ServerProcess.cpp">
       <Filter>App</Filter>
     </ClCompile>
     <ClCompile Include="Session.cpp">

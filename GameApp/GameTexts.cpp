@@ -346,7 +346,7 @@ namespace Game
       "note.leave",
       "note.log",
       "note.noLog",
-      "note.server",
+      "note.inside",
       "note.otherServer",
       "note.connecting",
       "note.noConnection",

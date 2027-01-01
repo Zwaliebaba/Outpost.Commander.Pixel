@@ -385,7 +385,7 @@ namespace Game
     NoteLeave,
     NoteLog,
     NoteNoLog,
-    NoteServer,
+    NoteInside,
     NoteOtherServer,
     NoteConnecting,
     NoteNoConnection,

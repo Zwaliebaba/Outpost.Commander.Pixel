@@ -155,6 +155,7 @@
     <ClInclude Include="Sector.h" />
     <ClInclude Include="BattleMessages.h" />
     <ClInclude Include="BattleWire.h" />
+    <ClInclude Include="ServerProgram.h" />
     <ClInclude Include="Prediction.h" />
     <ClInclude Include="CombatShip.h" />
     <ClInclude Include="Progress.h" />

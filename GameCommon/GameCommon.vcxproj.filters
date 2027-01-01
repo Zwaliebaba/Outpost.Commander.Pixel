@@ -56,6 +56,9 @@
     <ClInclude Include="BattleWire.h">
       <Filter>Messages</Filter>
     </ClInclude>
+    <ClInclude Include="ServerProgram.h">
+      <Filter>Messages</Filter>
+    </ClInclude>
     <ClCompile Include="BattleWire.cpp">
       <Filter>Messages</Filter>
     </ClCompile>
