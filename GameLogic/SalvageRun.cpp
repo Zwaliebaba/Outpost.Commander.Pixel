@@ -4,15 +4,10 @@
 
 #include "Obstacles.h"
 
+using namespace DirectX;
+
 namespace Game
 {
-
-using DirectX::XMFLOAT2;
-using DirectX::XMLoadFloat2;
-using DirectX::XMVECTOR;
-using DirectX::XMVector2Length;
-using DirectX::XMVectorGetX;
-using DirectX::XMVectorSubtract;
 
 namespace
 {
@@ -179,7 +174,7 @@ void SalvageRun::LoseShip(const XMFLOAT2& _place) noexcept
   {
     if (m_finds[i].state == FindState::Carried || m_finds[i].state == FindState::Fitted)
     {
-      const float angle = DirectX::XM_2PI * static_cast<float>(i) / static_cast<float>(FIND_COUNT);
+      const float angle = XM_2PI * static_cast<float>(i) / static_cast<float>(FIND_COUNT);
       m_finds[i] = {.state = FindState::Floating,
                     .position = {_place.x + std::cos(angle) * ASIDE_UNITS, _place.y + std::sin(angle) * ASIDE_UNITS}};
     }

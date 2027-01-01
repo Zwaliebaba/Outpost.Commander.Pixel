@@ -2,26 +2,10 @@
 
 #include "Obstacles.h"
 
+using namespace DirectX;
+
 namespace Game
 {
-
-using DirectX::FXMVECTOR;
-using DirectX::XMFLOAT2;
-using DirectX::XMLoadFloat2;
-using DirectX::XMScalarModAngle;
-using DirectX::XMStoreFloat2;
-using DirectX::XMVECTOR;
-using DirectX::XMVector2Dot;
-using DirectX::XMVector2Length;
-using DirectX::XMVector2LengthSq;
-using DirectX::XMVector2Normalize;
-using DirectX::XMVector2Orthogonal;
-using DirectX::XMVectorAdd;
-using DirectX::XMVectorGetX;
-using DirectX::XMVectorMultiplyAdd;
-using DirectX::XMVectorReplicate;
-using DirectX::XMVectorScale;
-using DirectX::XMVectorSubtract;
 
 const Rock* XM_CALLCONV FindRockBetween(FXMVECTOR _from, FXMVECTOR _to, std::span<const Rock> _rocks) noexcept
 {

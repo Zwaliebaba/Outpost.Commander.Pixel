@@ -80,7 +80,9 @@ clang-tidy can require an *absent* prefix but cannot see a *present* suffix, so 
 
 **R9 — One namespace per layer, and the engine does not know the game.** Reusable engine code gets its own namespace; game code gets another. The split is a rule rather than a filing preference: if an engine type has to know a game concept by name in order to do its job, it is in the wrong layer. Test suites use `namespace <Project>Tests`.
 
-**R10 — No `using namespace` at file scope in a header.** It leaks into every translation unit that includes it, and the failure it causes appears somewhere else. In a `.cpp` it is allowed for the unit-test framework and nothing else; otherwise qualify the name or write a local alias.
+**R10 — A `.cpp` that names a namespace more than four times opens it; a header never opens one.** Count every `Neuron::`, `Game::`, `DirectX::` or `Microsoft::WRL::` in the file, `using DirectX::XMVECTOR;` lines included. Above four, write `using namespace DirectX;` at file scope, directly below the includes, and drop the prefixes and the single `using` lines. Up to four, qualify the name. When two opened namespaces share a name, or a function of the file hides one, that name keeps its prefix. The unit-test framework is always opened. **`std::` is always written out**: it holds hundreds of short lower-case names, such as `size`, `distance` and `byte`, and `std::byte` clashes with the `byte` of the Windows SDK.
+
+In a header, `using namespace` at file scope leaks into every translation unit that includes it, and the failure it causes appears somewhere else. Qualify the name there, however often it occurs.
 
 **R11 — One spelling per family, and it is the SDK's.** `color`, `initialize`, `serialize`, `normalize`, `quantize`, `synchronize`, `behavior`, `neighbor`, `center`, `gray`, `canceled`. Neither spelling is wrong English; the defect is a tree where a reader has to know which half they are in and a grep for one finds half the uses. `D3D12_CLEAR_VALUE::Color` settles which half wins. Prose is not checked — a design document may spell `flavour` and `harbour`; an identifier spells `flavor` and `harbor`.
 
@@ -139,8 +141,8 @@ private:
 | Rule | Enforced by |
 |---|---|
 | The naming table, R1, R3, R5, R8 | [`.clang-tidy`](.clang-tidy), gated in CI over the whole tree |
-| R2 affixes, R7 file names and project registration, R11 spellings, §2 flat directories, shader names and functional filters | `Build/CheckProjectFiles.py`, gated in CI |
-| R4, R6, R9, R10 | Review. Check your own diff against the table before handing it back. |
+| R2 affixes, R7 file names and project registration, the count in R10, R11 spellings, §2 flat directories, shader names and functional filters | `Build/CheckProjectFiles.py`, gated in CI |
+| R4, R6, R9, R10 in headers | Review. Check your own diff against the table before handing it back. |
 
 Both checkers exist and run in CI (§6). A new project adds its name to `HeaderFilterRegex` in `.clang-tidy`; the project checker fails when it is missing.
 
@@ -186,7 +188,7 @@ The game will become a client and a server. Today both live in one executable; t
 
 **There are two platforms, x64 and ARM64** ([ADR-019](Design/ADR/ADR-019-arm64.md)). No Win32/x86 configuration in any project or solution; do not add one, and do not write code that only works at 32 bits. **CI builds and tests x64 only.** ARM64 is built and tested by the owner on a laptop, so code for one processor only — an `_mm_` intrinsic, `_umul128`, a `#ifdef _M_X64` — breaks a build that no check here sees. Use DirectXMath and standard C++ instead. The two platforms agree on every setting except the instruction set (R16), and the project checker compares them.
 
-**The compiler settings are the settings.** Toolset `v145` (Visual Studio 2026), `/std:c++latest`, `/permissive-`, `/W4` with **warnings as errors**, `/fp:precise`, `/arch:AVX2` on x64 and `/arch:armv8.0` on ARM64 (R16). There is no CMake. If a build error tempts you to change the toolset, lower the language standard, turn off `/permissive-` or silence a warning — **stop and report instead.**
+**The compiler settings are the settings.** Toolset `v145` (Visual Studio 2026), `/std:c++latest`, `/permissive-`, `/W4` with **warnings as errors**, `/fp:precise`, `/arch:AVX2` on x64 and `/arch:armv8.7` on ARM64 (R16). There is no CMake. If a build error tempts you to change the toolset, lower the language standard, turn off `/permissive-` or silence a warning — **stop and report instead.**
 
 **Debug and Release are aligned by rule, not by luck.** Every setting that is not *about* optimisation reads identically in both configurations: language standard, conformance, warning level, include directories, precompiled header, floating-point model, instruction set. The two differ in exactly four things — `Optimization`, `_DEBUG` vs `NDEBUG`, `FunctionLevelLinking`/`IntrinsicFunctions`, and the linker's folding and LTCG switches. (MSBuild spells those four through a few more properties — `UseDebugLibraries`, `RuntimeLibrary` as the debug or release CRT, `LinkIncremental`, `WholeProgramOptimization`, `EnableCOMDATFolding`, `OptimizeReferences` — and that list is the whole of what may differ.)
 
@@ -218,7 +220,7 @@ msbuild <Solution>.slnx /p:Configuration=Debug /p:Platform=ARM64 /m /v:minimal /
 
 ```powershell
 python Build\CheckFormat.py           # clang-format, whole tree. --fix rewrites the offenders
-python Build\CheckProjectFiles.py     # build shape, project registration, R2/R7/R11
+python Build\CheckProjectFiles.py     # build shape, project registration, R2/R7/R10/R11
 python Build\RunClangTidy.py          # needs a Developer PowerShell (INCLUDE must be set)
 ```
 
@@ -247,7 +249,7 @@ python Build\RunClangTidy.py          # needs a Developer PowerShell (INCLUDE mu
 
 How the renderer gets there — passes, render targets, scaling and filtering, what happens on a display that is not a whole multiple, window style — is in [ADR-002](Design/ADR/ADR-002-rendering-and-scaling.md). Text comes in two alphabets, a large and a small one ([ADR-010](Design/ADR/ADR-010-two-alphabets.md)). **Textures are DDS files**, uncompressed, one per object; an object holds material, light and normal, and the shader picks the color from the palette ([ADR-008](Design/ADR/ADR-008-surface-sprites.md)).
 
-**R13 — Math is DirectXMath, used directly.** No vector, matrix or angle types of our own, and no wrapper around `XMVECTOR`: not a class, not an alias, not overloaded operators. Store `XMFLOAT2`, `XMFLOAT3`, `XMINT2` and the like in structures and members; load into `XMVECTOR` to compute, and store the result. A function that takes vectors uses `XM_CALLCONV` with `FXMVECTOR` parameters. Free functions that compute something about the game, such as the isometric view, are fine. In a `.cpp`, name what you use with `using DirectX::XMVECTOR;` rather than opening the whole namespace (R10).
+**R13 — Math is DirectXMath, used directly.** No vector, matrix or angle types of our own, and no wrapper around `XMVECTOR`: not a class, not an alias, not overloaded operators. Store `XMFLOAT2`, `XMFLOAT3`, `XMINT2` and the like in structures and members; load into `XMVECTOR` to compute, and store the result. A function that takes vectors uses `XM_CALLCONV` with `FXMVECTOR` parameters. Free functions that compute something about the game, such as the isometric view, are fine. A `.cpp` that uses it more than four times opens it with `using namespace DirectX;` (R10).
 
 **R14 — Nothing from third parties.** The Windows SDK, the MSVC standard library, and NuGet packages published by Microsoft ([ADR-005](Design/ADR/ADR-005-msix-and-microsoft-packages.md), [ADR-006](Design/ADR/ADR-006-msquic-and-pix.md)). If you believe something is unavoidable, propose it in your report with what it buys and what it costs — do not add it. This is a closed list, not a high bar.
 
@@ -257,9 +259,9 @@ For Direct3D that list means what the Windows SDK installs: `d3d12.h`, `dxgi1_6.
 
 **R15 — Memory is plain C++.** `new`/`delete` where it must be, RAII everywhere, standard containers by default. No pool, slab or free-list allocator without a decision recorded in `Design/ADR/`.
 
-**R16 — The floating-point model and instruction set are stated, not inherited.** Every project compiles `/fp:precise`, and **`/arch:AVX2`** on x64 or **`/arch:armv8.0`** on ARM64, stated explicitly in the project file rather than inherited from an MSVC default — a default is not a decision, and the symptom of losing one is two builds of the same code disagreeing about the same sum with no line to blame. Both settings are identical in Debug and Release.
+**R16 — The floating-point model and instruction set are stated, not inherited.** Every project compiles `/fp:precise`, and **`/arch:AVX2`** on x64 or **`/arch:armv8.7`** on ARM64, stated explicitly in the project file rather than inherited from an MSVC default — a default is not a decision, and the symptom of losing one is two builds of the same code disagreeing about the same sum with no line to blame. Both settings are identical in Debug and Release.
 
-**What `/arch:AVX2` costs is named rather than waved at.** It sets an AVX2 floor — Intel Haswell (2013) and AMD Excavator (2015); an older CPU meets an illegal instruction, not a message. And it lets MSVC contract `a*b+c` into an FMA even under `/fp:precise`, which changes float results, and may contract differently at different optimisation levels. Float code that must produce bit-identical results across builds cannot rely on it.
+**What `/arch:AVX2` costs is named rather than waved at.** It sets an AVX2 floor — Intel Haswell (2013) and AMD Excavator (2015); an older CPU meets an illegal instruction, not a message. `/arch:armv8.7` does the same on ARM64, where the floor is the Snapdragon X; older ARM64 laptops cannot run that build. And it lets MSVC contract `a*b+c` into an FMA even under `/fp:precise`, which changes float results, and may contract differently at different optimisation levels. Float code that must produce bit-identical results across builds cannot rely on it.
 
 **x64 and ARM64 do not round alike.** DirectXMath uses other instructions on each, so the same fight can end differently on the two. Nothing may depend on both computing the same bits: the server decides and the client is corrected.
 

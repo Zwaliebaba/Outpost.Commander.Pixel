@@ -3,14 +3,13 @@
 #include "Abilities.h"
 
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
+using namespace Game;
 
 namespace GameCommonTests
 {
 
 namespace
 {
-
-using Game::Ability;
 
 /// A ship with its action bar, and with a target in front of its nose.
 class Bar
@@ -19,14 +18,14 @@ public:
   /// Plays one tick, in which a key may be pressed.
   void Step(Ability _pressed = Ability::None)
   {
-    Game::BattleCommand command;
+    BattleCommand command;
     command.fire = isAttacking;
     command.pressedAbility = _pressed;
-    m_isJamming = Game::StepShipAbilities(ship, command, target, fired);
+    m_isJamming = StepShipAbilities(ship, command, target, fired);
   }
   void Wait(float _seconds)
   {
-    const auto tickCount = static_cast<std::uint32_t>(std::ceil(_seconds * static_cast<float>(Game::TICKS_PER_SECOND)));
+    const auto tickCount = static_cast<std::uint32_t>(std::ceil(_seconds * static_cast<float>(TICKS_PER_SECOND)));
     for (std::uint32_t i = 0; i < tickCount; ++i)
     {
       Step();
@@ -37,10 +36,10 @@ public:
     return m_isJamming;
   }
 
-  Game::CombatShip ship;
+  CombatShip ship;
   bool isAttacking = false;
-  std::optional<Game::AimTarget> target = Game::AimTarget{.position = {150.0F, 0.0F}};
-  std::vector<Game::FiredShot> fired;
+  std::optional<AimTarget> target = AimTarget{.position = {150.0F, 0.0F}};
+  std::vector<FiredShot> fired;
 
 private:
   bool m_isJamming = false;
@@ -63,7 +62,7 @@ public:
       bar.Wait(3.0F);
       Assert::IsTrue(bar.fired.size() > before);
     }
-    Assert::IsTrue(bar.ship.abilities.aimPoints == Game::MAX_AIM_POINTS && bar.ship.heat > 50.0F);
+    Assert::IsTrue(bar.ship.abilities.aimPoints == MAX_AIM_POINTS && bar.ship.heat > 50.0F);
     bar.target = {.position = {0.0F, 100.0F}}; // Beside the nose.
     const std::size_t before = bar.fired.size();
     bar.Wait(3.0F);
@@ -90,25 +89,25 @@ public:
     bar.Step(Ability::Burner);
     bar.Step(Ability::Lance);
     bar.Wait(0.5F);
-    Assert::IsTrue(bar.fired.size() == 1 && bar.fired[0].shot.kind == Game::ShotKind::Burner);
+    Assert::IsTrue(bar.fired.size() == 1 && bar.fired[0].shot.kind == ShotKind::Burner);
     bar.Step(Ability::Jam); // Does not wait.
     Assert::IsTrue(bar.IsJamming());
     Assert::IsTrue(bar.ship.abilities.jamSeconds > 9.0F);
     bar.Step(Ability::Jam);
     Assert::IsFalse(bar.IsJamming());
     bar.Wait(0.6F);
-    Assert::IsTrue(bar.fired.size() == 2 && bar.fired[1].shot.kind == Game::ShotKind::Cannon);
+    Assert::IsTrue(bar.fired.size() == 2 && bar.fired[1].shot.kind == ShotKind::Cannon);
   }
 
   TEST_METHOD(APressThatComesALittleEarlyIsRemembered)
   {
     Bar bar;
     bar.Step(Ability::Burner);
-    bar.Wait(Game::SHARED_COOLDOWN_SECONDS - 0.2F);
+    bar.Wait(SHARED_COOLDOWN_SECONDS - 0.2F);
     bar.Step(Ability::Lance);
     Assert::IsTrue(bar.fired.size() == 1);
     bar.Wait(0.3F);
-    Assert::IsTrue(bar.fired.size() == 2 && bar.fired[1].shot.kind == Game::ShotKind::Lance);
+    Assert::IsTrue(bar.fired.size() == 2 && bar.fired[1].shot.kind == ShotKind::Lance);
     bar.Step(Ability::Lance); // Much too early.
     bar.Wait(2.0F);
     Assert::IsTrue(bar.fired.size() == 2);
@@ -130,12 +129,10 @@ public:
   TEST_METHOD(TheBarSaysWhyItCannotReach)
   {
     Bar bar;
-    Assert::IsTrue(Game::FindTargetProblem(bar.ship, Game::Ability::Lance, bar.target) == Game::TargetProblem::None);
-    Assert::IsTrue(Game::FindTargetProblem(bar.ship, Game::Ability::Lance, std::nullopt) == Game::TargetProblem::NoTarget);
-    Assert::IsTrue(Game::FindTargetProblem(bar.ship, Game::Ability::Lance, Game::AimTarget{.position = {300.0F, 0.0F}}) ==
-                   Game::TargetProblem::TooFar);
-    Assert::IsTrue(Game::FindTargetProblem(bar.ship, Game::Ability::Lance, Game::AimTarget{.position = {-100.0F, 0.0F}}) ==
-                   Game::TargetProblem::BesideNose);
+    Assert::IsTrue(FindTargetProblem(bar.ship, Ability::Lance, bar.target) == TargetProblem::None);
+    Assert::IsTrue(FindTargetProblem(bar.ship, Ability::Lance, std::nullopt) == TargetProblem::NoTarget);
+    Assert::IsTrue(FindTargetProblem(bar.ship, Ability::Lance, AimTarget{.position = {300.0F, 0.0F}}) == TargetProblem::TooFar);
+    Assert::IsTrue(FindTargetProblem(bar.ship, Ability::Lance, AimTarget{.position = {-100.0F, 0.0F}}) == TargetProblem::BesideNose);
     bar.target = {.position = {300.0F, 0.0F}};
     bar.isAttacking = true;
     bar.Step(Ability::Lance);

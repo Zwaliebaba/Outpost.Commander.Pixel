@@ -2,15 +2,10 @@
 
 #include "Sector.h"
 
+using namespace DirectX;
+
 namespace Game
 {
-
-using DirectX::FXMVECTOR;
-using DirectX::XMFLOAT2;
-using DirectX::XMVECTOR;
-using DirectX::XMVectorRound;
-using DirectX::XMVectorScale;
-using DirectX::XMVectorSubtract;
 
 namespace
 {

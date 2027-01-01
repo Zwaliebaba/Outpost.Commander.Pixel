@@ -13,6 +13,7 @@
 #include <string_view>
 
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
+using namespace Neuron;
 
 namespace NeuronClientTests
 {
@@ -61,7 +62,7 @@ bool IsRefused(const std::vector<std::byte>& _file)
 {
   try
   {
-    static_cast<void>(Neuron::ReadWave(_file));
+    static_cast<void>(ReadWave(_file));
     return false;
   }
   catch (const std::runtime_error&)
@@ -97,10 +98,10 @@ public:
   SoundDirectory(SoundDirectory&&) = delete;
   SoundDirectory& operator=(SoundDirectory&&) = delete;
 
-  [[nodiscard]] Neuron::SoundBank Load(std::string_view _json) const
+  [[nodiscard]] SoundBank Load(std::string_view _json) const
   {
     Write("Audio.json", std::as_bytes(std::span(_json)));
-    return Neuron::LoadSoundBank(m_path / "Audio.json", NAMES);
+    return LoadSoundBank(m_path / "Audio.json", NAMES);
   }
   /// What the loader says about a file that is wrong. Empty when it takes it.
   [[nodiscard]] std::string ProblemWith(std::string_view _shot) const
@@ -134,7 +135,7 @@ TEST_CLASS(SoundTests)
 public:
   TEST_METHOD(AWaveGivesItsSamples)
   {
-    const Neuron::Wave wave = Neuron::ReadWave(SmallWave(2, 5));
+    const Wave wave = ReadWave(SmallWave(2, 5));
     Assert::AreEqual(2U, wave.channelCount);
     Assert::AreEqual(1000U, wave.framesPerSecond);
     Assert::AreEqual(16U, wave.bitsPerSample);
@@ -161,7 +162,7 @@ public:
   TEST_METHOD(TheFileSaysHowEachSoundPlays)
   {
     const SoundDirectory directory("Settings");
-    const Neuron::SoundBank bank = directory.Load(R"({
+    const SoundBank bank = directory.Load(R"({
       "masterVolume": 0.5,
       "sounds": {
         "Hum": { "file": "Audio/Stereo.wav", "loop": true, "loopStartSeconds": 0.25, "loopEndSeconds": 0.75, "fadeSeconds": 2, "positional": false },
@@ -170,7 +171,7 @@ public:
     })");
     Assert::AreEqual(0.5F, bank.masterVolume);
     Assert::AreEqual(std::size_t{2}, bank.sounds.size());
-    const Neuron::SoundType& shot = bank.sounds[0]; // In the order of the names, not of the file.
+    const SoundType& shot = bank.sounds[0]; // In the order of the names, not of the file.
     Assert::AreEqual(std::string("Shot"), shot.name);
     Assert::AreEqual(0.3F, shot.volume);
     Assert::AreEqual(0.1F, shot.pitchVariation);
@@ -179,7 +180,7 @@ public:
     Assert::AreEqual(90.0F, shot.farUnits);
     Assert::IsFalse(shot.isLooping);
     Assert::IsTrue(shot.isPositional);
-    const Neuron::SoundType& hum = bank.sounds[1];
+    const SoundType& hum = bank.sounds[1];
     Assert::IsTrue(hum.isLooping);
     Assert::IsFalse(hum.isPositional);
     Assert::AreEqual(250U, hum.loopFirstFrame);
@@ -206,18 +207,18 @@ public:
 
   TEST_METHOD(ASoundGetsQuieterUntilNobodyHearsIt)
   {
-    Assert::AreEqual(1.0F, Neuron::LoudnessAt(0.0F, 50.0F, 500.0F));
-    Assert::AreEqual(1.0F, Neuron::LoudnessAt(50.0F, 50.0F, 500.0F));
-    const float middle = Neuron::LoudnessAt(100.0F, 50.0F, 500.0F);
+    Assert::AreEqual(1.0F, LoudnessAt(0.0F, 50.0F, 500.0F));
+    Assert::AreEqual(1.0F, LoudnessAt(50.0F, 50.0F, 500.0F));
+    const float middle = LoudnessAt(100.0F, 50.0F, 500.0F);
     Assert::IsTrue(middle > 0.4F && middle < 0.5F);
-    Assert::IsTrue(Neuron::LoudnessAt(300.0F, 50.0F, 500.0F) < middle);
-    Assert::AreEqual(0.0F, Neuron::LoudnessAt(500.0F, 50.0F, 500.0F), 0.0001F);
-    Assert::AreEqual(0.0F, Neuron::LoudnessAt(9000.0F, 50.0F, 500.0F), 0.0001F);
+    Assert::IsTrue(LoudnessAt(300.0F, 50.0F, 500.0F) < middle);
+    Assert::AreEqual(0.0F, LoudnessAt(500.0F, 50.0F, 500.0F), 0.0001F);
+    Assert::AreEqual(0.0F, LoudnessAt(9000.0F, 50.0F, 500.0F), 0.0001F);
   }
 
   TEST_METHOD(ASoundComesFromItsSide)
   {
-    const Neuron::SoundSpace stereo(SPEAKER_STEREO);
+    const SoundSpace stereo(SPEAKER_STEREO);
     Assert::AreEqual(2U, stereo.SpeakerCount());
     std::array<float, 2> right{};
     std::array<float, 2> left{};
@@ -231,7 +232,7 @@ public:
     Assert::AreEqual(here[0], here[1], 0.001F);
 
     // Behind is behind, for whoever has the speakers for it.
-    const Neuron::SoundSpace surround(SPEAKER_5POINT1);
+    const SoundSpace surround(SPEAKER_5POINT1);
     std::array<float, 6> behind{};
     surround.FindLevels({}, {0.0F, 0.0F, -100.0F}, 50.0F, 500.0F, behind);
     Assert::IsTrue(behind[4] + behind[5] > (behind[0] + behind[1] + behind[2]) * 2.0F);
@@ -245,17 +246,17 @@ public:
     Assert::IsTrue(SUCCEEDED(com) || com == RPC_E_CHANGED_MODE);
     {
       const SoundDirectory directory("Engine");
-      Neuron::SoundEngine engine(directory.Load(R"({"masterVolume": 0, "sounds": {
+      SoundEngine engine(directory.Load(R"({"masterVolume": 0, "sounds": {
         "Shot": {"file": "Audio/Mono.wav", "maxVoices": 2},
         "Hum": {"file": "Audio/Stereo.wav", "loop": true, "positional": false, "fadeSeconds": 0.1}}})"));
       const auto count = [&engine](std::uint32_t _count) { return engine.HasDevice() ? _count : 0U; };
-      const std::array<Neuron::SoundCue, 2> both{{{.soundIndex = 0}, {.soundIndex = 1}}};
+      const std::array<SoundCue, 2> both{{{.soundIndex = 0}, {.soundIndex = 1}}};
       engine.Play(both, {}, 0.01F);
       Assert::AreEqual(count(2), engine.VoiceCount());
       engine.Play(both, {}, 0.01F);
       engine.Play(both, {}, 0.01F);
       Assert::AreEqual(count(3), engine.VoiceCount()); // The same loop goes on, and there are no more than two shots.
-      const std::array<Neuron::SoundCue, 1> farAway{{{.soundIndex = 0, .position = {5000.0F, 0.0F, 0.0F}}}};
+      const std::array<SoundCue, 1> farAway{{{.soundIndex = 0, .position = {5000.0F, 0.0F, 0.0F}}}};
       engine.Suspend();
       engine.Play(farAway, {}, 0.01F);
       Assert::AreEqual(count(3), engine.VoiceCount()); // The loop fades.

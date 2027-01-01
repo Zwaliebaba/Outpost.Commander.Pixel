@@ -5,19 +5,10 @@
 #include "BattleWire.h"
 #include "Prediction.h"
 
+using namespace DirectX;
+
 namespace Game
 {
-
-using DirectX::XMFLOAT2;
-using DirectX::XMLoadFloat2;
-using DirectX::XMStoreFloat2;
-using DirectX::XMVECTOR;
-using DirectX::XMVector2Length;
-using DirectX::XMVectorAdd;
-using DirectX::XMVectorGetX;
-using DirectX::XMVectorScale;
-using DirectX::XMVectorSubtract;
-using DirectX::XMVectorZero;
 
 BattleClient::BattleClient(const Progress& _progress, const Belongings& _belongings, const Story& _story)
   : m_rocks(BuildRockField()),

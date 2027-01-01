@@ -27,7 +27,7 @@ REQUIRED = {
     "WarningLevel": "Level4", "TreatWarningAsError": "true", "FloatingPointModel": "Precise",
 }
 # The platforms, and the one setting that differs between them (AGENTS.md R16).
-INSTRUCTION_SETS = {"x64": "AdvancedVectorExtensions2", "ARM64": "CPUExtensionRequirementsARMv80"}
+INSTRUCTION_SETS = {"x64": "AdvancedVectorExtensions2", "ARM64": "CPUExtensionRequirementsARMv87"}
 CONFIGURATIONS = {f"{configuration}|{platform}" for configuration in ("Debug", "Release") for platform in INSTRUCTION_SETS}
 CONDITION = re.compile(r"'(\$\([^']*)'\s*==\s*'([^']*)'")
 # Who may build on whom (ADR-004). The client side and the server side meet only in the executable, so that the two can become
@@ -45,6 +45,9 @@ SPELLINGS = re.compile(
     r"(?:initial|serial|normal|quant|synchron|optim)is(?:e|ing|ation)", re.IGNORECASE)
 TYPE = re.compile(r"\b(?:class|struct|enum(?:\s+class)?|concept|union)\s+([A-Za-z_]\w*)\s*(?:final\s*)?[:{=]|\busing\s+([A-Za-z_]\w*)\s*=")
 BAD_TYPE = re.compile(r"^[CSEI][A-Z][a-z]|(?:Base|Abstract|Impl|_t)$")
+# The namespaces a .cpp opens once it names them more often than this (AGENTS.md R10). Never std.
+MAX_QUALIFIED = 4
+NAMESPACES = ["Neuron", "Game", "DirectX", "Microsoft::WRL", *(f"{library}Tests" for library in LIBRARIES)]
 COMMENT_OR_STRING = re.compile(r'//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\\n])*"', re.DOTALL)
 
 problems: list[str] = []
@@ -197,6 +200,11 @@ def check_names(path: Path) -> None:
             problems.append(f"{where}: type {name} carries a prefix or affix (R2).")
     for word in sorted({w for w in re.findall(r"[A-Za-z_]\w*", code) if SPELLINGS.search(w)}):
         problems.append(f"{where}: {word} is not the SDK's spelling (R11).")
+    if path.suffix == ".cpp":
+        for name in NAMESPACES:
+            count = len(re.findall(rf"(?<![\w:])(?:::)?{name}::", code))
+            if count > MAX_QUALIFIED:
+                problems.append(f"{where}: {name}:: is written {count} times. Write 'using namespace {name};' below the includes (R10).")
 
 
 def main() -> int:

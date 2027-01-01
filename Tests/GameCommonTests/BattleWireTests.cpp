@@ -5,6 +5,7 @@
 #include "Prediction.h"
 
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
+using namespace Game;
 
 namespace GameCommonTests
 {
@@ -12,11 +13,11 @@ namespace GameCommonTests
 namespace
 {
 
-Game::SnapshotPacket FullPacket()
+SnapshotPacket FullPacket()
 {
-  Game::SnapshotPacket packet{.tick = 900, .lastCommand = 800, .isIntroduced = true, .snapshot = {}};
-  Game::BattleSnapshot& state = packet.snapshot;
-  state.outcome = Game::Outcome::Fighting;
+  SnapshotPacket packet{.tick = 900, .lastCommand = 800, .isIntroduced = true, .snapshot = {}};
+  BattleSnapshot& state = packet.snapshot;
+  state.outcome = Outcome::Fighting;
   state.isSeen = true;
   state.region = {std::numeric_limits<std::int64_t>::min(), 5};
   state.ship.sector = {-4'000'000'000, 6};
@@ -27,46 +28,46 @@ Game::SnapshotPacket FullPacket()
   state.ship.progress.level = 3;
   state.ship.progress.experience = 250.0F;
   state.ship.progress.skills[2] = {.points = 11, .practice = 40.0F};
-  state.ship.fitted.Add(Game::FindKind::Radiator);
-  state.finds[0] = {.state = Game::FindState::Floating, .position = {1100.0F, -950.0F}};
-  state.finds[1] = {.state = Game::FindState::Carried, .holdOrder = 3, .position = {}};
-  state.finds[5].state = Game::FindState::Stored;
+  state.ship.fitted.Add(FindKind::Radiator);
+  state.finds[0] = {.state = FindState::Floating, .position = {1100.0F, -950.0F}};
+  state.finds[1] = {.state = FindState::Carried, .holdOrder = 3, .position = {}};
+  state.finds[5].state = FindState::Stored;
   state.hangarVisits = 9;
   state.locker = {{2, 1, 0}};
   state.storedParts = {{0, 3, 255}};
   state.piles.push_back({.position = {850.0F, -700.0F}, .parts = {{2, 0, 0}}});
   state.piles.push_back({.position = {-60.0F, 430.0F}, .parts = {{0, 1, 1}}});
   state.workFraction = 0.25F;
-  state.story.power = Game::Power::Full;
-  state.story.caller = Game::CallerState::Floating;
-  state.story.Learn(Game::Word::LightSwitch);
-  state.story.Ask(Game::Person::Renn, Game::Word::LightSwitch);
+  state.story.power = Power::Full;
+  state.story.caller = CallerState::Floating;
+  state.story.Learn(Word::LightSwitch);
+  state.story.Ask(Person::Renn, Word::LightSwitch);
   state.isDocked = true;
   state.callerPlace = {900.0F, -800.0F};
   state.callSeconds = 4.0F;
-  state.hearing = Game::Hearing::Listening;
+  state.hearing = Hearing::Listening;
   state.listenFraction = 0.75F;
-  state.contacts[1].kind = Game::RaiderKind::Lurker;
-  state.contacts[1].state = Game::ContactState::Seen;
+  state.contacts[1].kind = RaiderKind::Lurker;
+  state.contacts[1].state = ContactState::Seen;
   state.contacts[1].level = 7;
   state.contacts[1].position = {-4900.0F, 1200.0F};
   state.contacts[1].castFraction = 0.5F;
   state.contacts[1].burnSeconds = 3.0F;
-  state.contacts[1].motion = Game::MotionTrait::Turning;
-  state.contacts[1].rhythm = Game::RhythmTrait::Steady;
+  state.contacts[1].motion = MotionTrait::Turning;
+  state.contacts[1].rhythm = RhythmTrait::Steady;
   state.contacts[1].considerFraction = 0.75F;
   state.contacts[1].noticeFraction = 0.25F;
   state.contacts[1].isUnderstood = true;
-  state.contacts[1].odds = Game::Odds::Bad;
-  state.ship.abilities = {.sharedSeconds = 0.5F, .jamSeconds = 7.0F, .aimPoints = 2, .last = Game::Ability::Lance};
+  state.contacts[1].odds = Odds::Bad;
+  state.ship.abilities = {.sharedSeconds = 0.5F, .jamSeconds = 7.0F, .aimPoints = 2, .last = Ability::Lance};
   state.friends.push_back({.position = {-5010.0F, 1300.0F},
                            .velocity = {},
                            .headingRadians = 1.0F,
                            .hullFraction = 0.5F,
                            .isThrusting = true,
-                           .fitted = Game::FindSet::FromBits(0b10010)});
+                           .fitted = FindSet::FromBits(0b10010)});
   state.marks.push_back({.from = {1.0F, 2.0F}, .headingRadians = 3.0F, .lengthUnits = 4.0F, .halfWidthUnits = 5.0F, .progress = 0.6F});
-  state.shots.push_back({.kind = Game::ShotKind::Lance, .position = {-4700.0F, 1100.0F}, .velocity = {-800.0F, 12.0F}, .ageSeconds = 0.5F});
+  state.shots.push_back({.kind = ShotKind::Lance, .position = {-4700.0F, 1100.0F}, .velocity = {-800.0F, 12.0F}, .ageSeconds = 0.5F});
   state.bursts.push_back({.position = {-5001.0F, 1230.0F}, .radiusUnits = 30.0F, .ageSeconds = 0.1F});
   return packet;
 }
@@ -78,7 +79,7 @@ TEST_CLASS(BattleWireTests)
 public:
   TEST_METHOD(CommandsSurviveTheWay)
   {
-    Game::CommandPacket packet;
+    CommandPacket packet;
     packet.firstNumber = 77;
     packet.commands.resize(3);
     packet.commands[1].input.slideRight = true;
@@ -91,44 +92,44 @@ public:
     packet.commands[0].targetIndex = 2;
     packet.commands[0].isConsidering = true;
     packet.commands[0].fire = true;
-    packet.commands[0].pressedAbility = Game::Ability::Jam;
+    packet.commands[0].pressedAbility = Ability::Jam;
     packet.commands[1].changedFind = 4;
     packet.commands[0].callsRaider = true;
-    packet.commands[1].story = {.action = Game::StoryAction::Ask, .person = Game::Person::Suri, .word = Game::Word::Caller};
-    Game::CommandPacket read;
-    Assert::IsTrue(Game::ReadCommands(Game::WriteCommands(packet), read));
+    packet.commands[1].story = {.action = StoryAction::Ask, .person = Person::Suri, .word = Word::Caller};
+    CommandPacket read;
+    Assert::IsTrue(ReadCommands(WriteCommands(packet), read));
     Assert::IsTrue(read.firstNumber == 77 && read.commands.size() == 3);
     Assert::IsTrue(read.commands[1].input.reverse && !read.commands[0].input.reverse);
     Assert::IsTrue(read.commands[1].input.slideRight && read.commands[1].burst && !read.commands[1].fire);
     Assert::IsTrue(read.commands[2].restart && !read.commands[2].burst);
     Assert::IsTrue(read.commands[2].work && !read.commands[2].drop && read.commands[0].drop && !read.commands[0].work);
     Assert::AreEqual(-3.25F, read.commands[2].aimPosition.y, 0.0F);
-    Assert::IsTrue(read.commands[0].targetIndex == 2 && read.commands[1].targetIndex == Game::NO_TARGET);
+    Assert::IsTrue(read.commands[0].targetIndex == 2 && read.commands[1].targetIndex == NO_TARGET);
     Assert::IsTrue(read.commands[0].isConsidering && !read.commands[1].isConsidering);
     Assert::IsTrue(read.commands[0].fire);
-    Assert::IsTrue(read.commands[1].changedFind == 4 && read.commands[0].changedFind == Game::NO_FIND);
-    Assert::IsTrue(read.commands[0].pressedAbility == Game::Ability::Jam);
+    Assert::IsTrue(read.commands[1].changedFind == 4 && read.commands[0].changedFind == NO_FIND);
+    Assert::IsTrue(read.commands[0].pressedAbility == Ability::Jam);
     Assert::IsTrue(read.commands[0].callsRaider && !read.commands[1].callsRaider);
-    Assert::IsTrue(read.commands[0].story.action == Game::StoryAction::None && read.commands[1].story.action == Game::StoryAction::Ask);
-    Assert::IsTrue(read.commands[1].story.person == Game::Person::Suri && read.commands[1].story.word == Game::Word::Caller);
+    Assert::IsTrue(read.commands[0].story.action == StoryAction::None && read.commands[1].story.action == StoryAction::Ask);
+    Assert::IsTrue(read.commands[1].story.person == Person::Suri && read.commands[1].story.word == Word::Caller);
   }
 
   TEST_METHOD(ASnapshotSurvivesTheWay)
   {
-    const Game::SnapshotPacket packet = FullPacket();
-    Game::SnapshotPacket read;
-    Assert::IsTrue(Game::ReadSnapshot(Game::WriteSnapshot(packet), read));
+    const SnapshotPacket packet = FullPacket();
+    SnapshotPacket read;
+    Assert::IsTrue(ReadSnapshot(WriteSnapshot(packet), read));
     Assert::IsTrue(read.tick == 900 && read.lastCommand == 800 && read.isIntroduced);
-    const Game::BattleSnapshot& state = read.snapshot;
-    Assert::IsTrue(state.outcome == Game::Outcome::Fighting && state.isSeen && state.ship.isOverheated);
+    const BattleSnapshot& state = read.snapshot;
+    Assert::IsTrue(state.outcome == Outcome::Fighting && state.isSeen && state.ship.isOverheated);
     Assert::IsTrue(state.region == packet.snapshot.region && state.ship.sector == packet.snapshot.ship.sector);
     Assert::AreEqual(1234.5F, state.ship.flight.position.y, 0.0F);
     Assert::AreEqual(33.0F, state.ship.heat, 0.0F);
     Assert::IsTrue(state.ship.progress == packet.snapshot.ship.progress && state.contacts[1].level == 7);
-    Assert::IsTrue(state.scenario == Game::Scenario::Salvage);
+    Assert::IsTrue(state.scenario == Scenario::Salvage);
     Assert::IsTrue(state.ship.holdCount == 2 && state.ship.fitted == packet.snapshot.ship.fitted && state.hangarVisits == 9);
-    Assert::IsTrue(state.finds[0].state == Game::FindState::Floating && state.finds[1].state == Game::FindState::Carried);
-    Assert::IsTrue(state.finds[1].holdOrder == 3 && state.finds[5].state == Game::FindState::Stored);
+    Assert::IsTrue(state.finds[0].state == FindState::Floating && state.finds[1].state == FindState::Carried);
+    Assert::IsTrue(state.finds[1].holdOrder == 3 && state.finds[5].state == FindState::Stored);
     Assert::AreEqual(-950.0F, state.finds[0].position.y, 0.0F);
     Assert::IsTrue(state.locker == packet.snapshot.locker && state.storedParts == packet.snapshot.storedParts);
     Assert::IsTrue(state.piles.size() == 2 && state.piles[1].parts == packet.snapshot.piles[1].parts);
@@ -137,17 +138,17 @@ public:
     Assert::IsTrue(state.story == packet.snapshot.story && state.isDocked);
     Assert::AreEqual(-800.0F, state.callerPlace.y, 0.0F);
     Assert::AreEqual(4.0F, state.callSeconds, 0.0F);
-    Assert::IsTrue(state.hearing == Game::Hearing::Listening);
+    Assert::IsTrue(state.hearing == Hearing::Listening);
     Assert::AreEqual(0.75F, state.listenFraction, 0.0F);
-    Assert::IsTrue(state.contacts[1].kind == Game::RaiderKind::Lurker);
+    Assert::IsTrue(state.contacts[1].kind == RaiderKind::Lurker);
     Assert::AreEqual(0.5F, state.contacts[1].castFraction, 0.0F);
     Assert::AreEqual(3.0F, state.contacts[1].burnSeconds, 0.0F);
-    Assert::IsTrue(state.contacts[1].motion == Game::MotionTrait::Turning && state.contacts[1].rhythm == Game::RhythmTrait::Steady);
+    Assert::IsTrue(state.contacts[1].motion == MotionTrait::Turning && state.contacts[1].rhythm == RhythmTrait::Steady);
     Assert::AreEqual(0.75F, state.contacts[1].considerFraction, 0.0F);
     Assert::AreEqual(0.25F, state.contacts[1].noticeFraction, 0.0F);
-    Assert::IsTrue(state.contacts[1].isUnderstood && !state.contacts[1].isSeeingYou && state.contacts[1].odds == Game::Odds::Bad);
+    Assert::IsTrue(state.contacts[1].isUnderstood && !state.contacts[1].isSeeingYou && state.contacts[1].odds == Odds::Bad);
     Assert::AreEqual(7.0F, state.ship.abilities.jamSeconds, 0.0F);
-    Assert::IsTrue(state.ship.abilities.aimPoints == 2 && state.ship.abilities.last == Game::Ability::Lance);
+    Assert::IsTrue(state.ship.abilities.aimPoints == 2 && state.ship.abilities.last == Ability::Lance);
     Assert::IsTrue(state.friends.size() == 1 && state.friends[0].isThrusting);
     Assert::AreEqual(0.6F, state.marks.at(0).progress, 0.0F);
     Assert::AreEqual(-4700.0F, state.shots.at(0).position.x, 0.05F);
@@ -157,71 +158,71 @@ public:
 
   TEST_METHOD(AShipInItsRegionNeedsOneSectorOnly)
   {
-    Game::SnapshotPacket packet = FullPacket();
-    const std::size_t apartBytes = Game::WriteSnapshot(packet).size();
+    SnapshotPacket packet = FullPacket();
+    const std::size_t apartBytes = WriteSnapshot(packet).size();
     packet.snapshot.ship.sector = packet.snapshot.region;
-    const std::vector<std::byte> bytes = Game::WriteSnapshot(packet);
-    Assert::AreEqual(apartBytes - sizeof(Game::Sector), bytes.size());
-    Game::SnapshotPacket read;
-    Assert::IsTrue(Game::ReadSnapshot(bytes, read));
-    Assert::IsTrue(Game::IsInRegion(read.snapshot) && read.snapshot.region == packet.snapshot.region);
+    const std::vector<std::byte> bytes = WriteSnapshot(packet);
+    Assert::AreEqual(apartBytes - sizeof(Sector), bytes.size());
+    SnapshotPacket read;
+    Assert::IsTrue(ReadSnapshot(bytes, read));
+    Assert::IsTrue(IsInRegion(read.snapshot) && read.snapshot.region == packet.snapshot.region);
   }
 
   TEST_METHOD(ABrokenMessageIsRefusedWhereverItBreaks)
   {
-    const std::vector<std::byte> whole = Game::WriteSnapshot(FullPacket());
-    Game::SnapshotPacket read;
+    const std::vector<std::byte> whole = WriteSnapshot(FullPacket());
+    SnapshotPacket read;
     for (std::size_t length = 0; length < whole.size(); ++length)
     {
-      Assert::IsFalse(Game::ReadSnapshot(std::span(whole).first(length), read));
+      Assert::IsFalse(ReadSnapshot(std::span(whole).first(length), read));
     }
     std::vector<std::byte> tooLong = whole;
     tooLong.push_back(std::byte{0});
-    Assert::IsFalse(Game::ReadSnapshot(tooLong, read));
+    Assert::IsFalse(ReadSnapshot(tooLong, read));
     std::vector<std::byte> otherVersion = whole;
     otherVersion[0] = std::byte{99};
-    Assert::IsFalse(Game::ReadSnapshot(otherVersion, read));
-    Game::CommandPacket commands;
-    Assert::IsFalse(Game::ReadCommands(whole, commands));
+    Assert::IsFalse(ReadSnapshot(otherVersion, read));
+    CommandPacket commands;
+    Assert::IsFalse(ReadCommands(whole, commands));
   }
 
   TEST_METHOD(AFullFightFitsInOnePacketAndKeepsTheShotsOfRaiders)
   {
-    Game::SnapshotPacket packet = FullPacket();
-    packet.snapshot.friends.resize(Game::MAX_COMMANDERS - 1);
-    packet.snapshot.marks.resize(Game::RAIDER_COUNT);
-    packet.snapshot.piles.resize(Game::MOST_PILES);
+    SnapshotPacket packet = FullPacket();
+    packet.snapshot.friends.resize(MAX_COMMANDERS - 1);
+    packet.snapshot.marks.resize(RAIDER_COUNT);
+    packet.snapshot.piles.resize(MOST_PILES);
     for (int i = 0; i < 200; ++i)
     {
-      Game::Shot shot;
-      shot.kind = i >= 180 ? Game::ShotKind::Raider : Game::ShotKind::Cannon;
+      Shot shot;
+      shot.kind = i >= 180 ? ShotKind::Raider : ShotKind::Cannon;
       shot.position = packet.snapshot.ship.flight.position;
       packet.snapshot.shots.push_back(shot);
       packet.snapshot.bursts.push_back({});
     }
-    const std::vector<std::byte> bytes = Game::WriteSnapshot(packet);
+    const std::vector<std::byte> bytes = WriteSnapshot(packet);
     Assert::IsTrue(bytes.size() <= Neuron::Link::MAX_MESSAGE_BYTES);
-    Game::SnapshotPacket read;
-    Assert::IsTrue(Game::ReadSnapshot(bytes, read));
-    const auto raiderShotCount = std::ranges::count(read.snapshot.shots, Game::ShotKind::Raider, &Game::Shot::kind);
+    SnapshotPacket read;
+    Assert::IsTrue(ReadSnapshot(bytes, read));
+    const auto raiderShotCount = std::ranges::count(read.snapshot.shots, ShotKind::Raider, &Shot::kind);
     Assert::IsTrue(raiderShotCount == 20);
   }
 
   TEST_METHOD(AKeyWorksInThePictureBeforeTheServerHeardIt)
   {
-    Game::BattleSnapshot state;
-    state.scenario = Game::Scenario::FightOnly;
-    state.contacts[1] = {.kind = Game::RaiderKind::Ram, .state = Game::ContactState::Seen, .position = {200.0F, 0.0F}};
-    std::vector<Game::BattleCommand> commands(12);
-    for (Game::BattleCommand& command : commands)
+    BattleSnapshot state;
+    state.scenario = Scenario::FightOnly;
+    state.contacts[1] = {.kind = RaiderKind::Ram, .state = ContactState::Seen, .position = {200.0F, 0.0F}};
+    std::vector<BattleCommand> commands(12);
+    for (BattleCommand& command : commands)
     {
       command.aimPosition = {100.0F, 0.0F};
       command.input.thrust = true;
       command.fire = true;
       command.targetIndex = 1;
     }
-    Game::PlayOn(state, commands, {});
-    Assert::IsTrue(state.outcome == Game::Outcome::Fighting);
+    PlayOn(state, commands, {});
+    Assert::IsTrue(state.outcome == Outcome::Fighting);
     Assert::IsTrue(state.ship.flight.position.x > 0.5F);
     Assert::IsTrue(state.shots.size() == 1);
     Assert::IsTrue(state.ship.heat > 0.0F);
@@ -229,12 +230,12 @@ public:
 
   TEST_METHOD(InTheStationTimePassesAndTheKeysDoNothing)
   {
-    Game::BattleSnapshot state;
-    state.outcome = Game::Outcome::Fighting;
+    BattleSnapshot state;
+    state.outcome = Outcome::Fighting;
     state.isDocked = true;
     state.ship.sinceHurtSeconds = 5.0F;
-    const std::vector<Game::BattleCommand> commands(12, {.input = {.thrust = true}, .aimPosition = {100.0F, 0.0F}, .burst = true});
-    Game::PlayOn(state, commands, {});
+    const std::vector<BattleCommand> commands(12, {.input = {.thrust = true}, .aimPosition = {100.0F, 0.0F}, .burst = true});
+    PlayOn(state, commands, {});
     Assert::AreEqual(0.0F, state.ship.flight.position.x, 0.001F);
     Assert::IsTrue(state.ship.sinceHurtSeconds > 5.05F); // Or it would look as if the ship was just hit.
   }

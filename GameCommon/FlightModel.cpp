@@ -2,22 +2,10 @@
 
 #include "FlightModel.h"
 
+using namespace DirectX;
+
 namespace Game
 {
-
-using DirectX::XMLoadFloat2;
-using DirectX::XMScalarModAngle;
-using DirectX::XMScalarSinCos;
-using DirectX::XMStoreFloat2;
-using DirectX::XMVECTOR;
-using DirectX::XMVector2ClampLength;
-using DirectX::XMVector2Dot;
-using DirectX::XMVector2Orthogonal;
-using DirectX::XMVectorGetX;
-using DirectX::XMVectorMultiplyAdd;
-using DirectX::XMVectorReplicate;
-using DirectX::XMVectorScale;
-using DirectX::XMVectorSet;
 
 namespace
 {

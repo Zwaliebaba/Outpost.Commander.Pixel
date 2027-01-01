@@ -5,14 +5,10 @@
 #include "Salvage.h"
 #include "Story.h"
 
+using namespace DirectX;
+
 namespace Game
 {
-
-using DirectX::XMFLOAT2;
-using DirectX::XMLoadFloat2;
-using DirectX::XMVector2Length;
-using DirectX::XMVectorGetX;
-using DirectX::XMVectorSubtract;
 
 PartsRun::PartsRun(const Parts& _stored) noexcept
   : m_stored(_stored)

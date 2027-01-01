@@ -24,6 +24,10 @@
 #include <utility>
 #include <vector>
 
+using namespace Neuron;
+using namespace Game;
+using namespace DirectX;
+
 namespace
 {
 
@@ -45,9 +49,9 @@ std::filesystem::path ModuleDirectory(HMODULE _module)
   }
 }
 
-Game::FlightInput ReadInput(const Neuron::Window& _window) noexcept
+FlightInput ReadInput(const Window& _window) noexcept
 {
-  Game::FlightInput input;
+  FlightInput input;
   input.thrust = _window.IsKeyDown('W') || _window.IsKeyDown(VK_UP);
   input.brake = _window.IsKeyDown('S') || _window.IsKeyDown(VK_DOWN);
   input.slideLeft = _window.IsKeyDown('A') || _window.IsKeyDown(VK_LEFT);
@@ -56,28 +60,28 @@ Game::FlightInput ReadInput(const Neuron::Window& _window) noexcept
 }
 
 /// The pixel of the scene below the mouse.
-DirectX::XMINT2 ScenePixelBelowMouse(const Neuron::Window& _window) noexcept
+XMINT2 ScenePixelBelowMouse(const Window& _window) noexcept
 {
-  const Neuron::ScenePlacement placement = Neuron::PlaceScene(_window.WidthPixels(), _window.HeightPixels());
-  const DirectX::XMINT2& mouse = _window.MousePosition();
-  const auto width = static_cast<std::int32_t>(Neuron::SCENE_WIDTH_PIXELS);
-  const auto height = static_cast<std::int32_t>(Neuron::SCENE_HEIGHT_PIXELS);
+  const ScenePlacement placement = PlaceScene(_window.WidthPixels(), _window.HeightPixels());
+  const XMINT2& mouse = _window.MousePosition();
+  const auto width = static_cast<std::int32_t>(SCENE_WIDTH_PIXELS);
+  const auto height = static_cast<std::int32_t>(SCENE_HEIGHT_PIXELS);
   return {std::clamp((mouse.x - placement.x) / placement.scale, 0, width - 1),
           std::clamp((mouse.y - placement.y) / placement.scale, 0, height - 1)};
 }
 
 /// The keys of the action bar. 1 is not among them: it switches the attack on and off, and the cannon does the rest.
-constexpr std::array<std::pair<std::uint8_t, Game::Ability>, 4> ABILITY_KEYS{{
-  {'2', Game::Ability::Lance},
-  {'3', Game::Ability::Burner},
-  {'4', Game::Ability::Vent},
-  {'E', Game::Ability::Jam},
+constexpr std::array<std::pair<std::uint8_t, Ability>, 4> ABILITY_KEYS{{
+  {'2', Ability::Lance},
+  {'3', Ability::Burner},
+  {'4', Ability::Vent},
+  {'E', Ability::Jam},
 }};
 
 /// What is held down, without what was pressed only once.
-Game::BattleCommand ReadHeld(const Neuron::Window& _window, const Game::Helm& _helm, const Game::Selection& _selection) noexcept
+BattleCommand ReadHeld(const Window& _window, const Helm& _helm, const Selection& _selection) noexcept
 {
-  Game::BattleCommand command;
+  BattleCommand command;
   command.input = _helm.InputFrom(ReadInput(_window), false);
   command.aimPosition = _helm.AimPosition();
   command.fire = _helm.IsAttacking();
@@ -88,8 +92,7 @@ Game::BattleCommand ReadHeld(const Neuron::Window& _window, const Game::Helm& _h
 }
 
 /// What is held now, on top of what was pressed since the last tick.
-void AddPresses(const Neuron::Window& _window, const Game::Helm& _helm, const Game::BattleCommand& _held,
-                Game::BattleCommand& _command) noexcept
+void AddPresses(const Window& _window, const Helm& _helm, const BattleCommand& _held, BattleCommand& _command) noexcept
 {
   _command.aimPosition = _held.aimPosition;
   _command.targetIndex = _held.targetIndex;
@@ -108,20 +111,19 @@ void AddPresses(const Neuron::Window& _window, const Game::Helm& _helm, const Ga
 }
 
 /// In the station nobody flies. What was chosen there waits until a tick has heard it.
-void AddStationWish(const Neuron::Window& _window, const Game::StoryCommand& _wish, bool _isInHangar,
-                    Game::BattleCommand& _command) noexcept
+void AddStationWish(const Window& _window, const StoryCommand& _wish, bool _isInHangar, BattleCommand& _command) noexcept
 {
   // In the hangar Up chooses, and Esc only goes back into the station.
   const bool isLeaving = _window.WasKeyPressed('W') || (!_isInHangar && (_window.WasKeyPressed(VK_UP) || _window.WasKeyPressed(VK_ESCAPE)));
-  Game::StoryCommand story = _wish.action != Game::StoryAction::None ? _wish : _command.story;
-  story.action = isLeaving ? Game::StoryAction::Leave : story.action;
+  StoryCommand story = _wish.action != StoryAction::None ? _wish : _command.story;
+  story.action = isLeaving ? StoryAction::Leave : story.action;
   _command = {};
   _command.story = story;
 }
 
-Game::HangarInput ReadHangarInput(const Neuron::Window& _window, const DirectX::XMINT2& _mousePixel, float _frameSeconds) noexcept
+HangarInput ReadHangarInput(const Window& _window, const XMINT2& _mousePixel, float _frameSeconds) noexcept
 {
-  Game::HangarInput input;
+  HangarInput input;
   input.goesUp = _window.WasKeyPressed(VK_UP);
   input.goesDown = _window.WasKeyPressed(VK_DOWN);
   input.confirms = _window.WasKeyPressed(VK_RETURN);
@@ -135,7 +137,7 @@ Game::HangarInput ReadHangarInput(const Neuron::Window& _window, const DirectX::
 }
 
 /// Every key that went down in this frame, for the log. Also those that do nothing, because then somebody expected something of them.
-std::string PressedKeys(const Neuron::Window& _window)
+std::string PressedKeys(const Window& _window)
 {
   constexpr std::array<std::pair<int, std::string_view>, 10> NAMES{{{VK_LBUTTON, "Click"},
                                                                     {VK_RBUTTON, "Right click"},
@@ -173,9 +175,9 @@ std::string PressedKeys(const Neuron::Window& _window)
   return text;
 }
 
-std::string HeldKeys(const Neuron::Window& _window)
+std::string HeldKeys(const Window& _window)
 {
-  const Game::FlightInput input = ReadInput(_window);
+  const FlightInput input = ReadInput(_window);
   std::string text;
   text += input.thrust ? "W" : "";
   text += input.brake ? "S" : "";
@@ -186,7 +188,7 @@ std::string HeldKeys(const Neuron::Window& _window)
 }
 
 /// The keys that write an address, such as 192.168.1.20.
-void TypeAddress(const Neuron::Window& _window, std::string& _address)
+void TypeAddress(const Window& _window, std::string& _address)
 {
   constexpr std::size_t MAX_CHARACTERS = 15;
   constexpr std::uint8_t DIGIT_COUNT = 10;
@@ -212,15 +214,15 @@ void TypeAddress(const Neuron::Window& _window, std::string& _address)
 }
 
 /// The function keys: where to play, and how bad the connection is.
-void ChangeSession(const Neuron::Window& _window, Session& _session)
+void ChangeSession(const Window& _window, Session& _session)
 {
   if (_window.WasKeyPressed(VK_F1))
   {
-    _session.PlayAlone(Game::Scenario::Salvage);
+    _session.PlayAlone(Scenario::Salvage);
   }
   if (_window.WasKeyPressed(VK_F10))
   {
-    _session.PlayAlone(Game::Scenario::FightOnly); // To test the fight without the way to it.
+    _session.PlayAlone(Scenario::FightOnly); // To test the fight without the way to it.
   }
   if (_window.WasKeyPressed(VK_F2))
   {
@@ -247,13 +249,13 @@ void ChangeSession(const Neuron::Window& _window, Session& _session)
 /// Read-only art validation with the same window, textures and renderer as the game.
 void PreviewArt(HINSTANCE _instance, std::wstring_view _arguments)
 {
-  Neuron::Window window(_instance, L"Outpost:Commander - MVP art preview");
-  Neuron::GraphicsDevice graphics(Neuron::AdapterKind::Hardware);
-  Neuron::SceneTarget scene(graphics.Device());
-  Neuron::Presenter presenter(graphics, window.Handle(), scene);
-  const Game::GameTextures textures = Game::LoadGameTextures(ModuleDirectory(_instance) / L"Assets" / L"Textures");
-  Neuron::SpriteRenderer sprites(graphics, textures.images, textures.palette);
-  Game::BattleView view(textures);
+  Window window(_instance, L"Outpost:Commander - MVP art preview");
+  GraphicsDevice graphics(AdapterKind::Hardware);
+  SceneTarget scene(graphics.Device());
+  Presenter presenter(graphics, window.Handle(), scene);
+  const GameTextures textures = LoadGameTextures(ModuleDirectory(_instance) / L"Assets" / L"Textures");
+  SpriteRenderer sprites(graphics, textures.images, textures.palette);
+  BattleView view(textures);
 
   std::wistringstream options{std::wstring(_arguments)};
   std::wstring requestedTexture;
@@ -262,13 +264,13 @@ void PreviewArt(HINSTANCE _instance, std::wstring_view _arguments)
   options >> requestedTexture >> slice >> lighting;
   bool showLineup = requestedTexture.empty();
   bool lightsOn = lighting == L"lit";
-  std::size_t selected = static_cast<std::size_t>(Game::TextureId::Wren);
+  std::size_t selected = static_cast<std::size_t>(TextureId::Wren);
   if (!showLineup)
   {
-    for (std::size_t i = 0; i < Game::TEXTURE_COUNT; ++i)
+    for (std::size_t i = 0; i < TEXTURE_COUNT; ++i)
     {
-      const auto texture = static_cast<Game::TextureId>(i);
-      const std::string_view name = Game::DescribeTexture(texture).name;
+      const auto texture = static_cast<TextureId>(i);
+      const std::string_view name = DescribeTexture(texture).name;
       if (requestedTexture == std::wstring(name.begin(), name.end()))
       {
         selected = i;
@@ -300,12 +302,12 @@ void PreviewArt(HINSTANCE _instance, std::wstring_view _arguments)
     }
     if (window.WasKeyPressed(VK_UP) || window.WasKeyPressed(VK_DOWN))
     {
-      selected = (selected + (window.WasKeyPressed(VK_DOWN) ? 1 : Game::TEXTURE_COUNT - 1)) % Game::TEXTURE_COUNT;
+      selected = (selected + (window.WasKeyPressed(VK_DOWN) ? 1 : TEXTURE_COUNT - 1)) % TEXTURE_COUNT;
       slice = 0;
       showLineup = false;
     }
-    const auto texture = static_cast<Game::TextureId>(selected);
-    const std::uint32_t count = Game::DescribeTexture(texture).sliceCount;
+    const auto texture = static_cast<TextureId>(selected);
+    const std::uint32_t count = DescribeTexture(texture).sliceCount;
     slice %= count;
     if (window.WasKeyPressed(VK_LEFT) || window.WasKeyPressed(VK_RIGHT))
     {
@@ -330,8 +332,7 @@ void PreviewArt(HINSTANCE _instance, std::wstring_view _arguments)
     const std::uint32_t slot = graphics.FrameSlot();
     ID3D12GraphicsCommandList* commands = graphics.BeginFrame();
     scene.Begin(commands);
-    const std::span<const Neuron::Sprite> frame =
-      showLineup ? view.BuildArtLineup(lightsOn) : view.BuildArtPreview(texture, slice, lightsOn);
+    const std::span<const Sprite> frame = showLineup ? view.BuildArtLineup(lightsOn) : view.BuildArtPreview(texture, slice, lightsOn);
     sprites.Draw(commands, slot, frame, view.Lights());
     scene.End(commands);
     presenter.Draw(commands);
@@ -343,17 +344,17 @@ void PreviewArt(HINSTANCE _instance, std::wstring_view _arguments)
 
 void Play(HINSTANCE _instance)
 {
-  Neuron::Window window(_instance, L"Outpost:Commander - salvage test");
-  Neuron::GraphicsDevice graphics(Neuron::AdapterKind::Hardware);
-  Neuron::SceneTarget scene(graphics.Device());
-  Neuron::Presenter presenter(graphics, window.Handle(), scene);
+  Window window(_instance, L"Outpost:Commander - salvage test");
+  GraphicsDevice graphics(AdapterKind::Hardware);
+  SceneTarget scene(graphics.Device());
+  Presenter presenter(graphics, window.Handle(), scene);
   const std::filesystem::path assets = ModuleDirectory(_instance) / L"Assets";
-  const Game::GameTextures textures = Game::LoadGameTextures(assets / L"Textures");
-  Neuron::SpriteRenderer sprites(graphics, textures.images, textures.palette);
-  Neuron::SoundEngine soundEngine(Game::LoadGameSounds(assets / L"Audio.json"));
+  const GameTextures textures = LoadGameTextures(assets / L"Textures");
+  SpriteRenderer sprites(graphics, textures.images, textures.palette);
+  SoundEngine soundEngine(LoadGameSounds(assets / L"Audio.json"));
 
   LogFile logFile;
-  Game::FightLog log;
+  FightLog log;
   CommanderFile commanderFile;
   if (commanderFile.IsStartingOver())
   {
@@ -365,18 +366,18 @@ void Play(HINSTANCE _instance)
     log.Note("NOTE     The story so far could not be read. It is kept beside this file, and the first evening begins again");
   }
   Session session(commanderFile.Loaded(), storyFile.Loaded());
-  Game::BattleView view(textures);
-  Game::StationView station(textures);
-  Game::BattleSounds sounds;
-  Game::Helm helm;
-  Game::Selection selection;
-  Game::HangarView hangar;
+  BattleView view(textures);
+  StationView station(textures);
+  BattleSounds sounds;
+  Helm helm;
+  Selection selection;
+  HangarView hangar;
   station.ShowHangar(hangar);
   float logNoteSeconds = 0.0F;      // As long as this lasts, it says where the log is.
   float leavingSeconds = 0.0F;      // As long as this lasts, a second Esc closes the game.
   float startingOverSeconds = 0.0F; // As long as this lasts, a second F4 begins the story again.
-  Game::BattleSnapshot snapshot;    // As it was drawn last, because that is what the commander answers to.
-  Game::BattleCommand command;
+  BattleSnapshot snapshot;          // As it was drawn last, because that is what the commander answers to.
+  BattleCommand command;
   std::string address = "127.0.0.1"; // This computer, for two copies on one desk.
   bool isTyping = false;
   bool showsSkills = false;
@@ -390,7 +391,7 @@ void Play(HINSTANCE _instance)
     if (window.IsMinimized())
     {
       // The others go on.
-      const Game::BattleCommand nothing;
+      const BattleCommand nothing;
       command = nothing;
       session.Advance(frameSeconds, command, nothing);
       soundEngine.Suspend();
@@ -410,8 +411,8 @@ void Play(HINSTANCE _instance)
       startingOverSeconds = startingOverSeconds > 0.0F ? 0.0F : DOUBT_SECONDS;
     }
     const std::string pressedKeys = isTyping ? std::string{} : PressedKeys(window); // Never what somebody types.
-    const DirectX::XMINT2 mousePixel = ScenePixelBelowMouse(window);
-    Game::BattleCommand held;
+    const XMINT2 mousePixel = ScenePixelBelowMouse(window);
+    BattleCommand held;
     held.aimPosition = view.WorldBelow(mousePixel);
     std::vector<std::string> notes;
     leavingSeconds = std::max(0.0F, leavingSeconds - frameSeconds);
@@ -421,10 +422,10 @@ void Play(HINSTANCE _instance)
     helm.Step(snapshot, {.switchesAttack = !isAway && window.WasKeyPressed('1'),
                          .usesWeapon = usesWeapon,
                          .holdsRight = !isAway && window.IsKeyDown(VK_RBUTTON),
-                         .keys = isAway ? Game::FlightInput{} : ReadInput(window),
+                         .keys = isAway ? FlightInput{} : ReadInput(window),
                          .targetIndex = selection.ContactIndex(),
                          .mousePlace = held.aimPosition});
-    const Game::StoryCommand wish = station.Step(snapshot, mousePixel, !isTyping && !wasInHangar && window.WasKeyPressed(VK_LBUTTON));
+    const StoryCommand wish = station.Step(snapshot, mousePixel, !isTyping && !wasInHangar && window.WasKeyPressed(VK_LBUTTON));
     if (isTyping)
     {
       held.aimPosition = helm.AimPosition();
@@ -443,9 +444,9 @@ void Play(HINSTANCE _instance)
       showsSkills = false;
       const std::uint8_t waiting = command.changedFind; // No tick may have heard it yet.
       const std::uint8_t changed =
-        hangar.Step(snapshot, hangar.IsOpen() ? ReadHangarInput(window, mousePixel, frameSeconds) : Game::HangarInput{});
+        hangar.Step(snapshot, hangar.IsOpen() ? ReadHangarInput(window, mousePixel, frameSeconds) : HangarInput{});
       AddStationWish(window, wish, wasInHangar, command);
-      command.changedFind = changed != Game::NO_FIND ? changed : waiting;
+      command.changedFind = changed != NO_FIND ? changed : waiting;
       if (!wasInHangar && (station.WantsFitting() || window.WasKeyPressed('H')))
       {
         hangar.Open();
@@ -455,16 +456,16 @@ void Play(HINSTANCE _instance)
     {
       static_cast<void>(hangar.Step(snapshot, {})); // Nobody is in there now.
       // Whoever wants to fight and has selected nobody means the nearest one.
-      Game::SelectionInput choice{.wantsNext = window.WasKeyPressed(VK_TAB),
-                                  .wantsNearest =
-                                    usesWeapon || window.WasKeyPressed('1') || window.WasKeyPressed('E') || window.WasKeyPressed('T'),
-                                  .wantsCloserLook = window.WasKeyPressed('C')};
+      SelectionInput choice{.wantsNext = window.WasKeyPressed(VK_TAB),
+                            .wantsNearest =
+                              usesWeapon || window.WasKeyPressed('1') || window.WasKeyPressed('E') || window.WasKeyPressed('T'),
+                            .wantsCloserLook = window.WasKeyPressed('C')};
       if (window.WasKeyPressed(VK_LBUTTON))
       {
         choice.clickPlace = view.PlaceClicked(mousePixel);
       }
       selection.Step(snapshot, choice);
-      if (choice.wantsNearest && selection.ContactIndex() == Game::NO_TARGET)
+      if (choice.wantsNearest && selection.ContactIndex() == NO_TARGET)
       {
         view.SayNobodyIsThere();
       }
@@ -484,7 +485,7 @@ void Play(HINSTANCE _instance)
         {
           showsLocker = false;
         }
-        else if (selection.Kind() != Game::SelectedKind::Nothing)
+        else if (selection.Kind() != SelectedKind::Nothing)
         {
           selection.Clear();
         }
@@ -534,7 +535,7 @@ void Play(HINSTANCE _instance)
     }
     view.SetNotes(std::move(notes));
 
-    soundEngine.Play(sounds.Listen(snapshot, frameSeconds), Game::BattleSounds::ListenerOf(snapshot), frameSeconds);
+    soundEngine.Play(sounds.Listen(snapshot, frameSeconds), BattleSounds::ListenerOf(snapshot), frameSeconds);
     presenter.Resize(window.WidthPixels(), window.HeightPixels());
     view.SetHelm(helm.IsAttacking(), helm.IsSteering(), selection);
     view.ShowSkills(showsSkills);
@@ -543,9 +544,8 @@ void Play(HINSTANCE _instance)
     const std::uint32_t slot = graphics.FrameSlot();
     ID3D12GraphicsCommandList* commands = graphics.BeginFrame();
     scene.Begin(commands);
-    const std::span<const Neuron::Sprite> frame =
-      snapshot.isDocked ? station.Build(snapshot, mousePixel) : view.Build(snapshot, mousePixel);
-    sprites.Draw(commands, slot, frame, snapshot.isDocked ? std::span<const Neuron::Light>{} : view.Lights());
+    const std::span<const Sprite> frame = snapshot.isDocked ? station.Build(snapshot, mousePixel) : view.Build(snapshot, mousePixel);
+    sprites.Draw(commands, slot, frame, snapshot.isDocked ? std::span<const Light>{} : view.Lights());
     scene.End(commands);
     presenter.Draw(commands);
     graphics.EndFrame();
@@ -567,13 +567,13 @@ int WINAPI wWinMain(_In_ HINSTANCE _instance, _In_opt_ HINSTANCE /*_previous*/, 
 
   try
   {
-    if (!DirectX::XMVerifyCPUSupport())
+    if (!XMVerifyCPUSupport())
       throw std::runtime_error("CPU does not support the right technology");
 
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
 
     // For XAudio2. It is never undone, because the thread ends together with the program.
-    Neuron::ThrowIfFailed(CoInitializeEx(nullptr, COINIT_MULTITHREADED), "Starting COM");
+    ThrowIfFailed(CoInitializeEx(nullptr, COINIT_MULTITHREADED), "Starting COM");
     constexpr std::wstring_view ART_PREVIEW = L"--art-preview";
     const std::wstring_view command(_commandLine);
     if (command.starts_with(ART_PREVIEW))

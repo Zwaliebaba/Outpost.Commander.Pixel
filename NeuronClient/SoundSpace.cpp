@@ -6,14 +6,10 @@
 
 #include <bit>
 
+using namespace DirectX;
+
 namespace Neuron
 {
-
-using DirectX::XMFLOAT3;
-using DirectX::XMLoadFloat3;
-using DirectX::XMVector3Length;
-using DirectX::XMVectorGetX;
-using DirectX::XMVectorSubtract;
 
 float LoudnessAt(float _distanceUnits, float _nearUnits, float _farUnits) noexcept
 {
