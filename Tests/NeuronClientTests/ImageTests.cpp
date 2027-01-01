@@ -5,6 +5,7 @@
 #include <cstring>
 
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
+using namespace Neuron;
 
 namespace NeuronClientTests
 {
@@ -38,7 +39,7 @@ bool IsRefused(const std::vector<std::byte>& _file)
 {
   try
   {
-    static_cast<void>(Neuron::ReadDds(_file));
+    static_cast<void>(ReadDds(_file));
     return false;
   }
   catch (const std::runtime_error&)
@@ -54,7 +55,7 @@ TEST_CLASS(ImageTests)
 public:
   TEST_METHOD(ADdsFileGivesItsPixels)
   {
-    const Neuron::Image image = Neuron::ReadDds(SmallDds(DXGI_FORMAT_R8G8B8A8_UNORM));
+    const Image image = ReadDds(SmallDds(DXGI_FORMAT_R8G8B8A8_UNORM));
     Assert::AreEqual(2U, image.widthPixels);
     Assert::AreEqual(1U, image.heightPixels);
     Assert::AreEqual(1U, image.sliceCount);
@@ -71,7 +72,7 @@ public:
     file[COUNT_BYTE] = std::byte{2};
     Assert::IsTrue(IsRefused(file)); // It promises two and holds one.
     file.resize(file.size() + 8, std::byte{9});
-    const Neuron::Image image = Neuron::ReadDds(file);
+    const Image image = ReadDds(file);
     Assert::AreEqual(2U, image.sliceCount);
     Assert::AreEqual(std::size_t{16}, image.bytes.size());
     Assert::AreEqual(9, std::to_integer<int>(image.bytes[8]));

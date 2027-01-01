@@ -7,6 +7,7 @@
 #include <string_view>
 
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
+using namespace Neuron;
 
 namespace NeuronCoreTests
 {
@@ -19,7 +20,7 @@ std::string ProblemWith(std::string_view _text)
 {
   try
   {
-    static_cast<void>(Neuron::ParseJson(_text));
+    static_cast<void>(ParseJson(_text));
     return {};
   }
   catch (const std::runtime_error& error)
@@ -35,13 +36,13 @@ TEST_CLASS(JsonTests)
 public:
   TEST_METHOD(EveryKindOfValueIsRead)
   {
-    const Neuron::JsonValue file = Neuron::ParseJson("\xEF\xBB\xBF{ \"a\": -12.5e1, \"b\": [true, false, null, {}],\r\n\t\"c\": \"x\" }");
-    const auto* members = file.As<std::vector<Neuron::JsonMember>>();
+    const JsonValue file = ParseJson("\xEF\xBB\xBF{ \"a\": -12.5e1, \"b\": [true, false, null, {}],\r\n\t\"c\": \"x\" }");
+    const auto* members = file.As<std::vector<JsonMember>>();
     Assert::IsNotNull(members);
     Assert::AreEqual(std::size_t{3}, members->size());
     Assert::AreEqual(std::string("a"), (*members)[0].name);
     Assert::AreEqual(-125.0, *(*members)[0].value.As<double>());
-    const auto* list = (*members)[1].value.As<std::vector<Neuron::JsonValue>>();
+    const auto* list = (*members)[1].value.As<std::vector<JsonValue>>();
     Assert::IsNotNull(list);
     Assert::AreEqual(std::size_t{4}, list->size());
     Assert::IsTrue(*(*list)[0].As<bool>());
@@ -53,7 +54,7 @@ public:
 
   TEST_METHOD(EscapesBecomeTheirCharacters)
   {
-    const Neuron::JsonValue text = Neuron::ParseJson(R"("a\"\\\/\n\u0041\u00e9\u20ac\ud83d\ude80")");
+    const JsonValue text = ParseJson(R"("a\"\\\/\n\u0041\u00e9\u20ac\ud83d\ude80")");
     Assert::AreEqual(std::string("a\"\\/\nA\xC3\xA9\xE2\x82\xAC\xF0\x9F\x9A\x80"), *text.As<std::string>());
   }
 

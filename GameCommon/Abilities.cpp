@@ -4,20 +4,10 @@
 
 #include "Obstacles.h"
 
+using namespace DirectX;
+
 namespace Game
 {
-
-using DirectX::XMLoadFloat2;
-using DirectX::XMStoreFloat2;
-using DirectX::XMVECTOR;
-using DirectX::XMVector2Length;
-using DirectX::XMVector2Normalize;
-using DirectX::XMVector2Orthogonal;
-using DirectX::XMVectorGetX;
-using DirectX::XMVectorMultiplyAdd;
-using DirectX::XMVectorReplicate;
-using DirectX::XMVectorScale;
-using DirectX::XMVectorSubtract;
 
 namespace
 {

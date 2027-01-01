@@ -5,22 +5,10 @@
 #include "Abilities.h"
 #include "Obstacles.h"
 
+using namespace DirectX;
+
 namespace Game
 {
-
-using DirectX::FXMVECTOR;
-using DirectX::XMFLOAT2;
-using DirectX::XMLoadFloat2;
-using DirectX::XMStoreFloat2;
-using DirectX::XMVECTOR;
-using DirectX::XMVector2Length;
-using DirectX::XMVector2Normalize;
-using DirectX::XMVectorAdd;
-using DirectX::XMVectorGetX;
-using DirectX::XMVectorMultiplyAdd;
-using DirectX::XMVectorReplicate;
-using DirectX::XMVectorScale;
-using DirectX::XMVectorSubtract;
 
 namespace
 {
@@ -113,7 +101,7 @@ Raider::Raider(RaiderKind _kind, const XMFLOAT2& _position, std::uint8_t _level)
     m_hull(m_fullHull)
 {
   m_ship.position = _position;
-  m_ship.headingRadians = DirectX::XM_PI;
+  m_ship.headingRadians = XM_PI;
 }
 
 float Raider::HullFraction() const noexcept

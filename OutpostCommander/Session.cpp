@@ -7,32 +7,35 @@
 #include <format>
 #include <utility>
 
-Session::Session(const Game::CommanderRecord& _record, const Game::Story& _story)
+using namespace Neuron;
+using namespace Game;
+
+Session::Session(const CommanderRecord& _record, const Story& _story)
   : m_record(_record),
     m_story(_story),
-    m_clock(Game::TICKS_PER_SECOND)
+    m_clock(TICKS_PER_SECOND)
 {
   PlayAlone(m_scenario);
 }
 
-void Session::Start(Place _place, std::unique_ptr<Neuron::Link> _link)
+void Session::Start(Place _place, std::unique_ptr<Link> _link)
 {
   m_place = _place;
   m_problem.clear();
-  m_link = std::make_unique<Neuron::DelayedLink>(std::move(_link));
+  m_link = std::make_unique<DelayedLink>(std::move(_link));
   m_record = m_client != nullptr ? Record() : m_record; // It goes along to every other game.
   m_story = m_client != nullptr ? m_client->Known() : m_story;
-  m_client = std::make_unique<Game::BattleClient>(m_record.progress, m_record.belongings, m_story);
+  m_client = std::make_unique<BattleClient>(m_record.progress, m_record.belongings, m_story);
   m_client->SetPrediction(m_isPredicting);
   ApplyTrouble();
 }
 
-void Session::PlayAlone(Game::Scenario _scenario)
+void Session::PlayAlone(Scenario _scenario)
 {
   m_scenario = _scenario;
   m_listener.reset();
-  auto [clientEnd, serverEnd] = Neuron::LocalLink::CreatePair();
-  m_server = std::make_unique<Game::BattleServer>(_scenario);
+  auto [clientEnd, serverEnd] = LocalLink::CreatePair();
+  m_server = std::make_unique<BattleServer>(_scenario);
   m_server->Add(std::move(serverEnd));
   Start(Place::Alone, std::move(clientEnd));
 }
@@ -42,7 +45,7 @@ void Session::StartStoryOver()
   m_record = Record();
   m_story = {};
   m_client.reset(); // Or what it knows would go along.
-  PlayAlone(Game::Scenario::Salvage);
+  PlayAlone(Scenario::Salvage);
 }
 
 void Session::BeServer()
@@ -54,7 +57,7 @@ void Session::BeServer()
   PlayAlone(m_scenario);
   try
   {
-    m_listener = std::make_unique<Neuron::QuicListener>(PORT);
+    m_listener = std::make_unique<QuicListener>(PORT);
     m_place = Place::Server;
   }
   catch (const std::exception& error)
@@ -67,7 +70,7 @@ void Session::Join(const std::string& _address)
 {
   try
   {
-    auto link = Neuron::QuicLink::Connect(_address, PORT);
+    auto link = QuicLink::Connect(_address, PORT);
     m_listener.reset();
     m_server.reset();
     Start(Place::Guest, std::move(link));
@@ -106,18 +109,18 @@ void Session::SwitchPrediction() noexcept
   m_client->SetPrediction(m_isPredicting);
 }
 
-void Session::Advance(float _frameSeconds, Game::BattleCommand& _command, const Game::BattleCommand& _held)
+void Session::Advance(float _frameSeconds, BattleCommand& _command, const BattleCommand& _held)
 {
   if (m_listener != nullptr)
   {
-    while (std::unique_ptr<Neuron::QuicLink> link = m_listener->Accept())
+    while (std::unique_ptr<QuicLink> link = m_listener->Accept())
     {
       m_server->Add(std::move(link));
     }
   }
   for (std::uint32_t ticks = m_clock.Advance(_frameSeconds); ticks > 0; --ticks)
   {
-    m_link->Advance(Game::TICK_SECONDS);
+    m_link->Advance(TICK_SECONDS);
     m_client->Listen(*m_link);
     m_client->Step(_command, *m_link);
     _command = _held;
@@ -128,7 +131,7 @@ void Session::Advance(float _frameSeconds, Game::BattleCommand& _command, const 
   }
 }
 
-Game::BattleSnapshot Session::Picture(float _frameSeconds)
+BattleSnapshot Session::Picture(float _frameSeconds)
 {
   return m_client->Picture(_frameSeconds);
 }

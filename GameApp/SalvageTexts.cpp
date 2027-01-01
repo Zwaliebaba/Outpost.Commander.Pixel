@@ -4,14 +4,10 @@
 
 #include <format>
 
+using namespace DirectX;
+
 namespace Game
 {
-
-using DirectX::XMFLOAT2;
-using DirectX::XMLoadFloat2;
-using DirectX::XMVector2Length;
-using DirectX::XMVectorGetX;
-using DirectX::XMVectorSubtract;
 
 namespace
 {

@@ -3,6 +3,7 @@
 #include "Story.h"
 
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
+using namespace Game;
 
 namespace GameCommonTests
 {
@@ -12,58 +13,58 @@ TEST_CLASS(StoryTests)
 public:
   TEST_METHOD(OnlyAStoryThatCanHaveHappenedIsPossible)
   {
-    Game::Story story;
-    Assert::IsTrue(Game::IsPossible(story));
-    story.power = Game::Power::Full;
-    story.Learn(Game::Word::MadeBeds);
-    story.Ask(Game::Person::Ines, Game::Word::MadeBeds);
-    Assert::IsTrue(Game::IsPossible(story));
-    story.caller = Game::CallerState::Aboard;
-    story.Learn(Game::Word::Caller);
-    Assert::IsTrue(Game::IsPossible(story));
-    story.caller = Game::CallerState::WithSuri;
-    story.Learn(Game::Word::FirstLine);
+    Story story;
+    Assert::IsTrue(IsPossible(story));
+    story.power = Power::Full;
+    story.Learn(Word::MadeBeds);
+    story.Ask(Person::Ines, Word::MadeBeds);
+    Assert::IsTrue(IsPossible(story));
+    story.caller = CallerState::Aboard;
+    story.Learn(Word::Caller);
+    Assert::IsTrue(IsPossible(story));
+    story.caller = CallerState::WithSuri;
+    story.Learn(Word::FirstLine);
     story.lineCount = 4;
-    Assert::IsTrue(Game::IsPossible(story));
+    Assert::IsTrue(IsPossible(story));
 
-    for (const Game::Person person : {Game::Person::Ines, Game::Person::Marrow})
+    for (const Person person : {Person::Ines, Person::Marrow})
     {
-      Game::Story withCoils = story;
-      withCoils.Learn(Game::Word::Coils);
-      withCoils.isCallerShared = person == Game::Person::Ines;
-      if (person == Game::Person::Marrow)
+      Story withCoils = story;
+      withCoils.Learn(Word::Coils);
+      withCoils.isCallerShared = person == Person::Ines;
+      if (person == Person::Marrow)
       {
-        withCoils.Learn(Game::Word::Still);
+        withCoils.Learn(Word::Still);
       }
-      Assert::IsFalse(Game::IsPossible(withCoils)); // They never said that they want anything.
-      withCoils.Ask(person, Game::Word::Coils);
-      Assert::IsTrue(Game::IsPossible(withCoils));
+      Assert::IsFalse(IsPossible(withCoils)); // They never said that they want anything.
+      withCoils.Ask(person, Word::Coils);
+      Assert::IsTrue(IsPossible(withCoils));
     }
 
     const auto isRefused = [&](auto _change)
     {
-      Game::Story changed = story;
+      Story changed = story;
       _change(changed);
-      return !Game::IsPossible(changed);
+      return !IsPossible(changed);
     };
-    Assert::IsTrue(isRefused([](Game::Story& _s) { _s.power = Game::Power::Dark; }));
-    Assert::IsTrue(isRefused([](Game::Story& _s) { _s.power = Game::Power::Emergency; })); // Nobody has seen the beds without light.
-    Assert::IsTrue(isRefused([](Game::Story& _s) { _s.lineCount = Game::LINE_COUNT + 1; }));
-    Assert::IsTrue(isRefused([](Game::Story& _s) { _s.lineCount = 0; }));
-    Assert::IsTrue(isRefused([](Game::Story& _s) { _s.words = 0xFF; }));
-    Assert::IsTrue(isRefused([](Game::Story& _s) { _s.caller = Game::CallerState::WithRenn; })); // He hears nothing new.
-    Assert::IsTrue(isRefused([](Game::Story& _s) { _s.caller = Game::CallerState::Floating; }));
-    Assert::IsTrue(isRefused([](Game::Story& _s) { _s.Ask(Game::Person::Renn, Game::Word::Fire); })); // An unknown word.
+    Assert::IsTrue(isRefused([](Story& _s) { _s.power = Power::Dark; }));
+    Assert::IsTrue(isRefused([](Story& _s) { _s.power = Power::Emergency; })); // Nobody has seen the beds without light.
+    Assert::IsTrue(isRefused([](Story& _s) { _s.lineCount = LINE_COUNT + 1; }));
+    Assert::IsTrue(isRefused([](Story& _s) { _s.lineCount = 0; }));
+    Assert::IsTrue(isRefused([](Story& _s) { _s.words = 0xFF; }));
+    Assert::IsTrue(isRefused([](Story& _s) { _s.caller = CallerState::WithRenn; })); // He hears nothing new.
+    Assert::IsTrue(isRefused([](Story& _s) { _s.caller = CallerState::Floating; }));
+    Assert::IsTrue(isRefused([](Story& _s) { _s.Ask(Person::Renn, Word::Fire); })); // An unknown word.
   }
 
   TEST_METHOD(OnlyNewLinesTeachSuriToUnderstandRaiders)
   {
-    Game::Story story;
-    Assert::AreEqual(0, Game::RaiderSpeech(story));
+    Story story;
+    Assert::AreEqual(0, RaiderSpeech(story));
     story.lineCount = 1;
-    Assert::AreEqual(0, Game::RaiderSpeech(story));
-    story.lineCount = Game::LINE_COUNT;
-    Assert::AreEqual(10, Game::RaiderSpeech(story));
+    Assert::AreEqual(0, RaiderSpeech(story));
+    story.lineCount = LINE_COUNT;
+    Assert::AreEqual(10, RaiderSpeech(story));
   }
 };
 

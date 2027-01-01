@@ -15,38 +15,14 @@
 #include <format>
 #include <functional>
 
+using namespace Neuron;
+using namespace DirectX;
+
 namespace Game
 {
 
-using DirectX::FXMVECTOR;
-using DirectX::XMFLOAT2;
-using DirectX::XMINT2;
-using DirectX::XMLoadFloat2;
-using DirectX::XMStoreFloat2;
-using DirectX::XMVECTOR;
-using DirectX::XMVector2Dot;
-using DirectX::XMVector2Length;
-using DirectX::XMVector2Orthogonal;
-using DirectX::XMVectorAdd;
-using DirectX::XMVectorClamp;
-using DirectX::XMVECTORF32;
-using DirectX::XMVectorGetX;
-using DirectX::XMVectorLerp;
-using DirectX::XMVectorMultiply;
-using DirectX::XMVectorMultiplyAdd;
-using DirectX::XMVectorNegate;
-using DirectX::XMVectorReplicate;
-using DirectX::XMVectorRound;
-using DirectX::XMVectorScale;
-using DirectX::XMVectorSplatX;
-using DirectX::XMVectorSplatY;
-using DirectX::XMVectorSubtract;
-
 namespace
 {
-
-using Neuron::SpriteRect;
-using Neuron::Tint;
 
 constexpr std::int32_t LEVEL_TOP = SCREEN_HEIGHT - 18; // The level and its bar, below left. What was learned stands on it.
 constexpr std::int32_t GROWTH_LINE_HEIGHT = 9;
@@ -101,7 +77,7 @@ XMINT2 XM_CALLCONV WholePixels(FXMVECTOR _screen) noexcept
 /// The picture of a ship that points along a heading. Every row has all facings.
 std::uint32_t FacingSlice(float _headingRadians, std::int32_t _row) noexcept
 {
-  constexpr float FACINGS_PER_RADIAN = static_cast<float>(FACING_COUNT) / DirectX::XM_2PI;
+  constexpr float FACINGS_PER_RADIAN = static_cast<float>(FACING_COUNT) / XM_2PI;
   return static_cast<std::uint32_t>(_row * FACING_COUNT + Wrap(WholePixel(_headingRadians * FACINGS_PER_RADIAN), FACING_COUNT));
 }
 
@@ -374,7 +350,7 @@ void BattleView::Follow(const BattleSnapshot& _state, const XMINT2& _mousePixel,
   }
 }
 
-std::span<const Neuron::Sprite> BattleView::Build(const BattleSnapshot& _state, const XMINT2& _mousePixel)
+std::span<const Sprite> BattleView::Build(const BattleSnapshot& _state, const XMINT2& _mousePixel)
 {
   Clear();
   m_arrowNames.clear();
@@ -418,7 +394,7 @@ std::span<const Neuron::Sprite> BattleView::Build(const BattleSnapshot& _state, 
   return Sprites();
 }
 
-std::span<const Neuron::Sprite> BattleView::BuildArtPreview(TextureId _texture, std::uint32_t _slice, bool _lightsOn)
+std::span<const Sprite> BattleView::BuildArtPreview(TextureId _texture, std::uint32_t _slice, bool _lightsOn)
 {
   Clear();
   m_lights.clear();
@@ -450,7 +426,7 @@ std::span<const Neuron::Sprite> BattleView::BuildArtPreview(TextureId _texture, 
   return Sprites();
 }
 
-std::span<const Neuron::Sprite> BattleView::BuildArtLineup(bool _lightsOn)
+std::span<const Sprite> BattleView::BuildArtLineup(bool _lightsOn)
 {
   Clear();
   m_lights.clear();
@@ -537,7 +513,7 @@ void BattleView::AddBackground()
     const std::int32_t slowness = 12 - layer * 4;
     const auto brightness = static_cast<std::uint8_t>(90 + layer * 65);
     const Tint tint{brightness, brightness, 240, 255};
-    Neuron::RandomSequence random(77U + static_cast<std::uint32_t>(layer));
+    RandomSequence random(77U + static_cast<std::uint32_t>(layer));
     for (std::int32_t i = 0; i < STARS_PER_LAYER; ++i)
     {
       const auto x = static_cast<std::int32_t>(random.Below(SCREEN_WIDTH));
@@ -760,11 +736,11 @@ void BattleView::AddShots(const BattleSnapshot& _state)
     const float age = std::min(burst.ageSeconds / BURST_SECONDS, 1.0F);
     const auto sparkCount = static_cast<std::uint32_t>(burst.radiusUnits * SPARKS_PER_UNIT) + 4;
     const XMINT2 center = OnScreen(burst.position);
-    Neuron::RandomSequence random(sparkCount);
+    RandomSequence random(sparkCount);
     const auto alpha = static_cast<std::uint8_t>(255.0F * (1.0F - age));
     for (std::uint32_t i = 0; i < sparkCount; ++i)
     {
-      const float angle = random.Between(0.0F, DirectX::XM_2PI);
+      const float angle = random.Between(0.0F, XM_2PI);
       const float reach = random.Between(0.3F, 1.0F) * burst.radiusUnits * (0.3F + age);
       const std::int32_t size = burst.radiusUnits > 20.0F && age < 0.5F ? 3 : 2;
       const Tint tint = i % 2 == 0 ? Tint{255, 236, 180, alpha} : Tint{255, 128, 56, alpha};
@@ -800,7 +776,7 @@ void BattleView::AddLights(const BattleSnapshot& _state)
     const float left = 1.0F - std::min(burst.ageSeconds / BURST_SECONDS, 1.0F);
     AddLight(burst.position, REACH_AT_LEAST + burst.radiusUnits * REACH_PER_UNIT, 1.3F * left, FIRE_COLOR);
   }
-  std::ranges::sort(m_lights, std::greater{}, &Neuron::Light::reachPixels);
+  std::ranges::sort(m_lights, std::greater{}, &Light::reachPixels);
 
   struct Look
   {
@@ -821,7 +797,7 @@ void BattleView::AddLights(const BattleSnapshot& _state)
   }
   if (HasSalvage(_state.scenario) && IsInRegion(_state))
   {
-    constexpr DirectX::XMFLOAT2 ABOVE_HANGAR{-55.0F, -55.0F};
+    constexpr XMFLOAT2 ABOVE_HANGAR{-55.0F, -55.0F};
     const OutpostFrame frame = FrameOfOutpost(_state, m_fullPowerSeconds);
     const bool isOneRedLamp = frame == OutpostFrame::EmergencyFirstLamp || frame == OutpostFrame::FullPowerFirstLamp;
     if (frame == OutpostFrame::EmergencyHangar || isOneRedLamp)
@@ -848,7 +824,7 @@ bool BattleView::AddEdgeArrow(const XMFLOAT2& _place, std::string_view _name, Ti
     constexpr float HALF_WIDTH = static_cast<float>(CENTER_X - MARGIN);
     constexpr float HALF_HEIGHT = static_cast<float>(MIDDLE_Y - TOP_MARGIN);
     const float shrink = std::min(HALF_WIDTH / std::max(std::abs(dx), 1.0F), HALF_HEIGHT / std::max(std::abs(dy), 1.0F));
-    constexpr float ARROWS_PER_RADIAN = static_cast<float>(ARROW_COUNT) / DirectX::XM_2PI;
+    constexpr float ARROWS_PER_RADIAN = static_cast<float>(ARROW_COUNT) / XM_2PI;
     SpriteRect arrow = ARROW_FIRST;
     arrow.x += Wrap(WholePixel(std::atan2(dy, dx) * ARROWS_PER_RADIAN), ARROW_COUNT) * arrow.width;
     XMINT2 edge{CENTER_X + WholePixel(dx * shrink), MIDDLE_Y + WholePixel(dy * shrink)};
@@ -1023,7 +999,7 @@ void BattleView::AddDockLights(const BattleSnapshot& _state)
     static_cast<std::int32_t>(std::fmod(_state.elapsedSeconds, GUIDE_LOOP_SECONDS) / GUIDE_LOOP_SECONDS * static_cast<float>(LAMP_COUNT));
   for (std::int32_t i = 0; i < LAMP_COUNT; ++i)
   {
-    const float angle = DirectX::XM_2PI * static_cast<float>(i) / static_cast<float>(LAMP_COUNT);
+    const float angle = XM_2PI * static_cast<float>(i) / static_cast<float>(LAMP_COUNT);
     const XMINT2 pixel = OnScreen({DOCK_PLACE.x + std::cos(angle) * DOCK_RADIUS_UNITS, DOCK_PLACE.y + std::sin(angle) * DOCK_RADIUS_UNITS});
     Tint color = QUIET_TEXT_COLOR;
     if (hasCargo && IsBlinkOn(_state.elapsedSeconds + static_cast<float>(i % 2) * 0.25F, 2.0F))
@@ -1513,7 +1489,7 @@ void BattleView::AddRing(const XMINT2& _center, float _radiusPixels, float _frac
   const std::int32_t lit = WholePixel(std::clamp(_fraction, 0.0F, 1.0F) * static_cast<float>(DOT_COUNT));
   for (std::int32_t i = 0; i < lit; ++i)
   {
-    const float angle = DirectX::XM_2PI * static_cast<float>(i) / static_cast<float>(DOT_COUNT) - DirectX::XM_PIDIV2;
+    const float angle = XM_2PI * static_cast<float>(i) / static_cast<float>(DOT_COUNT) - XM_PIDIV2;
     AddBar({_center.x + WholePixel(std::cos(angle) * _radiusPixels), _center.y + WholePixel(std::sin(angle) * _radiusPixels)}, 2, 2, _tint);
   }
 }

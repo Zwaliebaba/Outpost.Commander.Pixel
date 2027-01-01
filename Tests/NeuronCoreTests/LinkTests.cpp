@@ -8,6 +8,7 @@
 #include <thread>
 
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
+using namespace Neuron;
 
 namespace NeuronCoreTests
 {
@@ -43,7 +44,7 @@ TEST_CLASS(LinkTests)
 public:
   TEST_METHOD(ALocalLinkCarriesMessagesBothWaysAndNoticesTheEnd)
   {
-    auto [here, there] = Neuron::LocalLink::CreatePair();
+    auto [here, there] = LocalLink::CreatePair();
     here->Send(MessageOf(1));
     here->Send(MessageOf(2));
     there->Send(MessageOf(3));
@@ -59,8 +60,8 @@ public:
 
   TEST_METHOD(ADelayedLinkTakesTheTimeItWasTold)
   {
-    auto [inner, there] = Neuron::LocalLink::CreatePair();
-    Neuron::DelayedLink here(std::move(inner));
+    auto [inner, there] = LocalLink::CreatePair();
+    DelayedLink here(std::move(inner));
     here.SetTrouble({.roundTripSeconds = 0.2F, .lostFraction = 0.0F});
     here.Send(MessageOf(1));
     std::vector<std::byte> message;
@@ -77,8 +78,8 @@ public:
 
   TEST_METHOD(ADelayedLinkLosesWhatItWasTold)
   {
-    auto [inner, there] = Neuron::LocalLink::CreatePair();
-    Neuron::DelayedLink here(std::move(inner));
+    auto [inner, there] = LocalLink::CreatePair();
+    DelayedLink here(std::move(inner));
     here.SetTrouble({.roundTripSeconds = 0.0F, .lostFraction = 0.25F});
     for (int i = 0; i < 1000; ++i)
     {
@@ -99,9 +100,9 @@ public:
     // Over the real network of this computer, with the real encryption.
     // Windows hands out the ports from 49152 on to any program that asks for one, so a fixed port there is now and then taken.
     constexpr std::uint16_t PORT = 27438;
-    Neuron::QuicListener listener(PORT);
-    std::unique_ptr<Neuron::QuicLink> client = Neuron::QuicLink::Connect("127.0.0.1", PORT);
-    std::unique_ptr<Neuron::QuicLink> server;
+    QuicListener listener(PORT);
+    std::unique_ptr<QuicLink> client = QuicLink::Connect("127.0.0.1", PORT);
+    std::unique_ptr<QuicLink> server;
     const auto hasServer = [&]
     {
       server = listener.Accept();
@@ -111,8 +112,8 @@ public:
     Assert::IsTrue(WaitUntil([&] { return client->IsConnected() && server->IsConnected(); }), L"They did not agree on the encryption.");
 
     std::vector<std::byte> message;
-    const std::vector<std::byte> longest(Neuron::Link::MAX_MESSAGE_BYTES, std::byte{42});
-    const auto reaches = [&](Neuron::QuicLink& _from, Neuron::QuicLink& _to)
+    const std::vector<std::byte> longest(Link::MAX_MESSAGE_BYTES, std::byte{42});
+    const auto reaches = [&](QuicLink& _from, QuicLink& _to)
     {
       return WaitUntil(
         [&]

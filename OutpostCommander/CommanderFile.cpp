@@ -11,6 +11,8 @@
 #include <system_error>
 #include <vector>
 
+using namespace Game;
+
 CommanderFile::CommanderFile()
 {
   constexpr const wchar_t* NAME = L"commander.json";
@@ -26,7 +28,7 @@ CommanderFile::CommanderFile()
     const std::string text{std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
     file.close();
     m_path = folder / NAME;
-    if (const std::optional<Game::CommanderRecord> record = Game::ReadCommanderText(text))
+    if (const std::optional<CommanderRecord> record = ReadCommanderText(text))
     {
       m_loaded = *record;
     }
@@ -52,18 +54,18 @@ CommanderFile::CommanderFile()
   }
 }
 
-void CommanderFile::Keep(const Game::CommanderRecord& _record)
+void CommanderFile::Keep(const CommanderRecord& _record)
 {
-  const Game::Progress& now = _record.progress;
-  const Game::Progress& before = m_written.progress;
-  const bool hasNewPoint = !std::ranges::equal(now.skills, before.skills, {}, &Game::SkillProgress::points, &Game::SkillProgress::points);
+  const Progress& now = _record.progress;
+  const Progress& before = m_written.progress;
+  const bool hasNewPoint = !std::ranges::equal(now.skills, before.skills, {}, &SkillProgress::points, &SkillProgress::points);
   if (hasNewPoint || now.level != before.level || now.experience != before.experience || _record.belongings != m_written.belongings)
   {
     Write(_record);
   }
 }
 
-void CommanderFile::Finish(const Game::CommanderRecord& _record)
+void CommanderFile::Finish(const CommanderRecord& _record)
 {
   if (_record != m_written)
   {
@@ -71,7 +73,7 @@ void CommanderFile::Finish(const Game::CommanderRecord& _record)
   }
 }
 
-void CommanderFile::Write(const Game::CommanderRecord& _record)
+void CommanderFile::Write(const CommanderRecord& _record)
 {
   m_written = _record; // Also when it fails, or it would try again in every frame.
   if (m_path.empty())
@@ -82,7 +84,7 @@ void CommanderFile::Write(const Game::CommanderRecord& _record)
   std::filesystem::path unfinished = m_path;
   unfinished += L".tmp";
   std::ofstream file(unfinished, std::ios::binary | std::ios::trunc);
-  file << Game::WriteCommanderText(_record);
+  file << WriteCommanderText(_record);
   file.close();
   if (file)
   {

@@ -3,6 +3,7 @@
 #include "HangarView.h"
 
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
+using namespace Game;
 
 namespace GameAppTests
 {
@@ -11,15 +12,15 @@ namespace
 {
 
 /// At the dock, with these at home.
-Game::BattleSnapshot AtHome(std::initializer_list<Game::FindKind> _stored)
+BattleSnapshot AtHome(std::initializer_list<FindKind> _stored)
 {
-  Game::BattleSnapshot state;
-  state.outcome = Game::Outcome::Fighting;
-  state.ship.flight.position = Game::DOCK_PLACE;
+  BattleSnapshot state;
+  state.outcome = Outcome::Fighting;
+  state.ship.flight.position = DOCK_PLACE;
   state.isDocked = true;
-  for (const Game::FindKind kind : _stored)
+  for (const FindKind kind : _stored)
   {
-    state.finds[static_cast<std::size_t>(kind)].state = Game::FindState::Stored;
+    state.finds[static_cast<std::size_t>(kind)].state = FindState::Stored;
   }
   return state;
 }
@@ -31,8 +32,8 @@ TEST_CLASS(HangarTests)
 public:
   TEST_METHOD(ItOpensWhenSomethingIsBroughtHomeAndClosesWhenTheShipLeaves)
   {
-    Game::HangarView hangar;
-    Game::BattleSnapshot state = AtHome({});
+    HangarView hangar;
+    BattleSnapshot state = AtHome({});
     static_cast<void>(hangar.Step(state, {}));
     Assert::IsFalse(hangar.IsOpen());
     state.hangarVisits = 1;
@@ -58,33 +59,33 @@ public:
 
   TEST_METHOD(UpAndDownSkipWhatIsNotThereAndEnterAsksForTheChange)
   {
-    Game::HangarView hangar;
-    Game::BattleSnapshot state = AtHome({Game::FindKind::Plate, Game::FindKind::DeepShield});
+    HangarView hangar;
+    BattleSnapshot state = AtHome({FindKind::Plate, FindKind::DeepShield});
     state.hangarVisits = 1;
-    Assert::IsTrue(hangar.Step(state, {}) == Game::NO_FIND);
-    Assert::IsTrue(hangar.Selected() == Game::FindKind::Plate);
-    Assert::IsTrue(hangar.Step(state, {.goesDown = true}) == Game::NO_FIND);
-    Assert::IsTrue(hangar.Selected() == Game::FindKind::DeepShield);
-    Assert::IsTrue(hangar.Step(state, {.confirms = true}) == static_cast<std::uint8_t>(Game::FindKind::DeepShield));
+    Assert::IsTrue(hangar.Step(state, {}) == NO_FIND);
+    Assert::IsTrue(hangar.Selected() == FindKind::Plate);
+    Assert::IsTrue(hangar.Step(state, {.goesDown = true}) == NO_FIND);
+    Assert::IsTrue(hangar.Selected() == FindKind::DeepShield);
+    Assert::IsTrue(hangar.Step(state, {.confirms = true}) == static_cast<std::uint8_t>(FindKind::DeepShield));
     static_cast<void>(hangar.Step(state, {.goesDown = true}));
-    Assert::IsTrue(hangar.Selected() == Game::FindKind::Plate);
+    Assert::IsTrue(hangar.Selected() == FindKind::Plate);
     static_cast<void>(hangar.Step(state, {.goesUp = true}));
-    Assert::IsTrue(hangar.Selected() == Game::FindKind::DeepShield);
+    Assert::IsTrue(hangar.Selected() == FindKind::DeepShield);
   }
 
   TEST_METHOD(WithNothingAtHomeThereIsNothingToChoose)
   {
-    Game::HangarView hangar;
-    Game::BattleSnapshot state = AtHome({});
+    HangarView hangar;
+    BattleSnapshot state = AtHome({});
     state.hangarVisits = 1;
-    Assert::IsTrue(hangar.Step(state, {.goesDown = true, .confirms = true, .clickPixel = DirectX::XMINT2{60, 60}}) == Game::NO_FIND);
+    Assert::IsTrue(hangar.Step(state, {.goesDown = true, .confirms = true, .clickPixel = DirectX::XMINT2{60, 60}}) == NO_FIND);
     Assert::IsTrue(hangar.IsOpen() && !hangar.Selected().has_value());
   }
 
   TEST_METHOD(TheFirstClickChoosesAndTheSecondAsksForTheChange)
   {
-    Game::HangarView hangar;
-    Game::BattleSnapshot state = AtHome({Game::FindKind::Scanner, Game::FindKind::Plate});
+    HangarView hangar;
+    BattleSnapshot state = AtHome({FindKind::Scanner, FindKind::Plate});
     state.hangarVisits = 1;
     static_cast<void>(hangar.Step(state, {}));
     std::vector<std::uint8_t> answers;
@@ -93,9 +94,9 @@ public:
       const std::uint8_t first = hangar.Step(state, {.clickPixel = DirectX::XMINT2{60, y}});
       answers.push_back(first);
     }
-    Assert::IsTrue(hangar.Selected() == Game::FindKind::Plate);
-    Assert::IsTrue(std::ranges::count(answers, static_cast<std::uint8_t>(Game::FindKind::Plate)) > 5);
-    Assert::IsTrue(std::ranges::count(answers, static_cast<std::uint8_t>(Game::FindKind::Radiator)) == 0);
+    Assert::IsTrue(hangar.Selected() == FindKind::Plate);
+    Assert::IsTrue(std::ranges::count(answers, static_cast<std::uint8_t>(FindKind::Plate)) > 5);
+    Assert::IsTrue(std::ranges::count(answers, static_cast<std::uint8_t>(FindKind::Radiator)) == 0);
   }
 };
 

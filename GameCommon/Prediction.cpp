@@ -4,19 +4,10 @@
 
 #include "Abilities.h"
 
+using namespace DirectX;
+
 namespace Game
 {
-
-using DirectX::FXMVECTOR;
-using DirectX::XMFLOAT2;
-using DirectX::XMLoadFloat2;
-using DirectX::XMStoreFloat2;
-using DirectX::XMVECTOR;
-using DirectX::XMVector2LengthSq;
-using DirectX::XMVectorGetX;
-using DirectX::XMVectorMultiplyAdd;
-using DirectX::XMVectorReplicate;
-using DirectX::XMVectorSubtract;
 
 namespace
 {

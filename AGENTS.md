@@ -80,7 +80,9 @@ clang-tidy can require an *absent* prefix but cannot see a *present* suffix, so 
 
 **R9 — One namespace per layer, and the engine does not know the game.** Reusable engine code gets its own namespace; game code gets another. The split is a rule rather than a filing preference: if an engine type has to know a game concept by name in order to do its job, it is in the wrong layer. Test suites use `namespace <Project>Tests`.
 
-**R10 — No `using namespace` at file scope in a header.** It leaks into every translation unit that includes it, and the failure it causes appears somewhere else. In a `.cpp` it is allowed for the unit-test framework and nothing else; otherwise qualify the name or write a local alias.
+**R10 — A `.cpp` that names a namespace more than four times opens it; a header never opens one.** Count every `Neuron::`, `Game::`, `DirectX::` or `Microsoft::WRL::` in the file, `using DirectX::XMVECTOR;` lines included. Above four, write `using namespace DirectX;` at file scope, directly below the includes, and drop the prefixes and the single `using` lines. Up to four, qualify the name. When two opened namespaces share a name, or a function of the file hides one, that name keeps its prefix. The unit-test framework is always opened. **`std::` is always written out**: it holds hundreds of short lower-case names, such as `size`, `distance` and `byte`, and `std::byte` clashes with the `byte` of the Windows SDK.
+
+In a header, `using namespace` at file scope leaks into every translation unit that includes it, and the failure it causes appears somewhere else. Qualify the name there, however often it occurs.
 
 **R11 — One spelling per family, and it is the SDK's.** `color`, `initialize`, `serialize`, `normalize`, `quantize`, `synchronize`, `behavior`, `neighbor`, `center`, `gray`, `canceled`. Neither spelling is wrong English; the defect is a tree where a reader has to know which half they are in and a grep for one finds half the uses. `D3D12_CLEAR_VALUE::Color` settles which half wins. Prose is not checked — a design document may spell `flavour` and `harbour`; an identifier spells `flavor` and `harbor`.
 
@@ -139,8 +141,8 @@ private:
 | Rule | Enforced by |
 |---|---|
 | The naming table, R1, R3, R5, R8 | [`.clang-tidy`](.clang-tidy), gated in CI over the whole tree |
-| R2 affixes, R7 file names and project registration, R11 spellings, §2 flat directories, shader names and functional filters | `Build/CheckProjectFiles.py`, gated in CI |
-| R4, R6, R9, R10 | Review. Check your own diff against the table before handing it back. |
+| R2 affixes, R7 file names and project registration, the count in R10, R11 spellings, §2 flat directories, shader names and functional filters | `Build/CheckProjectFiles.py`, gated in CI |
+| R4, R6, R9, R10 in headers | Review. Check your own diff against the table before handing it back. |
 
 Both checkers exist and run in CI (§6). A new project adds its name to `HeaderFilterRegex` in `.clang-tidy`; the project checker fails when it is missing.
 
@@ -218,7 +220,7 @@ msbuild <Solution>.slnx /p:Configuration=Debug /p:Platform=ARM64 /m /v:minimal /
 
 ```powershell
 python Build\CheckFormat.py           # clang-format, whole tree. --fix rewrites the offenders
-python Build\CheckProjectFiles.py     # build shape, project registration, R2/R7/R11
+python Build\CheckProjectFiles.py     # build shape, project registration, R2/R7/R10/R11
 python Build\RunClangTidy.py          # needs a Developer PowerShell (INCLUDE must be set)
 ```
 
@@ -247,7 +249,7 @@ python Build\RunClangTidy.py          # needs a Developer PowerShell (INCLUDE mu
 
 How the renderer gets there — passes, render targets, scaling and filtering, what happens on a display that is not a whole multiple, window style — is in [ADR-002](Design/ADR/ADR-002-rendering-and-scaling.md). Text comes in two alphabets, a large and a small one ([ADR-010](Design/ADR/ADR-010-two-alphabets.md)). **Textures are DDS files**, uncompressed, one per object; an object holds material, light and normal, and the shader picks the color from the palette ([ADR-008](Design/ADR/ADR-008-surface-sprites.md)).
 
-**R13 — Math is DirectXMath, used directly.** No vector, matrix or angle types of our own, and no wrapper around `XMVECTOR`: not a class, not an alias, not overloaded operators. Store `XMFLOAT2`, `XMFLOAT3`, `XMINT2` and the like in structures and members; load into `XMVECTOR` to compute, and store the result. A function that takes vectors uses `XM_CALLCONV` with `FXMVECTOR` parameters. Free functions that compute something about the game, such as the isometric view, are fine. In a `.cpp`, name what you use with `using DirectX::XMVECTOR;` rather than opening the whole namespace (R10).
+**R13 — Math is DirectXMath, used directly.** No vector, matrix or angle types of our own, and no wrapper around `XMVECTOR`: not a class, not an alias, not overloaded operators. Store `XMFLOAT2`, `XMFLOAT3`, `XMINT2` and the like in structures and members; load into `XMVECTOR` to compute, and store the result. A function that takes vectors uses `XM_CALLCONV` with `FXMVECTOR` parameters. Free functions that compute something about the game, such as the isometric view, are fine. A `.cpp` that uses it more than four times opens it with `using namespace DirectX;` (R10).
 
 **R14 — Nothing from third parties.** The Windows SDK, the MSVC standard library, and NuGet packages published by Microsoft ([ADR-005](Design/ADR/ADR-005-msix-and-microsoft-packages.md), [ADR-006](Design/ADR/ADR-006-msquic-and-pix.md)). If you believe something is unavoidable, propose it in your report with what it buys and what it costs — do not add it. This is a closed list, not a high bar.
 

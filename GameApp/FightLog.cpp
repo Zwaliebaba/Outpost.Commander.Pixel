@@ -10,13 +10,10 @@
 
 #include <format>
 
+using namespace DirectX;
+
 namespace Game
 {
-
-using DirectX::XMLoadFloat2;
-using DirectX::XMVector2Length;
-using DirectX::XMVectorGetX;
-using DirectX::XMVectorSubtract;
 
 namespace
 {
@@ -59,7 +56,7 @@ std::string DescribeTarget(const BattleSnapshot& _state, std::uint8_t _index)
   const float units =
     XMVectorGetX(XMVector2Length(XMVectorSubtract(XMLoadFloat2(&contact.position), XMLoadFloat2(&_state.ship.flight.position))));
   return std::format("{}, {}, {:.0f} units, {:+.0f} degrees", NameOf(_state, _index), NameOf(contact.state), units,
-                     DirectX::XMConvertToDegrees(TurnToContact(_state, _index)));
+                     XMConvertToDegrees(TurnToContact(_state, _index)));
 }
 
 } // namespace
@@ -68,7 +65,7 @@ FightLog::FightLog()
   : m_rocks(BuildRockField())
 {
   m_lines.emplace_back(std::format("The cannon reaches {:.0f} units, and {:.0f} degrees to either side of the nose. Left is negative.",
-                                   GUN_REACH_UNITS, DirectX::XMConvertToDegrees(GUN_HALF_ARC_RADIANS)));
+                                   GUN_REACH_UNITS, XMConvertToDegrees(GUN_HALF_ARC_RADIANS)));
 }
 
 void FightLog::Note(std::string_view _text)
@@ -149,7 +146,7 @@ void FightLog::StepContacts(const BattleSnapshot& _state)
           TurnTowards(now.headingRadians, XMVectorSubtract(XMLoadFloat2(&_state.ship.flight.position), XMLoadFloat2(&now.position)));
         Note(std::format("HIT      {}: hull {:.1f} of 100, lost {:.1f}. You are {:.0f} degrees off its nose{}", NameOf(_state, i),
                          now.hullFraction * 100.0F, (before.hullFraction - now.hullFraction) * 100.0F,
-                         std::abs(DirectX::XMConvertToDegrees(offNose)), now.isOpen ? ", and it is open" : ""));
+                         std::abs(XMConvertToDegrees(offNose)), now.isOpen ? ", and it is open" : ""));
       }
       if (now.noticeFraction >= 1.0F && before.noticeFraction < 1.0F)
       {
@@ -305,7 +302,7 @@ void FightLog::AddState(const BattleSnapshot& _state, const LogFrame& _frame)
                 "cannon {}, target {}",
                 ship.flight.position.x, ship.flight.position.y,
                 IsInRegion(_state) ? std::string{} : std::format(" in sector {} {}", ship.sector.x, ship.sector.y),
-                DirectX::XMConvertToDegrees(ship.flight.headingRadians), XMVectorGetX(XMVector2Length(XMLoadFloat2(&ship.flight.velocity))),
+                XMConvertToDegrees(ship.flight.headingRadians), XMVectorGetX(XMVector2Length(XMLoadFloat2(&ship.flight.velocity))),
                 ship.shield, ship.HullFraction() * 100.0F, ship.HeatFraction() * 100.0F, ship.isOverheated ? " overheated" : "",
                 _frame.held, _frame.isAttacking ? "on" : "off", NameOf(m_silence), DescribeTarget(_state, _frame.targetIndex)));
 }

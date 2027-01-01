@@ -10,6 +10,7 @@
 #include <stdexcept>
 
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
+using namespace Game;
 
 namespace GameLogicTests
 {
@@ -17,12 +18,12 @@ namespace GameLogicTests
 namespace
 {
 
-constexpr std::uint32_t SECOND = Game::TICKS_PER_SECOND;
+constexpr std::uint32_t SECOND = TICKS_PER_SECOND;
 
 /// What a fight is like is a question about even ones. What the levels do to it is in LevelTests.
-constexpr Game::Battle::LevelsAbove SAME_LEVEL{};
+constexpr Battle::LevelsAbove SAME_LEVEL{};
 
-using Commands = std::array<Game::BattleCommand, Game::MAX_COMMANDERS>;
+using Commands = std::array<BattleCommand, MAX_COMMANDERS>;
 
 struct Result
 {
@@ -32,7 +33,7 @@ struct Result
 };
 
 /// For a fight on a thread of its own, where Assert must not be called.
-void JoinOrThrow(Game::Battle& _battle)
+void JoinOrThrow(Battle& _battle)
 {
   if (!_battle.Join().has_value())
   {
@@ -43,27 +44,27 @@ void JoinOrThrow(Game::Battle& _battle)
 /// Plays the same fights with one style. The seeds only change how the pilot begins and reacts.
 Result PlayFights(KeyStyle _style, std::uint32_t _count)
 {
-  constexpr std::uint32_t LIMIT_TICKS = 240 * Game::TICKS_PER_SECOND;
-  const std::vector<Game::Rock> rocks = Game::BuildRockField();
+  constexpr std::uint32_t LIMIT_TICKS = 240 * TICKS_PER_SECOND;
+  const std::vector<Rock> rocks = BuildRockField();
   const auto playFight = [&](std::uint32_t _seed)
   {
     Result fight;
-    Game::Battle battle(Game::Scenario::FightOnly, std::nullopt, SAME_LEVEL);
+    Battle battle(Scenario::FightOnly, std::nullopt, SAME_LEVEL);
     JoinOrThrow(battle);
     Neuron::RandomSequence random(_seed * 7 + 3);
     Pilot pilot(_style, _seed + 11, random.Between(0.2F, 0.33F));
-    const auto aside = static_cast<std::uint32_t>(random.Between(0.0F, 1.5F) * static_cast<float>(Game::TICKS_PER_SECOND));
-    Game::BattleSnapshot state = battle.Snapshot(0);
-    for (std::uint32_t tick = 0; tick < LIMIT_TICKS && state.outcome <= Game::Outcome::Fighting; ++tick)
+    const auto aside = static_cast<std::uint32_t>(random.Between(0.0F, 1.5F) * static_cast<float>(TICKS_PER_SECOND));
+    BattleSnapshot state = battle.Snapshot(0);
+    for (std::uint32_t tick = 0; tick < LIMIT_TICKS && state.outcome <= Outcome::Fighting; ++tick)
     {
-      Game::BattleCommand command = pilot.Decide(state, rocks);
+      BattleCommand command = pilot.Decide(state, rocks);
       command.input.thrust = command.input.thrust || tick < aside;
       const float before = state.ship.sinceHurtSeconds;
       battle.Step(Commands{command});
       state = battle.Snapshot(0);
       fight.hitCount += state.ship.sinceHurtSeconds < before ? 1 : 0;
     }
-    fight.wonCount = state.outcome == Game::Outcome::Won ? 1 : 0;
+    fight.wonCount = state.outcome == Outcome::Won ? 1 : 0;
     fight.seconds = state.elapsedSeconds;
     return fight;
   };
@@ -87,8 +88,8 @@ struct NewcomerResult
 
 NewcomerResult PlayAsNewcomer(std::optional<std::size_t> _onlyRaider, float _reactionSeconds, bool _usesAbilities, std::uint32_t _count)
 {
-  constexpr std::uint32_t LIMIT_TICKS = 240 * Game::TICKS_PER_SECOND;
-  const std::vector<Game::Rock> rocks = Game::BuildRockField();
+  constexpr std::uint32_t LIMIT_TICKS = 240 * TICKS_PER_SECOND;
+  const std::vector<Rock> rocks = BuildRockField();
   struct Fight
   {
     bool isWon = false;
@@ -99,41 +100,41 @@ NewcomerResult PlayAsNewcomer(std::optional<std::size_t> _onlyRaider, float _rea
   const auto playFight = [&](std::uint32_t _seed)
   {
     Fight fight;
-    Game::Battle battle(Game::Scenario::FightOnly, _onlyRaider, SAME_LEVEL);
+    Battle battle(Scenario::FightOnly, _onlyRaider, SAME_LEVEL);
     JoinOrThrow(battle);
     Newcomer newcomer(_seed + 11, _reactionSeconds, _usesAbilities);
-    std::array<bool, Game::RAIDER_COUNT> isFighting{};
+    std::array<bool, RAIDER_COUNT> isFighting{};
     float silentSeconds = 0.0F;
-    Game::BattleSnapshot state = battle.Snapshot(0);
-    for (std::uint32_t tick = 0; tick < LIMIT_TICKS && state.outcome <= Game::Outcome::Fighting; ++tick)
+    BattleSnapshot state = battle.Snapshot(0);
+    for (std::uint32_t tick = 0; tick < LIMIT_TICKS && state.outcome <= Outcome::Fighting; ++tick)
     {
-      const Game::BattleCommand command = newcomer.Decide(state, rocks);
+      const BattleCommand command = newcomer.Decide(state, rocks);
       battle.Step(Commands{command});
       state = battle.Snapshot(0);
-      if (command.targetIndex >= Game::RAIDER_COUNT)
+      if (command.targetIndex >= RAIDER_COUNT)
       {
         continue;
       }
-      const Game::Contact& target = state.contacts[command.targetIndex];
+      const Contact& target = state.contacts[command.targetIndex];
       bool& isEngaged = isFighting[command.targetIndex];
       isEngaged = isEngaged || target.sinceHitSeconds < 1.0F;
-      if (!isEngaged || target.isFleeing || target.state == Game::ContactState::Destroyed)
+      if (!isEngaged || target.isFleeing || target.state == ContactState::Destroyed)
       {
         silentSeconds = 0.0F;
         continue;
       }
-      std::optional<Game::AimTarget> aim;
-      if (target.state == Game::ContactState::Seen)
+      std::optional<AimTarget> aim;
+      if (target.state == ContactState::Seen)
       {
         aim = {.position = target.position, .velocity = target.velocity};
       }
-      const bool canFire = Game::FindTargetProblem(state.ship, Game::Ability::Cannon, aim) == Game::TargetProblem::None;
+      const bool canFire = FindTargetProblem(state.ship, Ability::Cannon, aim) == TargetProblem::None;
       ++fight.fightingTicks;
       fight.canFireTicks += canFire ? 1 : 0;
-      silentSeconds = canFire ? 0.0F : silentSeconds + Game::TICK_SECONDS;
+      silentSeconds = canFire ? 0.0F : silentSeconds + TICK_SECONDS;
       fight.longestSeconds = std::max(fight.longestSeconds, silentSeconds);
     }
-    fight.isWon = state.outcome == Game::Outcome::Won;
+    fight.isWon = state.outcome == Outcome::Won;
     return fight;
   };
   NewcomerResult result;
@@ -154,29 +155,29 @@ NewcomerResult PlayAsNewcomer(std::optional<std::size_t> _onlyRaider, float _rea
 }
 
 /// Flies until a Lurker in reach prepares its volley. Returns its number, or NO_TARGET when none ever does.
-std::uint8_t WaitForVolley(Game::Battle& _battle, Pilot& _pilot)
+std::uint8_t WaitForVolley(Battle& _battle, Pilot& _pilot)
 {
-  const std::vector<Game::Rock> rocks = Game::BuildRockField();
-  for (std::uint32_t tick = 0; tick < 120 * Game::TICKS_PER_SECOND; ++tick)
+  const std::vector<Rock> rocks = BuildRockField();
+  for (std::uint32_t tick = 0; tick < 120 * TICKS_PER_SECOND; ++tick)
   {
-    const Game::BattleSnapshot state = _battle.Snapshot(0);
-    for (std::uint8_t i = 0; i < Game::RAIDER_COUNT; ++i)
+    const BattleSnapshot state = _battle.Snapshot(0);
+    for (std::uint8_t i = 0; i < RAIDER_COUNT; ++i)
     {
-      const Game::Contact& contact = state.contacts[i];
-      const std::optional<Game::AimTarget> target{{contact.position, contact.velocity}};
-      if (contact.kind == Game::RaiderKind::Lurker && contact.castFraction > 0.1F && contact.castFraction < 0.6F &&
-          Game::FindTargetProblem(state.ship, Game::Ability::Cannon, target) == Game::TargetProblem::None)
+      const Contact& contact = state.contacts[i];
+      const std::optional<AimTarget> target{{contact.position, contact.velocity}};
+      if (contact.kind == RaiderKind::Lurker && contact.castFraction > 0.1F && contact.castFraction < 0.6F &&
+          FindTargetProblem(state.ship, Ability::Cannon, target) == TargetProblem::None)
       {
         return i;
       }
     }
     _battle.Step(Commands{_pilot.Decide(state, rocks)});
   }
-  return Game::NO_TARGET;
+  return NO_TARGET;
 }
 
 /// Lets a Raider look at a ship, or at nothing, and counts the ticks until it is sure.
-std::uint32_t LookAt(Game::Raider& _raider, const Game::RaiderSenses& _senses, std::uint32_t _ticks)
+std::uint32_t LookAt(Raider& _raider, const RaiderSenses& _senses, std::uint32_t _ticks)
 {
   for (std::uint32_t i = 0; i < _ticks; ++i)
   {
@@ -239,35 +240,35 @@ public:
 
   TEST_METHOD(AJamStopsAVolleyAndOpensTheRaider)
   {
-    Game::Battle battle(Game::Scenario::FightOnly, std::nullopt, SAME_LEVEL);
+    Battle battle(Scenario::FightOnly, std::nullopt, SAME_LEVEL);
     Assert::IsTrue(battle.Join().has_value());
     Pilot pilot(KeyStyle::OnlyAttack, 1, 0.0F);
     const std::uint8_t index = WaitForVolley(battle, pilot);
-    Assert::IsTrue(index != Game::NO_TARGET);
-    Game::BattleCommand command;
+    Assert::IsTrue(index != NO_TARGET);
+    BattleCommand command;
     command.aimPosition = battle.Snapshot(0).contacts[index].position;
     command.targetIndex = index;
-    command.pressedAbility = Game::Ability::Jam;
+    command.pressedAbility = Ability::Jam;
     battle.Step(Commands{command});
-    const Game::BattleSnapshot state = battle.Snapshot(0);
+    const BattleSnapshot state = battle.Snapshot(0);
     Assert::IsTrue(state.contacts[index].isOpen);
     Assert::AreEqual(0.0F, state.contacts[index].castFraction);
-    Assert::IsTrue(state.ship.abilities.aimPoints == Game::MAX_AIM_POINTS);
+    Assert::IsTrue(state.ship.abilities.aimPoints == MAX_AIM_POINTS);
   }
 
   TEST_METHOD(AVolleyNeedsSomethingToSee)
   {
     // A vented ship is cold, and from this far a cold ship is not seen. So the attack breaks off.
-    const std::vector<Game::Rock> noRocks;
-    Game::Raider lurker(Game::RaiderKind::Lurker, {});
-    const Game::RaiderSenses seen{.isTargetSeen = true, .targetPosition = {-150.0F, 0.0F}, .targetVelocity = {}};
+    const std::vector<Rock> noRocks;
+    Raider lurker(RaiderKind::Lurker, {});
+    const RaiderSenses seen{.isTargetSeen = true, .targetPosition = {-150.0F, 0.0F}, .targetVelocity = {}};
     lurker.Hurt(1.0F, seen.targetPosition); // Or it would only watch at first.
-    for (std::uint32_t tick = 0; tick < 3 * Game::TICKS_PER_SECOND && lurker.CastFraction() < 0.5F; ++tick)
+    for (std::uint32_t tick = 0; tick < 3 * TICKS_PER_SECOND && lurker.CastFraction() < 0.5F; ++tick)
     {
       Assert::IsFalse(lurker.Step(seen, noRocks, true));
     }
     Assert::IsTrue(lurker.CastFraction() >= 0.5F);
-    for (std::uint32_t tick = 0; tick < 2 * Game::TICKS_PER_SECOND; ++tick)
+    for (std::uint32_t tick = 0; tick < 2 * TICKS_PER_SECOND; ++tick)
     {
       Assert::IsFalse(lurker.Step({}, noRocks, true));
       Assert::AreEqual(0.0F, lurker.CastFraction());
@@ -277,18 +278,18 @@ public:
   TEST_METHOD(WhatIsPreparedCanBeSeen)
   {
     // A volley follows the ship, so it has no mark in space. Then the preparation must never be a secret.
-    Game::Battle battle(Game::Scenario::FightOnly, std::nullopt, SAME_LEVEL);
+    Battle battle(Scenario::FightOnly, std::nullopt, SAME_LEVEL);
     Assert::IsTrue(battle.Join().has_value());
     Pilot pilot(KeyStyle::NeverJams, 5, 0.25F);
-    const std::vector<Game::Rock> rocks = Game::BuildRockField();
+    const std::vector<Rock> rocks = BuildRockField();
     std::uint32_t boltCount = 0;
     float sinceCastSeconds = 1000.0F;
-    for (std::uint32_t tick = 0; tick < 90 * Game::TICKS_PER_SECOND; ++tick)
+    for (std::uint32_t tick = 0; tick < 90 * TICKS_PER_SECOND; ++tick)
     {
-      const Game::BattleSnapshot state = battle.Snapshot(0);
-      const bool isCasting = std::ranges::any_of(state.contacts, [](const Game::Contact& _c) { return _c.castFraction > 0.0F; });
-      sinceCastSeconds = isCasting ? 0.0F : sinceCastSeconds + Game::TICK_SECONDS;
-      if (std::ranges::any_of(state.shots, [](const Game::Shot& _s) { return _s.kind == Game::ShotKind::Raider && _s.ageSeconds < 0.01F; }))
+      const BattleSnapshot state = battle.Snapshot(0);
+      const bool isCasting = std::ranges::any_of(state.contacts, [](const Contact& _c) { return _c.castFraction > 0.0F; });
+      sinceCastSeconds = isCasting ? 0.0F : sinceCastSeconds + TICK_SECONDS;
+      if (std::ranges::any_of(state.shots, [](const Shot& _s) { return _s.kind == ShotKind::Raider && _s.ageSeconds < 0.01F; }))
       {
         ++boltCount;
         Assert::IsTrue(sinceCastSeconds < 1.0F);
@@ -301,14 +302,14 @@ public:
   TEST_METHOD(ATargetOutOfSightCannotBeHit)
   {
     // The number of a contact is all that a client has to say, so a changed client could name one that it does not see.
-    Game::Battle battle(Game::Scenario::FightOnly, std::nullopt, SAME_LEVEL);
+    Battle battle(Scenario::FightOnly, std::nullopt, SAME_LEVEL);
     Assert::IsTrue(battle.Join().has_value());
-    for (std::uint8_t index : {std::uint8_t{0}, std::uint8_t{1}, std::uint8_t{2}, std::uint8_t{77}, Game::NO_TARGET})
+    for (std::uint8_t index : {std::uint8_t{0}, std::uint8_t{1}, std::uint8_t{2}, std::uint8_t{77}, NO_TARGET})
     {
-      Game::BattleCommand command;
+      BattleCommand command;
       command.targetIndex = index;
       command.fire = true;
-      command.pressedAbility = Game::Ability::Jam;
+      command.pressedAbility = Ability::Jam;
       battle.Step(Commands{command});
       Assert::IsTrue(battle.Snapshot(0).shots.empty());
       Assert::AreEqual(0.0F, battle.Snapshot(0).ship.abilities.jamSeconds);
@@ -317,24 +318,24 @@ public:
 
   TEST_METHOD(ARaiderWatchesFirstAndForgetsWhoeverLeaves)
   {
-    const Game::RaiderSenses seen{.isTargetSeen = true, .targetPosition = {-100.0F, 0.0F}};
-    Game::Raider ram(Game::RaiderKind::Ram, {0.0F, 0.0F});
+    const RaiderSenses seen{.isTargetSeen = true, .targetPosition = {-100.0F, 0.0F}};
+    Raider ram(RaiderKind::Ram, {0.0F, 0.0F});
     Assert::AreEqual(3 * SECOND, LookAt(ram, seen, 3 * SECOND));
     Assert::IsFalse(ram.IsAttacking());
     static_cast<void>(LookAt(ram, {}, 8 * SECOND));
     Assert::AreEqual(0.0F, ram.NoticeFraction());
 
-    Game::RaiderSenses hot = seen;
+    RaiderSenses hot = seen;
     hot.isTargetHot = true;
     const std::uint32_t coldTicks = LookAt(ram, seen, 10 * SECOND);
-    Game::Raider other(Game::RaiderKind::Ram, {0.0F, 0.0F});
+    Raider other(RaiderKind::Ram, {0.0F, 0.0F});
     Assert::IsTrue(LookAt(other, hot, 10 * SECOND) < coldTicks * 6 / 10);
     Assert::IsTrue(coldTicks < 10 * SECOND);
   }
 
   TEST_METHOD(AHitWakesARaiderAtOnceAndItCalmsDownAlone)
   {
-    Game::Raider lurker(Game::RaiderKind::Lurker, {0.0F, 0.0F});
+    Raider lurker(RaiderKind::Lurker, {0.0F, 0.0F});
     lurker.Hurt(1.0F, {-100.0F, 0.0F});
     Assert::AreEqual(1.0F, lurker.NoticeFraction());
     for (std::uint32_t i = 0; i < 12 * SECOND; ++i)
@@ -346,20 +347,20 @@ public:
 
   TEST_METHOD(ACarefulCommanderFightsOneRaiderAtATime)
   {
-    const std::vector<Game::Rock> rocks = Game::BuildRockField();
-    Game::Battle battle(Game::Scenario::FightOnly, std::nullopt, SAME_LEVEL);
+    const std::vector<Rock> rocks = BuildRockField();
+    Battle battle(Scenario::FightOnly, std::nullopt, SAME_LEVEL);
     Assert::IsTrue(battle.Join().has_value());
     Pilot pilot;
-    std::array<Game::BattleCommand, Game::MAX_COMMANDERS> commands{};
-    for (std::uint32_t i = 0; i < 180 * SECOND && battle.Snapshot(0).outcome <= Game::Outcome::Fighting; ++i)
+    std::array<BattleCommand, MAX_COMMANDERS> commands{};
+    for (std::uint32_t i = 0; i < 180 * SECOND && battle.Snapshot(0).outcome <= Outcome::Fighting; ++i)
     {
-      const Game::BattleSnapshot state = battle.Snapshot(0);
-      const auto isAfterYou = [](const Game::Contact& _contact) { return _contact.isSeeingYou && _contact.noticeFraction >= 1.0F; };
+      const BattleSnapshot state = battle.Snapshot(0);
+      const auto isAfterYou = [](const Contact& _contact) { return _contact.isSeeingYou && _contact.noticeFraction >= 1.0F; };
       Assert::IsTrue(std::ranges::count_if(state.contacts, isAfterYou) <= 1);
       commands[0] = pilot.Decide(state, rocks);
       battle.Step(commands);
     }
-    Assert::IsTrue(battle.Snapshot(0).outcome == Game::Outcome::Won);
+    Assert::IsTrue(battle.Snapshot(0).outcome == Outcome::Won);
   }
 };
 

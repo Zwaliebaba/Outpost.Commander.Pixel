@@ -6,35 +6,21 @@
 #include "Obstacles.h"
 #include "Odds.h"
 
+using namespace DirectX;
+
 namespace Game
 {
-
-using DirectX::FXMVECTOR;
-using DirectX::XMFLOAT2;
-using DirectX::XMLoadFloat2;
-using DirectX::XMStoreFloat2;
-using DirectX::XMVECTOR;
-using DirectX::XMVector2Length;
-using DirectX::XMVector2Normalize;
-using DirectX::XMVectorAdd;
-using DirectX::XMVectorGetX;
-using DirectX::XMVectorMultiply;
-using DirectX::XMVectorMultiplyAdd;
-using DirectX::XMVectorReplicate;
-using DirectX::XMVectorRound;
-using DirectX::XMVectorScale;
-using DirectX::XMVectorSubtract;
 
 namespace
 {
 
 // Every number of the fight. Starting values, meant to be changed while playing.
-constexpr float START_HEADING_RADIANS = -DirectX::XM_PIDIV4; // To the right of the screen.
+constexpr float START_HEADING_RADIANS = -XM_PIDIV4; // To the right of the screen.
 // Beside each other. The first one is where a commander alone starts.
 constexpr std::array<XMFLOAT2, MAX_COMMANDERS> START_PLACES{{{0.0F, 0.0F}, {60.0F, 60.0F}, {-60.0F, -60.0F}, {-60.0F, 60.0F}}};
 // Where a commander comes from who has never been here. The outpost comes into the picture on the way.
 constexpr XMFLOAT2 ARRIVAL_OFFSET{330.0F, 330.0F};
-constexpr float ARRIVAL_HEADING_RADIANS = -3.0F * DirectX::XM_PIDIV4; // Up the screen, towards the dock.
+constexpr float ARRIVAL_HEADING_RADIANS = -3.0F * XM_PIDIV4; // Up the screen, towards the dock.
 constexpr XMFLOAT2 RAM_START{360.0F, -240.0F};
 constexpr XMFLOAT2 LURKER_START{-190.0F, 330.0F};
 constexpr XMFLOAT2 SECOND_LURKER_START{-420.0F, -300.0F};
@@ -253,7 +239,7 @@ XMFLOAT2 Battle::EntranceTo(const XMFLOAT2& _place) const noexcept
   {
     // First straight from home, and then further and further to either side.
     const int sidesAway = (i + 1) / 2;
-    const float aside = static_cast<float>(sidesAway) * (i % 2 == 0 ? 1.0F : -1.0F) * DirectX::XM_2PI / static_cast<float>(SIDE_COUNT);
+    const float aside = static_cast<float>(sidesAway) * (i % 2 == 0 ? 1.0F : -1.0F) * XM_2PI / static_cast<float>(SIDE_COUNT);
     XMFLOAT2 candidate;
     XMStoreFloat2(&candidate, XMVectorMultiplyAdd(DirectionOf(homeRadians + aside), XMVectorReplicate(COMES_FROM_UNITS), there));
     const auto isInTheWay = [&](const Rock& _rock)
