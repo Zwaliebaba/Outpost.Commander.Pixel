@@ -159,6 +159,7 @@ namespace GameAppTests
         }
       }
       Assert::IsTrue(introductionCount > 3);
+      Assert::IsTrue(client.HasPicture() && !client.IsIntroduced()); // Nothing of this is drawn.
       // The server still plays with a beginner. That must not be shown, and must never get into the file.
       Assert::IsTrue(client.Learned() == Experienced() && client.Owned() == Everything().belongings &&
                      client.Picture(0.0F).ship.progress == Experienced());
@@ -169,7 +170,7 @@ namespace GameAppTests
       packet.snapshot.ship.progress.experience += 100.0F;
       server->Send(WriteSnapshot(packet));
       client.Listen(*here);
-      Assert::IsTrue(client.Learned() == packet.snapshot.ship.progress);
+      Assert::IsTrue(client.IsIntroduced() && client.Learned() == packet.snapshot.ship.progress);
       step();
       step();
       CommandPacket commands;

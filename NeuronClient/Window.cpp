@@ -25,6 +25,8 @@ namespace Neuron
     windowClass.lpfnWndProc = &Window::HandleMessage;
     windowClass.hInstance = _instance;
     windowClass.hCursor = LoadCursorW(nullptr, IDC_ARROW);
+    // Without a brush Windows shows whatever was in that memory until the first frame, and loading takes a while.
+    windowClass.hbrBackground = static_cast<HBRUSH>(GetStockObject(BLACK_BRUSH));
     windowClass.lpszClassName = CLASS_NAME;
     RegisterClassExW(&windowClass); // Fails harmlessly when the class is already there.
 
@@ -48,6 +50,7 @@ namespace Neuron
     // The framed window above is made first, so that F11 has a good place to go back to.
     ToggleFullScreen();
     ShowWindow(m_window, SW_SHOW);
+    UpdateWindow(m_window); // Black now, and not when somebody reads the first message.
   }
 
   Window::~Window()
@@ -91,7 +94,9 @@ namespace Neuron
     monitor.cbSize = sizeof(monitor);
     GetMonitorInfoW(MonitorFromWindow(m_window, MONITOR_DEFAULTTONEAREST), &monitor);
     const RECT& area = monitor.rcMonitor;
-    SetWindowLongPtrW(m_window, GWL_STYLE, static_cast<LONG_PTR>(WS_POPUP | WS_VISIBLE));
+    // While the window is being made it stays hidden, so that nobody sees it grow.
+    const LONG_PTR visible = GetWindowLongPtrW(m_window, GWL_STYLE) & LONG_PTR{WS_VISIBLE};
+    SetWindowLongPtrW(m_window, GWL_STYLE, static_cast<LONG_PTR>(WS_POPUP) | visible);
     SetWindowPos(m_window, HWND_TOP, area.left, area.top, area.right - area.left, area.bottom - area.top, SWP_FRAMECHANGED);
   }
 

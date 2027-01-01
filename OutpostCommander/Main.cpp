@@ -554,7 +554,15 @@ namespace
       const std::uint32_t slot = graphics.FrameSlot();
       ID3D12GraphicsCommandList* commands = graphics.BeginFrame();
       scene.Begin(commands);
-      const std::span<const Sprite> frame = snapshot.isDocked ? station.Build(snapshot, mousePixel) : view.Build(snapshot, mousePixel);
+      std::span<const Sprite> frame;
+      if (!session.IsReady())
+      {
+        frame = view.BuildBlank();
+      }
+      else
+      {
+        frame = snapshot.isDocked ? station.Build(snapshot, mousePixel) : view.Build(snapshot, mousePixel);
+      }
       sprites.Draw(commands, slot, frame, snapshot.isDocked ? std::span<const Light>{} : view.Lights());
       scene.End(commands);
       presenter.Draw(commands);

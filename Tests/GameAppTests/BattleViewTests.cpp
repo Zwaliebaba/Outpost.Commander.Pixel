@@ -69,6 +69,19 @@ namespace GameAppTests
   TEST_CLASS(BattleViewTests)
   {
   public:
+    TEST_METHOD(WithoutAStateThePictureIsBlack)
+    {
+      GraphicsDevice graphics(AdapterKind::Software);
+      SceneTarget scene(graphics.Device());
+      const GameTextures textures = LoadTextures();
+      SpriteRenderer sprites(graphics, textures.images, textures.palette);
+      BattleView view(textures);
+      const std::vector<std::uint32_t> pixels = RenderFrame(graphics, scene, sprites, view.BuildBlank());
+      Assert::IsTrue(std::ranges::all_of(pixels, [](std::uint32_t _pixel) { return _pixel == 0xFF000000U; }));
+      view.SetNotes({"Connecting"});
+      Assert::IsTrue(view.BuildBlank().size() > 1); // Who waits for another server still reads that.
+    }
+
     TEST_METHOD(TheViewDrawsAFullPicture)
     {
       GraphicsDevice graphics(AdapterKind::Software);

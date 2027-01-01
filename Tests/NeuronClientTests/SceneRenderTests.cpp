@@ -101,6 +101,26 @@ namespace NeuronClientTests
       Assert::AreEqual(dark[FIRST + 2], lit[FIRST + 2]);
     }
 
+    TEST_METHOD(AWindowIsBlackBeforeItsFirstFrame)
+    {
+      const Window window(ThisLibrary(), L"Test");
+      Assert::IsTrue(IsWindowVisible(window.Handle()) != FALSE);
+      Assert::IsTrue(GetUpdateRect(window.Handle(), nullptr, FALSE) == FALSE); // Nothing waits to be painted.
+      // Whatever Windows paints by itself is black.
+      HDC screen = GetDC(window.Handle());
+      HDC memory = CreateCompatibleDC(screen);
+      HBITMAP bitmap = CreateCompatibleBitmap(screen, 1, 1);
+      HGDIOBJ before = SelectObject(memory, bitmap);
+      SetPixel(memory, 0, 0, RGB(255, 0, 255));
+      SendMessageW(window.Handle(), WM_ERASEBKGND, reinterpret_cast<WPARAM>(memory), 0);
+      const COLORREF painted = GetPixel(memory, 0, 0);
+      SelectObject(memory, before);
+      DeleteObject(bitmap);
+      DeleteDC(memory);
+      ReleaseDC(window.Handle(), screen);
+      Assert::AreEqual(std::uint32_t{0}, std::uint32_t{painted});
+    }
+
     TEST_METHOD(AWindowShowsFramesAndSurvivesAResize)
     {
       Window window(ThisLibrary(), L"Test");
