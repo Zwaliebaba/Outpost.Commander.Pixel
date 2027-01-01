@@ -127,6 +127,13 @@ namespace Game
     m_hasHeard = true;
   }
 
+  void Raider::Call(bool _isHeard) noexcept
+  {
+    constexpr float SHOWN_SECONDS = 2.0F;
+    m_hasCalled = true;
+    m_callSeconds = _isHeard ? SHOWN_SECONDS : m_callSeconds;
+  }
+
   void Raider::Daze(float _seconds) noexcept
   {
     m_mode = Mode::Dazed;
@@ -217,6 +224,7 @@ namespace Game
         m_noticeFraction = 0.0F;
         m_hasMemory = false;
         m_hasHeard = false;
+        m_hasCalled = false;
         m_hasRock = false;
         Enter(Mode::Search);
       }
@@ -238,6 +246,7 @@ namespace Game
     }
     m_warmSeconds = std::max(0.0F, m_warmSeconds - TICK_SECONDS);
     m_sinceHitSeconds += TICK_SECONDS;
+    m_callSeconds = std::max(0.0F, m_callSeconds - TICK_SECONDS);
     if (m_burnSeconds > 0.0F)
     {
       // What burns is warm, so it cannot hide.
@@ -267,7 +276,7 @@ namespace Game
     }
     else if (m_mode == Mode::Flee || WantsToFlee())
     {
-      input = StepFlee(_rocks);
+      input = StepFlee(_senses, _rocks);
     }
     else if (WaitsForTarget(_senses))
     {
@@ -328,7 +337,7 @@ namespace Game
            DistanceBetween(XMLoadFloat2(&m_ship.position), XMLoadFloat2(&m_memory)) < WAIT_UNITS;
   }
 
-  FlightInput Raider::StepFlee(std::span<const Rock> _rocks) noexcept
+  FlightInput Raider::StepFlee(const RaiderSenses& _senses, std::span<const Rock> _rocks) noexcept
   {
     if (m_mode != Mode::Flee)
     {
@@ -340,6 +349,10 @@ namespace Game
     {
       Enter(m_kind == RaiderKind::Ram ? Mode::Search : Mode::Attack);
       return {};
+    }
+    if (_senses.helperPosition.has_value())
+    {
+      return SteerTowards(m_ship, XMLoadFloat2(&*_senses.helperPosition), _rocks);
     }
     constexpr float AHEAD_UNITS = 200.0F;
     const XMVECTOR here = XMLoadFloat2(&m_ship.position);

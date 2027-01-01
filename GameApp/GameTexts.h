@@ -137,6 +137,8 @@ namespace Game
     CalloutWatched,
     CalloutTooHot,
     CalloutOpen,
+    CalloutCalls,
+    CalloutNotAlone,
     CalloutLowHull,
     CalloutNewLine,
 
@@ -149,6 +151,7 @@ namespace Game
     ContactWatching,
     ContactUnsure,
     ContactOpen,
+    ContactCalls,
 
     PlaceOutpost,
     PlaceHome,
@@ -240,6 +243,8 @@ namespace Game
     TargetTooFar,
     TargetTurn,
     TargetFires,
+    TargetWouldCall,
+    TargetIsAlone,
     TargetWatchesYou,
     TargetLooksForYou,
     TargetNeverFought,
@@ -331,7 +336,7 @@ namespace Game
     NoteAdded,
     NoteAddedNoPrediction
   };
-  inline constexpr std::size_t TEXT_COUNT = 275;
+  inline constexpr std::size_t TEXT_COUNT = 280;
 
   /// What is said one after the other. The file says who speaks, and how many lines there are.
   enum class SceneId : std::uint8_t

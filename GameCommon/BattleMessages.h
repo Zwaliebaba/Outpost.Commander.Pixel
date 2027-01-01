@@ -95,8 +95,10 @@ namespace Game
     float headingRadians = 0.0F;
     float hullFraction = 0.0F;
     bool isThrusting = false;
-    bool isOpen = false;    // It has just attacked and cannot do anything. Every hit counts for more.
-    bool isFleeing = false; // Badly damaged. It turns back after a while.
+    bool isOpen = false;           // It has just attacked and cannot do anything. Every hit counts for more.
+    bool isFleeing = false;        // Badly damaged. It turns back after a while.
+    bool isCalling = false;        // Another Raider just heard it, and comes.
+    bool wouldBringOthers = false; // Another one is near enough to hear it, with no rock in between.
     float sinceHitSeconds = 1000.0F;
     float castFraction = 0.0F; // How far it is with an attack that can be jammed. 0 when it prepares none.
     float burnSeconds = 0.0F;  // How long the burner still burns on it.

@@ -1,5 +1,6 @@
 #include "pch.h"
 
+#include "GameTexts.h"
 #include "Helm.h"
 #include "Selection.h"
 #include "TargetTexts.h"
@@ -242,6 +243,25 @@ namespace GameAppTests
       state.contacts[0].state = ContactState::Trace;
       Assert::IsTrue(Says(Describe(state, selection, true), "Out of sight, the guns wait"));
       Assert::IsFalse(Says(Describe(state, selection, false), "1: attack"));
+    }
+
+    TEST_METHOD(TheWindowSaysWhetherAnotherOneWouldHear)
+    {
+      BattleSnapshot state = NearTheWreck();
+      Selection selection;
+      selection.Step(state, {.clickPlace = XMFLOAT2{910.0F, -990.0F}});
+      const std::string_view wouldCall = TextOf(TextId::TargetWouldCall);
+      const std::string_view isAlone = TextOf(TextId::TargetIsAlone);
+      Assert::IsTrue(Says(Describe(state, selection), isAlone));
+      state.contacts[0].wouldBringOthers = true;
+      Assert::IsTrue(Says(Describe(state, selection), wouldCall) && !Says(Describe(state, selection), isAlone));
+      // Who fights already, or has nobody to call, leaves the line out.
+      state.contacts[0].wouldBringOthers = false;
+      state.contacts[0].noticeFraction = 1.0F;
+      Assert::IsFalse(Says(Describe(state, selection), isAlone));
+      state.contacts[0].noticeFraction = 0.0F;
+      state.contacts[1] = {};
+      Assert::IsFalse(Says(Describe(state, selection), isAlone));
     }
 
     TEST_METHOD(ANewShipIsNotTurnedToWhereTheLostOneLooked)

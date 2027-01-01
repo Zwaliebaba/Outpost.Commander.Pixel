@@ -60,6 +60,8 @@ namespace GameCommonTests
       state.contacts[1].considerFraction = 0.75F;
       state.contacts[1].noticeFraction = 0.25F;
       state.contacts[1].isUnderstood = true;
+      state.contacts[1].isCalling = true;
+      state.contacts[1].wouldBringOthers = true;
       state.contacts[1].odds = Odds::Bad;
       state.ship.isPod = true;
       state.ship.jumpSeconds = 1.5F;

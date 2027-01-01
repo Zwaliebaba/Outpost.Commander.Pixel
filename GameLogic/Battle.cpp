@@ -22,6 +22,7 @@ namespace Game
     constexpr XMFLOAT2 ARRIVAL_OFFSET{330.0F, 330.0F};
     constexpr float ARRIVAL_HEADING_RADIANS = -3.0F * XM_PIDIV4; // Up the screen, towards the dock.
     constexpr XMFLOAT2 RAM_START{360.0F, -240.0F};
+    constexpr XMFLOAT2 CAMP_START{300.0F, -150.0F}; // Beside the Ram, on the way to the wreck. These two hear each other.
     constexpr XMFLOAT2 LURKER_START{-190.0F, 330.0F};
     constexpr XMFLOAT2 SECOND_LURKER_START{-420.0F, -300.0F};
 
@@ -43,6 +44,9 @@ namespace Game
     constexpr float SEEN_HOT_UNITS = 420.0F;
     constexpr float TRACE_UNITS = 700.0F;
     constexpr float TRACE_CELL_UNITS = 80.0F; // How roughly a warm Raider is placed that nobody sees.
+
+    constexpr float CALL_UNITS = 150.0F;   // So far a Raider hears another one, when no rock is in between.
+    constexpr float HELPER_UNITS = 450.0F; // So far one that flees goes for help.
 
     constexpr float SPARK_UNITS = 5.0F;
     constexpr float HIT_UNITS = 9.0F;
@@ -188,6 +192,10 @@ namespace Game
     {
       PlaceFighters();
     }
+    else if (IsReadyForCamp())
+    {
+      PlaceCamp();
+    }
     for (std::size_t i = 0; m_onlyRaider.has_value() && i < m_raiders.size(); ++i)
     {
       if (i != *m_onlyRaider)
@@ -258,8 +266,6 @@ namespace Game
 
   void Battle::CallRaider(const XMFLOAT2* _place)
   {
-    // The Lurker comes first, because it is the softer one. The strongest is the last, and has to be a Ram to be one.
-    constexpr std::array<RaiderKind, RAIDER_COUNT> KINDS{RaiderKind::Lurker, RaiderKind::Ram, RaiderKind::Ram};
     const std::size_t index = m_raiders.size();
     if (index >= RAIDER_COUNT)
     {
@@ -275,18 +281,38 @@ namespace Game
     {
       start = POSTS.back();
     }
-    const auto level = static_cast<std::uint8_t>(std::max(1, m_lowestLevel + m_levelsAbove[index]));
-    m_raiders.emplace_back(KINDS[index], start, level);
+    AddRaider(start);
     if (_place != nullptr)
     {
       m_raiders.back().Hear(*_place);
     }
   }
 
+  void Battle::AddRaider(const XMFLOAT2& _start)
+  {
+    // The Lurker comes first, because it is the softer one. The strongest is the last, and has to be a Ram to be one.
+    constexpr std::array<RaiderKind, RAIDER_COUNT> KINDS{RaiderKind::Lurker, RaiderKind::Ram, RaiderKind::Ram};
+    const std::size_t index = m_raiders.size();
+    m_raiders.emplace_back(KINDS[index], _start, static_cast<std::uint8_t>(std::max(1, m_lowestLevel + m_levelsAbove[index])));
+  }
+
+  bool Battle::IsReadyForCamp() const noexcept
+  {
+    const auto isReady = [](const Commander& _commander)
+    { return !_commander.isPresent || (StepOf(_commander.story.Known()) >= StoryStep::Open && _commander.salvage.OwnsAny()); };
+    return std::ranges::any_of(m_commanders, &Commander::isPresent) && std::ranges::all_of(m_commanders, isReady);
+  }
+
+  void Battle::PlaceCamp()
+  {
+    AddRaider(CAMP_START);
+    AddRaider(RAM_START);
+  }
+
   void Battle::PlaceFighters()
   {
     m_raiders.emplace_back(RaiderKind::Ram, RAM_START, LevelOfRaider(0));
-    m_raiders.emplace_back(RaiderKind::Lurker, LURKER_START, LevelOfRaider(1));
+    m_raiders.emplace_back(RaiderKind::Lurker, CAMP_START, LevelOfRaider(1));
     m_raiders.emplace_back(RaiderKind::Lurker, SECOND_LURKER_START, LevelOfRaider(2));
   }
 
@@ -730,10 +756,59 @@ namespace Game
     return senses;
   }
 
+  bool Battle::Hears(const Raider& _listener, const Raider& _caller) const noexcept
+  {
+    const XMVECTOR there = XMLoadFloat2(&_listener.Ship().position);
+    const XMVECTOR here = XMLoadFloat2(&_caller.Ship().position);
+    return &_listener != &_caller && _listener.IsIdle() && DistanceBetween(here, there) < CALL_UNITS &&
+           FindRockBetween(here, there, m_rocks) == nullptr;
+  }
+
+  bool Battle::WouldBringOthers(const Raider& _raider) const noexcept
+  {
+    return std::ranges::any_of(m_raiders, [&](const Raider& _other) { return Hears(_other, _raider); });
+  }
+
+  std::optional<XMFLOAT2> Battle::HelperOf(const Raider& _raider) const noexcept
+  {
+    std::optional<XMFLOAT2> nearest;
+    float bestDistance = HELPER_UNITS;
+    for (const Raider& other : m_raiders)
+    {
+      const float distance = DistanceBetween(XMLoadFloat2(&other.Ship().position), XMLoadFloat2(&_raider.Ship().position));
+      if (&other != &_raider && other.IsIdle() && distance < bestDistance)
+      {
+        bestDistance = distance;
+        nearest = other.Ship().position;
+      }
+    }
+    return nearest;
+  }
+
+  void Battle::StepCall(std::size_t _raiderIndex) noexcept
+  {
+    Raider& caller = m_raiders[_raiderIndex];
+    if (!caller.WantsToCall() && !caller.IsFleeing())
+    {
+      return;
+    }
+    bool isHeard = false;
+    for (Raider& other : m_raiders)
+    {
+      if (Hears(other, caller))
+      {
+        other.Hear(caller.Memory());
+        isHeard = true;
+      }
+    }
+    caller.Call(isHeard);
+  }
+
   void Battle::StepRaider(std::size_t _raiderIndex)
   {
     Raider& raider = m_raiders[_raiderIndex];
-    const RaiderSenses senses = LookAround(raider);
+    RaiderSenses senses = LookAround(raider);
+    senses.helperPosition = HelperOf(raider);
     const auto attackerCount = std::ranges::count_if(m_raiders, [](const Raider& _r) { return _r.IsAlive() && _r.IsAttacking(); });
     const bool wasAttacking = raider.IsAttacking();
     const bool mayAttack = attackerCount < ATTACKERS_AT_ONCE && m_sinceAttackSeconds > BETWEEN_ATTACKS_SECONDS;
@@ -756,6 +831,7 @@ namespace Game
       m_bursts.push_back({raider.Ship().position, EXPLOSION_UNITS, 0.0F});
       return;
     }
+    StepCall(_raiderIndex);
 
     for (std::size_t i = 0; i < MAX_COMMANDERS; ++i)
     {
@@ -1104,6 +1180,8 @@ namespace Game
         contact.velocity = raider.Ship().velocity;
         contact.headingRadians = raider.Ship().headingRadians;
         contact.hullFraction = raider.HullFraction();
+        contact.isCalling = raider.IsCalling();
+        contact.wouldBringOthers = WouldBringOthers(raider);
         contact.isThrusting = raider.Ship().isThrusting;
         contact.isOpen = raider.IsOpen();
         contact.isFleeing = raider.IsFleeing();

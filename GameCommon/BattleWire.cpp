@@ -16,7 +16,7 @@ namespace Game
   {
 
     // A change in anything below needs a new version. Two versions do not understand each other, and say so by staying silent.
-    constexpr std::uint8_t VERSION = 18;
+    constexpr std::uint8_t VERSION = 19;
 
     enum class MessageKind : std::uint8_t
     {
@@ -293,6 +293,8 @@ namespace Game
       _writer.Write(_contact.isThrusting);
       _writer.Write(_contact.isOpen);
       _writer.Write(_contact.isFleeing);
+      _writer.Write(_contact.isCalling);
+      _writer.Write(_contact.wouldBringOthers);
       _writer.Write(_contact.castFraction);
       _writer.Write(_contact.burnSeconds);
       _writer.Write(_contact.heat);
@@ -320,6 +322,8 @@ namespace Game
       contact.isThrusting = _reader.Read<bool>();
       contact.isOpen = _reader.Read<bool>();
       contact.isFleeing = _reader.Read<bool>();
+      contact.isCalling = _reader.Read<bool>();
+      contact.wouldBringOthers = _reader.Read<bool>();
       contact.castFraction = _reader.Read<float>();
       contact.burnSeconds = _reader.Read<float>();
       contact.heat = _reader.ReadUpTo(HeatTrait::Warm);

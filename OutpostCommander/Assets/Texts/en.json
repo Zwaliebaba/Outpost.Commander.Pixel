@@ -164,6 +164,8 @@
     "watched": "Suri: It is watching us. Get out of its sight, or strike first",
     "tooHot": "Engine room: Too hot! 4 turns it into shield",
     "open": "Suri: It is open. Hit it now!",
+    "calls": "Suri: It calls the other one. Get away from there!",
+    "notAlone": "Renn: It is not alone. Wait until nobody hears it, then draw it away",
     "lowHull": "Engine room: The hull will not take much more",
     "newLine": "Suri: I have a line.  {line}"
   },
@@ -450,7 +452,8 @@
     "lastSeen": "Last seen",
     "watching": "Watching",
     "unsure": "Unsure",
-    "open": "Open"
+    "open": "Open",
+    "calls": "Calls"
   },
   "place": {
     "outpost": "Outpost",
@@ -554,6 +557,8 @@
     "tooFar": "Too far for the guns",
     "turn": "Turn the nose towards it",
     "fires": "The guns fire",
+    "wouldCall": "Another one would hear it call",
+    "isAlone": "Nobody would hear it call",
     "watchesYou": "Watches you",
     "looksForYou": "Looks for you",
     "neverFought": "Never fought one of these",

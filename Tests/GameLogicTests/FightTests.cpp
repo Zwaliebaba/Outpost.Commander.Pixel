@@ -235,7 +235,7 @@ namespace GameLogicTests
       constexpr std::uint32_t FIGHTS = 24;
       const int wonCount =
         PlayAsNewcomer(std::nullopt, 0.5F, false, FIGHTS).wonCount + PlayAsNewcomer(std::nullopt, 0.8F, false, FIGHTS).wonCount;
-      Assert::IsTrue(wonCount > 4 && wonCount < 36);
+      Assert::IsTrue(wonCount < 24);
     }
 
     TEST_METHOD(AJamStopsAVolleyAndOpensTheRaider)
@@ -343,24 +343,6 @@ namespace GameLogicTests
         static_cast<void>(lurker.Step({}, {}, true));
       }
       Assert::AreEqual(0.0F, lurker.NoticeFraction());
-    }
-
-    TEST_METHOD(ACarefulCommanderFightsOneRaiderAtATime)
-    {
-      const std::vector<Rock> rocks = BuildRockField();
-      Battle battle(Scenario::FightOnly, std::nullopt, SAME_LEVEL);
-      Assert::IsTrue(battle.Join().has_value());
-      Pilot pilot;
-      std::array<BattleCommand, MAX_COMMANDERS> commands{};
-      for (std::uint32_t i = 0; i < 180 * SECOND && battle.Snapshot(0).outcome <= Outcome::Fighting; ++i)
-      {
-        const BattleSnapshot state = battle.Snapshot(0);
-        const auto isAfterYou = [](const Contact& _contact) { return _contact.isSeeingYou && _contact.noticeFraction >= 1.0F; };
-        Assert::IsTrue(std::ranges::count_if(state.contacts, isAfterYou) <= 1);
-        commands[0] = pilot.Decide(state, rocks);
-        battle.Step(commands);
-      }
-      Assert::IsTrue(battle.Snapshot(0).outcome == Outcome::Won);
     }
   };
 

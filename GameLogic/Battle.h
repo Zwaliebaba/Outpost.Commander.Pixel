@@ -104,6 +104,12 @@ namespace Game
     /// The nearest place to come from, on the side of home, that nobody can see.
     [[nodiscard]] DirectX::XMFLOAT2 EntranceTo(const DirectX::XMFLOAT2& _place) const noexcept;
     [[nodiscard]] bool IsFarFromAll(const DirectX::XMFLOAT2& _place) const noexcept;
+    /// The next one of a round with salvage.
+    void AddRaider(const DirectX::XMFLOAT2& _start);
+    /// Everybody here has the first evening behind them, and brought a find home. Before that one Raider at a time is enough to learn.
+    [[nodiscard]] bool IsReadyForCamp() const noexcept;
+    /// Two Raiders on the way to the wreck, who hear each other. Only what is taken calls the third.
+    void PlaceCamp();
     void PlaceFighters();
     /// What Raiders left, the locker, and whoever wants something from it.
     void StepParts(std::size_t _index, const BattleCommand& _command) noexcept;
@@ -115,6 +121,13 @@ namespace Game
     [[nodiscard]] std::optional<AimTarget> SelectedTarget(const Commander& _commander, const BattleCommand& _command) const noexcept;
     void StepAbilities(std::size_t _index, const BattleCommand& _command);
     void StepRaider(std::size_t _raiderIndex);
+    /// A Raider that grows sure of somebody calls, and one that flees calls all the way. Whoever hears it comes to look.
+    void StepCall(std::size_t _raiderIndex) noexcept;
+    /// Near enough, and with no rock in between.
+    [[nodiscard]] bool Hears(const Raider& _listener, const Raider& _caller) const noexcept;
+    /// Somebody who is after nobody yet would come when this one calls now.
+    [[nodiscard]] bool WouldBringOthers(const Raider& _raider) const noexcept;
+    [[nodiscard]] std::optional<DirectX::XMFLOAT2> HelperOf(const Raider& _raider) const noexcept;
     void Collide(std::size_t _raiderIndex, std::size_t _index);
     void UpdateTracks(Commander& _commander) const noexcept;
     /// The scanner looks closer at what the commander selected.

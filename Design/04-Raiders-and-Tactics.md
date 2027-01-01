@@ -76,16 +76,38 @@ At most two Raiders attack at the same time, and two attacks never begin within 
 
 ## Choosing your fight
 
-*Proposed. Raiders that call each other are the next step for the fight, see [18-Plan.md](18-Plan.md).* Today no Raider ever helps another, so three Raiders are three separate problems.
+*Built on 1 January, after Stefan said that he once stayed away from a Raider because it looked too strong. Going home and the two answers under the weak points are still proposed.*
 
-- **Calling.** A Raider that notices you calls. Raiders within 150 units come along, **unless a rock is between them**. In EverQuest an enemy is helped by others of its kind that are close and [can see it, whether or not they can see you](https://wiki.project1999.com/Social). Here that becomes a rule about rocks.
-- **Your heat decides how many you wake,** because it decides from how far you are noticed.
-- **Fleeing brings help.** Below a quarter of its hull a Raider already runs once. Then it would run to the nearest other Raider and bring it.
-- **Going home.** A Raider that lost you repairs itself at its post, and stays alert for half a minute.
+- **Calling.** A Raider that grows sure of you calls, once. Every Raider within 150 units that is after nobody yet comes to look, **unless a rock is between them**. In EverQuest an enemy is helped by others of its kind that are close and [can see it, whether or not they can see you](https://wiki.project1999.com/Social). Here that becomes a rule about rocks.
+- **The window says it before you attack.** *Another one would hear it call*, in red, or *Nobody would hear it call*, in green. The second line only shows when there is another one to be afraid of. Renn says the same aloud when you select one that is not alone. When a Raider calls, the word *Calls* blinks over it and Suri shouts.
+- **Your heat decides how many you wake,** because it decides from how far you are noticed. Being out of reach of a call is not enough: whoever fights beside the other one wakes it as well. So you draw yours away.
+- **Fleeing brings help.** Below a quarter of its hull a Raider runs once. It runs to the nearest other one within 450 units that is after nobody yet, and calls all the way.
+- **Going home** *(proposed)*. A Raider that lost you repairs itself at its post, and stays alert for half a minute.
 
-So you look at a camp, find the one behind the rock, wake it cold, and fight it where the others cannot see it. The fight begins before the first shot. This is also the best repair for a fight that is too easy: with all three awake at once the simulated newcomer wins 60% against its own level, 14% at one level above, and nothing at three above.
+**The camp.** A Ram and a Lurker go round their posts side by side, on the way from home to the wreck. They are close enough to hear each other for about 6 seconds, and then apart for about 13. So whoever watches first finds a moment, and nobody waits long for it. The third Raider is alone. With F10 they always stand like that.
 
-**Weak points.** Whoever can pull one can pull them all, one by one, and then a camp is only slow. Against that: a patrol that passes, and a camp that starts searching when somebody has been missing for a minute. And in a shared universe people lead Raiders to others for fun, so a Raider follows only the group that woke it, until somebody else shoots at it.
+**Not in the start.** In the story the camp stands from the beginning of a round, when everybody present has finished the first evening and has brought a find home. Before that Raiders still come one at a time, as in [22-Simple-Start.md](22-Simple-Start.md). In a round with a camp only the first find that is taken calls a Raider, the strongest of the three.
+
+**Waiting and drawing one away is worth about two levels** to the simulated newcomer, with the same hands and the same keys. 200 rounds at level 1 for each row; the levels above you are those of the Ram, the Lurker beside it, and the one alone:
+
+| Raiders above you | Attacks the first one it sees | Draws one away |
+|---|---|---|
+| 0, 2, 4 | 99% | 98% |
+| 2, 4, 0 | 78% | 95% |
+| 4, 0, 2 | 50% | 79% |
+| 3, 3, 3 | 56% | 88% |
+| 4, 4, 4 | 23% | 80% |
+| 5, 5, 5 | 8% | 53% |
+
+Two of them are awake at one moment in 72 to 83% of the rounds of the first, and in 16 to 23% of the second. Drawing away takes longer, 80 seconds instead of 50.
+
+**Weak points.**
+
+- **Against Raiders of your own level it makes no difference.** Whoever is stronger can still fly straight in. That is what levels are for, and it means that a camp has to be at your level or above to matter.
+- **Help seldom arrives by fleeing.** 95% of the Raiders that flee are destroyed before they reach anybody, where about half was the aim. Running nearly twice as fast and for half as long again brought it to 92%, so it stays as it was. What could help is to run sooner, and that changes the fight itself.
+- **Whoever can pull one can pull them all,** one by one, and then a camp is only slow. Against that: a patrol that passes, and a camp that starts searching when somebody has been missing for a minute.
+- **A Lurker alone stays far too easy** for its level ([05](05-Levels-and-Skills.md#weak-points)). Here it matters mostly by the Ram that it brings.
+- **In a shared universe people lead Raiders to others for fun,** so a Raider would have to follow only the group that woke it, until somebody else shoots at it. Not built.
 
 ### Example: ambush at the asteroid
 
@@ -96,7 +118,7 @@ So you look at a camp, find the one behind the rock, wake it cold, and fight it 
 5. Badly damaged, it runs towards its friend. You burn it down before it gets there.
 6. You are hot now, and the second one looks your way. Behind the asteroid you cool down first.
 
-Noticing the trace, choosing whom to attack first and knowing when to stop decide this fight. Steps 2 and 5 need Raiders that call each other.
+Noticing the trace, choosing whom to attack first and knowing when to stop decide this fight. Steps 1 to 4 work today. Step 5 works as well, but it hardly ever gets there.
 
 ## Threat is heat
 
