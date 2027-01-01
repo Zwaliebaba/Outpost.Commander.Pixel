@@ -435,6 +435,7 @@ namespace Game
     {
       m_isFirstEvening = m_isFirstEvening || m_raiders.empty();
       CallRaider(&place);
+      m_raiders.back().AimSlowly();
     }
     else if (first->NoticeFraction() < 1.0F)
     {
@@ -637,12 +638,20 @@ namespace Game
     const std::optional<AimTarget> target = SelectedTarget(commander, _command);
     const CombatShip before = commander.ship;
     std::vector<FiredShot> firedShots;
-    if (StepShipAbilities(commander.ship, _command, target, firedShots) &&
-        m_raiders[targetIndex].Jam(SkillFactor(commander.ship.progress, Skill::Jam)))
+    if (StepShipAbilities(commander.ship, _command, target, firedShots))
     {
-      RewardJam(commander.ship);
-      Practice(commander, targetIndex, Skill::Jam);
-      m_bursts.push_back({m_raiders[targetIndex].Ship().position, HIT_UNITS, 0.0F});
+      Raider& raider = m_raiders[targetIndex];
+      if (raider.Jam(SkillFactor(commander.ship.progress, Skill::Jam)))
+      {
+        RewardJam(commander.ship);
+        Practice(commander, targetIndex, Skill::Jam);
+        m_bursts.push_back({raider.Ship().position, HIT_UNITS, 0.0F});
+      }
+      else if (raider.IsSlow())
+      {
+        constexpr float MISSED_JAM_SECONDS = 1.5F;
+        commander.ship.abilities.jamSeconds = MISSED_JAM_SECONDS; // Whoever learns it may miss, and is ready for the next volley.
+      }
     }
     for (const FiredShot& fired : firedShots)
     {

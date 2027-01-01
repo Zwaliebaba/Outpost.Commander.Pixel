@@ -174,6 +174,33 @@ namespace GameLogicTests
       Assert::IsTrue(StepOf(game.Story()) == StoryStep::ComeHome);
     }
 
+    TEST_METHOD(SomebodySlowStillStopsTheFirstVolley)
+    {
+      // Stefan pressed E 2.1 seconds after the Raider began to aim. This one needs 3, and misses once before it aims at all.
+      Story story;
+      story.power = Power::Full;
+      story.Learn(Word::MadeBeds);
+      SoloStory game(story);
+      float aimingSeconds = 0.0F;
+      bool hasMissed = false;
+      bool isStopped = false;
+      for (std::uint32_t i = 0; i < 60 * SECOND && !isStopped; ++i)
+      {
+        const BattleSnapshot state = game.Snapshot();
+        const Contact& raider = state.contacts[0];
+        Assert::IsTrue(state.ship.shield >= state.ship.FullShield() - 0.01F); // Nothing has hit it yet.
+        aimingSeconds = raider.castFraction > 0.0F ? aimingSeconds + TICK_SECONDS : 0.0F;
+        const bool isMiss = !hasMissed && raider.state == ContactState::Seen && raider.castFraction <= 0.0F;
+        BattleCommand command{.input = {}, .aimPosition = raider.position, .fire = true};
+        command.targetIndex = 0;
+        command.pressedAbility = isMiss || aimingSeconds > 3.0F ? Ability::Jam : Ability::None;
+        game.Step(command);
+        hasMissed = hasMissed || (isMiss && game.Snapshot().ship.abilities.jamSeconds > 0.0F);
+        isStopped = aimingSeconds > 3.0F && game.Snapshot().contacts[0].isOpen;
+      }
+      Assert::IsTrue(hasMissed && isStopped);
+    }
+
     TEST_METHOD(TheFirstRaiderAtTheWreckIsNoStrongerThanTheCommander)
     {
       SoloStory game;
