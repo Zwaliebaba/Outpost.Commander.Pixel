@@ -1423,15 +1423,12 @@ namespace Game
       const XMINT2 pixel =
         OnScreen({DOCK_PLACE.x + std::cos(angle) * DOCK_RADIUS_UNITS, DOCK_PLACE.y + std::sin(angle) * DOCK_RADIUS_UNITS});
       Tint color = i < redCount ? EMERGENCY_COLOR : QUIET_TEXT_COLOR;
-      if (i < warmCount)
-      {
-        color = GUIDE_COLOR;
-      }
-      else if (hasCargo && IsBlinkOn(_state.elapsedSeconds + static_cast<float>(i % 2) * 0.25F, 2.0F))
+      const bool isWarm = i < warmCount;
+      if (!isWarm && hasCargo && IsBlinkOn(_state.elapsedSeconds + static_cast<float>(i % 2) * 0.25F, 2.0F))
       {
         color = QUEST_COLOR;
       }
-      else if (isGuiding && Wrap(leadingLamp - i, LAMP_COUNT) < GUIDE_LAMP_COUNT)
+      else if (isWarm || (isGuiding && Wrap(leadingLamp - i, LAMP_COUNT) < GUIDE_LAMP_COUNT))
       {
         color = GUIDE_COLOR;
       }
