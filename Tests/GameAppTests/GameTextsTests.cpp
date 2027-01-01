@@ -110,23 +110,23 @@ namespace GameAppTests
     TEST_METHOD(EveryTextCanBeWrittenAndHasRoom)
     {
       const GameTextures textures = LoadTextures();
-      const Neuron::Alphabet large = MeasureAlphabet(textures.images[0], LARGE_GLYPHS, 3);
-      const Neuron::Alphabet small = MeasureAlphabet(textures.images[0], SMALL_GLYPHS, 2);
+      const Neuron::Alphabet largeLetters = MeasureAlphabet(textures.images[0], LARGE_GLYPHS, 3);
+      const Neuron::Alphabet smallLetters = MeasureAlphabet(textures.images[0], SMALL_GLYPHS, 2);
       InEveryLanguage(
         [&]
         {
           constexpr std::int32_t ABOVE_SHIP_PIXELS = 64; // Three names beside each other.
           constexpr std::int32_t WINDOW_PIXELS = 122;
-          Assert::IsTrue(std::ranges::all_of(TextsInUse().finds,
-                                             [&](const FindText& _find) { return TextWidth(small, _find.name) <= ABOVE_SHIP_PIXELS; }));
+          Assert::IsTrue(std::ranges::all_of(TextsInUse().finds, [&](const FindText& _find)
+                                             { return TextWidth(smallLetters, _find.name) <= ABOVE_SHIP_PIXELS; }));
           Assert::IsTrue(std::ranges::all_of(TextsInUse().raiders, [&](const RaiderText& _raider)
-                                             { return TextWidth(small, _raider.weakness) <= WINDOW_PIXELS; }));
+                                             { return TextWidth(smallLetters, _raider.weakness) <= WINDOW_PIXELS; }));
           for (const Neuron::TextTable::Entry& entry : TextsInUse().table.Entries())
           {
             const std::string text = WithNumbers(entry.text);
             const auto* const room = std::ranges::find_if(ROOMS, [&](const Room& _room) { return entry.id.starts_with(_room.start); });
-            const bool isFitting = room == ROOMS.end() || TextWidth(room->isLarge ? large : small, text) <= room->widthPixels;
-            Assert::IsTrue(CanWrite(large, text) && CanWrite(small, text) && isFitting,
+            const bool isFitting = room == ROOMS.end() || TextWidth(room->isLarge ? largeLetters : smallLetters, text) <= room->widthPixels;
+            Assert::IsTrue(CanWrite(largeLetters, text) && CanWrite(smallLetters, text) && isFitting,
                            std::wstring(entry.id.begin(), entry.id.end()).c_str());
           }
         });
