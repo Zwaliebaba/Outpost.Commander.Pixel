@@ -14,9 +14,11 @@ Needs Blender 5.2 LTS and nothing else. `pip install bpy==5.2.*` works as well, 
 
 In the model: the nose points along +X, up is +Z and one unit is one pixel of the X axis on screen. The name of a
 material is a name in Palette.json. A collection called "Frame ..." is one row of pictures, in order of name;
-everything else is in every row. A collection called "Fit ..." is something that can be put on the object: it is in no
-frame, and gives a row of pictures of its own that hold only the pixels that differ. What is hidden from renders is left out. An object that never turns, such as a rock, has
-a custom property "facings" on the scene with the value 1.
+everything else is in every row. Each row's facings are consecutive DDS slices. A collection called "Fit ..." is
+something that can be put on the object: it is in no frame, and gives a row of pictures of its own that hold only
+the pixels that differ. What is hidden from renders is left out. A scene property "facings" sets the number of
+angles in a full turn from the default of 16: Rock uses 32 for rotation, while the stationary Outpost uses 1.
+The row order and facing counts for these animated models are mirrored in GameApp/GameTextures.h.
 
 The four channels of a texel (Design/ADR/ADR-008): material, light from the left, and the normal to the right and up.
 """

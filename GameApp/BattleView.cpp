@@ -62,7 +62,8 @@ constexpr std::int32_t HOLD_WIDTH = 142;
 constexpr std::int32_t ABILITY_SLOT_PIXELS = 22;
 constexpr std::int32_t ACTION_BAR_TOP = SCREEN_HEIGHT - 35;
 
-constexpr float BURST_SECONDS = 0.5F; // How long an explosion is seen.
+constexpr float BURST_SECONDS = 0.5F;            // How long an explosion is seen.
+constexpr float FULL_POWER_STAGE_SECONDS = 0.4F; // Each of the three steps from red lamps to warm ones and a lit window.
 
 /// The smallest whole number not below zero with the same remainder.
 constexpr std::int32_t Wrap(std::int32_t _value, std::int32_t _size) noexcept
@@ -102,6 +103,61 @@ std::uint32_t FacingSlice(float _headingRadians, std::int32_t _row) noexcept
 {
   constexpr float FACINGS_PER_RADIAN = static_cast<float>(FACING_COUNT) / DirectX::XM_2PI;
   return static_cast<std::uint32_t>(_row * FACING_COUNT + Wrap(WholePixel(_headingRadians * FACINGS_PER_RADIAN), FACING_COUNT));
+}
+
+/// A rock turns at its own pace. The order of the field is fixed, as are the rocks' centers and collision radii.
+std::uint32_t RockSlice(const Rock& _rock, std::size_t _index, float _elapsedSeconds) noexcept
+{
+  constexpr std::array<float, ROCK_RADIUS_UNITS.size()> TURN_SECONDS{42.0F, 32.0F, 21.0F};
+  constexpr auto FRAME_COUNT = static_cast<std::int32_t>(ROCK_ROTATION_FRAME_COUNT);
+  const float periodSeconds = TURN_SECONDS[_rock.shapeIndex / ROCK_VARIANTS_PER_SIZE] + 3.0F * static_cast<float>(_index % 7);
+  const auto phase = static_cast<std::int32_t>((13 * _index + 5 * static_cast<std::size_t>(_rock.shapeIndex)) % ROCK_ROTATION_FRAME_COUNT);
+  const auto advance =
+    static_cast<std::int32_t>(std::fmod(_elapsedSeconds, periodSeconds) / periodSeconds * static_cast<float>(FRAME_COUNT));
+  const std::int32_t direction = _index % 2 == 0 ? 1 : -1;
+  return _rock.shapeIndex * ROCK_ROTATION_FRAME_COUNT + static_cast<std::uint32_t>(Wrap(phase + direction * advance, FRAME_COUNT));
+}
+
+/// The generator lights the hangar red. The breaker restores its warm lights and first window, then the mast gives a short, regular pulse.
+OutpostFrame FrameOfOutpost(const BattleSnapshot& _state, float _fullPowerSeconds) noexcept
+{
+  constexpr float BEACON_PERIOD_SECONDS = 3.0F;
+  constexpr float BEACON_LIT_SECONDS = 0.4F;
+  if (_state.story.power == Power::Full)
+  {
+    // The breaker is replaced inside. Show the outside reward on leaving, when the commander can see it.
+    if (!_state.isDocked && _fullPowerSeconds > 0.0F)
+    {
+      if (_fullPowerSeconds > 2.0F * FULL_POWER_STAGE_SECONDS)
+      {
+        return OutpostFrame::FullPowerFirstLamp;
+      }
+      return _fullPowerSeconds > FULL_POWER_STAGE_SECONDS ? OutpostFrame::FullPowerHangar : OutpostFrame::FullPowerWindow;
+    }
+    return std::fmod(_state.elapsedSeconds, BEACON_PERIOD_SECONDS) < BEACON_LIT_SECONDS ? OutpostFrame::Restored
+                                                                                        : OutpostFrame::RestoredBeaconDark;
+  }
+  if (_state.story.power == Power::Emergency || _state.story.power == Power::BreakerAboard)
+  {
+    return OutpostFrame::EmergencyHangar;
+  }
+  if (_state.workFraction < 0.20F || !IsPlaying(_state) || !IsInRegion(_state) || _state.isDocked || !IsAtDock(_state.ship.flight))
+  {
+    return OutpostFrame::Abandoned;
+  }
+
+  // The work fraction can also belong to a caller or parts taken with the cable. Wait until these are out of reach.
+  const auto isInReach = [&](const XMFLOAT2& _place)
+  {
+    return XMVectorGetX(XMVector2Length(XMVectorSubtract(XMLoadFloat2(&_place), XMLoadFloat2(&_state.ship.flight.position)))) <
+           CALLER_REACH_UNITS;
+  };
+  if ((_state.story.caller == CallerState::Floating && isInReach(_state.callerPlace)) ||
+      std::ranges::any_of(_state.piles, isInReach, &PartPile::position))
+  {
+    return OutpostFrame::Abandoned;
+  }
+  return _state.workFraction >= 0.45F ? OutpostFrame::EmergencyHangar : OutpostFrame::EmergencyFirstLamp;
 }
 
 /// Changes a few times per second, for flames and warnings.
@@ -237,6 +293,30 @@ void BattleView::Follow(const BattleSnapshot& _state, const XMINT2& _mousePixel,
   m_camera = {ship.x + lead.x, ship.y + lead.y};
   m_starCamera = StarCamera(_state.ship.sector, m_camera);
   m_isInRegion = IsInRegion(_state);
+
+  // A change seen inside the station is held until the first exterior frame. A commander who already has full power sees steady lights.
+  const bool isStationInRegion = HasSalvage(_state.scenario) && m_isInRegion;
+  if (!isStationInRegion || _state.story.power != Power::Full)
+  {
+    m_fullPowerSeconds = 0.0F;
+  }
+  else if (_state.isDocked)
+  {
+    if (m_powerBefore == Power::BreakerAboard)
+    {
+      m_fullPowerSeconds = 3.0F * FULL_POWER_STAGE_SECONDS;
+    }
+    else if (!m_wasDocked)
+    {
+      m_fullPowerSeconds = 0.0F; // Going back inside finishes any exterior sequence already begun.
+    }
+  }
+  else if (!m_wasDocked)
+  {
+    m_fullPowerSeconds = std::max(0.0F, m_fullPowerSeconds - _frameSeconds);
+  }
+  m_powerBefore = isStationInRegion ? _state.story.power : Power::Dark;
+  m_wasDocked = _state.isDocked;
 
   constexpr float SHAKE_SECONDS = 0.25F;
   constexpr float SHAKE_PIXELS = 5.0F;
@@ -385,7 +465,7 @@ std::span<const Neuron::Sprite> BattleView::BuildArtLineup(bool _lightsOn)
     AddPicture(_texture, _slice, {_center.x - size.x / 2, _center.y - size.y / 2});
     AddText(Small(), _name, {_center.x - TextWidth(Small(), _name) / 2, _labelY}, TEXT_COLOR);
   };
-  show(TextureId::Outpost, 2, {176, 108}, "Supplied outpost", 194);
+  show(TextureId::Outpost, static_cast<std::uint32_t>(OutpostFrame::Supplied), {176, 108}, "Supplied outpost", 194);
   show(TextureId::Freighter, 24, {465, 107}, "Supply freighter", 173);
   show(TextureId::Wren, 8, {66, 228}, "Wren", 265);
   show(TextureId::Ram, 8, {193, 228}, "Ram", 265);
@@ -512,13 +592,15 @@ void BattleView::AddObjects(const BattleSnapshot& _state)
   };
   std::vector<Object> objects;
   objects.reserve(m_rocks.size() + RAIDER_COUNT + MAX_COMMANDERS + FIND_COUNT + MOST_PILES + 4);
-  for (const Rock& rock : IsInRegion(_state) ? std::span<const Rock>(m_rocks) : std::span<const Rock>{})
+  const auto rocks = IsInRegion(_state) ? std::span<const Rock>(m_rocks) : std::span<const Rock>{};
+  for (std::size_t i = 0; i < rocks.size(); ++i)
   {
-    objects.push_back({rock.position, TextureId::Rock, rock.shapeIndex});
+    const Rock& rock = rocks[i];
+    objects.push_back({rock.position, TextureId::Rock, RockSlice(rock, i, _state.elapsedSeconds)});
   }
   if (_state.scenario == Scenario::Salvage && IsInRegion(_state))
   {
-    objects.push_back({OUTPOST_PLACE, TextureId::Outpost, _state.story.power == Power::Full ? 0U : 1U}); // Its first window, or none.
+    objects.push_back({OUTPOST_PLACE, TextureId::Outpost, static_cast<std::uint32_t>(FrameOfOutpost(_state, m_fullPowerSeconds))});
     for (const PartPile& pile : _state.piles)
     {
       objects.push_back({pile.position, TextureId::CargoCrate, 1});
@@ -737,11 +819,15 @@ void BattleView::AddLights(const BattleSnapshot& _state)
     const Look& look = LOOKS[static_cast<std::size_t>(shot.kind)];
     AddLight(shot.position, look.reachPixels, look.strength, look.color);
   }
-  const bool isOnEmergencyLight = _state.story.power == Power::Emergency || _state.story.power == Power::BreakerAboard;
-  if (HasSalvage(_state.scenario) && IsInRegion(_state) && isOnEmergencyLight)
+  if (HasSalvage(_state.scenario) && IsInRegion(_state))
   {
     constexpr DirectX::XMFLOAT2 ABOVE_HANGAR{-55.0F, -55.0F};
-    AddLight(ABOVE_HANGAR, 110.0F, 1.3F, ENEMY_COLOR);
+    const OutpostFrame frame = FrameOfOutpost(_state, m_fullPowerSeconds);
+    const bool isOneRedLamp = frame == OutpostFrame::EmergencyFirstLamp || frame == OutpostFrame::FullPowerFirstLamp;
+    if (frame == OutpostFrame::EmergencyHangar || isOneRedLamp)
+    {
+      AddLight(ABOVE_HANGAR, 110.0F, isOneRedLamp ? 0.65F : 1.3F, ENEMY_COLOR);
+    }
   }
 }
 
@@ -922,14 +1008,33 @@ void BattleView::AddDockLights(const BattleSnapshot& _state)
   {
     return;
   }
-  // A ring of lamps in the plane the ships fly in. They blink when there is something to unload.
+  // A ring of lamps in the plane the ships fly in. A warm chase marks home, and yellow lamps blink when there is something to unload.
   constexpr std::int32_t LAMP_COUNT = 16;
+  constexpr std::int32_t GUIDE_LAMP_COUNT = 3;
+  constexpr float GUIDE_REACH_UNITS = 280.0F;
+  constexpr float GUIDE_LOOP_SECONDS = 2.4F;
+  constexpr Tint GUIDE_COLOR{240, 156, 92, 255};
+  const bool hasCargo = _state.ship.holdCount > 0;
+  const bool isGuiding =
+    _state.story.power == Power::Full && !hasCargo &&
+    XMVectorGetX(XMVector2Length(XMVectorSubtract(XMLoadFloat2(&_state.ship.flight.position), XMLoadFloat2(&DOCK_PLACE)))) <=
+      GUIDE_REACH_UNITS;
+  const auto leadingLamp =
+    static_cast<std::int32_t>(std::fmod(_state.elapsedSeconds, GUIDE_LOOP_SECONDS) / GUIDE_LOOP_SECONDS * static_cast<float>(LAMP_COUNT));
   for (std::int32_t i = 0; i < LAMP_COUNT; ++i)
   {
     const float angle = DirectX::XM_2PI * static_cast<float>(i) / static_cast<float>(LAMP_COUNT);
     const XMINT2 pixel = OnScreen({DOCK_PLACE.x + std::cos(angle) * DOCK_RADIUS_UNITS, DOCK_PLACE.y + std::sin(angle) * DOCK_RADIUS_UNITS});
-    const bool isLit = _state.ship.holdCount > 0 && IsBlinkOn(_state.elapsedSeconds + static_cast<float>(i % 2) * 0.25F, 2.0F);
-    AddBar({pixel.x - 1, pixel.y - 1}, 2, 2, isLit ? QUEST_COLOR : QUIET_TEXT_COLOR);
+    Tint color = QUIET_TEXT_COLOR;
+    if (hasCargo && IsBlinkOn(_state.elapsedSeconds + static_cast<float>(i % 2) * 0.25F, 2.0F))
+    {
+      color = QUEST_COLOR;
+    }
+    else if (isGuiding && Wrap(leadingLamp - i, LAMP_COUNT) < GUIDE_LAMP_COUNT)
+    {
+      color = GUIDE_COLOR;
+    }
+    AddBar({pixel.x - 1, pixel.y - 1}, 2, 2, color);
   }
 }
 

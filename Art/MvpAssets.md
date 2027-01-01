@@ -13,8 +13,8 @@ Every model has the object origin at the preview cell center. Ships share +X nos
 | `Wren` | Player and shared commanders | 112×80 | 16 × 12 = 192 | Starter, scanner, radiator, both; each off, small flame, full flame | Existing, validated |
 | `Ram` | Armored Raider | 104×80 | 16 × 2 = 32 | Off, thrust | Existing, validated |
 | `Lurker` | Ambush Raider | 96×80 | 16 × 2 = 32 | Off, thrust | Existing, validated |
-| `Rock` | Asteroid cover | 96×96 | 1 × 9 = 9 | Existing nine shapes | Existing, validated |
-| `Outpost` | Home and three story states | 256×208 | 1 × 3 = 3 | Restored (0), abandoned (1), supplied (2) | Expanded; slice 0 retained byte-for-byte |
+| `Rock` | Rotating asteroid cover | 96×96 | 32 × 9 = 288 | Nine shapes, 32 consecutive rotation angles per shape | Animated |
+| `Outpost` | Home, story states and power-up | 256×208 | 1 × 10 = 10 | Story states (0–2), beacon dark (3–4), full-power stages (5–7), emergency lamps (8–9) | Animated |
 | `Wreck` | Farshield exploration wreck | 208×144 | 1 × 1 = 1 | Damaged Farshield hull | Existing, validated |
 | `Finds` | The two first-hour equipment finds | 48×48 | 1 × 2 = 2 | Focused scanner, heat radiator | Existing, validated |
 | `Freighter` | Supply convoy | 184×116 | 16 × 2 = 32 | Off, thrust | New, loadable and previewed |
@@ -29,6 +29,29 @@ Every model has the object origin at the preview cell center. Ships share +X nos
 | `LurkerWreck` | Disabled Lurker and quest salvage | 96×80 | 16 × 1 = 16 | Wreck | New, loadable and previewed |
 
 Scale follows the active game. The existing station's visible extent is about 166×136 pixels; all three states retain that footprint and the existing 256×208 cell. The freighter's visible hull is up to 141 pixels wide and its exhaust is included in the larger cell. Scout and pod are smaller than the Wren. The current Wren's fitted components are geometry in its existing four fits, so no additional attachment renderer is required. Wrecks preserve their originating hull, pivot and facing order while showing broken parts, shutdown and debris. The existing `Mine.blend` and preview remain authored source for a later equipment need.
+
+## Ambient animations
+
+`Rock.blend` uses 32 facings for each of its nine existing shapes. `Rock.dds` stores `shapeIndex * 32 + frame`. The game varies rotation period, phase and direction for each rock using the battle clock. The 96×96 cell, world position and collision circle are fixed. The same light and normal encoding is used at every angle.
+
+`Outpost.blend` has the following ten rows, each rendered with one facing. Use zero-padded frame collection names to keep their alphabetical order.
+
+| Slice | Picture |
+|---:|---|
+| 0 | Restored, antenna illuminated |
+| 1 | Abandoned, all lights dark |
+| 2 | Supplied, antenna illuminated |
+| 3 | Restored, antenna dark |
+| 4 | Supplied, antenna dark |
+| 5 | Full power coming online, first hangar lamp yellow and second red |
+| 6 | Full power coming online, both hangar lamps yellow |
+| 7 | Full power coming online, both yellow hangar lamps and the first window |
+| 8 | Emergency generator starting, first hangar lamp red |
+| 9 | Emergency generator running, both hangar lamps red |
+
+The first generator hold illuminates the emergency red lamps at 20% and 45% of actual work progress. While the replacement breaker is missing or aboard the ship, the red lights remain on with the existing red hangar illumination. Installing the breaker in the station restores full power. When the commander next goes outside, the yellow lamps and first window come on in three 0.4-second stages, and the powered mast then pulses for 0.4 seconds in each three-second cycle. The dock's existing 16 procedural lamps show a warm three-lamp chase when an empty ship approaches the fully powered station. The alternating yellow unload cue remains associated with carrying cargo.
+
+Each rock's original angle and the first three station states retain their original texture bytes. The two expanded texture arrays add approximately 11.23 MiB of uncompressed payload and use the same material palette and DDS format. The Blender models, texture contract in `GameApp/GameTextures.h` and preview sheets agree on the slice order.
 
 ## Plain-color assets and atlases
 
@@ -54,7 +77,7 @@ From the repository root with Blender 5.2 on Windows:
 
 ```powershell
 $blender = 'C:\Program Files\Blender Foundation\Blender 5.2\blender.exe'
-$objects = 'Outpost','Freighter','Scout','EscapePod','ScoutWreck','Beacon','CargoCrate','AccessCard','WrenWreck','RamWreck','LurkerWreck'
+$objects = 'Rock','Outpost','Freighter','Scout','EscapePod','ScoutWreck','Beacon','CargoCrate','AccessCard','WrenWreck','RamWreck','LurkerWreck'
 foreach ($object in $objects) {
     & $blender --background "Art\$object.blend" --python Tools\RenderSprites.py
     if ($LASTEXITCODE -ne 0) { throw "Bake failed: $object" }

@@ -130,7 +130,10 @@ private:
   std::int32_t m_lockerTop = 0;
   std::int32_t m_lockerBottom = 0; // Of the hold and the locker together. Arrows stay below it. Zero when neither is shown.
   Parts m_lockerBefore;
-  float m_lockerSeconds = 0.0F;   // As long as it shows itself after something went in.
+  float m_lockerSeconds = 0.0F; // As long as it shows itself after something went in.
+  Power m_powerBefore = Power::Dark;
+  float m_fullPowerSeconds = 0.0F; // Time left for the exterior lights after the breaker is replaced.
+  bool m_wasDocked = false;
   DirectX::XMINT2 m_camera{};     // The world pixel in the middle of the screen, told from the middle of the sector.
   DirectX::XMINT2 m_starCamera{}; // The same for the stars, which go on from one sector to the next.
   bool m_isInRegion = true;

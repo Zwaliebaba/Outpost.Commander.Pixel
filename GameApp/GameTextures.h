@@ -17,6 +17,24 @@ namespace Game
 inline constexpr std::int32_t FACING_COUNT = 16; // Of every ship.
 inline constexpr std::int32_t FLAME_COUNT = 3;   // Of the Wren: engines off, a small flame and a full one.
 
+inline constexpr std::uint32_t ROCK_ROTATION_FRAME_COUNT = 32; // For each shape, one full turn around its axis.
+
+/// The slices of Outpost.dds, in the order of its frame collections. Red lamps signal emergency power; yellow ones signal full power.
+enum class OutpostFrame : std::uint32_t
+{
+  Restored,
+  Abandoned,
+  Supplied,
+  RestoredBeaconDark,
+  SuppliedBeaconDark,
+  FullPowerFirstLamp,
+  FullPowerHangar,
+  FullPowerWindow,
+  EmergencyFirstLamp,
+  EmergencyHangar
+};
+inline constexpr std::uint32_t OUTPOST_FRAME_COUNT = 10;
+
 /// Each is one DDS file of the same name in Assets/Textures. Tools/RenderSprites.py makes the objects, Tools/BakeSprites.py the rest.
 enum class TextureId : std::uint8_t
 {
