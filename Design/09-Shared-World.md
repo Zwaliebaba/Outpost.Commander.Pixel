@@ -1,6 +1,6 @@
 # Many players in one world
 
-Status: 31 December 2026. **Decided:** what stands under [What is decided](#what-is-decided). **Built:** up to four commanders in one fight over a network. The rest is proposed. How the network works is in [ADR-007](ADR/ADR-007-two-ships-over-a-network.md), how to start it in [17-Playing-and-Testing.md](17-Playing-and-Testing.md).
+Status: 1 January 2027. **Decided:** what stands under [What is decided](#what-is-decided). **Built:** up to four commanders in one fight over a network. The rest is proposed. How the network works is in [ADR-007](ADR/ADR-007-two-ships-over-a-network.md), how to start it in [17-Playing-and-Testing.md](17-Playing-and-Testing.md).
 
 ## What is decided
 
@@ -57,6 +57,42 @@ Status: 31 December 2026. **Decided:** what stands under [What is decided](#what
 
 So a new Wren is useful beside a commander of a hundred hours **in a group, and no longer everywhere**. That follows from having levels, and no rule repairs it completely.
 
+## When there are thousands
+
+*Proposed, except where it says decided. How the servers do it is in [19-Servers.md](19-Servers.md).*
+
+**The universe is large enough** (decided and built): int64 by int64 sectors of 65,536 units. A Wren crosses one sector in six and a half minutes, and nobody will ever see the last one.
+
+**So the danger is not too little space, but too much.** A thousand commanders who spread out never meet, and then the world feels empty although it is full. Players begin close together and spread out over time (Stefan), and the rules below are there to keep that from going too fast.
+
+### How the world grows
+
+**Copies follow the hour, and regions follow the months.** In the evening there are many times more players than in the morning, and a region that was opened for the evening stands empty the next day. So a crowd gets a second copy of the same region, which disappears again. A new region opens when its neighbors were full for weeks, and then it stays.
+
+- **New regions open next to those that are full,** around the place where everybody begins. Nobody can fly past the last open region.
+- **A region never closes.** One that has become quiet stays reachable, and is where traces of others are the oldest. That is worth something for Discovery.
+- **Between regions you jump or follow a beacon.** Flying there yourself takes minutes with nothing to see, and is only for whoever wants to.
+- **Most of it has to be made by rules and not by hand.** What is made by hand goes into regions of the story, where it is seen by everybody. [01-Vision.md](01-Vision.md#the-world-regions-each-with-its-own-rule) gives each region a rule of its own, and we have six of those. Beyond that the regions begin to look alike. **This is the real limit of the size of the world, and not the numbers.**
+
+### Five hundred commanders at one dock
+
+Your own station is yours, so this cannot happen there. It happens at places that everybody shares: a base of Farshield, or the front on the evening when it breaks. Every commander has to be told about every other one, so 500 cost more than a hundred times as much as 40.
+
+| | How it plays | What it costs |
+|---|---|---|
+| **Copies, at most 40 commanders in each** *(our advice)* | A busy place that still works as a fight. You may end up beside strangers, and friends in another copy | "One world" gets a crack: two commanders can be in the same place and not see each other |
+| **Everybody in one place,** and you see the nearest 30 | The great battle that people talk about for years | It has to run slower. EVE Online had [6,557 in one battle](https://www.eveonline.com/news/view/fury-at-fwst-8-battle-report), slowed down as far as it can from beginning to end. Our fight is about seconds, and slowed down it is another game |
+| **A queue at the door** | Honest and simple | Nobody plays a game to stand in line |
+
+Two lessons from World of Warcraft, where [the makers told what went wrong](https://pcgamer.com/the-server-tech-that-saved-wow-10-years-ago-is-causing-problems-for-classics-season-of-discovery-dev-reveals-a-layer-is-actually-just-sharding-with-a-lot-of-sticky-tape):
+
+- **Count for each region, and not for the whole world.** They could not set a limit for one place, so one full region meant sixteen empty copies of all the others.
+- **Keep places free for a group.** Five friends arrived one by one, the copy was full after the second, and the others were sent elsewhere. So a group reserves its places together, and some are always kept for friends of those who are inside.
+
+**What holds "one world" together** is then not the copy but what all copies share: the same frontier, the same names, the same traces, and that you can always go to a friend.
+
+**40 is a guess.** The fight was built for one to four. Nobody knows yet whether twelve ships in one fight can still be read on a screen of 640 by 360, and that may well be the lower limit.
+
 ## Doing something for each other
 
 *Proposed, nothing is built.* Everybody flies the same hull, and nobody can do anything *for* somebody else. This is the largest gap compared with a party in EverQuest. It is also the most expensive to close, because it needs other people to be online.
@@ -78,6 +114,7 @@ With two commanders one can run hot while the other comes in cold. The Moth of [
 - **How does a fight grow with the number of commanders?** More Raiders, stronger ones, or a Raider that takes on two at once?
 - **How do we stop players from harming each other in other ways?** Taking what somebody fought for, leading Raiders to them, blocking a dock. Proposed: everyone who took part gets their own find, ships do not collide with each other near a base, and a Raider follows only the group that woke it until somebody else shoots at it. Shots that pass through friends are built.
 - **What does the frontier do when few people play?** A front that needs a hundred commanders falls on a quiet evening. Proposed: it moves with what each commander does, compared with how many are there.
+- **What happens when a place is full?** Copies, one crowd, or a queue, see [above](#five-hundred-commanders-at-one-dock). Our advice: copies.
 - **Do players trade?** Nothing is decided. While everybody gets their own finds there is little to trade, so it can wait. The world has no shop and no prices either way (proposed).
 - **Which places are only for you and your group,** and which for everybody? In the test everyone sees the same wreck.
 
@@ -97,7 +134,7 @@ Everybody gets their own find, so there is no quarrel about loot. **What that co
 All three are built, small:
 
 1. **Many ships, each with its own command,** for up to four.
-2. **A client receives only what its commander can see.** Otherwise a changed client would show every Raider behind every rock. On day one that only spoils Discovery for everyone else. In a region where players fight each other it would decide every fight. The one exception is friends, who are always sent, and with many commanders that is too much.
+2. **A client receives only what its commander can see.** Otherwise a changed client would show every Raider behind every rock. On day one that only spoils Discovery for everyone else. In a region where players fight each other it would decide every fight. The one exception is friends, who are always sent, and with many commanders that is too much ([19-Servers.md](19-Servers.md#what-one-server-costs)).
 3. **The client predicts its own ship** and corrects it when the server disagrees.
 
 **Before there are accounts** the client has to check who the server is, which it does not do now ([ADR-007](ADR/ADR-007-two-ships-over-a-network.md)).
