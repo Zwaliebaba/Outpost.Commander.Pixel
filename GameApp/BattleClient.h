@@ -30,6 +30,11 @@ namespace Game
     {
       return m_tick > 0;
     }
+    /// The server knows who this is. Before that, Picture makes up most of what it returns.
+    [[nodiscard]] bool IsIntroduced() const noexcept
+    {
+      return m_isIntroduced;
+    }
     /// How far the commander has come by now. Until the server knows them, as they came.
     [[nodiscard]] const Progress& Learned() const noexcept
     {

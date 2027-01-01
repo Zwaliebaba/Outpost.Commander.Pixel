@@ -31,6 +31,8 @@ namespace Game
     /// Moves the camera. Call once per frame, before Build.
     void Follow(const BattleSnapshot& _state, const DirectX::XMINT2& _mousePixel, float _frameSeconds);
     [[nodiscard]] std::span<const Neuron::Sprite> Build(const BattleSnapshot& _state, const DirectX::XMINT2& _mousePixel);
+    /// Black, with nothing but the notes: for as long as there is no state to draw.
+    [[nodiscard]] std::span<const Neuron::Sprite> BuildBlank();
     /// Native-scale in-game art inspection, including textures whose gameplay is still being built.
     [[nodiscard]] std::span<const Neuron::Sprite> BuildArtPreview(TextureId _texture, std::uint32_t _slice, bool _lightsOn);
     [[nodiscard]] std::span<const Neuron::Sprite> BuildArtLineup(bool _lightsOn);

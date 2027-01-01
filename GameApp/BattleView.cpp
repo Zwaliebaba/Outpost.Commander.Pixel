@@ -412,6 +412,16 @@ namespace Game
     return Sprites();
   }
 
+  std::span<const Sprite> BattleView::BuildBlank()
+  {
+    constexpr Tint BLACK{0, 0, 0, 255};
+    Clear();
+    m_lights.clear();
+    AddBar({0, 0}, SCREEN_WIDTH, SCREEN_HEIGHT, BLACK);
+    AddNotes();
+    return Sprites();
+  }
+
   std::span<const Sprite> BattleView::BuildArtPreview(TextureId _texture, std::uint32_t _slice, bool _lightsOn)
   {
     Clear();

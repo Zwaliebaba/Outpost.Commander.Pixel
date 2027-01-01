@@ -35,6 +35,11 @@ public:
   /// Lets time pass, for the server as well. What was pressed is taken out of the command once a tick has heard it.
   void Advance(float _frameSeconds, Game::BattleCommand& _command, const Game::BattleCommand& _held);
   [[nodiscard]] Game::BattleSnapshot Picture(float _frameSeconds);
+  /// False for the first moments of every game. Then Picture is not fit to be seen yet.
+  [[nodiscard]] bool IsReady() const noexcept
+  {
+    return m_client->IsIntroduced();
+  }
   /// How far the commander has come by now, and what they own.
   [[nodiscard]] Game::CommanderRecord Record() const noexcept
   {
