@@ -4,6 +4,7 @@
 
 #include "Abilities.h"
 #include "Obstacles.h"
+#include "Warren.h"
 
 using namespace DirectX;
 
@@ -51,6 +52,10 @@ namespace Game
     constexpr float FLEE_SECONDS = 6.0F;
     constexpr float FLEE_UNITS_PER_SECOND = 70.0F;
 
+    // When somebody wants to see where it hides, it runs sooner and as fast as it can, or nobody could let it go in time.
+    constexpr float RUN_HOME_BELOW_HULL = 0.4F;
+    constexpr float RUN_HOME_UNITS_PER_SECOND = 125.0F; // Slower than the Wren, so it can be followed.
+
     constexpr float SHOT_INTERVAL_SECONDS = 0.09F;
     constexpr int SHOTS_PER_VOLLEY = 5;
     constexpr float BOLT_REACH_UNITS = 380.0F;
@@ -97,13 +102,40 @@ namespace Game
   Raider::Raider(RaiderKind _kind, const XMFLOAT2& _position, std::uint8_t _level)
     : m_kind(_kind),
       m_level(_level),
-      m_post(_position),
       m_tuning(TuningOf(_kind)),
       m_fullHull(FullHullOf(_kind, _level)),
       m_hull(m_fullHull)
   {
     m_ship.position = _position;
     m_ship.headingRadians = XM_PI;
+    for (std::size_t i = 0; i < ROUND.size(); ++i)
+    {
+      XMStoreFloat2(&m_round[i], XMVectorAdd(XMLoadFloat2(&_position), XMLoadFloat2(&ROUND[i])));
+    }
+  }
+
+  void Raider::Guard(const XMFLOAT2& _post, const XMFLOAT2& _other) noexcept
+  {
+    m_round = {_post, _other, _post, _other};
+    m_patrolIndex = 0;
+    m_isGuard = true;
+    m_isRunningHome = false;
+    m_hasRock = false;
+    m_hasMemory = false;
+    m_hasHeard = false;
+    m_hasCalled = false;
+    m_noticeFraction = 0.0F;
+    Enter(Mode::Search);
+  }
+
+  FlightInput Raider::Steer(const XMFLOAT2& _goal, std::span<const Rock> _rocks) const noexcept
+  {
+    const XMVECTOR here = XMLoadFloat2(&m_ship.position);
+    const bool isBlocked = FindRockBetween(here, XMLoadFloat2(&_goal), _rocks) != nullptr;
+    const XMFLOAT2 next = isBlocked ? NextOnWay(m_ship.position, _goal) : _goal;
+    // Rocks on both sides would push it back and forth, so along a way it goes straight.
+    const bool isOnWay = WarrenPartAt(m_ship.position) != WarrenPart::Outside && FindRockBetween(here, XMLoadFloat2(&next), _rocks) == nullptr;
+    return SteerTowards(m_ship, XMLoadFloat2(&next), isOnWay ? std::span<const Rock>{} : _rocks);
   }
 
   float Raider::HullFraction() const noexcept
@@ -210,9 +242,7 @@ namespace Game
 
   XMFLOAT2 Raider::PatrolPlace() const noexcept
   {
-    XMFLOAT2 place;
-    XMStoreFloat2(&place, XMVectorAdd(XMLoadFloat2(&m_post), XMLoadFloat2(&ROUND[m_patrolIndex])));
-    return place;
+    return m_round[m_patrolIndex];
   }
 
   bool Raider::StepNotice(const RaiderSenses& _senses) noexcept
@@ -247,6 +277,7 @@ namespace Game
     }
     m_warmSeconds = std::max(0.0F, m_warmSeconds - TICK_SECONDS);
     m_sinceHitSeconds += TICK_SECONDS;
+    m_warmSeconds = m_isGuard ? std::max(m_warmSeconds, TICK_SECONDS) : m_warmSeconds; // It is at home and hides from nobody.
     m_callSeconds = std::max(0.0F, m_callSeconds - TICK_SECONDS);
     if (m_burnSeconds > 0.0F)
     {
@@ -258,7 +289,8 @@ namespace Game
 
     bool fires = false;
     FlightInput input;
-    if (m_mode == Mode::Dazed)
+    const bool runsFromDaze = m_mode == Mode::Dazed && _senses.hidingPlace.has_value() && WantsToFlee(_senses);
+    if (m_mode == Mode::Dazed && !runsFromDaze)
     {
       m_modeSeconds -= TICK_SECONDS;
       if (m_modeSeconds <= 0.0F)
@@ -275,7 +307,7 @@ namespace Game
     {
       input = StepWindUp(_senses);
     }
-    else if (m_mode == Mode::Flee || WantsToFlee())
+    else if (m_mode == Mode::Flee || WantsToFlee(_senses))
     {
       input = StepFlee(_senses, _rocks);
     }
@@ -288,6 +320,7 @@ namespace Game
     {
       input = m_kind == RaiderKind::Ram ? StepRam(_senses, _rocks, _mayAttack) : StepLurker(_senses, _rocks, _mayAttack, fires);
     }
+    const XMFLOAT2 before = m_ship.position;
     if (m_mode == Mode::Charge)
     {
       // A charge is a straight line. Whoever steps aside is safe, and the rocks are not.
@@ -305,10 +338,13 @@ namespace Game
     else
     {
       FlightTuning tuning = m_tuning;
-      tuning.maxSpeedUnitsPerSecond = m_mode == Mode::Flee ? FLEE_UNITS_PER_SECOND : tuning.maxSpeedUnitsPerSecond;
+      if (m_mode == Mode::Flee)
+      {
+        tuning.maxSpeedUnitsPerSecond = m_isRunningHome ? RUN_HOME_UNITS_PER_SECOND : FLEE_UNITS_PER_SECOND;
+      }
       StepFlight(m_ship, input, tuning, TICK_SECONDS);
     }
-    const bool hasTouchedRock = PushOutOfRocks(m_ship, RADIUS_UNITS, _rocks);
+    const bool hasTouchedRock = PushOutOfRocks(m_ship, before, RADIUS_UNITS, _rocks);
     if (hasTouchedRock && m_mode == Mode::Charge)
     {
       m_hull -= ROCK_DAMAGE * LevelFactor(m_level);
@@ -326,8 +362,12 @@ namespace Game
     return fires;
   }
 
-  bool Raider::WantsToFlee() const noexcept
+  bool Raider::WantsToFlee(const RaiderSenses& _senses) const noexcept
   {
+    if (_senses.hidingPlace.has_value())
+    {
+      return m_mode != Mode::Flee && !m_isGuard && !IsAttacking() && HullFraction() < RUN_HOME_BELOW_HULL;
+    }
     return !m_hasFled && !IsAttacking() && HullFraction() < FLEE_BELOW_HULL;
   }
 
@@ -343,7 +383,17 @@ namespace Game
     if (m_mode != Mode::Flee)
     {
       m_hasFled = true;
+      m_isRunningHome = _senses.hidingPlace.has_value();
+      m_burnSeconds = m_isRunningHome ? 0.0F : m_burnSeconds; // The fire must not decide whether it gets away.
       Enter(Mode::Flee);
+    }
+    if (m_isRunningHome)
+    {
+      if (_senses.hidingPlace.has_value())
+      {
+        return Steer(*_senses.hidingPlace, _rocks);
+      }
+      m_isRunningHome = false; // Nobody needs to see that any more.
     }
     m_modeSeconds += TICK_SECONDS;
     if (m_modeSeconds >= FLEE_SECONDS)
@@ -418,7 +468,7 @@ namespace Game
       {
         return TurnOnly(turn); // On the spot. Flying on, it would circle a target that is near and never point at it.
       }
-      return SteerTowards(m_ship, target, _rocks);
+      return Steer(_senses.targetPosition, _rocks);
     }
     const XMFLOAT2 goal = m_hasMemory ? m_memory : PatrolPlace();
     if (DistanceBetween(here, XMLoadFloat2(&goal)) < ARRIVED_UNITS)
@@ -426,7 +476,7 @@ namespace Game
       m_patrolIndex = m_hasMemory ? m_patrolIndex : (m_patrolIndex + 1) % ROUND.size();
       m_hasMemory = false;
     }
-    return SteerTowards(m_ship, XMLoadFloat2(&goal), _rocks);
+    return Steer(goal, _rocks);
   }
 
   void Raider::ChooseRock(std::span<const Rock> _rocks) noexcept
@@ -457,6 +507,15 @@ namespace Game
 
   FlightInput Raider::StepBehindRock(std::span<const Rock> _rocks) const noexcept
   {
+    if (m_isGuard)
+    {
+      // It waits beside its way, and looks along it.
+      const XMVECTOR post = XMLoadFloat2(&m_round[0]);
+      const XMVECTOR here = XMLoadFloat2(&m_ship.position);
+      return DistanceBetween(here, post) > ARRIVED_UNITS
+               ? Steer(m_round[0], _rocks)
+               : TurnOnly(TurnTowards(m_ship.headingRadians, XMVectorSubtract(XMLoadFloat2(&m_round[1]), here)));
+    }
     if (!m_hasRock)
     {
       return TurnOnly(0.0F);
@@ -528,7 +587,7 @@ namespace Game
     m_isClose = _senses.isTargetSeen && distance < (m_isClose ? LURKER_RANGE_UNITS : LURKER_CLOSE_UNITS);
     if (!m_isClose)
     {
-      return SteerTowards(m_ship, XMLoadFloat2(&m_memory), _rocks);
+      return Steer(m_memory, _rocks);
     }
     const float turn = TurnTowards(m_ship.headingRadians, LeadOf(m_ship, _senses, BOLT_UNITS_PER_SECOND));
     if (std::abs(turn) < LURKER_ARC_RADIANS && _mayAttack && m_modeSeconds > REST_SECONDS)

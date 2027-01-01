@@ -113,6 +113,8 @@ namespace Game
     std::vector<FindKind> m_carried;           // In the hold, in the frame before.
     std::vector<FindKind> m_haul;              // Was just brought home.
     bool m_isFirstHaul = false;
+    bool m_isFromStores = false; // The haul, or its last thing.
+    StoryStep m_stepBefore = StoryStep::Arrive;
     Room m_room = Room::Hangar;
     std::optional<Person> m_person; // Who the commander talks to.
     std::vector<Spoken> m_scene;    // The first one is on the screen, and the rest follows with each click.

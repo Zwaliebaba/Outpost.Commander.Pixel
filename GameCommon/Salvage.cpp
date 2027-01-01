@@ -24,6 +24,10 @@ namespace Game
 
   bool IsInWreck(const Find& _find, std::size_t _index) noexcept
   {
+    if (_index >= WRECK_FIND_COUNT)
+    {
+      return false;
+    }
     return _find.state == FindState::Unknown ||
            (_find.state == FindState::Floating && _find.position.x == FIND_PLACES[_index].x && _find.position.y == FIND_PLACES[_index].y);
   }

@@ -51,6 +51,8 @@ namespace Game
     return caller == CallerState::WithRenn || (isCallerShared && IsGiven());
   }
 
+  static_assert(static_cast<int>(StoryStep::FindCourier) - static_cast<int>(StoryStep::Open) == static_cast<int>(Trail::ListRead));
+
   StoryStep StepOf(const Story& _story) noexcept
   {
     // The light comes first, also for a story from before the breaker, when the caller could be given away in the dark.
@@ -75,7 +77,7 @@ namespace Game
     }
     if (_story.hasReadLog)
     {
-      return StoryStep::Open;
+      return static_cast<StoryStep>(static_cast<std::uint8_t>(StoryStep::Open) + static_cast<std::uint8_t>(_story.trail));
     }
     if (!_story.Knows(Word::MadeBeds))
     {
@@ -106,9 +108,10 @@ namespace Game
     return std::max(0, _story.lineCount - 1) * POINTS_PER_LINE; // The first one is only noise.
   }
 
-  bool IsShut(Room _room) noexcept
+  bool IsShut(Room _room, const Story& _story) noexcept
   {
-    return _room != Room::Hangar && _room != Room::Quarters;
+    const bool hasKey = _room == Room::Stores && _story.trail >= Trail::StoresOpen;
+    return !hasKey && _room != Room::Hangar && _room != Room::Quarters;
   }
 
   bool IsLit(Room _room, Power _power) noexcept
@@ -136,7 +139,8 @@ namespace Game
     return _story.power <= Power::Full && isSeenInLight && isAskedKnown && _story.lineCount <= LINE_COUNT &&
            _story.caller <= CallerState::WithRenn && (_story.power != Power::Dark || (_story.asked == Story{}.asked && !isGiven)) &&
            _story.raiderCount <= MOST_RAIDERS && (!(hasTaken || _story.hasReadLog) || _story.raiderCount > 0) &&
-           (!_story.hasReadLog || _story.power == Power::Full) && hasTaken == _story.Knows(Word::Caller) &&
+           (!_story.hasReadLog || _story.power == Power::Full) &&
+           _story.trail <= Trail::ListRead && (_story.trail == Trail::None || _story.hasReadLog) && hasTaken == _story.Knows(Word::Caller) &&
            isGiven == _story.Knows(Word::FirstLine) && isGiven == (_story.lineCount > 0) && (_story.lineCount <= 1 || _story.IsHeard()) &&
            (!_story.isCallerShared || (isGiven && _story.power == Power::Full && _story.HasAsked(Person::Ines, Word::Coils))) &&
            (!_story.Knows(Word::Still) || (_story.power == Power::Full && _story.HasAsked(Person::Marrow, Word::Coils)));

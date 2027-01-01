@@ -5,6 +5,7 @@
 #include "StationView.h"
 #include "StoryRecord.h"
 #include "StoryTexts.h"
+#include "Warren.h"
 #include "TestTexts.h"
 
 #include <algorithm>
@@ -354,13 +355,18 @@ namespace GameAppTests
       state.finds[0].state = FindState::Stored;
       says("Press H");
       state.finds[0].state = FindState::Fitted;
+      says("show you the way");
+      state.story.trail = Trail::KeyAboard; // The ship was lost, for example, and the key was not.
+      says("where the Raiders hide");
+      const std::string_view before = QuestionOf(state);
+      state.story.trail = Trail::ListRead;
       says("bring home");
+      Assert::IsTrue(QuestionOf(state) != before); // There is no more story yet, and it says so.
       state.finds.fill({.state = FindState::Fitted});
+      state.finds[static_cast<std::size_t>(FindKind::HeatStore)] = {}; // That one was never outside.
       says("All finds are home");
-      Assert::IsTrue(QuestionOf(state) != QuestionOf(state.story)); // There is no more story yet, and it says so.
       state.finds = {};
       state.finds[0].state = FindState::Fitted;
-      Assert::IsTrue(QuestionOf(state) == QuestionOf(state.story));
       state.story.caller = CallerState::Aboard;
       says("Give the caller");
       state.story.caller = CallerState::WithSuri;
@@ -523,7 +529,7 @@ namespace GameAppTests
       asks("Hold F: go inside", "Outpost");
       state.story.hasReadLog = true;
       asks("to the wreck", "Wreck");
-      for (std::size_t i = 0; i < FIND_COUNT; ++i)
+      for (std::size_t i = 0; i < WRECK_FIND_COUNT; ++i)
       {
         state.finds[i] = {.state = FindState::Floating, .position = FIND_PLACES[i]};
       }
@@ -553,10 +559,108 @@ namespace GameAppTests
       state.finds[0] = {.state = FindState::Floating, .position = {500.0F, 0.0F}};
       asks("to it", "Left behind");
       state.finds[0].state = FindState::Stored;
+      asks("", "Raiders");
+      state.story.trail = Trail::ListRead;
       Assert::IsFalse(IsLedByTheHand(state)); // From here the commander decides.
       state.story = {};
       state.scenario = Scenario::FightOnly;
       Assert::IsFalse(IsLedByTheHand(state));
+    }
+
+    TEST_METHOD(TheBoxShowsTheWayToTheRaidersAndBack)
+    {
+      BattleSnapshot state;
+      state.outcome = Outcome::Fighting;
+      state.story = StoryAfterTheEvening();
+      state.finds[0].state = FindState::Stored;
+      EveningFight fight;
+      const auto asks = [&](std::string_view _action, std::string_view _arrow)
+      {
+        const EveningText text = EveningOutside(state, fight);
+        const std::optional<EveningGoal> goal = EveningGoalOf(state);
+        Assert::IsTrue(IsLedByTheHand(state) && text.face == Person::Ines && text.action.contains(_action),
+                       std::wstring(text.action.begin(), text.action.end()).c_str());
+        Assert::IsTrue((goal.has_value() ? goal->name : std::string_view{}) == _arrow);
+      };
+      asks("Fly to the Raiders", "Raiders");
+      state.contacts[0] = {.kind = RaiderKind::Ram, .state = ContactState::Seen};
+      asks("1: attack one", "");
+      state.contacts[0].isRunningHome = true;
+      fight = {.isAttacking = true, .targetIndex = 0, .advice = {}};
+      asks("1: stop shooting", "");
+      state.marks.push_back({});
+      asks("1: stop shooting", ""); // This matters more than the other one.
+      state.marks.clear();
+      fight = {};
+      asks("Follow it", "");
+      state.contacts[0].state = ContactState::LastKnown;
+      asks("yellow arrow", "Raiders");
+      // The commander was too slow.
+      state.contacts[0] = {.kind = RaiderKind::Ram, .state = ContactState::Destroyed};
+      asks("Fly to the Raiders", "Raiders");
+      state.contacts[1].state = ContactState::Destroyed;
+      asks("Wait here", "");
+      state.contacts = {};
+
+      state.story.trail = Trail::RaiderGotAway;
+      asks("yellow arrow", "Raiders");
+      state.ship.holdCount = 1;
+      asks("unload", "Outpost"); // First that goes home.
+      state.ship.holdCount = 0;
+      state.story.trail = Trail::WarrenSeen;
+      asks("yellow arrow", "Raiders");
+      Assert::IsTrue(WaysToChoose(state).empty());
+      state.ship.flight.position = WarrenPlace(0.0F, -400.0F);
+      asks("left or right", "");
+      Assert::AreEqual(WARREN_WAY_COUNT, WaysToChoose(state).size());
+      state.ship.flight.position = WARREN_WAYS[0][1];
+      asks("wait until it has passed", "Key");
+      state.contacts[0] = {.kind = RaiderKind::Ram, .state = ContactState::Destroyed};
+      asks("wait until it has passed", "Key"); // That one was destroyed somewhere else.
+      state.contacts[0].position = WARREN_WAYS[0][2];
+      asks("yellow arrow", "Key");
+      state.ship.flight.position = WARREN_WAYS[1][1];
+      asks("strike first", "Key");
+      state.ship.flight.position = KEY_PLACE;
+      asks("Hold F: take the key", "Key");
+      state.story.trail = Trail::KeyAboard;
+      asks("the way we came", "Outpost");
+      state.ship.flight.position = {300.0F, -300.0F};
+      asks("home", "Outpost");
+      state.ship.flight.position = DOCK_PLACE;
+      asks("Hold F: go inside", "Outpost");
+    }
+
+    TEST_METHOD(TheKeyOpensTheStoresAndTheListIsRead)
+    {
+      const GameTextures textures = LoadTextures();
+      StationView view(textures);
+      BattleSnapshot state;
+      state.story = StoryAfterTheEvening();
+      state.story.trail = Trail::KeyAboard;
+      const auto click = [&](const DirectX::XMINT2& _place)
+      {
+        const StoryAction action = view.Step(state, _place, true).action;
+        Assert::IsFalse(view.Build(state, _place).empty());
+        return action;
+      };
+      static_cast<void>(click({1, 1}));
+      state.isDocked = true;
+      state.hangarVisits = 1;
+      state.story.trail = Trail::StoresOpen;
+      static_cast<void>(click({1, 1}));
+      Assert::IsTrue(StationView::IsScene(state.story) && !StationView::CanFit(state.story));
+      Assert::IsTrue(click({1, 1}) == StoryAction::None); // Beside the list.
+      Assert::IsTrue(click(AreaToRead(state.story).Middle()) == StoryAction::None);
+      Assert::IsTrue(click({1, 1}) == StoryAction::None); // That puts it away, and Ines says what it means.
+      Assert::IsTrue(click({1, 1}) == StoryAction::GoOn);
+      state.story.trail = Trail::ListRead;
+      state.finds[static_cast<std::size_t>(FindKind::HeatStore)].state = FindState::Stored;
+      static_cast<void>(view.Step(state, {1, 1}, false));
+      Assert::IsTrue(view.IsHaulShown() && !StationView::IsScene(state.story) && StationView::CanFit(state.story));
+      static_cast<void>(view.Step(state, {1, 1}, false));
+      static_cast<void>(click({1, 1}));
+      Assert::IsTrue(!view.IsHaulShown() && view.WantsFitting());
     }
 
     TEST_METHOD(WhatIsInTheBoxFits)
@@ -566,8 +670,12 @@ namespace GameAppTests
       InEveryLanguage(
         [&]
         {
-          for (auto id = static_cast<std::size_t>(TextId::EveningOrder); id <= static_cast<std::size_t>(TextId::EveningNext); ++id)
+          for (auto id = static_cast<std::size_t>(TextId::EveningOrder); id <= static_cast<std::size_t>(TextId::TrailNext); ++id)
           {
+            if (id > static_cast<std::size_t>(TextId::EveningNext) && id < static_cast<std::size_t>(TextId::TrailShowUs))
+            {
+              continue; // What stands on paper.
+            }
             constexpr std::size_t MOST_LINES = 2;
             const std::string text = FillText(TextOf(static_cast<TextId>(id)), {{"now", "100"}, {"then", "100"}});
             Assert::IsTrue(CanWrite(large, text) && WrapText(large, text, EVENING_TEXT_WIDTH).size() <= MOST_LINES,

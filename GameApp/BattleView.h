@@ -101,6 +101,8 @@ namespace Game
     void AddLights(const BattleSnapshot& _state);
     void AddLight(const DirectX::XMFLOAT2& _place, float _reachPixels, float _strength, Neuron::Tint _color);
     /// Points at a place outside the picture, with its name. Returns true, and draws nothing, when the place is inside.
+    void AddWaysToChoose(const BattleSnapshot& _state);
+    void AddHoard(const BattleSnapshot& _state);
     bool AddEdgeArrow(const DirectX::XMFLOAT2& _place, std::string_view _name, Mark _mark, Neuron::Tint _tint);
     void AddMark(const DirectX::XMINT2& _topLeft, Mark _mark, Neuron::Tint _tint);
     void AddContact(const BattleSnapshot& _state, std::size_t _index);

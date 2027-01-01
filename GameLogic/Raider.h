@@ -24,6 +24,7 @@ namespace Game
     std::size_t commanderIndex = 0; // Whose ship that is. Only for what the shots follow.
     std::optional<DirectX::XMFLOAT2> helperPosition =
       std::nullopt; // The nearest other Raider that is after nobody yet. Whoever flees goes there.
+    std::optional<DirectX::XMFLOAT2> hidingPlace = std::nullopt; // Somebody wants to see where it hides. It goes there as soon as it is badly hurt.
   };
 
   /// One enemy. A Ram looks for you and charges; a Lurker waits cold behind a rock, comes close, and fires
@@ -42,6 +43,18 @@ namespace Game
 
     /// Takes damage and remembers where it came from.
     void Hurt(float _damage, const DirectX::XMFLOAT2& _shooter) noexcept;
+    /// From now on this is its post: it waits there, or a Ram flies to the second place and back. It has forgotten whoever it was after.
+    void Guard(const DirectX::XMFLOAT2& _post, const DirectX::XMFLOAT2& _other) noexcept;
+    /// It is on its way to its post, and nobody has seen it yet.
+    void ComeFrom(const DirectX::XMFLOAT2& _place) noexcept
+    {
+      m_ship.position = _place;
+    }
+    /// It is patched up.
+    void Mend(float _hull) noexcept
+    {
+      m_hull = std::min(m_fullHull, m_hull + _hull);
+    }
     /// Something happened there, and it goes to look.
     void Hear(const DirectX::XMFLOAT2& _place) noexcept;
     /// It is sure of somebody, and has not told the others yet.
@@ -116,6 +129,11 @@ namespace Game
     {
       return m_mode == Mode::Flee;
     }
+    /// Straight to where it hides, and it does not turn back.
+    [[nodiscard]] bool IsRunningHome() const noexcept
+    {
+      return m_isRunningHome && IsFleeing();
+    }
     [[nodiscard]] bool IsOpen() const noexcept
     {
       return m_mode == Mode::Dazed;
@@ -172,7 +190,9 @@ namespace Game
     [[nodiscard]] bool IsAimFixed() const noexcept;
     [[nodiscard]] FlightInput StepRam(const RaiderSenses& _senses, std::span<const Rock> _rocks, bool _mayAttack) noexcept;
     [[nodiscard]] FlightInput StepLurker(const RaiderSenses& _senses, std::span<const Rock> _rocks, bool _mayAttack, bool& _fires) noexcept;
-    [[nodiscard]] bool WantsToFlee() const noexcept;
+    [[nodiscard]] bool WantsToFlee(const RaiderSenses& _senses) const noexcept;
+    /// Towards a place, and through the Warren by its ways.
+    [[nodiscard]] FlightInput Steer(const DirectX::XMFLOAT2& _goal, std::span<const Rock> _rocks) const noexcept;
     [[nodiscard]] bool WaitsForTarget(const RaiderSenses& _senses) const noexcept;
     [[nodiscard]] FlightInput StepFlee(const RaiderSenses& _senses, std::span<const Rock> _rocks) noexcept;
     [[nodiscard]] FlightInput StepWindUp(const RaiderSenses& _senses) noexcept;
@@ -181,7 +201,8 @@ namespace Game
 
     RaiderKind m_kind;
     std::uint8_t m_level;
-    DirectX::XMFLOAT2 m_post; // Where it started.
+    std::array<DirectX::XMFLOAT2, 4> m_round; // The places that it goes to, when it is after nobody. The first one is its post.
+    bool m_isGuard = false;                   // In the Warren. It does not look for another rock.
     FlightTuning m_tuning;
     ShipState m_ship;
     Mode m_mode = Mode::Search;
@@ -196,6 +217,7 @@ namespace Game
     float m_chargeUnits = 0.0F; // How far this charge goes.
     bool m_isClose = false;     // It has come as near as it wants to.
     bool m_hasFled = false;     // Only once.
+    bool m_isRunningHome = false;
     bool m_isSlow = false;      // In aiming, for the first fight of somebody.
     float m_sinceHitSeconds = 1000.0F;
     float m_noticeFraction = 0.0F;

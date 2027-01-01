@@ -16,7 +16,7 @@ namespace Game
   {
 
     // A change in anything below needs a new version. Two versions do not understand each other, and say so by staying silent.
-    constexpr std::uint8_t VERSION = 19;
+    constexpr std::uint8_t VERSION = 20;
 
     enum class MessageKind : std::uint8_t
     {
@@ -201,6 +201,7 @@ namespace Game
     {
       _writer.Write(_story.power);
       _writer.Write(_story.hasReadLog);
+      _writer.Write(_story.trail);
       _writer.Write(_story.caller);
       _writer.Write(_story.raiderCount);
       _writer.Write(_story.isCallerShared);
@@ -217,6 +218,7 @@ namespace Game
       Story story;
       story.power = _reader.ReadUpTo(Power::Full);
       story.hasReadLog = _reader.Read<bool>();
+      story.trail = _reader.ReadUpTo(Trail::ListRead);
       story.caller = _reader.ReadUpTo(CallerState::WithRenn);
       story.raiderCount = _reader.Read<std::uint8_t>();
       story.isCallerShared = _reader.Read<bool>();
@@ -293,6 +295,7 @@ namespace Game
       _writer.Write(_contact.isThrusting);
       _writer.Write(_contact.isOpen);
       _writer.Write(_contact.isFleeing);
+      _writer.Write(_contact.isRunningHome);
       _writer.Write(_contact.isCalling);
       _writer.Write(_contact.wouldBringOthers);
       _writer.Write(_contact.castFraction);
@@ -322,6 +325,7 @@ namespace Game
       contact.isThrusting = _reader.Read<bool>();
       contact.isOpen = _reader.Read<bool>();
       contact.isFleeing = _reader.Read<bool>();
+      contact.isRunningHome = _reader.Read<bool>();
       contact.isCalling = _reader.Read<bool>();
       contact.wouldBringOthers = _reader.Read<bool>();
       contact.castFraction = _reader.Read<float>();

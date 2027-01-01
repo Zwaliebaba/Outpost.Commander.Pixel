@@ -7,6 +7,24 @@ using namespace DirectX;
 namespace Game
 {
 
+  namespace
+  {
+
+    constexpr float SQUEEZE_UNITS = 1.5F; // As long as it slides along two rocks it may touch both.
+
+    float XM_CALLCONV DepthInRocks(FXMVECTOR _place, float _radiusUnits, std::span<const Rock> _rocks) noexcept
+    {
+      float deepest = 0.0F;
+      for (const Rock& rock : _rocks)
+      {
+        const float distance = XMVectorGetX(XMVector2Length(XMVectorSubtract(_place, XMLoadFloat2(&rock.position))));
+        deepest = std::max(deepest, rock.radiusUnits + _radiusUnits - distance);
+      }
+      return deepest;
+    }
+
+  } // namespace
+
   const Rock* XM_CALLCONV FindRockBetween(FXMVECTOR _from, FXMVECTOR _to, std::span<const Rock> _rocks) noexcept
   {
     const XMVECTOR line = XMVectorSubtract(_to, _from);
@@ -46,7 +64,15 @@ namespace Game
     return reach;
   }
 
-  bool PushOutOfRocks(ShipState& _ship, float _radiusUnits, std::span<const Rock> _rocks) noexcept
+  void XM_CALLCONV ShoveTo(ShipState& _ship, FXMVECTOR _place, float _radiusUnits, std::span<const Rock> _rocks) noexcept
+  {
+    if (DepthInRocks(_place, _radiusUnits, _rocks) <= SQUEEZE_UNITS)
+    {
+      XMStoreFloat2(&_ship.position, _place);
+    }
+  }
+
+  bool PushOutOfRocks(ShipState& _ship, const XMFLOAT2& _before, float _radiusUnits, std::span<const Rock> _rocks) noexcept
   {
     constexpr float BOUNCE = 0.4F;
     XMVECTOR position = XMLoadFloat2(&_ship.position);
@@ -70,6 +96,12 @@ namespace Game
       {
         velocity = XMVectorSubtract(velocity, XMVectorScale(away, inward * (1.0F + BOUNCE)));
       }
+    }
+    // Out of one rock may be into the next. Pushed back and forth like that, a ship would go through a gap that it does not fit in.
+    if (isTouching && DepthInRocks(position, _radiusUnits, _rocks) > std::max(SQUEEZE_UNITS, DepthInRocks(XMLoadFloat2(&_before), _radiusUnits, _rocks)))
+    {
+      position = XMLoadFloat2(&_before);
+      velocity = XMVectorZero();
     }
     XMStoreFloat2(&_ship.position, position);
     XMStoreFloat2(&_ship.velocity, velocity);

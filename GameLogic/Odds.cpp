@@ -12,7 +12,7 @@ namespace Game
     // How many levels weaker so many finds in the hold make a ship, and how many levels stronger each find that is fitted. Measured with
     // simulated fights (Design/06-Finds-and-Fitting.md).
     constexpr std::array<float, HOLD_SIZE + 1> HOLD_LEVELS{0.0F, 0.4F, 0.9F, 1.7F, 2.4F};
-    constexpr std::array<float, FIND_COUNT> FIND_LEVELS{-0.3F, 0.8F, 0.1F, 0.2F, 0.4F, 0.1F};
+    constexpr std::array<float, FIND_COUNT> FIND_LEVELS{-0.3F, 0.8F, 0.1F, 0.2F, 0.4F, 0.1F, 0.0F};
     // Alone, a Lurker eight levels up is beaten as surely as a Ram two levels up.
     constexpr float LURKER_EASIER_LEVELS = 6.0F;
 

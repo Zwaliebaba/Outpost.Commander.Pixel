@@ -86,6 +86,14 @@
       "goodFor": "The long way home",
       "badFor": "A ship that is already hot",
       "advice": "Fast. Mind the heat, it cooks the guns too."
+    },
+    "heatStore": {
+      "name": "Heat store",
+      "gain": "Raiders see you as cold until you are hot",
+      "cost": "Everything cools 40% slower",
+      "goodFor": "Slipping past a guard",
+      "badFor": "A long fight without Vent",
+      "advice": "It swallows the heat. It doesn't make it go away."
     }
   },
   "fitPlace": {
@@ -413,7 +421,9 @@
     "callRaider": "Fly out, select a Raider and press T",
     "listen": "Lure a Raider to the wreck, and listen",
     "bringHome": "Fly out, and bring home what you find",
-    "nothingLeft": "All finds are home. Keep the Raiders away"
+    "nothingLeft": "All finds are home. Keep the Raiders away",
+    "followRaider": "Fly out, and let a Raider show you the way",
+    "findWarren": "Fly out, and see where the Raiders hide"
   },
   "listening": {
     "close": "You are close enough",
@@ -464,7 +474,9 @@
     "signal": "Signal",
     "breaker": "Breaker",
     "leftBehind": "Left behind",
-    "friend": "Friend"
+    "friend": "Friend",
+    "raiders": "Raiders",
+    "key": "Key"
   },
   "locker": {
     "title": "Locker",
@@ -720,6 +732,45 @@
     "shield": "Hold empty, shield back to 100%",
     "first": "All the way home, and nothing fell off! Let's bolt it on.",
     "again": "Nice haul, Commander. Let's see what it does for her.",
-    "goOn": "Click: into the hangar"
+    "goOn": "Click: into the hangar",
+    "fromStores": "In the box they left",
+    "oneLeft": "They emptied the racks and missed the best part. Let's bolt it on."
+  },
+  "trail": {
+    "showUs": "The Raiders took them somewhere, and they know the way. So let one of them show us.",
+    "flyToRaiders": "Fly to the Raiders",
+    "twoOfThem": "Two of them. Whoever gets badly hurt runs for home.",
+    "attackOne": "1: attack one",
+    "runs": "It runs! Don't destroy it. We want to see where it goes.",
+    "stopAndFollow": "1: stop shooting, and follow it",
+    "follow": "Follow it",
+    "noneLeft": "That one can't show us anything now. But more of them will come.",
+    "waitHere": "Wait here",
+    "wentThere": "Out of sight. But it went that way, and it was in a hurry.",
+    "followArrow": "Follow the yellow arrow",
+    "twoWays": "In there, between those rocks. That's where they hide. And I see two ways in.",
+    "choose": "You choose: left or right",
+    "left": "Left",
+    "leftIs": "wide, with a guard",
+    "right": "Right",
+    "rightIs": "narrow and dark",
+    "inLeft": "Left. Wide open, and one guard. It flies its round.",
+    "fightOrWait": "Fight it, or wait until it has passed",
+    "inRight": "Right. Nobody sees us in here. But something warm sits behind that rock.",
+    "slowly": "Fly slowly, or strike first",
+    "isFree": "Nobody in our way. Let's see what they're hiding.",
+    "flyToKey": "Follow the yellow arrow",
+    "key": "So this is where they keep what they stole. And that one's ours: Commander Halden's key.",
+    "stopAtKey": "Stop beside the key",
+    "takeKey": "Hold F: take the key",
+    "haveKey": "Got it. Now out of here, before they count their boxes.",
+    "wayOut": "Fly out the way we came",
+    "carryKey": "Halden locked something up, and hid the key well. Let's see what.",
+    "stores": "The key fits the stores. They left us one box. How kind. And look: a list.",
+    "readList": "Click the list: read it",
+    "courier": "A courier left on that last night, and it never came back. Maybe somebody got away!",
+    "next": "Next: find that ship     Click: go on",
+    "ships": "Ships out",
+    "shipList": "Cargo ship,out 06:10,back 11:45/Tug,out 08:00,back 09:30/Cargo ship,out 13:20,back 18:05/Tug,out 21:15,back 22:40/Courier,out 03:52,"
   }
 }

@@ -147,6 +147,10 @@ namespace Game
         const std::string level = now.level > 0 ? std::format(", level {}", now.level) : "";
         Note(std::format("RAIDER   {}: {}{}", NameOf(_state, i), NameOf(now.state), level));
       }
+      if (now.isRunningHome && !before.isRunningHome)
+      {
+        Note(std::format("RAIDER   {}: runs for home", NameOf(_state, i)));
+      }
       if (now.state == ContactState::Seen && before.state == ContactState::Seen)
       {
         if (now.hullFraction < before.hullFraction && now.sinceHitSeconds < before.sinceHitSeconds)
@@ -229,9 +233,9 @@ namespace Game
     }
     if (StepOf(now) != StepOf(before))
     {
-      constexpr std::array<std::string_view, 9> STEPS{"arrive",       "find the breaker",     "bring the breaker home",
-                                                      "see the beds", "the first Raider",     "come home",
-                                                      "open",         "give the caller away", "with the caller"};
+      constexpr std::array<std::string_view, 14> STEPS{
+        "arrive", "find the breaker", "bring the breaker home", "see the beds", "the first Raider", "come home", "open", "find the Warren", "take the key",
+        "bring the key home", "read the list", "find the courier", "give the caller away", "with the caller"};
       Note(std::format("STEP     {}", STEPS[static_cast<std::size_t>(StepOf(now))]));
     }
     if (now.power != before.power)

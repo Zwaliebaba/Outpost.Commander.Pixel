@@ -3,6 +3,7 @@
 #include "StoryRun.h"
 
 #include "Salvage.h"
+#include "Warren.h"
 
 using namespace DirectX;
 
@@ -56,7 +57,7 @@ namespace Game
     return true;
   }
 
-  void StoryRun::Step(CombatShip& _ship, const BattleCommand& _command, bool _isCrewBusy) noexcept
+  void StoryRun::Step(CombatShip& _ship, const BattleCommand& _command, bool _isCrewBusy, bool _knowsWhatToLookFor) noexcept
   {
     m_callSeconds = std::max(0.0F, m_callSeconds - TICK_SECONDS);
     if (m_isDocked)
@@ -85,7 +86,17 @@ namespace Game
       }
       return;
     }
+    if (const StoryStep now = StepOf(m_story);
+        (now == StoryStep::Open || now == StoryStep::FindWarren) && _knowsWhatToLookFor && distanceTo(WARREN_PLACE) < WARREN_SEEN_UNITS)
+    {
+      m_story.trail = Trail::WarrenSeen; // Also for whoever found it without following anybody.
+    }
     const StoryStep step = StepOf(m_story);
+    if (isWorking && step == StoryStep::TakeKey && distanceTo(KEY_PLACE) < WORK_REACH_UNITS)
+    {
+      m_story.trail = Work(TAKE_SECONDS) ? Trail::KeyAboard : m_story.trail;
+      return;
+    }
     if (isWorking && step == StoryStep::Arrive && IsAtDock(_ship.flight))
     {
       m_story.power = Work(GENERATOR_SECONDS) ? Power::Emergency : m_story.power;
@@ -97,6 +108,7 @@ namespace Game
       if (Work(DOCK_SECONDS))
       {
         m_story.power = Power::Full; // The breaker goes in at once.
+        m_story.trail = m_story.trail == Trail::KeyAboard ? Trail::StoresOpen : m_story.trail; // And Ines runs to the door.
         m_isDocked = true;
         _ship.flight.velocity = {};
         _ship.burstSeconds = 0.0F;
@@ -149,6 +161,10 @@ namespace Game
       m_story.hasReadLog = true;
       m_isDocked = false;
     }
+    else if (step == StoryStep::ReadList)
+    {
+      m_story.trail = Trail::ListRead; // There is still something to do inside: the find from the stores.
+    }
   }
 
   void StoryRun::Give(Person _person) noexcept
@@ -175,6 +191,11 @@ namespace Game
   void StoryRun::DestroyRaider() noexcept
   {
     m_story.raiderCount = std::min<std::uint8_t>(m_story.raiderCount + 1, MOST_RAIDERS);
+  }
+
+  void StoryRun::LoseRaider() noexcept
+  {
+    m_story.trail = m_story.hasReadLog ? std::max(m_story.trail, Trail::RaiderGotAway) : m_story.trail;
   }
 
   void StoryRun::LeaveCaller(const XMFLOAT2& _place) noexcept

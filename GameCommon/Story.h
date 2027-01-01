@@ -65,9 +65,26 @@ namespace Game
     SeeBeds,      // All lamps are on. Forty beds, and all of them made.
     FirstRaider,  // It has seen the light, and comes to the outpost.
     ComeHome,     // It is gone, and the door of Commander Halden is open.
-    Open,         // The first evening is over, and the commander decides what comes next.
+    Open,         // The first evening is over. As soon as a find is home: let a Raider get away, and see where it hides.
+    FindWarren,   // One of them got away. The commander knows in which direction it went.
+    TakeKey,      // The commander has seen the Warren. In there is the key of Commander Halden.
+    BringKey,     // It is on board.
+    ReadList,     // The stores are open, and a list stands in there.
+    FindCourier,  // The next question. Nothing in the game answers it yet.
     GiveCaller,   // The caller is on board, and only Suri or Renn can have it. No Raider leaves one yet: it comes with the next question.
     WithCaller
+  };
+
+  /// How far the commander is with the question where the crew was taken (Design/23-Where-To.md). It only ever goes up, and a lost ship
+  /// takes nothing of it away.
+  enum class Trail : std::uint8_t
+  {
+    None,
+    RaiderGotAway,
+    WarrenSeen,
+    KeyAboard,
+    StoresOpen,
+    ListRead
   };
 
   /// The box that Raiders talk with.
@@ -100,6 +117,7 @@ namespace Game
   {
     Power power = Power::Dark;
     bool hasReadLog = false; // Of Commander Halden. That ends the first evening.
+    Trail trail = Trail::None;
     CallerState caller = CallerState::Nowhere;
     std::uint8_t raiderCount = 0;                   // How many Raiders are destroyed, up to MOST_RAIDERS.
     bool isCallerShared = false;                    // Ines laid a line, so whoever did not get it has it too.
@@ -131,7 +149,7 @@ namespace Game
   /// How well Suri understands Raiders. Only a line that she never heard before teaches her something.
   [[nodiscard]] int RaiderSpeech(const Story& _story) noexcept;
 
-  [[nodiscard]] bool IsShut(Room _room) noexcept;
+  [[nodiscard]] bool IsShut(Room _room, const Story& _story = {}) noexcept;
   /// Whether there is light to look around in a room.
   [[nodiscard]] bool IsLit(Room _room, Power _power) noexcept;
   /// Where a thing stands that you can look at.
