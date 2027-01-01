@@ -21,8 +21,9 @@ namespace Game
     DirectX::XMFLOAT2 targetPosition{};
     DirectX::XMFLOAT2 targetVelocity{};
     bool isTargetHot = false;
-    std::size_t commanderIndex = 0;                  // Whose ship that is. Only for what the shots follow.
-    std::optional<DirectX::XMFLOAT2> helperPosition; // The nearest other Raider that is after nobody yet. Whoever flees goes there.
+    std::size_t commanderIndex = 0; // Whose ship that is. Only for what the shots follow.
+    std::optional<DirectX::XMFLOAT2> helperPosition =
+      std::nullopt; // The nearest other Raider that is after nobody yet. Whoever flees goes there.
   };
 
   /// One enemy. A Ram looks for you and charges; a Lurker waits cold behind a rock, comes close, and fires
