@@ -32,6 +32,7 @@ RAMPS = {
     "sky": ((4, 5, 14), (6, 8, 20)),
     "paper": ((38, 38, 52), (240, 232, 204)),
     "green": ((10, 30, 26), (94, 214, 120)),
+    "copper": ((40, 16, 16), (236, 148, 88)),
 }
 NAMES = list(RAMPS)
 
@@ -160,9 +161,12 @@ def quarters(is_lit=True):
     return redden(scene.draw(swallow))
 
 
-def hangar(is_lit=True):
-    """Empty, burnt, and the big door is open. Without the breaker there are only two red lamps, one of them over the switchboard."""
+def hangar(is_lit=True, has_still=False):
+    """Empty, burnt, and the big door is open. Without the breaker there are only two red lamps, one of them over the switchboard. The
+    still of Marrow stands behind the crates on the left, and runs."""
     lamps = [((2.5, 6.0, 5.0), 17.0), ((-5.0, 5.4, 11.0), 14.0), ((-3.0, 5.0, -2.0), 9.0)]
+    if has_still:
+        lamps.append(((-6.5, 2.1, 6.5), 1.3))
     scene = Scene((-0.6, 2.4, -3.0), lamps if is_lit else [((-4.3, 4.6, 4.2), 8.0), ((6.0, 5.6, 3.0), 7.0)], 0.15 if is_lit else 0.07)
     length = 15.0
     scene.box((-20, 20), (-1, 0), (-5, length), "floor")
@@ -185,6 +189,15 @@ def hangar(is_lit=True):
     scene.box((-6.4, -5.2), (0, 1.0), (4.0, 5.2), "crate")
     scene.box((-6.1, -5.3), (1.0, 1.7), (4.2, 5.0), "crate")
     scene.box((-7.2, -6.4), (0, 0.8), (6.0, 6.9), "crate")
+    if has_still:
+        # A kettle with a lid, a pipe that goes up and comes down again on the right, and a cup below it.
+        scene.box((-7.45, -6.65), (0.75, 1.6), (7.1, 7.8), "copper")
+        scene.box((-7.25, -6.85), (1.6, 1.9), (7.2, 7.6), "copper")
+        scene.box((-7.1, -7.0), (1.9, 2.5), (7.3, 7.4), "copper")
+        scene.box((-7.1, -6.1), (2.4, 2.5), (7.3, 7.4), "copper")
+        scene.box((-6.2, -6.1), (1.3, 2.5), (7.3, 7.4), "copper")
+        scene.box((-6.3, -6.0), (0.8, 1.1), (7.2, 7.5), "linen", 0.8)
+        scene.box((-7.3, -6.8), (0.86, 1.0), (7.04, 7.1), "warm", 1.0)
     if is_lit:
         scene.box((2.2, 2.8), (6.4, 6.6), (4.8, 5.2), "linen", 1.0)
     # The switchboard: three breakers, and the middle one is the one that burnt through.
@@ -250,7 +263,7 @@ def write_dds(path, slices):
 
 
 def main():
-    rooms = np.stack([hangar(), quarters(), shut_door(), hangar(False), quarters(False)])
+    rooms = np.stack([hangar(), quarters(), shut_door(), hangar(False), quarters(False), hangar(has_still=True)])
     write_dds(ROOT / "OutpostCommander" / "Assets" / "Textures" / "Rooms.dds", rooms)
     if len(sys.argv) > 1:
         from PIL import Image

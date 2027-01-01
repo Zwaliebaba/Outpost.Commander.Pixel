@@ -116,6 +116,20 @@ public:
     Assert::IsTrue(Says(Describe(state, selection), "Warm, under power"));
   }
 
+  TEST_METHOD(MarrowSaysWhatARaiderCarriesOnceTheStillRuns)
+  {
+    Game::BattleSnapshot state;
+    state.contacts[0] = {.kind = Game::RaiderKind::Lurker, .state = Game::ContactState::Seen, .position = {100.0F, 0.0F}};
+    Game::Selection selection;
+    selection.Step(state, {.wantsNext = true});
+    Assert::IsFalse(Says(Describe(state, selection), "Carries 2 coils"));
+    state.story.Learn(Game::Word::Still);
+    Assert::IsTrue(Says(Describe(state, selection), "Carries 2 coils"));
+    state.contacts[0].kind = Game::RaiderKind::Unknown;
+    state.contacts[0].state = Game::ContactState::Trace;
+    Assert::IsFalse(Says(Describe(state, selection), "Carries 2 coils"));
+  }
+
   TEST_METHOD(TheNoseStaysUntilTheRightButtonIsHeld)
   {
     Game::BattleSnapshot state = NearTheWreck();

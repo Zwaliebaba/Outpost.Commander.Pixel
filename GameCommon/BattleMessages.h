@@ -157,7 +157,7 @@ struct Friend
 
 /// Everything the server tells one commander about one moment. The client draws this and decides nothing.
 ///
-/// What stands still is told in the sector of the region: the station, the wreck, the rocks, the finds and the caller. What moves is told in
+/// What stands still is told in the sector of the region: the station, the wreck, the rocks, the finds, the parts and the caller. What moves is told in
 /// the sector of the ship. As long as the ship is in its region, that is the same.
 struct BattleSnapshot
 {
@@ -174,6 +174,9 @@ struct BattleSnapshot
   FindList finds{};
   float workFraction = 0.0F;     // How far the cable or the door of the station is.
   std::uint8_t hangarVisits = 0; // It changes when finds are brought home.
+  Parts locker;                  // On board.
+  Parts storedParts;
+  std::vector<PartPile> piles; // Floating, for this commander alone.
 
   Story story;
   bool isDocked = false;           // In the station. Nothing outside can reach the ship.

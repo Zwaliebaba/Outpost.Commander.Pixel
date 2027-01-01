@@ -3,6 +3,7 @@
 #include "FightLog.h"
 
 #include "Obstacles.h"
+#include "PartsTexts.h"
 #include "SalvageTexts.h"
 #include "SkillTexts.h"
 #include "StoryTexts.h"
@@ -98,6 +99,7 @@ void FightLog::Step(const BattleSnapshot& _state, const LogFrame& _frame)
   }
   StepProgress(_state);
   StepFinds(_state);
+  StepParts(_state);
   StepStory(_state);
   if (_frame.targetIndex != m_targetBefore)
   {
@@ -188,6 +190,24 @@ void FightLog::StepFinds(const BattleSnapshot& _state)
   }
 }
 
+void FightLog::StepParts(const BattleSnapshot& _state)
+{
+  if (_state.piles.size() != m_before.piles.size())
+  {
+    std::string piles;
+    for (const PartPile& pile : _state.piles)
+    {
+      piles += std::format("{}{} at {:.0f} {:.0f}", piles.empty() ? "" : ", ", TextOf(pile.parts), pile.position.x, pile.position.y);
+    }
+    Note(std::format("PARTS    floating: {}", piles.empty() ? "nothing" : piles));
+  }
+  if (_state.locker != m_before.locker || _state.storedParts != m_before.storedParts)
+  {
+    const auto orNothing = [](const Parts& _parts) { return _parts.IsEmpty() ? std::string("nothing") : TextOf(_parts); };
+    Note(std::format("PARTS    in the locker: {}. At home: {}", orNothing(_state.locker), orNothing(_state.storedParts)));
+  }
+}
+
 void FightLog::StepStory(const BattleSnapshot& _state)
 {
   const Story& now = _state.story;
@@ -205,6 +225,10 @@ void FightLog::StepStory(const BattleSnapshot& _state)
   {
     constexpr std::array<std::string_view, 5> CALLERS{"nowhere", "left by a Raider", "on board", "given to Suri", "given to Renn"};
     Note(std::format("STORY    the caller: {}", CALLERS[static_cast<std::size_t>(now.caller)]));
+  }
+  if (now.isCallerShared && !before.isCallerShared)
+  {
+    Note("STORY    Ines laid a line: both have the caller");
   }
   if (now.lineCount != before.lineCount)
   {

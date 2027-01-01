@@ -26,6 +26,20 @@ public:
     story.lineCount = 4;
     Assert::IsTrue(Game::IsPossible(story));
 
+    for (const Game::Person person : {Game::Person::Ines, Game::Person::Marrow})
+    {
+      Game::Story withCoils = story;
+      withCoils.Learn(Game::Word::Coils);
+      withCoils.isCallerShared = person == Game::Person::Ines;
+      if (person == Game::Person::Marrow)
+      {
+        withCoils.Learn(Game::Word::Still);
+      }
+      Assert::IsFalse(Game::IsPossible(withCoils)); // They never said that they want anything.
+      withCoils.Ask(person, Game::Word::Coils);
+      Assert::IsTrue(Game::IsPossible(withCoils));
+    }
+
     const auto isRefused = [&](auto _change)
     {
       Game::Story changed = story;

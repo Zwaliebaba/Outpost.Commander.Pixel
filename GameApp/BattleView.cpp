@@ -4,6 +4,7 @@
 
 #include "AbilityTexts.h"
 #include "GameTextures.h"
+#include "PartsTexts.h"
 #include "RandomSequence.h"
 #include "SalvageTexts.h"
 #include "SceneTarget.h"
@@ -52,6 +53,12 @@ constexpr std::int32_t GROWTH_LINE_HEIGHT = 9;
 
 constexpr std::int32_t PANEL_MARGIN = 8; // Beside a text on a panel.
 
+// The hold and the locker, below the task.
+constexpr std::int32_t HOLD_TOP = 30;
+constexpr std::int32_t HOLD_LEFT = 6;
+constexpr std::int32_t HOLD_LINE_HEIGHT = 9;
+constexpr std::int32_t HOLD_WIDTH = 142;
+
 constexpr std::int32_t ABILITY_SLOT_PIXELS = 22;
 constexpr std::int32_t ACTION_BAR_TOP = SCREEN_HEIGHT - 35;
 
@@ -62,6 +69,12 @@ constexpr std::int32_t Wrap(std::int32_t _value, std::int32_t _size) noexcept
 {
   const std::int32_t rest = _value % _size;
   return rest < 0 ? rest + _size : rest;
+}
+
+/// The height at which the list of what is in the hold ends.
+constexpr std::int32_t HoldBottom(std::int32_t _count) noexcept
+{
+  return HOLD_TOP + (_count + 1) * HOLD_LINE_HEIGHT + 6;
 }
 
 constexpr std::int32_t WholePixel(float _value) noexcept
@@ -238,6 +251,13 @@ void BattleView::Follow(const BattleSnapshot& _state, const XMINT2& _mousePixel,
   constexpr float CALLOUT_SECONDS = 1.4F;
   m_calloutSeconds -= _frameSeconds;
   m_nobodySeconds = std::max(0.0F, m_nobodySeconds - _frameSeconds);
+  m_lockerSeconds = std::max(0.0F, m_lockerSeconds - _frameSeconds);
+  if (_state.locker != m_lockerBefore && !_state.locker.IsEmpty())
+  {
+    constexpr float SEEN_SECONDS = 4.0F;
+    m_lockerSeconds = SEEN_SECONDS;
+  }
+  m_lockerBefore = _state.locker;
   m_heardSeconds = std::max(0.0F, m_heardSeconds - _frameSeconds);
   if (_state.story.lineCount > m_lineCount && m_lineCount > 0) // The first one is heard in the station.
   {
@@ -279,7 +299,7 @@ std::span<const Neuron::Sprite> BattleView::Build(const BattleSnapshot& _state, 
   Clear();
   m_arrowNames.clear();
   m_arrows.clear();
-  m_holdCount = _state.ship.holdCount;
+  PrepareLocker(_state);
   AddBackground();
   AddGrid(_state.ship.flight.position);
   AddDockLights(_state);
@@ -308,6 +328,7 @@ std::span<const Neuron::Sprite> BattleView::Build(const BattleSnapshot& _state, 
   AddCrew();
   AddGrowth(_state);
   AddHold(_state);
+  AddLocker();
   AddMessage(_state);
   if (m_showsSkills)
   {
@@ -490,7 +511,7 @@ void BattleView::AddObjects(const BattleSnapshot& _state)
     FindSet fitted{}; // Of a Wren. Drawn on top of it.
   };
   std::vector<Object> objects;
-  objects.reserve(m_rocks.size() + RAIDER_COUNT + MAX_COMMANDERS + FIND_COUNT + 4);
+  objects.reserve(m_rocks.size() + RAIDER_COUNT + MAX_COMMANDERS + FIND_COUNT + MOST_PILES + 4);
   for (const Rock& rock : IsInRegion(_state) ? std::span<const Rock>(m_rocks) : std::span<const Rock>{})
   {
     objects.push_back({rock.position, TextureId::Rock, rock.shapeIndex});
@@ -498,6 +519,10 @@ void BattleView::AddObjects(const BattleSnapshot& _state)
   if (_state.scenario == Scenario::Salvage && IsInRegion(_state))
   {
     objects.push_back({OUTPOST_PLACE, TextureId::Outpost, _state.story.power == Power::Full ? 0U : 1U}); // Its first window, or none.
+    for (const PartPile& pile : _state.piles)
+    {
+      objects.push_back({pile.position, TextureId::CargoCrate, 1});
+    }
     if (_state.story.caller == CallerState::Floating)
     {
       objects.push_back({_state.callerPlace, TextureId::CargoCrate, 0, ENEMY_COLOR});
@@ -744,7 +769,7 @@ bool BattleView::AddEdgeArrow(const XMFLOAT2& _place, std::string_view _name, Ti
     constexpr std::int32_t GROWTH_RIGHT = 160;
     if (edge.x < GROWTH_RIGHT)
     {
-      edge.y = m_holdCount > 0 ? std::max(edge.y, HoldBottom() + MARGIN) : edge.y;
+      edge.y = m_lockerBottom > 0 ? std::max(edge.y, m_lockerBottom + MARGIN) : edge.y;
       edge.y = std::min(edge.y, GrowthTop() - MARGIN); // Whoever is after you matters more than what you learned.
     }
     AddCentered(arrow, edge, _tint);
@@ -962,6 +987,21 @@ void BattleView::AddPlaces(const BattleSnapshot& _state)
   {
     addStoryThing(PlaceFromShip(_state, _state.callerPlace), "Left behind");
   }
+  for (const PartPile& pile : _state.piles)
+  {
+    constexpr float TOGETHER_UNITS = 1.0F;
+    const auto apart = XMVectorSubtract(XMLoadFloat2(&pile.position), XMLoadFloat2(&_state.callerPlace));
+    const bool isWithCaller =
+      _state.story.caller == CallerState::Floating && XMVectorGetX(XMVector2Length(apart)) < TOGETHER_UNITS; // It has an arrow already.
+    const std::string name = TextOf(pile.parts);
+    const XMFLOAT2 there = PlaceFromShip(_state, pile.position);
+    const XMINT2 place = OnScreen(there);
+    if (isWithCaller || AddEdgeArrow(there, name, QUIET_TEXT_COLOR))
+    {
+      const std::int32_t below = isWithCaller ? 27 : 18;
+      AddText(Small(), name, {place.x - TextWidth(Small(), name) / 2, place.y + below}, TEXT_COLOR);
+    }
+  }
   // Yellow is where the task is. The rest stays quiet, but it is always there to go back to.
   const bool isLoaded = (_state.ship.holdCount > 0 && !needsBreaker) || isStoryAtHome;
   static_cast<void>(AddEdgeArrow(dock, "Home", isLoaded ? QUEST_COLOR : QUIET_TEXT_COLOR));
@@ -1006,11 +1046,51 @@ void BattleView::AddPlaces(const BattleSnapshot& _state)
   }
 }
 
-std::int32_t BattleView::HoldBottom() const noexcept
+void BattleView::PrepareLocker(const BattleSnapshot& _state)
 {
-  constexpr std::int32_t TOP = 30;
-  constexpr std::int32_t LINE_HEIGHT = 9;
-  return m_holdCount == 0 ? 0 : TOP + (m_holdCount + 1) * LINE_HEIGHT + 6;
+  m_lockerLines.clear();
+  m_lockerTop = _state.ship.holdCount == 0 ? HOLD_TOP : HoldBottom(_state.ship.holdCount);
+  m_lockerBottom = _state.ship.holdCount == 0 ? 0 : HoldBottom(_state.ship.holdCount);
+  if (!HasSalvage(_state.scenario) || !IsPlaying(_state) || (!m_showsLocker && m_lockerSeconds <= 0.0F))
+  {
+    return;
+  }
+  m_lockerLines.push_back({"Locker", QUEST_COLOR});
+  m_lockerLines.push_back(_state.locker.IsEmpty() ? LockerLine{"Empty", QUIET_TEXT_COLOR} : LockerLine{TextOf(_state.locker), TEXT_COLOR});
+  if (m_showsLocker)
+  {
+    if (!_state.storedParts.IsEmpty())
+    {
+      m_lockerLines.push_back({"At home", QUIET_TEXT_COLOR});
+      m_lockerLines.push_back({TextOf(_state.storedParts), TEXT_COLOR});
+    }
+    for (std::size_t i = 0; i < PERSON_COUNT; ++i)
+    {
+      const auto person = static_cast<Person>(i);
+      if (const Parts wanted = WantOf(_state.story, person); !wanted.IsEmpty())
+      {
+        m_lockerLines.push_back({std::format("{} wants", NameOf(person)), QUIET_TEXT_COLOR});
+        m_lockerLines.push_back({TextOf(wanted), TEXT_COLOR});
+      }
+    }
+  }
+  m_lockerBottom = m_lockerTop + static_cast<std::int32_t>(m_lockerLines.size()) * HOLD_LINE_HEIGHT + 6;
+}
+
+void BattleView::AddLocker()
+{
+  if (m_lockerLines.empty())
+  {
+    return;
+  }
+  AddBar({0, m_lockerTop}, HOLD_WIDTH, m_lockerBottom - m_lockerTop, PANEL_COLOR);
+  std::int32_t y = m_lockerTop + 4;
+  for (const auto& [text, tint] : m_lockerLines)
+  {
+    AddText(Small(), text, {HOLD_LEFT, y}, tint);
+    y += HOLD_LINE_HEIGHT;
+  }
+  AddTextRight(Small(), m_showsLocker ? "I: close" : "I: more", {HOLD_WIDTH - HOLD_LEFT, m_lockerTop + 4}, QUIET_TEXT_COLOR);
 }
 
 void BattleView::AddHold(const BattleSnapshot& _state)
@@ -1019,11 +1099,11 @@ void BattleView::AddHold(const BattleSnapshot& _state)
   {
     return;
   }
-  constexpr std::int32_t TOP = 30;
-  constexpr std::int32_t LEFT = 6;
-  constexpr std::int32_t LINE_HEIGHT = 9;
-  constexpr std::int32_t WIDTH = 142;
-  AddBar({0, TOP}, WIDTH, HoldBottom() - TOP, PANEL_COLOR);
+  constexpr std::int32_t TOP = HOLD_TOP;
+  constexpr std::int32_t LEFT = HOLD_LEFT;
+  constexpr std::int32_t LINE_HEIGHT = HOLD_LINE_HEIGHT;
+  constexpr std::int32_t WIDTH = HOLD_WIDTH;
+  AddBar({0, TOP}, WIDTH, HoldBottom(_state.ship.holdCount) - TOP, PANEL_COLOR);
   AddText(Small(), std::format("Hold {} of {}", _state.ship.holdCount, HOLD_SIZE), {LEFT, TOP + 4}, QUEST_COLOR);
   AddTextRight(Small(), std::format("shield {:.0f}%", ShieldLeft(_state.ship.holdCount) * 100.0F), {WIDTH - LEFT, TOP + 4}, SHIELD_COLOR);
   // The last one below, because that is the one that goes first.
@@ -1066,7 +1146,8 @@ void BattleView::AddWork(const BattleSnapshot& _state)
 
   // The crew takes a find first, and has time for the rest after that.
   const std::string_view work = WorkPrompt(_state);
-  const std::string_view prompt = work.empty() ? StoryPrompt(_state) : work;
+  const std::string_view parts = PartsPrompt(_state);
+  const std::string_view prompt = !work.empty() ? work : (!parts.empty() ? parts : StoryPrompt(_state));
   if (prompt.empty())
   {
     return;
@@ -1302,7 +1383,7 @@ void BattleView::AddActionBar(const BattleSnapshot& _state)
     const auto ability = static_cast<Ability>(i + 1);
     AddAbility(_state, ability, {LEFT + i * PITCH + (ability == Ability::Jam ? JAM_GAP : 0), ACTION_BAR_TOP});
   }
-  if (_state.story.caller == CallerState::WithRenn)
+  if (_state.story.IsCalling())
   {
     constexpr XMINT2 CALL{LEFT + WIDTH + PANEL_MARGIN + 6, ACTION_BAR_TOP + 7};
     const bool isReady = _state.callSeconds <= 0.0F;
@@ -1553,7 +1634,7 @@ void BattleView::AddMessage(const BattleSnapshot& _state)
     {
       lines.push_back({"Hold F: take what is in reach, or go inside at home   G: drop the last find", TEXT_COLOR});
     }
-    lines.push_back({"K: what your crew has learned. They get better by doing it", TEXT_COLOR});
+    lines.push_back({"K: what your crew has learned. They get better by doing it   I: your locker", TEXT_COLOR});
     lines.push_back(
       {"F1: new round   F4 twice: the story from the start   F2: be the server   F3: join   F5 F6: delay   F7: loss", QUIET_TEXT_COLOR});
     lines.push_back({"F9: fight log   F11: window   Esc twice: quit   W to start", QUIET_TEXT_COLOR});
@@ -1566,6 +1647,11 @@ void BattleView::AddMessage(const BattleSnapshot& _state)
       const Find& find = _state.finds[i];
       const bool isMoved = find.position.x != FIND_PLACES[i].x || find.position.y != FIND_PLACES[i].y;
       hasLeftSomething = hasLeftSomething || (find.state == FindState::Floating && isMoved);
+    }
+    for (const PartPile& pile : _state.piles)
+    {
+      const auto apart = XMVectorSubtract(XMLoadFloat2(&pile.position), XMLoadFloat2(&_state.ship.flight.position));
+      hasLeftSomething = hasLeftSomething || XMVectorGetX(XMVector2Length(apart)) < 1.0F; // The locker.
     }
     lines = {
       {"Your ship is lost. The crew is safe", ENEMY_COLOR},

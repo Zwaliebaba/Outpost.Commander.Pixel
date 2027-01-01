@@ -16,7 +16,8 @@ using Neuron::JsonValue;
 namespace
 {
 
-constexpr std::uint8_t TEXT_VERSION = 2;
+constexpr std::uint8_t TEXT_VERSION = 3;
+constexpr std::uint8_t VERSION_WITHOUT_PARTS = 2;   // Nobody could have given any yet.
 constexpr std::uint8_t VERSION_WITHOUT_BREAKER = 1; // The generator was all it took, so whoever started it keeps the light.
 constexpr std::array<std::string_view, PERSON_COUNT> ASKED_NAMES{"askedInes", "askedRenn", "askedSuri", "askedMarrow"};
 
@@ -39,9 +40,10 @@ std::uint8_t NumberOf(const JsonValue& _object, std::string_view _name)
 
 std::string WriteStoryText(const Story& _story)
 {
-  std::string text =
-    std::format("{{\n  \"version\": {},\n  \"power\": {},\n  \"caller\": {},\n  \"lineCount\": {},\n  \"words\": {}", TEXT_VERSION,
-                static_cast<int>(_story.power), static_cast<int>(_story.caller), _story.lineCount, _story.words);
+  std::string text = std::format(
+    "{{\n  \"version\": {},\n  \"power\": {},\n  \"caller\": {},\n  \"lineCount\": {},\n  \"words\": {},\n  \"isCallerShared\": {}",
+    TEXT_VERSION, static_cast<int>(_story.power), static_cast<int>(_story.caller), _story.lineCount, _story.words,
+    static_cast<int>(_story.isCallerShared));
   for (std::size_t i = 0; i < PERSON_COUNT; ++i)
   {
     text += std::format(",\n  \"{}\": {}", ASKED_NAMES[i], _story.asked[i]);
@@ -56,7 +58,7 @@ std::optional<Story> ReadStoryText(std::string_view _text)
     const JsonValue whole = Neuron::ParseJson(_text);
     const std::uint8_t caller = NumberOf(whole, "caller");
     const std::uint8_t version = NumberOf(whole, "version");
-    if ((version != TEXT_VERSION && version != VERSION_WITHOUT_BREAKER) || caller > static_cast<std::uint8_t>(CallerState::WithRenn))
+    if (version < VERSION_WITHOUT_BREAKER || version > TEXT_VERSION || caller > static_cast<std::uint8_t>(CallerState::WithRenn))
     {
       return std::nullopt;
     }
@@ -70,6 +72,7 @@ std::optional<Story> ReadStoryText(std::string_view _text)
       story.power = static_cast<Power>(NumberOf(whole, "power"));
     }
     story.caller = static_cast<CallerState>(caller);
+    story.isCallerShared = version > VERSION_WITHOUT_PARTS && NumberOf(whole, "isCallerShared") != 0;
     story.lineCount = NumberOf(whole, "lineCount");
     story.words = NumberOf(whole, "words");
     for (std::size_t i = 0; i < PERSON_COUNT; ++i)

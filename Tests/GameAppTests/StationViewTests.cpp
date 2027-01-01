@@ -21,13 +21,14 @@ namespace GameAppTests
 namespace
 {
 
-/// All that can be known, with the caller still on board.
+/// All that can be known with the caller still on board.
 Game::Story FullStory()
 {
   Game::Story story;
   story.power = Game::Power::Full;
   story.caller = Game::CallerState::Aboard;
-  story.words = (1U << Game::WORD_COUNT) - 1U;
+  story.words = static_cast<std::uint8_t>(~(1U << static_cast<unsigned>(Game::Word::FirstLine)));
+  story.Ask(Game::Person::Marrow, Game::Word::Coils);
   return story;
 }
 
@@ -67,6 +68,8 @@ public:
     }
     std::ranges::sort(answers);
     Assert::IsTrue(std::ranges::adjacent_find(answers) == answers.end());
+    fits(Game::PaidText(Game::Person::Ines), BESIDE_A_PORTRAIT);
+    fits(Game::PaidText(Game::Person::Marrow), BESIDE_A_PORTRAIT);
     fits(Game::RepairText(), WHOLE_WIDTH);
     Game::Story withoutBreaker;
     withoutBreaker.power = Game::Power::Emergency;
@@ -147,13 +150,13 @@ public:
       Assert::IsTrue(view.Text() == Game::SightOf(thing));
     }
     state.story = FullStory();
-    const Game::ScreenArea lastWord = Game::StationView::AreaOf(Game::Word::FirstLine, state.story);
+    const Game::ScreenArea lastWord = Game::StationView::AreaOf(Game::Word::Still, state.story);
     static_cast<void>(click(Game::StationView::AreaOf(Game::Room::Stores)));
     Assert::IsTrue(click(lastWord).action == Game::StoryAction::None); // There is nobody to ask yet.
     static_cast<void>(click(Game::StationView::AreaOf(Game::Person::Marrow)));
     const Game::StoryCommand ask = click(lastWord);
-    Assert::IsTrue(ask.action == Game::StoryAction::Ask && ask.person == Game::Person::Marrow && ask.word == Game::Word::FirstLine);
-    Assert::IsTrue(view.Text() == Game::AnswerOf(Game::Person::Marrow, Game::Word::FirstLine));
+    Assert::IsTrue(ask.action == Game::StoryAction::Ask && ask.person == Game::Person::Marrow && ask.word == Game::Word::Still);
+    Assert::IsTrue(view.Text() == Game::AnswerOf(Game::Person::Marrow, Game::Word::Still));
     for (const Game::Person receiver : {Game::Person::Suri, Game::Person::Renn})
     {
       const Game::StoryCommand give = click(Game::StationView::AreaToGive(receiver));
@@ -193,6 +196,44 @@ public:
     }
   }
 
+  TEST_METHOD(WhoeverWantsPartsCanBeGivenThem)
+  {
+    const Game::GameTextures textures = LoadTextures();
+    Game::StationView view(textures);
+    Game::BattleSnapshot state;
+    state.isDocked = true;
+    state.story.power = Game::Power::Full;
+    state.story.Learn(Game::Word::Coils);
+    state.storedParts = {{2, 0, 0}};
+    const auto click = [&](const Game::ScreenArea& _area) { return view.Step(state, _area.Middle(), true); };
+    const auto pay = [&] { return click(Game::StationView::AreaToPay()); };
+    static_cast<void>(click(Game::StationView::AreaOf(Game::Person::Marrow)));
+    Assert::IsTrue(pay().action == Game::StoryAction::None); // Nobody knows yet what Marrow wants.
+    state.story.Ask(Game::Person::Marrow, Game::Word::Coils);
+    Assert::IsTrue(pay().action == Game::StoryAction::None); // A servo is missing.
+    state.storedParts = {{2, 1, 0}};
+    static_cast<void>(click(Game::StationView::AreaOf(Game::Person::Renn)));
+    Assert::IsTrue(pay().action == Game::StoryAction::None);
+    static_cast<void>(click(Game::StationView::AreaOf(Game::Person::Marrow)));
+    Assert::IsFalse(view.Build(state, Game::StationView::AreaToPay().Middle()).empty());
+    const Game::StoryCommand command = pay();
+    Assert::IsTrue(command.action == Game::StoryAction::Pay && command.person == Game::Person::Marrow);
+    Assert::IsTrue(view.Text() == Game::PaidText(Game::Person::Marrow));
+  }
+
+  TEST_METHOD(AStoryFromBeforeThePartsGoesOn)
+  {
+    const std::optional<Game::Story> story =
+      Game::ReadStoryText("{\"version\": 2, \"power\": 3, \"caller\": 3, \"lineCount\": 2, \"words\": 48, \"askedInes\": 16, "
+                          "\"askedRenn\": 0, \"askedSuri\": 32, \"askedMarrow\": 0}");
+    Assert::IsTrue(story.has_value() && story->caller == Game::CallerState::WithSuri && !story->isCallerShared && story->lineCount == 2);
+    Game::Story shared = *story;
+    shared.Learn(Game::Word::Coils);
+    shared.Ask(Game::Person::Ines, Game::Word::Coils);
+    shared.isCallerShared = true;
+    Assert::IsTrue(Game::ReadStoryText(Game::WriteStoryText(shared)) == shared);
+  }
+
   TEST_METHOD(AStoryFromBeforeTheBreakerKeepsItsLight)
   {
     // As the first version wrote it.
@@ -218,6 +259,7 @@ public:
   {
     Game::Story story = FullStory();
     story.caller = Game::CallerState::WithSuri;
+    story.Learn(Game::Word::FirstLine);
     story.lineCount = 3;
     story.Ask(Game::Person::Suri, Game::Word::Caller);
     const std::string text = Game::WriteStoryText(story);

@@ -48,6 +48,11 @@ public:
   {
     m_showsSkills = _isShown;
   }
+  /// What is in the locker, what is at home, and who wants something of it. The fight goes on beside it.
+  void ShowLocker(bool _isShown) noexcept
+  {
+    m_showsLocker = _isShown;
+  }
   /// Somebody wants to attack, and no Raider is known. That needs an answer too.
   void SayNobodyIsThere() noexcept;
   /// What a click on this pixel means: the place below it, or the place that an arrow at the edge points to. Call after Build.
@@ -74,6 +79,9 @@ private:
   void AddDockLights(const BattleSnapshot& _state);
   /// What is in the hold, below the task.
   void AddHold(const BattleSnapshot& _state);
+  /// Decides what the panel of the locker says, and where it ends. Before anything that has to stay clear of it.
+  void PrepareLocker(const BattleSnapshot& _state);
+  void AddLocker();
   /// How far to the side the focused scanner looks.
   void AddScannerArc(const BattleSnapshot& _state);
   /// What the key F does here, how far it is, and what the find in front of the ship is good for.
@@ -102,8 +110,6 @@ private:
   void AddListening(const BattleSnapshot& _state);
   /// The level, and what was learned just now.
   void AddGrowth(const BattleSnapshot& _state);
-  /// The height at which the list of the hold ends. Arrows stay below it.
-  [[nodiscard]] std::int32_t HoldBottom() const noexcept;
   /// The height at which what was learned begins. What points out of the picture stays above it.
   [[nodiscard]] std::int32_t GrowthTop() const noexcept;
   void AddSkills(const Progress& _progress);
@@ -115,7 +121,16 @@ private:
 
   std::vector<Neuron::Light> m_lights;
   std::vector<Rock> m_rocks;
-  std::int32_t m_holdCount = 0;
+  struct LockerLine
+  {
+    std::string text;
+    Neuron::Tint tint;
+  };
+  std::vector<LockerLine> m_lockerLines; // Empty when it is not shown.
+  std::int32_t m_lockerTop = 0;
+  std::int32_t m_lockerBottom = 0; // Of the hold and the locker together. Arrows stay below it. Zero when neither is shown.
+  Parts m_lockerBefore;
+  float m_lockerSeconds = 0.0F;   // As long as it shows itself after something went in.
   DirectX::XMINT2 m_camera{};     // The world pixel in the middle of the screen, told from the middle of the sector.
   DirectX::XMINT2 m_starCamera{}; // The same for the stars, which go on from one sector to the next.
   bool m_isInRegion = true;
@@ -131,6 +146,7 @@ private:
   DirectX::XMINT2 m_shake{}; // Moves the picture for a moment after a hit, but not the aim.
   GrowthLines m_growth;
   bool m_showsSkills = false;
+  bool m_showsLocker = false;
   bool m_isAttacking = false;
   bool m_isSteering = false;
   Selection m_selection;

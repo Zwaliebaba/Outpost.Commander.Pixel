@@ -3,6 +3,7 @@
 #include "TargetTexts.h"
 
 #include "Abilities.h"
+#include "PartsTexts.h"
 #include "SalvageTexts.h"
 #include "SkillTexts.h"
 
@@ -153,6 +154,11 @@ std::optional<TargetText> DescribeSelected(const BattleSnapshot& _state, const S
   {
   case SelectedKind::Raider:
     text = DescribeRaider(_state.contacts[_selection.Index()], _state.ship.progress.level, _selection.IsConsidering());
+    if (_state.story.Knows(Word::Still) && HasSalvage(_state.scenario) && _state.contacts[_selection.Index()].kind != RaiderKind::Unknown)
+    {
+      const Parts cargo = PartsLeftBy(_selection.Index());
+      text.lines.push_back({std::format("Carries {}", TextOf(cargo)), Tone::Plain});
+    }
     if (_isAttacking || _state.contacts[_selection.Index()].state == ContactState::Seen)
     {
       text.lines.push_back(DescribeAttack(_state.ship, _state.contacts[_selection.Index()], _isAttacking));

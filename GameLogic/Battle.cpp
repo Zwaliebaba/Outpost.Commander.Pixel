@@ -153,6 +153,7 @@ void Battle::Leave(std::size_t _index) noexcept
 void Battle::Introduce(std::size_t _index, const Progress& _progress, const Belongings& _belongings, const Story& _story)
 {
   m_commanders[_index].salvage = SalvageRun(_belongings);
+  m_commanders[_index].parts = PartsRun(_belongings.parts);
   m_commanders[_index].story.Continue(_story);
   m_commanders[_index].ship.progress = _progress;
   if (m_outcome == Outcome::Waiting)
@@ -219,6 +220,7 @@ void Battle::Restart()
     {
       m_commanders[i].tracks = {}; // Whatever it remembers of the Raiders is about other ones.
       m_commanders[i].salvage.BeginRound();
+      m_commanders[i].parts.Unload(); // What still floats waits where it is.
       m_commanders[i].story.BeginRound();
       GiveNewShip(i);
       if (HasSalvage(m_scenario) && m_commanders[i].story.Known().power == Power::Dark)
@@ -330,6 +332,34 @@ void Battle::StepSalvage(std::size_t _index, const BattleCommand& _command)
   else if (commander.salvage.Step(ship, _command, m_rocks) == SalvageEvent::TakenFromWreck)
   {
     CallRaider(&ship.flight.position);
+  }
+}
+
+void Battle::StepParts(std::size_t _index, const BattleCommand& _command) noexcept
+{
+  Commander& commander = m_commanders[_index];
+  if (!IsHere(commander))
+  {
+    commander.parts.LetGo();
+    return;
+  }
+  if (!commander.story.IsDocked())
+  {
+    commander.parts.Step(commander.ship, _command, commander.salvage.WorkFraction() > 0.0F);
+  }
+  else
+  {
+    commander.parts.Unload();
+    const StoryCommand& wish = _command.story;
+    if (wish.action == StoryAction::Pay && commander.parts.Pay(WantOf(commander.story.Known(), wish.person)))
+    {
+      commander.story.Fulfil(wish.person);
+    }
+  }
+  const bool hasLight = commander.story.Known().power == Power::Full; // Before that the crew has one thing on its mind.
+  if (hasLight && commander.parts.Locker().Of(PartKind::Coil) + commander.parts.Stored().Of(PartKind::Coil) > 0)
+  {
+    commander.story.ShowCoils();
   }
 }
 
@@ -472,6 +502,7 @@ void Battle::Step(std::span<const BattleCommand, MAX_COMMANDERS> _commands)
       if (m_scenario == Scenario::Salvage)
       {
         StepSalvage(i, commands[i]);
+        StepParts(i, commands[i]);
         StepStory(i, commands[i]);
       }
     }
@@ -498,6 +529,7 @@ void Battle::EndIfOver()
       if (m_scenario == Scenario::Salvage) // Where there is no way home, nothing is left behind.
       {
         m_commanders[i].salvage.LoseShip(m_commanders[i].ship.flight.position);
+        m_commanders[i].parts.LoseShip(PlaceSeenFrom(m_sector, m_commanders[i].ship.sector, m_commanders[i].ship.flight.position));
       }
       m_bursts.push_back({m_commanders[i].ship.flight.position, EXPLOSION_UNITS, 0.0F});
     }
@@ -590,7 +622,7 @@ void Battle::Practice(Commander& _commander, std::size_t _raiderIndex, Skill _sk
   AddPractice(_commander.ship.progress, _skill, lesson.practice * _factor * TeachingFactor(LevelsAboveOf(_raiderIndex, _commander)));
 }
 
-void Battle::GiveExperience() noexcept
+void Battle::GiveExperience()
 {
   for (std::size_t i = 0; i < m_raiders.size(); ++i)
   {
@@ -609,6 +641,7 @@ void Battle::GiveExperience() noexcept
         if (HasSalvage(m_scenario))
         {
           commander.story.LeaveCaller(m_raiders[i].Ship().position);
+          commander.parts.Leave(m_raiders[i].Ship().position, PartsLeftBy(i));
         }
       }
     }
@@ -960,8 +993,11 @@ BattleSnapshot Battle::Snapshot(std::size_t _index) const
   const Commander& commander = m_commanders[_index];
   snapshot.scenario = m_scenario;
   snapshot.finds = commander.salvage.Finds();
-  snapshot.workFraction = std::max(commander.salvage.WorkFraction(), commander.story.WorkFraction());
+  snapshot.workFraction = std::max({commander.salvage.WorkFraction(), commander.parts.WorkFraction(), commander.story.WorkFraction()});
   snapshot.hangarVisits = commander.salvage.HangarVisits();
+  snapshot.locker = commander.parts.Locker();
+  snapshot.storedParts = commander.parts.Stored();
+  snapshot.piles.assign(commander.parts.Piles().begin(), commander.parts.Piles().end());
   snapshot.story = commander.story.Known();
   snapshot.isDocked = commander.story.IsDocked();
   snapshot.callerPlace = commander.story.CallerPlace();

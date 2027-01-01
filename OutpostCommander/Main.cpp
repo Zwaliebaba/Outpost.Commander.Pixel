@@ -380,6 +380,7 @@ void Play(HINSTANCE _instance)
   std::string address = "127.0.0.1"; // This computer, for two copies on one desk.
   bool isTyping = false;
   bool showsSkills = false;
+  bool showsLocker = false;
   auto previous = std::chrono::steady_clock::now();
   while (window.ProcessMessages())
   {
@@ -471,12 +472,17 @@ void Play(HINSTANCE _instance)
       AddPresses(window, helm, held, command);
       isTyping = window.WasKeyPressed(VK_F3);
       showsSkills = window.WasKeyPressed('K') ? !showsSkills : showsSkills;
+      showsLocker = window.WasKeyPressed('I') ? !showsLocker : showsLocker;
       if (window.WasKeyPressed(VK_ESCAPE))
       {
         constexpr float DOUBT_SECONDS = 3.0F;
         if (showsSkills)
         {
           showsSkills = false;
+        }
+        else if (showsLocker)
+        {
+          showsLocker = false;
         }
         else if (selection.Kind() != Game::SelectedKind::Nothing)
         {
@@ -532,6 +538,7 @@ void Play(HINSTANCE _instance)
     presenter.Resize(window.WidthPixels(), window.HeightPixels());
     view.SetHelm(helm.IsAttacking(), helm.IsSteering(), selection);
     view.ShowSkills(showsSkills);
+    view.ShowLocker(showsLocker);
     view.Follow(snapshot, mousePixel, frameSeconds);
     const std::uint32_t slot = graphics.FrameSlot();
     ID3D12GraphicsCommandList* commands = graphics.BeginFrame();

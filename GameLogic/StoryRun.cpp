@@ -145,6 +145,15 @@ void StoryRun::Give(Person _person) noexcept
   m_story.Learn(Word::FirstLine);
 }
 
+void StoryRun::Fulfil(Person _person) noexcept
+{
+  if (_person == Person::Marrow)
+  {
+    m_story.Learn(Word::Still);
+  }
+  m_story.isCallerShared = m_story.isCallerShared || _person == Person::Ines;
+}
+
 void StoryRun::LeaveCaller(const XMFLOAT2& _place) noexcept
 {
   if (m_story.caller == CallerState::Nowhere)
@@ -161,7 +170,7 @@ void StoryRun::Listen(std::span<const float> _distancesUnits, bool _isSilent) no
   for (std::size_t i = 0; i < std::min(_distancesUnits.size(), VOICE_COUNT); ++i)
   {
     float& seconds = m_listenSeconds[i];
-    const bool canLearn = m_story.caller == CallerState::WithSuri && m_story.lineCount < LINE_COUNT;
+    const bool canLearn = m_story.IsHeard() && m_story.lineCount < LINE_COUNT;
     if (seconds < 0.0F || !canLearn || _distancesUnits[i] > AUDIBLE_UNITS)
     {
       seconds = std::min(seconds, 0.0F);
@@ -186,7 +195,7 @@ void StoryRun::Listen(std::span<const float> _distancesUnits, bool _isSilent) no
 
 bool StoryRun::Call() noexcept
 {
-  if (m_story.caller != CallerState::WithRenn || m_callSeconds > 0.0F)
+  if (!m_story.IsCalling() || m_callSeconds > 0.0F)
   {
     return false;
   }

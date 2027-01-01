@@ -2,6 +2,7 @@
 
 #include "BattleMessages.h"
 #include "CombatShip.h"
+#include "PartsRun.h"
 #include "Raider.h"
 #include "RockField.h"
 #include "SalvageRun.h"
@@ -67,6 +68,7 @@ private:
   {
     CombatShip ship;
     SalvageRun salvage;
+    PartsRun parts;
     StoryRun story;
     std::array<Track, RAIDER_COUNT> tracks{};
     std::array<bool, RAIDER_KIND_COUNT> understands{}; // For each RaiderKind. A new ship or a new fight does not change it.
@@ -99,6 +101,8 @@ private:
   [[nodiscard]] DirectX::XMFLOAT2 EntranceTo(const DirectX::XMFLOAT2& _place) const noexcept;
   [[nodiscard]] bool IsFarFromAll(const DirectX::XMFLOAT2& _place) const noexcept;
   void PlaceFighters();
+  /// What Raiders left, the locker, and whoever wants something from it.
+  void StepParts(std::size_t _index, const BattleCommand& _command) noexcept;
   /// The station, the caller, and what is heard and said with it.
   void StepStory(std::size_t _index, const BattleCommand& _command);
   /// The Raider that the commander selected, when they see it.
@@ -121,7 +125,7 @@ private:
   void Practice(Commander& _commander, std::size_t _raiderIndex, Skill _skill, float _factor = 1.0F) const noexcept;
   void PracticeAbilities(Commander& _commander, const CombatShip& _before, std::size_t _raiderIndex) const noexcept;
   /// Whoever hit a Raider that is destroyed learns from it.
-  void GiveExperience() noexcept;
+  void GiveExperience();
   [[nodiscard]] std::uint8_t LevelOfRaider(std::size_t _raiderIndex) const noexcept;
   void StepBursts();
   [[nodiscard]] bool Sees(const Raider& _raider, const CombatShip& _ship) const noexcept;

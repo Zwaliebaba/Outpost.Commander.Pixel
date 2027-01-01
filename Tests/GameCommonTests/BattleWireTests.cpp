@@ -32,6 +32,10 @@ Game::SnapshotPacket FullPacket()
   state.finds[1] = {.state = Game::FindState::Carried, .holdOrder = 3, .position = {}};
   state.finds[5].state = Game::FindState::Stored;
   state.hangarVisits = 9;
+  state.locker = {{2, 1, 0}};
+  state.storedParts = {{0, 3, 255}};
+  state.piles.push_back({.position = {850.0F, -700.0F}, .parts = {{2, 0, 0}}});
+  state.piles.push_back({.position = {-60.0F, 430.0F}, .parts = {{0, 1, 1}}});
   state.workFraction = 0.25F;
   state.story.power = Game::Power::Full;
   state.story.caller = Game::CallerState::Floating;
@@ -126,6 +130,9 @@ public:
     Assert::IsTrue(state.finds[0].state == Game::FindState::Floating && state.finds[1].state == Game::FindState::Carried);
     Assert::IsTrue(state.finds[1].holdOrder == 3 && state.finds[5].state == Game::FindState::Stored);
     Assert::AreEqual(-950.0F, state.finds[0].position.y, 0.0F);
+    Assert::IsTrue(state.locker == packet.snapshot.locker && state.storedParts == packet.snapshot.storedParts);
+    Assert::IsTrue(state.piles.size() == 2 && state.piles[1].parts == packet.snapshot.piles[1].parts);
+    Assert::AreEqual(-700.0F, state.piles[0].position.y, 0.0F);
     Assert::AreEqual(0.25F, state.workFraction, 0.0F);
     Assert::IsTrue(state.story == packet.snapshot.story && state.isDocked);
     Assert::AreEqual(-800.0F, state.callerPlace.y, 0.0F);
@@ -183,6 +190,7 @@ public:
     Game::SnapshotPacket packet = FullPacket();
     packet.snapshot.friends.resize(Game::MAX_COMMANDERS - 1);
     packet.snapshot.marks.resize(Game::RAIDER_COUNT);
+    packet.snapshot.piles.resize(Game::MOST_PILES);
     for (int i = 0; i < 200; ++i)
     {
       Game::Shot shot;

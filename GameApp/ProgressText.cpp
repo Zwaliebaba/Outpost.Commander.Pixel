@@ -3,6 +3,7 @@
 #include "ProgressText.h"
 
 #include "Json.h"
+#include "PartsTexts.h"
 #include "SalvageTexts.h"
 #include "SkillTexts.h"
 
@@ -114,6 +115,14 @@ std::string WriteCommanderText(const CommanderRecord& _record)
       separator = ",";
     }
   }
+  text += "\n  },\n  \"parts\": {";
+  separator = {};
+  for (std::size_t i = 0; i < PART_COUNT; ++i)
+  {
+    const auto kind = static_cast<PartKind>(i);
+    text += std::format("{}\n    \"{}\": {}", separator, NameOf(kind), _record.belongings.parts.Of(kind));
+    separator = ",";
+  }
   return text + "\n  }\n}\n";
 }
 
@@ -139,6 +148,13 @@ std::optional<CommanderRecord> ReadCommanderText(std::string_view _text)
     if (const JsonValue* finds = FindIn(whole, "finds"))
     {
       record.belongings = BelongingsOf(*finds);
+    }
+    if (const JsonValue* parts = FindIn(whole, "parts")) // Whoever played before there were any has none.
+    {
+      for (std::size_t i = 0; i < PART_COUNT; ++i)
+      {
+        record.belongings.parts.counts[i] = WholeNumberOf(*parts, NameOf(static_cast<PartKind>(i)));
+      }
     }
     return IsPossible(progress) && IsPossible(record.belongings) ? std::optional{record} : std::nullopt;
   }

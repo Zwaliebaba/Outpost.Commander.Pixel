@@ -32,7 +32,7 @@ Game::Progress Experienced()
 Game::CommanderRecord Everything()
 {
   return {.progress = Experienced(),
-          .belongings = {.stored = Game::FindSet::FromBits(0b001001), .fitted = Game::FindSet::FromBits(0b110010)}};
+          .belongings = {.stored = Game::FindSet::FromBits(0b001001), .fitted = Game::FindSet::FromBits(0b110010), .parts = {{4, 0, 200}}}};
 }
 
 bool HasLine(const Game::GrowthLines& _growth, std::string_view _text)
@@ -85,6 +85,16 @@ public:
     text.replace(first, std::string::npos, "\n}\n");
     const std::optional<Game::CommanderRecord> read = Game::ReadCommanderText(text);
     Assert::IsTrue(read.has_value() && read->progress == Experienced() && read->belongings == Game::Belongings{});
+  }
+
+  TEST_METHOD(AFileFromBeforeThePartsStillWorks)
+  {
+    std::string text = Game::WriteCommanderText(Everything());
+    const std::size_t first = text.rfind(",\n  \"parts\"");
+    Assert::IsTrue(first != std::string::npos);
+    text.replace(first, std::string::npos, "\n}\n");
+    const std::optional<Game::CommanderRecord> read = Game::ReadCommanderText(text);
+    Assert::IsTrue(read.has_value() && read->belongings.stored == Everything().belongings.stored && read->belongings.parts.IsEmpty());
   }
 
   TEST_METHOD(TheLinesSayWhatIsNewAndNothingElse)
