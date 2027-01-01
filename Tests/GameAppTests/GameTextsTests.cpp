@@ -124,7 +124,7 @@ namespace GameAppTests
           for (const Neuron::TextTable::Entry& entry : TextsInUse().table.Entries())
           {
             const std::string text = WithNumbers(entry.text);
-            const auto* const room = std::ranges::find_if(ROOMS, [&](const Room& _room) { return entry.id.starts_with(_room.start); });
+            const auto room = std::ranges::find_if(ROOMS, [&](const Room& _room) { return entry.id.starts_with(_room.start); });
             const bool isFitting = room == ROOMS.end() || TextWidth(room->isLarge ? largeLetters : smallLetters, text) <= room->widthPixels;
             Assert::IsTrue(CanWrite(largeLetters, text) && CanWrite(smallLetters, text) && isFitting,
                            std::wstring(entry.id.begin(), entry.id.end()).c_str());
