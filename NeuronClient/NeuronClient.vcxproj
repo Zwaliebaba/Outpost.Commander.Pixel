@@ -188,6 +188,7 @@
     <ClInclude Include="pch.h" />
     <ClInclude Include="GraphicsDevice.h" />
     <ClInclude Include="GraphicsHelpers.h" />
+    <ClInclude Include="SceneSize.h" />
     <ClInclude Include="SceneTarget.h" />
     <ClInclude Include="Sprite.h" />
     <ClInclude Include="SpriteRenderer.h" />

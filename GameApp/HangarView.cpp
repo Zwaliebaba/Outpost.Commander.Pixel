@@ -4,6 +4,7 @@
 
 #include "Abilities.h"
 #include "Controls.h"
+#include "GameTextures.h"
 #include "SalvageTexts.h"
 
 #include <format>

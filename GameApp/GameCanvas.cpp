@@ -1,6 +1,7 @@
 #include "pch.h"
 
 #include "GameCanvas.h"
+#include "GameTextures.h"
 
 namespace Game
 {

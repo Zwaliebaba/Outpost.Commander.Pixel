@@ -1,9 +1,7 @@
-#pragma once
+﻿#pragma once
 
 #include "Canvas.h"
-#include "GameTextures.h"
-#include "SceneTarget.h"
-#include "ScreenArea.h"
+#include "SceneSize.h"
 #include "Sprite.h"
 
 #include <DirectXMath.h>
@@ -12,6 +10,9 @@
 
 namespace Game
 {
+
+  struct GameTextures;
+  enum class TextureId : std::uint8_t;
 
   inline constexpr std::int32_t SCREEN_WIDTH = Neuron::SCENE_WIDTH_PIXELS;
   inline constexpr std::int32_t SCREEN_HEIGHT = Neuron::SCENE_HEIGHT_PIXELS;

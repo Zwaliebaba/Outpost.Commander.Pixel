@@ -21,5 +21,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <exception>
+#include <filesystem>
+#include <format>
 #include <span>
 #include <stdexcept>
