@@ -315,7 +315,7 @@ void Battle::StepSalvage(std::size_t _index, const BattleCommand& _command)
   {
     commander.salvage.StepInHangar(ship, _command);
   }
-  else if (commander.salvage.Step(ship, _command, m_rocks) == SalvageEvent::TakenFromWreck)
+  else if (commander.salvage.Step(ship, _command, m_rocks, commander.story.Known().power == Power::Full) == SalvageEvent::TakenFromWreck)
   {
     CallRaider(&ship.flight.position);
   }
@@ -342,8 +342,8 @@ void Battle::StepParts(std::size_t _index, const BattleCommand& _command) noexce
       commander.story.Fulfil(wish.person);
     }
   }
-  const bool hasLight = commander.story.Known().power == Power::Full; // Before that the crew has one thing on its mind.
-  if (hasLight && commander.parts.Locker().Of(PartKind::Coil) + commander.parts.Stored().Of(PartKind::Coil) > 0)
+  const bool isOpen = StepOf(commander.story.Known()) == StoryStep::Open; // Before that the crew has something else on its mind.
+  if (isOpen && commander.parts.Locker().Of(PartKind::Coil) + commander.parts.Stored().Of(PartKind::Coil) > 0)
   {
     commander.story.ShowCoils();
   }
@@ -493,7 +493,9 @@ void Battle::Step(std::span<const BattleCommand, MAX_COMMANDERS> _commands)
       }
     }
   }
-  const auto hasMore = [](const Commander& _commander) { return _commander.isPresent && _commander.salvage.HasMoreInWreck(); };
+  // Nobody comes while somebody is still without light, also when they own everything from an earlier story.
+  const auto hasMore = [](const Commander& _commander)
+  { return _commander.isPresent && (_commander.salvage.HasMoreInWreck() || _commander.story.Known().power != Power::Full); };
   while (m_scenario == Scenario::Salvage && m_raiders.size() < RAIDER_COUNT && std::ranges::none_of(m_commanders, hasMore))
   {
     CallRaider(nullptr); // Nothing is left that could call it.

@@ -11,7 +11,7 @@
 #include <cstddef>
 #include <utility>
 
-using namespace Microsoft::WRL;
+using namespace winrt;
 
 namespace Neuron
 {
@@ -31,29 +31,27 @@ static_assert(LIGHTS_OFFSET_BYTES % D3D12_CONSTANT_BUFFER_DATA_PLACEMENT_ALIGNME
 constexpr std::size_t FRAME_BYTES = LIGHTS_OFFSET_BYTES + sizeof(LightBlock);
 
 /// Records the copy of one image into a new texture. The buffer it is copied from joins _uploads and must outlive the copy.
-ComPtr<ID3D12Resource> UploadTexture(ID3D12Device* _device, ID3D12GraphicsCommandList* _commands, const Image& _image,
-                                     std::vector<ComPtr<ID3D12Resource>>& _uploads)
+com_ptr<ID3D12Resource> UploadTexture(ID3D12Device* _device, ID3D12GraphicsCommandList* _commands, const Image& _image,
+                                      std::vector<com_ptr<ID3D12Resource>>& _uploads)
 {
   D3D12_RESOURCE_DESC desc = TextureDesc(_image.widthPixels, _image.heightPixels, D3D12_RESOURCE_FLAG_NONE);
   desc.DepthOrArraySize = static_cast<UINT16>(_image.sliceCount);
   const D3D12_HEAP_PROPERTIES defaultHeap = HeapOf(D3D12_HEAP_TYPE_DEFAULT);
-  ComPtr<ID3D12Resource> texture;
-  ThrowIfFailed(_device->CreateCommittedResource(&defaultHeap, D3D12_HEAP_FLAG_NONE, &desc, D3D12_RESOURCE_STATE_COPY_DEST, nullptr,
-                                                 IID_PPV_ARGS(&texture)),
-                "Creating a texture");
+  com_ptr<ID3D12Resource> texture;
+  check_hresult(_device->CreateCommittedResource(&defaultHeap, D3D12_HEAP_FLAG_NONE, &desc, D3D12_RESOURCE_STATE_COPY_DEST, nullptr,
+                                                 IID_PPV_ARGS(texture.put())));
 
   std::vector<D3D12_PLACED_SUBRESOURCE_FOOTPRINT> footprints(_image.sliceCount);
   std::uint64_t uploadBytes = 0;
   _device->GetCopyableFootprints(&desc, 0, _image.sliceCount, 0, footprints.data(), nullptr, nullptr, &uploadBytes);
   const D3D12_HEAP_PROPERTIES uploadHeap = HeapOf(D3D12_HEAP_TYPE_UPLOAD);
   const D3D12_RESOURCE_DESC uploadDesc = BufferDesc(uploadBytes);
-  ComPtr<ID3D12Resource> upload;
-  ThrowIfFailed(_device->CreateCommittedResource(&uploadHeap, D3D12_HEAP_FLAG_NONE, &uploadDesc, D3D12_RESOURCE_STATE_GENERIC_READ, nullptr,
-                                                 IID_PPV_ARGS(&upload)),
-                "Creating a texture upload buffer");
+  com_ptr<ID3D12Resource> upload;
+  check_hresult(_device->CreateCommittedResource(&uploadHeap, D3D12_HEAP_FLAG_NONE, &uploadDesc, D3D12_RESOURCE_STATE_GENERIC_READ, nullptr,
+                                                 IID_PPV_ARGS(upload.put())));
   void* mapped = nullptr;
   const D3D12_RANGE nothingRead{};
-  ThrowIfFailed(upload->Map(0, &nothingRead, &mapped), "Mapping a texture upload buffer");
+  check_hresult(upload->Map(0, &nothingRead, &mapped));
   const std::size_t rowBytes = std::size_t{_image.widthPixels} * 4;
   const std::byte* row = _image.bytes.data();
   for (std::uint32_t slice = 0; slice < _image.sliceCount; ++slice)
@@ -71,16 +69,16 @@ ComPtr<ID3D12Resource> UploadTexture(ID3D12Device* _device, ID3D12GraphicsComman
   for (std::uint32_t slice = 0; slice < _image.sliceCount; ++slice)
   {
     D3D12_TEXTURE_COPY_LOCATION target{};
-    target.pResource = texture.Get();
+    target.pResource = texture.get();
     target.Type = D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX;
     target.SubresourceIndex = slice;
     D3D12_TEXTURE_COPY_LOCATION source{};
-    source.pResource = upload.Get();
+    source.pResource = upload.get();
     source.Type = D3D12_TEXTURE_COPY_TYPE_PLACED_FOOTPRINT;
     source.PlacedFootprint = footprints[slice];
     _commands->CopyTextureRegion(&target, 0, 0, 0, &source, nullptr);
   }
-  Transition(_commands, texture.Get(), D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+  Transition(_commands, texture.get(), D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
   _uploads.push_back(std::move(upload));
   return texture;
 }
@@ -97,11 +95,10 @@ SpriteRenderer::SpriteRenderer(GraphicsDevice& _graphics, std::span<const Image>
   const D3D12_RESOURCE_DESC desc = BufferDesc(FRAME_BYTES);
   for (std::uint32_t slot = 0; slot < FRAME_COUNT; ++slot)
   {
-    ThrowIfFailed(device->CreateCommittedResource(&heap, D3D12_HEAP_FLAG_NONE, &desc, D3D12_RESOURCE_STATE_GENERIC_READ, nullptr,
-                                                  IID_PPV_ARGS(&m_instances[slot])),
-                  "Creating the sprite buffer");
+    check_hresult(device->CreateCommittedResource(&heap, D3D12_HEAP_FLAG_NONE, &desc, D3D12_RESOURCE_STATE_GENERIC_READ, nullptr,
+                                                  IID_PPV_ARGS(m_instances[slot].put())));
     const D3D12_RANGE nothingRead{};
-    ThrowIfFailed(m_instances[slot]->Map(0, &nothingRead, &m_mappedInstances[slot]), "Mapping the sprite buffer");
+    check_hresult(m_instances[slot]->Map(0, &nothingRead, &m_mappedInstances[slot]));
   }
 }
 
@@ -130,11 +127,9 @@ void SpriteRenderer::CreatePipeline(ID3D12Device* _device)
   signatureDesc.NumParameters = static_cast<UINT>(parameters.size());
   signatureDesc.pParameters = parameters.data();
   signatureDesc.Flags = D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT;
-  ComPtr<ID3DBlob> blob;
-  ThrowIfFailed(D3D12SerializeRootSignature(&signatureDesc, D3D_ROOT_SIGNATURE_VERSION_1, &blob, nullptr),
-                "Describing the sprite pipeline");
-  ThrowIfFailed(_device->CreateRootSignature(0, blob->GetBufferPointer(), blob->GetBufferSize(), IID_PPV_ARGS(&m_rootSignature)),
-                "Creating the sprite root signature");
+  com_ptr<ID3DBlob> blob;
+  check_hresult(D3D12SerializeRootSignature(&signatureDesc, D3D_ROOT_SIGNATURE_VERSION_1, blob.put(), nullptr));
+  check_hresult(_device->CreateRootSignature(0, blob->GetBufferPointer(), blob->GetBufferSize(), IID_PPV_ARGS(m_rootSignature.put())));
 
   constexpr D3D12_INPUT_CLASSIFICATION PER_SPRITE = D3D12_INPUT_CLASSIFICATION_PER_INSTANCE_DATA;
   const std::array<D3D12_INPUT_ELEMENT_DESC, 4> layout{{
@@ -144,7 +139,7 @@ void SpriteRenderer::CreatePipeline(ID3D12Device* _device)
     {"PICTURE", 0, DXGI_FORMAT_R32G32B32_UINT, 0, offsetof(Sprite, textureIndex), PER_SPRITE, 1},
   }};
 
-  D3D12_GRAPHICS_PIPELINE_STATE_DESC desc = FlatPipelineDesc(m_rootSignature.Get(), g_SpriteVS, g_SpritePS);
+  D3D12_GRAPHICS_PIPELINE_STATE_DESC desc = FlatPipelineDesc(m_rootSignature.get(), g_SpriteVS, g_SpritePS);
   desc.InputLayout = {layout.data(), static_cast<UINT>(layout.size())};
   D3D12_RENDER_TARGET_BLEND_DESC& blend = desc.BlendState.RenderTarget[0];
   blend.BlendEnable = TRUE;
@@ -154,7 +149,7 @@ void SpriteRenderer::CreatePipeline(ID3D12Device* _device)
   blend.SrcBlendAlpha = D3D12_BLEND_ONE;
   blend.DestBlendAlpha = D3D12_BLEND_INV_SRC_ALPHA;
   blend.BlendOpAlpha = D3D12_BLEND_OP_ADD;
-  ThrowIfFailed(_device->CreateGraphicsPipelineState(&desc, IID_PPV_ARGS(&m_pipeline)), "Creating the sprite pipeline");
+  check_hresult(_device->CreateGraphicsPipelineState(&desc, IID_PPV_ARGS(m_pipeline.put())));
 }
 
 void SpriteRenderer::UploadTextures(GraphicsDevice& _graphics, std::span<const Image> _textures, const Image& _palette)
@@ -168,11 +163,11 @@ void SpriteRenderer::UploadTextures(GraphicsDevice& _graphics, std::span<const I
   heapDesc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV;
   heapDesc.NumDescriptors = MAX_TEXTURES + 1;
   heapDesc.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE;
-  ThrowIfFailed(device->CreateDescriptorHeap(&heapDesc, IID_PPV_ARGS(&m_viewHeap)), "Creating the texture views");
+  check_hresult(device->CreateDescriptorHeap(&heapDesc, IID_PPV_ARGS(m_viewHeap.put())));
   D3D12_CPU_DESCRIPTOR_HANDLE view = m_viewHeap->GetCPUDescriptorHandleForHeapStart();
   const std::uint32_t viewBytes = device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
 
-  std::vector<ComPtr<ID3D12Resource>> uploads;
+  std::vector<com_ptr<ID3D12Resource>> uploads;
   ID3D12GraphicsCommandList* commands = _graphics.BeginFrame();
   for (std::uint32_t i = 0; i <= MAX_TEXTURES; ++i)
   {
@@ -184,7 +179,7 @@ void SpriteRenderer::UploadTextures(GraphicsDevice& _graphics, std::span<const I
     {
       const Image& image = isPalette ? _palette : _textures[i];
       sliceCount = image.sliceCount;
-      texture = m_textures.emplace_back(UploadTexture(device, commands, image, uploads)).Get();
+      texture = m_textures.emplace_back(UploadTexture(device, commands, image, uploads)).get();
     }
     D3D12_SHADER_RESOURCE_VIEW_DESC viewDesc{};
     viewDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
@@ -216,13 +211,13 @@ void SpriteRenderer::Draw(ID3D12GraphicsCommandList* _commands, std::uint32_t _f
   const std::array<float, 2> sceneSize{static_cast<float>(SCENE_WIDTH_PIXELS), static_cast<float>(SCENE_HEIGHT_PIXELS)};
   const D3D12_VERTEX_BUFFER_VIEW view{m_instances[_frameSlot]->GetGPUVirtualAddress(), static_cast<UINT>(drawn.size_bytes()),
                                       sizeof(Sprite)};
-  const std::array<ID3D12DescriptorHeap*, 1> heaps{m_viewHeap.Get()};
+  const std::array<ID3D12DescriptorHeap*, 1> heaps{m_viewHeap.get()};
   _commands->SetDescriptorHeaps(static_cast<UINT>(heaps.size()), heaps.data());
-  _commands->SetGraphicsRootSignature(m_rootSignature.Get());
+  _commands->SetGraphicsRootSignature(m_rootSignature.get());
   _commands->SetGraphicsRoot32BitConstants(0, static_cast<UINT>(sceneSize.size()), sceneSize.data(), 0);
   _commands->SetGraphicsRootDescriptorTable(1, m_viewHeap->GetGPUDescriptorHandleForHeapStart());
   _commands->SetGraphicsRootConstantBufferView(2, m_instances[_frameSlot]->GetGPUVirtualAddress() + LIGHTS_OFFSET_BYTES);
-  _commands->SetPipelineState(m_pipeline.Get());
+  _commands->SetPipelineState(m_pipeline.get());
   _commands->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP);
   _commands->IASetVertexBuffers(0, 1, &view);
   _commands->DrawInstanced(4, static_cast<UINT>(drawn.size()), 0, 0);

@@ -28,7 +28,7 @@ struct HangarInput
 class HangarView
 {
 public:
-  /// Opens by itself when finds were brought home, and closes when the ship leaves the station. Returns the number of the find to change, or
+  /// Opens by itself when finds were brought home after the first evening, and closes when the ship leaves the station. Returns the number of the find to change, or
   /// NO_FIND.
   [[nodiscard]] std::uint8_t Step(const BattleSnapshot& _state, const HangarInput& _input);
   /// From the station.

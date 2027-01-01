@@ -26,8 +26,8 @@ public:
   /// With what the commander brought along.
   explicit SalvageRun(const Belongings& _belongings) noexcept;
 
-  /// Plays one tick outside: the cable, and dropping what was taken last.
-  SalvageEvent Step(CombatShip& _ship, const BattleCommand& _command, std::span<const Rock> _rocks) noexcept;
+  /// Plays one tick outside: the cable, and dropping what was taken last. As long as the wreck is not open, everything in it stays there.
+  SalvageEvent Step(CombatShip& _ship, const BattleCommand& _command, std::span<const Rock> _rocks, bool _isWreckOpen = true) noexcept;
   /// Plays one tick in the station: whatever is in the hold goes into storage, and the commander changes what is on the ship.
   /// Nothing is in reach any more.
   void LetGo() noexcept;

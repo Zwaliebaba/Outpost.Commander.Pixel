@@ -36,12 +36,12 @@ private:
   void CreateTargets();
 
   GraphicsDevice& m_graphics;
-  Microsoft::WRL::ComPtr<IDXGISwapChain3> m_swapChain;
-  std::array<Microsoft::WRL::ComPtr<ID3D12Resource>, FRAME_COUNT> m_targets;
-  Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> m_targetHeap;
-  Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> m_viewHeap;
-  Microsoft::WRL::ComPtr<ID3D12RootSignature> m_rootSignature;
-  Microsoft::WRL::ComPtr<ID3D12PipelineState> m_pipeline;
+  winrt::com_ptr<IDXGISwapChain3> m_swapChain;
+  std::array<winrt::com_ptr<ID3D12Resource>, FRAME_COUNT> m_targets;
+  winrt::com_ptr<ID3D12DescriptorHeap> m_targetHeap;
+  winrt::com_ptr<ID3D12DescriptorHeap> m_viewHeap;
+  winrt::com_ptr<ID3D12RootSignature> m_rootSignature;
+  winrt::com_ptr<ID3D12PipelineState> m_pipeline;
   std::uint32_t m_targetStepBytes = 0;
   std::uint32_t m_widthPixels = 0;
   std::uint32_t m_heightPixels = 0;

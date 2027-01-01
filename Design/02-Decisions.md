@@ -94,6 +94,7 @@ The whole plot is in [10-Story.md](10-Story.md). **These rows give it away.**
 | **The Raider attack is always stopped.** Then you decide who gets the devices, which changes the closing scenes | Rejected: one fixed ending; a war you can lose | 30 |
 | **The last battle is built at your station first.** The Raiders' yard and Earth's door stay in the design for later | | 31 |
 | **The station needs a breaker** from a wreck before its lamps come on | Stefan's idea. How it works is ours | 1 Jan |
+| **The start goes step by step.** Seven steps, with one new thing in each. The finds stay fastened until the lamps are on. Once per story | After playing: "the story is a bit messy", and "we need to take it more step by step". Proposed by Claude. Rejected: only explaining it better, and locking nothing. How it works is in [21](21-Clear-Start.md) | 1 Jan |
 | **Fuel for the station comes later,** in question 2: once, from ice, and it starts the workshop. *Not built* | Proposed by Claude. Rejected: mining and making fuel before the first evening can go on, because nobody has learned to fight by then | 1 Jan |
 | **Part 1 is being built** | That it begins with the first evening is ours, because everything after it needs the station, the people and the words | 31 |
 

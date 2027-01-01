@@ -18,7 +18,10 @@
 #define NOHELP
 
 #if !defined WIN32_LEAN_AND_MEAN
-#define WIN32_LEAN_AND_MEAN
+#   define WIN32_LEAN_AND_MEAN
 #endif
 
 #include <windows.h>
+
+// Before <winrt/base.h>, wherever that is included: without it winrt::com_ptr does not know the interfaces of classic COM.
+#include <unknwn.h>

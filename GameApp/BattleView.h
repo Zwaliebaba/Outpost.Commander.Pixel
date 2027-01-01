@@ -53,6 +53,11 @@ public:
   {
     m_showsLocker = _isShown;
   }
+  /// All keys at once. They are also on the screen before a round, except on the first evening.
+  void ShowKeys(bool _isShown) noexcept
+  {
+    m_showsKeys = _isShown;
+  }
   /// Somebody wants to attack, and no Raider is known. That needs an answer too.
   void SayNobodyIsThere() noexcept;
   /// What a click on this pixel means: the place below it, or the place that an arrow at the edge points to. Call after Build.
@@ -117,6 +122,8 @@ private:
   void AddFriendBars(const BattleSnapshot& _state);
   void AddNotes();
   void AddQuest(const BattleSnapshot& _state);
+  /// How to fight, as long as somebody has never done it.
+  void AddFirstFight(const BattleSnapshot& _state);
   void AddMessage(const BattleSnapshot& _state);
 
   std::vector<Neuron::Light> m_lights;
@@ -150,6 +157,7 @@ private:
   GrowthLines m_growth;
   bool m_showsSkills = false;
   bool m_showsLocker = false;
+  bool m_showsKeys = false;
   bool m_isAttacking = false;
   bool m_isSteering = false;
   Selection m_selection;

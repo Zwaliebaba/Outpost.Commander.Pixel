@@ -22,7 +22,7 @@ class SoloSalvage
 public:
   SoloSalvage()
   {
-    Assert::IsTrue(m_battle.Join().has_value());
+    m_battle.Introduce(m_battle.Join().value_or(0), {}, {}, {.power = Power::Full}); // Without light the finds stay in the wreck.
   }
 
   void Step(const BattleCommand& _command)
@@ -177,7 +177,7 @@ public:
   {
     Battle battle;
     Belongings all{.stored = FindSet::FromBits(0xFF), .fitted = {}};
-    battle.Introduce(battle.Join().value_or(0), {}, all);
+    battle.Introduce(battle.Join().value_or(0), {}, all, {.power = Power::Full});
     const std::vector<Rock> rocks = BuildRockField();
     Pilot pilot;
     for (std::uint32_t i = 0; i < 300 * SECOND && battle.Snapshot(0).outcome <= Outcome::Fighting; ++i)
@@ -299,7 +299,10 @@ public:
   TEST_METHOD(EachCommanderHasTheirOwnFinds)
   {
     Battle battle;
-    Assert::IsTrue(battle.Join().has_value() && battle.Join().has_value());
+    for (int i = 0; i < 2; ++i)
+    {
+      battle.Introduce(battle.Join().value_or(0), {}, {}, {.power = Power::Full});
+    }
     const std::vector<Rock> rocks = BuildRockField();
     std::array<SalvagePilot, 2> pilots{SalvagePilot{FindKind::Scanner}, SalvagePilot{FindKind::Scanner}};
     std::array<bool, 2> hasTaken{};

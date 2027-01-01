@@ -5,6 +5,7 @@
 #include "GameTextures.h"
 #include "HangarView.h"
 #include "Story.h"
+#include "StoryTexts.h"
 
 #include <DirectXMath.h>
 
@@ -28,7 +29,7 @@ struct ScreenArea
 };
 
 /// The screen of the station: its rooms, the people, the words to ask about, and what Suri has written down. It says what the commander
-/// wants, and the server decides whether that happens.
+/// wants, and the server decides whether that happens. On the first evening everything appears when it can be used, and not before.
 class StationView : private Canvas
 {
 public:
@@ -45,6 +46,11 @@ public:
   }
   /// In the hangar, to choose what goes on the ship.
   [[nodiscard]] static ScreenArea AreaOfFitting() noexcept;
+  /// Whether the commander can choose what goes on the ship. On the first evening only after the lamps are on and everybody looked around.
+  [[nodiscard]] static bool CanFit(const Story& _story) noexcept;
+  /// Whether the room, or the people and the words, are on the screen now.
+  [[nodiscard]] static bool IsShown(Room _room, const Story& _story) noexcept;
+  [[nodiscard]] static bool AreCrewShown(const Story& _story) noexcept;
   /// The last click was on it.
   [[nodiscard]] bool WantsFitting() const noexcept
   {
@@ -71,12 +77,20 @@ public:
   /// What was said or seen last.
   [[nodiscard]] std::string_view Text() const noexcept
   {
-    return m_text;
+    return m_scene.empty() ? std::string_view{} : m_scene.front().text;
+  }
+  /// Somebody has more to say. Until then every click only goes on.
+  [[nodiscard]] bool HasMoreToSay() const noexcept
+  {
+    return m_scene.size() > 1;
   }
 
 private:
   [[nodiscard]] StoryCommand Click(const BattleSnapshot& _state, const DirectX::XMINT2& _pixel);
-  void Say(std::optional<Person> _speaker, std::string_view _text) noexcept;
+  void Say(std::optional<Person> _speaker, std::string_view _text);
+  /// After what is being said now.
+  void SayNext(std::span<const Spoken> _scene);
+  [[nodiscard]] StoryCommand ClickInRoom(const Story& _story, const DirectX::XMINT2& _pixel);
   void AddRow(const ScreenArea& _area, bool _isBelowMouse, bool _isChosen);
   void AddRooms(const Story& _story, const DirectX::XMINT2& _mousePixel);
   void AddPeople(const Story& _story, const DirectX::XMINT2& _mousePixel);
@@ -88,9 +102,8 @@ private:
 
   bool m_isInside = false;
   Room m_room = Room::Hangar;
-  std::optional<Person> m_person;  // Who the commander talks to.
-  std::optional<Person> m_speaker; // Of the text. Nobody says what the commander sees.
-  std::string_view m_text;
+  std::optional<Person> m_person; // Who the commander talks to.
+  std::vector<Spoken> m_scene;    // The first one is on the screen, and the rest follows with each click.
   const HangarView* m_hangar = nullptr;
   bool m_wantsFitting = false;
 };

@@ -550,6 +550,26 @@ public:
     }
   }
 
+  TEST_METHOD(OnTheFirstEveningTheKeysAppearWhenTheyAreOfUse)
+  {
+    BattleView view(LoadTextures());
+    BattleSnapshot state;
+    const auto count = [&]
+    {
+      view.Follow(state, {320, 180}, 0.0F);
+      return view.Build(state, {320, 180}).size();
+    };
+    state.outcome = Outcome::Fighting;
+    const std::size_t quiet = count();
+    state.contacts[0] = {.state = ContactState::Seen};
+    Assert::IsTrue(count() > quiet + 100); // The actions, and how to fight.
+    state.contacts[0] = {};
+    view.ShowKeys(true);
+    Assert::IsTrue(count() > quiet + 300);
+    view.ShowKeys(false);
+    Assert::AreEqual(quiet, count());
+  }
+
   TEST_METHOD(EveryTextOfTheSalvageFitsOnTheScreen)
   {
     const GameTextures textures = LoadTextures();
@@ -623,6 +643,8 @@ public:
     state.ship.flight.position = FIND_PLACES[0];
     Assert::IsTrue(WorkPrompt(state).empty()); // Nobody has seen it yet.
     state.finds[0] = {.state = FindState::Floating, .position = FIND_PLACES[0]};
+    Assert::IsTrue(WorkPrompt(state).contains("light first") && !FindToExplain(state).has_value());
+    state.story.power = Power::Full;
     Assert::IsTrue(WorkPrompt(state) == "Hold F: take it");
     Assert::IsTrue(FindToExplain(state) == std::optional{FindKind::Scanner});
     state.ship.holdCount = HOLD_SIZE;
@@ -631,6 +653,7 @@ public:
     state.ship.holdCount = 1;
     Assert::IsTrue(QuestText(state) == "Take another, or bring them home");
     state.ship.flight.position = DOCK_PLACE;
+    state.story.power = Power::Dark;
     Assert::IsTrue(WorkPrompt(state).empty()); // The generator comes first.
     state.story.power = Power::Full;
     Assert::IsTrue(WorkPrompt(state) == "Hold F: unload");
