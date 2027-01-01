@@ -107,6 +107,7 @@ The whole plot is in [10-Story.md](10-Story.md). **These rows give it away.**
 | **Open space.** The [in-flight picture](Images/study-space-flight.png) is the reference: black space, stars, at most a faint grid near the ship | Rejected: the game above a planet's rings; a mix of both; a full-screen grid; lines around stations or shade | 30 |
 | **No shadows on a ground plane.** Shade falls only on ships and objects | With a ground shadow it no longer looks like space | 30 |
 | **Light and shade are only for the looks** | Rejected: a rule of play | 30 |
+| **Ambient object animation.** Powered radar dishes, distress pulses, sparks and rotating loose debris, navigation lamps and changing exhaust | Stefan requested the P1 animations. These visuals follow power and motion while the existing scanner, heat and combat rules carry gameplay | 1 Jan |
 | **Sprites are rendered from 3D models,** then touched up | Shadows and facings come from one model. Rejected: everything by hand; an artist or bought assets | 30 |
 | **The interface in flight** follows its [reference picture](Images/study-interface-flight.png) | Rejected: less in flight | 30 |
 | **One size, 640×360, with two alphabets:** the small one for lists, values and item descriptions, the large one for story, crew talk and warnings | Rejected: a finer layer for the interface; large letters only; a larger picture for everything | 31 |

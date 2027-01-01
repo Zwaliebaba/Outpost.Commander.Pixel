@@ -30,6 +30,22 @@ namespace GameAppTests
   namespace
   {
 
+    std::span<const std::byte> PictureBytes(const Image& _image, std::uint32_t _slice)
+    {
+      const std::size_t bytesPerPicture = std::size_t{_image.widthPixels} * _image.heightPixels * 4;
+      return std::span(_image.bytes).subspan(_slice * bytesPerPicture, bytesPerPicture);
+    }
+
+    std::size_t MaterialPixels(std::span<const std::byte> _picture, std::byte _material)
+    {
+      std::size_t count = 0;
+      for (std::size_t i = 0; i < _picture.size(); i += 4)
+      {
+        count += _picture[i] == _material ? 1U : 0U;
+      }
+      return count;
+    }
+
     std::vector<Sprite> SpritesOf(std::span<const Sprite> _frame, TextureId _texture)
     {
       std::vector<Sprite> sprites;
@@ -237,11 +253,6 @@ namespace GameAppTests
     TEST_METHOD(TheAnimatedSurfaceSlicesHoldRotatingRocksAndChangingLights)
     {
       const GameTextures textures = LoadTextures();
-      const auto slice = [](const Image& _image, std::uint32_t _index)
-      {
-        const std::size_t bytesPerPicture = std::size_t{_image.widthPixels} * _image.heightPixels * 4;
-        return std::span(_image.bytes).subspan(_index * bytesPerPicture, bytesPerPicture);
-      };
       const Image& rocks = textures.images[static_cast<std::size_t>(TextureId::Rock)];
       Assert::AreEqual(ROCK_SHAPE_COUNT * ROCK_ROTATION_FRAME_COUNT, rocks.sliceCount);
       for (std::uint32_t shape = 0; shape < ROCK_SHAPE_COUNT; ++shape)
@@ -249,7 +260,7 @@ namespace GameAppTests
         const std::uint32_t first = shape * ROCK_ROTATION_FRAME_COUNT;
         for (std::uint32_t i = 1; i < ROCK_ROTATION_FRAME_COUNT; ++i)
         {
-          Assert::IsFalse(std::ranges::equal(slice(rocks, first), slice(rocks, first + i)));
+          Assert::IsFalse(std::ranges::equal(PictureBytes(rocks, first), PictureBytes(rocks, first + i)));
         }
       }
 
@@ -257,8 +268,8 @@ namespace GameAppTests
       Assert::AreEqual(OUTPOST_FRAME_COUNT, station.sliceCount);
       const auto changingLights = [&](OutpostFrame _before, OutpostFrame _after)
       {
-        const auto before = slice(station, static_cast<std::uint32_t>(_before));
-        const auto after = slice(station, static_cast<std::uint32_t>(_after));
+        const auto before = PictureBytes(station, static_cast<std::uint32_t>(_before));
+        const auto after = PictureBytes(station, static_cast<std::uint32_t>(_after));
         const auto glows = [&](std::byte _material) {
           return textures.palette.bytes.at(std::to_integer<std::size_t>(_material) * textures.palette.widthPixels * 4 + 3) ==
                  std::byte{128};
@@ -283,6 +294,281 @@ namespace GameAppTests
       Assert::IsTrue(changingLights(OutpostFrame::EmergencyHangar, OutpostFrame::FullPowerFirstLamp) > 0);
       Assert::IsTrue(changingLights(OutpostFrame::FullPowerFirstLamp, OutpostFrame::FullPowerHangar) > 0);
       Assert::IsTrue(changingLights(OutpostFrame::FullPowerHangar, OutpostFrame::FullPowerWindow) > 0);
+    }
+
+    TEST_METHOD(TheShipsHaveNavigationAndDistinctEnginePicturesAtTheirOwnFacings)
+    {
+      const GameTextures textures = LoadTextures();
+      constexpr auto FACINGS = static_cast<std::uint32_t>(FACING_COUNT);
+      constexpr auto FLAMES = static_cast<std::uint32_t>(FLAME_COUNT);
+      constexpr std::byte GREEN_LAMP{13};
+      constexpr std::byte RED_LAMP{14};
+      Assert::IsTrue(textures.palette.heightPixels >= 15U);
+      Assert::IsTrue(textures.palette.bytes[13U * 5U * 4U + 3U] == std::byte{128});
+      Assert::IsTrue(textures.palette.bytes[14U * 5U * 4U + 3U] == std::byte{128});
+      const auto flamePixels = [](std::span<const std::byte> _picture)
+      { return MaterialPixels(_picture, std::byte{11}) + MaterialPixels(_picture, std::byte{12}); };
+
+      for (const TextureId texture :
+           {TextureId::Wren, TextureId::Ram, TextureId::Lurker, TextureId::Freighter, TextureId::Scout, TextureId::EscapePod})
+      {
+        const Image& image = textures.images[static_cast<std::size_t>(texture)];
+        Assert::AreEqual(SHIP_SLICE_COUNT, image.sliceCount);
+        const bool isFriendly = texture == TextureId::Wren || texture == TextureId::Freighter || texture == TextureId::EscapePod;
+        const std::byte identity = isFriendly ? GREEN_LAMP : RED_LAMP;
+        std::uint32_t visibleSmall = 0;
+        std::uint32_t largerFull = 0;
+        for (std::uint32_t facing = 0; facing < FACINGS; ++facing)
+        {
+          for (std::uint32_t row = 0; row < FLAMES; ++row)
+          {
+            const auto dark = PictureBytes(image, row * FACINGS + facing);
+            const auto lit = PictureBytes(image, (row + FLAMES) * FACINGS + facing);
+            Assert::IsTrue(MaterialPixels(dark, identity) > 0);
+            Assert::AreEqual(MaterialPixels(dark, identity), MaterialPixels(lit, identity));
+            Assert::IsFalse(std::ranges::equal(dark, lit));
+            for (std::size_t i = 0; i < dark.size(); i += 4)
+            {
+              Assert::IsTrue((dark[i] == std::byte{0}) == (lit[i] == std::byte{0}));
+            }
+          }
+          const auto idle = PictureBytes(image, facing);
+          const auto smallFlame = PictureBytes(image, FACINGS + facing);
+          const auto fullFlame = PictureBytes(image, 2U * FACINGS + facing);
+          Assert::AreEqual(std::size_t{0}, flamePixels(idle));
+          Assert::IsTrue(flamePixels(fullFlame) >= flamePixels(smallFlame));
+          visibleSmall += flamePixels(smallFlame) > 0 ? 1U : 0U;
+          largerFull += flamePixels(fullFlame) > flamePixels(smallFlame) ? 1U : 0U;
+        }
+        // The rear exhaust of some of the unused craft can be hidden behind its hull in a nose-on view.
+        if (texture == TextureId::Wren || texture == TextureId::Ram || texture == TextureId::Lurker)
+        {
+          Assert::AreEqual(FACINGS, visibleSmall);
+          Assert::AreEqual(FACINGS, largerFull);
+        }
+        else
+        {
+          Assert::IsTrue(visibleSmall >= 12U && largerFull >= 15U);
+        }
+      }
+
+      const Image& wren = textures.images[static_cast<std::size_t>(TextureId::Wren)];
+      const Image& fits = textures.images[static_cast<std::size_t>(TextureId::WrenFits)];
+      for (std::uint32_t facing = 0; facing < FACINGS; ++facing)
+      {
+        const auto dark = PictureBytes(wren, facing);
+        const auto lit = PictureBytes(wren, FLAMES * FACINGS + facing);
+        for (std::size_t kind = 0; kind < FIND_COUNT; ++kind)
+        {
+          const auto part = PictureBytes(fits, FitSlice(static_cast<FindKind>(kind), facing));
+          bool seesIdentity = false;
+          bool seesFlash = false;
+          for (std::size_t i = 0; i < part.size(); i += 4)
+          {
+            seesIdentity = seesIdentity || (part[i] == std::byte{0} && dark[i] == GREEN_LAMP);
+            seesFlash = seesFlash || (part[i] == std::byte{0} && dark[i] != lit[i]);
+          }
+          Assert::IsTrue(seesIdentity && seesFlash);
+        }
+      }
+    }
+
+    TEST_METHOD(TheFlightSpritesReflectThrustAndKeepTheirFittingsAndVisibility)
+    {
+      constexpr auto FACINGS = static_cast<std::uint32_t>(FACING_COUNT);
+      constexpr auto FLAMES = static_cast<std::uint32_t>(FLAME_COUNT);
+      BattleSnapshot state;
+      state.scenario = Scenario::FightOnly;
+      state.outcome = Outcome::Fighting;
+      state.ship.fitted.Add(FindKind::Scanner);
+      state.ship.flight.headingRadians = 0.0F;
+      state.friends.push_back({.position = {-30.0F, 30.0F}, .headingRadians = XM_PIDIV2, .fitted = {}});
+      state.contacts[0] = {.kind = RaiderKind::Ram, .state = ContactState::Seen, .position = {60.0F, -60.0F}, .isThrusting = true};
+      BattleView view(LoadTextures());
+      view.Follow(state, {320, 180}, 0.0F);
+      const auto ownSlice = [&]()
+      {
+        const auto frame = view.Build(state, {});
+        const auto ships = SpritesOf(frame, TextureId::Wren);
+        const auto own = std::ranges::find_if(ships, [](const Sprite& _sprite) { return !SameTint(_sprite.tint, FRIEND_COLOR); });
+        Assert::IsTrue(own != ships.end());
+        Assert::AreEqual(0U, own->slice % FACINGS);
+        const auto fits = SpritesOf(frame, TextureId::WrenFits);
+        Assert::AreEqual(std::size_t{1}, fits.size());
+        Assert::AreEqual(FitSlice(FindKind::Scanner, 0), fits.front().slice);
+        return own->slice;
+      };
+      state.elapsedSeconds = 0.1F;
+      Assert::AreEqual(FLAMES * FACINGS, ownSlice());
+      state.elapsedSeconds = 0.9F;
+      Assert::AreEqual(0U, ownSlice());
+      state.ship.flight.isThrusting = true;
+      state.elapsedSeconds = 0.06F;
+      Assert::AreEqual(1U, ownSlice() / FACINGS % FLAMES);
+      state.ship.burstSeconds = 0.1F;
+      Assert::AreEqual(2U, ownSlice() / FACINGS % FLAMES);
+
+      auto frame = view.Build(state, {});
+      const auto raiders = SpritesOf(frame, TextureId::Ram);
+      Assert::AreEqual(std::size_t{1}, raiders.size());
+      Assert::IsTrue(raiders.front().slice / FACINGS % FLAMES > 0);
+      auto ships = SpritesOf(frame, TextureId::Wren);
+      auto other = std::ranges::find_if(ships, [](const Sprite& _sprite) { return SameTint(_sprite.tint, FRIEND_COLOR); });
+      Assert::IsTrue(other != ships.end());
+      Assert::AreEqual(0U, other->slice / FACINGS % FLAMES);
+      state.friends[0].isThrusting = true;
+      state.contacts[0].state = ContactState::Trace;
+      frame = view.Build(state, {});
+      Assert::IsTrue(SpritesOf(frame, TextureId::Ram).empty());
+      ships = SpritesOf(frame, TextureId::Wren);
+      other = std::ranges::find_if(ships, [](const Sprite& _sprite) { return SameTint(_sprite.tint, FRIEND_COLOR); });
+      Assert::IsTrue(other != ships.end());
+      Assert::IsTrue(other->slice / FACINGS % FLAMES > 0);
+    }
+
+    TEST_METHOD(TheDishTurnsOnlyOnFullPowerAndStaysOnTheRoof)
+    {
+      BattleSnapshot state;
+      state.outcome = Outcome::Fighting;
+      state.ship.flight.position = DOCK_PLACE;
+      BattleView view(LoadTextures());
+      state.elapsedSeconds = 2.0F;
+      view.Follow(state, {320, 180}, 0.0F);
+      for (const Power power : {Power::Dark, Power::Emergency, Power::BreakerAboard, Power::Full})
+      {
+        state.story.power = power;
+        view.Follow(state, {320, 180}, 0.0F);
+        const auto frame = view.Build(state, {});
+        const auto outpost = SpritesOf(frame, TextureId::Outpost);
+        const auto radar = SpritesOf(frame, TextureId::RadarDish);
+        Assert::AreEqual(std::size_t{1}, outpost.size());
+        Assert::AreEqual(std::size_t{1}, radar.size());
+        Assert::AreEqual(56, radar[0].x + radar[0].width / 2 - (outpost[0].x + outpost[0].width / 2));
+        Assert::AreEqual(-40, radar[0].y + radar[0].height / 2 - (outpost[0].y + outpost[0].height / 2));
+        Assert::AreEqual(RadarDishSlice(state.elapsedSeconds, power == Power::Full), radar[0].slice);
+      }
+      const auto first = SpritesOf(view.Build(state, {}), TextureId::RadarDish);
+      state.elapsedSeconds += 1.0F;
+      const auto next = SpritesOf(view.Build(state, {}), TextureId::RadarDish);
+      Assert::AreNotEqual(first[0].slice, next[0].slice);
+      Assert::AreEqual(first[0].x, next[0].x);
+      Assert::AreEqual(first[0].y, next[0].y);
+      state.ship.sector = {1, 0};
+      Assert::IsTrue(SpritesOf(view.Build(state, {}), TextureId::RadarDish).empty());
+    }
+
+    TEST_METHOD(TheFarshieldSignalAndWreckEffectsAnimateAtTheirFixedPlaces)
+    {
+      BattleSnapshot state;
+      state.outcome = Outcome::Fighting;
+      state.ship.flight.position = WRECK_PLACE;
+      const GameTextures textures = LoadTextures();
+      BattleView view(textures);
+      view.Follow(state, {320, 180}, 0.0F);
+      const auto initial = view.Build(state, {});
+      const auto wreck = SpritesOf(initial, TextureId::Wreck);
+      const auto beacon = SpritesOf(initial, TextureId::Beacon);
+      Assert::AreEqual(std::size_t{1}, wreck.size());
+      Assert::AreEqual(std::size_t{1}, beacon.size());
+      Assert::AreEqual(2, beacon[0].x + beacon[0].width / 2 - (wreck[0].x + wreck[0].width / 2));
+      Assert::AreEqual(26, beacon[0].y + beacon[0].height / 2 - (wreck[0].y + wreck[0].height / 2));
+      Assert::AreEqual(static_cast<std::uint32_t>(BeaconFrame::ActivePulse), beacon[0].slice);
+      Assert::AreEqual(0U, wreck[0].slice);
+
+      state.elapsedSeconds = 0.35F;
+      const auto dark = SpritesOf(view.Build(state, {}), TextureId::Beacon);
+      Assert::AreEqual(static_cast<std::uint32_t>(BeaconFrame::ActiveDark), dark[0].slice);
+      state.elapsedSeconds = 0.5F;
+      Assert::AreEqual(static_cast<std::uint32_t>(BeaconFrame::ActivePulse), SpritesOf(view.Build(state, {}), TextureId::Beacon)[0].slice);
+      state.elapsedSeconds = 1.4F;
+      const auto rotated = SpritesOf(view.Build(state, {}), TextureId::Wreck);
+      Assert::IsTrue(rotated[0].slice > 0 && rotated[0].slice < WRECK_DEBRIS_FRAME_COUNT);
+      state.elapsedSeconds = 5.5F;
+      const auto frame = view.Build(state, {});
+      const auto spark = SpritesOf(frame, TextureId::Wreck);
+      const auto buoy = SpritesOf(frame, TextureId::Beacon);
+      Assert::IsTrue(spark[0].slice >= WRECK_DEBRIS_FRAME_COUNT);
+      Assert::AreEqual(wreck[0].x, spark[0].x);
+      Assert::AreEqual(wreck[0].y, spark[0].y);
+      Assert::AreEqual(beacon[0].x, buoy[0].x);
+      Assert::AreEqual(beacon[0].y, buoy[0].y);
+      state.ship.sector = {1, 0};
+      const auto outside = view.Build(state, {});
+      Assert::IsTrue(SpritesOf(outside, TextureId::Wreck).empty() && SpritesOf(outside, TextureId::Beacon).empty());
+    }
+
+    TEST_METHOD(TheWreckBeaconAndRadarArtHasItsAnimatedPictures)
+    {
+      const GameTextures textures = LoadTextures();
+      const auto& radar = textures.images[static_cast<std::size_t>(TextureId::RadarDish)];
+      Assert::AreEqual(RADAR_DISH_FRAME_COUNT, radar.sliceCount);
+      for (std::uint32_t i = 1; i < RADAR_DISH_FRAME_COUNT; ++i)
+      {
+        Assert::IsFalse(std::ranges::equal(PictureBytes(radar, 0), PictureBytes(radar, i)));
+      }
+      const auto& beacon = textures.images[static_cast<std::size_t>(TextureId::Beacon)];
+      const auto active = PictureBytes(beacon, static_cast<std::uint32_t>(BeaconFrame::Active));
+      for (const BeaconFrame phase : {BeaconFrame::ActiveDark, BeaconFrame::ActivePulse})
+      {
+        const auto picture = PictureBytes(beacon, static_cast<std::uint32_t>(phase));
+        Assert::IsFalse(std::ranges::equal(active, picture));
+        for (std::size_t i = 0; i < active.size(); i += 4)
+        {
+          Assert::IsTrue((active[i] == std::byte{0}) == (picture[i] == std::byte{0}));
+        }
+      }
+      for (const TextureId texture :
+           {TextureId::Wreck, TextureId::WrenWreck, TextureId::RamWreck, TextureId::LurkerWreck, TextureId::ScoutWreck})
+      {
+        const Image& image = textures.images[static_cast<std::size_t>(texture)];
+        const bool isFarshield = texture == TextureId::Wreck;
+        const std::uint32_t faces = isFarshield ? 1U : static_cast<std::uint32_t>(FACING_COUNT);
+        const std::uint32_t poses = isFarshield ? WRECK_DEBRIS_FRAME_COUNT : SHIP_WRECK_DEBRIS_FRAME_COUNT;
+        Assert::AreEqual(poses * WRECK_SPARK_COUNT * faces, image.sliceCount);
+        for (std::uint32_t facing = 0; facing < faces; ++facing)
+        {
+          for (std::uint32_t pose = 0; pose < poses; ++pose)
+          {
+            const auto off = PictureBytes(image, pose * faces + facing);
+            const auto on = PictureBytes(image, (pose + poses) * faces + facing);
+            Assert::IsFalse(std::ranges::equal(off, on));
+            if (pose > 0)
+            {
+              Assert::IsFalse(std::ranges::equal(PictureBytes(image, facing), off));
+            }
+          }
+        }
+      }
+    }
+
+    TEST_METHOD(TheArtInspectorKeepsTheChosenShipFacingAndBeaconState)
+    {
+      constexpr auto FACINGS = static_cast<std::uint32_t>(FACING_COUNT);
+      constexpr auto FLAMES = static_cast<std::uint32_t>(FLAME_COUNT);
+      for (const TextureId texture :
+           {TextureId::Wren, TextureId::Ram, TextureId::Lurker, TextureId::Freighter, TextureId::Scout, TextureId::EscapePod})
+      {
+        for (const float seconds : {0.0F, 0.06F, 1.4F, 2.9F})
+        {
+          const auto idle = PreviewAnimationSlice(texture, 5U, seconds);
+          const auto moving = PreviewAnimationSlice(texture, 2U * FACINGS + 5U, seconds);
+          Assert::AreEqual(5U, idle % FACINGS);
+          Assert::AreEqual(5U, moving % FACINGS);
+          Assert::AreEqual(0U, idle / FACINGS % FLAMES);
+          Assert::IsTrue(moving / FACINGS % FLAMES > 0);
+        }
+      }
+      for (const BeaconFrame frame : {BeaconFrame::Offline, BeaconFrame::Damaged})
+      {
+        const auto slice = static_cast<std::uint32_t>(frame);
+        Assert::AreEqual(slice, PreviewAnimationSlice(TextureId::Beacon, slice, 0.1F));
+        Assert::AreEqual(slice, PreviewAnimationSlice(TextureId::Beacon, slice, 0.5F));
+      }
+      Assert::AreEqual(static_cast<std::uint32_t>(BeaconFrame::ActiveDark),
+                       PreviewAnimationSlice(TextureId::Beacon, static_cast<std::uint32_t>(BeaconFrame::Active), 1.2F));
+      Assert::AreEqual(7U, PreviewAnimationSlice(TextureId::WrenWreck, 7U, 5.5F) % FACINGS);
+      Assert::AreEqual(static_cast<std::uint32_t>(OutpostFrame::EmergencyHangar),
+                       PreviewAnimationSlice(TextureId::Outpost, static_cast<std::uint32_t>(OutpostFrame::EmergencyHangar), 2.0F));
     }
 
     TEST_METHOD(RocksTurnIndependentlyAroundTheirFixedPlaces)
