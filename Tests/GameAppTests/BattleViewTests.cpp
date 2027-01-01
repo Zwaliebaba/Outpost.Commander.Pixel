@@ -1,6 +1,7 @@
 #include "pch.h"
 
 #include "BattleView.h"
+#include "FirstEvening.h"
 #include "FrameCapture.h"
 #include "GameTextures.h"
 #include "PartsTexts.h"
@@ -623,6 +624,30 @@ namespace GameAppTests
       state.ship.sector = {1, 0}; // The same local coordinates in a different sector have no rocks of this region.
       view.Follow(state, {320, 180}, 0.0F);
       Assert::IsTrue(SpritesOf(view.Build(state, {}), TextureId::Rock).empty());
+    }
+
+    TEST_METHOD(AMarkStandsAboveWhatTheFirstEveningNeeds)
+    {
+      BattleSnapshot state;
+      state.outcome = Outcome::Fighting;
+      state.story.power = Power::Emergency;
+      BattleView view(LoadTextures());
+      const auto marks = [&](const XMFLOAT2& _place)
+      {
+        state.ship.flight.position = _place;
+        view.Follow(state, {320, 180}, 0.0F);
+        return SpritesOf(view.Build(state, {}), TextureId::MvpUi);
+      };
+      Assert::IsTrue(marks(DOCK_PLACE).empty()); // Far away there is only the arrow.
+      for (const float away : {0.0F, 45.0F, 90.0F})
+      {
+        const std::vector<Sprite> there = marks({BREAKER_PLACE.x + away, BREAKER_PLACE.y + away}); // The breaker goes up, towards the box.
+        Assert::AreEqual(std::size_t{1}, there.size());
+        Assert::IsTrue(there.front().source.x == QUEST_ICON.x && there.front().source.y == QUEST_ICON.y);
+        Assert::IsTrue(there.front().y >= EVENING_BOX.Bottom());
+      }
+      state.story.power = Power::BreakerAboard;
+      Assert::IsTrue(marks(DOCK_PLACE).empty()); // Home needs no mark.
     }
 
     TEST_METHOD(TheOutpostBeaconPulsesOnlyOnFullPower)

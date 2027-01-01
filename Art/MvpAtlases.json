@@ -7,9 +7,9 @@
       "texture": "MvpUi.dds",
       "format": "plain RGBA",
       "width": 128,
-      "height": 128,
+      "height": 144,
       "columns": 8,
-      "rows": 8,
+      "rows": 9,
       "cellWidth": 16,
       "cellHeight": 16,
       "slices": 1,
@@ -459,6 +459,20 @@
           "name": "PanelButton",
           "x": 112,
           "y": 112,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "ProwPlate",
+          "x": 0,
+          "y": 128,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "name": "Afterburner",
+          "x": 16,
+          "y": 128,
           "width": 16,
           "height": 16
         }

@@ -165,6 +165,23 @@ def icon(name):
             p([(x - 1, y), (x + 1, y - 2), (x + 3, y - 1), (x + 3, y + 6), (x, y + 7)], RED_DARK, INK)
             l([(x, y), (x + 1, y - 1), (x + 2, y)], ORANGE)
             l([(x + 1, y + 1), (x + 1, y + 5)], RED)
+    elif name == "ProwPlate":
+        p([(3, 2), (9, 1), (12, 4), (13, 8), (12, 12), (9, 14), (3, 13), (6, 8)], STEEL, INK)
+        p([(4, 3), (8, 2), (11, 5), (11, 7), (7, 7)], PALE)
+        l([(5, 3), (8, 2), (11, 5)], WHITE)
+        p([(7, 9), (11, 9), (11, 11), (9, 13), (5, 12)], HULL_MID)
+        l([(8, 8), (12, 8)], AMBER)
+        pt(8, 5, HULL_DARK)
+        pt(8, 11, HULL_DARK)
+    elif name == "Afterburner":
+        p([(1, 9), (5, 7), (5, 11)], ORANGE)
+        l([(2, 9), (6, 9)], AMBER, 2)
+        p([(5, 5), (8, 4), (8, 14), (5, 13)], HULL_MID, INK)
+        l([(6, 6), (6, 12)], RED_LIGHT)
+        p([(8, 4), (12, 4), (14, 7), (14, 11), (12, 14), (8, 14)], STEEL, INK)
+        l([(9, 6), (12, 6), (13, 8)], PALE)
+        b(9, 8, 10, 12, RED)
+        l([(7, 14), (14, 14)], GREEN_LIGHT, 2)
     elif name == "Blueprint":
         p([(2, 1), (11, 1), (13, 3), (13, 14), (2, 14)], BLUE_DARK, CYAN)
         p([(10, 1), (13, 4), (10, 4)], BLUE_LIGHT)
@@ -453,6 +470,7 @@ ICON_ROWS = [
     ["SlotWorking", "SlotDamaged", "SlotOff", "SlotEmpty", "PanelCorner", "PanelEdge", "PanelFill", "PanelDivider"],
     ["Dialogue", "Loot", "Hangar", "Rescue", "Keyword", "OwnCargo", "Route", "ClearRoute"],
     ["Visible", "Unseen", "Threat1", "Threat2", "Threat3", "Threat4", "Threat5", "PanelButton"],
+    ["ProwPlate", "Afterburner"],
 ]
 
 
@@ -820,7 +838,7 @@ def effect(name, frame):
 
 
 def compose(cells, cell_w, cell_h, columns, rows):
-    if len(cells) != columns * rows:
+    if not columns * (rows - 1) < len(cells) <= columns * rows:  # Only the last row may have empty cells.
         raise ValueError("atlas grid and cells disagree")
     atlas = new((cell_w * columns, cell_h * rows))
     for i, image in enumerate(cells):
@@ -877,14 +895,14 @@ def main():
     crew_names = [person["name"] for person in PORTRAITS]
     effect_frame_names = [f"{family}{frame}" for family in EFFECT_NAMES for frame in range(8)]
 
-    ui = compose([icon(name) for name in icon_names], 16, 16, 8, 8)
+    ui = compose([icon(name) for name in icon_names], 16, 16, 8, 9)
     crew = compose([portrait(person) for person in PORTRAITS], 48, 48, 4, 2)
     effects = compose([effect(name, frame) for name in EFFECT_NAMES for frame in range(8)], 32, 32, 8, 6)
     ui.save(ART / "MvpUi.png")
     crew.save(ART / "CrewPortraits.png")
     effects.save(ART / "MvpEffects.png")
 
-    ui_data = grid_metadata("MvpUi", 8, 8, 16, 16, icon_names)
+    ui_data = grid_metadata("MvpUi", 8, 9, 16, 16, icon_names)
     ui_data["pageLabels"] = [
         "Equipment and materials", "World and mission objects", "Affiliation and interaction",
         "Combat and traits", "Scanner and chart states", "Slots and panels",
@@ -921,7 +939,7 @@ def main():
     }
     (ART / "MvpAtlases.json").write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
 
-    labeled_preview(ui, icon_names, 8, 8, 16, 16, 5, PREVIEW / "MvpUi.png")
+    labeled_preview(ui, icon_names, 8, 9, 16, 16, 5, PREVIEW / "MvpUi.png")
     labeled_preview(crew, crew_names, 4, 2, 48, 48, 4, PREVIEW / "CrewPortraits.png")
     labeled_preview(effects, effect_frame_names, 8, 6, 32, 32, 3, PREVIEW / "MvpEffects.png")
     print(f"Produced {len(icon_names)} UI tiles, {len(crew_names)} portraits and {len(effect_frame_names)} FX frames.")

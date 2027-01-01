@@ -418,9 +418,10 @@ namespace Game
     if (const std::optional<EveningGoal> goal = EveningGoalOf(_state);
         goal.has_value() && AddEdgeArrow(goal->place, goal->name, QUEST_COLOR) && !goal->isHome)
     {
-      constexpr std::int32_t BELOW = 18;
+      // The box says what it is. The mark only says which one.
+      constexpr std::int32_t ABOVE = 40;
       const XMINT2 place = OnScreen(goal->place);
-      AddText(Small(), goal->name, {place.x - TextWidth(Small(), goal->name) / 2, place.y + BELOW}, QUEST_COLOR);
+      AddPart(TextureId::MvpUi, 0, QUEST_ICON, {place.x - ICON_PIXELS / 2, std::max(place.y - ABOVE, EVENING_BOX.Bottom() + 2)});
     }
     constexpr float WORK_RADIUS_PIXELS = 26.0F;
     AddRing(OnScreen(_state.ship.flight.position), WORK_RADIUS_PIXELS, _state.workFraction, QUEST_COLOR);
@@ -1498,7 +1499,14 @@ namespace Game
     const std::int32_t height = 19 + barHeight + static_cast<std::int32_t>(text->lines.size()) * LINE_HEIGHT;
     AddBar({left - 1, top - 1}, WIDTH + 2, height + 2, tint);
     AddBar({left, top}, WIDTH, height, TEXT_SHADOW_COLOR);
-    AddText(Large(), text->title, {left + MARGIN, top + 5}, tint);
+    std::int32_t titleLeft = left + MARGIN;
+    if (text->isSeeingYou.has_value())
+    {
+      constexpr std::int32_t GAP = 4;
+      AddPart(TextureId::MvpUi, 0, *text->isSeeingYou ? SEEN_ICON : UNSEEN_ICON, {titleLeft, top + 1});
+      titleLeft += ICON_PIXELS + GAP;
+    }
+    AddText(Large(), text->title, {titleLeft, top + 5}, tint);
     constexpr float UNITS_PER_STEP = 10.0F; // Finer than this the number only flickers.
     const XMVECTOR apart = XMVectorSubtract(XMLoadFloat2(&*place), XMLoadFloat2(&_state.ship.flight.position));
     const std::string distance = std::format("{:.0f}", std::round(XMVectorGetX(XMVector2Length(apart)) / UNITS_PER_STEP) * UNITS_PER_STEP);
@@ -1515,7 +1523,7 @@ namespace Game
     {
       const TargetText::Line& line = text->lines[i];
       AddText(Small(), line.text, {left + MARGIN, y}, TONES[static_cast<std::size_t>(line.tone)]);
-      if (i == 1 && text->odds != Odds::Unknown)
+      if (i == text->oddsLine && text->odds != Odds::Unknown)
       {
         // As blocks as well, because a color alone does not reach everybody.
         constexpr std::int32_t PIP_COUNT = 5;

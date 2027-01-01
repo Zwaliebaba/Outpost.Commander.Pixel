@@ -47,7 +47,7 @@ namespace Game
     std::vector<Line> LinesOfList()
     {
       constexpr std::int32_t HEAD_HEIGHT = 15;
-      constexpr std::int32_t ROW_HEIGHT = 14;
+      constexpr std::int32_t ROW_HEIGHT = ICON_PIXELS + 2;
       constexpr std::int32_t ABOVE_TEXT = 4;
       std::vector<Line> lines;
       std::int32_t y = LIST.topLeft.y + INSET;
@@ -221,17 +221,26 @@ namespace Game
       const bool isOwned = IsOwned(_state, *line.kind);
       const bool isFitted = StateOf(_state, *line.kind) == FindState::Fitted;
       const Tint quiet = isOwned ? TEXT_COLOR : MISSING_COLOR;
-      const std::string_view where = TextOf(isFitted ? TextId::HangarOnShip : TextId::HangarInStorage);
       AddRow(_canvas, _canvas.Small(),
              {.area = line.area,
               .text = isOwned ? TextOf(*line.kind).name : TextOf(TextId::HangarNotFound),
               .tint = isFitted ? HULL_COLOR : quiet,
-              .note = isOwned ? where : std::string_view{},
-              .noteTint = isFitted ? HULL_COLOR : QUIET_TEXT_COLOR,
+              .note = isOwned && !isFitted ? TextOf(TextId::HangarInStorage) : std::string_view{},
+              .noteTint = QUIET_TEXT_COLOR,
               .isChosen = m_selected == line.kind,
-              .textInset = 14,
+              .textInset = 24,
               .noteInset = 6},
              FINDS);
+      const XMINT2& corner = line.area.topLeft;
+      if (isOwned)
+      {
+        constexpr std::int32_t ICON_INSET = 4;
+        _canvas.AddPart(TextureId::MvpUi, 0, FIND_ICONS[static_cast<std::size_t>(*line.kind)], {corner.x + ICON_INSET, corner.y});
+      }
+      if (isFitted)
+      {
+        _canvas.AddPart(TextureId::MvpUi, 0, FITTED_ICON, {line.area.Right() - ICON_PIXELS - 4, corner.y});
+      }
     }
     _canvas.AddText(_canvas.Small(), TextOf(TextId::HangarSafe), {LIST.topLeft.x + INSET, LIST.Bottom() - 16}, QUIET_TEXT_COLOR);
   }
