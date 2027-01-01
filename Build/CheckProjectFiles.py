@@ -25,8 +25,11 @@ MAY_DIFFER = {
 REQUIRED = {
     "PlatformToolset": "v145", "CharacterSet": "Unicode", "LanguageStandard": "stdcpplatest", "ConformanceMode": "true",
     "WarningLevel": "Level4", "TreatWarningAsError": "true", "FloatingPointModel": "Precise",
-    "EnableEnhancedInstructionSet": "AdvancedVectorExtensions2",
 }
+# The platforms, and the one setting that differs between them (AGENTS.md R16).
+INSTRUCTION_SETS = {"x64": "AdvancedVectorExtensions2", "ARM64": "CPUExtensionRequirementsARMv80"}
+CONFIGURATIONS = {f"{configuration}|{platform}" for configuration in ("Debug", "Release") for platform in INSTRUCTION_SETS}
+CONDITION = re.compile(r"'(\$\([^']*)'\s*==\s*'([^']*)'")
 # Who may build on whom (ADR-004). The client side and the server side meet only in the executable, so that the two can become
 # separate programs later. The tests of a library may use that library and what it may build on.
 LIBRARIES = {
@@ -64,15 +67,25 @@ def registered(path: Path) -> dict[str, str]:
     return files
 
 
-def settings(path: Path, configuration: str) -> dict[str, str]:
+def applies(node: ET.Element, configuration: str, platform: str) -> bool:
+    """Whether the Condition of this node holds. One that is not about configuration or platform does not count."""
+    condition = node.attrib.get("Condition", "")
+    if not condition:
+        return True
+    match = CONDITION.fullmatch(condition)
+    return match is not None and match.group(1).replace("$(Configuration)", configuration).replace("$(Platform)", platform) == match.group(2)
+
+
+def settings(path: Path, configuration: str, platform: str = "x64") -> dict[str, str]:
     """The settings of one configuration, flattened to 'Group/Name'."""
     found = {}
     for group in ET.parse(path).getroot():
-        condition = group.attrib.get("Condition", "")
-        if local(group) not in ("PropertyGroup", "ItemDefinitionGroup") or (condition and f"'{configuration}|x64'" not in condition):
+        if local(group) not in ("PropertyGroup", "ItemDefinitionGroup") or not applies(group, configuration, platform):
             continue
         for node in group:
             for leaf in list(node) or [node]:
+                if not applies(leaf, configuration, platform):
+                    continue
                 name = local(leaf) if leaf is node else f"{local(node)}/{local(leaf)}"
                 found[name] = (leaf.text or "").strip()
     return found
@@ -151,19 +164,28 @@ def check_edges(project: Path) -> None:
 
 
 def check_settings(project: Path) -> None:
-    debug, release = settings(project, "Debug"), settings(project, "Release")
-    for name in sorted(debug.keys() | release.keys()):
-        if name.rpartition("/")[2] in MAY_DIFFER:
-            continue
-        values = [re.sub(r"\b(?:_DEBUG|NDEBUG);", "", s.get(name, "(absent)")) for s in (debug, release)]
-        if values[0] != values[1]:
-            problems.append(f"{project.name}: {name} is '{values[0]}' in Debug and '{values[1]}' in Release.")
-    for name, wanted in REQUIRED.items():
-        actual = [value for key, value in debug.items() if key.rpartition("/")[2] == name and not key.startswith("FXCompile")]
-        if not actual or any(value != wanted for value in actual):
-            problems.append(f"{project.name}: {name} must be {wanted}, found {actual or 'nothing'}.")
-    if "Win32" in project.read_text(encoding="utf-8").replace("Win32Proj", ""):
-        problems.append(f"{project.name}: x64 is the only platform.")
+    found = {node.attrib["Include"] for node in ET.parse(project).iter(MSBUILD + "ProjectConfiguration")}
+    if found != CONFIGURATIONS:
+        problems.append(f"{project.name}: the configurations must be {sorted(CONFIGURATIONS)}, found {sorted(found)}.")
+    for platform, instruction_set in INSTRUCTION_SETS.items():
+        debug, release = settings(project, "Debug", platform), settings(project, "Release", platform)
+        for name in sorted(debug.keys() | release.keys()):
+            if name.rpartition("/")[2] in MAY_DIFFER:
+                continue
+            values = [re.sub(r"\b(?:_DEBUG|NDEBUG);", "", s.get(name, "(absent)")) for s in (debug, release)]
+            if values[0] != values[1]:
+                problems.append(f"{project.name}: on {platform}, {name} is '{values[0]}' in Debug and '{values[1]}' in Release.")
+        for name, wanted in {**REQUIRED, "EnableEnhancedInstructionSet": instruction_set}.items():
+            actual = [value for key, value in debug.items() if key.rpartition("/")[2] == name and not key.startswith("FXCompile")]
+            if not actual or any(value != wanted for value in actual):
+                problems.append(f"{project.name}: on {platform}, {name} must be {wanted}, found {actual or 'nothing'}.")
+    # CI builds only x64, so this comparison is what keeps ARM64 from falling behind.
+    for configuration in ("Debug", "Release"):
+        x64, arm64 = settings(project, configuration, "x64"), settings(project, configuration, "ARM64")
+        for name in sorted(x64.keys() | arm64.keys()):
+            values = [s.get(name, "(absent)") for s in (x64, arm64)]
+            if values[0] != values[1] and name != "ClCompile/EnableEnhancedInstructionSet":
+                problems.append(f"{project.name}: {name} is '{values[0]}' in {configuration}|x64 and '{values[1]}' in {configuration}|ARM64.")
 
 
 def check_names(path: Path) -> None:
@@ -184,6 +206,9 @@ def main() -> int:
         print("Expected one solution and at least one project.")
         return 1
     solution = {p.attrib["Path"].replace("\\", "/"): p.attrib.get("Id", "") for p in ET.parse(solutions[0]).iter("Project")}
+    platforms = {node.attrib["Name"] for node in ET.parse(solutions[0]).iter("Platform") if "Name" in node.attrib}
+    if platforms != INSTRUCTION_SETS.keys():
+        problems.append(f"{solutions[0].name}: the platforms must be {sorted(INSTRUCTION_SETS)}, found {sorted(platforms)}.")
     for name in sorted(solution.keys() ^ {p.relative_to(ROOT).as_posix() for p in projects}):
         problems.append(f"{solutions[0].name}: {name} is not both on disk and in the solution.")
 
