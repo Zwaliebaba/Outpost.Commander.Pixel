@@ -1,6 +1,6 @@
 # Servers for thousands of players
 
-Status: 1 January 2027. **Decided:** the universe is divided into int64 sectors, and that is built ([ADR-020](ADR/ADR-020-sectors.md)). **Decided:** the servers are a design for now, and a place has no copies: everybody who is there is in one crowd. **Everything else below is proposed, and nothing of it is built.** What many players do to the game itself is in [09-Shared-Universe.md](09-Shared-Universe.md#when-there-are-thousands).
+Status: 1 January 2027. **Decided:** the universe is divided into int64 sectors, and that is built ([ADR-020](ADR/ADR-020-sectors.md)). **Decided:** the servers are a design for now, and a place has no copies: everybody who is there is in one crowd. **Everything else below is proposed, and nothing of it is built.** What many players do to the game itself is in [09-Shared-Universe.md](09-Shared-Universe.md#when-there-are-thousands). How the game first becomes two programs is in [24-Client-and-Server.md](24-Client-and-Server.md).
 
 ## In short
 
@@ -88,7 +88,7 @@ The server needs Windows, because msQUIC uses Windows' own encryption (decided),
 
 ## In which order
 
-Each step is useful without the next one.
+Each step is useful without the next one. **Steps 1 and 2 are worked out as five smaller ones in [24](24-Client-and-Server.md#in-which-order).**
 
 | Step | What | Done when |
 |---|---|---|
