@@ -25,3 +25,5 @@
 
 // Before <winrt/base.h>, wherever that is included: without it winrt::com_ptr does not know the interfaces of classic COM.
 #include <unknwn.h>
+
+#include "Debug.h"

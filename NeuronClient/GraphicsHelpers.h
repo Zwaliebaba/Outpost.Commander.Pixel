@@ -1,6 +1,6 @@
 #pragma once
 
-#include "framework.h"
+#include "NeuronCore.h"
 
 #include <d3d12.h>
 
