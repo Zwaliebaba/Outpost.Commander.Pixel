@@ -520,7 +520,7 @@
     "burst": "Space: burst out of the way of what is marked red, with A or D to that side",
     "take": "Hold F: take what is in reach, or go inside at home   G: drop the last find",
     "learned": "K: what your crew has learned. They get better by doing it",
-    "rounds": "F1: new round   F4 twice: everything from the start   F2: be the server   F3: join   F5 F6: delay   F7: loss",
+    "rounds": "F1: play alone   F4 twice: everything from the start   F2: be the server   F3: join   F5 F6: delay   F7: loss",
     "start": "H: these keys   F9: fight log   F11: window   Esc twice: quit   W to start",
     "close": "H: these keys   F9: fight log   F11: window   Esc twice: quit   H: close"
   },

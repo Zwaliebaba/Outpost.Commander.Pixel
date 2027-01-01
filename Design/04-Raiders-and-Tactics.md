@@ -86,7 +86,7 @@ At most two Raiders attack at the same time, and two attacks never begin within 
 
 **The camp.** A Ram and a Lurker go round their posts side by side, on the way from home to the wreck. They are close enough to hear each other for about 6 seconds, and then apart for about 13. So whoever watches first finds a moment, and nobody waits long for it. The third Raider is alone. With F10 they always stand like that.
 
-**Not in the start.** In the story the camp stands from the beginning of a round, when everybody present has finished the first evening and has brought a find home. Before that Raiders still come one at a time, as in [22-Simple-Start.md](22-Simple-Start.md). In a round with a camp only the first find that is taken calls a Raider, the strongest of the three.
+**Not in the start.** In the story the camp stands there whenever [new Raiders have come](11-Station.md), when everybody present has finished the first evening and has brought a find home. Before that Raiders still come one at a time, as in [22-Simple-Start.md](22-Simple-Start.md). In a round with a camp only the first find that is taken calls a Raider, the strongest of the three.
 
 **Waiting and drawing one away is worth about two levels** to the simulated newcomer, with the same hands and the same keys. 200 rounds at level 1 for each row; the levels above you are those of the Ram, the Lurker beside it, and the one alone:
 
