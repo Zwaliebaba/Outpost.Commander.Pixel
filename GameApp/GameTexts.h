@@ -458,17 +458,18 @@ namespace Game
     NoteLeave,
     NoteLog,
     NoteNoLog,
-    NoteServer,
+    NoteInside,
     NoteOtherServer,
     NoteConnecting,
     NoteNoConnection,
     NoteFull,
     NoteOtherVersion,
+    NoteWrongServer,
     NoteAnswer,
     NoteAdded,
     NoteAddedNoPrediction
   };
-  inline constexpr std::size_t TEXT_COUNT = 410;
+  inline constexpr std::size_t TEXT_COUNT = 411;
 
   /// What is said one after the other. The file says who speaks, and how many lines there are.
   enum class SceneId : std::uint8_t

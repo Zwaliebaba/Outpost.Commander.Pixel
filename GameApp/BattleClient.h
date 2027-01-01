@@ -18,6 +18,12 @@ namespace Game
   public:
     /// For a commander who has come this far, owns this and knows this. The server hears that before anything else.
     explicit BattleClient(const Progress& _progress = {}, const Belongings& _belongings = {}, const Story& _story = {});
+    /// Who it is for the server, before the first step. Starting over makes them a new commander there as well.
+    void Introduce(const Neuron::Digest& _key, bool _startsOver) noexcept
+    {
+      m_key = _key;
+      m_startsOver = _startsOver;
+    }
 
     /// Notes what the commander does in this tick and sends it. Before the first snapshot arrived it only says hello.
     void Step(const BattleCommand& _command, Neuron::Link& _link);
@@ -47,10 +53,7 @@ namespace Game
       {
         return m_belongings;
       }
-      Belongings owned = BelongingsIn(m_latest.finds);
-      owned.parts = m_latest.storedParts;
-      owned.parts.Add(m_latest.locker); // Whoever stops playing far from home keeps what is on board.
-      return owned;
+      return OwnedIn(m_latest);
     }
     /// What the commander knows by now. The same holds here.
     [[nodiscard]] const Story& Known() const noexcept
@@ -78,6 +81,8 @@ namespace Game
     Progress m_progress; // As the commander came.
     Belongings m_belongings;
     Story m_story;
+    Neuron::Digest m_key{};
+    bool m_startsOver = false;
     bool m_hasSaidHello = false;
     Answer m_answer = Answer::None;
     std::vector<RecordPacket> m_records;     // From the one of the latest picture on, in order.

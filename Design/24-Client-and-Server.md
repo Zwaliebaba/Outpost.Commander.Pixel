@@ -5,11 +5,11 @@ Status: 1 January 2027. Stefan asked how client and server are going to be manag
 ## In short
 
 - **The rules are on the right side already.** The server decides the flying, the fight, the Raiders, the story and the finds. The client sends keys and draws.
-- **The memory is on the wrong side.** How far a commander has come is in two files on the player's own computer, and the server believes what the client says about it.
-- **The server was only a part of the game.** Since 1 January 2027 there is also a program of its own. Without it, the server runs inside your own copy, and with friends it runs inside the copy of whoever pressed F2.
-- **Everything between two computers goes over QUIC.** Keys and pictures are datagrams, which may get lost. Who you are, what you own and what you do in the station go over a reliable stream beside them, since 1 January 2027. Alone nothing goes over a network: the same messages are handed over inside the program.
+- **The memory has moved to the server.** Since 1 January 2027 it keeps one file for each commander and believes the client only once ([ADR-032](ADR/ADR-032-server-memory.md)).
+- **The server was only a part of the game.** Since 1 January 2027 it is a program of its own, which the game starts and stops by itself ([ADR-031](ADR/ADR-031-own-server.md)).
+- **Everything between two computers goes over QUIC.** Keys and pictures are datagrams, which may get lost. Who you are, what you own and what you do in the station go over a reliable stream beside them, since 1 January 2027. Alone it is the same, with the server on your own computer.
 
-So the work is not to move the rules. It is to give the server a program, a memory, and a way to know who is talking.
+So the work was not to move the rules. It was to give the server a program, a memory, and a way to know who is talking. What is left are accounts.
 
 **Decided by Stefan on 1 January 2027:** the program and the reliable stream are built first, before the next part of the story goes in. And your commander always lives on a server, also when you play alone.
 
@@ -17,12 +17,12 @@ So the work is not to move the rules. It is to give the server a program, a memo
 
 ```mermaid
 flowchart LR
-  subgraph one["OutpostCommander.exe, of whoever is the server"]
-    C1["Client: keys, picture, sound"] <-->|"messages in memory"| S["Server: rules, 120 ticks a second"]
-    C1 --- F1[("commander.json, story.json")]
+  subgraph one["The computer of whoever has the server"]
+    C1["OutpostCommander.exe: keys, picture, sound"] <-->|"QUIC, starts and stops it"| S["OutpostServer.exe: rules, 120 ticks a second"]
+    S --- F1[("One file for each commander")]
   end
   subgraph two["OutpostCommander.exe, of a friend"]
-    C2["Client"] --- F2[("commander.json, story.json")]
+    C2["Client"] --- F2[("servers.json: a secret for each server")]
   end
   C2 <-->|"QUIC, UDP 27437"| S
 ```
@@ -37,10 +37,10 @@ flowchart LR
 | Story steps | Server (`StoryRun`). The client asks for things such as *look*, *give* and *go on* | The same |
 | Finds, small parts, what is fitted | Server (`SalvageRun`, `PartsRun`) | The same |
 | Experience, levels, skills | Server | The same |
-| **How far you were when you join** | **The client tells it, from its files.** The server only checks that it is possible | **Server, from its own storage** |
-| **Saving** | **The client, from what the server showed it last** | **Server** |
-| **Who you are** | **Nobody.** There are no names and no keys | **Server** |
-| When the region ticks | The picture loop of whoever is the server. A hitch on that screen slows the fight for everybody | A program with nothing else to do |
+| How far you were when you join | Server, from its own storage. Only for whom it does not know yet, it takes what the client says | The server alone, before strangers play |
+| Saving | Server. The client keeps a copy, for when its own server does not start | The same |
+| Who you are | Server, from a secret that each installation of the game has | Accounts |
+| When the region ticks | A program with nothing else to do | The same |
 | What is selected, panels, camera | Client | The same |
 | Sound | Client. It compares two pictures and hears the difference | The same |
 | Texts, and which line is shown | Client, from what the server says about the story | The same |
@@ -50,13 +50,13 @@ flowchart LR
 
 | | Alone | On the server of a friend |
 |---|---|---|
-| **Change `commander.json` or `story.json`** in a text editor | Works, up to the highest level with every find. It harms nobody | **Works just as well.** This is the large hole |
-| **Save a ship that is about to be lost.** Press F1 or close the game before the last hit, and the fitted finds are still yours | Works | Works, and the ship is gone for the others at once |
-| **Go back** to an older copy of the files | Works | Works |
+| **Change `commander.json` or `story.json`** in a text editor | Works once, before your server knows you. The files of your own server can be changed as well. It harms nobody | Works once, before that server knows you |
+| **Save a ship that is about to be lost,** by leaving before the last hit | Works, because your server stops with your game | Does not work. The ship stays for ten seconds |
+| **Go back** to an older copy of the files | Works, with those of the server | Does not work |
 | Fly faster, hit harder, load faster | Does not work | Does not work. One command is played for each tick, however many arrive |
 | See Raiders behind rocks | | Hardly. The server does not send them, except their shots within 460 units and the marks of their attacks. Every friend is always sent |
 | A program that plays for you | | Works, and no server can rule it out |
-| Pose as the server, or sit in between | | **Works.** The client accepts any certificate |
+| Pose as the server, or sit in between | | Only the very first time that you go there |
 | Take all four places and do nothing | | Works. Nobody has to say who they are to get one |
 
 ### What goes over the network
@@ -64,7 +64,7 @@ flowchart LR
 | | Message | How often | How large |
 |---|---|---|---|
 | To the server | Keys: every command that is not confirmed yet, at most 64 | 60 times a second | 7 bytes, and 12 for each command |
-| | *Stream:* hello, with level, skills, finds, parts and story | Once | 53 bytes |
+| | *Stream:* hello, with your secret, level, skills, finds, parts and story | Once | 86 bytes |
 | | *Stream:* a deed in the station | When it is done | 10 bytes |
 | To the client | One picture | 40 times a second | 341 bytes alone in an empty place. 538 with three friends, parts afloat and three attacks, before any shot. At most 1,100 |
 | | *Stream:* the answer to the hello | Once | 12 bytes |
@@ -82,7 +82,7 @@ Measured on 1 January 2027, without what QUIC and UDP add. How the stream works 
 flowchart LR
   subgraph game["OutpostCommander.exe"]
     C["Client"]
-    L["The same server code, until step 4"]
+    L["The same server code, only if the other does not start"]
     C <-->|"messages in memory"| L
   end
   subgraph server["OutpostServer.exe"]
@@ -120,9 +120,9 @@ flowchart LR
 
 **Decided: everybody always plays on a server, also alone.** There is one commander and one truth, and nobody plays when the server is down. Claude had advised against it: the game would still exist when the servers no longer do.
 
-**It starts with step 4,** because a server that forgets everybody is no place to live. Until then the game keeps the server inside, with the same code, and your files stay on your computer. After that the server inside goes, and the two files with it.
+**Built.** The game starts its own server and plays on it ([ADR-031](ADR/ADR-031-own-server.md)), and that server remembers you ([ADR-032](ADR/ADR-032-server-memory.md)). The server inside the game is only for when the other does not start.
 
-**Not decided yet:** whether the commander from your files may move to the server once. Everything in those files can be changed by hand, so the safe answer is that everybody begins again at level 1. The game has to say so before, and not after ten hours.
+**The commander from your files moves to the server once** (Claude, not confirmed). A server takes what the game brings when it does not know you yet. Those files can be changed by hand, so before strangers play everybody has to begin at level 1, and the game has to say so before.
 
 ## In which order
 
@@ -130,21 +130,18 @@ Each step is useful without the next one, and the game keeps working after each.
 
 | Step | What | What it buys | Done when |
 |---|---|---|---|
-| **1. A program of its own** (built) | `OutpostServer.exe`. It runs on your own computer. F2 stays for now | The fight no longer depends on somebody's screen, and we measure what a real server costs | Simulated players fly over the real network, and 99 of 100 ticks are on time ([measured](ADR/ADR-028-server-program.md#measured)) |
+| **1. A program of its own** (built) | `OutpostServer.exe`. It runs on your own computer, and the game starts and stops it | The fight no longer depends on somebody's screen, and we measure what a real server costs | Simulated players fly over the real network, and 99 of 100 ticks are on time ([measured](ADR/ADR-028-server-program.md#measured)) |
 | **2. The stream** (built) | The right half of the table above | New parts of the story no longer make every picture larger, a wrong version says so, and nothing that matters gets lost | The story is played from start to end with 10 of 100 messages lost, and nothing is missing or doubled |
-| **3. A server you can trust** | The client checks the certificate | Nobody can pose as the server. **Without this step a key or a password may not be sent** | A test server with a wrong certificate is refused |
-| **4. A server that remembers** | Storage, and a secret key for each installation of the game | The large hole is closed, with no sign-in and no personal data | The server is switched off in the middle of a fight, and nobody loses more than a minute |
+| **3. A server you can trust** (built) | The client checks the certificate | Nobody can pose as the server. **Without this step a key or a password may not be sent** | A test server with a wrong certificate is refused |
+| **4. A server that remembers** (built) | Storage, and a secret key for each installation of the game | The large hole is closed, with no sign-in and no personal data | The server is switched off in the middle of a fight, and nobody loses more than a minute |
 | **5. Accounts** | Signing in with a Microsoft account, and names | Your commander on a second computer, and somebody to ban | Before strangers play |
 | **Then** | Two regions, the crowd, the frontier | | [19](19-Servers.md#in-which-order), from step 3 |
 
-**Steps 1 and 2 come before the part of the story that is finished now** (decided). Each part adds fields to the introduction, the picture and the two files. What is added before step 2 has to move later. **The first server runs on Stefan's own PC** (decided). It is free and quick to test, and others can only play while that PC is on and can be reached. **Steps 3 and 4 wait until somebody outside your home plays,** because from then on a server has to run somewhere and costs money every month. Until step 3 is there, a server stays on your own network.
+**Steps 1 and 2 come before the part of the story that is finished now** (decided). Each part adds fields to the introduction, the picture and the two files. What is added before step 2 has to move later. **The first server runs on Stefan's own PC** (decided). It is free and quick to test, and others can only play while that PC is on and can be reached. **Steps 3 and 4 were built right after,** because a commander can only live on a server that remembers them (decided).
 
-### What steps 3 and 4 take
+### How steps 3 and 4 were built
 
-- **The certificate.** Now the client sets [a flag that Microsoft calls dangerous](https://github.com/microsoft/msquic/blob/main/docs/api/QUIC_CREDENTIAL_CONFIG.md). Without it Windows checks the certificate by itself, and needs a real one for the name of the server. So we need a name on the internet, and something that renews the certificate. The field where you type an address takes only digits and dots, and has to take names. For a server at home the client can remember a fingerprint instead.
-- **The key.** On first contact the server makes a long random secret, and the client keeps it, protected by Windows. The server stores only a hash of it. Whoever loses the computer loses the commander, until step 5 connects a key to an account.
-- **One record for each commander.** Now level and story are in two files that are written one after the other. On the server they are one record, written as a whole. When and what is in [19](19-Servers.md#what-is-written-down-and-when). A file database would do at first, but only Microsoft packages are allowed, so it is SQL Server Express or plain files. Not chosen yet.
-- **Who leaves in a fight.** The ship stays for about ten seconds and can be lost. Otherwise pulling the plug is the best defense. Whoever really loses the connection pays for it too, and that is the price.
+How they work is in [ADR-032](ADR/ADR-032-server-memory.md). Two things are different from the first plan. The client remembers the key of a server, and there is no certificate from an authority, because a server at home has no name on the internet. That comes when a server runs somewhere else. And the secret is made by the client.
 
 ### The next part of the story
 
@@ -164,7 +161,6 @@ Each step is useful without the next one, and the game keeps working after each.
 - **Nothing of it makes the game more fun,** and steps 1 and 2 change nothing that you can see. Two builds without a playtest is a lot for a hobby.
 - **The delay was judged by one person, once.** Stefan tried a fight with 100 milliseconds added, and it still feels good. Above that nobody knows, and a player on another continent has more.
 - **When the server is down, nobody plays,** not even alone. That is the price of the second decision.
-- **Until step 4 there are two ways to play.** They share all rules and messages, but a mistake in the real network does not show up when you play alone.
 - **Four commanders is the limit of the one region,** and a fifth is turned away. The crowd of the decision needs the work in [19](19-Servers.md#what-a-crowd-costs).
 - **A key on a computer can be stolen like a password,** by any program that runs as you. For a game without money that is acceptable. With trading it is not, so step 5 comes before trading.
 - **Who runs the server** when it is no longer Stefan's own computer, updates Windows on it, and restores a backup, is not answered. It is a job that does not end.

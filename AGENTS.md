@@ -150,7 +150,7 @@ Both checkers exist and run in CI (§6). A new project adds its name to `HeaderF
 
 ## 2. Repository shape
 
-The game is becoming a client and a server. The server is a program of its own ([ADR-028](Design/ADR/ADR-028-server-program.md)), and for now the game still has one inside as well; the libraries keep the two sides apart ([ADR-004](Design/ADR/ADR-004-client-server-libraries.md)). The solution is `OutpostCommander.slnx`:
+The game is becoming a client and a server. The server is a program of its own ([ADR-028](Design/ADR/ADR-028-server-program.md)), and the game starts it for itself ([ADR-031](Design/ADR/ADR-031-own-server.md)). For when that fails it still has one inside as well; the libraries keep the two sides apart ([ADR-004](Design/ADR/ADR-004-client-server-libraries.md)). The solution is `OutpostCommander.slnx`:
 
 | Library | Kind | Used by | Builds on |
 |---|---|---|---|

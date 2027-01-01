@@ -338,19 +338,19 @@
     <ClInclude Include="LogFile.h">
       <Filter>App</Filter>
     </ClInclude>
+    <ClInclude Include="ServerProcess.h">
+      <Filter>App</Filter>
+    </ClInclude>
     <ClInclude Include="Session.h">
       <Filter>App</Filter>
     </ClInclude>
     <ClCompile Include="LogFile.cpp">
       <Filter>App</Filter>
     </ClCompile>
-    <ClCompile Include="Session.cpp">
+    <ClCompile Include="ServerProcess.cpp">
       <Filter>App</Filter>
     </ClCompile>
-    <ClInclude Include="UserFolders.h">
-      <Filter>App</Filter>
-    </ClInclude>
-    <ClCompile Include="UserFolders.cpp">
+    <ClCompile Include="Session.cpp">
       <Filter>App</Filter>
     </ClCompile>
     <ClInclude Include="CommanderFile.h">
@@ -362,6 +362,9 @@
     <ClInclude Include="MapFile.h">
       <Filter>App</Filter>
     </ClInclude>
+    <ClInclude Include="KeyFile.h">
+      <Filter>App</Filter>
+    </ClInclude>
     <ClCompile Include="CommanderFile.cpp">
       <Filter>App</Filter>
     </ClCompile>
@@ -369,6 +372,9 @@
       <Filter>App</Filter>
     </ClCompile>
     <ClCompile Include="MapFile.cpp">
+      <Filter>App</Filter>
+    </ClCompile>
+    <ClCompile Include="KeyFile.cpp">
       <Filter>App</Filter>
     </ClCompile>
   </ItemGroup>

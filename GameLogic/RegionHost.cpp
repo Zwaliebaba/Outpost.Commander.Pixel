@@ -5,20 +5,18 @@
 namespace Game
 {
 
-  RegionHost::RegionHost(std::size_t _regionCount, Scenario _scenario)
+  RegionHost::RegionHost(std::size_t _regionCount, Scenario _scenario, CommanderArchive* _archive)
   {
     for (std::size_t i = 0; i < _regionCount; ++i)
     {
-      m_regions.push_back(std::make_unique<BattleServer>(_scenario, Sector{.x = static_cast<std::int64_t>(i), .y = 0}));
+      m_regions.push_back(std::make_unique<BattleServer>(_scenario, Sector{.x = static_cast<std::int64_t>(i), .y = 0}, _archive));
     }
   }
 
-  bool RegionHost::Add(std::unique_ptr<Neuron::Link> _link)
+  void RegionHost::Add(std::unique_ptr<Neuron::Link> _link)
   {
     const auto region = std::ranges::find_if(m_regions, [](const auto& _region) { return _region->HasRoom(); });
-    const bool hasRoom = region != m_regions.end();
-    (hasRoom ? *region : m_regions.back())->Add(std::move(_link));
-    return hasRoom;
+    (region != m_regions.end() ? *region : m_regions.back())->Add(std::move(_link));
   }
 
   void RegionHost::Step()
@@ -27,6 +25,24 @@ namespace Game
     {
       region->Step();
     }
+  }
+
+  void RegionHost::KeepAll()
+  {
+    for (const auto& region : m_regions)
+    {
+      region->KeepAll();
+    }
+  }
+
+  std::size_t RegionHost::RefusedCount() const noexcept
+  {
+    std::size_t count = 0;
+    for (const auto& region : m_regions)
+    {
+      count += region->RefusedCount();
+    }
+    return count;
   }
 
   std::size_t RegionHost::CommanderCount() const noexcept

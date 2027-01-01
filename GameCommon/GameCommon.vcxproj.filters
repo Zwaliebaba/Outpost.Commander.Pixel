@@ -68,6 +68,9 @@
     <ClInclude Include="BattleWire.h">
       <Filter>Messages</Filter>
     </ClInclude>
+    <ClInclude Include="ServerProgram.h">
+      <Filter>Messages</Filter>
+    </ClInclude>
     <ClCompile Include="BattleWire.cpp">
       <Filter>Messages</Filter>
     </ClCompile>
@@ -103,11 +106,23 @@
     <ClInclude Include="Story.h">
       <Filter>Flight</Filter>
     </ClInclude>
+    <ClInclude Include="ProgressText.h">
+      <Filter>Messages</Filter>
+    </ClInclude>
+    <ClInclude Include="StoryRecord.h">
+      <Filter>Messages</Filter>
+    </ClInclude>
     <ClCompile Include="Progress.cpp">
       <Filter>Flight</Filter>
     </ClCompile>
     <ClCompile Include="Story.cpp">
       <Filter>Flight</Filter>
+    </ClCompile>
+    <ClCompile Include="ProgressText.cpp">
+      <Filter>Messages</Filter>
+    </ClCompile>
+    <ClCompile Include="StoryRecord.cpp">
+      <Filter>Messages</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

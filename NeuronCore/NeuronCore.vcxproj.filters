@@ -75,6 +75,15 @@
     <ClInclude Include="Json.h">
       <Filter>Files</Filter>
     </ClInclude>
+    <ClInclude Include="UserFolders.h">
+      <Filter>Files</Filter>
+    </ClInclude>
+    <ClInclude Include="SafeFile.h">
+      <Filter>Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Secret.h">
+      <Filter>Files</Filter>
+    </ClInclude>
     <ClCompile Include="BinaryFile.cpp">
       <Filter>Files</Filter>
     </ClCompile>
@@ -88,6 +97,15 @@
     </ClCompile>
     <ClCompile Include="Debug.cpp">
       <Filter>Project Files</Filter>
+    </ClCompile>
+    <ClCompile Include="UserFolders.cpp">
+      <Filter>Files</Filter>
+    </ClCompile>
+    <ClCompile Include="SafeFile.cpp">
+      <Filter>Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Secret.cpp">
+      <Filter>Files</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

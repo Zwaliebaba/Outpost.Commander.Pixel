@@ -535,7 +535,7 @@
     "burst": "Space: burst out of the way of what is marked red, with A or D to that side",
     "take": "Hold F: take what is in reach, or go inside at home   G: drop the last find",
     "learned": "K: what your crew has learned   M: the universe map",
-    "rounds": "F1: play alone   F4 twice: everything from the start   F2: be the server   F3: join   F5 F6: delay   F7: loss",
+    "rounds": "F1: play alone   F4 twice: everything from the start   F3: join a friend   F5 F6: delay   F7: loss",
     "start": "H: these keys   F9: fight log   F11: window   Esc twice: quit   W to start",
     "close": "H: these keys   F9: fight log   F11: window   Esc twice: quit   H: close"
   },
@@ -638,12 +638,13 @@
     "leave": "Esc again leaves the game",
     "log": "The log is in Documents, OutpostCommander",
     "noLog": "The log could not be written",
-    "server": "Server on port {port}, {count} here",
+    "inside": "Your own server does not run. You play alone. F9 shows why",
     "otherServer": "On another server",
     "connecting": "Connecting",
     "noConnection": "No connection. F1 to play alone, F3 to join again",
     "full": "That server is full. F1 to play alone, F3 to join again",
     "otherVersion": "That server has another version of the game. F1 to play alone",
+    "wrongServer": "Another server than before answers there. F1 to play alone",
     "answer": "Answer after {milliseconds} ms",
     "added": "Added: {milliseconds} ms, {percent} of 100 lost",
     "addedNoPrediction": "Added: {milliseconds} ms, {percent} of 100 lost, no prediction"

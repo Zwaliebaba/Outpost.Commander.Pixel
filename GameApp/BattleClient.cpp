@@ -22,7 +22,12 @@ namespace Game
     constexpr std::size_t MAX_UNHEARD = std::size_t{2} * TICKS_PER_SECOND; // The server is gone, or as good as gone.
     if (!std::exchange(m_hasSaidHello, true))
     {
-      _link.SendSurely(WriteHello(m_progress, m_belongings, m_story));
+      _link.SendSurely(WriteHello({.isSameVersion = true,
+                                   .key = m_key,
+                                   .startsOver = m_startsOver,
+                                   .progress = m_progress,
+                                   .belongings = m_belongings,
+                                   .story = m_story}));
     }
     if (!HasPicture())
     {

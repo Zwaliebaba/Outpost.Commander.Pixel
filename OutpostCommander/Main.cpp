@@ -224,15 +224,11 @@ namespace
   {
     if (_window.WasKeyPressed(VK_F1))
     {
-      _session.PlayAlone(Scenario::Salvage);
+      _session.PlayAtHome();
     }
     if (_window.WasKeyPressed(VK_F10))
     {
-      _session.PlayAlone(Scenario::FightOnly); // To test the fight without the way to it.
-    }
-    if (_window.WasKeyPressed(VK_F2))
-    {
-      _session.BeServer();
+      _session.PlayFightOnly(); // To test the fight without the way to it.
     }
     if (_window.WasKeyPressed(VK_F5))
     {
@@ -383,7 +379,7 @@ namespace
     }
     MapFile mapFile;
     ExploredRegion explored = mapFile.Loaded();
-    Session session(commanderFile.Loaded(), storyFile.Loaded());
+    Session session(ModuleDirectory(_instance) / L"OutpostServer.exe", commanderFile.Loaded(), storyFile.Loaded());
     BattleView view(textures);
     StationView station(textures);
     MapView map(textures);
@@ -427,12 +423,15 @@ namespace
         constexpr float DOUBT_SECONDS = 3.0F;
         if (startingOverSeconds > 0.0F)
         {
-          commanderFile.Finish(session.Record());
-          commanderFile.PutAside();
-          storyFile.Keep(session.Known());
-          storyFile.PutAside();
-          mapFile.Finish(explored);
-          mapFile.PutAside();
+          if (session.OwnsFiles())
+          {
+            commanderFile.Finish(session.Record());
+            commanderFile.PutAside();
+            storyFile.Keep(session.Known());
+            storyFile.PutAside();
+            mapFile.Finish(explored);
+            mapFile.PutAside();
+          }
           explored = {};
           session.StartOver();
         }
@@ -554,16 +553,26 @@ namespace
       }
       session.Advance(frameSeconds, command, held);
       snapshot = session.Picture(frameSeconds);
-      commanderFile.Keep(session.Record());
-      storyFile.Keep(session.Known());
+      if (session.OwnsFiles())
+      {
+        commanderFile.Keep(session.Record());
+        storyFile.Keep(session.Known());
+      }
       if (session.IsReady())
       {
         map.Step(snapshot, mapInput);
         hasSeenMap = hasSeenMap || map.IsOpen();
         explored.Step(snapshot);
       }
-      mapFile.Keep(explored, frameSeconds);
+      if (session.OwnsFiles())
+      {
+        mapFile.Keep(explored, frameSeconds);
+      }
       std::ranges::move(session.Notes(), std::back_inserter(notes));
+      for (const std::string& news : session.TakeNews())
+      {
+        log.Note("SERVER   " + news);
+      }
       log.Step(snapshot, {.pressed = pressedKeys,
                           .held = HeldKeys(window),
                           .targetIndex = selection.ContactIndex(),
@@ -614,8 +623,11 @@ namespace
       graphics.EndFrame();
       presenter.Present();
     }
-    commanderFile.Finish(session.Record());
-    mapFile.Finish(explored);
+    if (session.OwnsFiles())
+    {
+      commanderFile.Finish(session.Record());
+      mapFile.Finish(explored);
+    }
     log.Summarize();
     logFile.Write(log.TakeLines());
     graphics.WaitUntilIdle(); // Everything above dies here, and the GPU may still be reading it.

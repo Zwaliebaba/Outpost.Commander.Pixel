@@ -84,9 +84,15 @@ namespace GameCommonTests
       story.power = Power::Full;
       story.Learn(Word::DutyList);
       story.Ask(Person::Marrow, Word::DutyList);
-      const std::vector<std::byte> bytes = WriteHello(progress, belongings, story);
+      const std::vector<std::byte> bytes = WriteHello({.isSameVersion = true,
+                                                       .key = Neuron::HashOf({}),
+                                                       .startsOver = true,
+                                                       .progress = progress,
+                                                       .belongings = belongings,
+                                                       .story = story});
       Hello read;
       Assert::IsTrue(ReadHello(bytes, read) && read.progress == progress && read.story == story && read.belongings == belongings);
+      Assert::IsTrue(read.key == Neuron::HashOf({}) && read.startsOver);
       Assert::IsFalse(ReadHello(std::span(bytes).first(bytes.size() - 1), read));
       CommandPacket commands;
       Assert::IsFalse(ReadCommands(bytes, commands));

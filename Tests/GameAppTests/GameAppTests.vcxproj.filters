@@ -319,6 +319,9 @@
     <ClCompile Include="BattleSoundsTests.cpp">
       <Filter>Audio</Filter>
     </ClCompile>
+    <ClCompile Include="KeyRingTests.cpp">
+      <Filter>View</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config">
