@@ -9,44 +9,44 @@
 namespace Game
 {
 
-/// What ordinary Raiders leave behind (Design/20-Items-and-Trade.md). It is counted, and one is like the other.
-enum class PartKind : std::uint8_t
-{
-  Coil,
-  Servo,
-  Lens
-};
-inline constexpr std::size_t PART_COUNT = 3;
-
-/// So many of each kind: in the locker, at home, floating somewhere, or asked for by somebody.
-struct Parts
-{
-  std::array<std::uint8_t, PART_COUNT> counts{};
-
-  [[nodiscard]] std::uint8_t Of(PartKind _kind) const noexcept
+  /// What ordinary Raiders leave behind (Design/20-Items-and-Trade.md). It is counted, and one is like the other.
+  enum class PartKind : std::uint8_t
   {
-    return counts[static_cast<std::size_t>(_kind)];
-  }
-  [[nodiscard]] bool IsEmpty() const noexcept;
-  /// Whether all of these are among them.
-  [[nodiscard]] bool Has(const Parts& _wanted) const noexcept;
-  /// More than 255 of a kind are not counted.
-  void Add(const Parts& _more) noexcept;
-  /// Only what it has.
-  void Remove(const Parts& _some) noexcept;
+    Coil,
+    Servo,
+    Lens
+  };
+  inline constexpr std::size_t PART_COUNT = 3;
 
-  [[nodiscard]] bool operator==(const Parts&) const = default;
-};
+  /// So many of each kind: in the locker, at home, floating somewhere, or asked for by somebody.
+  struct Parts
+  {
+    std::array<std::uint8_t, PART_COUNT> counts{};
 
-/// What floats together at one place, for one commander alone.
-struct PartPile
-{
-  DirectX::XMFLOAT2 position{};
-  Parts parts;
-};
-inline constexpr std::size_t MOST_PILES = 4; // With a fifth, the oldest is gone.
+    [[nodiscard]] std::uint8_t Of(PartKind _kind) const noexcept
+    {
+      return counts[static_cast<std::size_t>(_kind)];
+    }
+    [[nodiscard]] bool IsEmpty() const noexcept;
+    /// Whether all of these are among them.
+    [[nodiscard]] bool Has(const Parts& _wanted) const noexcept;
+    /// More than 255 of a kind are not counted.
+    void Add(const Parts& _more) noexcept;
+    /// Only what it has.
+    void Remove(const Parts& _some) noexcept;
 
-/// What a Raider of a round with salvage leaves, by its number in the round. So whoever wants something knows whom to go for.
-[[nodiscard]] Parts PartsLeftBy(std::size_t _raiderIndex) noexcept;
+    [[nodiscard]] bool operator==(const Parts&) const = default;
+  };
+
+  /// What floats together at one place, for one commander alone.
+  struct PartPile
+  {
+    DirectX::XMFLOAT2 position{};
+    Parts parts;
+  };
+  inline constexpr std::size_t MOST_PILES = 4; // With a fifth, the oldest is gone.
+
+  /// What a Raider of a round with salvage leaves, by its number in the round. So whoever wants something knows whom to go for.
+  [[nodiscard]] Parts PartsLeftBy(std::size_t _raiderIndex) noexcept;
 
 } // namespace Game

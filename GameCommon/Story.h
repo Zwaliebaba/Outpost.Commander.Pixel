@@ -11,154 +11,154 @@
 namespace Game
 {
 
-/// Who is on board from the first evening (Design/11-Station.md).
-enum class Person : std::uint8_t
-{
-  Ines,
-  Renn,
-  Suri,
-  Marrow
-};
-inline constexpr std::size_t PERSON_COUNT = 4;
+  /// Who is on board from the first evening (Design/11-Station.md).
+  enum class Person : std::uint8_t
+  {
+    Ines,
+    Renn,
+    Suri,
+    Marrow
+  };
+  inline constexpr std::size_t PERSON_COUNT = 4;
 
-/// The rooms of the station. What is behind a shut door waits for something from outside.
-enum class Room : std::uint8_t
-{
-  Hangar,
-  Quarters,
-  Stores,
-  CommandersRooms,
-  RadioRoom
-};
-inline constexpr std::size_t ROOM_COUNT = 5;
+  /// The rooms of the station. What is behind a shut door waits for something from outside.
+  enum class Room : std::uint8_t
+  {
+    Hangar,
+    Quarters,
+    Stores,
+    CommandersRooms,
+    RadioRoom
+  };
+  inline constexpr std::size_t ROOM_COUNT = 5;
 
-/// What runs in the station. It only ever goes up.
-enum class Power : std::uint8_t
-{
-  Dark,
-  Emergency,     // The generator runs, and only the red lamps in the hangar are on. The breaker is burnt through.
-  BreakerAboard, // Another one is on the ship, or stands in the hangar.
-  Full
-};
+  /// What runs in the station. It only ever goes up.
+  enum class Power : std::uint8_t
+  {
+    Dark,
+    Emergency,     // The generator runs, and only the red lamps in the hangar are on. The breaker is burnt through.
+    BreakerAboard, // Another one is on the ship, or stands in the hangar.
+    Full
+  };
 
-/// What you can ask people about. The first four are things that stand in a room, and looking at one teaches its word.
-enum class Word : std::uint8_t
-{
-  MadeBeds,
-  Fire,
-  DutyList,
-  LightSwitch,
-  Caller,
-  FirstLine, // Of the Raiders, as Suri heard it.
-  Coils,
-  Still // Behind Marrow's crates. It is known from the moment that it runs.
-};
-inline constexpr std::size_t WORD_COUNT = 8;
-inline constexpr std::size_t THING_COUNT = 4;
+  /// What you can ask people about. The first four are things that stand in a room, and looking at one teaches its word.
+  enum class Word : std::uint8_t
+  {
+    MadeBeds,
+    Fire,
+    DutyList,
+    LightSwitch,
+    Caller,
+    FirstLine, // Of the Raiders, as Suri heard it.
+    Coils,
+    Still // Behind Marrow's crates. It is known from the moment that it runs.
+  };
+  inline constexpr std::size_t WORD_COUNT = 8;
+  inline constexpr std::size_t THING_COUNT = 4;
 
-/// How far the first evening is (Design/11-Station.md). Each step brings one new thing, and what comes later stays out of sight.
-enum class StoryStep : std::uint8_t
-{
-  Arrive,       // To the dark outpost, and start the generator.
-  FindBreaker,  // Red light.
-  BringBreaker, // It is on board.
-  LookAround,   // All lamps are on, and four things tell what happened.
-  FirstRaider,  // Something from the wreck, and whoever comes for it.
-  GiveCaller,   // It is on board, and only Suri or Renn can have it.
-  Open          // From here on the commander decides what comes next.
-};
+  /// How far the first evening is (Design/11-Station.md). Each step brings one new thing, and what comes later stays out of sight.
+  enum class StoryStep : std::uint8_t
+  {
+    Arrive,       // To the dark outpost, and start the generator.
+    FindBreaker,  // Red light.
+    BringBreaker, // It is on board.
+    LookAround,   // All lamps are on, and four things tell what happened.
+    FirstRaider,  // Something from the wreck, and whoever comes for it.
+    GiveCaller,   // It is on board, and only Suri or Renn can have it.
+    Open          // From here on the commander decides what comes next.
+  };
 
-/// The box that Raiders talk with.
-enum class CallerState : std::uint8_t
-{
-  Nowhere, // No Raider has left one yet.
-  Floating,
-  Aboard,
-  WithSuri, // She listens with it.
-  WithRenn  // He speaks with it.
-};
+  /// The box that Raiders talk with.
+  enum class CallerState : std::uint8_t
+  {
+    Nowhere, // No Raider has left one yet.
+    Floating,
+    Aboard,
+    WithSuri, // She listens with it.
+    WithRenn  // He speaks with it.
+  };
 
-/// What Suri hears with the caller at the moment, from the least to the most.
-enum class Hearing : std::uint8_t
-{
-  Nothing,
-  Far,       // One of them talks, but the ship is not near enough to make out words.
-  Disturbed, // Near enough, but the ship moves, is warm, or was seen.
-  Listening
-};
+  /// What Suri hears with the caller at the moment, from the least to the most.
+  enum class Hearing : std::uint8_t
+  {
+    Nothing,
+    Far,       // One of them talks, but the ship is not near enough to make out words.
+    Disturbed, // Near enough, but the ship moves, is warm, or was seen.
+    Listening
+  };
 
-/// How many different lines there are to hear. They always come in the same order.
-inline constexpr std::uint8_t LINE_COUNT = 6;
+  /// How many different lines there are to hear. They always come in the same order.
+  inline constexpr std::uint8_t LINE_COUNT = 6;
 
-/// What one commander knows and has done. It outlives the ship and the round, and nobody else can change it.
-struct Story
-{
-  Power power = Power::Dark;
-  CallerState caller = CallerState::Nowhere;
-  bool isCallerShared = false;                    // Ines laid a line, so whoever did not get it has it too.
-  std::uint8_t lineCount = 0;                     // How many lines of the Raiders Suri has written down.
-  std::uint8_t words = 0;                         // One bit for each Word.
-  std::array<std::uint8_t, PERSON_COUNT> asked{}; // For each Person, one bit for each Word.
+  /// What one commander knows and has done. It outlives the ship and the round, and nobody else can change it.
+  struct Story
+  {
+    Power power = Power::Dark;
+    CallerState caller = CallerState::Nowhere;
+    bool isCallerShared = false;                    // Ines laid a line, so whoever did not get it has it too.
+    std::uint8_t lineCount = 0;                     // How many lines of the Raiders Suri has written down.
+    std::uint8_t words = 0;                         // One bit for each Word.
+    std::array<std::uint8_t, PERSON_COUNT> asked{}; // For each Person, one bit for each Word.
 
-  [[nodiscard]] bool Knows(Word _word) const noexcept;
-  void Learn(Word _word) noexcept;
-  [[nodiscard]] bool HasAsked(Person _person, Word _word) const noexcept;
-  void Ask(Person _person, Word _word) noexcept;
+    [[nodiscard]] bool Knows(Word _word) const noexcept;
+    void Learn(Word _word) noexcept;
+    [[nodiscard]] bool HasAsked(Person _person, Word _word) const noexcept;
+    void Ask(Person _person, Word _word) noexcept;
 
-  /// Somebody has the caller.
-  [[nodiscard]] bool IsGiven() const noexcept;
-  /// Suri can listen with it.
-  [[nodiscard]] bool IsHeard() const noexcept;
-  /// Renn can call with it.
-  [[nodiscard]] bool IsCalling() const noexcept;
+    /// Somebody has the caller.
+    [[nodiscard]] bool IsGiven() const noexcept;
+    /// Suri can listen with it.
+    [[nodiscard]] bool IsHeard() const noexcept;
+    /// Renn can call with it.
+    [[nodiscard]] bool IsCalling() const noexcept;
 
-  [[nodiscard]] bool operator==(const Story&) const = default;
-};
+    [[nodiscard]] bool operator==(const Story&) const = default;
+  };
 
-/// Follows from what is known and done, so nobody has to remember it.
-[[nodiscard]] StoryStep StepOf(const Story& _story) noexcept;
-/// How many of the things in the rooms somebody has looked at, up to THING_COUNT.
-[[nodiscard]] std::size_t ClueCount(const Story& _story) noexcept;
+  /// Follows from what is known and done, so nobody has to remember it.
+  [[nodiscard]] StoryStep StepOf(const Story& _story) noexcept;
+  /// How many of the things in the rooms somebody has looked at, up to THING_COUNT.
+  [[nodiscard]] std::size_t ClueCount(const Story& _story) noexcept;
 
-/// The parts that somebody would like to have, and told you so when you asked about the coils. Empty when they want nothing now.
-[[nodiscard]] Parts WantOf(const Story& _story, Person _person) noexcept;
+  /// The parts that somebody would like to have, and told you so when you asked about the coils. Empty when they want nothing now.
+  [[nodiscard]] Parts WantOf(const Story& _story, Person _person) noexcept;
 
-/// How well Suri understands Raiders. Only a line that she never heard before teaches her something.
-[[nodiscard]] int RaiderSpeech(const Story& _story) noexcept;
+  /// How well Suri understands Raiders. Only a line that she never heard before teaches her something.
+  [[nodiscard]] int RaiderSpeech(const Story& _story) noexcept;
 
-[[nodiscard]] bool IsShut(Room _room) noexcept;
-/// Whether there is light to look around in a room.
-[[nodiscard]] bool IsLit(Room _room, Power _power) noexcept;
-/// Where a thing stands that you can look at.
-[[nodiscard]] Room RoomOf(Word _thing) noexcept;
+  [[nodiscard]] bool IsShut(Room _room) noexcept;
+  /// Whether there is light to look around in a room.
+  [[nodiscard]] bool IsLit(Room _room, Power _power) noexcept;
+  /// Where a thing stands that you can look at.
+  [[nodiscard]] Room RoomOf(Word _thing) noexcept;
 
-/// Whether somebody can have come this far by the rules. What comes from a file or from another computer may be anything.
-[[nodiscard]] bool IsPossible(const Story& _story) noexcept;
+  /// Whether somebody can have come this far by the rules. What comes from a file or from another computer may be anything.
+  [[nodiscard]] bool IsPossible(const Story& _story) noexcept;
 
-enum class StoryAction : std::uint8_t
-{
-  None,
-  Leave,  // The station.
-  Look,   // At the thing of this word.
-  Ask,    // This person about this word.
-  Give,   // The caller to this person.
-  Repair, // Puts the breaker in.
-  Pay     // This person gets the parts that they want.
-};
+  enum class StoryAction : std::uint8_t
+  {
+    None,
+    Leave,  // The station.
+    Look,   // At the thing of this word.
+    Ask,    // This person about this word.
+    Give,   // The caller to this person.
+    Repair, // Puts the breaker in.
+    Pay     // This person gets the parts that they want.
+  };
 
-/// What a commander does in the station. It counts only there.
-struct StoryCommand
-{
-  StoryAction action = StoryAction::None;
-  Person person = Person::Ines;
-  Word word = Word::MadeBeds;
-};
+  /// What a commander does in the station. It counts only there.
+  struct StoryCommand
+  {
+    StoryAction action = StoryAction::None;
+    Person person = Person::Ines;
+    Word word = Word::MadeBeds;
+  };
 
-/// Beside the wreck, out of reach of the cable from every find. It lies there until somebody has taken it, so it cannot be lost.
-inline constexpr DirectX::XMFLOAT2 BREAKER_PLACE{1100.0F, -880.0F};
+  /// Beside the wreck, out of reach of the cable from every find. It lies there until somebody has taken it, so it cannot be lost.
+  inline constexpr DirectX::XMFLOAT2 BREAKER_PLACE{1100.0F, -880.0F};
 
-inline constexpr float CALLER_REACH_UNITS = 60.0F; // Further than a find: it can come to rest inside a rock.
-inline constexpr float CALL_AGAIN_SECONDS = 15.0F; // Before Raiders believe the same trick again.
-inline constexpr float CALL_REACH_UNITS = 700.0F;
+  inline constexpr float CALLER_REACH_UNITS = 60.0F; // Further than a find: it can come to rest inside a rock.
+  inline constexpr float CALL_AGAIN_SECONDS = 15.0F; // Before Raiders believe the same trick again.
+  inline constexpr float CALL_REACH_UNITS = 700.0F;
 
 } // namespace Game

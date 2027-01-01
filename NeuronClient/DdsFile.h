@@ -7,7 +7,7 @@
 namespace Neuron
 {
 
-/// Reads a DDS file from disk using the format constraints of ReadDds.
-[[nodiscard]] Image ReadDdsFile(const std::filesystem::path& _filePath);
+  /// Reads a DDS file from disk using the format constraints of ReadDds.
+  [[nodiscard]] Image ReadDdsFile(const std::filesystem::path& _filePath);
 
 } // namespace Neuron
