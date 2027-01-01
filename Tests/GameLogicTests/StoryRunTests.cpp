@@ -174,6 +174,27 @@ namespace GameLogicTests
       Assert::IsTrue(StepOf(game.Story()) == StoryStep::ComeHome);
     }
 
+    TEST_METHOD(TheFirstRaiderAtTheWreckIsNoStrongerThanTheCommander)
+    {
+      SoloStory game;
+      EveningPlayer player(2);
+      Assert::IsTrue(game.PlayUntil(player, 300, [](const BattleSnapshot& _s) { return StepOf(_s.story) == StoryStep::Open; }));
+      Newcomer pilot(4, 0.4F, false);
+      const auto isSecondSeen = [&] { return game.Snapshot().contacts[1].state == ContactState::Seen; };
+      for (std::uint32_t i = 0; i < 90 * SECOND && !isSecondSeen(); ++i)
+      {
+        const ShipState ship = game.Snapshot().ship.flight;
+        const bool isThere = DistanceBetween(ship.position, FIND_PLACES[0]) < 20.0F;
+        BattleCommand command;
+        pilot.Fly(command, ship, FIND_PLACES[0], isThere, game.Rocks());
+        command.work = isThere;
+        game.Step(command);
+      }
+      const BattleSnapshot state = game.Snapshot();
+      Assert::IsTrue(isSecondSeen() && state.ship.holdCount == 1);
+      Assert::AreEqual(state.ship.progress.level, state.contacts[1].level);
+    }
+
     TEST_METHOD(ALostShipDoesNotEndTheFirstFight)
     {
       Story story;
@@ -378,8 +399,8 @@ namespace GameLogicTests
       for (const CallerState receiver : {CallerState::WithSuri, CallerState::WithRenn})
       {
         SoloStory game(StoryAfterGiving(receiver), SCANNER_ON);
-        game.Step(HOLD_F);                                          // The first key starts the fight.
-        constexpr DirectX::XMFLOAT2 LISTENING_PLACE{-75.0F, 80.0F}; // Within sight of the dock, 300 units from the first Lurker.
+        game.Step(HOLD_F);                                           // The first key starts the fight.
+        constexpr DirectX::XMFLOAT2 LISTENING_PLACE{140.0F, -60.0F}; // Near the dock, and in reach of what the camp says.
         Newcomer pilot(4, 0.4F, false);
         for (std::uint32_t i = 0; i < 40 * SECOND && game.Story().lineCount < 2; ++i)
         {

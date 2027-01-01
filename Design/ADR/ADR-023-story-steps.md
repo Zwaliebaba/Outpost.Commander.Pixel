@@ -14,6 +14,9 @@ The start has six steps, and server and client both have to know which one a com
 - **The client asks `FirstEvening.h`.** `IsLedByTheHand` says whether the box takes the place of the whole interface, `EveningOutside` and `EveningInside` say what is in it, and `EveningGoalOf` where the arrow points. All of it follows from the snapshot, so nothing has to be remembered.
 - **What comes later stays in the code,** behind the steps `GiveCaller` and `WithCaller`. `StoryRun::LeaveCaller` is the only way to them, and nothing calls it but the tests.
 
+- **The first trip is no step.** The step is `Open`, and the box leads as long as no find is at home or on the ship (`IsFirstTrip`). Which abilities are known follows in the same way from the number of Raiders destroyed (`IsKnown` in `AbilityTexts.h`). That only hides an ability from the player: the key works and the server accepts it.
+- **Only the victory and the pages to read are remembered by the client,** because they are a few seconds of showing and change nothing.
+
 ## Consequences
 
 - A new step needs something in the story that tells it apart.

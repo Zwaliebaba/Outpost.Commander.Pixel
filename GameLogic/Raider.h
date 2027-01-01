@@ -22,6 +22,8 @@ namespace Game
     DirectX::XMFLOAT2 targetVelocity{};
     bool isTargetHot = false;
     std::size_t commanderIndex = 0; // Whose ship that is. Only for what the shots follow.
+    std::optional<DirectX::XMFLOAT2> helperPosition =
+      std::nullopt; // The nearest other Raider that is after nobody yet. Whoever flees goes there.
   };
 
   /// One enemy. A Ram looks for you and charges; a Lurker waits cold behind a rock, comes close, and fires
@@ -42,6 +44,28 @@ namespace Game
     void Hurt(float _damage, const DirectX::XMFLOAT2& _shooter) noexcept;
     /// Something happened there, and it goes to look.
     void Hear(const DirectX::XMFLOAT2& _place) noexcept;
+    /// It is sure of somebody, and has not told the others yet.
+    [[nodiscard]] bool WantsToCall() const noexcept
+    {
+      return IsRoused() && !m_hasCalled;
+    }
+    /// From now on it has called, once for each time that it is sure. Others can have heard it or not.
+    void Call(bool _isHeard) noexcept;
+    /// It is after nobody and was not told of anybody, so a call would bring it.
+    [[nodiscard]] bool IsIdle() const noexcept
+    {
+      return IsAlive() && !IsRoused() && !(m_hasHeard && m_hasMemory);
+    }
+    /// It called a moment ago, and somebody heard it.
+    [[nodiscard]] bool IsCalling() const noexcept
+    {
+      return m_callSeconds > 0.0F;
+    }
+    /// Where it last knew its target to be.
+    [[nodiscard]] const DirectX::XMFLOAT2& Memory() const noexcept
+    {
+      return m_memory;
+    }
     /// Whatever it was doing, it is open now.
     void Daze(float _seconds) noexcept;
     /// Breaks off an attack that it prepares, and leaves it open for so many times as long as usual. Returns false when there was none, or when it is too late.
@@ -141,7 +165,7 @@ namespace Game
     [[nodiscard]] FlightInput StepLurker(const RaiderSenses& _senses, std::span<const Rock> _rocks, bool _mayAttack, bool& _fires) noexcept;
     [[nodiscard]] bool WantsToFlee() const noexcept;
     [[nodiscard]] bool WaitsForTarget(const RaiderSenses& _senses) const noexcept;
-    [[nodiscard]] FlightInput StepFlee(std::span<const Rock> _rocks) noexcept;
+    [[nodiscard]] FlightInput StepFlee(const RaiderSenses& _senses, std::span<const Rock> _rocks) noexcept;
     [[nodiscard]] FlightInput StepWindUp(const RaiderSenses& _senses) noexcept;
     [[nodiscard]] FlightInput StepBehindRock(std::span<const Rock> _rocks) const noexcept;
     void ChooseRock(std::span<const Rock> _rocks) noexcept;
@@ -167,6 +191,8 @@ namespace Game
     float m_noticeFraction = 0.0F;
     float m_unseenSeconds = 0.0F; // Since it last saw anybody.
     bool m_hasHeard = false;      // It knows that somebody is about, and is sure sooner.
+    bool m_hasCalled = false;
+    float m_callSeconds = 0.0F; // How long its call still shows.
     bool m_hasMemory = false;
     DirectX::XMFLOAT2 m_memory{}; // Where it last knew the target to be.
     std::size_t m_patrolIndex = 0;

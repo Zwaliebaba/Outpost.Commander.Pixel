@@ -105,6 +105,12 @@ namespace Game
     _ship.fitted = BelongingsIn(m_finds).fitted;
   }
 
+  bool SalvageRun::OwnsAny() const noexcept
+  {
+    return std::ranges::any_of(m_finds,
+                               [](const Find& _find) { return _find.state == FindState::Stored || _find.state == FindState::Fitted; });
+  }
+
   bool SalvageRun::HasMoreInWreck() const noexcept
   {
     for (std::size_t i = 0; i < FIND_COUNT; ++i)

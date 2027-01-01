@@ -233,25 +233,86 @@ namespace GameAppTests
       const GameTextures textures = LoadTextures();
       StationView view(textures);
       BattleSnapshot state;
-      const auto click = [&]
+      const auto clickOn = [&](const DirectX::XMINT2& _pixel)
       {
-        Assert::IsFalse(view.Build(state, {320, 180}).empty());
-        return view.Step(state, {320, 180}, true).action;
+        Assert::IsFalse(view.Build(state, _pixel).empty());
+        return view.Step(state, _pixel, true).action;
+      };
+      const auto click = [&] { return clickOn({320, 180}); };
+      const auto read = [&]
+      {
+        for (int i = 0; i < 3; ++i)
+        {
+          Assert::IsTrue(click() == StoryAction::None); // Beside the paper nothing happens.
+        }
+        Assert::IsTrue(clickOn(AreaToRead(state.story).Middle()) == StoryAction::None); // Now it can be read.
+        Assert::IsTrue(click() == StoryAction::None);                                   // And now Ines speaks.
+        Assert::IsTrue(click() == StoryAction::GoOn);
       };
       state.isDocked = true;
       state.story.power = Power::Full;
       Assert::IsTrue(click() == StoryAction::None); // The click that came in with the ship.
-      Assert::IsTrue(click() == StoryAction::GoOn);
+      read();
       state.isDocked = false;
       static_cast<void>(click());
       state.isDocked = true;
       state.story.Learn(Word::MadeBeds);
       state.story.raiderCount = 1;
-      for (std::size_t page = 0; page < LOG_PAGE_COUNT; ++page)
+      Assert::IsTrue(click() == StoryAction::None);
+      read();
+    }
+
+    TEST_METHOD(TheBedsAreQuietForAMomentAndAKeyAlsoGoesOn)
+    {
+      const GameTextures textures = LoadTextures();
+      StationView view(textures);
+      BattleSnapshot state;
+      state.isDocked = true;
+      state.story.power = Power::Full;
+      const auto wait = [&](float _seconds)
       {
-        Assert::IsTrue(click() == StoryAction::None); // Coming in, and then each page but the last.
+        state.elapsedSeconds += _seconds;
+        static_cast<void>(view.Step(state, {}, false));
+        return view.Build(state, {320, 180}).size();
+      };
+      const std::size_t quiet = wait(0.0F);
+      Assert::AreEqual(quiet, wait(1.0F));
+      Assert::IsTrue(wait(5.0F) > quiet + 20); // Ines calls out.
+      int keys = 0;
+      while (view.Step(state, {}, false, true).action != StoryAction::GoOn)
+      {
+        Assert::IsTrue(++keys < 5);
       }
-      Assert::IsTrue(click() == StoryAction::GoOn);
+      Assert::AreEqual(2, keys);
+    }
+
+    TEST_METHOD(WhatWasBroughtHomeIsShownBeforeTheHangar)
+    {
+      const GameTextures textures = LoadTextures();
+      StationView view(textures);
+      BattleSnapshot state;
+      state.story = StoryAfterTheEvening();
+      state.finds[2].state = FindState::Carried;
+      state.finds[4].state = FindState::Carried;
+      const auto step = [&](bool _isClicked)
+      {
+        Assert::IsTrue(view.Step(state, {320, 180}, _isClicked).action == StoryAction::None);
+        return view.Build(state, {320, 180}).size();
+      };
+      static_cast<void>(step(false));
+      Assert::IsFalse(view.IsHaulShown());
+      state.isDocked = true;
+      state.hangarVisits = 1;
+      state.finds[2].state = FindState::Stored;
+      state.finds[4].state = FindState::Stored;
+      const std::size_t first = step(false);
+      Assert::IsTrue(view.IsHaulShown() && !view.WantsFitting());
+      state.elapsedSeconds += 10.0F;
+      Assert::IsTrue(step(false) > first); // One thing after the other, and then the shield.
+      static_cast<void>(step(true));
+      Assert::IsTrue(!view.IsHaulShown() && view.WantsFitting());
+      static_cast<void>(step(false));
+      Assert::IsTrue(!view.IsHaulShown() && !view.WantsFitting() && !view.HasMoreToSay()); // Nobody tells to press H any more.
     }
 
     TEST_METHOD(AfterTheFirstEveningThereIsOnlyTheShipToFit)
@@ -406,7 +467,7 @@ namespace GameAppTests
       state.outcome = Outcome::Fighting;
       const auto asks = [&](std::string_view _action, std::string_view _arrow)
       {
-        const EveningText text = EveningOutside(state, false, {});
+        const EveningText text = EveningOutside(state, {});
         Assert::IsTrue(IsLedByTheHand(state) && !text.line.empty() && text.action.contains(_action),
                        std::wstring(text.action.begin(), text.action.end()).c_str());
         const std::optional<EveningGoal> goal = EveningGoalOf(state);
@@ -414,10 +475,10 @@ namespace GameAppTests
       };
       state.ship.flight.position = {330.0F, 330.0F};
       asks("W: fly", "Outpost");
-      Assert::IsFalse(EveningOutside(state, false, {}).face.has_value()); // An order from far away.
+      Assert::IsFalse(EveningOutside(state, {}).face.has_value()); // An order from far away.
       state.ship.flight.position = {100.0F, 100.0F};
       asks("Let go of W", "Outpost");
-      Assert::IsTrue(EveningOutside(state, false, {}).face == Person::Ines);
+      Assert::IsTrue(EveningOutside(state, {}).face == Person::Ines);
       state.ship.flight.position = DOCK_PLACE;
       asks("Hold F: start the generator", "Outpost");
       state.story.power = Power::Emergency;
@@ -436,18 +497,57 @@ namespace GameAppTests
       asks("Stay", "");
       state.contacts[0].state = ContactState::Seen;
       asks("1: attack it", "");
-      Assert::IsTrue(EveningOutside(state, true, {}).action.contains("nose"));
-      Assert::IsTrue(EveningOutside(state, true, "A: turn left to it").action == "A: turn left to it");
+      EveningFight fight{.isAttacking = true, .targetIndex = 0, .advice = {}};
+      Assert::IsTrue(EveningOutside(state, fight).action.contains("nose"));
+      fight.advice = "A: turn left to it";
+      Assert::IsTrue(EveningOutside(state, fight).action == fight.advice);
+      state.contacts[0].castFraction = 0.5F;
+      Assert::IsTrue(EveningOutside(state, fight).action.contains("E: jam")); // That cannot wait.
+      state.ship.abilities.jamSeconds = 5.0F;
+      Assert::IsTrue(EveningOutside(state, fight).action == fight.advice); // Nobody is told to press what does nothing.
+      state.ship.abilities.jamSeconds = 0.0F;
+      state.contacts[0].castFraction = 0.0F;
+      state.contacts[0].isOpen = true;
+      Assert::IsTrue(EveningOutside(state, fight).line.contains("open"));
+      state.marks.push_back({});
+      Assert::IsTrue(EveningOutside(state, fight).action.contains("Space"));
+      state.marks.clear();
       state.contacts[0].state = ContactState::Destroyed;
       state.story.raiderCount = 1;
       asks("Hold F: go inside", "Outpost");
       state.story.hasReadLog = true;
       asks("to the wreck", "Wreck");
-      state.ship.flight.position = WRECK_PLACE;
-      Assert::IsFalse(IsLedByTheHand(state)); // From here the commander decides.
+      for (std::size_t i = 0; i < FIND_COUNT; ++i)
+      {
+        state.finds[i] = {.state = FindState::Floating, .position = FIND_PLACES[i]};
+      }
+      state.ship.flight.position = {WRECK_PLACE.x - 150.0F, WRECK_PLACE.y};
+      asks("Stop beside one", "Wreck");
+      state.ship.flight.position = FIND_PLACES[0];
+      asks("Hold F: take it", TextOf(FindKind::Scanner).name);
+      Assert::IsTrue(EveningOutside(state, {}).line.contains("a quarter of our shield")); // Before it is taken.
+      state.finds[0].state = FindState::Carried;
+      state.ship.holdCount = 1;
+      asks("home", "Outpost");
+      Assert::IsTrue(EveningOutside(state, {}).line.contains("75%"));
+      state.ship.flight.position = FIND_PLACES[1];
+      asks("take it, or fly home", "Outpost");
+      Assert::IsTrue(EveningOutside(state, {}).line.contains("50%"));
+      state.contacts[1].state = ContactState::LastKnown;
+      state.ship.flight.position = {600.0F, -500.0F};
+      Assert::IsTrue(EveningOutside(state, {}).line.contains("heard"));
+      state.contacts[1].state = ContactState::Seen;
+      asks("1: attack it, or fly home", "Outpost");
+      state.contacts[1].level = 5;
+      asks("yellow arrow home", "Outpost"); // Nobody is sent into a fight that cannot be won.
+      state.contacts[1] = {};
       state.ship.flight.position = DOCK_PLACE;
+      asks("Hold F: unload", "Outpost");
+      state.ship.holdCount = 0;
+      state.finds[0] = {.state = FindState::Floating, .position = {500.0F, 0.0F}};
+      asks("to it", "Left behind");
       state.finds[0].state = FindState::Stored;
-      Assert::IsFalse(IsLedByTheHand(state));
+      Assert::IsFalse(IsLedByTheHand(state)); // From here the commander decides.
       state.story = {};
       state.scenario = Scenario::FightOnly;
       Assert::IsFalse(IsLedByTheHand(state));
@@ -463,10 +563,12 @@ namespace GameAppTests
           for (auto id = static_cast<std::size_t>(TextId::EveningOrder); id <= static_cast<std::size_t>(TextId::EveningNext); ++id)
           {
             constexpr std::size_t MOST_LINES = 2;
-            const std::string_view text = TextOf(static_cast<TextId>(id));
+            const std::string text = FillText(TextOf(static_cast<TextId>(id)), {{"now", "100"}, {"then", "100"}});
             Assert::IsTrue(CanWrite(large, text) && WrapText(large, text, EVENING_TEXT_WIDTH).size() <= MOST_LINES,
                            std::wstring(text.begin(), text.end()).c_str());
           }
+          Assert::IsTrue(CanWrite(large, TextOf(TextId::EveningHalden)) && CanWrite(large, TextOf(TextId::EveningListNames)));
+          Assert::AreEqual(std::ptrdiff_t{39}, std::ranges::count(TextOf(TextId::EveningListNames), '/')); // Forty people.
         });
     }
 

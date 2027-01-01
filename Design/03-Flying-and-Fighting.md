@@ -83,6 +83,8 @@ Selecting costs nothing, gives nothing away and works at any distance. One thing
 - **The attack goes off** when the Raider is destroyed, when you let go of it or when you lose the ship. If you go straight from one Raider to the next, with Tab or a click, it stays on. Pressing 1 while the cannon cannot reach its target never switches it off.
 - **There are no dice.** Who points at the target hits it, and a cannon hit always does the same.
 
+**In the story the abilities come one by one:** 1 and E in the first fight, then one more after each of the first three Raiders ([22-Simple-Start.md](22-Simple-Start.md#the-first-trip)).
+
 The action bar shows which ability is ready, and lights up the Lance at three aim points, and the Jam while the selected Raider prepares something within reach. In a fight the crew says the one line that matters, such as *It is open. Hit it now!* That an officer on duty decides what E does is decided and not built; until then E is always the Jam ([04-Raiders-and-Tactics.md](04-Raiders-and-Tactics.md)).
 
 ## Heat, shield and hull
@@ -150,7 +152,7 @@ Stefan played it with these in it and settled the way of fighting, so they are a
 - **A Lurker is far too easy for its level** ([05-Levels-and-Skills.md](05-Levels-and-Skills.md)).
 - **Whoever learns the keys in a fixed order never has to look at the enemy.** That is the known weakness of an action bar. More Raiders that ask for different answers would help more than more keys.
 - **Recovering has no price.** The hull is full again in well under a minute, and nothing comes meanwhile.
-- **Attacking three Raiders with only the automatic attack takes long,** up to 115 seconds.
+- **Attacking three Raiders with only the automatic attack takes long,** up to 115 seconds. Since two of them call each other, it is also nearly always lost by whoever flies straight in.
 - **The fixed camera makes facing harder than in EverQuest.** There the view turns with you. Here you read the direction of a small ship, and left becomes right when it flies towards you. The camera cannot turn, because every sprite is drawn from one side. So the enemy does more of the work by staying in front of you. If turning still feels like work, the next thing to try is a nose that slowly helps while the attack is on. That goes against what is settled, so it is Stefan's choice.
 - **An automatic attack is dull alone.** EverQuest players [wrote that themselves](https://everquest.allakhazam.com/editorial/110899_Melee.htm), and got away with it because they were talking to their group. Our answer has to be the Jam, the heat and the choice of whom to fight. If it is dull all the same, more tuning will not help.
 - **Flying away means not shooting.**

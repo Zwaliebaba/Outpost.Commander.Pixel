@@ -6,7 +6,9 @@
 
 #include <DirectXMath.h>
 
+#include <cstdint>
 #include <optional>
+#include <string>
 #include <string_view>
 
 namespace Game
@@ -17,8 +19,15 @@ namespace Game
   {
     std::string_view speaker;
     std::optional<Person> face{}; // Nobody, for an order from far away.
-    std::string_view line;
+    std::string line;
     std::string_view action;
+  };
+  /// What the commander is doing in a fight.
+  struct EveningFight
+  {
+    bool isAttacking = false;
+    std::uint8_t targetIndex = NO_TARGET;
+    std::string_view advice; // Why the cannon is silent. Empty when it is not.
   };
   /// Where the action is, for the arrow.
   struct EveningGoal
@@ -28,15 +37,31 @@ namespace Game
     bool isHome = false; // It needs no name when it is in the picture.
   };
 
-  /// From the order until the first thing from the wreck is on board, the game leads by the hand (Design/22-Simple-Start.md). Then a box at
+  /// From the order until the first thing from the wreck is at home, the game leads by the hand (Design/22-Simple-Start.md). Then a box at
   /// the top takes the place of everything else that talks or explains. The same box speaks in the escape pod, on every evening.
   [[nodiscard]] bool IsLedByTheHand(const BattleSnapshot& _state) noexcept;
 
-  /// Outside. The advice says why the cannon is silent, and is empty when it is not.
-  [[nodiscard]] EveningText EveningOutside(const BattleSnapshot& _state, bool _isAttacking, std::string_view _advice) noexcept;
-  /// In the station. The log has two pages.
-  inline constexpr std::size_t LOG_PAGE_COUNT = 2;
-  [[nodiscard]] EveningText EveningInside(const Story& _story, std::size_t _page) noexcept;
+  /// Outside. What is about to happen to the ship comes first, then the fight, then what the key F does here, and then where to go.
+  [[nodiscard]] EveningText EveningOutside(const BattleSnapshot& _state, const EveningFight& _fight);
+  /// Right after the first Raider is destroyed. Nothing is asked for a moment.
+  [[nodiscard]] EveningText EveningVictory();
+
+  /// How a scene in the station goes. The commander sees it, finds something in it, reads that, and only then somebody talks about it.
+  enum class EveningPage : std::uint8_t
+  {
+    Silence, // Only the forty beds, for a moment.
+    Look,    // One thing to click on.
+    Read,
+    Talk
+  };
+  [[nodiscard]] EveningPage FirstPageOf(const Story& _story) noexcept;
+  /// The list on the wall beside the beds, or the log on the desk.
+  [[nodiscard]] Neuron::ScreenArea AreaToRead(const Story& _story) noexcept;
+  /// In the station. Nobody talks while there is something to see or to read.
+  [[nodiscard]] std::optional<EveningText> EveningInside(const Story& _story, EveningPage _page);
+  /// The list or the log, as large as the screen allows.
+  void AddPaper(GameCanvas& _canvas, const Story& _story);
+
   /// Nothing while the Raider is what matters, or in the pod.
   [[nodiscard]] std::optional<EveningGoal> EveningGoalOf(const BattleSnapshot& _state) noexcept;
 

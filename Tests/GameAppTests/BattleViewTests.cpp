@@ -82,15 +82,22 @@ namespace GameAppTests
       return lamps;
     }
 
-    /// Nobody leads by the hand any more, and the whole interface is there.
+    /// The evening is over, and every key has come by.
     Story StoryAfterTheEvening()
     {
       Story story;
       story.power = Power::Full;
       story.Learn(Word::MadeBeds);
-      story.raiderCount = 2;
+      story.raiderCount = MOST_RAIDERS;
       story.hasReadLog = true;
       return story;
+    }
+
+    /// Nobody leads by the hand any more, and the whole interface is there. That also takes a find at home.
+    void EndTheLeading(BattleSnapshot& _state)
+    {
+      _state.story = StoryAfterTheEvening();
+      _state.finds[FIND_COUNT - 1].state = FindState::Stored;
     }
 
   } // namespace
@@ -855,8 +862,13 @@ namespace GameAppTests
       const auto isIcon = [](const Sprite& _sprite)
       { return _sprite.textureIndex == 0 && _sprite.source.y == ABILITY_FIRST.y && _sprite.source.x >= ABILITY_FIRST.x; };
       view.Follow(state, {320, 180}, 0.0F);
-      Assert::IsTrue(std::ranges::count_if(view.Build(state, {}), isIcon) == 1); // On the first evening there is one key to press.
-      state.story = StoryAfterTheEvening();
+      Assert::IsTrue(std::ranges::count_if(view.Build(state, {}), isIcon) == 2); // In the first fight there are two keys.
+      EndTheLeading(state);
+      state.story.raiderCount = 1;
+      Assert::IsTrue(std::ranges::count_if(view.Build(state, {}), isIcon) == 3); // One more for each Raider that was destroyed.
+      state.story.raiderCount = 2;
+      Assert::IsTrue(std::ranges::count_if(view.Build(state, {}), isIcon) == 4);
+      EndTheLeading(state);
       const std::span<const Sprite> idle = view.Build(state, {});
       const std::size_t idleCount = idle.size();
       Assert::IsTrue(std::ranges::count_if(idle, isIcon) == static_cast<std::ptrdiff_t>(ABILITY_COUNT));
@@ -919,6 +931,30 @@ namespace GameAppTests
       Assert::AreEqual(quiet, count());
     }
 
+    TEST_METHOD(TheFirstVictoryHasAMomentOfItsOwn)
+    {
+      BattleView view(LoadTextures());
+      BattleSnapshot state;
+      state.outcome = Outcome::Fighting;
+      state.story.power = Power::Full;
+      state.story.Learn(Word::MadeBeds);
+      state.contacts[0] = {.kind = RaiderKind::Lurker, .state = ContactState::Seen, .position = {200.0F, 0.0F}, .hullFraction = 0.1F};
+      const auto hasFace = [&](float _seconds)
+      {
+        view.Follow(state, {320, 180}, _seconds);
+        return !SpritesOf(view.Build(state, {320, 180}), TextureId::CrewPortraits).empty();
+      };
+      Assert::IsTrue(hasFace(0.0F));
+      state.contacts[0].state = ContactState::Destroyed;
+      state.story.raiderCount = 1;
+      Assert::IsFalse(hasFace(0.1F)); // Nobody speaks, and the picture goes to where it happened.
+      Assert::IsFalse(hasFace(1.5F));
+      Assert::IsTrue(view.WorldBelow({320, 180}).x > 60.0F);
+      Assert::IsTrue(hasFace(1.5F));
+      state.isDocked = true;
+      Assert::IsTrue(hasFace(0.1F)); // Whoever goes in does not have to wait.
+    }
+
     TEST_METHOD(EveryTextOfTheSalvageFitsOnTheScreen)
     {
       const GameTextures textures = LoadTextures();
@@ -939,7 +975,7 @@ namespace GameAppTests
       BattleView view(textures);
       BattleSnapshot state;
       state.outcome = Outcome::Fighting;
-      state.story = StoryAfterTheEvening();
+      EndTheLeading(state);
       const auto countAfter = [&](float _seconds)
       {
         view.Follow(state, {320, 180}, _seconds);
@@ -1017,7 +1053,7 @@ namespace GameAppTests
       BattleView view(LoadTextures());
       BattleSnapshot state;
       state.outcome = Outcome::Fighting;
-      state.story = {.power = Power::Full, .hasReadLog = true, .raiderCount = 2, .words = 1};
+      EndTheLeading(state);
       state.ship.flight.position = {700.0F, -700.0F};
       const auto countWhole = [&]
       {
@@ -1034,9 +1070,9 @@ namespace GameAppTests
       Assert::AreEqual(std::size_t{1}, SpritesOf(frame, TextureId::EscapePod).size());
       Assert::IsTrue(SpritesOf(frame, TextureId::Wren).empty());
       Assert::IsTrue(IsLedByTheHand(state) && !EveningGoalOf(state).has_value());
-      Assert::IsTrue(EveningOutside(state, false, {}).line == TextOf(TextId::EveningPod));
+      Assert::IsTrue(EveningOutside(state, {}).line == TextOf(TextId::EveningPod));
       state.finds[0] = {.state = FindState::Floating, .position = {710.0F, -700.0F}};
-      Assert::IsTrue(EveningOutside(state, false, {}).line == TextOf(TextId::EveningPodLeftThings));
+      Assert::IsTrue(EveningOutside(state, {}).line == TextOf(TextId::EveningPodLeftThings));
 
       state.ship = {};
       Assert::AreEqual(before + 1, countWhole());

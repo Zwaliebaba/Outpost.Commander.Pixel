@@ -4,7 +4,6 @@
 
 #include "GameTexts.h"
 #include "Controls.h"
-#include "FirstEvening.h"
 #include "PartsTexts.h"
 #include "StoryTexts.h"
 
@@ -160,26 +159,18 @@ namespace Game
     m_scene.insert(m_scene.end(), _scene.begin(), _scene.end());
   }
 
-  StoryCommand StationView::Step(const BattleSnapshot& _state, const XMINT2& _mousePixel, bool _isClicked)
+  StoryCommand StationView::Step(const BattleSnapshot& _state, const XMINT2& _mousePixel, bool _isClicked, bool _goesOnByKey)
   {
+    NoteHaul(_state);
     if (!_state.isDocked)
     {
       m_isInside = false;
       m_wantsFitting = false;
-      m_page = 0;
       return {};
     }
     if (IsScene(_state.story))
     {
-      const bool goesOn = _isClicked && m_isInside;
-      m_isInside = true;
-      const std::size_t pageCount = StepOf(_state.story) == StoryStep::ComeHome ? LOG_PAGE_COUNT : 1;
-      if (goesOn && m_page + 1 < pageCount)
-      {
-        ++m_page;
-        return {};
-      }
-      return {.action = goesOn ? StoryAction::GoOn : StoryAction::None, .person = {}, .word = {}};
+      return StepScene(_state, _mousePixel, _isClicked, _goesOnByKey);
     }
     if (!m_isInside)
     {
@@ -188,9 +179,18 @@ namespace Game
       m_person.reset();
       m_scene.clear();
       SayNext(SceneOf(StepOf(_state.story)));
-      if (StepOf(_state.story) == StoryStep::Open && HasOnlyStored(_state))
+      if (StepOf(_state.story) == StoryStep::Open && HasOnlyStored(_state) && !IsHaulShown())
       {
         SayNext(UnloadedScene());
+      }
+      return {};
+    }
+    if (IsHaulShown())
+    {
+      m_wantsFitting = _isClicked;
+      if (_isClicked)
+      {
+        m_haul.clear();
       }
       return {};
     }
@@ -203,6 +203,132 @@ namespace Game
     }
     m_wantsFitting = _isClicked && m_room == Room::Hangar && CanFit(_state.story) && AreaOfFitting().Contains(_mousePixel);
     return _isClicked && !m_wantsFitting ? Click(_state, _mousePixel) : StoryCommand{};
+  }
+
+  StoryCommand StationView::StepScene(const BattleSnapshot& _state, const XMINT2& _mousePixel, bool _isClicked, bool _goesOnByKey)
+  {
+    if (!m_isInside)
+    {
+      m_isInside = true;
+      m_page = FirstPageOf(_state.story);
+      m_sinceSeconds = _state.elapsedSeconds;
+      return {};
+    }
+    switch (m_page)
+    {
+    case EveningPage::Silence:
+    {
+      constexpr float SILENCE_SECONDS = 3.0F;
+      const bool isOver = _state.elapsedSeconds - m_sinceSeconds > SILENCE_SECONDS;
+      m_page = isOver || _isClicked || _goesOnByKey ? EveningPage::Look : m_page;
+      return {};
+    }
+    case EveningPage::Look:
+      m_page = _goesOnByKey || (_isClicked && AreaToRead(_state.story).Contains(_mousePixel)) ? EveningPage::Read : m_page;
+      return {};
+    case EveningPage::Read:
+      m_page = _goesOnByKey || _isClicked ? EveningPage::Talk : m_page;
+      return {};
+    default:
+      return {.action = _goesOnByKey || _isClicked ? StoryAction::GoOn : StoryAction::None, .person = {}, .word = {}};
+    }
+  }
+
+  void StationView::NoteHaul(const BattleSnapshot& _state)
+  {
+    const bool hasUnloaded = _state.hangarVisits != m_visits && _state.hangarVisits != 0; // Zero is another game that has just begun.
+    m_visits = _state.hangarVisits;
+    const StoryStep step = StepOf(_state.story);
+    if (hasUnloaded && _state.isDocked && step >= StoryStep::Open && step != StoryStep::GiveCaller) // The story comes first.
+    {
+      m_haul = m_carried;
+      m_sinceSeconds = _state.elapsedSeconds;
+      const auto isHome = [](const Find& _find) { return _find.state == FindState::Stored || _find.state == FindState::Fitted; };
+      m_isFirstHaul = std::ranges::count_if(_state.finds, isHome) <= static_cast<std::ptrdiff_t>(m_haul.size());
+    }
+    if (!_state.isDocked)
+    {
+      m_haul.clear();
+    }
+    m_carried.clear();
+    for (std::size_t i = 0; i < FIND_COUNT; ++i)
+    {
+      if (_state.finds[i].state == FindState::Carried)
+      {
+        m_carried.push_back(static_cast<FindKind>(i));
+      }
+    }
+  }
+
+  void StationView::AddHaul(const BattleSnapshot& _state)
+  {
+    constexpr std::int32_t WIDTH = 300;
+    constexpr std::int32_t LEFT_EDGE = (SCREEN_WIDTH - WIDTH) / 2;
+    constexpr std::int32_t TOP = 100;
+    constexpr std::int32_t LINE_HEIGHT = 34;
+    constexpr std::int32_t MARGIN = 14;
+    constexpr std::int32_t ICON_SCALE = 2;
+    constexpr std::int32_t BESIDE_ICON = 42;
+    constexpr Tint FILL{18, 22, 42, 245};
+    constexpr std::int32_t BAR_WIDTH = WIDTH - 2 * MARGIN;
+    constexpr float STEP_SECONDS = 0.45F; // Between one thing and the next.
+    const auto count = static_cast<std::int32_t>(m_haul.size());
+    const float seconds = _state.elapsedSeconds - m_sinceSeconds;
+    AddPart(TextureId::Rooms, 0, {0, 0, PICTURE_SIZE.x, PICTURE_SIZE.y}, {0, 0}, 2); // The hangar, over the whole screen.
+    AddBar({0, 0}, SCREEN_WIDTH, SCREEN_HEIGHT, {8, 9, 20, 90});
+    const ScreenArea panel{{LEFT_EDGE, TOP}, {WIDTH, 78 + count * LINE_HEIGHT}};
+    AddPanel(*this, panel, {.fill = FILL, .frame = QUEST_COLOR});
+    const std::string title =
+      count == 1 ? std::string(TextOf(TextId::HaulTitleOne)) : FillText(TextOf(TextId::HaulTitleMany), {{"count", std::to_string(count)}});
+    AddTextCentered(Large(), title, TOP + 10, QUEST_COLOR);
+    std::int32_t y = TOP + 26;
+    for (std::int32_t i = 0; i < count; ++i)
+    {
+      if (seconds > STEP_SECONDS * static_cast<float>(i + 1))
+      {
+        const FindKind kind = m_haul[static_cast<std::size_t>(i)];
+        AddPart(TextureId::MvpUi, 0, FIND_ICONS[static_cast<std::size_t>(kind)], {LEFT_EDGE + MARGIN, y}, ICON_SCALE);
+        AddText(Large(), TextOf(kind).name, {LEFT_EDGE + MARGIN + BESIDE_ICON, y + 7}, TEXT_COLOR);
+        AddText(Small(), TextOf(kind).gain, {LEFT_EDGE + MARGIN + BESIDE_ICON, y + 20}, HULL_COLOR);
+      }
+      y += LINE_HEIGHT;
+    }
+    // Then the shield comes back, from what the load had left of it.
+    const float filling = std::clamp((seconds - STEP_SECONDS * static_cast<float>(count + 1)) / 0.8F, 0.0F, 1.0F);
+    const float before = ShieldLeft(count);
+    AddText(Small(), TextOf(TextId::HaulSafe), {LEFT_EDGE + MARGIN, y + 2}, QUIET_TEXT_COLOR);
+    AddBar({LEFT_EDGE + MARGIN, y + 14}, BAR_WIDTH, 5, EMPTY_BAR_COLOR);
+    AddBar({LEFT_EDGE + MARGIN, y + 14}, static_cast<std::int32_t>((before + (1.0F - before) * filling) * static_cast<float>(BAR_WIDTH)), 5,
+           SHIELD_COLOR);
+    if (filling >= 1.0F)
+    {
+      AddText(Large(), TextOf(TextId::HaulShield), {LEFT_EDGE + MARGIN, y + 25}, SHIELD_COLOR);
+    }
+    AddEveningBox(*this, {.speaker = NameOf(Person::Ines),
+                          .face = Person::Ines,
+                          .line = std::string(TextOf(m_isFirstHaul ? TextId::HaulFirst : TextId::HaulAgain)),
+                          .action = TextOf(TextId::HaulGoOn)});
+  }
+
+  void StationView::BuildScene(const BattleSnapshot& _state, const XMINT2& _mousePixel)
+  {
+    AddPicture(TextureId::FirstEvening, StepOf(_state.story) == StoryStep::ComeHome ? 1 : 0, {0, 0});
+    const EveningPage page = m_isInside ? m_page : FirstPageOf(_state.story);
+    if (page == EveningPage::Look)
+    {
+      constexpr std::int32_t ROOM = 6;
+      const ScreenArea area = AreaToRead(_state.story);
+      const bool isLit = area.Contains(_mousePixel) || std::fmod(_state.elapsedSeconds, 1.0F) < 0.6F;
+      AddCorners(area.Middle(), {area.size.x / 2 + ROOM, area.size.y / 2 + ROOM}, isLit ? QUEST_COLOR : QUIET_TEXT_COLOR);
+    }
+    if (page == EveningPage::Read)
+    {
+      AddPaper(*this, _state.story);
+    }
+    if (const std::optional<EveningText> text = EveningInside(_state.story, page); text.has_value())
+    {
+      AddEveningBox(*this, *text);
+    }
   }
 
   StoryCommand StationView::Click(const BattleSnapshot& _state, const XMINT2& _pixel)
@@ -302,12 +428,17 @@ namespace Game
     }
     if (IsScene(_state.story))
     {
-      AddPicture(TextureId::FirstEvening, StepOf(_state.story) == StoryStep::ComeHome ? 1 : 0, {0, 0});
-      AddEveningBox(*this, EveningInside(_state.story, m_page));
+      BuildScene(_state, _mousePixel);
       AddArrow(_mousePixel, TEXT_COLOR);
       return Sprites();
     }
     AddBar({0, 0}, SCREEN_WIDTH, SCREEN_HEIGHT, BACKGROUND_COLOR);
+    if (IsHaulShown())
+    {
+      AddHaul(_state);
+      AddArrow(_mousePixel, TEXT_COLOR);
+      return Sprites();
+    }
     AddText(Large(), TextOf(TextId::StationTitle), {LEFT, 7}, QUIET_TEXT_COLOR);
     if (!HasMoreToSay()) // What comes next waits until everybody has spoken, and so does the next question.
     {

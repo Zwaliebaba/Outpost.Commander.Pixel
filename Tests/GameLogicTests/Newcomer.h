@@ -10,10 +10,12 @@ namespace GameLogicTests
   class Newcomer
   {
   public:
-    Newcomer(std::uint32_t _seed, float _reactionSeconds, bool _usesAbilities)
+    /// One that pulls stays at a distance, and attacks when nobody would hear the Raider call.
+    Newcomer(std::uint32_t _seed, float _reactionSeconds, bool _usesAbilities, bool _pulls = false)
       : m_random(_seed),
         m_reactionTicks(static_cast<std::size_t>(_reactionSeconds * static_cast<float>(Game::TICKS_PER_SECOND))),
         m_usesAbilities(_usesAbilities),
+        m_pulls(_pulls),
         m_wantedUnits(m_random.Between(130.0F, 190.0F))
     {
     }
@@ -44,12 +46,30 @@ namespace GameLogicTests
         {
           command.pressedAbility = ChooseAbility(state.ship, target);
         }
+        constexpr float PATIENT_UNITS = 245.0F; // Just within the reach of the cannon, and further than a warm ship is seen.
+        const bool isWaiting =
+          m_pulls && target.state == Game::ContactState::Seen && target.noticeFraction < 1.0F && target.wouldBringOthers;
+        if (isWaiting)
+        {
+          isNear = DistanceBetween(goal, _now.ship.flight.position) < PATIENT_UNITS;
+          command.fire = false;
+          command.pressedAbility = Game::Ability::None;
+        }
       }
       else if (DistanceBetween(goal, _now.ship.flight.position) < 60.0F)
       {
         m_routeIndex = (m_routeIndex + 1) % ROUTE.size();
       }
 
+      if (m_pulls && m_target < Game::RAIDER_COUNT && state.contacts[m_target].noticeFraction >= 1.0F && IsNearOthers(_now))
+      {
+        // Away from the others first, or the heat of the fight wakes them as well. The Raider follows.
+        constexpr DirectX::XMFLOAT2 BACK{0.0F, 0.0F};
+        command.fire = false;
+        command.pressedAbility = Game::Ability::None;
+        goal = BACK;
+        isNear = false;
+      }
       Fly(command, _now.ship.flight, goal, isNear, _rocks);
       return command;
     }
@@ -67,6 +87,23 @@ namespace GameLogicTests
     }
 
   private:
+    /// So near that another Raider, which is after nobody yet, would see a hot ship.
+    [[nodiscard]] bool IsNearOthers(const Game::BattleSnapshot& _state) const noexcept
+    {
+      constexpr float SAFE_UNITS = 430.0F;
+      for (std::size_t i = 0; i < Game::RAIDER_COUNT; ++i)
+      {
+        const Game::Contact& other = _state.contacts[i];
+        const bool isAround = other.state != Game::ContactState::Unknown && other.state != Game::ContactState::Destroyed;
+        if (i != m_target && isAround && other.noticeFraction < 1.0F &&
+            DistanceBetween(other.position, _state.ship.flight.position) < SAFE_UNITS)
+        {
+          return true;
+        }
+      }
+      return false;
+    }
+
     void ChooseTarget(const Game::BattleSnapshot& _state, const Game::BattleSnapshot& _now)
     {
       const auto isThere = [](const Game::BattleSnapshot& _seen, std::size_t _index)
@@ -153,6 +190,7 @@ namespace GameLogicTests
     Neuron::RandomSequence m_random;
     std::size_t m_reactionTicks;
     bool m_usesAbilities;
+    bool m_pulls;
     float m_wantedUnits;
     std::deque<Game::BattleSnapshot> m_seen;
     std::size_t m_target = Game::RAIDER_COUNT;

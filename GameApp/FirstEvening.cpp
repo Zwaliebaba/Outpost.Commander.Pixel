@@ -2,11 +2,15 @@
 
 #include "FirstEvening.h"
 
+#include "AbilityTexts.h"
 #include "Controls.h"
 #include "GameTextures.h"
 #include "GameTexts.h"
 #include "Salvage.h"
+#include "SalvageTexts.h"
 #include "StoryTexts.h"
+
+#include <ranges>
 
 using namespace DirectX;
 using namespace Neuron;
@@ -25,9 +29,20 @@ namespace Game
       return XMVectorGetX(XMVector2Length(XMVectorSubtract(XMLoadFloat2(&there), XMLoadFloat2(&_state.ship.flight.position))));
     }
 
-    EveningText SaidByInes(TextId _line, TextId _action) noexcept
+    EveningText SaidByInes(std::string_view _line, TextId _action)
     {
-      return {.speaker = NameOf(Person::Ines), .face = Person::Ines, .line = TextOf(_line), .action = TextOf(_action)};
+      return {.speaker = NameOf(Person::Ines), .face = Person::Ines, .line = std::string(_line), .action = TextOf(_action)};
+    }
+    EveningText SaidByInes(TextId _line, TextId _action)
+    {
+      return SaidByInes(TextOf(_line), _action);
+    }
+
+    /// A line with what is left of the shield now, and with one more thing in the hold.
+    std::string WithShield(TextId _line, int _holdCount)
+    {
+      const auto percent = [](int _count) { return std::format("{:.0f}", ShieldLeft(_count) * 100.0F); };
+      return FillText(TextOf(_line), {{"now", percent(_holdCount)}, {"then", percent(std::min<int>(_holdCount + 1, HOLD_SIZE))}});
     }
 
     /// Fly there, or what to do when the ship has arrived.
@@ -36,13 +51,14 @@ namespace Game
       return DistanceTo(_state, DOCK_PLACE) < DOCK_RADIUS_UNITS ? _whenThere : TextId::EveningFlyHome;
     }
 
-    EveningText ArrivalOf(const BattleSnapshot& _state) noexcept
+    EveningText ArrivalOf(const BattleSnapshot& _state)
     {
       const float distance = DistanceTo(_state, DOCK_PLACE);
       if (distance > NEAR_UNITS)
       {
-        return {
-          .speaker = TextOf(TextId::EveningFarshield), .line = TextOf(TextId::EveningOrder), .action = TextOf(TextId::EveningFlyThere)};
+        return {.speaker = TextOf(TextId::EveningFarshield),
+                .line = std::string(TextOf(TextId::EveningOrder)),
+                .action = TextOf(TextId::EveningFlyThere)};
       }
       EveningText text =
         SaidByInes(TextId::EveningDark, distance < DOCK_RADIUS_UNITS ? TextId::EveningStartGenerator : TextId::EveningStopInRing);
@@ -50,56 +66,139 @@ namespace Game
       return text;
     }
 
-    EveningText FightOf(const BattleSnapshot& _state, bool _isAttacking, std::string_view _advice) noexcept
+    bool IsSeen(const Contact& _contact) noexcept
     {
-      const auto isSeen = [](const Contact& _contact) { return _contact.state == ContactState::Seen; };
-      if (std::ranges::none_of(_state.contacts, isSeen))
+      return _contact.state == ContactState::Seen;
+    }
+
+    bool IsAround(const Contact& _contact) noexcept
+    {
+      return _contact.state != ContactState::Unknown && _contact.state != ContactState::Destroyed;
+    }
+
+    /// One Raider, one thing to do about it. What cannot wait comes first.
+    EveningText FightOf(const BattleSnapshot& _state, const EveningFight& _fight, const EveningText& _otherwise)
+    {
+      if (!_state.marks.empty())
       {
-        return SaidByInes(TextId::EveningComing, TextId::EveningWait);
+        return SaidByInes(TextId::EveningCharge, TextId::EveningBurst);
       }
-      EveningText text = SaidByInes(TextId::EveningRaider, _isAttacking ? TextId::EveningKeepNose : TextId::EveningAttack);
-      if (_isAttacking && !_advice.empty())
+      bool isJamWaiting = false;
+      for (std::uint8_t i = 0; i < RAIDER_COUNT; ++i)
       {
-        text.action = _advice;
+        const Contact& contact = _state.contacts[i];
+        const bool isPreparing = IsSeen(contact) && contact.castFraction > 0.0F;
+        if (isPreparing && _state.ship.abilities.jamSeconds <= 0.0F && CanUse(Ability::Jam, _state, i))
+        {
+          return SaidByInes(TextId::EveningAims, TextId::EveningJam);
+        }
+        isJamWaiting = isJamWaiting || (isPreparing && _state.ship.abilities.jamSeconds > 0.0F);
+      }
+      if (!_fight.isAttacking)
+      {
+        return _otherwise;
+      }
+      const bool isOpen = _fight.targetIndex < RAIDER_COUNT && _state.contacts[_fight.targetIndex].isOpen;
+      const TextId waiting = isJamWaiting ? TextId::EveningJamWaits : TextId::EveningWatch;
+      EveningText text = SaidByInes(isOpen ? TextId::EveningIsOpen : waiting, TextId::EveningKeepNose);
+      if (!_fight.advice.empty())
+      {
+        text.action = _fight.advice;
+        return text;
+      }
+      constexpr float HOT = 0.85F;
+      if (IsKnown(Ability::Vent, _state) && _state.ship.HeatFraction() > HOT && WaitSeconds(_state.ship, Ability::Vent) <= 0.0F)
+      {
+        return SaidByInes(TextId::EveningHot, TextId::EveningVent);
+      }
+      if (IsKnown(Ability::Lance, _state) && IsMomentFor(Ability::Lance, _state, _fight.targetIndex) &&
+          CanUse(Ability::Lance, _state, _fight.targetIndex))
+      {
+        return SaidByInes(TextId::EveningAimed, TextId::EveningLance);
       }
       return text;
     }
 
-    /// The evening is over, but nothing of the wreck is on board or at home yet.
-    bool IsBeforeTheFirstFind(const BattleSnapshot& _state) noexcept
+    EveningText FirstFightOf(const BattleSnapshot& _state, const EveningFight& _fight)
     {
-      const auto isUntouched = [](const Find& _find) { return _find.state == FindState::Unknown || _find.state == FindState::Floating; };
-      const auto isAround = [](const Contact& _contact)
-      { return _contact.state != ContactState::Unknown && _contact.state != ContactState::Destroyed; };
-      return StepOf(_state.story) == StoryStep::Open && _state.story.raiderCount == 1 && std::ranges::all_of(_state.finds, isUntouched) &&
-             std::ranges::none_of(_state.contacts, isAround) && DistanceTo(_state, WRECK_PLACE) > NEAR_UNITS;
+      if (std::ranges::none_of(_state.contacts, IsSeen))
+      {
+        return SaidByInes(TextId::EveningComing, TextId::EveningWait);
+      }
+      return FightOf(_state, _fight, SaidByInes(TextId::EveningRaider, TextId::EveningAttack));
     }
 
-    /// Whether something floats that was on board: a find away from its place in the wreck, or what was in the locker.
-    bool HasLeftSomething(const BattleSnapshot& _state) noexcept
+    /// The evening is over, but nothing of the wreck is at home yet.
+    bool IsFirstTrip(const BattleSnapshot& _state) noexcept
+    {
+      const auto isHome = [](const Find& _find) { return _find.state == FindState::Stored || _find.state == FindState::Fitted; };
+      return StepOf(_state.story) == StoryStep::Open && std::ranges::none_of(_state.finds, isHome);
+    }
+
+    /// A find that floats away from its place in the wreck, where a ship was lost or where it was dropped.
+    std::optional<XMFLOAT2> PlaceOfLost(const BattleSnapshot& _state) noexcept
     {
       for (std::size_t i = 0; i < FIND_COUNT; ++i)
       {
         if (_state.finds[i].state == FindState::Floating && !IsInWreck(_state.finds[i], i))
         {
-          return true;
+          return _state.finds[i].position;
         }
       }
-      return !_state.piles.empty();
+      return std::nullopt;
+    }
+
+    /// The first time out with the hold: one thing to take, what it costs, and then home.
+    EveningText TripOf(const BattleSnapshot& _state, const EveningFight& _fight)
+    {
+      const int holdCount = _state.ship.holdCount;
+      const bool isNearHome = DistanceTo(_state, DOCK_PLACE) < NEAR_UNITS;
+      const auto raider = std::ranges::find_if(_state.contacts, IsSeen);
+      if (raider != _state.contacts.end() && !isNearHome)
+      {
+        constexpr int FAR_ABOVE = 3; // Levels.
+        const bool isFarAbove = raider->level >= _state.ship.progress.level + FAR_ABOVE;
+        const TextId meets = holdCount > 0 ? TextId::EveningTripRaider : TextId::EveningRaider;
+        return FightOf(_state, _fight,
+                       isFarAbove ? SaidByInes(TextId::EveningFarAbove, TextId::EveningFlyHome)
+                                  : SaidByInes(meets, holdCount > 0 ? TextId::EveningAttackOrHome : TextId::EveningAttack));
+      }
+      if (holdCount > 0 && isNearHome)
+      {
+        return SaidByInes(WithShield(TextId::EveningCarrying, holdCount),
+                          DistanceTo(_state, DOCK_PLACE) < DOCK_RADIUS_UNITS ? TextId::EveningUnload : TextId::EveningStopInRing);
+      }
+      if (holdCount < HOLD_SIZE && FindInReach(_state.ship.flight, _state.finds) < FIND_COUNT)
+      {
+        return holdCount == 0 ? SaidByInes(TextId::EveningTakeFirst, TextId::EveningTake)
+                              : SaidByInes(WithShield(TextId::EveningTakeMore, holdCount), TextId::EveningTakeOrHome);
+      }
+      if (holdCount > 0)
+      {
+        const bool isHeard = std::ranges::any_of(_state.contacts, IsAround);
+        return SaidByInes(WithShield(isHeard ? TextId::EveningHeard : TextId::EveningCarrying, holdCount), TextId::EveningFlyHome);
+      }
+      if (PlaceOfLost(_state).has_value())
+      {
+        return SaidByInes(TextId::EveningLost, TextId::EveningFlyToLost);
+      }
+      return DistanceTo(_state, WRECK_PLACE) < NEAR_UNITS ? SaidByInes(TextId::EveningSixThings, TextId::EveningStopBesideOne)
+                                                          : SaidByInes(TextId::EveningNext, TextId::EveningFlyToWreck);
     }
 
   } // namespace
 
   bool IsLedByTheHand(const BattleSnapshot& _state) noexcept
   {
-    return HasSalvage(_state.scenario) && (_state.ship.isPod || StepOf(_state.story) < StoryStep::Open || IsBeforeTheFirstFind(_state));
+    return HasSalvage(_state.scenario) && (_state.ship.isPod || StepOf(_state.story) < StoryStep::Open || IsFirstTrip(_state));
   }
 
-  EveningText EveningOutside(const BattleSnapshot& _state, bool _isAttacking, std::string_view _advice) noexcept
+  EveningText EveningOutside(const BattleSnapshot& _state, const EveningFight& _fight)
   {
     if (_state.ship.isPod)
     {
-      return SaidByInes(HasLeftSomething(_state) ? TextId::EveningPodLeftThings : TextId::EveningPod, TextId::EveningPodSteer);
+      return SaidByInes(PlaceOfLost(_state).has_value() || !_state.piles.empty() ? TextId::EveningPodLeftThings : TextId::EveningPod,
+                        TextId::EveningPodSteer);
     }
     switch (StepOf(_state.story))
     {
@@ -119,21 +218,88 @@ namespace Game
     case StoryStep::SeeBeds:
       return SaidByInes(TextId::EveningLampsOn, AtHome(_state, TextId::EveningGoInside));
     case StoryStep::FirstRaider:
-      return FightOf(_state, _isAttacking, _advice);
+      return FirstFightOf(_state, _fight);
     case StoryStep::ComeHome:
       return SaidByInes(TextId::EveningGone, AtHome(_state, TextId::EveningGoInside));
     default:
-      return SaidByInes(TextId::EveningNext, TextId::EveningFlyToWreck);
+      return TripOf(_state, _fight);
     }
   }
 
-  EveningText EveningInside(const Story& _story, std::size_t _page) noexcept
+  EveningText EveningVictory()
   {
+    EveningText text = SaidByInes(TextId::EveningWon, TextId::EveningGoInside);
+    text.action = {};
+    return text;
+  }
+
+  EveningPage FirstPageOf(const Story& _story) noexcept
+  {
+    return StepOf(_story) == StoryStep::SeeBeds ? EveningPage::Silence : EveningPage::Look;
+  }
+
+  ScreenArea AreaToRead(const Story& _story) noexcept
+  {
+    // In the pictures that whole_screens in Tools/BakeRooms.py makes.
+    return StepOf(_story) == StoryStep::SeeBeds ? ScreenArea{{8, 132}, {62, 108}} : ScreenArea{{258, 234}, {94, 22}};
+  }
+
+  std::optional<EveningText> EveningInside(const Story& _story, EveningPage _page)
+  {
+    const bool isAtBeds = StepOf(_story) == StoryStep::SeeBeds;
+    switch (_page)
+    {
+    case EveningPage::Look:
+      return isAtBeds ? SaidByInes(TextId::EveningHello, TextId::EveningReadList) : SaidByInes(TextId::EveningDesk, TextId::EveningReadLog);
+    case EveningPage::Talk:
+      return isAtBeds ? SaidByInes(TextId::EveningBeds, TextId::EveningLookOutside)
+                      : SaidByInes(TextId::EveningTaken, TextId::EveningFlyOut);
+    default:
+      return std::nullopt;
+    }
+  }
+
+  void AddPaper(GameCanvas& _canvas, const Story& _story)
+  {
+    constexpr ScreenArea PAPER{{(SCREEN_WIDTH - 340) / 2, 62}, {340, 236}};
+    constexpr Tint PAPER_COLOR{232, 224, 196, 255};
+    constexpr Tint RULE_COLOR{206, 196, 166, 255};
+    constexpr Tint INK_COLOR{34, 36, 64, 255};
+    constexpr Tint BEHIND{0, 0, 0, 150};
+    constexpr std::int32_t INSET = 26;
+    constexpr std::int32_t LINE_HEIGHT = 18;
+    _canvas.AddBar({0, 0}, SCREEN_WIDTH, SCREEN_HEIGHT, BEHIND);
+    _canvas.AddBar({PAPER.topLeft.x + 4, PAPER.topLeft.y + 4}, PAPER.size.x, PAPER.size.y, BEHIND);
+    AddPanel(_canvas, PAPER, {.fill = PAPER_COLOR, .frame = RULE_COLOR});
+    for (std::int32_t y = PAPER.topLeft.y + INSET + 12; y < PAPER.Bottom() - 8; y += LINE_HEIGHT)
+    {
+      _canvas.AddBar({PAPER.topLeft.x + INSET - 8, y}, PAPER.size.x - 2 * (INSET - 8), 1, RULE_COLOR);
+    }
+    const XMINT2 first{PAPER.topLeft.x + INSET, PAPER.topLeft.y + INSET};
     if (StepOf(_story) == StoryStep::SeeBeds)
     {
-      return SaidByInes(TextId::EveningBeds, TextId::EveningLookOutside);
+      constexpr std::int32_t COLUMN_WIDTH = 74;
+      constexpr std::int32_t ROWS = 10;
+      _canvas.AddInk(_canvas.Large(), TextOf(TextId::EveningListTitle), {first.x, first.y - 14}, INK_COLOR);
+      std::int32_t index = 0;
+      for (const auto name : std::views::split(TextOf(TextId::EveningListNames), '/'))
+      {
+        _canvas.AddInk(_canvas.Large(), std::string_view(name),
+                       {first.x + index / ROWS * COLUMN_WIDTH, first.y + 1 + index % ROWS * LINE_HEIGHT}, INK_COLOR);
+        ++index;
+      }
+      _canvas.AddInk(_canvas.Large(), TextOf(TextId::EveningListNote), {first.x, first.y + 1 + ROWS * LINE_HEIGHT}, INK_COLOR);
     }
-    return _page == 0 ? SaidByInes(TextId::EveningLog, TextId::EveningGoOn) : SaidByInes(TextId::EveningTaken, TextId::EveningFlyOut);
+    else
+    {
+      XMINT2 place{first.x, first.y + 1};
+      for (const auto line : std::views::split(TextOf(TextId::EveningHalden), '/'))
+      {
+        _canvas.AddInk(_canvas.Large(), std::string_view(line), place, INK_COLOR);
+        place.y += LINE_HEIGHT;
+      }
+    }
+    _canvas.AddTextCentered(_canvas.Large(), TextOf(TextId::EveningPutBack), PAPER.Bottom() + 12, QUEST_COLOR);
   }
 
   std::optional<EveningGoal> EveningGoalOf(const BattleSnapshot& _state) noexcept
@@ -153,6 +319,20 @@ namespace Game
     case StoryStep::FirstRaider:
       return std::nullopt;
     case StoryStep::Open:
+      if (_state.ship.holdCount > 0)
+      {
+        return outpost;
+      }
+      if (const std::optional<XMFLOAT2> lost = PlaceOfLost(_state); lost.has_value())
+      {
+        return EveningGoal{.place = PlaceFromShip(_state, *lost), .name = TextOf(TextId::PlaceLeftBehind)};
+      }
+      if (const std::optional<FindKind> close = FindToExplain(_state); close.has_value())
+      {
+        // Which one of the six it is about.
+        return EveningGoal{.place = PlaceFromShip(_state, _state.finds[static_cast<std::size_t>(*close)].position),
+                           .name = TextOf(*close).name};
+      }
       return EveningGoal{.place = PlaceFromShip(_state, WRECK_PLACE), .name = TextOf(TextId::PlaceWreck)};
     default:
       return outpost;

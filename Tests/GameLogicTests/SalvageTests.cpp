@@ -394,14 +394,16 @@ namespace GameLogicTests
 
     TEST_METHOD(APlateHelpsWhoeverFacesTheRaiderAndADeepShieldOnlyWhoeverVents)
     {
-      constexpr std::uint32_t ROUND_COUNT = 24;
+      // In 200 rounds the plate brings 35% to 67%. So few rounds as here can be 20 points beside that.
+      constexpr std::uint32_t PLATE_ROUNDS = 48;
+      constexpr std::uint32_t ROUNDS = 16; // Nothing or everything, so a few are enough.
       const Progress progress = ProgressAt(1, 0.0F);
-      const auto percent = [&](std::initializer_list<FindKind> _kinds, KeyHabit _habit)
-      { return PercentWon(progress, {0, 0, 0}, ROUND_COUNT, _habit, Wearing(_kinds)); };
-      const int bare = percent({}, KeyHabit::OnlyAttacks);
-      Assert::IsTrue(percent({FindKind::Plate}, KeyHabit::OnlyAttacks) > bare + 40);
-      Assert::IsTrue(percent({FindKind::DeepShield}, KeyHabit::OnlyAttacks) <= bare);
-      Assert::IsTrue(percent({FindKind::DeepShield}, KeyHabit::Chooses) > 80);
+      const auto percent = [&](std::initializer_list<FindKind> _kinds, KeyHabit _habit, std::uint32_t _roundCount)
+      { return PercentWon(progress, {1, 1, 1}, _roundCount, _habit, Wearing(_kinds)); };
+      const int bare = percent({}, KeyHabit::OnlyAttacks, PLATE_ROUNDS);
+      Assert::IsTrue(percent({FindKind::Plate}, KeyHabit::OnlyAttacks, PLATE_ROUNDS) > bare + 10);
+      Assert::IsTrue(percent({FindKind::DeepShield}, KeyHabit::OnlyAttacks, ROUNDS) <= bare);
+      Assert::IsTrue(percent({FindKind::DeepShield}, KeyHabit::Chooses, ROUNDS) > 80);
     }
   };
 

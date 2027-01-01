@@ -1,6 +1,6 @@
 # A simple start
 
-Status: 1 January 2027. **Decided by Stefan and built.** He chose these eight screens, without the phone. How it is made is in [ADR-023](ADR/ADR-023-story-steps.md), and the texts are ours until he has played it. It replaces the [step by step start](21-Clear-Start.md), about which he said: "the story line is still not very clear. There are too much topics running in parallel", "Keep it simple with not too many people you can talk to and unclear actions you need to take". The drawings are mock-ups made with the real art. Spoilers for part 1.
+Status: 1 January 2027. **Decided by Stefan and built.** He chose these eight screens, without the phone. How it is made is in [ADR-023](ADR/ADR-023-story-steps.md), and the texts are ours. He has played it once, and [what he asked for after that](#after-his-first-game) is built and waits to be played. It replaces the [step by step start](21-Clear-Start.md), about which he said: "the story line is still not very clear. There are too much topics running in parallel", "Keep it simple with not too many people you can talk to and unclear actions you need to take". The drawings are mock-ups made with the real art. Spoilers for part 1.
 
 On the way there he said: "We need to remove the phone, that comes later." The phone is the caller. In the first drawing the Raider also left an access card that looks like a phone, so the card is out as well.
 
@@ -20,19 +20,43 @@ The start was made clearer three times by adding: steps, explanations, panels. I
 | 2 | The dark outpost | *There it is, and not one lamp is on. Here is the generator.* | Hold F: start the generator |
 | 3 | Red lamps, and an arrow to the wreck | *Only the red lamps. One breaker is burnt through. That wreck has the same one.* | Fly to the wreck |
 | 4 | The wreck, with only the breaker beside it | *There, that is the breaker.* | Hold F: take it. Then the arrow points home |
-| 5 | The lamps come on: forty beds, all made | *Light! Forty beds, and all of them made. So where are the forty?* | Click: look outside |
-| 6 | One Raider, and one key on the action bar | *Somebody saw our light. That is a Raider, and it shoots.* | 1: attack it |
-| 7 | The Raider is gone, and an arrow points home | *It is gone! And I have the door of Commander Halden open. Come home.* | Fly home to the outpost |
-| 8 | Commander Halden's room, with the log open | *Commander Halden wrote this: the Raiders are inside, and they want us alive.* | The evening ends with an answer, *we know who took them*, and the next question: *where to?* |
+| 5 | The lamps come on over forty beds, all made. First nobody says anything | *Hello? Is anybody here?* After the list: *Forty names, and nobody in bed. So where are the forty?* | Click the list on the wall and read it |
+| 6 | One Raider, and two keys on the action bar | *Somebody saw our light. That is a Raider, and it shoots.* When it takes aim: *Stop it before it shoots.* | 1: attack it. E: jam its guns |
+| 7 | The Raider breaks up, and the camera stays with it for a moment. Then an arrow points home | *It is gone! And I have the door of Commander Halden open. Come home.* | Fly home to the outpost |
+| 8 | Commander Halden's room, with a page on the desk | Nothing, until you have read it. Then the evening ends with an answer, and the next question: *where to?* | Click the page and read it |
 
-After that you fly freely. The box points once more to the wreck, until the first find is on board or a Raider comes: then the finds and the other Raiders are there, as before.
+After that comes the [first trip](#the-first-trip), and then you fly freely.
+
+## After his first game
+
+On 1 January Stefan played the eight screens, recorded it and asked for four things. Everything in the last column is how Claude answered them, numbers and words included.
+
+| What he asked for | What happened in the recording | What was built |
+|---|---|---|
+| **A calm change to flying freely.** "I would establish a clear priority for contextual messages and introduce the additional combat abilities progressively." "Before collecting another item, the player should understand that their maximum shield capacity will decrease" | After the evening the whole interface appeared at once: six finds, five abilities and four texts together | The first trip, one voice at a time, abilities one by one, and the price of a find before you take it |
+| **A first fight with one tactical action, and a stronger victory** | Both ships stood still and shot. The camera left the explosion at once | The Raider takes aim and E stops it. Then it lies open for 3 seconds, and hits do more. The victory has 5 seconds for itself |
+| **The mystery by looking,** and "Allowing the player to examine his actual message would make the revelation feel like their discovery" | Ines said what was to be seen, and told what Halden wrote | A silent moment among the beds, the duty list on the wall with forty names, and Halden's page to read yourself |
+| **A reward for coming home with finds** | The hangar opened at once | First a screen with what you brought home, that it is safe, and the shield that is whole again. One click later the hangar, which he called good and which stays as it was |
+
+![The new moments, photographed in the game](Images/first-trip.png)
+
+### The first trip
+
+The box keeps leading until the first find is at home. It asks for one thing at a time: fly to the wreck, take one find, go home. Nobody is stopped from taking more.
+
+- **Only the find in front of you has a name.** Below it stand what it gives, what it costs and what it does to your shield: *On board: shield from 100% to 75%*. The part of the bar that you would lose blinks.
+- **One voice at a time.** Danger comes before the task, and the task before an explanation. What is less important waits, it is not shown smaller. This also holds after the first trip.
+- **The abilities come one by one.** Attack and Jam in the first fight, the Lance after the first Raider, Vent after the second and the Burner after the third. A new one is named once, with its key. Until then it is not on the bar and nobody mentions it; whoever knows the key can already use it. Whoever fits the Deep shield gets Vent with it. Fights outside the story, such as F10, have all five.
+- **The first Raider at the wreck is a Ram of your own level,** and the one after it is two levels above you. It was two and four, and the Lance is new at that moment.
+
+What it costs: the full interface comes some minutes later, and whoever knows the game sees two keys at first instead of five. F4 twice brings all of this back.
 
 ## What was decided while building
 
 - **The camera makes room for the box.** Near home it looks at the ship and the outpost together, or the box would hide the outpost in the moment that its lamps come on.
 - **The Raider comes to you.** It is a Lurker of level 1, it is called to the ship, and staying in the ring is enough to meet it. The dock repairs as always, but it hides nobody in this fight, or the Raider would leave again.
 - **It is called a Raider** and nothing else. That there are kinds of them comes with the second one.
-- **The action follows the fight:** press 1, turn to it, fly closer, keep the nose on it.
+- **The action follows the fight:** press 1, turn to it, fly closer, keep the nose on it, press E when it takes aim.
 - **In red light nobody goes in,** because there is nothing to see. The breaker goes in at once when you come home with it.
 - **The finds beside the wreck stay out of sight** until the evening is over.
 - **W and Esc do the same as a click** inside, so nobody gets out without the one line that matters.
@@ -48,7 +72,7 @@ Nothing is deleted from the code. Each of these comes back alone, when it has a 
 | The finds and fitting them | The first thing after this evening |
 | The caller, and the choice between Suri and Renn | With the question *where to?*, because listening to Raiders answers it. It moved to the third Raider only today, and this moves it again |
 | Small parts and both errands | After the caller |
-| The fire, the duty list and the light switch | Dropped from the start. They can return as clues for the later questions |
+| The fire and the light switch | Dropped from the start. They can return as clues for the later questions. The duty list came back as the one thing to read among the beds |
 | Suri, Renn and Marrow as people to talk to, the words, the notebook | One at a time, each with something only they can do |
 | The list of rooms with shut doors | When there is a second room worth opening |
 
@@ -56,7 +80,7 @@ The breaker stays. It is the reason for the first trip.
 
 ## What it costs
 
-- **There is nothing to choose.** It is a straight line of a few minutes, with one fight. That is the price of a start in which nobody gets lost.
+- **There is little to choose.** It is a straight line of a few minutes, with one fight, in which only E is a choice. That is the price of a start in which nobody gets lost.
 - **The mystery gets smaller.** Halden's log now says on the first evening that the Raiders took the crew alive. In [part 1](12-Part-1.md) that was an answer for later, so the later questions have to be rewritten.
 - **Screen 8 asks a question that the game cannot answer yet.** The next storyboard has to be that answer, or the story stops there.
 

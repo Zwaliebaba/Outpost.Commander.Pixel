@@ -1,6 +1,7 @@
 #pragma once
 
 #include "BattleMessages.h"
+#include "FirstEvening.h"
 #include "GameCanvas.h"
 #include "GameTextures.h"
 #include "HangarView.h"
@@ -27,7 +28,8 @@ namespace Game
     explicit StationView(const GameTextures& _textures);
 
     /// Call once per frame, also while the ship is outside. Then it does nothing.
-    [[nodiscard]] StoryCommand Step(const BattleSnapshot& _state, const DirectX::XMINT2& _mousePixel, bool _isClicked);
+    [[nodiscard]] StoryCommand Step(const BattleSnapshot& _state, const DirectX::XMINT2& _mousePixel, bool _isClicked,
+                                    bool _goesOnByKey = false);
     [[nodiscard]] std::span<const Neuron::Sprite> Build(const BattleSnapshot& _state, const DirectX::XMINT2& _mousePixel);
 
     /// Drawn in its place as long as it is open. It has to live until the last Build.
@@ -39,6 +41,11 @@ namespace Game
     [[nodiscard]] static Neuron::ScreenArea AreaOfFitting() noexcept;
     /// On the first evening one picture fills the screen, with one person who talks. A click goes on, and there is nothing else to do.
     [[nodiscard]] static bool IsScene(const Story& _story) noexcept;
+    /// What was brought home is shown first, and the next click opens the hangar.
+    [[nodiscard]] bool IsHaulShown() const noexcept
+    {
+      return !m_haul.empty();
+    }
     /// Whether the commander can choose what goes on the ship.
     [[nodiscard]] static bool CanFit(const Story& _story) noexcept;
     /// Whether the rooms, the people, the words and the notebook are there. They come with the caller.
@@ -89,9 +96,21 @@ namespace Game
     void AddRoomPicture(const Story& _story, const DirectX::XMINT2& _mousePixel);
     void AddSpoken();
     void AddNotebook(const Story& _story);
+    /// One page further in a scene of the first evening.
+    [[nodiscard]] StoryCommand StepScene(const BattleSnapshot& _state, const DirectX::XMINT2& _mousePixel, bool _isClicked,
+                                         bool _goesOnByKey);
+    void BuildScene(const BattleSnapshot& _state, const DirectX::XMINT2& _mousePixel);
+    /// Remembers what is in the hold, and what of it came home.
+    void NoteHaul(const BattleSnapshot& _state);
+    void AddHaul(const BattleSnapshot& _state);
 
     bool m_isInside = false;
-    std::size_t m_page = 0; // Of what is said on the first evening.
+    EveningPage m_page = EveningPage::Silence; // Of a scene on the first evening.
+    float m_sinceSeconds = 0.0F;               // When the scene or the haul came on the screen.
+    std::uint8_t m_visits = 0;                 // Of the hangar, in the frame before.
+    std::vector<FindKind> m_carried;           // In the hold, in the frame before.
+    std::vector<FindKind> m_haul;              // Was just brought home.
+    bool m_isFirstHaul = false;
     Room m_room = Room::Hangar;
     std::optional<Person> m_person; // Who the commander talks to.
     std::vector<Spoken> m_scene;    // The first one is on the screen, and the rest follows with each click.

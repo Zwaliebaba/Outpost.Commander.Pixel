@@ -56,7 +56,8 @@ namespace Game
       const Contact& contact = _state.contacts[_index];
       const float units =
         XMVectorGetX(XMVector2Length(XMVectorSubtract(XMLoadFloat2(&contact.position), XMLoadFloat2(&_state.ship.flight.position))));
-      return std::format("{}, {}, {:.0f} units, {:+.0f} degrees", NameOf(_state, _index), NameOf(contact.state), units,
+      return std::format("{}, {}{}, {:.0f} units, {:+.0f} degrees", NameOf(_state, _index), NameOf(contact.state),
+                         contact.wouldBringOthers ? ", another one would hear it" : "", units,
                          XMConvertToDegrees(TurnToContact(_state, _index)));
     }
 
@@ -160,6 +161,10 @@ namespace Game
         if (now.noticeFraction >= 1.0F && before.noticeFraction < 1.0F)
         {
           Note(std::format("RAIDER   {}: attacks", NameOf(_state, i)));
+        }
+        if (now.isCalling && !before.isCalling)
+        {
+          Note(std::format("RAIDER   {}: calls, and another one hears it", NameOf(_state, i)));
         }
       }
     }

@@ -34,51 +34,30 @@ namespace GameAppTests
   TEST_CLASS(HangarTests)
   {
   public:
-    TEST_METHOD(ItOpensWhenSomethingIsBroughtHomeAndClosesWhenTheShipLeaves)
+    TEST_METHOD(ItOpensFromTheStationAndClosesWhenTheShipLeaves)
     {
       HangarView hangar;
       BattleSnapshot state = AtHome({});
-      static_cast<void>(hangar.Step(state, {}));
-      Assert::IsFalse(hangar.IsOpen());
       state.hangarVisits = 1;
       static_cast<void>(hangar.Step(state, {}));
+      Assert::IsFalse(hangar.IsOpen()); // The station first shows what was brought home.
+      hangar.Open();
       static_cast<void>(hangar.Step(state, {}));
       Assert::IsTrue(hangar.IsOpen());
       static_cast<void>(hangar.Step(state, {.leaves = true}));
       static_cast<void>(hangar.Step(state, {}));
-      Assert::IsFalse(hangar.IsOpen()); // The same visit does not open it again.
-      state.hangarVisits = 2;
-      static_cast<void>(hangar.Step(state, {}));
+      Assert::IsFalse(hangar.IsOpen());
+      hangar.Open();
       state.isDocked = false;
       static_cast<void>(hangar.Step(state, {}));
       Assert::IsFalse(hangar.IsOpen());
-      state.isDocked = true;
-      state.hangarVisits = 0; // Another game.
-      static_cast<void>(hangar.Step(state, {}));
-      Assert::IsFalse(hangar.IsOpen());
-      hangar.Open(); // From the station.
-      static_cast<void>(hangar.Step(state, {}));
-      Assert::IsTrue(hangar.IsOpen());
-    }
-
-    TEST_METHOD(OnTheFirstEveningItWaitsForTheStory)
-    {
-      HangarView hangar;
-      BattleSnapshot state = AtHome({FindKind::Plate});
-      state.story.caller = CallerState::Aboard;
-      state.hangarVisits = 1;
-      static_cast<void>(hangar.Step(state, {}));
-      Assert::IsFalse(hangar.IsOpen());
-      hangar.Open();
-      static_cast<void>(hangar.Step(state, {}));
-      Assert::IsTrue(hangar.IsOpen());
     }
 
     TEST_METHOD(UpAndDownSkipWhatIsNotThereAndEnterAsksForTheChange)
     {
       HangarView hangar;
       BattleSnapshot state = AtHome({FindKind::Plate, FindKind::DeepShield});
-      state.hangarVisits = 1;
+      hangar.Open();
       Assert::IsTrue(hangar.Step(state, {}) == NO_FIND);
       Assert::IsTrue(hangar.Selected() == FindKind::Plate);
       Assert::IsTrue(hangar.Step(state, {.goesDown = true}) == NO_FIND);
@@ -94,7 +73,7 @@ namespace GameAppTests
     {
       HangarView hangar;
       BattleSnapshot state = AtHome({FindKind::Plate});
-      state.hangarVisits = 1;
+      hangar.Open();
       const auto button = HangarView::AreaOfFitting().Middle();
       Assert::IsTrue(hangar.Step(state, {.clickPixel = button}) == static_cast<std::uint8_t>(FindKind::Plate));
       state.finds[static_cast<std::size_t>(FindKind::Plate)].state = FindState::Unknown;
@@ -105,7 +84,7 @@ namespace GameAppTests
     {
       HangarView hangar;
       BattleSnapshot state = AtHome({});
-      state.hangarVisits = 1;
+      hangar.Open();
       Assert::IsTrue(hangar.Step(state, {.goesDown = true, .confirms = true, .clickPixel = DirectX::XMINT2{60, 60}}) == NO_FIND);
       Assert::IsTrue(hangar.IsOpen() && !hangar.Selected().has_value());
     }
@@ -114,7 +93,7 @@ namespace GameAppTests
     {
       HangarView hangar;
       BattleSnapshot state = AtHome({FindKind::Scanner, FindKind::Plate});
-      state.hangarVisits = 1;
+      hangar.Open();
       static_cast<void>(hangar.Step(state, {}));
       std::vector<std::uint8_t> answers;
       for (std::int32_t y = 0; y < 360; ++y) // Down the whole list, and only what is there answers.

@@ -3,6 +3,7 @@
 #include "BattleMessages.h"
 #include "GameCanvas.h"
 #include "GameTextures.h"
+#include "GameTexts.h"
 #include "GrowthLines.h"
 #include "Light.h"
 #include "RockField.h"
@@ -71,6 +72,10 @@ namespace Game
   private:
     /// What leads by the hand on the first evening: the box, one arrow, and one key.
     void AddEvening(const BattleSnapshot& _state);
+    /// The keys that the commander has met, on the action bar.
+    void AddKnownAbilities(const BattleSnapshot& _state);
+    /// A Raider that blows up: a ring of fire that grows, and pieces that fly on for a while.
+    void AddWreckage();
     /// Everything that tells and explains after that.
     void AddInterface(const BattleSnapshot& _state);
     [[nodiscard]] DirectX::XMINT2 OnScreen(const DirectX::XMFLOAT2& _world) const noexcept;
@@ -99,6 +104,8 @@ namespace Game
     void AddScannerArc(const BattleSnapshot& _state);
     /// What the key F does here, how far it is, and what the find in front of the ship is good for.
     void AddWork(const BattleSnapshot& _state);
+    /// What the find beside the ship gives, what it costs, and what is left of the shield with it on board.
+    void AddFindPanel(const BattleSnapshot& _state, std::int32_t _bottom);
     void AddShipBars(const BattleSnapshot& _state);
     /// Below the ship, because that is where the commander looks: why the cannon is silent.
     /// Notes the hits since the frame before, for the numbers that rise from whoever was hit.
@@ -162,7 +169,18 @@ namespace Game
     };
     std::vector<HitNumber> m_hitNumbers;
     std::array<Contact, RAIDER_COUNT> m_contactsBefore{};
-    DirectX::XMINT2 m_shake{}; // Moves the picture for a moment after a hit, but not the aim.
+    struct Wreckage
+    {
+      DirectX::XMFLOAT2 position{};
+      float ageSeconds = 0.0F;
+    };
+    std::vector<Wreckage> m_wreckage;
+    float m_victorySeconds = 0.0F; // As long as the first Raider that was destroyed is all that matters.
+    DirectX::XMFLOAT2 m_victoryPlace{};
+    std::uint8_t m_destroyedBefore = 0; // Raiders, in the frame before.
+    TextId m_newKey = TextId::NewKeyVent;
+    float m_newKeySeconds = 0.0F; // How long the crew still tells about a new key.
+    DirectX::XMINT2 m_shake{};    // Moves the picture for a moment after a hit, but not the aim.
     GrowthLines m_growth;
     bool m_showsSkills = false;
     bool m_showsLocker = false;
