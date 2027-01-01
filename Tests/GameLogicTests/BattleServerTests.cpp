@@ -21,9 +21,9 @@ namespace GameLogicTests
     /// Who a client says it is.
     struct Introduction
     {
-      Progress progress;
-      Belongings belongings;
-      Story story;
+      Progress progress{};
+      Belongings belongings{};
+      Story story{};
     };
 
     /// The bare minimum of a client: it says hello, sends commands and keeps the newest snapshot.

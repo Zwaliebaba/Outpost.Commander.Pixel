@@ -46,12 +46,12 @@ namespace Game
     return m_seats.size() + static_cast<std::size_t>(comingCount) < MAX_COMMANDERS;
   }
 
-  void BattleServer::Welcome(std::unique_ptr<Neuron::Link> _link, const Hello& _hello)
+  void BattleServer::Welcome(std::unique_ptr<Neuron::Link> _link, std::size_t _index, const Hello& _hello)
   {
     _link->SendSurely(WriteAnswer({.answer = Answer::Welcome, .rocks = m_rocks}));
     Seat seat;
     seat.link = std::move(_link);
-    seat.index = m_battle.Join().value();
+    seat.index = _index;
     if (IsPossible(_hello.progress) && IsPossible(_hello.belongings) && IsPossible(_hello.story)) // Otherwise they are a new commander.
     {
       m_battle.Introduce(seat.index, _hello.progress, _hello.belongings, _hello.story);
@@ -78,9 +78,10 @@ namespace Game
     {
       return false;
     }
-    if (hello.isSameVersion && m_seats.size() < MAX_COMMANDERS)
+    const std::optional<std::size_t> index = hello.isSameVersion ? m_battle.Join() : std::nullopt;
+    if (index.has_value())
     {
-      Welcome(std::move(_visitor.link), hello);
+      Welcome(std::move(_visitor.link), *index, hello);
       return false;
     }
     _visitor.link->SendSurely(WriteAnswer({.answer = hello.isSameVersion ? Answer::Full : Answer::OtherVersion, .rocks = m_rocks}));

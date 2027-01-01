@@ -137,7 +137,9 @@ namespace NeuronCoreTests
       const std::vector<std::byte> early = MessageOf(7); // Before anybody has answered.
       client->SendSurely(early);
       std::vector<std::vector<std::byte>> sureMessages;
-      for (std::size_t i = 0; i < 300; ++i)
+      constexpr std::size_t SURE_COUNT = 300;
+      sureMessages.reserve(SURE_COUNT);
+      for (std::size_t i = 0; i < SURE_COUNT; ++i)
       {
         sureMessages.emplace_back(1 + i * 997 % Link::MAX_SURE_BYTES, static_cast<std::byte>(i % 256));
       }

@@ -56,7 +56,7 @@ namespace Game
 
     /// Hears who is at the door, and gives them a place or an answer. Returns whether they are still there.
     [[nodiscard]] bool IsStillVisiting(Visitor& _visitor);
-    void Welcome(std::unique_ptr<Neuron::Link> _link, const Hello& _hello);
+    void Welcome(std::unique_ptr<Neuron::Link> _link, std::size_t _index, const Hello& _hello);
     void Tell(Seat& _seat);
     void Listen(Seat& _seat);
     [[nodiscard]] static BattleCommand NextCommand(Seat& _seat);
