@@ -85,8 +85,8 @@ namespace Neuron
         const void* api = nullptr;
         ThrowIfFailed(open(QUIC_API_VERSION_2, &api), "This Windows has no QUIC. It needs Windows 11 or Windows Server 2022");
         m_api = static_cast<const QUIC_API_TABLE*>(api);
-        constexpr QUIC_REGISTRATION_CONFIG config{.AppName = "OutpostCommander", .ExecutionProfile = QUIC_EXECUTION_PROFILE_LOW_LATENCY};
-        ThrowIfFailed(m_api->RegistrationOpen(&config, &m_registration), "QUIC did not start");
+        constexpr QUIC_REGISTRATION_CONFIG CONFIG{.AppName = "OutpostCommander", .ExecutionProfile = QUIC_EXECUTION_PROFILE_LOW_LATENCY};
+        ThrowIfFailed(m_api->RegistrationOpen(&CONFIG, &m_registration), "QUIC did not start");
       }
 
       // Never closed: closing waits for every connection, and Windows takes everything back when the game ends.
