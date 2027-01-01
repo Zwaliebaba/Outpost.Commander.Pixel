@@ -63,7 +63,7 @@ All 720 simulated journeys brought the key home, in 38 to 77 seconds. Of each gr
 
 ## Weak points
 
-- **The screen after the list says "That is the story so far".** The courier has no answer yet, so the next storyboard has to be that.
+- **The screen after the list says "That is the story so far".** The next part, [26-The-Courier.md](26-The-Courier.md), is the answer.
 - **With friends** the region has only three Raiders. While one of you looks for the Warren no patrol comes, so everybody who still hunted it learns the way at that moment.
 - **Ships no longer squeeze between two rocks** that stand closer together than they are wide. That was needed here, and holds everywhere ([ADR-030](ADR/ADR-030-warren.md)).
 

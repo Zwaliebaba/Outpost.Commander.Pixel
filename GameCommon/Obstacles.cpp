@@ -12,11 +12,26 @@ namespace Game
 
     constexpr float SQUEEZE_UNITS = 1.5F; // As long as it slides along two rocks it may touch both.
 
+    /// Whether the middle of a rock lies in the rectangle between two corners, made wider by its radius and this much. Most rocks are far
+    /// away, and everybody asks about all of them in every tick, so this comes before anything that costs more.
+    bool IsNearBox(const Rock& _rock, const XMFLOAT2& _a, const XMFLOAT2& _b, float _extraUnits) noexcept
+    {
+      const float reach = _rock.radiusUnits + _extraUnits;
+      return _rock.position.x > std::min(_a.x, _b.x) - reach && _rock.position.x < std::max(_a.x, _b.x) + reach &&
+             _rock.position.y > std::min(_a.y, _b.y) - reach && _rock.position.y < std::max(_a.y, _b.y) + reach;
+    }
+
     float XM_CALLCONV DepthInRocks(FXMVECTOR _place, float _radiusUnits, std::span<const Rock> _rocks) noexcept
     {
+      XMFLOAT2 place;
+      XMStoreFloat2(&place, _place);
       float deepest = 0.0F;
       for (const Rock& rock : _rocks)
       {
+        if (!IsNearBox(rock, place, place, _radiusUnits))
+        {
+          continue;
+        }
         const float distance = XMVectorGetX(XMVector2Length(XMVectorSubtract(_place, XMLoadFloat2(&rock.position))));
         deepest = std::max(deepest, rock.radiusUnits + _radiusUnits - distance);
       }
@@ -29,10 +44,18 @@ namespace Game
   {
     const XMVECTOR line = XMVectorSubtract(_to, _from);
     const float lengthSq = std::max(XMVectorGetX(XMVector2LengthSq(line)), 1.0F);
+    XMFLOAT2 from;
+    XMFLOAT2 to;
+    XMStoreFloat2(&from, _from);
+    XMStoreFloat2(&to, _to);
     const Rock* nearest = nullptr;
     float nearestAlong = 1.0F;
     for (const Rock& rock : _rocks)
     {
+      if (!IsNearBox(rock, from, to, 0.0F))
+      {
+        continue;
+      }
       const XMVECTOR center = XMLoadFloat2(&rock.position);
       const float along = std::clamp(XMVectorGetX(XMVector2Dot(XMVectorSubtract(center, _from), line)) / lengthSq, 0.0F, 1.0F);
       const XMVECTOR closest = XMVectorMultiplyAdd(line, XMVectorReplicate(along), _from);
@@ -77,9 +100,14 @@ namespace Game
     constexpr float BOUNCE = 0.4F;
     XMVECTOR position = XMLoadFloat2(&_ship.position);
     XMVECTOR velocity = XMLoadFloat2(&_ship.velocity);
+    XMFLOAT2 here = _ship.position;
     bool isTouching = false;
     for (const Rock& rock : _rocks)
     {
+      if (!IsNearBox(rock, here, here, _radiusUnits))
+      {
+        continue;
+      }
       const XMVECTOR center = XMLoadFloat2(&rock.position);
       const XMVECTOR offset = XMVectorSubtract(position, center);
       const float distance = XMVectorGetX(XMVector2Length(offset));
@@ -91,6 +119,7 @@ namespace Game
       isTouching = true;
       const XMVECTOR away = XMVectorScale(offset, 1.0F / distance);
       position = XMVectorMultiplyAdd(away, XMVectorReplicate(reach), center);
+      XMStoreFloat2(&here, position);
       const float inward = XMVectorGetX(XMVector2Dot(velocity, away));
       if (inward < 0.0F)
       {
@@ -121,9 +150,15 @@ namespace Game
     constexpr float CLOSE_UNITS = 45.0F;
     constexpr float PUSH = 0.9F;
     constexpr float SIDESTEP = 0.6F; // Or it stops head-on in front of a rock.
+    XMFLOAT2 here;
+    XMStoreFloat2(&here, _here);
     XMVECTOR wanted = XMVector2Normalize(XMVectorSubtract(_goal, _here));
     for (const Rock& rock : _rocks)
     {
+      if (!IsNearBox(rock, here, here, _radiusUnits + CLOSE_UNITS))
+      {
+        continue;
+      }
       const XMVECTOR offset = XMVectorSubtract(_here, XMLoadFloat2(&rock.position));
       const float gap = XMVectorGetX(XMVector2Length(offset)) - rock.radiusUnits - _radiusUnits;
       if (gap < CLOSE_UNITS)
