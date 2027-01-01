@@ -29,6 +29,7 @@ namespace Game
     void AddLoops(const BattleSnapshot& _state);
     void AddOwnShip(const BattleSnapshot& _state, const BattleSnapshot& _before, float _frameSeconds);
     void AddShotsOfOthers(const BattleSnapshot& _state, const BattleSnapshot& _before, float _frameSeconds);
+    void AddStation(const BattleSnapshot& _state, const BattleSnapshot& _before);
     void AddMarks(const BattleSnapshot& _state, const BattleSnapshot& _before);
     void AddBursts(const BattleSnapshot& _state, const BattleSnapshot& _before, float _frameSeconds);
 

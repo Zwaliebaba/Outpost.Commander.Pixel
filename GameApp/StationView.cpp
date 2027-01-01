@@ -243,6 +243,10 @@ namespace Game
         m_person = receiver;
         m_scene.clear();
         SayNext(GivingScene(receiver));
+        if (HasOnlyStored(_state))
+        {
+          SayNext(UnloadedScene());
+        }
       }
     }
     if (const StoryCommand inRoom = ClickInRoom(story, _pixel); inRoom.action != StoryAction::None)
@@ -279,9 +283,9 @@ namespace Game
                     return;
                   }
                   command = {.action = StoryAction::Look, .person = {}, .word = _thing};
-                  const Spoken clue = ClueOf(_thing);
-                  m_person = clue.speaker; // Whoever has just said it can be asked about it.
-                  Say(clue.speaker, clue.text);
+                  m_scene.clear();
+                  SayNext(ClueOf(_thing));
+                  m_person = m_scene.front().speaker; // Whoever has just said it can be asked about it.
                   Story after = _story;
                   after.Learn(_thing);
                   if (StepOf(_story) == StoryStep::LookAround && StepOf(after) != StoryStep::LookAround)
@@ -303,8 +307,11 @@ namespace Game
       return Sprites();
     }
     AddBar({0, 0}, SCREEN_WIDTH, SCREEN_HEIGHT, BACKGROUND_COLOR);
-    // What comes next, and the next question, wait until everybody has spoken.
-    AddText(Large(), HasMoreToSay() ? std::string("The station") : StationGoal(_state), {LEFT, 7}, QUEST_COLOR);
+    AddText(Large(), "The station", {LEFT, 7}, QUIET_TEXT_COLOR);
+    if (!HasMoreToSay()) // What comes next waits until everybody has spoken, and so does the next question.
+    {
+      AddTask(StationGoal(_state));
+    }
     AddTextRight(Small(), "W or Esc: back into the ship", {SCREEN_WIDTH - LEFT, 8}, QUIET_TEXT_COLOR);
     if (IsShown(Room::Hangar, _state.story))
     {
@@ -326,6 +333,16 @@ namespace Game
     return Sprites();
   }
 
+  void StationView::AddTask(std::string_view _goal)
+  {
+    // Right above the picture, in a frame, because it is the first thing to read.
+    constexpr ScreenArea AREA{{PICTURE.x, 2}, {PICTURE_SIZE.x, 18}};
+    constexpr std::string_view LABEL = "Your task";
+    AddPanel(*this, AREA, {.fill = ROWS.litFill, .frame = QUEST_COLOR});
+    AddText(Small(), LABEL, {AREA.topLeft.x + 6, AREA.topLeft.y + 6}, TEXT_COLOR);
+    AddText(Large(), _goal, {AREA.topLeft.x + 14 + TextWidth(Small(), LABEL), AREA.topLeft.y + 5}, QUEST_COLOR);
+  }
+
   void StationView::AddRooms(const Story& _story, const XMINT2& _mousePixel)
   {
     AddText(Small(), "Rooms", {LEFT, LISTS_TOP - 10}, QUIET_TEXT_COLOR);
@@ -338,7 +355,7 @@ namespace Game
         }
         const ScreenArea area = AreaOf(_room);
         const bool isOpen = IsLit(_room, _story.power) && !IsShut(_room);
-        const std::string_view whyNot = IsShut(_room) ? "shut" : "dark";
+        const std::string_view whyNot = IsShut(_room) ? WhyShut(_room) : "dark";
         AddRow(*this, Large(),
                {.area = area,
                 .text = NameOf(_room),
@@ -522,17 +539,23 @@ namespace Game
     constexpr std::int32_t LINE_HEIGHT = 10; // Low enough for all seven.
     constexpr std::int32_t HEARD_LEFT = 320;
     AddPanel(*this, {{LEFT, NOTEBOOK_TOP}, {SCREEN_WIDTH - 2 * LEFT, SCREEN_HEIGHT - NOTEBOOK_TOP - 6}}, {.fill = PANEL_COLOR});
-    constexpr std::string_view TITLE = "Suri's notebook";
-    AddText(Small(), TITLE, {LEFT + 6, NOTEBOOK_TOP + 4}, QUIET_TEXT_COLOR);
-    AddText(Large(), HasMoreToSay() ? std::string_view{} : QuestionOf(_story), {LEFT + 14 + TextWidth(Small(), TITLE), NOTEBOOK_TOP + 3},
-            QUEST_COLOR);
+    constexpr std::int32_t NOTES_LEFT = LEFT + 84;
+    if (!HasMoreToSay())
+    {
+      AddText(Small(), "We want to know", {LEFT + 6, NOTEBOOK_TOP + 4}, QUIET_TEXT_COLOR);
+      AddText(Large(), QuestionOf(_story), {NOTES_LEFT, NOTEBOOK_TOP + 3}, QUEST_COLOR);
+    }
+    if (_story.words != 0)
+    {
+      AddText(Small(), "We know", {LEFT + 6, NOTEBOOK_TOP + 15}, QUIET_TEXT_COLOR);
+    }
     std::int32_t top = NOTEBOOK_TOP + 14;
     ForEachWord(WORD_COUNT,
                 [&](Word _word)
                 {
                   if (_story.Knows(_word) && !NoteOf(_word).empty())
                   {
-                    AddText(Large(), NoteOf(_word), {LEFT + 6, top}, TEXT_COLOR);
+                    AddText(Large(), NoteOf(_word), {NOTES_LEFT, top}, TEXT_COLOR);
                     top += LINE_HEIGHT;
                   }
                 });
@@ -541,7 +564,7 @@ namespace Game
       {
         if (const Parts wanted = WantOf(_story, _person); !wanted.IsEmpty())
         {
-          AddText(Large(), std::format("{} wants {}.", NameOf(_person), TextOf(wanted)), {LEFT + 6, top}, QUEST_COLOR);
+          AddText(Large(), std::format("{} wants {}.", NameOf(_person), TextOf(wanted)), {NOTES_LEFT, top}, QUEST_COLOR);
           top += LINE_HEIGHT;
         }
       });

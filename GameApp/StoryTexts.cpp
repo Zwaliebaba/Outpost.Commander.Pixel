@@ -45,6 +45,13 @@ namespace Game
       {{"We", " ", 2}, {"are", " ", 10}, {"far", " ", 30}, {"from", " ", 20}, {"the", " ", 20}, {"others", ".", 40}}};
     constexpr std::array<std::span<const HeardWord>, LINE_COUNT> LINES{LINE_1, LINE_2, LINE_3, LINE_4, LINE_5, LINE_6};
 
+    bool IsRaiderAround(const BattleSnapshot& _state) noexcept
+    {
+      const auto isAround = [](const Contact& _contact)
+      { return _contact.state != ContactState::Unknown && _contact.state != ContactState::Destroyed; };
+      return std::ranges::any_of(_state.contacts, isAround);
+    }
+
   } // namespace
 
   std::string_view NameOf(Person _person) noexcept
@@ -87,7 +94,7 @@ namespace Game
        "Somebody drew a small bird beside every birthday. The next one is in March.", "Names are names. Better not to read them out loud."},
       {"A strange place for one. I was still feeling along the other wall when the light came on.",
        "Marrow found it in the dark. I noticed. Did you?", "I heard Marrow walk straight to it. Not one step too many.",
-       "Every station has one. By the door, on the right, behind the pipe. It's always behind the pipe."},
+       "I told you. They all have one there. Is there anything else, Commander?"},
       {"No screws, no maker's mark, and it runs cold. I can take it apart once. Then we have no caller.",
        "With that I can shout at one of them, and the others hear nothing. One comes. One is enough.",
        "It whispers all the time. Give me a quiet ship, and I write down what it says.", "They talk a lot, for people who never answer."},
@@ -131,34 +138,50 @@ namespace Game
       return _story.Knows(Word::LightSwitch) ? "The quarters. It is very quiet here."
                                              : "It is still dark in here. Then Marrow reaches past you, and the light is on.";
     case Room::Stores:
-      return "Shut. The lock wants a Farshield card, and nobody has forced it.";
+      return "Locked. It wants a Farshield card, and we have none. There must be one left somewhere out there.";
     case Room::CommandersRooms:
-      return "Shut. Halden commanded this station, and nobody has been in here since.";
+      return "Locked, and it wants the same card. Halden commanded this station. Whatever Halden knew is behind this door.";
     default:
-      return "Shut, and dead: this side has no power yet. Suri keeps looking at the door.";
+      return "Locked. This side of the station has no power yet. Suri keeps looking at the door.";
     }
   }
 
-  Spoken ClueOf(Word _thing) noexcept
+  std::string_view WhyShut(Room _room) noexcept
   {
-    constexpr std::array<Spoken, THING_COUNT> CLUES{{
-      {Person::Suri, "Forty beds, and all of them made. Whoever lived here did not run."},
-      {Person::Ines, "This fire was lit in here, on our side of the door. And nobody forced the door."},
-      {Person::Renn, "The list of who is on watch. Forty names, and the next day is filled in too. They did not plan to leave."},
-      {Person::Marrow, "Behind the pipe. It is always behind the pipe."},
+    return _room == Room::RadioRoom ? "no power" : "needs a card";
+  }
+
+  bool HasOnlyStored(const BattleSnapshot& _state) noexcept
+  {
+    const auto isIn = [&](FindState _wanted) { return std::ranges::contains(_state.finds, _wanted, &Find::state); };
+    return isIn(FindState::Stored) && !isIn(FindState::Fitted);
+  }
+
+  std::span<const Spoken> ClueOf(Word _thing) noexcept
+  {
+    static constexpr std::array<Spoken, 1> BEDS{{{Person::Suri, "Forty beds, and all of them made. Whoever lived here did not run."}}};
+    static constexpr std::array<Spoken, 1> FIRE{
+      {{Person::Ines, "This fire was lit in here, on our side of the door. And nobody forced the door."}}};
+    static constexpr std::array<Spoken, 1> DUTY_LIST{
+      {{Person::Renn, "The list of who is on watch. Forty names, and the next day is filled in too. They did not plan to leave."}}};
+    static constexpr std::array<Spoken, 2> LIGHT_SWITCH{{
+      {Person::Renn,
+       "It was dark in here, and Marrow walked straight to this switch. None of us has been here before. So how did Marrow know?"},
+      {Person::Marrow, "Every station has one there. Behind the pipe. It is always behind the pipe."},
     }};
-    return static_cast<std::size_t>(_thing) < THING_COUNT ? CLUES[static_cast<std::size_t>(_thing)] : Spoken{};
+    constexpr std::array<std::span<const Spoken>, THING_COUNT> CLUES{BEDS, FIRE, DUTY_LIST, LIGHT_SWITCH};
+    return static_cast<std::size_t>(_thing) < THING_COUNT ? CLUES[static_cast<std::size_t>(_thing)] : std::span<const Spoken>{};
   }
 
   std::span<const Spoken> SceneOf(StoryStep _step) noexcept
   {
-    static constexpr std::array<Spoken, 1> RED_LIGHT{{{Person::Ines, "Red lamps only. One breaker is burnt through, and there is no spare "
-                                                                     "here. Every ship of ours carries the same one. Suri hears one out "
-                                                                     "there."}}};
+    static constexpr std::array<Spoken, 1> RED_LIGHT{
+      {{Person::Ines, "Red lamps only. One breaker is burnt through, and there is no spare here. One of our ships lies wrecked out there. "
+                      "It has the same breaker. Fetch it."}}};
     static constexpr std::array<Spoken, 1> WITH_BREAKER{{{Person::Ines, "That is the one. I hold the switchboard open. Put it in."}}};
     static constexpr std::array<Spoken, 1> LAMPS_ON{
       {{Person::Ines,
-        "Now we can see. Four things in here are not right, one in the hangar and three in the quarters. Look closer at them."}}};
+        "Now we can see. Four things in here can tell us what happened, one in the hangar and three in the quarters. Look at them."}}};
     static constexpr std::array<Spoken, 1> BEFORE_THE_RAIDER{
       {{Person::Renn, "That wreck has things we can use. But there are Raiders out there. They take ships and metal, and they shoot first. "
                       "Touch it, and one comes to look."}}};
@@ -195,9 +218,10 @@ namespace Game
 
   std::span<const Spoken> ConclusionScene() noexcept
   {
-    static constexpr std::array<Spoken, 2> SCENE{{
+    static constexpr std::array<Spoken, 3> SCENE{{
       {Person::Renn, "No fight, and no bodies. They did not die here."},
       {Person::Suri, "Then they left here alive. I want to know where to."},
+      {Person::Ines, "There are three more rooms. Two doors want a card that we do not have, and one has no power. That has to wait."},
     }};
     return SCENE;
   }
@@ -215,6 +239,13 @@ namespace Game
       {Person::Renn, "My turn. Select one that has not seen us, and press T. It comes to look, and it comes alone."},
     }};
     return _receiver == Person::Suri ? TO_SURI : TO_RENN;
+  }
+
+  std::span<const Spoken> UnloadedScene() noexcept
+  {
+    static constexpr std::array<Spoken, 1> SCENE{
+      {{Person::Ines, "And what you brought from the wreck is in storage. Nothing of it works there. Press H, and put it on the ship."}}};
+    return SCENE;
   }
 
   std::string_view QuestionOf(const Story& _story) noexcept
@@ -238,31 +269,38 @@ namespace Game
     {
     case StoryStep::Arrive:
     case StoryStep::FindBreaker:
-      return "Next: find a breaker on one of our ships";
+      return "Fly to the wreck, and fetch its breaker";
     case StoryStep::BringBreaker:
-      return "Next: put the breaker into the switchboard";
+      return "Put the breaker into the switchboard";
     case StoryStep::LookAround:
-      return std::format("Next: look closer at what is not right  {} of {}", ClueCount(story), THING_COUNT);
+      return std::format("Look at what they left behind  {} of {}", ClueCount(story), THING_COUNT);
     case StoryStep::FirstRaider:
-      return "Next: fetch something from the wreck that helps us";
+    {
+      // Whoever got away from the Raider has the finds, and still needs what the Raider leaves.
+      const bool isSomethingHome = HasOnlyStored(_state) || std::ranges::contains(_state.finds, FindState::Fitted, &Find::state);
+      return isSomethingHome && IsRaiderAround(_state) ? "Destroy the Raider that waits outside" : "Fetch something useful from the wreck";
+    }
     case StoryStep::GiveCaller:
-      return "Next: give the caller to Suri or to Renn";
+      return "Give the caller to Suri or to Renn";
     default:
       break;
     }
     const bool isFirstEvening = story.lineCount == 1;
-    const auto isIn = [&](FindState _wanted)
-    { return std::ranges::any_of(_state.finds, [&](const Find& _find) { return _find.state == _wanted; }); };
-    if (isFirstEvening && isIn(FindState::Stored) && !isIn(FindState::Fitted))
+    if (isFirstEvening && HasOnlyStored(_state))
     {
-      return "Next: put what you found on the ship, with H";
+      return "Press H, and put a find on the ship";
     }
     const auto hasHeardOfCoils = [&](std::size_t _person) { return story.HasAsked(static_cast<Person>(_person), Word::Coils); };
     if (story.Knows(Word::Coils) && std::ranges::none_of(std::views::iota(std::size_t{0}, PERSON_COUNT), hasHeardOfCoils))
     {
-      return "Next: ask the crew about the coils";
+      return "Ask Ines and Marrow about the coils";
     }
-    return story.IsHeard() && story.lineCount < LINE_COUNT ? "Next: bring Suri close to a Raider, cold and still" : "The station";
+    if (isFirstEvening && story.IsCalling() && !story.IsHeard())
+    {
+      return "Fly out, select a Raider and press T";
+    }
+    return story.IsHeard() && story.lineCount < LINE_COUNT ? "Fly out, and lie still near a Raider"
+                                                           : "Fly out, and bring home what you find";
   }
 
   std::string_view NoteOf(Word _word) noexcept
@@ -270,7 +308,7 @@ namespace Game
     constexpr std::array<std::string_view, WORD_COUNT> NOTES{"Forty beds, all made. No bodies.",
                                                              "Burned from the inside. Doors not forced.",
                                                              "Forty names. The next day was planned.",
-                                                             "Marrow found the light in the dark.",
+                                                             "Marrow found the light in the dark. How?",
                                                              "Raiders talk through a box. We have one.",
                                                              {},
                                                              {},
@@ -307,13 +345,11 @@ namespace Game
     {
       return "See what the Raider left behind";
     }
-    const auto isAround = [](const Contact& _contact)
-    { return _contact.state != ContactState::Unknown && _contact.state != ContactState::Destroyed; };
-    const bool isRaiderAround = std::ranges::any_of(_state.contacts, isAround);
+    const bool isRaiderAround = IsRaiderAround(_state);
     switch (step)
     {
     case StoryStep::FindBreaker:
-      return "Find a breaker for the station";
+      return "Find the wreck, and take its breaker";
     case StoryStep::BringBreaker:
       return "Bring the breaker home";
     case StoryStep::LookAround:
@@ -386,6 +422,10 @@ namespace Game
     {
       return "Suri: It left something behind, and that is still talking";
     }
+    if (StepOf(story) == StoryStep::GiveCaller && !IsRaiderAround(_state))
+    {
+      return "Renn: We have what we came for. Home, before more of them come";
+    }
     if (StepOf(story) == StoryStep::LookAround && DistanceBetween(ship, PlaceFromShip(_state, DOCK_PLACE)) < NEAR_UNITS)
     {
       return "Ines: The lamps are on, and nobody has looked around yet";
@@ -394,7 +434,7 @@ namespace Game
     {
       return DistanceBetween(ship, PlaceFromShip(_state, BREAKER_PLACE)) < NEAR_UNITS
                ? "Ines: There, the breaker. Stop beside it, and hold F"
-               : "Suri: Our own signal, from a ship. It is weak";
+               : "Suri: A wreck, one of ours. Follow the yellow arrow";
     }
     const auto isAlone = [&](const Contact& _contact)
     {

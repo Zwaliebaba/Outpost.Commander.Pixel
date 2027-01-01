@@ -14,6 +14,8 @@
     "Impact": { "file": "Audio/Impact.wav", "maxVoices": 8, "volume": 0.35, "pitchVariation": 0.1, "nearUnits": 60, "farUnits": 600 },
     "Explosion": { "file": "Audio/Explosion.wav", "maxVoices": 4, "volume": 0.9, "pitchVariation": 0.08, "nearUnits": 120, "farUnits": 1200 },
     "Taken": { "file": "Audio/Taken.wav", "maxVoices": 1, "volume": 0.5, "nearUnits": 60, "farUnits": 500 },
-    "Fitted": { "file": "Audio/Fitted.wav", "maxVoices": 1, "volume": 0.6, "nearUnits": 60, "farUnits": 500 }
+    "Fitted": { "file": "Audio/Fitted.wav", "maxVoices": 1, "volume": 0.6, "nearUnits": 60, "farUnits": 500 },
+    "Generator": { "file": "Audio/Generator.wav", "positional": false, "maxVoices": 1, "volume": 0.6 },
+    "StationLights": { "file": "Audio/StationLights.wav", "positional": false, "maxVoices": 1, "volume": 0.7 }
   }
 }

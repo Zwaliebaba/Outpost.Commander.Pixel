@@ -63,6 +63,7 @@ namespace Game
       AddOwnShip(_state, *m_before, _frameSeconds);
       AddShotsOfOthers(_state, *m_before, _frameSeconds);
       AddMarks(_state, *m_before);
+      AddStation(_state, *m_before);
       AddBursts(_state, *m_before, _frameSeconds);
     }
     m_before = _state;
@@ -211,6 +212,21 @@ namespace Game
       {
         Add(SoundOf(shot.kind), origin);
       }
+    }
+  }
+
+  void BattleSounds::AddStation(const BattleSnapshot& _state, const BattleSnapshot& _before)
+  {
+    // One step at a time, as it happens in play. A story that is read from its file, or begins again, makes no sound.
+    const Power now = _state.story.power;
+    const Power before = _before.story.power;
+    if (now == Power::Emergency && before == Power::Dark && _state.isDocked)
+    {
+      Add(SoundId::Generator, _state.ship.flight.position);
+    }
+    if (now == Power::Full && before == Power::BreakerAboard && _state.isDocked)
+    {
+      Add(SoundId::StationLights, _state.ship.flight.position);
     }
   }
 

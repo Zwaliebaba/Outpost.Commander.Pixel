@@ -98,7 +98,7 @@ The colors stand in `GameApp/GameCanvas.h`. Orange for heat must stay clearly di
 
 | Screen | Holds | |
 |---|---|---|
-| Station | A picture of the room, the rooms and people on the left, the words on the right, a portrait with what somebody says, Suri's notebook below ([11-Station.md](11-Station.md)) | Built |
+| Station | A picture of the room, the rooms and people on the left, the words on the right, a portrait with what somebody says, the task above it, what you want to know and what you know below ([11-Station.md](11-Station.md)) | Built |
 | Hangar | The finds for each place, the ship as fitted, and what the selected find changes ([06-Finds-and-Fitting.md](06-Finds-and-Fitting.md)) | Built |
 | Skills, on K | What the crew has learned, over the fight, which goes on ([05-Levels-and-Skills.md](05-Levels-and-Skills.md)) | Built |
 | Chart, workshop and laboratory | Not drawn | Proposed |

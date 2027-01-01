@@ -1117,7 +1117,7 @@ namespace Game
     constexpr std::int32_t BELOW = 22;
     if (needsBreaker)
     {
-      addStoryThing(PlaceFromShip(_state, BREAKER_PLACE), isNear ? "Breaker" : (isKnown ? "Wreck" : "Signal"));
+      addStoryThing(PlaceFromShip(_state, BREAKER_PLACE), isNear ? "Breaker" : "Wreck");
     }
     bool isWreckNamed = needsBreaker; // One arrow to the same place is enough.
     for (std::size_t i = 0; i < FIND_COUNT; ++i)

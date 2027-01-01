@@ -2,7 +2,7 @@
 
 Status: 1 January 2027. **Decided:** the station is a safe home, outpost and crew are screens you click through, part 1 is being built, and the station needs a breaker from a wreck before its lamps come on. **Built:** the first evening, which is question 1 of [part 1](12-Part-1.md), and the [first errand](#the-first-errand). Also decided: the start goes [step by step](21-Clear-Start.md). That it starts with question 1, and how everything below works, is our choice until Stefan has played it. **Proposed:** what opens the shut doors, and everything under *Not built yet*. Spoilers for question 1. How it is made is in [ADR-017](ADR/ADR-017-story-of-one-commander.md).
 
-![The quarters, and Renn says what the clues mean together](Images/first-evening-station.png)
+![The hangar with all lamps on, with the task above the picture and what we know below it](Images/first-evening-station.png)
 
 ## A safe home with closed rooms
 
@@ -54,11 +54,11 @@ The first evening has six words, and four people make 24 answers of them. Two ex
 | | Ines | Renn | Suri | Marrow |
 |---|---|---|---|---|
 | **The made beds** | *Nobody ran, Commander. People who run leave a mess.* | *Then somebody gave them time.* | *Forty beds and not one crease. I keep listening for somebody who breathes.* | *I wouldn't know. Never been here.* |
-| **The light switch** | *I was still feeling along the other wall when the light came on.* | *Marrow found it in the dark. I noticed. Did you?* | *I heard Marrow walk straight to it. Not one step too many.* | *Every station has one. By the door, on the right, behind the pipe.* |
+| **The light switch** | *I was still feeling along the other wall when the light came on.* | *Marrow found it in the dark. I noticed. Did you?* | *I heard Marrow walk straight to it. Not one step too many.* | *I told you. They all have one there. Is there anything else, Commander?* |
 
 The other words are the fire, the duty list, the caller and the first line. All texts stand in `GameApp/StoryTexts.cpp`. The names of the people are in [10-Story.md](10-Story.md#the-crew).
 
-**Suri's notebook** at the bottom of the screen keeps a short note for each thing you know: *Forty beds, all made. No bodies.* Beside it stand the lines of the Raiders, as far as she can read them.
+**At the bottom of the screen** stands what you want to know, and below it a short note of Suri for each thing you know: *Forty beds, all made. No bodies.* Beside it stand the lines of the Raiders, as far as she can read them.
 
 ## The caller
 
@@ -89,7 +89,7 @@ Whoever did not get it can have it too, once Ines has what she needs for it. Tha
 | **Marrow** | 2 coils, 1 servo | The still behind his crates runs *again*. He knows cargo, so the window of a selected Raider says what it carries |
 
 - **The first Lurker leaves 2 coils, the Ram after it a servo, and the last Ram a servo and a lens.** No dice. So nobody can be served after the first Raider, a whole round is enough for one of the two, and the second round for the other. Whom you help first is up to you.
-- **The coils are a word like the others.** You can ask all four about them once the caller has been given away and you have one. What the two want stands in Suri's notebook, in yellow, and in the locker on I.
+- **The coils are a word like the others.** You can ask all four about them once the caller has been given away and you have one. What the two want stands below those notes, in yellow, and in the locker on I.
 - **The still is the eighth word.** The pipe it hangs on was soldered long before you came. It repeats what the light switch already says about Marrow, and adds nothing new to the plot.
 
 How the parts and the locker work is in [20-Items-and-Trade.md](20-Items-and-Trade.md#what-is-built).
@@ -136,7 +136,7 @@ After that the game itself was played with real key presses, from the order to t
 - Everything about the start is asked in [21-Clear-Start.md](21-Clear-Start.md#how-we-know-it-works).
 - Does it feel good when the lamps come on, or were you only fetching something?
 - Do you ask everybody everything, or do you stop? After how many?
-- Do you notice that Marrow knows more than he says, without being told?
+- Renn asks how Marrow knew the switch. Do you start to wonder about Marrow?
 - Whom do you give the caller, and why?
 - Do you lie still beside a Raider a second time, when nothing asks you to?
 - Do you want to know what the first line says?
