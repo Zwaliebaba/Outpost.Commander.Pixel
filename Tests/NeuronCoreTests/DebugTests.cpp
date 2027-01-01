@@ -51,8 +51,13 @@ namespace NeuronCoreTests
     TEST_METHOD(AnAssertThatHoldsComputesItsExpressionOnce)
     {
       int count = 0;
-      ASSERT(++count == 1);
-      ASSERT_TEXT(++count == 2, "It is {}", count);
+      const auto holds = [&count]
+      {
+        ++count;
+        return true;
+      };
+      ASSERT(holds());
+      ASSERT_TEXT(holds(), "It is {}", count);
       Assert::AreEqual(2, count);
     }
 
