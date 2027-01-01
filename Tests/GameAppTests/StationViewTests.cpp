@@ -313,6 +313,7 @@ namespace GameAppTests
       static_cast<void>(step(true));
       Assert::IsTrue(!view.IsHaulShown() && view.WantsFitting());
       static_cast<void>(step(false));
+      Assert::IsTrue(!view.Brought().has_value());                                         // That was the last click.
       Assert::IsTrue(!view.IsHaulShown() && !view.WantsFitting() && !view.HasMoreToSay()); // Nobody tells to press H any more.
     }
 
@@ -661,6 +662,7 @@ namespace GameAppTests
       static_cast<void>(view.Step(state, {1, 1}, false));
       static_cast<void>(click({1, 1}));
       Assert::IsTrue(!view.IsHaulShown() && view.WantsFitting());
+      Assert::IsTrue(view.Brought() == FindKind::HeatStore);
     }
 
     TEST_METHOD(WhatIsInTheBoxFits)

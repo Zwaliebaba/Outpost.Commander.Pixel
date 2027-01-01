@@ -212,6 +212,7 @@ namespace Game
       m_wantsFitting = _isClicked;
       if (_isClicked)
       {
+        m_brought = m_haul.back();
         m_haul.clear();
       }
       return {};
@@ -223,6 +224,7 @@ namespace Game
       m_person = IsCrewShown(_state.story) ? m_scene.front().speaker : std::nullopt; // The list of the crew shows who that is.
       return {};
     }
+    m_brought.reset();
     m_wantsFitting = _isClicked && m_room == Room::Hangar && CanFit(_state.story) && AreaOfFitting(_state.story).Contains(_mousePixel);
     return _isClicked && !m_wantsFitting ? Click(_state, _mousePixel) : StoryCommand{};
   }

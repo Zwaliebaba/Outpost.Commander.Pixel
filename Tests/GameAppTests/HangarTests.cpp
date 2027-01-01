@@ -106,6 +106,15 @@ namespace GameAppTests
       Assert::IsTrue(std::ranges::count(answers, static_cast<std::uint8_t>(FindKind::Radiator)) == 0);
     }
 
+    TEST_METHOD(WhatWasJustBroughtHomeIsChosenFirst)
+    {
+      const BattleSnapshot state = AtHome({FindKind::Plate, FindKind::Radiator});
+      HangarView hangar;
+      hangar.Open(FindKind::Radiator);
+      static_cast<void>(hangar.Step(state, {}));
+      Assert::IsTrue(hangar.Selected() == FindKind::Radiator);
+    }
+
     TEST_METHOD(EveryFindAtHomeHasItsPictureAndTheFittedOneACheckMark)
     {
       BattleSnapshot state = AtHome({FindKind::Plate, FindKind::Radiator});

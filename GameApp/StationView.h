@@ -55,6 +55,11 @@ namespace Game
     {
       return m_wantsFitting;
     }
+    /// The last find that the click on WantsFitting was about. Nothing when it was the word in the hangar.
+    [[nodiscard]] std::optional<FindKind> Brought() const noexcept
+    {
+      return m_brought;
+    }
 
     [[nodiscard]] static Neuron::ScreenArea AreaOf(Room _room) noexcept;
     [[nodiscard]] static Neuron::ScreenArea AreaOf(Person _person) noexcept;
@@ -113,6 +118,7 @@ namespace Game
     std::vector<FindKind> m_carried;           // In the hold, in the frame before.
     std::vector<FindKind> m_haul;              // Was just brought home.
     bool m_isFirstHaul = false;
+    std::optional<FindKind> m_brought;
     bool m_isFromStores = false; // The haul, or its last thing.
     StoryStep m_stepBefore = StoryStep::Arrive;
     Room m_room = Room::Hangar;
