@@ -20,6 +20,11 @@ Session::Session(std::filesystem::path _serverProgram, std::string _address, con
     m_clock(TICKS_PER_SECOND),
     m_serverProgram(std::move(_serverProgram))
 {
+  for (const std::string& address : Neuron::OwnAddresses())
+  {
+    m_ownAddresses += m_ownAddresses.empty() ? address : ", " + address;
+  }
+  m_ownAddresses = m_ownAddresses.empty() ? "-" : m_ownAddresses; // No network.
   Connect();
 }
 
@@ -124,8 +129,9 @@ void Session::GoToServer(float _frameSeconds)
   }
   try
   {
-    // On this computer nobody is in between.
-    auto link = QuicLink::Connect(m_address, SERVER_PORT, m_isHere ? std::nullopt : m_keys.Ring().MarkAt(m_address));
+    // On this computer nobody is in between, and no firewall or VPN should be either. So it does not go through the network card.
+    auto link = QuicLink::Connect(m_isHere ? std::string("127.0.0.1") : m_address, SERVER_PORT,
+                                  m_isHere ? std::nullopt : m_keys.Ring().MarkAt(m_address));
     m_quic = link.get();
     m_isIntroduced = false;
     Use(std::move(link));
@@ -167,7 +173,11 @@ void Session::WatchServer()
   }
   else if (!m_link->IsOpen())
   {
-    GiveUp(TextId::LinkNoAnswer, "The server at " + m_address + " does not answer", true);
+    const bool hasAnswered = m_quic->IsConnected();
+    const std::string why = std::format("The server at {} {} (0x{:08X}). This computer has {}{}", m_address,
+                                        hasAnswered ? "ended the connection" : "does not answer", m_quic->EndCode(), m_ownAddresses,
+                                        m_isHere ? ", and is the one with the server" : "");
+    GiveUp(hasAnswered ? TextId::LinkEnded : TextId::LinkNoAnswer, why, true);
   }
   else if (m_client->HasPicture() && !std::exchange(m_isPlaying, true))
   {

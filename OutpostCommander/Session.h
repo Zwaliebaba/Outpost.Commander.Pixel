@@ -58,6 +58,11 @@ public:
   }
   /// How it stands as long as nobody can play. Nothing when somebody can, or has to sign in first.
   [[nodiscard]] std::optional<Game::TextId> Trouble() const noexcept;
+  /// Of this computer, with commas, for when nobody answers.
+  [[nodiscard]] const std::string& OwnAddresses() const noexcept
+  {
+    return m_ownAddresses;
+  }
   [[nodiscard]] const std::string& Address() const noexcept
   {
     return m_address;
@@ -129,6 +134,7 @@ private:
   Game::Story m_story;            // This too.
   Place m_place = Place::Server;
   std::string m_address;
+  std::string m_ownAddresses;
   bool m_isHere = false;                 // The address is one of this computer.
   std::optional<Game::TextId> m_refusal; // Why it did not work the last time.
   bool m_triesAgain = true;

@@ -643,12 +643,14 @@ namespace Game
     AccountGoesOn,
     LinkConnecting,
     LinkNoAnswer,
+    LinkEnded,
     LinkNotStarted,
     LinkFull,
     LinkOtherVersion,
     LinkWrongServer,
     LinkElsewhere,
     LinkHelp,
+    LinkCheck,
     NoteStartOver,
     NoteLeave,
     NoteLog,
@@ -657,7 +659,7 @@ namespace Game
     NoteAdded,
     NoteAddedNoPrediction
   };
-  inline constexpr std::size_t TEXT_COUNT = 598;
+  inline constexpr std::size_t TEXT_COUNT = 600;
 
   /// What is said one after the other. The file says who speaks, and how many lines there are.
   enum class SceneId : std::uint8_t

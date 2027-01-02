@@ -19,6 +19,10 @@ namespace NeuronCoreTests
       {
         Assert::IsFalse(IsOwnAddress(nonsense));
       }
+      for (const std::string& address : OwnAddresses())
+      {
+        Assert::IsTrue(IsOwnAddress(address));
+      }
     }
   };
 

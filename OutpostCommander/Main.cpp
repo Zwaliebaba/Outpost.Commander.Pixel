@@ -679,7 +679,8 @@ namespace
       }
       else if (!session.IsReady())
       {
-        frame = saysTrouble ? connection.Build(trouble.value_or(TextId::LinkConnecting), session.Address()) : view.BuildBlank();
+        frame = saysTrouble ? connection.Build(trouble.value_or(TextId::LinkConnecting), session.Address(), session.OwnAddresses())
+                            : view.BuildBlank();
       }
       else
       {
