@@ -333,7 +333,7 @@ namespace Game
       return std::ranges::any_of(_state.contacts, isFighting);
     }
 
-    /// What the Raiders stole lies around the key.
+    /// The boxes that the Raiders stole lie around the key, dark and empty. Only what somebody can take has bright colors and a name.
     constexpr std::array<XMFLOAT2, 5> HOARD_CRATES{WarrenPlace(-46.0F, 158.0F), WarrenPlace(-26.0F, 172.0F), WarrenPlace(30.0F, 176.0F),
                                                    WarrenPlace(48.0F, 150.0F), WarrenPlace(-50.0F, 118.0F)};
     constexpr std::int32_t LAMP_HEIGHT = 15; // The Raiders put one on each of them. In the Warren there is no other light.
@@ -1256,7 +1256,7 @@ namespace Game
       }
       for (const XMFLOAT2& crate : HOARD_CRATES)
       {
-        objects.push_back({.position = crate, .texture = TextureId::CargoCrate, .slice = 1, .hasLamp = true});
+        objects.push_back({.position = crate, .texture = TextureId::CargoCrate, .slice = 1, .look = Look::Warren, .hasLamp = true});
       }
       if (_state.story.power == Power::Emergency)
       {
