@@ -1,6 +1,6 @@
 # Items and trade
 
-Status: 1 January 2027. **Decided:** items work in the full EverQuest style, with containers, mass, selling and trading between players, mass only slows the ship, a find can be traded until you have fitted it, and everything has a name that fits a spaceship. What was decided before stays: you carry four finds and use three, each find in the hold takes a quarter of the shield, and small parts have a locker of their own. **Built:** [step 1](#what-is-built), the locker with small parts. **Everything else here is proposed,** and not simulated or played. Stefan has said yes to nothing after step 1 yet. The errand of step 1 is asleep with the caller. What parts are for now is the [second ship](27-A-Ship-From-Scrap.md). The finds themselves are in [06-Finds-and-Fitting.md](06-Finds-and-Fitting.md).
+Status: 1 January 2027. **Decided:** items work in the full EverQuest style, with containers, mass, selling and trading between players, mass only slows the ship, a find can be traded until you have fitted it, and everything has a name that fits a spaceship. What was decided before stays: you carry four finds and use three, and small parts have a locker of their own. **Built:** [step 1](#what-is-built), the locker with small parts. **Everything else here is proposed,** and not simulated or played. Stefan has said yes to nothing after step 1 yet. The errand of step 1 is asleep with the caller. What parts are for now is the [second ship](27-A-Ship-From-Scrap.md). The finds themselves are in [06-Finds-and-Fitting.md](06-Finds-and-Fitting.md).
 
 ## The short version
 
@@ -117,7 +117,7 @@ Finds count as 25 each in this table, and the ship never gets slower than 100. T
 
 **So the places have to do the choosing,** and mass decides how long the way home takes. It counts for more as the way gets longer, and in a region of its own size it may be a real price. Until then few will leave something behind because of its mass, and that is fine.
 
-**With four finds on board, mass costs nothing more,** because that ship is already as slow as it gets. It also has no shield. We accept that.
+**With four finds on board, mass costs nothing more,** because that ship is already as slow as it gets. We accept that.
 
 ## At home: the Stores
 
@@ -184,7 +184,7 @@ The workshop is a later step in the [plan](18-Plan.md#what-could-come-next), and
 
 - **Each commander finds each kind once, ever.** Now the wreck holds everything that you do not own. With trading that is a machine: take the plate, give it away, and the wreck has another. So what you gave away does not come back. You can only get one from somebody else.
 - **You can have one registered and one spare of a kind.** Whoever fits a friend's plate still has their own in the wreck, and can pass that one on. There are never more plates than commanders who found one.
-- **In a transfer a find goes from hold to hold.** It needs a free place there, and takes a quarter of the shield of whoever gets it. A spare one in storage you first take along in the hold.
+- **In a transfer a find goes from hold to hold.** It needs a free place there, and makes whoever gets it slower. A spare one in storage you first take along in the hold.
 - **Before you put one on, the hangar says that it can no longer be given away.**
 - **Finds are not for sale on the Exchange.** Only from ship to ship, from somebody you met. Blizzard closed the auction house of Diablo III because [it undermined the core of the game: kill monsters to get cool loot](https://news.blizzard.com/en-us/article/10974978/diablo-iii-auction-house-update). Ours is going out to look.
 
@@ -225,8 +225,8 @@ Even then it is hard. EverQuest had [an exploit that copied platinum and materia
 
 | Earlier | Full EverQuest style | How this design solves it |
 |---|---|---|
-| Hold for four finds, paid in shield (decided) | Bags for everything | Two spaces. The hold is for finds and the locker for the rest |
-| Small parts cost no shield (decided) | Weight is the brake | Mass only slows (decided), and the places in the locker are the real limit |
+| Hold for four finds (decided) | Bags for everything | Two spaces. The hold is for finds and the locker for the rest |
+| Small parts cost nothing (decided) | Weight is the brake | Mass only slows (decided), and the places in the locker are the real limit |
 | Everybody gets their own find (decided) | Everything can be traded | A find can be traded until it is fitted (decided). Each commander finds each kind once |
 | No junk: nothing exists only to be sold (proposed) | Bags full of things to sell | The rule stays, and selling is the last of several uses |
 | No shop and no prices (proposed) | Merchants | **This one goes.** One buyer at home. The strangers keep their way |

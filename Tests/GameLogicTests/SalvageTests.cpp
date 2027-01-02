@@ -205,7 +205,7 @@ namespace GameLogicTests
       Assert::IsTrue(shop.ship.holdCount == 0 && shop.StateOf(FindKind::Scanner) == FindState::Floating);
     }
 
-    TEST_METHOD(TheHoldMakesAShipSlowerAndTakesItsShield)
+    TEST_METHOD(TheHoldMakesAShipSlowerAndLeavesTheShieldWhole)
     {
       const auto speedOf = [](std::uint8_t _holdCount)
       {
@@ -216,7 +216,7 @@ namespace GameLogicTests
         {
           StepShipFlight(ship, command, {});
         }
-        Assert::AreEqual(CombatShip::FIRST_SHIELD * ShieldLeft(_holdCount), ship.shield, 0.01F);
+        Assert::AreEqual(CombatShip::FIRST_SHIELD, ship.shield, 0.01F);
         return ship.flight.velocity.x;
       };
       for (std::uint8_t count = 1; count <= HOLD_SIZE; ++count)

@@ -17,7 +17,7 @@ There is no hidden clock. Anything that can expire shows how many expeditions it
 | Step | How | Can you stop halfway? | |
 |---|---|---|---|
 | Take a find | Stop beside it and hold F for 2.5 seconds. A hit makes it start over | Yes, you keep what is on board | **Built** |
-| Load | Four finds at most. Each takes a quarter of the shield, and speed ([06-Finds-and-Fitting.md](06-Finds-and-Fitting.md)) | | **Built** |
+| Load | Four finds at most. Each makes the ship slower ([06-Finds-and-Fitting.md](06-Finds-and-Fitting.md)) | | **Built** |
 | Drop | G, at once, the last one taken. It floats there until you fetch it | | **Built** |
 | Fly home | By yourself, always | | **Built** |
 | Dock | Stop in the ring and hold F. Everything in the hold goes into storage | Yes | **Built** |

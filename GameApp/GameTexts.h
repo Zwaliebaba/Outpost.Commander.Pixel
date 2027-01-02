@@ -173,7 +173,6 @@ namespace Game
     PlaceApproximate,
     PlaceFar,
     VitalsShield,
-    VitalsShieldCargo,
     VitalsShieldCallSign,
     VitalsShieldTowing,
     VitalsHull,
@@ -191,8 +190,7 @@ namespace Game
 
     HoldTitle,
     HoldPicked,
-    HoldShield,
-    HoldNoShield,
+    HoldSpeed,
     HoldDrop,
 
     FightAttackOn,
@@ -571,12 +569,10 @@ namespace Game
     HaulTitleOne,
     HaulTitleMany,
     HaulSafe,
-    HaulShield,
     HaulFirst,
     HaulAgain,
     HaulGoOn,
     HoldCost,
-    HoldCostNoShield,
     HoldFindTitle,
 
     MapTitle,
@@ -695,7 +691,7 @@ namespace Game
     NoteAdded,
     NoteAddedNoPrediction
   };
-  inline constexpr std::size_t TEXT_COUNT = 636;
+  inline constexpr std::size_t TEXT_COUNT = 632;
 
   /// What is said one after the other. The file says who speaks, and how many lines there are.
   enum class SceneId : std::uint8_t

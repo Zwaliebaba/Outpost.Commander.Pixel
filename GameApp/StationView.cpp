@@ -338,8 +338,7 @@ namespace Game
     const float seconds = _state.elapsedSeconds - m_sinceSeconds;
     AddPicture(TextureId::FirstEvening, static_cast<std::uint32_t>(ScenePicture::Hangar), {0, 0});
     AddBar({0, 0}, SCREEN_WIDTH, SCREEN_HEIGHT, {8, 9, 20, 90});
-    const bool hadHold = !m_isFromStores || count > 1;
-    const ScreenArea panel{{LEFT_EDGE, TOP}, {WIDTH, (hadHold ? 78 : 44) + count * LINE_HEIGHT}};
+    const ScreenArea panel{{LEFT_EDGE, TOP}, {WIDTH, 44 + count * LINE_HEIGHT}};
     AddPanel(*this, panel, {.fill = FILL, .frame = QUEST_COLOR});
     const std::string title = m_isFromStores ? std::string(TextOf(TextId::HaulFromStores))
                               : count == 1   ? std::string(TextOf(TextId::HaulTitleOne))
@@ -357,20 +356,7 @@ namespace Game
       }
       y += LINE_HEIGHT;
     }
-    // Then the shield comes back, from what the load had left of it.
-    const float filling = std::clamp((seconds - STEP_SECONDS * static_cast<float>(count + 1)) / 0.8F, 0.0F, 1.0F);
-    const float before = ShieldLeft(count - (m_isFromStores ? 1 : 0)); // That one was never in the hold.
     AddText(Small(), TextOf(TextId::HaulSafe), {LEFT_EDGE + MARGIN, y + 2}, QUIET_TEXT_COLOR);
-    if (hadHold)
-    {
-      AddBar({LEFT_EDGE + MARGIN, y + 14}, BAR_WIDTH, 5, EMPTY_BAR_COLOR);
-      AddBar({LEFT_EDGE + MARGIN, y + 14}, static_cast<std::int32_t>((before + (1.0F - before) * filling) * static_cast<float>(BAR_WIDTH)),
-             5, SHIELD_COLOR);
-      if (filling >= 1.0F)
-      {
-        AddText(Large(), TextOf(TextId::HaulShield), {LEFT_EDGE + MARGIN, y + 25}, SHIELD_COLOR);
-      }
-    }
     AddEveningBox(*this, {.speaker = NameOf(Person::Ines),
                           .face = Person::Ines,
                           .line = std::string(TextOf(m_isFromStores  ? TextId::HaulOneLeft

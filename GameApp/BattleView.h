@@ -191,7 +191,7 @@ namespace Game
     void AddScannerArc(const BattleSnapshot& _state);
     /// The work ring, and what the key F does here when its prompt is allowed to speak.
     void AddWork(const BattleSnapshot& _state, bool _showPrompt);
-    /// What the find gives, what it costs, and the next shield capacity. In a fight only the price and the slot need be read.
+    /// What the find gives, what it costs, and the next top speed. In a fight only the price and the slot need be read.
     void AddFindPanel(const BattleSnapshot& _state, std::int32_t _bottom, bool _compact);
     void AddShipBars(const BattleSnapshot& _state, const DirectX::XMINT2& _mousePixel);
     /// Below the ship, because that is where the commander looks: why the cannon is silent.

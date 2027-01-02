@@ -207,14 +207,14 @@ namespace GameAppTests
       compare({9, -1}, {70.0F, EDGE_UNITS}, {9, 0}, {70.0F, -EDGE_UNITS});
     }
 
-    TEST_METHOD(TheShipShowsShieldDamageSeparatelyFromCargoCapacity)
+    TEST_METHOD(TheShipShowsItsWholeShieldWhateverIsInTheHold)
     {
       BattleSnapshot state;
       state.scenario = Scenario::FightOnly;
       state.outcome = Outcome::Fighting;
       state.ship.fitted.Add(FindKind::DeepShield);
       state.ship.holdCount = 2;
-      state.ship.shield = 16.0F; // Eight of the forty pixels, with twenty occupied by the cargo.
+      state.ship.shield = 16.0F; // Eight of the forty pixels.
       state.ship.hull = 20.0F;
       state.ship.heat = 100.0F;
       state.ship.isOverheated = true;
@@ -234,43 +234,34 @@ namespace GameAppTests
                                    });
       };
       const auto frame = view.Build(state, {303, 210});
-      Assert::IsTrue(hasBar(frame, {300, 209}, {8, 3}, SHIELD_COLOR)); // Shield damage is the dark space before the capacity hatching.
-      constexpr Tint TAKEN{92, 58, 66, 255};
-      constexpr Tint HATCH{146, 114, 132, 255};
-      Assert::IsTrue(hasBar(frame, {320, 209}, {20, 3}, TAKEN));
-      Assert::IsTrue(hasBar(frame, {322, 209}, {1, 1}, HATCH));
+      Assert::IsTrue(hasBar(frame, {300, 209}, {8, 3}, SHIELD_COLOR));
       Assert::IsTrue(hasBar(frame, {293, 208}, {5, 1}, SHIELD_COLOR)); // The shield icon persists whatever its fill.
       Assert::IsTrue(hasBar(frame, {344, 213}, {1, 1}, HOT_COLOR));    // Critical hull warning.
       Assert::IsTrue(hasBar(frame, {344, 218}, {1, 1}, HOT_COLOR));    // Overheated warning even while the bar is dark.
-      Assert::IsTrue(HasSmallText(textures, frame, "Shield 16/40 (80 without cargo)", TEXT_COLOR));
-
-      state.ship.holdCount = 0;
-      state.ship.shield = state.ship.WholeShield();
-      const auto full = view.Build(state, {303, 210});
-      Assert::IsTrue(hasBar(full, {300, 209}, {40, 3}, SHIELD_COLOR));
-      Assert::IsFalse(hasBar(full, {320, 209}, {20, 3}, TAKEN));
-      Assert::IsTrue(HasSmallText(textures, full, "Shield 80/80", TEXT_COLOR));
+      Assert::IsTrue(HasSmallText(textures, frame, "Shield 16/80", TEXT_COLOR));
 
       state.ship.holdCount = HOLD_SIZE;
+      state.ship.shield = state.ship.FullShield();
+      const auto full = view.Build(state, {303, 210});
+      Assert::IsTrue(hasBar(full, {300, 209}, {40, 3}, SHIELD_COLOR));
+      Assert::IsTrue(HasSmallText(textures, full, "Shield 80/80", TEXT_COLOR));
+
       state.ship.shield = 0.0F;
-      const auto loaded = view.Build(state, {303, 210});
-      Assert::IsTrue(hasBar(loaded, {300, 209}, {40, 3}, TAKEN));
-      Assert::IsFalse(hasBar(loaded, {300, 209}, {40, 3}, SHIELD_COLOR));
-      Assert::IsTrue(HasSmallText(textures, loaded, "Shield 0/0 (80 without cargo)", TEXT_COLOR));
+      const auto broken = view.Build(state, {303, 210});
+      Assert::IsFalse(hasBar(broken, {300, 209}, {40, 3}, SHIELD_COLOR));
+      Assert::IsTrue(HasSmallText(textures, broken, "Shield 0/80", TEXT_COLOR));
 
       state.ship.kind = OwnShip::RamWithCallSign;
       state.ship.fitted = {};
       state.ship.holdCount = 2;
       const auto disguised = view.Build(state, {303, 210});
-      Assert::IsFalse(hasBar(disguised, {300, 209}, {40, 3}, TAKEN));
       Assert::IsFalse(hasBar(disguised, {300, 209}, {40, 3}, SHIELD_COLOR));
-      Assert::IsFalse(hasBar(disguised, {320, 209}, {20, 3}, TAKEN));
       Assert::IsTrue(HasSmallText(textures, disguised, "No shield (call sign)", TEXT_COLOR));
 
       state.ship.kind = OwnShip::Wren;
       state.ship.fitted.Add(FindKind::DeepShield);
       state.ship.holdCount = 0;
-      state.ship.shield = state.ship.WholeShield();
+      state.ship.shield = state.ship.FullShield();
       state.ship.isTowing = true;
       constexpr Tint INACTIVE{58, 74, 104, 255};
       const auto towing = view.Build(state, {303, 210});
@@ -1499,7 +1490,7 @@ namespace GameAppTests
       Assert::IsTrue(EveningOutside(state, {}).action == TextOf(TextId::RepairCutIce));
     }
 
-    TEST_METHOD(TheFindPanelUsesTheReachableFindAndTheShipsActualShieldCapacity)
+    TEST_METHOD(TheFindPanelUsesTheReachableFindAndTheSpeedThatIsLeft)
     {
       BattleSnapshot state;
       state.outcome = Outcome::Fighting;
@@ -1519,18 +1510,11 @@ namespace GameAppTests
       Assert::IsTrue(FindToExplain(state) == std::optional<FindKind>{}); // F goes inside first.
 
       Assert::AreEqual(std::string("Focused scanner (Nose)"), FindPanelTitle(FindKind::Scanner));
-      Assert::AreEqual(std::string("Max shield: 40 to 30 (75%)"), PickupShieldPrice(state.ship));
-      state.ship.fitted.Add(FindKind::DeepShield);
-      state.ship.holdCount = 1;
-      state.ship.shield = 7.0F; // Damage makes no difference to the capacity preview.
-      Assert::AreEqual(std::string("Max shield: 60 to 40 (50%)"), PickupShieldPrice(state.ship));
+      Assert::AreEqual(std::string("Speed: 100% to 91%"), PickupPrice(state.ship));
       state.ship.holdCount = HOLD_SIZE - 1;
-      Assert::AreEqual(std::string("Max shield: 20 to 0 (0%)"), PickupShieldPrice(state.ship));
+      Assert::AreEqual(std::string("Speed: 71% to 59%"), PickupPrice(state.ship));
       state.ship.holdCount = HOLD_SIZE;
-      Assert::IsTrue(PickupShieldPrice(state.ship) == TextOf(TextId::PromptHoldFull));
-      state.ship = {};
-      state.ship.kind = OwnShip::RamWithCallSign;
-      Assert::IsTrue(PickupShieldPrice(state.ship) == TextOf(TextId::HoldCostNoShield));
+      Assert::IsTrue(PickupPrice(state.ship) == TextOf(TextId::PromptHoldFull));
     }
 
     TEST_METHOD(AWarningLeavesTheCurrentActionAndThePriceReadable)
@@ -1553,7 +1537,7 @@ namespace GameAppTests
       view.Follow(state, {320, 180}, 0.0F);
       const auto working = view.Build(state, {});
       Assert::IsTrue(hasLarge(working, TextOf(TextId::PromptWorking), TEXT_COLOR));
-      Assert::IsTrue(hasLarge(working, PickupShieldPrice(state.ship), SHIELD_COLOR));
+      Assert::IsTrue(hasLarge(working, PickupPrice(state.ship), WARM_COLOR));
       Assert::IsTrue(hasLarge(working, "Suri: The other one", WARM_COLOR));
       Assert::IsFalse(hasLarge(working, TextOf(TextId::AdviceSelect), TEXT_COLOR));
       Assert::IsFalse(HasSmallText(textures, working, TextOf(FindKind::Scanner).gain, HULL_COLOR));
@@ -1561,12 +1545,12 @@ namespace GameAppTests
       state.workFraction = 0.0F;
       view.Follow(state, {320, 180}, 0.1F);
       const auto fighting = view.Build(state, {});
-      Assert::IsTrue(hasLarge(fighting, PickupShieldPrice(state.ship), SHIELD_COLOR));
+      Assert::IsTrue(hasLarge(fighting, PickupPrice(state.ship), WARM_COLOR));
       Assert::IsTrue(hasLarge(fighting, TextOf(TextId::AdviceSelect), TEXT_COLOR));
       Assert::IsFalse(hasLarge(fighting, TextOf(TextId::PromptTake), TEXT_COLOR));
 
       const auto hovering = view.Build(state, {260, 334});
-      Assert::IsTrue(hasLarge(hovering, PickupShieldPrice(state.ship), SHIELD_COLOR));
+      Assert::IsTrue(hasLarge(hovering, PickupPrice(state.ship), WARM_COLOR));
       Assert::IsTrue(hasLarge(hovering, "Attack off - Select a Raider", WARM_COLOR));
       Assert::IsTrue(hasLarge(hovering, "Suri: The other one", WARM_COLOR));
 
