@@ -411,8 +411,8 @@ namespace GameAppTests
       Assert::IsTrue(countAt(WARREN_PLACE, TextureId::Rock, Look::Warren) > 3);
       Assert::IsTrue(countAt(WARREN_PLACE, TextureId::Rock, Look::Normal) == 0);
       Assert::IsTrue(countAt(DOCK_PLACE, TextureId::Rock, Look::Warren) == 0);
-      // So are the empty boxes around the key. What somebody can take there keeps its colors.
-      Assert::IsTrue(countAt(KEY_PLACE, TextureId::CargoCrate, Look::Warren) == 5);
+      // Nothing that looks like loot floats around the key, unless a Raider left it there.
+      Assert::IsTrue(countAt(KEY_PLACE, TextureId::CargoCrate, Look::Warren) == 0);
       Assert::IsTrue(countAt(KEY_PLACE, TextureId::CargoCrate, Look::Normal) == 0);
       state.piles.push_back({.position = KEY_PLACE, .parts = PartsCarriedBy(RaiderKind::Ram, true)});
       Assert::IsTrue(countAt(KEY_PLACE, TextureId::CargoCrate, Look::Normal) == 1);
