@@ -229,11 +229,8 @@ namespace
       addresses += addresses.empty() ? address : ", " + address;
     }
     Say(std::format("This computer has the address {}.", addresses.empty() ? "of no network" : addresses));
-    if (!IsOwnAddress(std::string(SERVER_ADDRESS)))
-    {
-      Say(std::format("Games look for the server at {}, and that is not this computer. Start them with {} and the right address.",
-                      SERVER_ADDRESS, SERVER_OPTION));
-    }
+    Say(
+      std::format("A game on this computer finds the server by itself. On another one, start it with {} and that address.", SERVER_OPTION));
     if (_options.isForGame)
     {
       std::thread(&StopWithTheGame).detach(); // It waits in Windows, and the end of the program ends it.

@@ -4,7 +4,7 @@ Status: 31 December 2026. **Built:** the game as it can be played now, its keys,
 
 ## Starting
 
-The game is for Windows 11, or Windows Server 2022 or newer (decided). Only playing over a network really needs it. It is built from `OutpostCommander.slnx` with Visual Studio 2026; how is in `AGENTS.md`. It starts in full screen and connects to the server at 10.0.0.127 by itself. `--server <address>` makes it go to another one.
+The game is for Windows 11, or Windows Server 2022 or newer (decided). Only playing over a network really needs it. It is built from `OutpostCommander.slnx` with Visual Studio 2026; how is in `AGENTS.md`. It starts in full screen and connects by itself to the server on the same computer, which it starts. `--server <address>` makes it go to one on another computer.
 
 **The first time it asks for a passkey** ([ADR-036](ADR/ADR-036-passkey-to-play.md)). Choose *Make an account*, type a name, and let Windows make the passkey: with your phone if you want to play on another computer too. Write down the recovery code that follows. After that this computer is remembered, and the game starts with the first evening, or where you left the story. **The first account on a server owns it.** Everybody after that needs an invitation from the owner, and types it before the name.
 
@@ -97,13 +97,13 @@ It holds every key, what was selected, whether the attack was on, each shot and 
 
 Up to four copies of the game fly around the same rocks and fight the same Raiders. The server listens on UDP port 27437, and all copies must be the same build. How it works is in [ADR-007](ADR/ADR-007-two-ships-over-a-network.md).
 
-**On the computer that has the address 10.0.0.127 the game starts the server,** and stops it again ([ADR-031](ADR/ADR-031-own-server.md)). Everywhere else it only connects. So the others can play as long as that computer plays. Windows can ask there once whether others may reach the server. Saying no keeps everybody else out.
+**The game starts the server on its own computer,** and stops it again ([ADR-031](ADR/ADR-031-own-server.md)). To play on the one of somebody else, start the game with `--server` and the address of that computer, such as `--server 10.0.0.127`. Then it only connects, and needs an account there. That works as long as the other computer plays. Windows can ask there once whether others may reach the server. Saying no keeps everybody else out.
 
 **To let a server go on without you,** start `OutpostServer.exe` with a double click before the game ([ADR-028](ADR/ADR-028-server-program.md)). Take the Release build. The game then plays on that one and does not stop it. It says how many commanders are there, and Ctrl+C stops it.
 
 When the last commander leaves, the region begins anew. A server remembers you ([ADR-032](ADR/ADR-032-server-memory.md)). When it does not answer, is full, has another version of the game, or is not the server that was at that address before, a screen says so, and there is no game until that is solved. If the server has really moved to another computer, take the old one out of `servers.json`.
 
-**When the server does not answer,** the screen shows the addresses of the computer with the game and three things to check, in this order. The keys on it can be clicked, and L shows the log. In the middle of a flight a note appears first, and after five seconds of silence the last picture stays behind the screen ([ADR-039](ADR/ADR-039-connection-screen.md)). The window of the server shows its own addresses, warns when 10.0.0.127 is not one of them, and says *A game has reached this server* whenever one gets there. When it never says so, something is in between: the address is another one, or Windows does not let UDP port 27437 through its firewall. The log of the fight has the code of MsQuic after `SERVER`.
+**When the server does not answer,** the screen shows the addresses of the computer with the game and three things to check, in this order. The keys on it can be clicked, and L shows the log. In the middle of a flight a note appears first, and after five seconds of silence the last picture stays behind the screen ([ADR-039](ADR/ADR-039-connection-screen.md)). The window of the server shows its own addresses, which others need for `--server`, and says *A game has reached this server* whenever one gets there. When it never says so, something is in between: the address is another one, or Windows does not let UDP port 27437 through its firewall. The log of the fight has the code of MsQuic after `SERVER`.
 
 **What is where:** your commander is on the server. A second copy of the game on the same computer asks for a passkey, and needs an account of its own to fly beside the first. When a Raider is after you and the connection ends, your ship stays for ten seconds and can be lost. Come back in time, and you go on with it.
 
