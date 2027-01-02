@@ -48,7 +48,7 @@ namespace Game
     Normal,
     Hit,    // Bright for a moment.
     Friend, // The ship of another commander, never to be taken for your own.
-    Warren, // Dark and cold rock.
+    Warren, // Dark and cold rock, and the empty boxes between it.
     Wanted, // What the story asks for.
     Theirs  // What the Raiders left.
   };
