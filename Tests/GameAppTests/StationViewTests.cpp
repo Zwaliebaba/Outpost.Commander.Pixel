@@ -532,6 +532,12 @@ namespace GameAppTests
       state.ship.flight.position = FIND_PLACES[0];
       asks("Hold F: take it", TextOf(FindKind::Scanner).name);
       Assert::IsTrue(EveningOutside(state, {}).line.contains("a quarter of our shield")); // Before it is taken.
+      state.ship.flight.velocity.x = WORK_SPEED_UNITS_PER_SECOND;
+      Assert::IsTrue(EveningOutside(state, {}).action == TextOf(TextId::PromptStop));
+      state.ship.flight.velocity = {};
+      state.ship.sinceHurtSeconds = 0.1F;
+      Assert::IsTrue(EveningOutside(state, {}).action == TextOf(TextId::PromptRecover));
+      state.ship.sinceHurtSeconds = 1.0F;
       state.finds[0].state = FindState::Carried;
       state.ship.holdCount = 1;
       asks("home", "Outpost");

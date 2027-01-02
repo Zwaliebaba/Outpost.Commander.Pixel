@@ -1198,6 +1198,7 @@ namespace GameAppTests
     TEST_METHOD(ThePromptFollowsWhatTheKeyWouldDo)
     {
       BattleSnapshot state;
+      state.story = StoryAfterTheEvening();
       state.outcome = Outcome::Fighting;
       Assert::IsTrue(WorkPrompt(state).empty());
       state.ship.flight.position = FIND_PLACES[0];
@@ -1205,22 +1206,107 @@ namespace GameAppTests
       state.finds[0] = {.state = FindState::Floating, .position = FIND_PLACES[0]};
       Assert::IsTrue(WorkPrompt(state) == "Hold F: take it");
       Assert::IsTrue(FindToExplain(state) == std::optional{FindKind::Scanner});
+
+      state.ship.flight.velocity.x = WORK_SPEED_UNITS_PER_SECOND;
+      Assert::IsTrue(InteractionPrompt(state) == TextOf(TextId::PromptStop));
+      state.ship.flight.velocity = {};
+      state.ship.sinceHurtSeconds = 0.1F;
+      Assert::IsTrue(InteractionPrompt(state) == TextOf(TextId::PromptRecover));
+      state.ship.sinceHurtSeconds = 1.0F;
+      state.workFraction = 0.5F;
+      Assert::IsTrue(InteractionPrompt(state) == TextOf(TextId::PromptWorking));
+      state.workFraction = 0.0F;
+      state.ship.flight.position.x += WORK_REACH_UNITS + 10.0F;
+      Assert::IsTrue(InteractionPrompt(state) == TextOf(TextId::PromptApproachFind));
+      state.ship.flight.position = FIND_PLACES[0];
+
       state.ship.holdCount = HOLD_SIZE;
       Assert::IsTrue(WorkPrompt(state) == "The hold is full. G drops the last one");
+      Assert::IsTrue(InteractionPrompt(state) == WorkPrompt(state));
+      state.piles.push_back({.position = state.ship.flight.position, .parts = {{1, 0, 0}}});
+      Assert::IsTrue(InteractionPrompt(state) == TextOf(TextId::PromptTake)); // Parts use the locker, not the four spaces.
+      state.piles.clear();
       Assert::IsTrue(QuestText(state) == "Bring them home");
       state.ship.holdCount = 1;
       Assert::IsTrue(QuestText(state) == "Take another, or bring them home");
       state.ship.flight.position = DOCK_PLACE;
       Assert::IsTrue(WorkPrompt(state) == "Hold F: unload");
+      state.ship.flight.velocity.x = WORK_SPEED_UNITS_PER_SECOND;
+      Assert::IsTrue(InteractionPrompt(state) == TextOf(TextId::PromptStop));
+      state.ship.flight.velocity = {};
       state.ship.holdCount = 0;
       Assert::IsTrue(WorkPrompt(state).empty());
       state.finds[0].state = FindState::Stored;
-      Assert::IsTrue(WorkPrompt(state).empty() && StoryPrompt(state) == "Hold F: go inside");
+      Assert::IsTrue(WorkPrompt(state).empty() && InteractionPrompt(state) == "Hold F: go inside");
       Assert::IsTrue(QuestText(state) == "Search the wreck  5 left");
       state.finds[1] = {.state = FindState::Floating, .position = {300.0F, 300.0F}};
       Assert::IsTrue(QuestText(state) == "Fetch what you left behind  1");
       state.outcome = Outcome::Lost;
-      Assert::IsTrue(WorkPrompt(state).empty());
+      Assert::IsTrue(WorkPrompt(state).empty() && InteractionPrompt(state).empty());
+    }
+
+    TEST_METHOD(TheFindPanelUsesTheReachableFindAndTheShipsActualShieldCapacity)
+    {
+      BattleSnapshot state;
+      state.outcome = Outcome::Fighting;
+      state.story = StoryAfterTheEvening();
+      state.ship.flight.position = FIND_PLACES[0];
+      state.finds[0] = {.state = FindState::Floating, .position = FIND_PLACES[0]};
+      state.finds[1] = {.state = FindState::Floating, .position = {FIND_PLACES[0].x + 25.0F, FIND_PLACES[0].y}};
+      Assert::IsTrue(FindToExplain(state) == std::optional{FindKind::Scanner});
+      state.story = {}; // The nearest find is still in the closed wreck.
+      Assert::IsTrue(FindToExplain(state) == std::optional<FindKind>{});
+      state.story = StoryAfterTheEvening();
+      state.ship.sector.x = 1;
+      Assert::IsTrue(FindToExplain(state) == std::optional<FindKind>{});
+      state.ship.sector = state.region;
+      state.ship.flight.position = DOCK_PLACE;
+      state.finds[1].position = DOCK_PLACE;
+      Assert::IsTrue(FindToExplain(state) == std::optional<FindKind>{}); // F goes inside first.
+
+      Assert::AreEqual(std::string("Focused scanner (Nose)"), FindPanelTitle(FindKind::Scanner));
+      Assert::AreEqual(std::string("Max shield: 40 to 30 (75%)"), PickupShieldPrice(state.ship));
+      state.ship.fitted.Add(FindKind::DeepShield);
+      state.ship.holdCount = 1;
+      state.ship.shield = 7.0F; // Damage makes no difference to the capacity preview.
+      Assert::AreEqual(std::string("Max shield: 60 to 40 (50%)"), PickupShieldPrice(state.ship));
+      state.ship.holdCount = HOLD_SIZE - 1;
+      Assert::AreEqual(std::string("Max shield: 20 to 0 (0%)"), PickupShieldPrice(state.ship));
+      state.ship.holdCount = HOLD_SIZE;
+      Assert::IsTrue(PickupShieldPrice(state.ship) == TextOf(TextId::PromptHoldFull));
+    }
+
+    TEST_METHOD(TheHoldShowsFourSlotsAndTheLastFindToDrop)
+    {
+      BattleView view(LoadTextures());
+      BattleSnapshot state;
+      state.outcome = Outcome::Fighting;
+      EndTheLeading(state);
+      state.ship.flight.position = {250.0F, 0.0F};
+      state.ship.holdCount = 2;
+      state.finds[0] = {.state = FindState::Carried, .holdOrder = 2};
+      state.finds[1] = {.state = FindState::Carried, .holdOrder = 1};
+      view.Follow(state, {320, 180}, 0.0F);
+      const std::span<const Sprite> frame = view.Build(state, {});
+      const auto icons = SpritesOf(frame, TextureId::MvpUi);
+      const auto iconFor = [&](FindKind _kind)
+      {
+        const SpriteRect& icon = FIND_ICONS[static_cast<std::size_t>(_kind)];
+        return std::ranges::find_if(icons, [&](const Sprite& _sprite) { return _sprite.source.x == icon.x && _sprite.source.y == icon.y; });
+      };
+      const auto first = iconFor(FindKind::Plate);
+      const auto last = iconFor(FindKind::Scanner);
+      Assert::IsTrue(first != icons.end() && last != icons.end());
+      Assert::IsTrue(first->x < last->x); // The last one is on the right, with a different frame.
+      Assert::AreEqual(std::ptrdiff_t{4},
+                       std::ranges::count_if(frame, [&](const Sprite& _sprite)
+                                             { return _sprite.width == 18 && _sprite.height == 18 && _sprite.y == first->y - 1; }));
+      Assert::IsTrue(std::ranges::any_of(frame,
+                                         [&](const Sprite& _sprite)
+                                         {
+                                           return _sprite.x == last->x - 1 && _sprite.y == last->y - 1 && _sprite.width == 18 &&
+                                                  _sprite.height == 18 && SameTint(_sprite.tint, QUEST_COLOR);
+                                         }));
     }
 
     TEST_METHOD(ThePodIsDrawnInsteadOfTheShipAndFlashesWhenItJumps)

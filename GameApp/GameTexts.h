@@ -45,6 +45,11 @@ namespace Game
     PromptUnload,
     PromptTake,
     PromptHoldFull,
+    PromptApproachFind,
+    PromptApproachDock,
+    PromptStop,
+    PromptRecover,
+    PromptWorking,
 
     CalloutVolleyHide,
     CalloutVolleyJam,
@@ -179,6 +184,7 @@ namespace Game
     LockerClose,
 
     HoldTitle,
+    HoldPicked,
     HoldShield,
     HoldDrop,
 
@@ -400,6 +406,7 @@ namespace Game
     HaulAgain,
     HaulGoOn,
     HoldCost,
+    HoldFindTitle,
 
     NoteJoin,
     NoteStartOver,
@@ -414,7 +421,7 @@ namespace Game
     NoteAdded,
     NoteAddedNoPrediction
   };
-  inline constexpr std::size_t TEXT_COUNT = 357;
+  inline constexpr std::size_t TEXT_COUNT = 364;
 
   /// What is said one after the other. The file says who speaks, and how many lines there are.
   enum class SceneId : std::uint8_t

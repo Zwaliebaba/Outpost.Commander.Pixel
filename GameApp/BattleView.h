@@ -154,10 +154,10 @@ namespace Game
     void AddLocker();
     /// How far to the side the focused scanner looks.
     void AddScannerArc(const BattleSnapshot& _state);
-    /// What the key F does here, how far it is, and what the find in front of the ship is good for.
-    void AddWork(const BattleSnapshot& _state);
-    /// What the find beside the ship gives, what it costs, and what is left of the shield with it on board.
-    void AddFindPanel(const BattleSnapshot& _state, std::int32_t _bottom);
+    /// The work ring, and what the key F does here when its prompt is allowed to speak.
+    void AddWork(const BattleSnapshot& _state, bool _showPrompt);
+    /// What the find gives, what it costs, and the next shield capacity. In a fight only the price and the slot need be read.
+    void AddFindPanel(const BattleSnapshot& _state, std::int32_t _bottom, bool _compact);
     void AddShipBars(const BattleSnapshot& _state, const DirectX::XMINT2& _mousePixel);
     /// Below the ship, because that is where the commander looks: why the cannon is silent.
     /// Notes the hits since the frame before, for the numbers that rise from whoever was hit.
@@ -206,6 +206,8 @@ namespace Game
     std::int32_t m_lockerTop = 0;
     std::int32_t m_lockerBottom = 0; // Of the hold and the locker together. Arrows stay below it. Zero when neither is shown.
     Parts m_lockerBefore;
+    std::optional<std::uint8_t> m_holdBefore;
+    float m_pickupSeconds = 0.0F; // Brief confirmation, in the hold itself.
     float m_lockerSeconds = 0.0F; // As long as it shows itself after something went in.
     Power m_powerBefore = Power::Dark;
     float m_fullPowerSeconds = 0.0F; // Time left for the exterior lights after the breaker is replaced.

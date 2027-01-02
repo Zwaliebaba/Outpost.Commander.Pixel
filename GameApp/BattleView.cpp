@@ -3,6 +3,7 @@
 #include "BattleView.h"
 
 #include "AbilityTexts.h"
+#include "Controls.h"
 #include "FirstEvening.h"
 #include "GameTexts.h"
 #include "GameTextures.h"
@@ -36,6 +37,10 @@ namespace Game
     constexpr std::int32_t HOLD_LEFT = 6;
     constexpr std::int32_t HOLD_LINE_HEIGHT = 9;
     constexpr std::int32_t HOLD_WIDTH = 142;
+    constexpr std::int32_t HOLD_SLOT_TOP = HOLD_TOP + 14;
+    constexpr std::int32_t HOLD_SLOT_PIXELS = ICON_PIXELS + 2;
+    constexpr std::int32_t HOLD_SLOT_GAP = 2;
+    constexpr std::int32_t HOLD_BOTTOM = HOLD_SLOT_TOP + HOLD_SLOT_PIXELS + 2;
 
     constexpr std::int32_t ABILITY_SLOT_PIXELS = 22;
     constexpr std::int32_t ABILITY_PITCH_PIXELS = ABILITY_SLOT_PIXELS + 6;
@@ -104,10 +109,11 @@ namespace Game
       return rest < 0 ? rest + _size : rest;
     }
 
-    /// The height at which the list of what is in the hold ends.
-    constexpr std::int32_t HoldBottom(std::int32_t _count) noexcept
+    /// An empty hold matters only when a find is close enough to consider.
+    bool ShowsHold(const BattleSnapshot& _state) noexcept
     {
-      return HOLD_TOP + (_count + 1) * HOLD_LINE_HEIGHT + 6;
+      return HasSalvage(_state.scenario) && IsPlaying(_state) && !_state.ship.isPod && !_state.isDocked && !IsLedByTheHand(_state) &&
+             (_state.ship.holdCount > 0 || FindToExplain(_state).has_value());
     }
 
     constexpr std::int32_t WholePixel(float _value) noexcept
@@ -587,6 +593,17 @@ namespace Game
       m_lockerSeconds = SEEN_SECONDS;
     }
     m_lockerBefore = _state.locker;
+    m_pickupSeconds = std::max(0.0F, m_pickupSeconds - _frameSeconds);
+    if (m_holdBefore.has_value() && _state.ship.holdCount > *m_holdBefore && !_state.isDocked && IsPlaying(_state))
+    {
+      constexpr float PICKUP_SEEN_SECONDS = 2.0F;
+      m_pickupSeconds = PICKUP_SEEN_SECONDS;
+    }
+    else if (m_holdBefore.has_value() && _state.ship.holdCount < *m_holdBefore)
+    {
+      m_pickupSeconds = 0.0F;
+    }
+    m_holdBefore = _state.ship.holdCount;
     if (m_heardLineVisible)
     {
       m_heardSeconds = std::max(0.0F, m_heardSeconds - _frameSeconds);
@@ -1884,9 +1901,10 @@ namespace Game
   void BattleView::PrepareLocker(const BattleSnapshot& _state)
   {
     m_lockerLines.clear();
-    m_lockerTop = _state.ship.holdCount == 0 ? HOLD_TOP : HoldBottom(_state.ship.holdCount);
-    m_lockerBottom = _state.ship.holdCount == 0 ? 0 : HoldBottom(_state.ship.holdCount);
-    if (!HasSalvage(_state.scenario) || !IsPlaying(_state) || (!m_showsLocker && m_lockerSeconds <= 0.0F))
+    const bool showsHold = ShowsHold(_state);
+    m_lockerTop = showsHold ? HOLD_BOTTOM : HOLD_TOP;
+    m_lockerBottom = showsHold ? HOLD_BOTTOM : 0;
+    if (!HasSalvage(_state.scenario) || !IsPlaying(_state) || IsLedByTheHand(_state) || (!m_showsLocker && m_lockerSeconds <= 0.0F))
     {
       return;
     }
@@ -1932,22 +1950,19 @@ namespace Game
 
   void BattleView::AddHold(const BattleSnapshot& _state)
   {
-    if (_state.ship.holdCount == 0 || !IsPlaying(_state))
+    if (!ShowsHold(_state))
     {
       return;
     }
-    constexpr std::int32_t TOP = HOLD_TOP;
-    constexpr std::int32_t LEFT = HOLD_LEFT;
-    constexpr std::int32_t LINE_HEIGHT = HOLD_LINE_HEIGHT;
-    constexpr std::int32_t WIDTH = HOLD_WIDTH;
-    AddBar({0, TOP}, WIDTH, HoldBottom(_state.ship.holdCount) - TOP, PANEL_COLOR);
-    AddText(Small(),
-            FillText(TextOf(TextId::HoldTitle), {{"count", std::to_string(_state.ship.holdCount)}, {"size", std::to_string(HOLD_SIZE)}}),
-            {LEFT, TOP + 4}, QUEST_COLOR);
+    AddBar({0, HOLD_TOP}, HOLD_WIDTH, HOLD_BOTTOM - HOLD_TOP, PANEL_COLOR);
+    const TextId title = m_pickupSeconds > 0.0F ? TextId::HoldPicked : TextId::HoldTitle;
+    AddText(Small(), FillText(TextOf(title), {{"count", std::to_string(_state.ship.holdCount)}, {"size", std::to_string(HOLD_SIZE)}}),
+            {HOLD_LEFT, HOLD_TOP + 4}, QUEST_COLOR);
     AddTextRight(Small(),
                  FillText(TextOf(TextId::HoldShield), {{"percent", std::format("{:.0f}", ShieldLeft(_state.ship.holdCount) * 100.0F)}}),
-                 {WIDTH - LEFT, TOP + 4}, SHIELD_COLOR);
-    // The last one below, because that is the one that goes first.
+                 {HOLD_WIDTH - HOLD_LEFT, HOLD_TOP + 4}, SHIELD_COLOR);
+
+    // In the order they went in. The framed last one is what G drops.
     std::vector<std::size_t> carried;
     for (std::size_t i = 0; i < FIND_COUNT; ++i)
     {
@@ -1957,44 +1972,63 @@ namespace Game
       }
     }
     std::ranges::sort(carried, {}, [&](std::size_t _index) { return _state.finds[_index].holdOrder; });
-    std::int32_t y = TOP + 4;
-    for (const std::size_t index : carried)
+    const std::size_t last = LastTaken(_state.finds);
+    for (std::int32_t slot = 0; slot < HOLD_SIZE; ++slot)
     {
-      y += LINE_HEIGHT;
-      AddText(Small(), TextOf(static_cast<FindKind>(index)).name, {LEFT, y}, TEXT_COLOR);
+      const XMINT2 corner{HOLD_LEFT + slot * (HOLD_SLOT_PIXELS + HOLD_SLOT_GAP), HOLD_SLOT_TOP};
+      const auto index = static_cast<std::size_t>(slot);
+      const bool isOccupied = index < carried.size();
+      const bool isLast = isOccupied && carried[index] == last;
+      AddPanel(*this, {corner, {HOLD_SLOT_PIXELS, HOLD_SLOT_PIXELS}},
+               {.fill = EMPTY_BAR_COLOR, .frame = isLast ? QUEST_COLOR : QUIET_TEXT_COLOR});
+      if (isOccupied)
+      {
+        AddPart(TextureId::MvpUi, 0, FIND_ICONS[carried[index]], {corner.x + 1, corner.y + 1});
+      }
     }
-    AddTextRight(Small(), TextOf(TextId::HoldDrop), {WIDTH - LEFT, y}, QUIET_TEXT_COLOR);
+    if (!carried.empty())
+    {
+      AddTextRight(Small(), TextOf(TextId::HoldDrop), {HOLD_WIDTH - HOLD_LEFT, HOLD_SLOT_TOP + 6}, QUIET_TEXT_COLOR);
+    }
   }
 
-  void BattleView::AddWork(const BattleSnapshot& _state)
+  void BattleView::AddWork(const BattleSnapshot& _state, bool _showPrompt)
   {
-    if (!IsPlaying(_state) || !HasSalvage(_state.scenario))
+    if (!IsPlaying(_state) || !HasSalvage(_state.scenario) || !IsInRegion(_state) || _state.ship.isPod || _state.isDocked)
     {
       return;
     }
-    if (!IsInFight(_state) || IsFindInReach(_state)) // Nobody takes one without knowing its price.
-    {
-      AddFindPanel(_state, ACTION_BAR_TOP - 10);
-    }
+    constexpr float RADIUS_PIXELS = 26.0F;
+    const XMINT2 ship = OnScreen(_state.ship.flight.position);
+    AddRing(ship, RADIUS_PIXELS, _state.workFraction, QUEST_COLOR);
 
-    // The crew takes a find first, and has time for the rest after that.
-    const std::string_view work = WorkPrompt(_state);
-    const std::string_view parts = PartsPrompt(_state);
-    const std::string_view prompt = !work.empty() ? work : (!parts.empty() ? parts : StoryPrompt(_state));
+    const std::string_view prompt = _showPrompt ? InteractionPrompt(_state) : std::string_view{};
     if (prompt.empty())
     {
       return;
     }
     constexpr std::int32_t ABOVE = 46;
-    constexpr float RADIUS_PIXELS = 26.0F;
-    const XMINT2 ship = OnScreen(_state.ship.flight.position);
+    constexpr std::int32_t SIDE = 48;
+    constexpr std::int32_t MARGIN = 6;
+    constexpr std::int32_t HEIGHT = 13;
     const std::int32_t width = TextWidth(Large(), prompt) + 8;
-    AddBar({ship.x - width / 2, ship.y - ABOVE - 3}, width, 13, PANEL_COLOR);
-    AddText(Large(), prompt, {ship.x - width / 2 + 4, ship.y - ABOVE}, TEXT_COLOR);
-    AddRing(ship, RADIUS_PIXELS, _state.workFraction, QUEST_COLOR);
+    XMINT2 corner{ship.x - width / 2, ship.y - ABOVE - 3};
+    if (corner.y < MARGIN)
+    {
+      const bool fitsRight = ship.x + SIDE + width <= SCREEN_WIDTH - MARGIN;
+      const bool fitsLeft = ship.x - SIDE - width >= MARGIN;
+      if (fitsRight || fitsLeft)
+      {
+        corner = {fitsRight ? ship.x + SIDE : ship.x - SIDE - width, ship.y - HEIGHT / 2};
+      }
+    }
+    corner.x = std::clamp(corner.x, MARGIN, SCREEN_WIDTH - width - MARGIN);
+    corner.y = std::clamp(corner.y, MARGIN, SCREEN_HEIGHT - HEIGHT - MARGIN);
+    AddBar(corner, width, HEIGHT, PANEL_COLOR);
+    AddText(Large(), prompt, {corner.x + 4, corner.y + 3}, TEXT_COLOR);
   }
 
-  void BattleView::AddFindPanel(const BattleSnapshot& _state, std::int32_t _bottom)
+  void BattleView::AddFindPanel(const BattleSnapshot& _state, std::int32_t _bottom, bool _compact)
   {
     const std::optional<FindKind> kind = FindToExplain(_state);
     if (!kind.has_value())
@@ -2002,21 +2036,24 @@ namespace Game
       return;
     }
     const FindText& text = TextOf(*kind);
-    const int holdCount = _state.ship.holdCount;
-    const auto percent = [](int _count) { return std::format("{:.0f}", ShieldLeft(_count) * 100.0F); };
-    const std::string price = holdCount < HOLD_SIZE
-                                ? FillText(TextOf(TextId::HoldCost), {{"now", percent(holdCount)}, {"then", percent(holdCount + 1)}})
-                                : std::string(TextOf(TextId::PromptHoldFull));
-    constexpr std::int32_t HEIGHT = 50;
-    const std::int32_t top = _bottom - HEIGHT;
-    const std::int32_t width =
-      std::max({TextWidth(Large(), text.name), TextWidth(Small(), text.gain), TextWidth(Small(), text.cost), TextWidth(Large(), price)}) +
-      2 * PANEL_MARGIN;
-    AddBar({(SCREEN_WIDTH - width) / 2, top}, width, HEIGHT, PANEL_COLOR);
-    AddTextCentered(Large(), text.name, top + 5, QUEST_COLOR);
-    AddTextCentered(Small(), text.gain, top + 17, HULL_COLOR);
-    AddTextCentered(Small(), text.cost, top + 26, HOT_COLOR);
-    AddTextCentered(Large(), price, top + 37, SHIELD_COLOR); // Before it is taken, and not after.
+    const std::string title = FindPanelTitle(*kind);
+    const std::string price = PickupShieldPrice(_state.ship);
+    const std::int32_t height = _compact ? COMPACT_FIND_PANEL_HEIGHT : FIND_PANEL_HEIGHT;
+    const std::int32_t top = _bottom - height;
+    std::int32_t width = std::max(TextWidth(Large(), title), TextWidth(Large(), price));
+    if (!_compact)
+    {
+      width = std::max({width, TextWidth(Small(), text.gain), TextWidth(Small(), text.cost)});
+    }
+    width += 2 * PANEL_MARGIN;
+    AddBar({(SCREEN_WIDTH - width) / 2, top}, width, height, PANEL_COLOR);
+    AddTextCentered(Large(), title, top + (_compact ? 3 : 5), QUEST_COLOR);
+    if (!_compact)
+    {
+      AddTextCentered(Small(), text.gain, top + 17, HULL_COLOR);
+      AddTextCentered(Small(), text.cost, top + 26, HOT_COLOR);
+    }
+    AddTextCentered(Large(), price, top + (_compact ? 14 : 37), SHIELD_COLOR); // The next capacity, not how much is charged.
   }
 
   void BattleView::AddShipBars(const BattleSnapshot& _state, const XMINT2& _mousePixel)
