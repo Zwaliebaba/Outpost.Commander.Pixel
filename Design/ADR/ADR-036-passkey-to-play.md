@@ -1,6 +1,6 @@
 # ADR-036: One server, and a passkey to play
 
-2 January 2027. Accepted. Stefan decided that the game always connects to one server, on its own computer for now (first at 10.0.0.127, changed on the same day), that nobody plays there without a passkey, that the first account owns the server and gives out invitations that work once, that F1, F2 and F3 are gone, and that the test keys are not in a version for others. How it works is chosen by Claude and not confirmed.
+2 January 2027. Accepted. Stefan decided that the game always connects to one server, `outpost.zwaliebaba.com` (first 10.0.0.127, changed on the same day), that nobody plays there without a passkey, that the first account owns the server and gives out invitations that work once, that F1, F2 and F3 are gone, and that the test keys are not in a version for others. How it works is chosen by Claude and not confirmed.
 
 ## Context
 
@@ -8,7 +8,7 @@ Players chose a server by typing an address, and an account was something extra 
 
 ## Decision
 
-**The address is in the code,** as `SERVER_ADDRESS` in `GameCommon/ServerProgram.h`. It is 127.0.0.1, this computer itself, and not the name *localhost*, which Windows can also read as an IPv6 address. `--server <address>` goes before it, to play on the server of another computer and for the check of the workflow. There is no screen to choose one.
+**The address is in the code,** as `SERVER_ADDRESS` in `GameCommon/ServerProgram.h`. It is the name `outpost.zwaliebaba.com`. Windows looks it up at every try, on a thread of its own (`NeuronCore/AddressLookup`), so the server can move to another computer without a new build. Only IPv4 addresses count. A name that nobody knows has its own message. `--server <name or address>` goes before it, for a test server and for the check of the workflow. Passkeys are for `zwaliebaba.com` and do not depend on it. There is no screen to choose one.
 
 **The game starts a server only on the computer that has the address** ([ADR-031](ADR-031-own-server.md)). It finds out by asking Windows for a socket at that address (`NeuronCore/OwnAddress`). Everywhere else it only connects. On the computer with the server it goes through 127.0.0.1, so that no firewall, VPN or network card can be in between.
 
@@ -38,7 +38,8 @@ Players chose a server by typing an address, and an account was something extra 
 
 - **The first who comes to a fresh server owns it.** So the owner has to register before anybody else knows the address. There is no way in the game to give the server to somebody else.
 - **Without the server nobody plays,** also not alone. That was decided on 1 January, and now it is true.
-- **Every computer has a server of its own,** with its own owner, accounts and commanders. Two players meet only when one of them starts the game with `--server`. One address for everybody comes back when there is a server for everybody.
+- **Whoever controls the name sends the players somewhere.** A game that has been there before notices, because it knows the mark of the server. At the first contact it does not.
+- **Moving the server to another computer gives it another mark,** and every player has to take the old one out of `servers.json` ([ADR-032](ADR-032-server-memory.md)).
 - **The server says yes to every passkey it knows, and cannot say no to a person yet.** Banning is not built, and names are not unique.
 - **An owner who loses every passkey and the code is locked out,** and nobody can invite any more. The files of the server are the way back.
 - Another game can still be made to trust a stand-in by whoever controls that computer. It only harms the player there, because the server checks the signature and not the device.

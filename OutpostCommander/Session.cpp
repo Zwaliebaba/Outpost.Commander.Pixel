@@ -16,7 +16,6 @@ Session::Session(std::filesystem::path _serverProgram, std::string _address, con
   : m_record(_record),
     m_story(_story),
     m_address(std::move(_address)),
-    m_isHere(IsOwnAddress(m_address)),
     m_clock(TICKS_PER_SECOND),
     m_serverProgram(std::move(_serverProgram))
 {
@@ -34,6 +33,7 @@ void Session::Begin(Place _place)
   m_story = m_client != nullptr ? Known() : m_story;
   m_place = _place;
   m_refusal.reset();
+  m_lookup.reset();
   m_triesAgain = true;
   m_pauseSeconds = 0.0F;
   m_startSeconds = 0.0F;
@@ -102,6 +102,30 @@ void Session::GiveUp(TextId _trouble, std::string _news, bool _triesAgain)
   }
 }
 
+bool Session::IsServerFound()
+{
+  if (!m_lookup.has_value())
+  {
+    m_lookup.emplace(m_address);
+  }
+  const std::optional<std::vector<std::string>> found = m_lookup->Found();
+  if (!found.has_value())
+  {
+    return false;
+  }
+  if (found->empty())
+  {
+    m_foundAddress.clear();
+    m_isHere = false;
+    GiveUp(TextId::LinkNoName, "Nobody knows the address of " + m_address, true);
+    return false;
+  }
+  const auto own = std::ranges::find_if(*found, [](const std::string& _one) { return IsOwnAddress(_one); });
+  m_isHere = own != found->end();
+  m_foundAddress = m_isHere ? *own : found->front();
+  return true;
+}
+
 bool Session::IsServerReady(float _frameSeconds)
 {
   constexpr float LONGEST_START_SECONDS = 15.0F; // A virus scanner can look at a new program first.
@@ -126,14 +150,14 @@ bool Session::IsServerReady(float _frameSeconds)
 void Session::GoToServer(float _frameSeconds)
 {
   m_pauseSeconds -= _frameSeconds;
-  if (!m_triesAgain || m_pauseSeconds > 0.0F || !IsServerReady(_frameSeconds))
+  if (!m_triesAgain || m_pauseSeconds > 0.0F || !IsServerFound() || !IsServerReady(_frameSeconds))
   {
     return;
   }
   try
   {
     // On this computer nobody is in between, and no firewall or VPN should be either. So it does not go through the network card.
-    auto link = QuicLink::Connect(m_isHere ? std::string("127.0.0.1") : m_address, SERVER_PORT,
+    auto link = QuicLink::Connect(m_isHere ? std::string("127.0.0.1") : m_foundAddress, SERVER_PORT,
                                   m_isHere ? std::nullopt : m_keys.Ring().MarkAt(m_address));
     m_quic = link.get();
     m_isIntroduced = false;
@@ -177,7 +201,7 @@ void Session::WatchServer()
   else if (!m_link->IsOpen())
   {
     const bool hasAnswered = m_quic->IsConnected();
-    const std::string why = std::format("The server at {} {} (0x{:08X}). This computer has {}{}", m_address,
+    const std::string why = std::format("The server at {} ({}) {} (0x{:08X}). This computer has {}{}", m_address, m_foundAddress,
                                         hasAnswered ? "ended the connection" : "does not answer", m_quic->EndCode(), m_ownAddresses,
                                         m_isHere ? ", and is the one with the server" : "");
     GiveUp(hasAnswered ? TextId::LinkEnded : TextId::LinkNoAnswer, why, true);
@@ -214,6 +238,7 @@ ConnectionState Session::Connection() const
 {
   return {.trouble = Trouble().value_or(TextId::LinkConnecting),
           .address = m_address,
+          .foundAddress = m_foundAddress,
           .ownAddresses = m_ownAddresses,
           .isHere = m_isHere,
           .wasPlaying = m_hasLostGame,

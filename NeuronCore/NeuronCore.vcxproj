@@ -141,6 +141,7 @@
     <ClCompile Include="SafeFile.cpp" />
     <ClCompile Include="Secret.cpp" />
     <ClCompile Include="Passkey.cpp" />
+    <ClCompile Include="AddressLookup.cpp" />
     <ClCompile Include="OwnAddress.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -160,6 +161,7 @@
     <ClInclude Include="SafeFile.h" />
     <ClInclude Include="Secret.h" />
     <ClInclude Include="Passkey.h" />
+    <ClInclude Include="AddressLookup.h" />
     <ClInclude Include="OwnAddress.h" />
   </ItemGroup>
   <ItemGroup>

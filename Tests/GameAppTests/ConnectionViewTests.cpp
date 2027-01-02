@@ -23,7 +23,8 @@ namespace GameAppTests
     ConnectionState StateOf(TextId _trouble)
     {
       return {.trouble = _trouble,
-              .address = "255.255.255.255",
+              .address = "outpost.zwaliebaba.com",
+              .foundAddress = "255.255.255.255",
               .ownAddresses = "192.168.100.100, 172.16.100.100, 169.254.100.100",
               .tryNumber = 888,
               .pauseSeconds = CONNECTION_PAUSE_SECONDS};

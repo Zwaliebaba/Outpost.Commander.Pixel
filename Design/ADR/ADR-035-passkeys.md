@@ -16,7 +16,7 @@ A commander belonged to a secret in `servers.json` ([ADR-032](ADR-032-server-mem
 
 **A sign-in is good for one server only.** All servers use the same domain, because Windows lets a passkey be used only for the domain that it was made for. So a bad server could ask a good one for a question, hand it to a player, and sign in with the answer. That does not work, because what is signed is the SHA-256 of the question of the server and the mark of the server's certificate **that the game itself saw**. The good server expects its own mark there. No account server is needed for that.
 
-**The domain is a name and not an address.** The game and the server write `zwaliebaba.com` into what is signed, and neither of them goes there. **It can never change,** or every passkey is worthless. It is in `GameCommon/AccountMessages.h`.
+**The domain is a name and not an address.** The game and the server write `zwaliebaba.com` into what is signed. That the server is at `outpost.zwaliebaba.com` has nothing to do with it. **It can never change,** or every passkey is worthless. It is in `GameCommon/AccountMessages.h`.
 
 **There are two ways back in:** up to eight passkeys, and a recovery code of 20 letters (100 random bits). The code is shown once, the server keeps only its hash, and it stays good until a new one is made. The screen says so as long as there is only one way.
 

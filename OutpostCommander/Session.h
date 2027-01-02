@@ -1,5 +1,6 @@
 #pragma once
 
+#include "AddressLookup.h"
 #include "BattleClient.h"
 #include "BattleServer.h"
 #include "ConnectionView.h"
@@ -121,6 +122,8 @@ private:
   void Use(std::unique_ptr<Neuron::Link> _link);
   /// Says who the player is, once it is clear who the server is. Returns false as long as it is not.
   [[nodiscard]] bool IsIntroduced();
+  /// Whether it is known which computer the server is. Looks the name up when it is not.
+  [[nodiscard]] bool IsServerFound();
   /// Connects as soon as it is time and the server is ready.
   void GoToServer(float _frameSeconds);
   /// Notices when the server answers, says no or is gone.
@@ -134,9 +137,10 @@ private:
   Game::CommanderRecord m_record; // When the last game began.
   Game::Story m_story;            // This too.
   Place m_place = Place::Server;
-  std::string m_address;
+  std::string m_address;      // Or a name.
+  std::string m_foundAddress; // Behind it, as it was found the last time.
   std::string m_ownAddresses;
-  bool m_isHere = false;                 // The address is one of this computer.
+  bool m_isHere = false;                 // It is one of this computer.
   std::optional<Game::TextId> m_refusal; // Why it did not work the last time.
   bool m_triesAgain = true;
   float m_pauseSeconds = 0.0F;      // Until the next try.
@@ -152,6 +156,7 @@ private:
   bool m_isIntroduced = false;
   std::string m_lastNews; // About the server. The same again is no news.
   std::vector<std::string> m_news;
+  std::optional<Neuron::AddressLookup> m_lookup; // For this try. The next one asks again, because a name can move.
   std::filesystem::path m_serverProgram;
   std::unique_ptr<ServerProcess> m_process;     // Before the link, so that the game says goodbye before its server stops.
   std::unique_ptr<Game::BattleServer> m_server; // Only inside.
