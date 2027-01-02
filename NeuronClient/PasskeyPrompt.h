@@ -31,15 +31,15 @@ namespace Neuron
       PasskeyUse use = PasskeyUse::SignIn;
       Outcome outcome = Outcome::Failed;
       PasskeySignature signature; // A new passkey has only the authenticator data.
-      std::string problem;        // What Windows calls it when it failed. For the log.
+      std::string problem{};      // What Windows calls it when it failed. For the log.
     };
     struct NewPasskey
     {
-      std::string domain;
-      std::string application; // What Windows calls it.
-      std::string user;
-      std::string clientData;
-      std::vector<std::vector<std::byte>> knownIds; // A device that has one of these makes no second one.
+      std::string domain{};
+      std::string application{}; // What Windows calls it.
+      std::string user{};
+      std::string clientData{};
+      std::vector<std::vector<std::byte>> knownIds{}; // A device that has one of these makes no second one.
     };
 
     PasskeyPrompt() = default;

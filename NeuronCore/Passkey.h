@@ -25,8 +25,8 @@ namespace Neuron
   /// The half of a passkey that everybody may know.
   struct Passkey
   {
-    std::vector<std::byte> id;
-    std::vector<std::byte> publicKey; // As the one who made it wrote it, in COSE.
+    std::vector<std::byte> id{};
+    std::vector<std::byte> publicKey{}; // As the one who made it wrote it, in COSE.
 
     [[nodiscard]] bool operator==(const Passkey&) const = default;
   };
@@ -47,9 +47,9 @@ namespace Neuron
   /// What comes back when somebody signs in.
   struct PasskeySignature
   {
-    std::vector<std::byte> id; // Of the passkey that was used.
-    std::vector<std::byte> authenticatorData;
-    std::vector<std::byte> signature;
+    std::vector<std::byte> id{}; // Of the passkey that was used.
+    std::vector<std::byte> authenticatorData{};
+    std::vector<std::byte> signature{};
   };
 
   /// Whether the owner of this public key signed exactly this.

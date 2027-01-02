@@ -22,10 +22,10 @@ namespace Game
   /// Who may play a commander, besides the computer that they began on. Without a passkey and without a code there is no account.
   struct Account
   {
-    std::string name;
-    std::vector<Neuron::Passkey> passkeys;
-    std::vector<Neuron::Digest> computers;  // The hashes of their secrets, the one that came last at the end.
-    std::optional<Neuron::Digest> codeHash; // Of the recovery code.
+    std::string name{};
+    std::vector<Neuron::Passkey> passkeys{};
+    std::vector<Neuron::Digest> computers{};  // The hashes of their secrets, the one that came last at the end.
+    std::optional<Neuron::Digest> codeHash{}; // Of the recovery code.
 
     [[nodiscard]] bool Exists() const noexcept
     {

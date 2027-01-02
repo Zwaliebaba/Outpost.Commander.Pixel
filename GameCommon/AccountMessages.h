@@ -39,8 +39,8 @@ namespace Game
   struct AccountRequest
   {
     AccountAction action = AccountAction::None;
-    std::string text;                   // The name for Create, the code for UseCode.
-    Neuron::PasskeySignature signature; // For SignIn. Create has only the authenticator data.
+    std::string text{};                   // The name for Create, the code for UseCode.
+    Neuron::PasskeySignature signature{}; // For SignIn. Create has only the authenticator data.
   };
 
   enum class AccountNews : std::uint8_t
@@ -62,13 +62,13 @@ namespace Game
   struct AccountReply
   {
     AccountNews news = AccountNews::None;
-    std::string name; // Empty as long as there is no account.
+    std::string name{}; // Empty as long as there is no account.
     std::uint8_t passkeyCount = 0;
     std::uint8_t computerCount = 0;
     bool hasCode = false;
-    std::string code;                             // With CodeMade, and never again.
-    Neuron::Digest random{};                      // With Challenge.
-    std::vector<std::vector<std::byte>> knownIds; // With Challenge, for a new passkey. Whoever has one of them makes no second one.
+    std::string code{};                             // With CodeMade, and never again.
+    Neuron::Digest random{};                        // With Challenge.
+    std::vector<std::vector<std::byte>> knownIds{}; // With Challenge, for a new passkey. Whoever has one of them makes no second one.
   };
 
   /// Structures to bytes and back, as in BattleWire.h.

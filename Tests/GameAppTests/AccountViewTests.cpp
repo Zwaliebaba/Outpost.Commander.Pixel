@@ -20,7 +20,7 @@ namespace GameAppTests
     {
       const std::optional<ScreenArea> area = _view.AreaOf(_kind);
       Assert::IsTrue(area.has_value());
-      return _view.Step({.clickPixel = area->topLeft});
+      return _view.Step({.clickPixel = area.value_or(ScreenArea{}).topLeft});
     }
 
     AccountWish Press(AccountView& _view, std::string_view _letters)

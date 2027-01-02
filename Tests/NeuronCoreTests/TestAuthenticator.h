@@ -96,7 +96,7 @@ namespace NeuronCoreTests
         answer.signature.assign(both.begin(), both.end());
         return answer;
       }
-      std::vector<std::byte> numbers;
+      std::vector<std::byte> numbers{};
       AddNumber(numbers, both.first(size / 2));
       AddNumber(numbers, both.last(size / 2));
       Add(answer.signature, {0x30, static_cast<std::uint8_t>(numbers.size())});

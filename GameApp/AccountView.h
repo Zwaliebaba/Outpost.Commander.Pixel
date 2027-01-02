@@ -25,7 +25,7 @@ namespace Game
     bool leaves = false; // One step back, and then out.
     bool confirms = false;
     bool erases = false;
-    std::string typed;                           // Capitals, digits and spaces.
+    std::string typed{};                         // Capitals, digits and spaces.
     std::optional<DirectX::XMINT2> clickPixel{}; // Of the scene.
   };
 
@@ -43,7 +43,7 @@ namespace Game
       SignOutOthers
     };
     Kind kind = Kind::None;
-    std::string text; // The name for a new passkey, or the code.
+    std::string text{}; // The name for a new passkey, or the code.
   };
 
   /// The screen for passkeys and recovery codes, over the whole screen (Design/ADR/ADR-035-passkeys.md). It shows and asks. The server decides,

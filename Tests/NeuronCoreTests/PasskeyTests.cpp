@@ -42,13 +42,13 @@ namespace NeuronCoreTests
       std::vector<std::byte> made = Bytes(EXAMPLE_NEW);
       Assert::IsFalse(ReadNewPasskey(made, "example.org").has_value());
       made[32] |= std::byte{TestAuthenticator::VERIFIED};
-      const std::optional<Passkey> passkey = ReadNewPasskey(made, "example.org");
-      Assert::IsTrue(passkey.has_value() && HexOf(passkey->id) == "f91f391db4c9b2fde0ea70189cba3fb63f579ba6122b33ad94ff3ec330084be4");
+      const Passkey passkey = ReadNewPasskey(made, "example.org").value_or(Passkey{});
+      Assert::IsTrue(HexOf(passkey.id) == "f91f391db4c9b2fde0ea70189cba3fb63f579ba6122b33ad94ff3ec330084be4");
       Assert::IsFalse(ReadNewPasskey(made, "example.com").has_value());
 
       const std::string text = PasskeyClientData(PasskeyUse::SignIn, DigestOfHex(EXAMPLE_CHALLENGE).value_or(Digest{}), "example.org");
-      Assert::IsTrue(IsSignedWith(passkey->publicKey, text, Bytes(EXAMPLE_AUTHENTICATOR), Bytes(EXAMPLE_SIGNATURE)));
-      Assert::IsFalse(IsSignedWith(passkey->publicKey, text + " ", Bytes(EXAMPLE_AUTHENTICATOR), Bytes(EXAMPLE_SIGNATURE)));
+      Assert::IsTrue(IsSignedWith(passkey.publicKey, text, Bytes(EXAMPLE_AUTHENTICATOR), Bytes(EXAMPLE_SIGNATURE)));
+      Assert::IsFalse(IsSignedWith(passkey.publicKey, text + " ", Bytes(EXAMPLE_AUTHENTICATOR), Bytes(EXAMPLE_SIGNATURE)));
     }
 
     TEST_METHOD(BothKindsOfKeysSignIn)

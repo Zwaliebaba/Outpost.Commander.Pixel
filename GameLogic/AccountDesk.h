@@ -14,8 +14,8 @@ namespace Game
   /// What the desk has to remember of somebody who is connected.
   struct AccountVisit
   {
-    Neuron::Digest computer{};            // The hash of its secret.
-    std::optional<Neuron::Digest> random; // That was sent, and not answered yet. It is good for one answer.
+    Neuron::Digest computer{};              // The hash of its secret.
+    std::optional<Neuron::Digest> random{}; // That was sent, and not answered yet. It is good for one answer.
     Neuron::PasskeyUse use = Neuron::PasskeyUse::SignIn;
     std::uint32_t askedTick = 0;
   };
