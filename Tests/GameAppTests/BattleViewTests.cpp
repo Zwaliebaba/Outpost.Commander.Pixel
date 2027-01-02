@@ -1395,7 +1395,7 @@ namespace GameAppTests
       Assert::IsTrue(EveningOutside(state, {}).action == TextOf(TextId::CourierLookInside));
       state.story.trail = Trail::LetterFound;
       state.workFraction = 0.5F;
-      Assert::IsTrue(EveningOutside(state, {.hasReadLetter = true}).action == TextOf(TextId::PromptWorking));
+      Assert::IsTrue(EveningOutside(state, {.advice = {}, .hasReadLetter = true}).action == TextOf(TextId::PromptWorking));
       Assert::IsTrue(InteractionPrompt(state) == TextOf(TextId::PromptWorking));
 
       state.story.trail = Trail::CourierSent;
