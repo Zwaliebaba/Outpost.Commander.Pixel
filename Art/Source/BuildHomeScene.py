@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Builds the models of the home scene: the station, the Wren with what can be fitted on it, the Ram and the rocks.
+"""Builds the models of the home scene: the station, the Wren with what can be fitted on it, the Ram, the rocks and the wreck.
 
     pip install "bpy==5.2.*"
-    python Art/Source/BuildHomeScene.py [Outpost Wren Ram Rock]
+    python Art/Source/BuildHomeScene.py [Outpost Wren Ram Rock Wreck]
     python Tools/RenderSprites.py Art/<Object>.blend      (for each of them, and after Ram or Rock also Tools/PaintOwnShips.py)
 
 It writes Art/<Object>.blend over what is there. Whoever prefers to go on by hand in Blender can: then the .blend is the source, and this
@@ -465,7 +465,102 @@ def rocks():
     save("Rock")
 
 
-BUILDERS = {"Outpost": station, "Wren": wren, "Ram": ram, "Rock": rocks}
+# --- What is left of the Farshield. ---
+
+def part_at(origin, turn, rise, roll):
+    """Places a part of a ship: x along it, y across, z up. It is turned in the plane, lifted at the nose and rolled, in degrees."""
+    turn, rise, roll = (math.radians(a) for a in (turn, rise, roll))
+    along = np.array((math.cos(turn) * math.cos(rise), math.sin(turn) * math.cos(rise), math.sin(rise)))
+    side = np.array((-math.sin(turn), math.cos(turn), 0))
+    up = np.cross(along, side)
+    across = math.cos(roll) * side + math.sin(roll) * up
+    above = np.cross(along, across)
+    return lambda x, y, z: uv(*(np.array(origin) + x * along + y * across + z * above))
+
+
+def wreck():
+    """An exploration ship that broke in the middle. The cut shows a dark corridor, and the two halves no longer point the same way."""
+    begin(208, 144, 1)
+    rows = [f"Frame {i + 1:02d} Debris {i % 8 + 1:02d} spark {'on' if i >= 8 else 'off'}" for i in range(16)]
+    for name in rows:
+        collection(name)
+    dice = random.Random(6)
+
+    def torn(at, x0, out, radius):
+        """Plates of the skin that stand out around the break, each of its own length, and the frames under them."""
+        for i in range(8):
+            angle = 2 * math.pi * (i + 0.5) / 8
+            y, z = radius * math.cos(angle), radius * math.sin(angle)
+            far = out * dice.uniform(0.15, 1.0)
+            bend = 1 + 0.25 * dice.random()
+            wide = 0.36 * radius
+            dy, dz = -math.sin(angle) * wide, math.cos(angle) * wide
+            add([at(x0, y - dy, z - dz), at(x0, y + dy, z + dz), at(x0 + far, y * bend + dy * 0.5, z * bend + dz * 0.5),
+                 at(x0 + far * 0.7, y * bend - dy * 0.7, z * bend - dz * 0.7)]
+                + [at(x0, (y - dy) * 0.9, (z - dz) * 0.9), at(x0, (y + dy) * 0.9, (z + dz) * 0.9),
+                   at(x0 + far, y * bend * 0.9 + dy * 0.5, z * bend * 0.9 + dz * 0.5), at(x0 + far * 0.7, y * bend * 0.9 - dy * 0.7, z * bend * 0.9 - dz * 0.7)],
+                [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)], "Hull" if i % 3 else "Dark", "Torn plate")
+
+    def corridor(at, x0, out, radius):
+        """Two decks seen from their open end. Outline is the one material that no light reaches."""
+        tube((x0 - 0.3 * out, 0, 0), (x0 + 0.05 * out, 0, 0), radius * 0.9, "Outline", 8, at, name="Inside")
+        for z in (-0.45, 0.2):
+            box(*sorted((x0, x0 + 0.5 * out)), -0.75 * radius, 0.75 * radius, z * radius, z * radius + 0.8, "Iron", at, name="Deck")
+        for y in (-0.5, 0.1, 0.55):
+            box(*sorted((x0, x0 + 0.25 * out)), y * radius, y * radius + 1, -0.45 * radius, 0.2 * radius, "Iron", at, name="Bulkhead")
+
+    # The front: bridge, name plate and a nose that is still whole.
+    front = part_at((13, 8, 0), -27, 5, -12)
+    tube((4, 0, 0), (33, 0, 0), 9, "Hull", 8, front, name="Front body")
+    tube((33, 0, 0), (45, 0, -1), 9, "Hull", 8, front, 0.42, "Nose")
+    tube((45, 0, -1), (47.5, 0, -1.2), 3.6, "Dark", 8, front, 0.7, "Sensor")
+    tube((12, 0, 0), (14, 0, 0), 9.7, "Iron", 8, front, name="Frame")
+    tube((24, 0, 0), (26, 0, 0), 9.7, "Iron", 8, front, name="Frame")
+    box(27, 34, -3.4, 3.4, 7.4, 11, "Hull", front, 0.75, "Bridge")
+    box(31.5, 34.2, -2.8, 2.8, 8.2, 10, "Glass", front, 0.9, "Bridge window")
+    for x, long in ((15, 3.4), (19.4, 3)):  # FARS and the rest is gone.
+        box(x, x + long, 3.5, 8.6, 5.6, 7.4, "Green", front, name="Name plate")
+    box(6, 11, -4, 3, 8.2, 8.9, "Dark", front, name="Burn")
+    torn(front, 4, -9, 9)
+    corridor(front, 4, -9, 9)
+
+    # The back: three engines, one wing for heat, and the other one gone.
+    back = part_at((-13, 2, 2), 24, -6, 14)
+    tube((-28, 0, 0), (-4, 0, 0), 10, "Hull", 8, back, name="Back body")
+    tube((-32, 0, 0), (-28, 0, 0), 8, "Iron", 8, back, 1.2, "Engine block")
+    tube((-20, 0, 0), (-18, 0, 0), 10.8, "Iron", 8, back, name="Frame")
+    for y, z in ((-4.2, 3.4), (4.4, 3), (0, -4.4)):
+        tube((-39, y, z), (-31, y, z), 3.9, "Dark", 8, back, 0.75, "Nozzle")
+    box(-25, -9, -2.4, 2.4, 9, 10.2, "Green", back, name="Stripe")
+    box(-14, -6, -7.4, -2.6, 7.6, 9.6, "Dark", back, name="Burn")
+    prism([(-26, 9), (-10, 9), (-15, 27), (-25, 24)], -1.4, 0.4, "Dark", back, name="Radiator")
+    prism([(-27, 8), (-9, 8), (-10.5, 11), (-26.5, 11)], -2, 1, "Hull", back, name="Radiator root")
+    for x in (-23.5, -19, -14.5):
+        box(x, x + 1.4, 11, 24, 0.3, 0.9, "Iron", back, name="Radiator pipe")
+    prism([(-24, -9), (-14, -9), (-17, -14), (-22, -12.5)], -1, 1, "Dark", back, name="Stump")
+    torn(back, -4, 9, 10)
+    corridor(back, -4, 9, 10)
+    # Half of the spine still holds the two together.
+    for a, b, width in (((-15, 0, 9), (1, 2, 6), 1.2), ((1, 2, 6), (17, 5, 8), 1), ((-12, 5, -5), (-2, 9, -8), 0.9)):
+        tube(a, b, width, "Iron", 6, name="Spine")
+    tube((-10, 6, 3), (4, 11, -2), 0.7, "Green", 6, name="Cable")
+
+    # Loose pieces turn where they are, and now and then something still discharges at the break.
+    pieces = (((2, 15, -6), 4.0, "Hull"), ((-16, 21, 4), 2.6, "Iron"), ((26, -14, 8), 3.0, "Green"), ((3, -13, 12), 2.2, "Dark"), ((44, 21, -3), 2.4, "Hull"))
+    for i in range(8):
+        with only(rows[i], rows[i + 8]):
+            for k, (place, size, material) in enumerate(pieces):
+                turn = math.radians(45 * i + 70 * k)
+                flat = part_at(place, math.degrees(turn), 30 * math.sin(turn + k), 45 * i * (1 if k % 2 else -1))
+                prism([(-size, -size * 0.6), (size, -size * 0.4), (size * 0.7, size * 0.7), (-size * 0.5, size * 0.5)], -0.5, 0.6, material, flat, name="Debris")
+    with only(*rows[8:]):
+        tube((-3, 0, 6), (0, 1, 4), 0.9, "FlameCore", 4, name="Discharge")
+        tube((0, 1, 4), (-0.5, 2, 1), 0.8, "FlameCore", 4, name="Discharge")
+        tube((-0.5, 2, 1), (3, 3, 0), 0.8, "Engine", 4, name="Discharge")
+    save("Wreck")
+
+
+BUILDERS = {"Wreck": wreck, "Outpost": station, "Wren": wren, "Ram": ram, "Rock": rocks}
 
 if __name__ == "__main__":
     for wanted in sys.argv[1:] or BUILDERS:

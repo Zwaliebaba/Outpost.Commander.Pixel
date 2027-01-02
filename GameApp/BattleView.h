@@ -10,6 +10,7 @@
 #include "ScreenArea.h"
 #include "Selection.h"
 #include "Sprite.h"
+#include "Starfield.h"
 
 #include <DirectXMath.h>
 
@@ -237,6 +238,8 @@ namespace Game
     float m_pickupSeconds = 0.0F; // Brief confirmation, in the hold itself.
     float m_lockerSeconds = 0.0F; // As long as it shows itself after something went in.
     Power m_powerBefore = Power::Dark;
+    Starfield m_stars;
+    float m_gridFraction = 0.0F; // How much of the grid is there.
     float m_fullPowerSeconds = 0.0F; // Time left for the exterior lights after the breaker is replaced.
     bool m_wasDocked = false;
     float m_jumpSeconds = 0.0F; // How long the flash of a jump still lasts.

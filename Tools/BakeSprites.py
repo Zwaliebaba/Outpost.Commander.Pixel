@@ -25,28 +25,32 @@ PLANET_SIZE = 440
 
 
 def planet():
+    """Flat tones, and between two of them a border of a few pixels of dither. A raster all over it would compete with the ships."""
     size = PLANET_SIZE
-    radius = size / 2 - 5
+    radius = size / 2 - 6
     yy, xx = np.mgrid[0:size, 0:size]
-    u, v = (xx - size / 2) / radius, (yy - size / 2) / radius
+    u, v = (xx - size / 2 + 0.5) / radius, (yy - size / 2 + 0.5) / radius
     q = u * u + v * v
     height = np.sqrt(np.clip(1 - q, 0, 1))
-    noise = gaussian_filter(np.random.default_rng(12).normal(size=(size, size)), (9, 15))
-    cloud = gaussian_filter(np.random.default_rng(5).normal(size=(size, size)), (3, 10))
-    light = np.clip(0.15 + 0.9 * (-0.75 * u - 0.45 * v + 0.45 * height), 0, 1)
-    bayer = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16.0
-    level = np.clip(np.floor(light * 4 + bayer[yy % 4, xx % 4] * 0.9), 0, 4).astype(int)
+    smooth = lambda seed, cell: gaussian_filter(np.random.default_rng(seed).normal(size=(size, size)), cell)
+    light = -0.78 * u - 0.42 * v + 0.30 * height
+    tone = np.clip((light + 0.12) * 3.9, 0, 3.99)
+    near = tone - np.floor(tone)
+    level = np.where((near > 0.93) & ((xx + yy) % 2 == 0), tone + 0.08, tone).astype(int).clip(0, 3)
+    land = smooth(12, (11, 20)) + 0.24 * smooth(13, (4, 6))
+    cloud = smooth(14, (2.5, 17))
     # Not blue and green: Earth is four months away, and nobody may take this planet for it.
-    sea = np.array([(18, 10, 22), (48, 24, 42), (88, 46, 62), (130, 74, 78), (168, 106, 96)])
-    land = np.array([(20, 12, 18), (58, 34, 34), (104, 66, 50), (150, 104, 70), (190, 144, 98)])
-    white = np.array([(26, 18, 30), (76, 58, 72), (132, 106, 112), (184, 156, 148), (222, 200, 184)])
-    color = np.where((noise / noise.std() > 0.55)[..., None], land[level], sea[level])
-    color = np.where((cloud / cloud.std() > 1.0)[..., None], white[level], color) * 0.8
+    sea = np.array([(12, 10, 20), (38, 22, 38), (70, 38, 52), (104, 60, 66)])
+    dry = np.array([(14, 11, 18), (50, 30, 34), (92, 58, 48), (136, 94, 66)])
+    high = np.array([(18, 15, 26), (62, 48, 62), (112, 90, 98), (164, 138, 132)])
+    color = np.where((land / land.std() > 0.35)[..., None], dry[level], sea[level])
+    color = np.where((cloud / cloud.std() > 1.25)[..., None], high[level], color) * 0.8  # Ships have to stand out before it.
     image = np.zeros((size, size, 4))
     image[q < 1, :3] = color[q < 1]
-    rim = (q >= 1) & (q < 1.022)
-    image[rim, :3] = (132, 78, 92)
-    image[(q < 1) | rim, 3] = 255
+    image[q < 1, 3] = 255
+    for outer, tint in ((1.0, (146, 92, 92)), (1.009, (62, 40, 54))):  # A thin air, only where the light falls.
+        air = (q >= outer) & (q < outer + 2.4 / radius) & (light > -0.05)
+        image[air] = (*tint, 255)
     return image
 
 

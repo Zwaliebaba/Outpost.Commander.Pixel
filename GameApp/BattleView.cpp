@@ -282,9 +282,8 @@ namespace Game
     /// layer repeats after the screen times its slowness, and only what is left of that counts.
     XMINT2 StarCamera(const Sector& _sector, const XMINT2& _camera) noexcept
     {
-      constexpr std::int64_t SLOWNESS = 24; // A multiple of that of every layer.
-      constexpr std::int64_t REPEAT_X = SCREEN_WIDTH * SLOWNESS;
-      constexpr std::int64_t REPEAT_Y = SCREEN_HEIGHT * SLOWNESS;
+      constexpr std::int64_t REPEAT_X = SCREEN_WIDTH * Starfield::SLOWEST;
+      constexpr std::int64_t REPEAT_Y = SCREEN_HEIGHT * Starfield::SLOWEST;
       constexpr auto SECTOR_PIXELS = static_cast<std::int64_t>(SECTOR_UNITS);
       const std::int64_t x = ((_sector.x % REPEAT_X - _sector.y % REPEAT_X) * SECTOR_PIXELS + _camera.x) % REPEAT_X;
       const std::int64_t y = ((_sector.x % REPEAT_Y + _sector.y % REPEAT_Y) * (SECTOR_PIXELS / 2) + _camera.y) % REPEAT_Y;
@@ -515,6 +514,9 @@ namespace Game
     m_camera = {ship.x + lead.x, ship.y + lead.y};
     m_starCamera = StarCamera(_state.ship.sector, m_camera);
     m_isInRegion = IsInRegion(_state);
+    constexpr float GRID_SECONDS = 0.6F; // To come and to go.
+    const float gridStep = _frameSeconds / GRID_SECONDS;
+    m_gridFraction = std::clamp(m_gridFraction + (IsInFight(_state) ? gridStep : -gridStep), 0.0F, 1.0F);
 
     // A change seen inside the station is held until the first exterior frame. A commander who already has full power sees steady lights.
     const bool isStationInRegion = HasSalvage(_state.scenario) && m_isInRegion;
@@ -1093,25 +1095,11 @@ namespace Game
 
   void BattleView::AddBackground()
   {
-    // Three layers of stars. The further away, the darker and the slower they pass.
-    constexpr std::int32_t LAYER_COUNT = 3;
-    constexpr std::int32_t STARS_PER_LAYER = 130;
-    for (std::int32_t layer = 0; layer < LAYER_COUNT; ++layer)
-    {
-      const std::int32_t slowness = 12 - layer * 4;
-      const auto brightness = static_cast<std::uint8_t>(90 + layer * 65);
-      const Tint tint{brightness, brightness, 240, 255};
-      RandomSequence random(77U + static_cast<std::uint32_t>(layer));
-      for (std::int32_t i = 0; i < STARS_PER_LAYER; ++i)
-      {
-        const auto x = static_cast<std::int32_t>(random.Below(SCREEN_WIDTH));
-        const auto y = static_cast<std::int32_t>(random.Below(SCREEN_HEIGHT));
-        AddBar({Wrap(x - m_starCamera.x / slowness, SCREEN_WIDTH), Wrap(y - m_starCamera.y / slowness, SCREEN_HEIGHT)}, 1, 1, tint);
-      }
-    }
+    m_stars.AddTo(*this, m_starCamera);
 
-    constexpr std::int32_t PLANET_SLOWNESS = 20;
-    constexpr XMINT2 PLANET_AT_START{-190, 200};
+    // Near enough to have a side for each part of the region. From the Warren only its edge is left.
+    constexpr std::int32_t PLANET_SLOWNESS = 7;
+    constexpr XMINT2 PLANET_AT_START{424, 250};
     if (m_isInRegion) // The planet belongs there.
     {
       AddPicture(TextureId::Planet, 0,
@@ -1121,7 +1109,11 @@ namespace Game
 
   void BattleView::AddGrid(const XMFLOAT2& _around)
   {
-    // Faint and only near the ship: it shows speed and direction where there is nothing else to see it by.
+    // Faint, only near the ship, and only in a fight: there it shows how far away something is. At other times it would look like a floor.
+    if (m_gridFraction <= 0.0F)
+    {
+      return;
+    }
     constexpr float CELL_UNITS = 32.0F;
     constexpr float REACH_UNITS = 200.0F;
     constexpr float BRIGHTEST = 60.0F;
@@ -1138,7 +1130,8 @@ namespace Game
         if (fade > 0.0F)
         {
           const XMINT2 corner = OnScreen(top);
-          Add(GRID_CELL, {corner.x - GRID_CELL.width / 2, corner.y}, {40, 170, 220, static_cast<std::uint8_t>(fade * BRIGHTEST)});
+          Add(GRID_CELL, {corner.x - GRID_CELL.width / 2, corner.y},
+              {40, 170, 220, static_cast<std::uint8_t>(fade * BRIGHTEST * m_gridFraction)});
         }
       }
     }

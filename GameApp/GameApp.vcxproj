@@ -148,6 +148,7 @@
     <ClCompile Include="SkillTexts.cpp" />
     <ClCompile Include="GameTexts.cpp" />
     <ClCompile Include="GrowthLines.cpp" />
+    <ClCompile Include="Starfield.cpp" />
     <ClCompile Include="HangarView.cpp" />
     <ClCompile Include="ExploredRegion.cpp" />
     <ClCompile Include="MapView.cpp" />
@@ -176,6 +177,7 @@
     <ClInclude Include="SkillTexts.h" />
     <ClInclude Include="GameTexts.h" />
     <ClInclude Include="GrowthLines.h" />
+    <ClInclude Include="Starfield.h" />
     <ClInclude Include="HangarView.h" />
     <ClInclude Include="ExploredRegion.h" />
     <ClInclude Include="MapView.h" />
