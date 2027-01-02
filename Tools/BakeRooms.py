@@ -19,11 +19,11 @@ FOCAL_PIXELS = 178.0
 SHADES = 7
 BAYER = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16.0 - 0.47
 
-# From dark to light, for every material.
+# From dark to light, for every material: the slate and the ivory of the station as seen from outside (Art/Palette.json).
 RAMPS = {
-    "wall": ((10, 12, 26), (104, 122, 158)),
-    "floor": ((8, 9, 20), (82, 92, 118)),
-    "frame": ((14, 16, 32), (150, 166, 196)),
+    "wall": ((14, 14, 26), (116, 122, 140)),
+    "floor": ((10, 10, 20), (88, 92, 106)),
+    "frame": ((20, 20, 36), (200, 197, 186)),
     "blanket": ((10, 16, 44), (74, 124, 196)),
     "linen": ((26, 30, 56), (232, 236, 248)),
     "warm": ((40, 22, 20), (255, 206, 84)),
@@ -36,10 +36,13 @@ RAMPS = {
     "copper": ((40, 16, 16), (236, 148, 88)),
 }
 NAMES = list(RAMPS)
+COLD, WARM = np.array([0.90, 0.97, 1.12]), np.array([1.28, 0.98, 0.62])  # What a lamp does to every color.
+WARMTHS = 3  # So many steps between the two, for the same reason as SHADES.
 
 
 class Scene:
     def __init__(self, eye, lamps, ambient, tilt=0.0):
+        """Each lamp has a place, a power and, where it is amber and not cold, how warm it is from 0 to 1."""
         self.low, self.high, self.material, self.glow = [], [], [], []
         self.eye, self.lamps, self.ambient, self.tilt = np.array(eye, float), lamps, ambient, tilt
 
@@ -75,15 +78,20 @@ class Scene:
         normal = np.zeros_like(ray)
         normal[np.arange(len(ray)), axis] = -np.sign(ray[np.arange(len(ray)), axis])
         light = np.full(len(ray), self.ambient)
-        for lamp, power in self.lamps:
+        warm = np.zeros(len(ray))
+        for lamp, power, *warmth in self.lamps:
             towards = np.array(lamp) - place
             reach = np.linalg.norm(towards, axis=1)
             facing = np.clip((towards * normal).sum(axis=1) / reach, 0.0, 1.0)
             start = place + normal * 0.004
             blocked, _, _ = self.hit(start, towards)
-            light += np.where(blocked < 0.98, 0.0, 1.0) * facing * power / (1.0 + reach * reach)
+            given = np.where(blocked < 0.98, 0.0, 1.0) * facing * power / (1.0 + reach * reach)
+            light += given
+            warm += given * (warmth[0] if warmth else 0.0)
+        warm /= np.maximum(light, 1e-6)
         material = np.where(seen, np.array(self.material)[which], NAMES.index("sky"))
         light = np.where(seen & (np.array(self.glow)[which] > 0.0), np.array(self.glow)[which], light)
+        light = np.where(seams(place, normal, material) & (distance < 11.0), light * 0.62, light)
         if burn is not None:
             material, light = burn(place, material, light)
         light = np.where(seen, light, 0.0)
@@ -92,6 +100,9 @@ class Scene:
         shade = np.clip(np.round(shade), 0, SHADES - 1) / (SHADES - 1)
         ramps = np.array([RAMPS[name] for name in NAMES], float)
         color = ramps[material, 0] + (ramps[material, 1] - ramps[material, 0]) * shade[:, None]
+        steps = np.clip(np.round(warm * (WARMTHS - 1) + BAYER[yy % 4, xx % 4].reshape(-1)), 0, WARMTHS - 1) / (WARMTHS - 1)
+        of_lamp = COLD + (WARM - COLD) * steps[:, None]
+        color = np.where((seen & (np.array(self.glow)[which] > 0.0))[:, None], color, np.clip(color * of_lamp, 0.0, 255.0))
         # A dark line where one box ends in front of another, as in all the other pictures of the game.
         number = which.reshape(HEIGHT, WIDTH)
         depth = np.where(seen, distance, 99.0).reshape(HEIGHT, WIDTH)
@@ -105,6 +116,17 @@ class Scene:
         image[edge] *= 0.45
         pixels = np.dstack([image, np.full((HEIGHT, WIDTH), 255.0)])
         return pixels.round().astype(np.uint8)
+
+
+def seams(place, normal, material):
+    """Where the plates of walls and floors meet. They give the eye something to measure the room with."""
+    def line(axis, every, wide=0.045):
+        return place[:, axis] % every < wide
+
+    up, side = abs(normal[:, 1]) > 0.5, abs(normal[:, 0]) > 0.5
+    wall, floor = material == NAMES.index("wall"), material == NAMES.index("floor")
+    along = np.where(side, line(2, 1.5), line(0, 1.5))
+    return (floor & up & (line(0, 1.2) | line(2, 1.5))) | (wall & ~up & (along | line(1, 1.15))) | (wall & up & line(2, 1.5))
 
 
 def noise(place, scale):
@@ -123,7 +145,7 @@ def redden(picture):
 def quarters(is_lit=True, lamp_count=3):
     """Forty beds: ten rows, on both sides, two above each other. Without light only the doorway is there, from the hangar behind you. With
     fewer than three lamps it is the moment in which they come on, the furthest first."""
-    ceiling = [((0.0, 3.3, 14.0), 3.6), ((0.0, 3.3, 8.6), 3.6), ((0.0, 3.3, 3.2), 4.6)][:lamp_count]
+    ceiling = [((0.0, 3.3, 14.0), 3.6, 0.9), ((0.0, 3.3, 8.6), 3.6, 0.9), ((0.0, 3.3, 3.2), 4.6, 0.9)][:lamp_count]
     lamps = ceiling + [((0.0, 2.6, -0.4), 2.6 if lamp_count == 3 else 0.3)]
     scene = Scene((0.12, 1.9, -1.2), lamps if is_lit else [((0.0, 2.9, -1.0), 2.2)], 0.04 * lamp_count if is_lit else 0.0)
     length = 17.2
@@ -146,7 +168,7 @@ def quarters(is_lit=True, lamp_count=3):
             for z in (near - 0.02, near + 0.93):
                 scene.box(sorted((foot, foot + side * 0.07)), (0, 2.35), (z, z + 0.05), "frame")
     for z in (3.2, 8.6, 14.0):
-        scene.box((-0.5, 0.5), (3.5, 3.58), (z - 0.12, z + 0.12), "linen", 1.0 if is_lit and z > 14.0 - 5.4 * lamp_count + 0.1 else 0.0)
+        scene.box((-0.5, 0.5), (3.5, 3.58), (z - 0.12, z + 0.12), "warm", 1.0 if is_lit and z > 14.0 - 5.4 * lamp_count + 0.1 else 0.0)
     # The duty list, on the left post, and on the right one the light switch behind its pipe.
     scene.box((-2.36, -1.95), (1.45, 2.25), (1.66, 1.7), "paper", 0.95 if is_lit and lamp_count == 3 else 0.3)
     for line in range(9):
@@ -167,9 +189,9 @@ def quarters(is_lit=True, lamp_count=3):
 def hangar(is_lit=True, has_still=False):
     """Empty, burnt, and the big door is open. Without the breaker there are only two red lamps, one of them over the switchboard. The
     still of Marrow stands behind the crates on the left, and runs."""
-    lamps = [((2.5, 6.0, 5.0), 17.0), ((-5.0, 5.4, 11.0), 14.0), ((-3.0, 5.0, -2.0), 9.0)]
+    lamps = [((2.5, 6.0, 5.0), 17.0, 0.9), ((-5.0, 5.4, 11.0), 14.0, 0.5), ((-3.0, 5.0, -2.0), 9.0)]
     if has_still:
-        lamps.append(((-6.5, 2.1, 6.5), 1.3))
+        lamps.append(((-6.5, 2.1, 6.5), 1.3, 1.0))
     scene = Scene((-0.6, 2.4, -3.0), lamps if is_lit else [((-4.3, 4.6, 4.2), 8.0), ((6.0, 5.6, 3.0), 7.0)], 0.15 if is_lit else 0.07)
     length = 15.0
     scene.box((-20, 20), (-1, 0), (-5, length), "floor")
@@ -202,7 +224,7 @@ def hangar(is_lit=True, has_still=False):
         scene.box((-6.3, -6.0), (0.8, 1.1), (7.2, 7.5), "linen", 0.8)
         scene.box((-7.3, -6.8), (0.86, 1.0), (7.04, 7.1), "warm", 1.0)
     if is_lit:
-        scene.box((2.2, 2.8), (6.4, 6.6), (4.8, 5.2), "linen", 1.0)
+        scene.box((2.2, 2.8), (6.4, 6.6), (4.8, 5.2), "warm", 1.0)
     # The switchboard: three breakers, and the middle one is the one that burnt through.
     scene.box((-5.3, -3.9), (0, 2.5), (6.0, 6.5), "frame")
     scene.box((-5.15, -4.05), (0.35, 2.3), (5.96, 6.0), "soot", 0.8)
@@ -256,7 +278,7 @@ def shut_door():
 
 def halden():
     """The room of the commander who wrote the log: a desk with the lamp still on, a bed that is made, and a window. Only as a whole screen."""
-    scene = Scene((0.1, 1.75, -2.6), [((-0.9, 1.75, 1.55), 1.5), ((1.6, 3.0, -0.6), 2.6)], 0.1)
+    scene = Scene((0.1, 1.75, -2.6), [((-0.9, 1.75, 1.55), 2.1, 1.0), ((1.6, 3.0, -0.6), 2.2)], 0.1)
     scene.box((-9, 9), (-1, 0), (-5, 4), "floor")
     scene.box((-9, 9), (3.2, 4), (-5, 4), "wall")
     scene.box((-9, 9), (0, 4), (3.2, 4), "wall")
@@ -299,7 +321,7 @@ def halden():
 def stores():
     """The stores behind the door that Commander Halden's key opens: racks that somebody emptied, one box, and a list that says which ships
     flew in and out. Only as a whole screen."""
-    scene = Scene((0.0, 1.75, -3.0), [((0.0, 3.0, 0.2), 3.2), ((0.9, 2.3, 1.6), 1.1)], 0.1)
+    scene = Scene((0.0, 1.75, -3.0), [((0.0, 3.0, 0.2), 3.2, 0.5), ((0.9, 2.3, 1.6), 1.1)], 0.1)
     scene.box((-9, 9), (-1, 0), (-6, 5), "floor")
     scene.box((-9, 9), (3.3, 4), (-6, 5), "wall")
     scene.box((-9, 9), (0, 4), (3.6, 5), "wall")

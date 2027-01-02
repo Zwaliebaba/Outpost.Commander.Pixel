@@ -27,6 +27,11 @@ namespace Game
   inline constexpr Neuron::Tint QUEST_COLOR{255, 206, 84, 255};
   inline constexpr Neuron::Tint SCANNER_COLOR{96, 210, 236, 255};
   inline constexpr Neuron::Tint PANEL_COLOR{10, 13, 26, 215};
+  // Of every screen that is not space.
+  inline constexpr Neuron::Tint GROUND_COLOR{8, 10, 22, 255};
+  inline constexpr Neuron::Tint HEAD_COLOR{20, 24, 40, 255};
+  inline constexpr Neuron::Tint FRAME_COLOR{58, 66, 92, 255};
+  inline constexpr Neuron::Tint CHOSEN_COLOR{38, 46, 74, 255};
   inline constexpr Neuron::Tint EMPTY_BAR_COLOR{34, 38, 56, 255};
   inline constexpr Neuron::Tint ENEMY_COLOR{240, 78, 66, 255};
   inline constexpr Neuron::Tint HULL_COLOR{94, 210, 116, 255};

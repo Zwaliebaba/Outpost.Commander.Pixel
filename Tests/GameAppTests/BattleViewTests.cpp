@@ -1805,6 +1805,103 @@ namespace GameAppTests
       Assert::AreEqual(said(false), said(true));
     }
 
+    TEST_METHOD(ARaiderShowsOnItsHullHowFarItsAttackIs)
+    {
+      const GameTextures textures = LoadTextures();
+      for (const RaiderKind kind : {RaiderKind::Ram, RaiderKind::Lurker})
+      {
+        BattleSnapshot state;
+        state.outcome = Outcome::Fighting;
+        state.ship.flight.position = {600.0F, 0.0F};
+        state.contacts[0] = {.kind = kind, .state = ContactState::Seen, .position = {690.0F, 0.0F}, .hullFraction = 1.0F};
+        BattleView view(textures);
+        const auto litCount = [&](float _fraction)
+        {
+          state.contacts[0].castFraction = _fraction;
+          view.Follow(state, {320, 180}, 0.0F);
+          return std::ranges::count_if(
+            view.Build(state, {}), [](const Sprite& _sprite)
+            { return _sprite.width == 2 && _sprite.height == 1 && _sprite.source.width == 1 && SameTint(_sprite.tint, HOT_COLOR); });
+        };
+        const auto none = litCount(0.0F);
+        const auto early = litCount(0.2F);
+        const auto late = litCount(0.9F);
+        Assert::IsTrue(none < early && early < late);
+      }
+    }
+
+    TEST_METHOD(AFindFliesFromTheShipIntoTheHold)
+    {
+      const GameTextures textures = LoadTextures();
+      for (const bool hasLessMotion : {false, true})
+      {
+        BattleSnapshot state;
+        state.outcome = Outcome::Fighting;
+        EndTheLeading(state);
+        state.ship.flight.position = {700.0F, -700.0F};
+        BattleView view(textures);
+        view.SetLessMotion(hasLessMotion);
+        view.Follow(state, {320, 180}, 0.1F);
+        state.finds[0] = {.state = FindState::Carried, .holdOrder = 1};
+        state.ship.holdCount = 1;
+        const auto leftOfIcon = [&](float _seconds)
+        {
+          view.Follow(state, {320, 180}, _seconds);
+          const auto frame = view.Build(state, {});
+          const auto icon = std::ranges::find_if(frame,
+                                                 [](const Sprite& _sprite)
+                                                 {
+                                                   return _sprite.textureIndex == static_cast<std::uint32_t>(TextureId::MvpUi) &&
+                                                          _sprite.source.x == FIND_ICONS[0].x && _sprite.source.y == FIND_ICONS[0].y;
+                                                 });
+          Assert::IsTrue(icon != frame.end());
+          return icon->x;
+        };
+        const std::int32_t first = leftOfIcon(0.0F);
+        const std::int32_t later = leftOfIcon(0.2F);
+        const std::int32_t last = leftOfIcon(0.4F);
+        Assert::IsTrue(hasLessMotion ? first == last : first > later && later > last);
+        Assert::IsTrue(last < 40);
+      }
+    }
+
+    TEST_METHOD(TheWarrenHidesMostOfTheStars)
+    {
+      const GameTextures textures = LoadTextures();
+      const auto starCount = [&](const DirectX::XMFLOAT2& _place)
+      {
+        BattleSnapshot state;
+        state.outcome = Outcome::Fighting;
+        state.ship.flight.position = _place;
+        BattleView view(textures);
+        view.Follow(state, {320, 180}, 0.0F);
+        constexpr Tint FAR_STAR{48, 54, 78, 255};
+        return std::ranges::count_if(view.Build(state, {}), [&](const Sprite& _sprite) { return SameTint(_sprite.tint, FAR_STAR); });
+      };
+      const auto outside = starCount({1500.0F, 1500.0F});
+      const auto inside = starCount(WARREN_PLACE);
+      Assert::IsTrue(inside > 0 && inside * 4 < outside);
+    }
+
+    TEST_METHOD(TheSkillThatGrewLastIsMarked)
+    {
+      const GameTextures textures = LoadTextures();
+      BattleSnapshot state;
+      state.outcome = Outcome::Fighting;
+      EndTheLeading(state);
+      BattleView view(textures);
+      view.ShowSkills(true);
+      const auto markCount = [&]
+      {
+        view.Follow(state, {320, 180}, 0.1F);
+        return std::ranges::count_if(view.Build(state, {}), [](const Sprite& _sprite)
+                                     { return _sprite.x == 8 && _sprite.width == 2 && SameTint(_sprite.tint, QUEST_COLOR); });
+      };
+      Assert::AreEqual(std::ptrdiff_t{0}, markCount());
+      ++state.ship.progress.skills[2].points;
+      Assert::AreEqual(std::ptrdiff_t{1}, markCount());
+    }
+
     TEST_METHOD(TheOwnShipFliesApartWhenItIsLost)
     {
       BattleSnapshot state;
