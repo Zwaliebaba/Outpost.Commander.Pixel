@@ -208,8 +208,9 @@ jobs:
           & "x64\$env:CONFIGURATION\OutpostServer.exe" --measure 100 30
           if ($LASTEXITCODE -ne 0) { throw "The server did not carry its simulated players." }
 
-      # The real game with its real window, on a processor that draws (ADR-031). It looks at the processes and at the log of the game.
-      - name: Let the game start and stop its own server
+      # The real game with its real window, on a processor that draws (ADR-031, ADR-036). It plays a copy with a stand-in for Windows
+      # Hello, and looks at the processes, at the log of the game and at what the server wrote down.
+      - name: Let the game start its own server and make an account
         if: steps.solution.outputs.path != ''
         shell: pwsh
         run: |

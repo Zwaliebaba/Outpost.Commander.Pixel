@@ -158,6 +158,7 @@
     <ClCompile Include="BattleSounds.cpp" />
     <ClCompile Include="KeyRing.cpp" />
     <ClCompile Include="AccountView.cpp" />
+    <ClCompile Include="ConnectionView.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="pch.h" />
@@ -186,6 +187,7 @@
     <ClInclude Include="BattleSounds.h" />
     <ClInclude Include="KeyRing.h" />
     <ClInclude Include="AccountView.h" />
+    <ClInclude Include="ConnectionView.h" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\NeuronCore\NeuronCore.vcxproj">

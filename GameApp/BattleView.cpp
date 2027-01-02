@@ -3131,7 +3131,10 @@ namespace Game
         lines.push_back({TextOf(TextId::KeysTake), TEXT_COLOR});
       }
       lines.push_back({TextOf(TextId::KeysLearned), TEXT_COLOR});
-      lines.push_back({TextOf(TextId::KeysRounds), QUIET_TEXT_COLOR});
+      if (m_hasTestKeys)
+      {
+        lines.push_back({TextOf(TextId::KeysRounds), QUIET_TEXT_COLOR});
+      }
       lines.push_back({TextOf(isWaiting ? TextId::KeysStart : TextId::KeysClose), QUIET_TEXT_COLOR});
     }
     else

@@ -54,7 +54,23 @@ namespace Game
         text += std::format("{}\n    \"{}\"", separator, HexOf(computer));
         separator = ",";
       }
-      return text + std::format("],\n  \"code\": \"{}\"\n}}\n", _account.codeHash.has_value() ? HexOf(*_account.codeHash) : std::string{});
+      text += std::format("],\n  \"code\": \"{}\"", _account.codeHash.has_value() ? HexOf(*_account.codeHash) : std::string{});
+      if (_account.isOwner)
+      {
+        text += ",\n  \"owner\": true";
+      }
+      if (!_account.invitations.empty())
+      {
+        text += ",\n  \"invitations\": [";
+        separator = {};
+        for (const Digest& invitation : _account.invitations)
+        {
+          text += std::format("{}\n    \"{}\"", separator, HexOf(invitation));
+          separator = ",";
+        }
+        text += "]";
+      }
+      return text + "\n}\n";
     }
 
     /// Nothing when a part is missing or impossible. Without its keys, somebody would be locked out and never know why.
@@ -82,7 +98,7 @@ namespace Game
         const auto* text = _hex != nullptr ? _hex->As<std::string>() : nullptr;
         return text != nullptr && !text->empty() ? BytesOfHex(*text) : std::nullopt;
       };
-      Account account{.name = *nameText, .passkeys = {}, .computers = {}, .codeHash = DigestOfHex(*codeText)};
+      Account account{.name = *nameText, .passkeys = {}, .computers = {}, .codeHash = DigestOfHex(*codeText), .invitations = {}};
       bool isWhole = codeText->empty() || account.codeHash.has_value();
       for (const JsonValue& value : *passkeyList)
       {
@@ -91,12 +107,29 @@ namespace Game
         isWhole = isWhole && id.has_value() && key.has_value();
         account.passkeys.push_back({.id = id.value_or(std::vector<std::byte>{}), .publicKey = key.value_or(std::vector<std::byte>{})});
       }
-      for (const JsonValue& value : *computerList)
+      const auto readHashes = [&isWhole](const std::vector<JsonValue>& _list, std::vector<Digest>& _hashes)
       {
-        const auto* text = value.As<std::string>();
-        const std::optional<Digest> computer = text != nullptr ? DigestOfHex(*text) : std::nullopt;
-        isWhole = isWhole && computer.has_value();
-        account.computers.push_back(computer.value_or(Digest{}));
+        for (const JsonValue& value : _list)
+        {
+          const auto* text = value.As<std::string>();
+          const std::optional<Digest> hash = text != nullptr ? DigestOfHex(*text) : std::nullopt;
+          isWhole = isWhole && hash.has_value();
+          _hashes.push_back(hash.value_or(Digest{}));
+        }
+      };
+      readHashes(*computerList, account.computers);
+      // Most have neither of these.
+      if (const JsonValue* owner = MemberOf(_value, "owner"))
+      {
+        const auto* isOwner = owner->As<bool>();
+        isWhole = isWhole && isOwner != nullptr;
+        account.isOwner = isOwner != nullptr && *isOwner;
+      }
+      if (const JsonValue* invitations = MemberOf(_value, "invitations"))
+      {
+        const auto* list = invitations->As<std::vector<JsonValue>>();
+        isWhole = isWhole && list != nullptr;
+        readHashes(list != nullptr ? *list : std::vector<JsonValue>{}, account.invitations);
       }
       return isWhole ? std::optional(account) : std::nullopt;
     }
@@ -233,6 +266,35 @@ namespace Game
     const auto found =
       std::ranges::find_if(m_commanders, [&_codeHash](const auto& _entry) { return _entry.second.account.codeHash == _codeHash; });
     return found == m_commanders.end() ? std::nullopt : std::optional(found->first);
+  }
+
+  bool CommanderArchive::HasAccounts() const noexcept
+  {
+    return std::ranges::any_of(m_commanders, [](const auto& _entry) { return !_entry.second.account.passkeys.empty(); });
+  }
+
+  bool CommanderArchive::HasOwner() const noexcept
+  {
+    return std::ranges::any_of(m_commanders, [](const auto& _entry) { return _entry.second.account.isOwner; });
+  }
+
+  bool CommanderArchive::HasInvitation(const Digest& _hash) const noexcept
+  {
+    return std::ranges::any_of(m_commanders,
+                               [&_hash](const auto& _entry) { return std::ranges::contains(_entry.second.account.invitations, _hash); });
+  }
+
+  bool CommanderArchive::TakeInvitation(const Digest& _hash)
+  {
+    for (auto& [id, commander] : m_commanders)
+    {
+      if (std::erase(commander.account.invitations, _hash) > 0)
+      {
+        WriteSoon(id, false);
+        return true;
+      }
+    }
+    return false;
   }
 
   void CommanderArchive::WriteSoon(const Digest& _id, bool _putsAside)
