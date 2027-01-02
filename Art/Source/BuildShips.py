@@ -69,7 +69,8 @@ def scout():
             both(lambda s: tube((-19 - 2.5 * flame, s * 2.2, 0.3), (-16.4, s * 2.2, 0.3), 0.5, "FlameEdge", 6, body, 3, "Flame"))
             both(lambda s: tube((-18 - 1.5 * flame, s * 2.2, 0.9), (-16.2, s * 2.2, 0.9), 0.5, "FlameCore", 6, body, 2.2, "Flame"))
 
-    engines_and_lamps(engine, lambda m: slab([(-9.4, -0.9), (-9.4, 0.9), (-11.6, 0.9), (-11.6, -0.9)], 2.4, 4.4, m, name="Position lamp"))
+    engines_and_lamps(engine, lambda m: both(
+        lambda s: slab([(-10.4, s * 2.6), (-10.4, s * 4.2), (-12.6, s * 4.4), (-12.6, s * 2.8)], 6.8, 8.2, m, name="Position lamp")))
     save("Scout")
 
 
