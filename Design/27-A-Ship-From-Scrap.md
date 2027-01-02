@@ -1,6 +1,6 @@
 # A ship from scrap
 
-Status: 2 January 2027. **Built, and nobody has played it yet.** Stefan asked for a use for loot, so that there is something to do between the parts of the story, and chose to have all eight screens built as drawn. It comes after [26-The-Courier.md](26-The-Courier.md). That [ice starts the workshop, once](02-Decisions.md), was decided before. The details and all numbers are chosen by Claude. How it is made is in [ADR-034](ADR/ADR-034-second-ship.md). Spoilers for part 1.
+Status: 2 January 2027. **Built, and nobody has played it yet.** Stefan asked for a use for loot, so that there is something to do between the parts of the story, and chose to have all eight screens built as drawn. It came after [26-The-Courier.md](26-The-Courier.md), and since 2 January it comes before the key: the Ram has to break [a wall](29-Five-Hours.md#the-wall-as-built). So the story waits for it now. That [ice starts the workshop, once](02-Decisions.md), was decided before. The details and all numbers are chosen by Claude. How it is made is in [ADR-034](ADR/ADR-034-second-ship.md). Spoilers for part 1.
 
 **In short:** the wreck of a Ram stands in the hangar, and you repair it with what Raiders carry. At the end you have a second ship, and you choose what goes in it: our shield, or the call sign that makes Raiders take you for one of theirs. Only Ines talks, in the same box.
 
@@ -49,7 +49,6 @@ The drawing came first. The game differs from it in the small things below the t
 - **What a Raider carries depends on its kind,** never on luck. A guard of the Warren carries 2 lenses beside that. Nobody leaves anything before you have looked at the wreck, or after it is whole.
 - **Nothing is lost.** With a destroyed ship the parts float where it fell. The ice stays with you, also in the pod.
 - **New Raiders and new guards come while somebody is at home,** because without that nobody could finish. Only for as long as the Ram needs something.
-- **The story never waits for it.** Whoever leaves the Ram alone misses a ship, and nothing else.
 
 ## The second ship
 
@@ -62,7 +61,7 @@ The drawing came first. The game differs from it in the small things below the t
 
 - **You choose the ship in the hangar,** before you leave. The Wren stays as it is, and the way of fighting does too.
 - **Finds stay on the Wren.** Otherwise every find needs its own pictures for the new hull ([07](07-Ships.md#size-of-the-art)).
-- **When you lose it,** it stands in the hangar again, like the Wren. Nobody collects the parts twice.
+- **When you lose it,** it stands in the hangar again, like the Wren. Nobody collects the parts twice. That [will change](29-Five-Hours.md#next-losing-the-heavy-ship).
 - **It gives a reason for the next wreck.** A Lurker in the same place, with another trait, needs no new system.
 
 ## What was measured

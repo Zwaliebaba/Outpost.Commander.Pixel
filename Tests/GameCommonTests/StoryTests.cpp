@@ -100,13 +100,15 @@ namespace GameCommonTests
       story.hasReadLog = true;
       for (const auto& [trail, step] :
            {std::pair{Trail::None, StoryStep::Open}, std::pair{Trail::RaiderGotAway, StoryStep::FindWarren},
-            std::pair{Trail::WarrenSeen, StoryStep::TakeKey}, std::pair{Trail::KeyAboard, StoryStep::BringKey},
+            std::pair{Trail::WarrenSeen, StoryStep::FindWall}, std::pair{Trail::WallSeen, StoryStep::BreakWall},
+            std::pair{Trail::WallBroken, StoryStep::TakeKey}, std::pair{Trail::KeyAboard, StoryStep::BringKey},
             std::pair{Trail::StoresOpen, StoryStep::ReadList}, std::pair{Trail::ListRead, StoryStep::FindCourier},
             std::pair{Trail::LetterFound, StoryStep::ReadLetter}, std::pair{Trail::CourierTowed, StoryStep::BringCourier},
             std::pair{Trail::CourierHome, StoryStep::SendCourier}, std::pair{Trail::CourierSent, StoryStep::FindForty}})
       {
         story.trail = trail;
         Assert::IsTrue(StepOf(story) == step && IsPossible(story));
+        Assert::IsTrue(HasWall(story) == (trail < Trail::WallBroken));
         Assert::IsTrue(IsShut(Room::Stores, story) == (trail < Trail::StoresOpen) && IsShut(Room::CommandersRooms, story));
       }
       story.trail = static_cast<Trail>(static_cast<int>(Trail::CourierSent) + 1);
@@ -137,8 +139,16 @@ namespace GameCommonTests
       ram.isIceAboard = true;
       Assert::IsFalse(IsPossible(story));
       ram.isIceAboard = false;
-      story.trail = Trail::CourierHome;
-      Assert::IsFalse(IsPossible(story)); // The drone brings it after the courier is gone.
+      for (const Trail trail : {Trail::WallSeen, Trail::WallBroken, Trail::ListRead, Trail::CourierHome})
+      {
+        story.trail = trail;
+        Assert::IsTrue(IsPossible(story) && HasWreckAtHome(story));
+      }
+      story.trail = Trail::WarrenSeen;
+      Assert::IsTrue(!IsPossible(story) && !HasWreckAtHome(story)); // The drone brings it for whoever stood before the wall.
+      ram = {};
+      story.trail = Trail::ListRead;
+      Assert::IsTrue(IsPossible(story) && !HasWreckAtHome(story)); // Past the key before there was a wall. Then it waits for the courier.
     }
 
     TEST_METHOD(EachOfTheThreeShipsPaysForWhatItHas)
@@ -152,6 +162,8 @@ namespace GameCommonTests
       Assert::AreEqual(0.0F, disguised.FullShield(), 0.0F);
       Assert::AreEqual(0.0F, disguised.ShieldFraction(), 0.0F);
       Assert::IsTrue(disguised.IsDisguised() && !ram.IsDisguised() && !wren.IsDisguised());
+      disguised.isTowing = true;
+      Assert::IsFalse(disguised.IsDisguised()); // No Raider brings anything to our station.
     }
 
     TEST_METHOD(OnlyNewLinesTeachSuriToUnderstandRaiders)

@@ -51,6 +51,11 @@ namespace Game
   inline constexpr std::array<float, WARREN_WAY_COUNT> WARREN_WAY_UNITS{85.0F, 34.0F};
   inline constexpr float HOARD_UNITS = 85.0F; // How much is free around the key.
 
+  /// Around the key stands a wall, across both ways (Design/29-Five-Hours.md): the middle of each part of it.
+  inline constexpr std::array<DirectX::XMFLOAT2, WARREN_WAY_COUNT> WALL_PLACES{WarrenPlace(-99.0F, 117.5F), WarrenPlace(91.0F, 114.0F)};
+  /// So near, somebody inside sees that there is no way through, and what is behind it.
+  inline constexpr float WALL_SEEN_UNITS = 115.0F;
+
   enum class WarrenPart : std::uint8_t
   {
     Outside,
@@ -66,5 +71,11 @@ namespace Game
 
   /// Clears the place, and puts the rocks of the Warren there.
   void AddWarren(std::vector<Rock>& _rocks);
+
+  /// The rocks of the wall. They are none of the region, because each commander breaks their own: they stop a ship, and neither a shot nor
+  /// a look. Only the heavy ship goes through, and it takes both parts of the wall with it.
+  [[nodiscard]] std::vector<Rock> BuildWall();
+  /// Whether a ship there leans against it.
+  [[nodiscard]] bool IsAtWall(const DirectX::XMFLOAT2& _place, float _radiusUnits) noexcept;
 
 } // namespace Game

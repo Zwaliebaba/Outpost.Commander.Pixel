@@ -279,11 +279,20 @@ namespace Game
         _canvas.AddCorners(area.Middle(), {area.size.x / 2 + 3, area.size.y / 2 + 2}, isFlown ? QUEST_COLOR : TEXT_COLOR);
       }
     }
-    const TextId later = m_hasJustChosen ? ChosenLine(ram.flown) : TextId::RepairIsReady;
+    const bool isAtWall = StepOf(_state.story) == StoryStep::BreakWall;
+    TextId later = m_hasJustChosen ? ChosenLine(ram.flown) : TextId::RepairIsReady;
+    later = isAtWall && ram.flown == OwnShip::Wren ? TextId::RepairOnlyHeavy : later;
+    TextId action = ram.hasChosen ? TextId::RepairClickShips : TextId::RepairClickOne;
+    if (IsHeatStoreNotAboard(_state))
+    {
+      const bool isStored = IsHeatStoreAtHome(_state);
+      later = isStored ? TextId::CourierPutOn : TextId::CourierOnlyWren;
+      action = isStored ? TextId::TaskFitHeatStore : action;
+    }
     AddEveningBox(_canvas, {.speaker = NameOf(Person::Ines),
                             .face = Person::Ines,
                             .line = std::string(TextOf(ram.hasChosen ? later : TextId::RepairOneMoreBox)),
-                            .action = TextOf(ram.hasChosen ? TextId::RepairClickShips : TextId::RepairClickOne)});
+                            .action = TextOf(action)});
   }
 
   void WorkshopView::Draw(GameCanvas& _canvas, const BattleSnapshot& _state, const XMINT2& _mousePixel) const

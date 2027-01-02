@@ -266,8 +266,9 @@ namespace Game
     }
     case EveningPage::Look:
     {
+      const StoryStep step = StepOf(_state.story);
       const bool isChosen = _goesOnByKey || (_isClicked && AreaToRead(_state.story).Contains(_mousePixel));
-      if (StepOf(_state.story) >= StoryStep::SendCourier) // There is nothing to read about a ship.
+      if (step >= StoryStep::SendCourier || step == StoryStep::BreakWall) // There is nothing to read about a ship.
       {
         return {.action = isChosen ? StoryAction::GoOn : StoryAction::None, .person = {}, .word = {}};
       }
@@ -371,7 +372,8 @@ namespace Game
     const ScenePicture beds = page == EveningPage::Silence ? BedsAfter(seconds) : ScenePicture::Beds;
     const StoryStep step = StepOf(_state.story);
     const ScenePicture withPaper = step == StoryStep::ReadList ? ScenePicture::Stores : ScenePicture::HaldensRoom;
-    const ScenePicture other = step >= StoryStep::SendCourier ? ScenePicture::Hangar : withPaper;
+    const bool isWreck = step == StoryStep::BreakWall || step == StoryStep::FindForty;
+    const ScenePicture other = isWreck || step == StoryStep::SendCourier ? ScenePicture::Hangar : withPaper;
     AddPicture(TextureId::FirstEvening, static_cast<std::uint32_t>(step == StoryStep::SeeBeds ? beds : other), {0, 0});
     if (step == StoryStep::SendCourier)
     {
@@ -382,7 +384,7 @@ namespace Game
       AddPart(TextureId::Courier, ShipAnimationSlice(TO_THE_RIGHT, _state.elapsedSeconds, false), {0, 0, size.x, size.y},
               {middle.x - size.x * SCALE / 2, middle.y - size.y * SCALE / 2}, SCALE);
     }
-    if (step == StoryStep::FindForty)
+    if (isWreck)
     {
       constexpr std::int32_t SCALE = 3;
       constexpr Tint WRECK_TINT{150, 150, 168, 255};

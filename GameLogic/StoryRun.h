@@ -43,6 +43,8 @@ namespace Game
     void DestroyRaider() noexcept;
     /// A Raider that this commander let go has reached the place where it hides.
     void LoseRaider() noexcept;
+    /// The heavy ship leans against the wall around the key. Returns true when that broke it.
+    [[nodiscard]] bool BreakWall() noexcept;
     /// A Raider leaves its caller there. None does yet: it comes with the question after the first evening.
     void LeaveCaller(const DirectX::XMFLOAT2& _place) noexcept;
     /// How far away each Raider is that talks now, and whether the ship is so silent that Suri can listen. It has to go on for a while, and

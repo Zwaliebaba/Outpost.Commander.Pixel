@@ -40,6 +40,8 @@ There is no hidden clock. Anything that can expire shows how many expeditions it
 
 ## When the ship is destroyed
 
+**This is about the Wren.** For a heavy ship Stefan decided that it is really gone ([29](29-Five-Hours.md#next-losing-the-heavy-ship)). That is not built yet.
+
 **What happens now.** The crew shoots out in the **escape pod**. You steer it with W, A and D for **four seconds** while its jump drive charges, which a ring around it shows. Then it jumps to the station, where a new Wren is ready. In the box at the top Ines says that everybody is on board, and whether you left something behind. The pod has no guns, cable or hold. Raiders leave it alone and nothing can hurt it, so there is no way to lose twice.
 
 **Why the Wren cannot jump like that:** the drive of the pod works once, and only towards home.

@@ -5,7 +5,6 @@
 #include "Abilities.h"
 #include "Obstacles.h"
 #include "Odds.h"
-#include "Solids.h"
 
 using namespace DirectX;
 
@@ -53,10 +52,13 @@ namespace Game
     constexpr float PATROL_AGAIN_SECONDS = 12.0F; // When both were destroyed, and nobody is left who could show the way.
     constexpr float MENDS_PER_SECOND = 8.0F;      // In the Warren, whoever got away.
     constexpr std::array<RaiderKind, WARREN_WAY_COUNT> GUARD_KINDS{RaiderKind::Ram, RaiderKind::Lurker};
-    /// Where each guard waits, and the other end of its round. The Lurker only looks there.
+    /// The same for everybody, so that somebody can come back stronger.
+    constexpr std::array<std::uint8_t, WARREN_WAY_COUNT> GUARD_LEVELS{3, 4};
+    constexpr std::uint8_t ROUSED_LEVEL = 5; // Of the one that hears the wall break.
+    /// Where each guard waits, and the other end of its round. The Lurker only looks there. All of it is on this side of the wall.
     constexpr std::array<std::array<XMFLOAT2, 2>, WARREN_WAY_COUNT> GUARD_POSTS{{
-      {WarrenPlace(-195.0F, -60.0F), WarrenPlace(-60.0F, 125.0F)},
-      {WarrenPlace(50.0F, 168.0F), WarrenPlace(160.0F, 105.0F)},
+      {WarrenPlace(-195.0F, -60.0F), WarrenPlace(-165.0F, 75.0F)},
+      {WarrenPlace(165.0F, 95.0F), WarrenPlace(187.0F, -30.0F)},
     }};
 
     constexpr float SPARK_UNITS = 5.0F;
@@ -124,6 +126,7 @@ namespace Game
     : m_sector(_sector),
       m_rocks(BuildRockField()),
       m_solids(HasSalvage(_scenario) ? BuildSolids(m_rocks) : m_rocks),
+      m_solidsWithWall(HasSalvage(_scenario) ? BuildSolidsWithWall(m_rocks) : m_rocks),
       m_scenario(_scenario),
       m_onlyRaider(_onlyRaider),
       m_levelsAbove(_levelsAbove)
@@ -251,7 +254,9 @@ namespace Game
     return std::ranges::any_of(m_commanders,
                                [&](const Commander& _commander)
                                {
-                                 return IsHere(_commander) && !_commander.story.IsDocked() && NeedsLenses(_commander.story.Known()) &&
+                                 const Story& story = _commander.story.Known();
+                                 return IsHere(_commander) && !_commander.story.IsDocked() &&
+                                        (NeedsLenses(story) || StepOf(story) == StoryStep::BreakWall) &&
                                         DistanceBetween(XMLoadFloat2(&_commander.ship.flight.position), XMLoadFloat2(&WARREN_PLACE)) <
                                           COMING_UNITS;
                                });
@@ -376,7 +381,13 @@ namespace Game
     constexpr std::array<RaiderKind, RAIDER_COUNT> KINDS{RaiderKind::Lurker, RaiderKind::Ram, RaiderKind::Ram};
     const std::size_t index = m_raiders.size();
     // Who came to the outpost does not count. The first one at the wreck has to be a fight that a beginner can win.
-    const std::size_t place = m_isFirstEvening && index > 0 ? index - 1 : index;
+    std::size_t place = m_isFirstEvening && index > 0 ? index - 1 : index;
+    const auto isAtWall = [](const Commander& _commander)
+    { return _commander.isPresent && StepOf(_commander.story.Known()) == StoryStep::BreakWall; };
+    if (std::ranges::any_of(m_commanders, isAtWall))
+    {
+      place = std::min<std::size_t>(place, 1); // Whoever still needs the heavy ship has to get its parts from somebody they can beat.
+    }
     m_raiders.emplace_back(KINDS[index], _start, static_cast<std::uint8_t>(std::max(1, m_lowestLevel + m_levelsAbove[place])));
   }
 
@@ -397,7 +408,9 @@ namespace Game
     const auto isOnTrail = [](const Commander& _commander)
     {
       const StoryStep step = StepOf(_commander.story.Known());
-      return IsTracking(_commander) || (_commander.isPresent && step > StoryStep::Open && step < StoryStep::SendCourier);
+      // At the wall the trail ends for a while, and the Raiders are the prey.
+      return IsTracking(_commander) ||
+             (_commander.isPresent && step > StoryStep::Open && step < StoryStep::SendCourier && step != StoryStep::BreakWall);
     };
     return std::ranges::any_of(m_commanders, isOnTrail);
   }
@@ -456,11 +469,52 @@ namespace Game
     {
       return;
     }
-    const auto level = static_cast<std::uint8_t>(std::max(1, m_lowestLevel + m_levelsAbove[GUARD_KINDS[way] == RaiderKind::Ram ? 1 : 0]));
-    Raider guard(GUARD_KINDS[way], GUARD_POSTS[way][0], level);
+    Raider guard(GUARD_KINDS[way], GUARD_POSTS[way][0], GUARD_LEVELS[way]);
     guard.Guard(GUARD_POSTS[way][0], GUARD_POSTS[way][1]);
     Replace(*index, guard);
     m_guards[way] = index;
+  }
+
+  void Battle::BreakWall(std::size_t _index)
+  {
+    Commander& commander = m_commanders[_index];
+    const CombatShip& ship = commander.ship;
+    if (ship.isPod || ship.kind == OwnShip::Wren || !IsAtWall(ship.flight.position, CombatShip::RADIUS_UNITS) ||
+        !commander.story.BreakWall())
+    {
+      return;
+    }
+    for (const Rock& rock : BuildWall())
+    {
+      m_bursts.push_back({rock.position, EXPLOSION_UNITS, 0.0F});
+    }
+    // From the other way, past the key, comes somebody who wants to know what that was.
+    const auto unitsTo = [&](const XMFLOAT2& _wall) { return DistanceBetween(XMLoadFloat2(&_wall), XMLoadFloat2(&ship.flight.position)); };
+    const WarrenWay other = unitsTo(WALL_PLACES[0]) < unitsTo(WALL_PLACES[1]) ? WarrenWay::Right : WarrenWay::Left;
+    const auto way = static_cast<std::size_t>(other);
+    if (m_guards[way].has_value() && m_raiders[*m_guards[way]].IsAlive())
+    {
+      m_raiders[*m_guards[way]].Rouse(ship.flight.position);
+      return;
+    }
+    // Nobody guards it any more, so somebody comes in from outside.
+    const XMFLOAT2& entrance = WARREN_WAYS[way].front();
+    const std::optional<std::size_t> index = FreeRaider();
+    if (!index.has_value() || !IsFarFromAll(entrance))
+    {
+      return; // Everybody has something better to do, or a friend would see it appear.
+    }
+    Raider roused(GUARD_KINDS[way], entrance, ROUSED_LEVEL);
+    roused.Guard(GUARD_POSTS[way][0], GUARD_POSTS[way][1]);
+    roused.Hear(KEY_PLACE);
+    Replace(*index, roused);
+    m_guards[way] = index;
+  }
+
+  const std::vector<Rock>& Battle::SolidsForRaiders() const noexcept
+  {
+    const auto hasWall = [&](const Commander& _commander) { return IsHere(_commander) && HasWall(_commander.story.Known()); };
+    return std::ranges::any_of(m_commanders, hasWall) ? m_solidsWithWall : m_solids;
   }
 
   void Battle::ArriveInWarren(std::size_t _raiderIndex) noexcept
@@ -559,6 +613,7 @@ namespace Game
     }
     if (!IsAnybodyOnTrail())
     {
+      StepPrey();
       return;
     }
     for (std::optional<std::size_t>& guard : m_guards)
@@ -571,7 +626,7 @@ namespace Game
     const auto looksForWarren = [](const Commander& _commander)
     {
       const StoryStep step = StepOf(_commander.story.Known());
-      return _commander.isPresent && (step == StoryStep::FindWarren || step == StoryStep::TakeKey);
+      return _commander.isPresent && (step == StoryStep::FindWarren || step == StoryStep::FindWall || step == StoryStep::TakeKey);
     };
     if (std::ranges::any_of(m_commanders, looksForWarren))
     {
@@ -605,6 +660,28 @@ namespace Game
     }
   }
 
+  void Battle::StepPrey()
+  {
+    // Whoever keeps watch stays there. So with the others gone, somebody who needs parts would wait for nobody.
+    const auto isInFight = [](const Commander& _commander) { return _commander.isPresent && _commander.isSeen; };
+    const auto isRepairing = [](const Commander& _commander)
+    {
+      const Story& story = _commander.story.Known();
+      return _commander.isPresent && HasWreckAtHome(story) && story.secondShip.IsInWork();
+    };
+    bool isAnyoneLeft = std::ranges::any_of(m_commanders, isInFight) || std::ranges::none_of(m_commanders, isRepairing);
+    for (std::size_t i = 0; i < m_raiders.size(); ++i)
+    {
+      const bool isGuard = std::ranges::contains(m_guards, std::optional{i});
+      isAnyoneLeft = isAnyoneLeft || (m_raiders[i].IsAlive() && (!isGuard || !IsFarFromAll(m_raiders[i].Ship().position)));
+    }
+    m_withoutPatrolSeconds = isAnyoneLeft ? 0.0F : m_withoutPatrolSeconds + TICK_SECONDS;
+    if (m_withoutPatrolSeconds > PATROL_AGAIN_SECONDS)
+    {
+      SendPatrol();
+    }
+  }
+
   void Battle::PlaceCamp()
   {
     m_hasPatrol = true;
@@ -617,7 +694,10 @@ namespace Game
   std::array<XMFLOAT2, 2> Battle::CampPlaces() const noexcept
   {
     const auto isInStory = [](const Commander& _commander)
-    { return _commander.isPresent && StepOf(_commander.story.Known()) != StoryStep::FindForty; };
+    {
+      const StoryStep step = StepOf(_commander.story.Known());
+      return _commander.isPresent && step != StoryStep::FindForty && step != StoryStep::BreakWall;
+    };
     return std::ranges::any_of(m_commanders, isInStory) ? std::array{CAMP_START, RAM_START} : std::array{FAR_CAMP_START, FAR_RAM_START};
   }
 
@@ -656,7 +736,7 @@ namespace Game
   void Battle::Fly(std::size_t _index, const BattleCommand& _command)
   {
     Commander& commander = m_commanders[_index];
-    StepShipFlight(commander.ship, _command, IsHere(commander) ? std::span<const Rock>(m_solids) : std::span<const Rock>{},
+    StepShipFlight(commander.ship, _command, IsHere(commander) ? std::span<const Rock>(SolidsFor(commander)) : std::span<const Rock>{},
                    BodiesFor(_index));
   }
 
@@ -739,6 +819,7 @@ namespace Game
       return;
     }
     commander.story.Step(commander.ship, _command, commander.salvage.WorkFraction() > 0.0F, commander.salvage.OwnsAny());
+    BreakWall(_index);
     commander.story.StepCourier(commander.ship, m_solids);
     if (commander.story.IsDocked() && commander.story.Known().trail >= Trail::ListRead)
     {
@@ -1234,7 +1315,7 @@ namespace Game
     const auto attackerCount = std::ranges::count_if(m_raiders, [](const Raider& _r) { return _r.IsAlive() && _r.IsAttacking(); });
     const bool wasAttacking = raider.IsAttacking();
     const bool mayAttack = attackerCount < ATTACKERS_AT_ONCE && m_sinceAttackSeconds > BETWEEN_ATTACKS_SECONDS;
-    const bool fires = raider.Step(senses, m_solids, mayAttack);
+    const bool fires = raider.Step(senses, SolidsForRaiders(), mayAttack);
     KeepRaidersApart(_raiderIndex);
     m_sinceAttackSeconds = raider.IsAttacking() && !wasAttacking ? 0.0F : m_sinceAttackSeconds;
     if (fires)
@@ -1278,7 +1359,7 @@ namespace Game
         others.push_back({.position = other.Ship().position, .radiusUnits = Raider::RADIUS_UNITS});
       }
     }
-    raider.MakeRoom(others, m_solids);
+    raider.MakeRoom(others, SolidsForRaiders());
   }
 
   void Battle::Collide(std::size_t _raiderIndex, std::size_t _index)
@@ -1293,7 +1374,8 @@ namespace Game
       return;
     }
     const XMVECTOR away = XMVector2Normalize(XMVectorSubtract(here, there));
-    ShoveTo(ship.flight, XMVectorMultiplyAdd(away, XMVectorReplicate(TOUCH_UNITS), there), CombatShip::RADIUS_UNITS, m_solids);
+    ShoveTo(ship.flight, XMVectorMultiplyAdd(away, XMVectorReplicate(TOUCH_UNITS), there), CombatShip::RADIUS_UNITS,
+            SolidsFor(m_commanders[_index]));
     if (raider.IsCharging())
     {
       constexpr float KNOCK_UNITS_PER_SECOND = 130.0F;

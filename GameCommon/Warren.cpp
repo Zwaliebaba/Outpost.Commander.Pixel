@@ -85,6 +85,35 @@ namespace Game
       return {WARREN_PLACE.x + AWAY_UNITS * std::cos(next), WARREN_PLACE.y + AWAY_UNITS * std::sin(next)};
     }
 
+    /// A rock of the wall: so far to the side of the middle of its way, and so far towards the key.
+    struct WallRock
+    {
+      WarrenWay way;
+      float asideUnits;
+      float towardsKeyUnits;
+      std::uint32_t shapeIndex;
+    };
+    // They touch, so that nobody looks for a gap.
+    constexpr std::array<WallRock, 7> WALL{{
+      {WarrenWay::Left, -80.0F, 3.0F, 3},
+      {WarrenWay::Left, -39.0F, -5.0F, 1},
+      {WarrenWay::Left, 0.0F, 4.0F, 4},
+      {WarrenWay::Left, 39.0F, -4.0F, 2},
+      {WarrenWay::Left, 80.0F, 5.0F, 5},
+      {WarrenWay::Right, -22.0F, 2.0F, 4},
+      {WarrenWay::Right, 14.0F, -3.0F, 0},
+    }};
+
+    Rock RockOf(const WallRock& _rock) noexcept
+    {
+      const XMVECTOR middle = XMLoadFloat2(&WALL_PLACES[static_cast<std::size_t>(_rock.way)]);
+      const XMVECTOR ahead = XMVector2Normalize(XMVectorSubtract(XMLoadFloat2(&KEY_PLACE), middle));
+      const XMVECTOR along = XMVectorMultiplyAdd(ahead, XMVectorReplicate(_rock.towardsKeyUnits), middle);
+      Rock rock{.radiusUnits = ROCK_RADIUS_UNITS[_rock.shapeIndex / ROCK_VARIANTS_PER_SIZE], .shapeIndex = _rock.shapeIndex};
+      XMStoreFloat2(&rock.position, XMVectorMultiplyAdd(XMVector2Orthogonal(ahead), XMVectorReplicate(_rock.asideUnits), along));
+      return rock;
+    }
+
   } // namespace
 
   float UnitsFromWarren(const XMFLOAT2& _place) noexcept
@@ -205,6 +234,24 @@ namespace Game
         _rocks.push_back(rock);
       }
     }
+  }
+
+  std::vector<Rock> BuildWall()
+  {
+    std::vector<Rock> rocks(WALL.size());
+    std::ranges::transform(WALL, rocks.begin(), RockOf);
+    return rocks;
+  }
+
+  bool IsAtWall(const XMFLOAT2& _place, float _radiusUnits) noexcept
+  {
+    constexpr float TOUCH_UNITS = 2.0F;
+    return std::ranges::any_of(WALL,
+                               [&](const WallRock& _wallRock)
+                               {
+                                 const Rock rock = RockOf(_wallRock);
+                                 return DistanceBetween(_place, rock.position) < rock.radiusUnits + _radiusUnits + TOUCH_UNITS;
+                               });
   }
 
 } // namespace Game

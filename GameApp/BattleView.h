@@ -239,6 +239,7 @@ namespace Game
 
     std::vector<Neuron::Light> m_lights;
     std::vector<Rock> m_rocks;
+    std::vector<Rock> m_wall; // Drawn until this commander has broken it.
     struct LockerLine
     {
       std::string text;

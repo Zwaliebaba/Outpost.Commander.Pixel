@@ -1,6 +1,8 @@
 #pragma once
 
+#include "CombatShip.h"
 #include "RockField.h"
+#include "Story.h"
 
 #include <DirectXMath.h>
 
@@ -16,6 +18,10 @@ namespace Game
   ///
   /// The shapes follow the models in Art/, seen from above. Whoever changes a model changes its shape here.
   [[nodiscard]] std::vector<Rock> BuildSolids(std::span<const Rock> _rocks);
+  /// The same with the wall around the key (Warren.h), for whoever has not broken it.
+  [[nodiscard]] std::vector<Rock> BuildSolidsWithWall(std::span<const Rock> _rocks);
+  /// Whether the wall is in the way of this ship. The heavy one goes through it.
+  [[nodiscard]] bool IsStoppedByWall(const Story& _story, const CombatShip& _ship) noexcept;
 
   /// Where to go first on the way from one place to another, when the station or the large wreck is in between. They have corners that somebody
   /// who only keeps away from what is near never gets out of.

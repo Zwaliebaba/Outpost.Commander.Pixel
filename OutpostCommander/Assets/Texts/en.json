@@ -432,7 +432,8 @@
     "nothingLeft": "All finds are home. Keep the Raiders away",
     "followRaider": "Fly out, and let a Raider show you the way",
     "findWarren": "Fly out, and see where the Raiders hide",
-    "findCourier": "Fly out, and find the courier"
+    "findCourier": "Fly out, and find the courier",
+    "breakWall": "Fly out, and break the wall around the key"
   },
   "listening": {
     "close": "You are close enough",
@@ -930,7 +931,13 @@
     "next": "Next: find that ship     Click: go on",
     "ships": "Ships out",
     "shipList": "Cargo ship,out 06:10,back 11:45/Tug,out 08:00,back 09:30/Cargo ship,out 13:20,back 18:05/Tug,out 21:15,back 22:40/Courier,out 03:52,",
-    "backThere": "We know where they hide now. Back to those rocks."
+    "backThere": "We know where they hide now. Back to those rocks.",
+    "tooLight": "There's Halden's key! But we're too light to push through that. We need something heavy.",
+    "heavyEnough": "This one's heavy enough. Let's go and knock.",
+    "pushThrough": "There's the wall. Don't slow down.",
+    "intoWall": "W: fly into the rocks",
+    "takeHeavy": "Lovely ship, but too light for that wall. We have a heavier one at home.",
+    "wallOpen": "Now that's what I call a door! And somebody heard it."
   },
   "courier": {
     "toEarth": "One ship got away that night, and it was heading for Earth.",
@@ -951,6 +958,7 @@
     "willHide": "It's heavy, so our engine will glow. Good thing the Heat store is on, or every Raider would see us.",
     "fetch": "The Heat store is at home, in the hangar. It hides how hot we get.",
     "putOn": "The Heat store, then. It hides the glow while we tow. Put it on, and back we go.",
+    "onlyWren": "The Heat store only fits the Wren. So take the Wren for this one, and nobody sees us glow.",
     "unseen": "They're looking right at us, and they see nothing. Keep going.",
     "keepOutside": "Keep them outside the ring",
     "tooClose": "Too close, they saw us. And we have no shield.",
@@ -974,6 +982,7 @@
   "repair": {
     "comeAndSee": "The drone is back, and it isn't alone. Come home and look at this.",
     "dontBeAngry": "Don't be angry. The drone went out for scrap, and came back with this. I want to see it fly.",
+    "forWall": "The drone went out for scrap, and came back with this. Would that be heavy enough for a wall?",
     "clickShip": "Click the ship: see what it needs",
     "title": "What the Ram needs",
     "fuel": "Fuel",
@@ -1015,6 +1024,7 @@
     "wrenIs": "All of its shield./The fastest we have./It carries what you find,/and wears what you choose.",
     "ourShieldIs": "Half the shield of the Wren./The plates in front stop more./Slower than the Wren./Raiders see whose ship it is.",
     "callSignIs": "Raiders take you for one of theirs,/until you shoot./Then they all know,/and there is no shield.",
+    "onlyHeavy": "Two ships. But only the Ram gets through that wall.",
     "isReady": "Two ships, and both of them fly. Which one do you want?",
     "choseWren": "The Wren. It knows the way by itself by now.",
     "choseShield": "Our shield on their plates. That'll confuse somebody.",

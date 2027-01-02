@@ -46,7 +46,10 @@ namespace GameLogicTests
         constexpr float NEAR_WARREN_UNITS = 500.0F;
         const bool isAtWarren = DistanceBetween(_contact.position, Game::WARREN_PLACE) < NEAR_WARREN_UNITS ||
                                 DistanceBetween(here, Game::WARREN_PLACE) < NEAR_WARREN_UNITS;
-        return _contact.state == Game::ContactState::Seen || (_contact.state == Game::ContactState::Trace && !isAtWarren);
+        constexpr float NEAR_UNITS = 150.0F; // From further away somebody is often seen over rocks that stop a ship.
+        const bool isReached = Game::UnitsFromWarren(_contact.position) > Game::WARREN_UNITS || _contact.noticeFraction >= 1.0F ||
+                               DistanceBetween(_contact.position, here) < NEAR_UNITS;
+        return (_contact.state == Game::ContactState::Seen && isReached) || (_contact.state == Game::ContactState::Trace && !isAtWarren);
       };
       const Game::StoryStep step = Game::StepOf(_state.story);
       if (std::ranges::any_of(_state.contacts, isThere))

@@ -68,25 +68,29 @@ namespace Game
     ComeHome,     // It is gone, and the door of Commander Halden is open.
     Open,         // The first evening is over. As soon as a find is home: let a Raider get away, and see where it hides.
     FindWarren,   // One of them got away. The commander knows in which direction it went.
-    TakeKey,      // The commander has seen the Warren. In there is the key of Commander Halden.
+    FindWall,     // The commander has seen the Warren, and goes in.
+    BreakWall,    // A wall of rocks is around the key of Commander Halden, and only a Ram breaks it. At home stands the wreck of one.
+    TakeKey,      // The wall is open.
     BringKey,     // It is on board.
     ReadList,     // The stores are open, and a list stands in there.
     FindCourier,  // The next question. It is one of three wrecks, on the way to Earth.
     ReadLetter,   // The commander has looked inside, and holds the letter of Commander Halden.
     BringCourier, // On the cable, or where somebody let it go.
     SendCourier,  // It stands in the hangar, and flies again.
-    FindForty,    // The next question. Nothing in the game answers it yet. Until then there is a second ship to repair.
+    FindForty,    // The next question. Nothing in the game answers it yet.
     GiveCaller,   // The caller is on board, and only Suri or Renn can have it. No Raider leaves one yet: it comes with the next question.
     WithCaller
   };
 
-  /// How far the commander is with the question where the crew was taken (Design/23-Where-To.md, Design/26-The-Courier.md). It only ever goes up, and a lost ship
-  /// takes nothing of it away.
+  /// How far the commander is with the question where the crew was taken (Design/23-Where-To.md, Design/26-The-Courier.md,
+  /// Design/29-Five-Hours.md). It only ever goes up, and a lost ship takes nothing of it away.
   enum class Trail : std::uint8_t
   {
     None,
     RaiderGotAway,
     WarrenSeen,
+    WallSeen,
+    WallBroken, // For this commander alone. Everybody has their own wall.
     KeyAboard,
     StoresOpen,
     ListRead,
@@ -156,8 +160,11 @@ namespace Game
   /// The parts that somebody would like to have, and told you so when you asked about the coils. Empty when they want nothing now.
   [[nodiscard]] Parts WantOf(const Story& _story, Person _person) noexcept;
 
-  /// The courier is gone, and the drone has brought the wreck of a Ram. It waits for whoever wants it.
+  /// The drone has brought the wreck of a Ram, for whoever stood before the wall. Who passed the key before there was a wall gets it once
+  /// the courier is gone.
   [[nodiscard]] bool HasWreckAtHome(const Story& _story) noexcept;
+  /// The wall around the key still stands for this commander.
+  [[nodiscard]] bool HasWall(const Story& _story) noexcept;
 
   /// The commander has a use for what Raiders carry.
   [[nodiscard]] bool CollectsParts(const Story& _story) noexcept;

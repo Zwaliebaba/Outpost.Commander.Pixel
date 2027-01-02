@@ -238,7 +238,7 @@ namespace Game
     }
     if (StepOf(now) != StepOf(before))
     {
-      constexpr std::array<std::string_view, 18> STEPS{"arrive",
+      constexpr std::array<std::string_view, 20> STEPS{"arrive",
                                                        "find the breaker",
                                                        "bring the breaker home",
                                                        "see the beds",
@@ -246,6 +246,8 @@ namespace Game
                                                        "come home",
                                                        "open",
                                                        "find the Warren",
+                                                       "go into the Warren",
+                                                       "break the wall",
                                                        "take the key",
                                                        "bring the key home",
                                                        "read the list",

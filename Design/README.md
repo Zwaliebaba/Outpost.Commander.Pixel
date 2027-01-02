@@ -37,7 +37,7 @@ A space RPG in pixel art. You command for Farshield, bring an abandoned outpost 
 | [26-The-Courier.md](26-The-Courier.md) | The part after that, in eight screens: the ship that never came back *(spoilers for part 1)* |
 | [27-A-Ship-From-Scrap.md](27-A-Ship-From-Scrap.md) | A use for loot: repair the wreck of a Ram with parts of Raiders, in eight screens *(spoilers for part 1)* |
 | [28-Find-Our-Forty.md](28-Find-Our-Forty.md) | *Proposed:* the search for the crew, in eight screens *(spoilers for part 1)* |
-| [29-Five-Hours.md](29-Five-Hours.md) | How the story until the courier takes about five hours: hour by hour, a larger region, a heavy ship before the key, mining and bots. The five hours are decided, the plan is *proposed* *(spoilers for part 1)* |
+| [29-Five-Hours.md](29-Five-Hours.md) | How the story until the courier takes about five hours: hour by hour, a larger region, a heavy ship before the key, mining and bots. The five hours are decided and the wall is built, the rest of the plan is *proposed* *(spoilers for part 1)* |
 | [VisualTransformation/](VisualTransformation/README.md) | A new look for the whole game in three stages: analysis, concept pictures, backlog. Stage 1, **proposed**, nothing of it is built |
 | [ADR/](ADR/README.md) | Engineering decisions, one file each |
 

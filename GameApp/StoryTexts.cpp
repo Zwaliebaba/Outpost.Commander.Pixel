@@ -48,6 +48,8 @@ namespace Game
       {
       case StoryStep::Open:
         return IsAnyAtHome(_state) ? TextId::TaskFollowRaider : TextId::TaskBringHome;
+      case StoryStep::BreakWall:
+        return TextId::TaskBreakWall;
       case StoryStep::FindForty:
         return IsAnyOutside(_state) ? TextId::TaskBringHome : TextId::TaskNothingLeft;
       case StoryStep::FindCourier:
@@ -149,6 +151,11 @@ namespace Game
            _state.finds[static_cast<std::size_t>(FindKind::HeatStore)].state == FindState::Stored;
   }
 
+  bool IsHeatStoreNotAboard(const BattleSnapshot& _state) noexcept
+  {
+    return IsHeatStoreAtHome(_state) || (StepOf(_state.story) == StoryStep::ReadLetter && _state.ship.kind != OwnShip::Wren);
+  }
+
   std::span<const Spoken> ClueOf(Word _thing) noexcept
   {
     constexpr std::array<SceneId, THING_COUNT> CLUES{SceneId::MadeBeds, SceneId::Fire, SceneId::DutyList, SceneId::LightSwitch};
@@ -178,6 +185,8 @@ namespace Game
       return TextOf(TextId::QuestionSoFar);
     case StoryStep::Open:
     case StoryStep::FindWarren:
+    case StoryStep::FindWall:
+    case StoryStep::BreakWall:
     case StoryStep::TakeKey:
     case StoryStep::BringKey:
     case StoryStep::ReadList:

@@ -76,6 +76,8 @@ namespace Game
   [[nodiscard]] bool HasOnlyStored(const BattleSnapshot& _state) noexcept;
   /// The Heat store lies at home while the courier waits for the cable. With it on, no Raider sees how hot towing makes the ship.
   [[nodiscard]] bool IsHeatStoreAtHome(const BattleSnapshot& _state) noexcept;
+  /// The same when it is on the Wren, and the other ship flies. Nothing that somebody found fits that one.
+  [[nodiscard]] bool IsHeatStoreNotAboard(const BattleSnapshot& _state) noexcept;
 
   /// What the commander wants to know now. It stays in sight, inside and outside.
   [[nodiscard]] std::string_view QuestionOf(const Story& _story) noexcept;

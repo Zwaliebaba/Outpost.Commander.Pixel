@@ -39,6 +39,7 @@ Status: 1 January 2027. One file for each decision about how the game is built. 
 | [037](ADR-037-palette-looks.md) | A look, such as hit or friend, is a set of colors in `Palette.dds` and never a tint | `Art/PaletteLooks.json`, `NeuronClient/Sprite.h`, `GameApp/GameCanvas.h` |
 | [038](ADR-038-solid-ships.md) | The station, the wrecks and every ship stop a ship. What stands still is a list of circles that both sides build, and what moves only ever stops itself | `GameCommon/Solids`, `GameCommon/Obstacles`, `GameLogic/Battle`, `GameCommon/Prediction` |
 | [039](ADR-039-connection-screen.md) | Without a server, a picture of the signal says where it stops, with what to check below it. The last picture of the game stays behind it, and a note warns first | `GameApp/ConnectionView`, `OutpostCommander/Session` |
+| [040](ADR-040-wall.md) | The wall before the key belongs to each commander. Both sides keep two lists of solid things and choose by the story | `GameCommon/Warren`, `GameCommon/Solids`, `GameLogic/Battle`, `GameApp/BattleClient` |
 
 ## A new one
 
