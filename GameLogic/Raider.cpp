@@ -31,6 +31,7 @@ namespace Game
     constexpr float NOTICE_FACTOR = 2.0F; // So much sooner when the ship is hot, or when it already heard something.
     constexpr float DOUBT_FACTOR = 0.5F;  // It forgets slower than it notices.
     constexpr float FORGET_SECONDS = 10.0F;
+    constexpr float RECOVER_PER_SECOND = 0.03F; // Of its whole hull, when it is after nobody. Whoever flies home and back pays for that.
     constexpr std::array<XMFLOAT2, 4> ROUND{{{0.0F, 0.0F}, {90.0F, 0.0F}, {90.0F, 90.0F}, {0.0F, 90.0F}}}; // Around its post.
     constexpr float POST_ROCK_UNITS = 60.0F;
 
@@ -316,6 +317,10 @@ namespace Game
       m_burnSeconds = std::max(0.0F, m_burnSeconds - TICK_SECONDS);
       m_hull -= m_burnDamagePerSecond * TICK_SECONDS;
       m_warmSeconds = std::max(m_warmSeconds, TICK_SECONDS);
+    }
+    else if (IsAlive() && !IsRoused() && m_mode != Mode::Flee)
+    {
+      Mend(m_fullHull * RECOVER_PER_SECOND * TICK_SECONDS);
     }
 
     bool fires = false;
