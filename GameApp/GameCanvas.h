@@ -32,6 +32,7 @@ namespace Game
   inline constexpr Neuron::Tint HULL_COLOR{94, 214, 120, 255};
   inline constexpr Neuron::Tint SHIELD_COLOR{92, 170, 255, 255};
   inline constexpr Neuron::Tint FRIEND_COLOR{140, 190, 255, 255};
+  inline constexpr Neuron::Tint DOCK_UNLIT_COLOR{146, 154, 184, 90};
   inline constexpr Neuron::Tint COLD_COLOR{92, 140, 255, 255};
   inline constexpr Neuron::Tint WARM_COLOR{255, 206, 84, 255};
   inline constexpr Neuron::Tint HOT_COLOR{255, 112, 48, 255};

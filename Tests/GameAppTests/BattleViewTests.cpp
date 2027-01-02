@@ -667,8 +667,8 @@ namespace GameAppTests
         const auto radar = SpritesOf(frame, TextureId::RadarDish);
         Assert::AreEqual(std::size_t{1}, outpost.size());
         Assert::AreEqual(std::size_t{1}, radar.size());
-        Assert::AreEqual(56, radar[0].x + radar[0].width / 2 - (outpost[0].x + outpost[0].width / 2));
-        Assert::AreEqual(-40, radar[0].y + radar[0].height / 2 - (outpost[0].y + outpost[0].height / 2));
+        Assert::AreEqual(23, radar[0].x + radar[0].width / 2 - (outpost[0].x + outpost[0].width / 2));
+        Assert::AreEqual(-35, radar[0].y + radar[0].height / 2 - (outpost[0].y + outpost[0].height / 2));
         Assert::AreEqual(RadarDishSlice(state.elapsedSeconds, power == Power::Full), radar[0].slice);
       }
       const auto first = SpritesOf(view.Build(state, {}), TextureId::RadarDish);
@@ -991,6 +991,36 @@ namespace GameAppTests
       Assert::AreEqual(static_cast<std::uint32_t>(OutpostFrame::Restored), OutpostSlice(savedView, state));
     }
 
+    TEST_METHOD(TheStationLooksSuppliedWhenTheWorkshopRuns)
+    {
+      BattleSnapshot state;
+      state.outcome = Outcome::Fighting;
+      state.story.power = Power::Full;
+      const GameTextures textures = LoadTextures();
+      const Image& station = textures.images[static_cast<std::size_t>(TextureId::Outpost)];
+      const auto glowingPixels = [&](OutpostFrame _frame)
+      {
+        const auto picture = PictureBytes(station, static_cast<std::uint32_t>(_frame));
+        std::size_t count = 0;
+        for (std::size_t i = 0; i < picture.size(); i += 4)
+        {
+          count += picture[i] == std::byte{16} ? 1U : 0U; // Amber: a lit room.
+        }
+        return count;
+      };
+      Assert::AreEqual(std::size_t{0}, glowingPixels(OutpostFrame::Abandoned));
+      Assert::IsTrue(glowingPixels(OutpostFrame::Supplied) * 4 >= glowingPixels(OutpostFrame::Restored) * 5); // A quarter more, at least.
+
+      BattleView view(textures);
+      state.elapsedSeconds = 0.1F;
+      view.Follow(state, {320, 180}, 0.0F);
+      Assert::AreEqual(static_cast<std::uint32_t>(OutpostFrame::Restored), OutpostSlice(view, state));
+      state.story.secondShip.isDone[static_cast<std::size_t>(RamSection::Fuel)] = true;
+      Assert::AreEqual(static_cast<std::uint32_t>(OutpostFrame::Supplied), OutpostSlice(view, state));
+      state.elapsedSeconds = 1.5F;
+      Assert::AreEqual(static_cast<std::uint32_t>(OutpostFrame::SuppliedBeaconDark), OutpostSlice(view, state));
+    }
+
     TEST_METHOD(TheGeneratorLightsFollowDockWorkAndGoDarkIfItStops)
     {
       BattleSnapshot state;
@@ -1056,8 +1086,11 @@ namespace GameAppTests
       state.elapsedSeconds += 0.85F;
       view.Follow(state, {320, 180}, 0.85F);
       Assert::AreEqual(static_cast<std::uint32_t>(OutpostFrame::FullPowerWindow), OutpostSlice(view, state));
-      state.elapsedSeconds += 0.85F;
-      view.Follow(state, {320, 180}, 0.85F);
+      state.elapsedSeconds += 0.55F;
+      view.Follow(state, {320, 180}, 0.55F);
+      Assert::AreEqual(static_cast<std::uint32_t>(OutpostFrame::Unfolding), OutpostSlice(view, state));
+      state.elapsedSeconds += 0.30F;
+      view.Follow(state, {320, 180}, 0.30F);
       Assert::AreEqual(static_cast<std::uint32_t>(OutpostFrame::RestoredBeaconDark), OutpostSlice(view, state));
 
       // Another visit leaves the fully powered station on its regular beacon pulse.
@@ -1080,7 +1113,7 @@ namespace GameAppTests
         std::set<std::pair<std::int32_t, std::int32_t>> positions;
         for (const Sprite& lamp : _lamps)
         {
-          if (!SameTint(lamp.tint, QUIET_TEXT_COLOR))
+          if (!SameTint(lamp.tint, DOCK_UNLIT_COLOR))
           {
             positions.emplace(lamp.x, lamp.y);
           }
@@ -1093,7 +1126,7 @@ namespace GameAppTests
         state.story.power = _power;
         state.workFraction = _workFraction;
         const auto lamps = DockLamps(view.Build(state, {}));
-        constexpr Tint RED_LAMP{206, 62, 58, 255};
+        constexpr Tint RED_LAMP{206, 62, 58, 210};
         return static_cast<std::size_t>(std::ranges::count_if(lamps, [&](const Sprite& _lamp) { return SameTint(_lamp.tint, RED_LAMP); }));
       };
       Assert::AreEqual(std::size_t{0}, litCount(Power::Dark, 0.0F));
@@ -1116,9 +1149,7 @@ namespace GameAppTests
       }
 
       state.ship.flight.position = WRECK_PLACE;
-      const auto distantLamps = DockLamps(view.Build(state, {}));
-      Assert::AreEqual(std::size_t{16}, distantLamps.size());
-      Assert::IsTrue(brightPositions(distantLamps).empty());
+      Assert::IsTrue(DockLamps(view.Build(state, {})).empty()); // From afar there are only the lamps on the arms of the hangar.
       state.ship.flight.position = DOCK_PLACE;
       state.ship.sector = {1, 0};
       Assert::IsTrue(DockLamps(view.Build(state, {})).empty());
