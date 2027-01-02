@@ -181,7 +181,10 @@ namespace Game
     const float cooling = hasRadiator ? RADIATOR_COOLING_PER_SECOND : COOLING_PER_SECOND;
     const float restCooling = hasRadiator ? RADIATOR_REST_COOLING_PER_SECOND : REST_COOLING_PER_SECOND;
     const float factor = _ship.fitted.Has(FindKind::HeatStore) ? HEAT_STORE_COOLING_FACTOR : 1.0F;
-    Cool(_ship, factor * (_ship.sinceShotSeconds > REST_AFTER_SECONDS ? restCooling : cooling));
+    if (!_ship.IsPulling(_command)) // Under load the engine only gets warmer.
+    {
+      Cool(_ship, factor * (_ship.sinceShotSeconds > REST_AFTER_SECONDS ? restCooling : cooling));
+    }
 
     const TargetProblem problem = FindTargetProblem(_ship, Ability::Lance, _target); // The same for all but the cannon.
     const bool canReach = problem == TargetProblem::None;

@@ -46,6 +46,8 @@ namespace Game
     void Hurt(float _damage, const DirectX::XMFLOAT2& _shooter) noexcept;
     /// From now on this is its post: it waits there, or a Ram flies to the second place and back. It has forgotten whoever it was after.
     void Guard(const DirectX::XMFLOAT2& _post, const DirectX::XMFLOAT2& _other) noexcept;
+    /// From now on it flies between two places, hides from nobody, and has not noticed anybody.
+    void Patrol(const DirectX::XMFLOAT2& _first, const DirectX::XMFLOAT2& _second) noexcept;
     /// It is on its way to its post, and nobody has seen it yet.
     void ComeFrom(const DirectX::XMFLOAT2& _place) noexcept
     {
@@ -205,6 +207,7 @@ namespace Game
     RaiderKind m_kind;
     std::uint8_t m_level;
     std::array<DirectX::XMFLOAT2, 4> m_round; // The places that it goes to, when it is after nobody. The first one is its post.
+    bool m_isPatrolling = false;              // Flies between two places until it notices somebody.
     bool m_isGuard = false;                   // In the Warren. It does not look for another rock.
     FlightTuning m_tuning;
     ShipState m_ship;

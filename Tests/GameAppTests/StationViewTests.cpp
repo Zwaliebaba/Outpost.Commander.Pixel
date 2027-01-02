@@ -643,7 +643,7 @@ namespace GameAppTests
       const auto asks = [&](std::string_view _line, std::string_view _action, std::string_view _arrow)
       {
         const EveningText text = EveningOutside(state, fight);
-        const std::optional<EveningGoal> goal = EveningGoalOf(state);
+        const std::optional<EveningGoal> goal = EveningGoalOf(state, fight.fetchesHeatStore);
         Assert::IsTrue(IsLedByTheHand(state) && text.face == Person::Ines && text.line.contains(_line) && text.action.contains(_action),
                        std::wstring(text.action.begin(), text.action.end()).c_str());
         Assert::IsTrue((goal.has_value() ? goal->name : std::string_view{}) == _arrow);
@@ -665,7 +665,25 @@ namespace GameAppTests
       Assert::IsFalse(IsLetterShown(state));
       state.story.trail = Trail::LetterFound;
       Assert::IsTrue(IsLetterShown(state));
-      asks("The pilot", "Hold F: tow", "");
+      asks("The pilot", "F: put the letter away", "");
+      fight.hasReadLetter = true;
+      constexpr auto HEAT_STORE = static_cast<std::size_t>(FindKind::HeatStore);
+      state.courier = {.state = CourierState::Adrift, .position = DRIFTING_WRECK_PLACES[0]};
+      Assert::IsFalse(IsHeatStoreAtHome(state)); // It is not found yet, so there is nothing to fetch.
+      asks("will glow", "Hold F: tow", "");
+      state.finds[HEAT_STORE].state = FindState::Stored;
+      Assert::IsTrue(IsHeatStoreAtHome(state) && IsBesideCourier(state));
+      fight.fetchesHeatStore = true;
+      asks("will glow", "Or hold F", "Outpost");
+      state.ship.flight.position = {200.0F, -700.0F};
+      asks("at home", "home", "Outpost");
+      fight.fetchesHeatStore = false; // They were at home, with or without it.
+      asks("We have the letter", "yellow arrow", "Courier, 03:52");
+      state.ship.flight.position = DRIFTING_WRECK_PLACES[0];
+      state.finds[HEAT_STORE].state = FindState::Fitted;
+      state.ship.fitted.Add(FindKind::HeatStore);
+      Assert::IsFalse(IsHeatStoreAtHome(state));
+      asks("Good thing", "Hold F: tow", "");
       state.contacts[0] = {.kind = RaiderKind::Ram, .state = ContactState::Seen};
       Assert::IsFalse(IsLetterShown(state)); // Nobody reads a letter now.
       state.contacts = {};
@@ -673,8 +691,15 @@ namespace GameAppTests
       state.story.trail = Trail::CourierTowed;
       state.courier.state = CourierState::Towed;
       state.ship.flight.position = {200.0F, -700.0F};
-      asks("heavy", "home", "Outpost");
-      state.contacts[0] = {.kind = RaiderKind::Ram, .state = ContactState::Seen, .position = {150.0F, -700.0F}};
+      asks("The ring", "home", "Outpost");
+      state.contacts[0] = {.kind = RaiderKind::Ram, .state = ContactState::Seen, .position = {50.0F, -700.0F}};
+      state.ship.heat = 50.0F;
+      asks("see nothing", "outside the ring", "Outpost");
+      state.contacts[0].noticeFraction = 1.0F;
+      asks("Too close", "F: let go", "Outpost");
+      state.ship.fitted = {};
+      asks("Company", "F: let go", "Outpost");
+      state.contacts[0].noticeFraction = 0.0F; // They are about to see it.
       asks("Company", "F: let go", "Outpost");
       state.courier = {.state = CourierState::Adrift, .position = {220.0F, -800.0F}};
       asks("still floating", "1: attack one", "Courier, 03:52"); // Nobody is sent out of the middle of a fight.
@@ -684,7 +709,7 @@ namespace GameAppTests
       asks("Right where", "Hold F: tow", "");
       state.courier.state = CourierState::Towed;
       state.ship.flight.position = DOCK_PLACE;
-      asks("heavy", "Hold F: go inside", "Outpost");
+      asks("The ring", "Hold F: go inside", "Outpost");
 
       state.story.trail = Trail::CourierSent;
       state.courier.state = CourierState::Leaving;

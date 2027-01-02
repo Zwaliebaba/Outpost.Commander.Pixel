@@ -15,6 +15,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <ranges>
 #include <set>
 #include <span>
 #include <string>
@@ -685,6 +686,65 @@ namespace GameAppTests
       state.courier.state = CourierState::Nowhere;
       Assert::AreEqual(std::size_t{0}, count(Trail::CourierSent, DOCK_PLACE, TextureId::Courier));
       Assert::AreEqual(std::size_t{0}, count(Trail::CourierSent, before, TextureId::CourierWreck));
+    }
+
+    TEST_METHOD(ARingShowsFromHowFarATowingShipIsSeen)
+    {
+      BattleView view(LoadTextures());
+      BattleSnapshot state;
+      state.outcome = Outcome::Fighting;
+      state.story = StoryAfterTheEvening();
+      state.story.trail = Trail::CourierTowed;
+      state.ship.flight.position = {200.0F, -700.0F};
+      // How wide the ring of this color is on the screen. Zero is none.
+      const auto widthOf = [&](const Tint& _tint)
+      {
+        view.Follow(state, {320, 180}, 0.0F);
+        const auto isDot = [&](const Sprite& _sprite)
+        {
+          return _sprite.width == 2 && _sprite.height == 1 && _sprite.tint.red == _tint.red && _sprite.tint.green == _tint.green &&
+                 _sprite.tint.blue == _tint.blue;
+        };
+        auto dots = view.Build(state, {}) | std::views::filter(isDot);
+        const auto [least, most] = std::ranges::minmax_element(dots, {}, &Sprite::x);
+        return least == dots.end() ? 0 : static_cast<std::int32_t>(most->x - least->x);
+      };
+      Assert::IsTrue(widthOf(SHIELD_COLOR) == 0 && widthOf(HOT_COLOR) == 0);
+      state.ship.isTowing = true;
+      const std::int32_t cold = widthOf(SHIELD_COLOR);
+      Assert::IsTrue(cold > 200 && widthOf(HOT_COLOR) == 0);
+      state.ship.heat = 50.0F;
+      Assert::IsTrue(widthOf(HOT_COLOR) > 2 * cold && widthOf(SHIELD_COLOR) == 0);
+      state.ship.fitted.Add(FindKind::HeatStore);
+      Assert::AreEqual(cold, widthOf(SHIELD_COLOR));
+    }
+
+    TEST_METHOD(InesSendsYouHomeForTheHeatStoreOnce)
+    {
+      BattleView view(LoadTextures());
+      BattleSnapshot state;
+      state.outcome = Outcome::Fighting;
+      state.story = StoryAfterTheEvening();
+      state.story.trail = Trail::LetterFound;
+      state.courier = {.state = CourierState::Adrift, .position = DRIFTING_WRECK_PLACES[0]};
+      state.ship.flight.position = DRIFTING_WRECK_PLACES[0];
+      state.finds[static_cast<std::size_t>(FindKind::HeatStore)].state = FindState::Stored;
+      const auto hasHome = [&]
+      {
+        view.Follow(state, {320, 180}, 0.0F);
+        // The yellow arrow to the outpost stands at the left edge, above the box of Ines.
+        return std::ranges::any_of(view.Build(state, {}),
+                                   [](const Sprite& _sprite)
+                                   {
+                                     return _sprite.x < 60 && _sprite.y > 60 && _sprite.y < 290 && _sprite.tint.red == QUEST_COLOR.red &&
+                                            _sprite.tint.green == QUEST_COLOR.green && _sprite.tint.blue == QUEST_COLOR.blue;
+                                   });
+      };
+      const bool withLetter = hasHome();
+      view.NoteLetter(true);
+      Assert::IsTrue(!withLetter && hasHome());
+      state.hangarVisits = 1; // They were there, and left without it.
+      Assert::IsFalse(hasHome());
     }
 
     TEST_METHOD(TheOutpostBeaconPulsesOnlyOnFullPower)

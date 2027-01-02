@@ -29,8 +29,18 @@ namespace GameLogicTests
       return story;
     }
 
+    constexpr FindSet SCANNER_ONLY = FindSet::FromBits(0b1);
+
+    FindSet WithHeatStore()
+    {
+      FindSet fitted = SCANNER_ONLY;
+      fitted.Add(FindKind::HeatStore);
+      return fitted;
+    }
+
     struct Journey
     {
+      bool wasNoticed = false;
       bool isOver = false;
       bool wasStopped = false;
       bool wasLetGo = false;
@@ -39,12 +49,12 @@ namespace GameLogicTests
     };
 
     /// From the question until the courier is on its way to Earth, and out of sight.
-    Journey Travel(std::uint32_t _seed, WhenStopped _whenStopped)
+    Journey Travel(std::uint32_t _seed, WhenStopped _whenStopped, FindSet _fitted = SCANNER_ONLY)
     {
       constexpr std::uint32_t MOST_SECONDS = 600;
       static const std::vector<Rock> ROCKS = BuildRockField();
       Battle battle;
-      battle.Introduce(battle.Join().value_or(0), {}, {.stored = {}, .fitted = FindSet::FromBits(0b1)}, StoryOfTheCourier(Trail::ListRead));
+      battle.Introduce(battle.Join().value_or(0), {}, {.stored = {}, .fitted = _fitted}, StoryOfTheCourier(Trail::ListRead));
       TrailPlayer player(_seed, WarrenWay::Left, TrailPlayer::Habit::Fights, _whenStopped);
       Journey journey;
       bool wasPod = false;
@@ -53,6 +63,8 @@ namespace GameLogicTests
         const BattleSnapshot state = battle.Snapshot(0);
         const bool isTowed = state.courier.state == CourierState::Towed;
         journey.wasStopped = journey.wasStopped || (isTowed && std::ranges::contains(state.contacts, ContactState::Seen, &Contact::state));
+        const auto hasNoticed = [](const Contact& _contact) { return _contact.noticeFraction >= 1.0F; };
+        journey.wasNoticed = journey.wasNoticed || (isTowed && std::ranges::any_of(state.contacts, hasNoticed));
         journey.wasLetGo = journey.wasLetGo || (state.story.trail == Trail::CourierTowed && state.courier.state == CourierState::Adrift);
         journey.hasLeft = journey.hasLeft || state.courier.state == CourierState::Leaving;
         journey.lossCount += state.ship.isPod && !wasPod ? 1 : 0;
@@ -116,12 +128,41 @@ namespace GameLogicTests
       {
         for (const Journey& journey : PlayAll(COUNT, [&](std::uint32_t _i) { return Travel(_i, answer); }))
         {
-          Assert::IsTrue(journey.isOver && journey.wasStopped && journey.hasLeft);
+          Assert::IsTrue(journey.isOver && journey.wasStopped && journey.wasNoticed && journey.hasLeft);
           Assert::IsTrue(journey.wasLetGo == (answer == WhenStopped::LetsGo) || journey.lossCount > 0);
           lossCount += journey.lossCount;
         }
       }
       Assert::IsTrue(lossCount <= 5, std::to_wstring(lossCount).c_str());
+    }
+
+    TEST_METHOD(WithTheHeatStoreTheCourierPassesUnseen)
+    {
+      constexpr std::uint32_t COUNT = 12;
+      for (const Journey& journey : PlayAll(COUNT, [](std::uint32_t _i) { return Travel(_i, WhenStopped::PullsOn, WithHeatStore()); }))
+      {
+        Assert::IsTrue(journey.isOver && journey.wasStopped && !journey.wasNoticed && journey.lossCount == 0);
+      }
+    }
+
+    TEST_METHOD(TowingMakesTheShipWarmButNeverHot)
+    {
+      const auto towWith = [](FindSet _fitted, bool _isThrusting)
+      {
+        CombatShip ship;
+        ship.fitted = _fitted;
+        ship.isTowing = true;
+        const BattleCommand command{.input = {.thrust = _isThrusting}, .aimPosition = {1000.0F, 0.0F}};
+        for (std::uint32_t i = 0; i < 10 * SECOND; ++i)
+        {
+          StepShipFlight(ship, command, {});
+        }
+        return ship;
+      };
+      Assert::IsTrue(towWith({}, true).ShownHeat() == HeatState::Warm);
+      Assert::AreEqual(CombatShip::SEEN_WARM_UNITS, towWith({}, true).SeenFromUnits());
+      Assert::AreEqual(CombatShip::SEEN_COLD_UNITS, towWith(WithHeatStore(), true).SeenFromUnits());
+      Assert::AreEqual(0.0F, towWith({}, false).heat); // Only the engine makes it.
     }
 
     TEST_METHOD(EachThingWantsTheKeyPressedAgain)

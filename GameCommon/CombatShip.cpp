@@ -29,11 +29,13 @@ namespace Game
     // By the finds in the hold: from faster than everything to a little slower than a Ram. The burst stays as it is, or no mark could be left.
     constexpr std::array<float, HOLD_SIZE + 1> HOLD_SPEED{1.0F, 0.912F, 0.824F, 0.706F, 0.588F};
 
-    constexpr float TOWING_SPEED = 0.4F;    // Slower than every Raider.
+    constexpr float TOWING_SPEED = 0.34F;   // Slower than every Raider.
     constexpr float TOWING_TURNING = 0.45F; // Nobody steps aside with this behind them.
 
     constexpr float PLATE_TURNING = 0.75F;
     constexpr float AFTERBURNER_SPEED = 1.25F;
+    constexpr float TOWING_HEAT = 55.0F; // Warm and not hot, so the Heat store still hides it.
+    constexpr float TOWING_HEAT_PER_SECOND = 20.0F;
     constexpr float AFTERBURNER_HEAT_PER_SECOND = 5.0F; // While it burns. Cannot overheat a ship by itself.
     constexpr float DEEP_SHIELD = 40.0F;                // Not a factor: together with a high skill that would be worth more than a level.
 
@@ -135,6 +137,10 @@ namespace Game
     PushOutOfRocks(_ship.flight, before, CombatShip::RADIUS_UNITS, _rocks);
     SettleIn(_ship.sector, _ship.flight.position);
 
+    if (_ship.IsPulling(_command))
+    {
+      AddHeat(_ship, TOWING_HEAT_PER_SECOND * TICK_SECONDS);
+    }
     if (input.thrust && _ship.fitted.Has(FindKind::Afterburner))
     {
       AddHeat(_ship, AFTERBURNER_HEAT_PER_SECOND * TICK_SECONDS);
@@ -206,6 +212,18 @@ namespace Game
       return HeatState::Hot;
     }
     return heat < COLD_BELOW ? HeatState::Cold : HeatState::Warm;
+  }
+
+  float CombatShip::SeenFromUnits() const noexcept
+  {
+    constexpr std::array<float, 3> UNITS{SEEN_COLD_UNITS, SEEN_WARM_UNITS, SEEN_HOT_UNITS}; // By HeatState.
+    constexpr float RADIATOR_SHOWS = 1.35F;                                                 // With the radiator on its back.
+    return UNITS[static_cast<std::size_t>(ShownHeat())] * (fitted.Has(FindKind::Radiator) ? RADIATOR_SHOWS : 1.0F);
+  }
+
+  bool CombatShip::IsPulling(const BattleCommand& _command) const noexcept
+  {
+    return isTowing && _command.input.thrust && heat < TOWING_HEAT;
   }
 
   HeatState CombatShip::ShownHeat() const noexcept

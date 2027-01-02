@@ -320,7 +320,7 @@ namespace Game
       constexpr float HOME_UNITS = 380.0F;
       const XMFLOAT2 home = PlaceFromShip(_state, OUTPOST_PLACE);
       const XMVECTOR toHome = XMVectorSubtract(XMLoadFloat2(&home), XMLoadFloat2(&_state.ship.flight.position));
-      const std::optional<EveningGoal> goal = EveningGoalOf(_state);
+      const std::optional<EveningGoal> goal = EveningGoalOf(_state, FetchesHeatStore(_state));
       const bool isLeaving = _state.courier.state == CourierState::Leaving; // The courier, and everybody looks after it.
       const bool isAboutHome = StepOf(_state.story) < StoryStep::Open || isLeaving || (goal.has_value() && goal->isHome);
       const bool isNearHome = isAboutHome && XMVectorGetX(XMVector2Length(toHome)) < HOME_UNITS;
@@ -388,6 +388,14 @@ namespace Game
     if (m_selection.Kind() == SelectedKind::DriftingWreck)
     {
       m_wrecksLookedAt = static_cast<std::uint8_t>(m_wrecksLookedAt | (1U << m_selection.Index()));
+    }
+    if (StepOf(_state.story) != StoryStep::ReadLetter)
+    {
+      m_visitsAtCourier.reset();
+    }
+    else if (!m_visitsAtCourier.has_value() && m_hasReadLetter && IsBesideCourier(_state))
+    {
+      m_visitsAtCourier = _state.hangarVisits;
     }
     const std::uint8_t destroyed = _state.story.raiderCount;
     if (HasSalvage(_state.scenario) && destroyed > m_destroyedBefore && m_destroyedBefore > 0 && destroyed > 1)
@@ -462,6 +470,7 @@ namespace Game
     AddDockLights(_state);
     AddScannerArc(_state);
     AddMarks(_state);
+    AddSeenRing(_state);
     AddCable(_state);
     AddObjects(_state);
     AddWreckNames(_state);
@@ -535,7 +544,7 @@ namespace Game
     {
       static_cast<void>(AddEdgeArrow(*earth, TextOf(TextId::MapEarth), Mark::Place, QUIET_TEXT_COLOR));
     }
-    if (const std::optional<EveningGoal> goal = earth.has_value() ? std::nullopt : EveningGoalOf(_state);
+    if (const std::optional<EveningGoal> goal = earth.has_value() ? std::nullopt : EveningGoalOf(_state, FetchesHeatStore(_state));
         goal.has_value() && AddEdgeArrow(goal->place, goal->name, goal->isHome ? Mark::Home : Mark::Task, QUEST_COLOR) && !goal->isHome)
     {
       // The box says what it is. The mark only says which one.
@@ -571,7 +580,7 @@ namespace Game
     {
       AddFindPanel(_state, isBarShown ? m_actionBarTop - 10 : EVENING_BOX.topLeft.y - 6);
     }
-    const bool isLetterShown = IsLetterShown(_state);
+    const bool isLetterShown = IsLetterShown(_state) && !m_hasReadLetter;
     if (isLetterShown)
     {
       AddPaper(*this, _state.story, true);
@@ -581,14 +590,9 @@ namespace Game
                                           .targetIndex = targetIndex,
                                           .advice = AdviceFor(WhySilent(_state, targetIndex, m_isAttacking, m_rocks), _state, targetIndex),
                                           .hasSeenMap = m_hasSeenMap,
-                                          .wrecksLookedAt = m_wrecksLookedAt}));
-    if (isLetterShown)
-    {
-      // The paper lies over the ship, so what F does is shown beside the box.
-      constexpr std::int32_t BESIDE = 24;
-      AddRing({EVENING_BOX.topLeft.x + EVENING_BOX.size.x + BESIDE, EVENING_BOX.topLeft.y + EVENING_BOX.size.y / 2}, 14.0F,
-              _state.workFraction, QUEST_COLOR);
-    }
+                                          .wrecksLookedAt = m_wrecksLookedAt,
+                                          .hasReadLetter = m_hasReadLetter,
+                                          .fetchesHeatStore = FetchesHeatStore(_state)}));
     AddNotes();
     if (m_showsKeys)
     {
@@ -913,6 +917,35 @@ namespace Game
         {
           AddPicture(TextureId::WrenFits, FitSlice(kind, object.slice % static_cast<std::uint32_t>(FACING_COUNT)), topLeft, object.tint);
         }
+      }
+    }
+  }
+
+  bool BattleView::FetchesHeatStore(const BattleSnapshot& _state) const noexcept
+  {
+    return IsHeatStoreAtHome(_state) && m_visitsAtCourier == std::optional{_state.hangarVisits};
+  }
+
+  void BattleView::AddSeenRing(const BattleSnapshot& _state)
+  {
+    if (!_state.ship.isTowing || !IsInRegion(_state))
+    {
+      return;
+    }
+    constexpr float UNITS_BETWEEN_DOTS = 5.0F;
+    const float radius = _state.ship.SeenFromUnits();
+    const Tint color = _state.ship.ShownHeat() == HeatState::Cold ? SHIELD_COLOR : HOT_COLOR;
+    const auto count = static_cast<std::uint32_t>(std::lround(XM_2PI * radius / UNITS_BETWEEN_DOTS));
+    const XMVECTOR middle = XMLoadFloat2(&_state.ship.flight.position);
+    for (std::uint32_t i = 0; i < count; ++i)
+    {
+      constexpr std::uint32_t GAP = 3; // Every third dot is missing.
+      if (i % GAP != 0)
+      {
+        XMFLOAT2 place;
+        const float radians = XM_2PI * static_cast<float>(i) / static_cast<float>(count);
+        XMStoreFloat2(&place, XMVectorMultiplyAdd(DirectionOf(radians), XMVectorReplicate(radius), middle));
+        AddBar(OnScreen(place), 2, 1, color);
       }
     }
   }

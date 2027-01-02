@@ -335,19 +335,40 @@ namespace Game
     {
       if (_state.courier.state == CourierState::Towed)
       {
-        const bool isStopped = std::ranges::any_of(_state.contacts, IsSeen) && DistanceTo(_state, DOCK_PLACE) > HARBOR_UNITS;
-        return isStopped ? SaidByInes(TextId::CourierStopped, TextId::CourierLetGo)
-                         : SaidByInes(TextId::CourierHeavy, AtHome(_state, TextId::EveningGoInside));
+        if (std::ranges::none_of(_state.contacts, IsSeen) || DistanceTo(_state, DOCK_PLACE) < HARBOR_UNITS)
+        {
+          return SaidByInes(TextId::CourierHeavy, AtHome(_state, TextId::EveningGoInside));
+        }
+        const auto hasNoticed = [](const Contact& _contact) { return IsSeen(_contact) && _contact.noticeFraction >= 1.0F; };
+        if (std::ranges::any_of(_state.contacts, hasNoticed))
+        {
+          return SaidByInes(_state.ship.fitted.Has(FindKind::HeatStore) ? TextId::CourierTooClose : TextId::CourierStopped,
+                            TextId::CourierLetGo);
+        }
+        return _state.ship.ShownHeat() == HeatState::Cold ? SaidByInes(TextId::CourierUnseen, TextId::CourierKeepOutside)
+                                                          : SaidByInes(TextId::CourierStopped, TextId::CourierLetGo);
       }
       const bool isThere = DistanceToCourier(_state) < WORK_REACH_UNITS;
       const bool hasTowed = StepOf(_state.story) == StoryStep::BringCourier;
-      const TextId away = hasTowed ? TextId::CourierWaits : TextId::CourierGoBack;
-      if (hasTowed && std::ranges::any_of(_state.contacts, IsSeen))
+      if (!hasTowed)
       {
-        return FightOnTrailOf(_state, _fight, SaidByInes(away, TextId::TrailAttackOne)); // Nobody lets go to fly on.
+        if (isThere)
+        {
+          const TextId glows = _state.ship.fitted.Has(FindKind::HeatStore) ? TextId::CourierWillHide : TextId::CourierWillGlow;
+          return FightOnTrailOf(_state, _fight,
+                                SaidByInes(glows, _fight.fetchesHeatStore ? TextId::CourierFetchOrTow : TextId::CourierTow));
+        }
+        return FightOnTrailOf(_state, _fight,
+                              _fight.fetchesHeatStore ? SaidByInes(TextId::CourierFetch, AtHome(_state, TextId::EveningGoInside))
+                                                      : SaidByInes(TextId::CourierGoBack, TextId::TrailFollowArrow));
+      }
+      if (std::ranges::any_of(_state.contacts, IsSeen))
+      {
+        return FightOnTrailOf(_state, _fight, SaidByInes(TextId::CourierWaits, TextId::TrailAttackOne)); // Nobody lets go to fly on.
       }
       return FightOnTrailOf(_state, _fight,
-                            isThere ? SaidByInes(TextId::CourierBeside, TextId::CourierTow) : SaidByInes(away, TextId::TrailFollowArrow));
+                            isThere ? SaidByInes(TextId::CourierBeside, TextId::CourierTow)
+                                    : SaidByInes(TextId::CourierWaits, TextId::TrailFollowArrow));
     }
 
   } // namespace
@@ -362,6 +383,11 @@ namespace Game
   {
     return HasSalvage(_state.scenario) && StepOf(_state.story) == StoryStep::ReadLetter && !_state.ship.isPod &&
            DistanceToCourier(_state) < WORK_REACH_UNITS && std::ranges::none_of(_state.contacts, IsSeen);
+  }
+
+  bool IsBesideCourier(const BattleSnapshot& _state) noexcept
+  {
+    return !_state.ship.isPod && _state.courier.state == CourierState::Adrift && DistanceToCourier(_state) < WORK_REACH_UNITS;
   }
 
   std::optional<XMFLOAT2> CourierOnMap(const BattleSnapshot& _state) noexcept
@@ -446,7 +472,8 @@ namespace Game
     case StoryStep::FindCourier:
       return IsOnSalvageTrip(_state) ? TripOf(_state, _fight) : FightOnTrailOf(_state, _fight, SearchOf(_state, _fight));
     case StoryStep::ReadLetter:
-      return IsLetterShown(_state) ? SaidByInes(TextId::CourierLetter, TextId::CourierTow) : TowingOf(_state, _fight);
+      return IsLetterShown(_state) && !_fight.hasReadLetter ? SaidByInes(TextId::CourierLetter, TextId::CourierPutAway)
+                                                            : TowingOf(_state, _fight);
     case StoryStep::BringCourier:
       return TowingOf(_state, _fight);
     case StoryStep::SendCourier:
@@ -600,7 +627,7 @@ namespace Game
     }
   }
 
-  std::optional<EveningGoal> EveningGoalOf(const BattleSnapshot& _state) noexcept
+  std::optional<EveningGoal> EveningGoalOf(const BattleSnapshot& _state, bool _fetchesHeatStore) noexcept
   {
     if (_state.ship.isPod)
     {
@@ -625,6 +652,10 @@ namespace Game
       return IsBeforeWarren(_state) ? std::nullopt : std::optional{warren}; // Before it, both ways in have a mark.
     case StoryStep::ReadLetter:
     case StoryStep::BringCourier:
+      if (_fetchesHeatStore)
+      {
+        return outpost;
+      }
       if (_state.courier.state == CourierState::Adrift && DistanceToCourier(_state) > WORK_REACH_UNITS)
       {
         return EveningGoal{.place = PlaceFromShip(_state, _state.courier.position), .name = TextOf(TextId::CourierName)};

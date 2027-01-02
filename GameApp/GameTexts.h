@@ -79,6 +79,7 @@ namespace Game
 
     TaskGiveCaller,
     TaskFit,
+    TaskFitHeatStore,
     TaskAskCoils,
     TaskCallRaider,
     TaskListen,
@@ -413,6 +414,15 @@ namespace Game
     CourierLookInside,
     CourierLetter,
     CourierTow,
+    CourierPutAway,
+    CourierWillGlow,
+    CourierFetchOrTow,
+    CourierWillHide,
+    CourierFetch,
+    CourierPutOn,
+    CourierUnseen,
+    CourierKeepOutside,
+    CourierTooClose,
     CourierGoBack,
     CourierHeavy,
     CourierStopped,
@@ -469,7 +479,7 @@ namespace Game
     NoteAdded,
     NoteAddedNoPrediction
   };
-  inline constexpr std::size_t TEXT_COUNT = 411;
+  inline constexpr std::size_t TEXT_COUNT = 421;
 
   /// What is said one after the other. The file says who speaks, and how many lines there are.
   enum class SceneId : std::uint8_t

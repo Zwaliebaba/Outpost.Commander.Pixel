@@ -38,10 +38,6 @@ namespace Game
     constexpr std::ptrdiff_t ATTACKERS_AT_ONCE = 2;
     constexpr float BETWEEN_ATTACKS_SECONDS = 0.8F;
 
-    // Seen from how far, by how hot. The same rule holds for both sides.
-    constexpr float SEEN_COLD_UNITS = 110.0F;
-    constexpr float SEEN_WARM_UNITS = 240.0F;
-    constexpr float SEEN_HOT_UNITS = 420.0F;
     constexpr float TRACE_UNITS = 700.0F;
     constexpr float TRACE_CELL_UNITS = 80.0F; // How roughly a warm Raider is placed that nobody sees.
 
@@ -86,8 +82,6 @@ namespace Game
       return XMVectorGetX(XMVector2Length(XMVectorSubtract(_a, _b)));
     }
 
-    /// How much further a ship shows with a radiator on its back.
-    constexpr float RADIATOR_SHOWS = 1.35F;
     constexpr float SCANNER_UNITS = 620.0F;
     constexpr float DOCK_REPAIR_PER_SECOND = 30.0F;
     constexpr float DOCK_SHIELD_PER_SECOND = 30.0F; // Also a shield that does not fill by itself.
@@ -454,28 +448,34 @@ namespace Game
 
   void Battle::StopCourier()
   {
+    // As soon as the cable is on. So they are there before anybody can see them come.
     const auto isStopped = [](const Commander& _commander)
-    {
-      constexpr float ON_THE_WAY_UNITS = 300.0F; // So the cable has been on for a while, and home is still far.
-      return _commander.isPresent && _commander.ship.isTowing && !_commander.wasStopped &&
-             DistanceBetween(XMLoadFloat2(&_commander.ship.flight.position), XMLoadFloat2(&WRECKS_PLACE)) > ON_THE_WAY_UNITS;
-    };
+    { return _commander.isPresent && _commander.ship.isTowing && !_commander.wasStopped; };
     const auto towing = std::ranges::find_if(m_commanders, isStopped);
     const auto isInFight = [](const Commander& _commander) { return _commander.isPresent && _commander.isSeen; };
     if (towing == m_commanders.end() || std::ranges::any_of(m_commanders, isInFight))
     {
       return;
     }
-    constexpr float BESIDE_UNITS = 50.0F;
-    const XMFLOAT2 place = towing->ship.flight.position;
-    const XMFLOAT2 entrance = EntranceTo(place);
+    // One on each side of the way home. Who is seen as cold passes between them, and who glows does not.
+    constexpr float ASIDE_UNITS = 180.0F;
+    constexpr float FIRST_UNITS = 480.0F;
+    constexpr float SECOND_UNITS = 300.0F;
+    constexpr float FROM_UNITS = 560.0F;
+    const XMVECTOR here = XMLoadFloat2(&towing->ship.flight.position);
+    const XMVECTOR ahead = XMVector2Normalize(XMVectorSubtract(XMLoadFloat2(&DOCK_PLACE), here));
     ForgetRaiders();
-    for (const RaiderKind kind : {RaiderKind::Ram, RaiderKind::Lurker})
+    for (const auto& [kind, side] : {std::pair{RaiderKind::Ram, ASIDE_UNITS}, std::pair{RaiderKind::Lurker, -ASIDE_UNITS}})
     {
-      const float aside = static_cast<float>(m_raiders.size()) * BESIDE_UNITS;
-      m_raiders.emplace_back(kind, XMFLOAT2{entrance.x + aside, entrance.y},
-                             static_cast<std::uint8_t>(std::max(1, m_lowestLevel + m_levelsAbove[0])));
-      m_raiders.back().Rouse(place);
+      const XMVECTOR beside = XMVectorMultiplyAdd(XMVector2Orthogonal(ahead), XMVectorReplicate(side), here);
+      const auto placeAt = [&](float _units)
+      {
+        XMFLOAT2 place;
+        XMStoreFloat2(&place, XMVectorMultiplyAdd(ahead, XMVectorReplicate(_units), beside));
+        return place;
+      };
+      m_raiders.emplace_back(kind, placeAt(FROM_UNITS), static_cast<std::uint8_t>(std::max(1, m_lowestLevel + m_levelsAbove[0])));
+      m_raiders.back().Patrol(placeAt(SECOND_UNITS), placeAt(FIRST_UNITS));
     }
     towing->wasStopped = true;
     m_outcome = m_outcome == Outcome::Won ? Outcome::Fighting : m_outcome;
@@ -991,16 +991,9 @@ namespace Game
 
   bool Battle::Sees(const Raider& _raider, const CombatShip& _ship) const noexcept
   {
-    const HeatState heat = _ship.ShownHeat();
-    float range = heat == HeatState::Warm ? SEEN_WARM_UNITS : SEEN_HOT_UNITS;
-    if (heat == HeatState::Cold)
-    {
-      range = SEEN_COLD_UNITS;
-    }
-    range *= _ship.fitted.Has(FindKind::Radiator) ? RADIATOR_SHOWS : 1.0F;
     const XMVECTOR eye = XMLoadFloat2(&_raider.Ship().position);
     const XMVECTOR ship = XMLoadFloat2(&_ship.flight.position);
-    return DistanceBetween(eye, ship) < range && FindRockBetween(eye, ship, m_rocks) == nullptr;
+    return DistanceBetween(eye, ship) < _ship.SeenFromUnits() && FindRockBetween(eye, ship, m_rocks) == nullptr;
   }
 
   RaiderSenses Battle::LookAround(const Raider& _raider) noexcept
@@ -1190,7 +1183,8 @@ namespace Game
         std::abs(TurnTowards(_commander.ship.flight.headingRadians, XMVectorSubtract(there, here))) < SCANNER_HALF_ARC_RADIANS;
       // Whoever is in a fight is not hiding, also when its engine is off for a moment.
       const bool isQuiet = raider.IsCold() && raider.NoticeFraction() < 1.0F;
-      const bool isInSight = rock == nullptr && (isScanned || distance < (isQuiet ? SEEN_COLD_UNITS : SEEN_HOT_UNITS));
+      const bool isInSight =
+        rock == nullptr && (isScanned || distance < (isQuiet ? CombatShip::SEEN_COLD_UNITS : CombatShip::SEEN_HOT_UNITS));
       if (isInSight)
       {
         track.state = ContactState::Seen;
@@ -1214,7 +1208,7 @@ namespace Game
       }
       // Nothing now. The chart keeps the last place, until the commander can see that it is empty.
       const XMVECTOR last = XMLoadFloat2(&track.position);
-      const bool isEmpty = DistanceBetween(here, last) < SEEN_COLD_UNITS && FindRockBetween(here, last, m_rocks) == nullptr;
+      const bool isEmpty = DistanceBetween(here, last) < CombatShip::SEEN_COLD_UNITS && FindRockBetween(here, last, m_rocks) == nullptr;
       track.hasPosition = track.hasPosition && !isEmpty;
       track.state = track.hasPosition ? ContactState::LastKnown : ContactState::Unknown;
     }
