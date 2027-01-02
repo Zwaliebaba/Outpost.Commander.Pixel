@@ -1,6 +1,7 @@
 #include "pch.h"
 
 #include "CommanderArchive.h"
+#include "OwnAddress.h"
 #include "QuicLink.h"
 #include "RegionHost.h"
 #include "SafeFile.h"
@@ -158,6 +159,10 @@ namespace
       while (std::unique_ptr<QuicLink> link = _listener.Accept())
       {
         _host.Add(std::move(link));
+        if (_seconds == 0)
+        {
+          Say("A game has reached this server."); // So whoever looks for a mistake knows that it is not in between.
+        }
       }
       _host.Step();
       const float workSeconds = std::chrono::duration<float>(std::chrono::steady_clock::now() - start).count();
@@ -218,6 +223,17 @@ namespace
     const std::u8string place = folder.u8string();
     Say(std::format("It knows {} commanders, from {}.", archive.Count(), std::string(place.begin(), place.end())));
     Say("Its mark is " + HexOf(listener.Mark()) + ".");
+    std::string addresses;
+    for (const std::string& address : OwnAddresses())
+    {
+      addresses += addresses.empty() ? address : ", " + address;
+    }
+    Say(std::format("This computer has the address {}.", addresses.empty() ? "of no network" : addresses));
+    if (!IsOwnAddress(std::string(SERVER_ADDRESS)))
+    {
+      Say(std::format("Games look for the server at {}, and that is not this computer. Start them with {} and the right address.",
+                      SERVER_ADDRESS, SERVER_OPTION));
+    }
     if (_options.isForGame)
     {
       std::thread(&StopWithTheGame).detach(); // It waits in Windows, and the end of the program ends it.

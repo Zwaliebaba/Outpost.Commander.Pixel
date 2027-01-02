@@ -138,6 +138,43 @@ namespace Game
     return isTouching;
   }
 
+  void KeepOff(ShipState& _ship, const XMFLOAT2& _before, float _radiusUnits, std::span<const Body> _bodies,
+               std::span<const Rock> _rocks) noexcept
+  {
+    constexpr float APART_UNITS = 0.5F; // In one tick, for two that are inside each other.
+    constexpr float SAME_PLACE_UNITS = 0.01F;
+    for (const Body& body : _bodies)
+    {
+      const XMVECTOR there = XMLoadFloat2(&body.position);
+      const XMVECTOR offset = XMVectorSubtract(XMLoadFloat2(&_ship.position), there);
+      const float distance = XMVectorGetX(XMVector2Length(offset));
+      const float touch = _radiusUnits + body.radiusUnits;
+      if (distance >= touch || (body.isPushedAside && _ship.isThrusting))
+      {
+        continue;
+      }
+      const float distanceBefore = XMVectorGetX(XMVector2Length(XMVectorSubtract(XMLoadFloat2(&_before), there)));
+      const float wanted = std::min(touch, std::max(distance, distanceBefore) + APART_UNITS);
+      const XMVECTOR away =
+        distance > SAME_PLACE_UNITS ? XMVectorScale(offset, 1.0F / distance) : XMVectorNegate(DirectionOf(_ship.headingRadians));
+      const XMVECTOR place = XMVectorMultiplyAdd(away, XMVectorReplicate(wanted), there);
+      if (DepthInRocks(place, _radiusUnits, _rocks) <= SQUEEZE_UNITS)
+      {
+        XMStoreFloat2(&_ship.position, place);
+      }
+      else if (distanceBefore > distance)
+      {
+        _ship.position = _before; // There is a rock beside it, so it does not get past.
+      }
+      const XMVECTOR velocity = XMLoadFloat2(&_ship.velocity);
+      const float inward = XMVectorGetX(XMVector2Dot(velocity, away));
+      if (inward < 0.0F && distanceBefore > distance)
+      {
+        XMStoreFloat2(&_ship.velocity, XMVectorSubtract(velocity, XMVectorScale(away, inward)));
+      }
+    }
+  }
+
   float XM_CALLCONV TurnTowards(float _headingRadians, FXMVECTOR _direction) noexcept
   {
     XMFLOAT2 direction;

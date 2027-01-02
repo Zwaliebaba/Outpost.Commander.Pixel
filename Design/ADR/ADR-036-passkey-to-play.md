@@ -10,7 +10,7 @@ Players chose a server by typing an address, and an account was something extra 
 
 **The address is in the code,** as `SERVER_ADDRESS` in `GameCommon/ServerProgram.h`. `--server <address>` goes before it, for the check of the workflow and for a second test server. There is no screen to choose one.
 
-**The game starts a server only on the computer that has the address** ([ADR-031](ADR-031-own-server.md)). It finds out by asking Windows for a socket at that address (`NeuronCore/OwnAddress`). Everywhere else it only connects.
+**The game starts a server only on the computer that has the address** ([ADR-031](ADR-031-own-server.md)). It finds out by asking Windows for a socket at that address (`NeuronCore/OwnAddress`). Everywhere else it only connects. On the computer with the server it goes through 127.0.0.1, so that no firewall, VPN or network card can be in between.
 
 **There is no game without the server.** A screen says why there is none, and the game tries again every three seconds. It stops trying when the commander plays on another computer, or when another server than before answers.
 

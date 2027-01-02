@@ -1,6 +1,7 @@
 #include "pch.h"
 
 #include "EveningPlayer.h"
+#include "Solids.h"
 
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
 using namespace Game;
@@ -93,7 +94,7 @@ namespace GameLogicTests
 
     private:
       Battle m_battle;
-      std::vector<Rock> m_rocks = BuildRockField();
+      std::vector<Rock> m_rocks = BuildSolids(BuildRockField());
     };
 
     constexpr BattleCommand HOLD_F{.input = {}, .aimPosition = {}, .work = true};

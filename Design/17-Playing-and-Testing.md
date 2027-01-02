@@ -103,6 +103,8 @@ Up to four copies of the game fly around the same rocks and fight the same Raide
 
 When the last commander leaves, the region begins anew. A server remembers you ([ADR-032](ADR/ADR-032-server-memory.md)). When it does not answer, is full, has another version of the game, or is not the server that was at that address before, a screen says so, and there is no game until that is solved. If the server has really moved to another computer, take the old one out of `servers.json`.
 
+**When the server does not answer,** the screen shows the addresses of the computer with the game. The window of the server shows its own addresses, warns when 10.0.0.127 is not one of them, and says *A game has reached this server* whenever one gets there. When it never says so, something is in between: the address is another one, or Windows does not let UDP port 27437 through its firewall. The log of the fight has the code of MsQuic after `SERVER`.
+
 **What is where:** your commander is on the server. A second copy of the game on the same computer asks for a passkey, and needs an account of its own to fly beside the first. When a Raider is after you and the connection ends, your ship stays for ten seconds and can be lost. Come back in time, and you go on with it.
 
 **Your commander on another computer:** choose *Sign in with a passkey* there, with a passkey **in your phone**, or use the recovery code. A passkey of Windows Hello works only on the computer where it was made. A computer stays signed in. How it works is in [ADR-035](ADR/ADR-035-passkeys.md).

@@ -42,6 +42,9 @@
     <ClCompile Include="BattleTests.cpp">
       <Filter>Battle</Filter>
     </ClCompile>
+    <ClCompile Include="BumpTests.cpp">
+      <Filter>Battle</Filter>
+    </ClCompile>
     <ClCompile Include="CallTests.cpp">
       <Filter>Battle</Filter>
     </ClCompile>

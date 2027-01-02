@@ -52,6 +52,13 @@ The skill is in keeping the target in front, in choosing the ability that answer
 
 Rocks stop ships and shots and block the view. The whole field has 72 of them. When their number was brought down, every one that is big enough to hide behind stayed around the places where the Raiders keep to. Ships of other commanders do not stop your shots.
 
+**You cannot fly through anything large.** The station, the wrecks, Raiders and the ships of others stop you, as rocks do. It costs no hull, and the one exception is a Ram that charges. Only rocks block a shot or a view: a fight beside the station goes on as if it were not there, except that a Ram that charges into it damages itself.
+
+- **You stop at another commander, and do not push them.** So nobody can shove you into a rock or towards a Raider.
+- **At the dock a ship that lies still makes room** for one that flies in. The crew of a ship that lies still can also go inside while somebody flies against it. Two that leave the hangar at the same moment drift apart.
+- **Raiders in a fight push each other apart.** On their rounds they still pass each other. When they made room there too, more of them woke up together, and in the hardest fights 73 of 100 were won instead of 79.
+- **You still fly through small things:** finds, crates, the escape pod, and the courier while it hangs on a cable.
+
 The game has only one level of height ([01-Vision.md](01-Vision.md)), so the place of a ship on the screen is its real place.
 
 ## Selecting

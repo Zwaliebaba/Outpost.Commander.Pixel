@@ -18,7 +18,8 @@ namespace Game
     DirectX::XMFLOAT2 position{};
     float radiusUnits = 0.0F;
     std::uint32_t shapeIndex = 0;
-    bool isIce = false; // There is one, and the workshop needs it (Design/27-A-Ship-From-Scrap.md).
+    bool isIce = false;  // There is one, and the workshop needs it (Design/27-A-Ship-From-Scrap.md).
+    bool isHull = false; // No rock, but a part of the station or of a wreck (Solids.h). It stops ships, and hides nobody.
   };
 
   /// The rocks of the region. They never move, so client and server each build them, and no snapshot has to carry them.

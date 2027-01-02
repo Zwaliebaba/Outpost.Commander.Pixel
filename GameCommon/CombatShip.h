@@ -1,6 +1,7 @@
 #pragma once
 
 #include "FlightModel.h"
+#include "Obstacles.h"
 #include "Progress.h"
 #include "RockField.h"
 #include "Salvage.h"
@@ -173,9 +174,15 @@ namespace Game
   /// How this ship flies, with what is in its hold and what is fitted to it.
   [[nodiscard]] FlightTuning TuningOf(const CombatShip& _ship) noexcept;
 
-  /// Plays one tick of flying: the engines, the burst, the rocks, and the repairs of the crew. The rocks have to be those of the sector that
-  /// the ship is in. At its edge the ship goes on in the next one.
-  void StepShipFlight(CombatShip& _ship, const BattleCommand& _command, std::span<const Rock> _rocks) noexcept;
+  /// Plays one tick of flying: the engines, the burst, what is in the way, and the repairs of the crew. What stands still (Solids.h) has to be
+  /// that of the sector that the ship is in, and the place of every body is told in that sector too. At its edge the ship goes on in the next
+  /// one.
+  void StepShipFlight(CombatShip& _ship, const BattleCommand& _command, std::span<const Rock> _solids,
+                      std::span<const Body> _bodies = {}) noexcept;
+
+  /// The ship of another commander, for whoever meets it. At the dock one that lies still is pushed aside, or a single parked ship could keep
+  /// everybody out.
+  [[nodiscard]] Body BodyOf(const DirectX::XMFLOAT2& _position, bool _isThrusting, bool _isInRegion) noexcept;
 
   /// The crew leaves a ship that is lost. The pod shoots out where the ship was, and keeps what the crew has learned.
   void EjectPod(CombatShip& _ship) noexcept;

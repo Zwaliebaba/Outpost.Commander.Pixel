@@ -16,7 +16,8 @@ namespace Game
   public:
     explicit ConnectionView(const GameTextures& _textures);
 
-    [[nodiscard]] std::span<const Neuron::Sprite> Build(TextId _trouble, std::string_view _address);
+    /// The addresses of this computer help to find out why nobody answers.
+    [[nodiscard]] std::span<const Neuron::Sprite> Build(TextId _trouble, std::string_view _address, std::string_view _ownAddresses);
   };
 
 } // namespace Game

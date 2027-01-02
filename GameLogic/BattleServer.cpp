@@ -2,6 +2,8 @@
 
 #include "BattleServer.h"
 
+#include "Solids.h"
+
 using namespace Neuron;
 
 namespace Game
@@ -39,7 +41,7 @@ namespace Game
     : m_scenario(_scenario),
       m_sector(_sector),
       m_battle(_scenario, std::nullopt, Battle::ROUND_LEVELS, _sector),
-      m_rocks(MarkOf(BuildRockField())),
+      m_rocks(MarkOf(BuildSolids(BuildRockField()))),
       m_archive(_archive),
       m_desk(_archive, _mark)
   {

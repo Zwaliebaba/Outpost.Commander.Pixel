@@ -6,6 +6,7 @@
 #include "LocalLink.h"
 #include "ProgressText.h"
 #include "SkillTexts.h"
+#include "Solids.h"
 
 #include <format>
 #include <optional>
@@ -167,7 +168,7 @@ namespace GameAppTests
       Assert::IsTrue(client.Learned() == Experienced() && client.Owned() == Everything().belongings &&
                      client.Picture(0.0F).ship.progress == Experienced());
 
-      server->SendSurely(WriteAnswer({.answer = Answer::Welcome, .rocks = MarkOf(BuildRockField())}));
+      server->SendSurely(WriteAnswer({.answer = Answer::Welcome, .rocks = MarkOf(BuildSolids(BuildRockField()))}));
       SnapshotPacket packet{.tick = 1, .lastCommand = 0, .recordNumber = 1, .snapshot = {}};
       packet.snapshot.ship.progress = Experienced();
       packet.snapshot.ship.progress.experience += 100.0F;
@@ -192,7 +193,7 @@ namespace GameAppTests
     {
       auto [here, server] = Neuron::LocalLink::CreatePair();
       BattleClient client;
-      server->SendSurely(WriteAnswer({.answer = Answer::Welcome, .rocks = MarkOf(BuildRockField())}));
+      server->SendSurely(WriteAnswer({.answer = Answer::Welcome, .rocks = MarkOf(BuildSolids(BuildRockField()))}));
       const auto send = [&](std::uint32_t _tick, std::uint32_t _number)
       { server->Send(WriteSnapshot({.tick = _tick, .lastCommand = 0, .recordNumber = _number, .snapshot = {}})); };
       const auto tell = [&](std::uint32_t _number)
