@@ -1016,6 +1016,48 @@ namespace GameAppTests
       Assert::IsTrue(view.Build(state, {}).size() > idleCount);
     }
 
+    TEST_METHOD(TheCannonButtonDistinguishesAReadyGunFromABlockedOrCoolingOne)
+    {
+      BattleSnapshot state;
+      state.scenario = Scenario::FightOnly;
+      state.outcome = Outcome::Fighting;
+      state.contacts[0] = {.kind = RaiderKind::Ram, .state = ContactState::Seen, .position = {100.0F, 0.0F}};
+      BattleView view(LoadTextures());
+      const auto cannonIcon = [](std::span<const Sprite> _frame)
+      {
+        const auto icon = std::ranges::find_if(_frame,
+                                               [](const Sprite& _sprite)
+                                               {
+                                                 return _sprite.textureIndex == 0 && _sprite.source.x == ABILITY_FIRST.x &&
+                                                        _sprite.source.y == ABILITY_FIRST.y &&
+                                                        _sprite.source.width == ABILITY_FIRST.width &&
+                                                        _sprite.source.height == ABILITY_FIRST.height;
+                                               });
+        Assert::IsTrue(icon != _frame.end());
+        return *icon;
+      };
+      view.Follow(state, {320, 180}, 0.0F);
+      Assert::IsTrue(SameTint(cannonIcon(view.Build(state, {})).tint, QUIET_TEXT_COLOR));
+
+      Selection selection;
+      selection.Step(state, {.wantsNearest = true});
+      view.SetHelm(true, false, selection);
+      const Sprite ready = cannonIcon(view.Build(state, {}));
+      Assert::IsTrue(SameTint(ready.tint, TEXT_COLOR));
+
+      state.ship.cannonSeconds = CannonSeconds(state.ship) / 2.0F;
+      const std::span<const Sprite> waiting = view.Build(state, {});
+      constexpr Tint SHADE{6, 6, 16, 190};
+      constexpr std::int32_t SLOT = 22;
+      const XMINT2 topLeft{ready.x - (SLOT - ready.width) / 2, ready.y - (SLOT - ready.height) / 2};
+      Assert::IsTrue(std::ranges::any_of(waiting,
+                                         [&](const Sprite& _sprite)
+                                         {
+                                           return _sprite.x == topLeft.x && _sprite.y == topLeft.y + SLOT / 2 && _sprite.width == SLOT &&
+                                                  _sprite.height == SLOT / 2 && SameTint(_sprite.tint, SHADE);
+                                         }));
+    }
+
     TEST_METHOD(TheScreenOfTheCrewCoversThePictureAndEveryTextFits)
     {
       BattleSnapshot state;

@@ -61,7 +61,7 @@ namespace Game
     {
       AbilityState& state = _ship.abilities;
       state.last = _ability;
-      state.sharedSeconds = SHARED_COOLDOWN_SECONDS * (_ship.isOverheated ? OVERHEATED_FACTOR : 1.0F);
+      state.sharedSeconds = SharedCooldownSeconds(_ship);
       _ship.cannonSeconds = std::max(_ship.cannonSeconds, state.sharedSeconds); // The same crew does it, so the cannon waits.
       if (_ability == Ability::Vent)
       {
@@ -150,6 +150,11 @@ namespace Game
   {
     return CANNON_SECONDS * (_ship.fitted.Has(FindKind::Scanner) ? FLANK_CANNON_FACTOR : 1.0F) *
            (_ship.fitted.Has(FindKind::Radiator) ? RADIATOR_CANNON_FACTOR : 1.0F) * (_ship.isOverheated ? OVERHEATED_FACTOR : 1.0F);
+  }
+
+  float SharedCooldownSeconds(const CombatShip& _ship) noexcept
+  {
+    return SHARED_COOLDOWN_SECONDS * (_ship.isOverheated ? OVERHEATED_FACTOR : 1.0F);
   }
 
   float VentedShield(const CombatShip& _ship) noexcept

@@ -47,6 +47,8 @@ namespace Game
   [[nodiscard]] float CannonDamage(const CombatShip& _ship) noexcept;
   /// From one shot to the next.
   [[nodiscard]] float CannonSeconds(const CombatShip& _ship) noexcept;
+  /// Between abilities that share the crew, including when the ship is overheated.
+  [[nodiscard]] float SharedCooldownSeconds(const CombatShip& _ship) noexcept;
 
   /// What Vent would give to the shield now.
   [[nodiscard]] float VentedShield(const CombatShip& _ship) noexcept;

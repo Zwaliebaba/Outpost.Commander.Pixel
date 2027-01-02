@@ -38,6 +38,8 @@ namespace Game
     constexpr std::int32_t HOLD_WIDTH = 142;
 
     constexpr std::int32_t ABILITY_SLOT_PIXELS = 22;
+    constexpr std::int32_t ABILITY_PITCH_PIXELS = ABILITY_SLOT_PIXELS + 6;
+    constexpr std::int32_t JAM_GAP_PIXELS = 8; // It does not share the cooldown of the others, so it stands apart.
     constexpr std::int32_t ACTION_BAR_HEIGHT = 35;
     constexpr std::int32_t ACTION_BAR_TOP = SCREEN_HEIGHT - ACTION_BAR_HEIGHT;
     constexpr std::int32_t FIND_PANEL_HEIGHT = 50;
@@ -45,6 +47,45 @@ namespace Game
     constexpr std::int32_t ABILITY_DETAIL_HEIGHT = 14;
     constexpr std::int32_t LISTENING_PANEL_HEIGHT = 68;
     constexpr std::int32_t DETAIL_WIDTH = 420; // The longest reasonably readable detail leaves the sides clear.
+
+    struct AbilityButton
+    {
+      Ability ability = Ability::None;
+      ScreenArea area;
+    };
+
+    struct AbilityBarLayout
+    {
+      std::array<AbilityButton, ABILITY_COUNT> buttons{};
+      std::size_t count = 0;
+      std::int32_t left = 0;
+      std::int32_t width = 0;
+    };
+
+    /// One arrangement, both for drawing the keys and for looking at one with the pointer.
+    AbilityBarLayout KnownAbilityBar(const BattleSnapshot& _state, std::int32_t _top) noexcept
+    {
+      AbilityBarLayout bar;
+      for (std::size_t i = 1; i <= ABILITY_COUNT; ++i)
+      {
+        const auto ability = static_cast<Ability>(i);
+        if (IsKnown(ability, _state))
+        {
+          bar.buttons[bar.count++].ability = ability;
+        }
+      }
+      bar.width = static_cast<std::int32_t>(bar.count) * ABILITY_PITCH_PIXELS - 6 + JAM_GAP_PIXELS;
+      bar.left = (SCREEN_WIDTH - bar.width) / 2;
+      std::int32_t left = bar.left;
+      for (std::size_t i = 0; i < bar.count; ++i)
+      {
+        AbilityButton& button = bar.buttons[i];
+        left += button.ability == Ability::Jam ? JAM_GAP_PIXELS : 0;
+        button.area = {{left, _top}, {ABILITY_SLOT_PIXELS, ABILITY_SLOT_PIXELS + 10}};
+        left += ABILITY_PITCH_PIXELS;
+      }
+      return bar;
+    }
 
     constexpr float BURST_SECONDS = 0.5F;      // How long an explosion is seen.
     constexpr float JUMP_FLASH_SECONDS = 0.5F; // When the escape pod has jumped.
@@ -2085,10 +2126,6 @@ namespace Game
 
   void BattleView::AddSilence(const BattleSnapshot& _state)
   {
-    if (ShowsListening(_state) || (IsFindInReach(_state) && !m_isAttacking))
-    {
-      return; // That is not the moment to ask for a fight.
-    }
     if (_state.outcome != Outcome::Fighting)
     {
       return;
@@ -2248,16 +2285,12 @@ namespace Game
   void BattleView::AddAbility(const BattleSnapshot& _state, Ability _ability, const XMINT2& _topLeft)
   {
     constexpr std::int32_t ICON_INSET = (ABILITY_SLOT_PIXELS - ABILITY_FIRST.width) / 2;
-    const float fullSeconds = _ability == Ability::Jam ? JAM_COOLDOWN_SECONDS : SHARED_COOLDOWN_SECONDS;
-    const float waitSeconds = WaitSeconds(_state.ship, _ability);
-    const bool isVentWaiting = _ability == Ability::Vent && _state.ship.abilities.ventSeconds > _state.ship.abilities.sharedSeconds;
-    const float waitFraction = std::min(1.0F, waitSeconds / (isVentWaiting ? VENT_COOLDOWN_SECONDS : fullSeconds));
-    const std::uint8_t targetIndex = m_selection.ContactIndex();
-    const bool isAttack = _ability == Ability::Cannon;
-    const bool isReachable = CanUse(_ability, _state, targetIndex);
-    const bool isMoment = (isAttack && m_isAttacking) || (isReachable && IsMomentFor(_ability, _state, targetIndex));
+    const AbilityReadiness readiness = ReadinessOf(_ability, _state, m_selection.ContactIndex(), m_rocks);
+    const bool isReachable = readiness.targetBlock == Silence::None;
+    const bool isReady = isReachable && readiness.delay == AbilityDelay::None;
+    const bool isMoment = (_ability == Ability::Cannon && m_isAttacking) || readiness.isMoment;
 
-    Tint edge = isReachable ? QUIET_TEXT_COLOR : EMPTY_BAR_COLOR;
+    Tint edge = isReady ? TEXT_COLOR : (isReachable ? QUIET_TEXT_COLOR : EMPTY_BAR_COLOR);
     edge = isMoment ? QUEST_COLOR : edge;
     AddBar({_topLeft.x - 1, _topLeft.y - 1}, ABILITY_SLOT_PIXELS + 2, ABILITY_SLOT_PIXELS + 2, edge);
     AddBar(_topLeft, ABILITY_SLOT_PIXELS, ABILITY_SLOT_PIXELS, TEXT_SHADOW_COLOR);
@@ -2266,40 +2299,81 @@ namespace Game
     Add(icon, {_topLeft.x + ICON_INSET, _topLeft.y + ICON_INSET}, isReachable ? TEXT_COLOR : QUIET_TEXT_COLOR);
     // The shade goes down until the ability is ready.
     constexpr Tint SHADE{6, 6, 16, 190};
-    const std::int32_t shadeHeight = WholePixel(waitFraction * static_cast<float>(ABILITY_SLOT_PIXELS));
+    const std::int32_t shadeHeight = WholePixel(readiness.waitFraction * static_cast<float>(ABILITY_SLOT_PIXELS));
     if (shadeHeight > 0)
     {
       AddBar({_topLeft.x, _topLeft.y + ABILITY_SLOT_PIXELS - shadeHeight}, ABILITY_SLOT_PIXELS, shadeHeight, SHADE);
     }
+    // The timer is read without a color, and a cross says the selected target is in the way of using this button.
+    constexpr std::int32_t BOTTOM_INSET = 7;
+    const std::int32_t right = _topLeft.x + ABILITY_SLOT_PIXELS - 1;
+    const std::int32_t bottom = _topLeft.y + ABILITY_SLOT_PIXELS - BOTTOM_INSET;
+    if (readiness.delay != AbilityDelay::None)
+    {
+      const std::string seconds = AbilitySecondsText(readiness.waitSeconds);
+      const std::int32_t width = TextWidth(Small(), seconds);
+      AddBar({right - width - 1, bottom - 1}, width + 2, BOTTOM_INSET + 1, TEXT_SHADOW_COLOR);
+      AddTextRight(Small(), seconds, {right, bottom}, TEXT_COLOR);
+    }
+    if (!isReachable)
+    {
+      AddTextRight(Small(), "x", {right, _topLeft.y + 2}, QUIET_TEXT_COLOR);
+    }
+    if (readiness.isHeatSlowed)
+    {
+      AddTextRight(Small(), "!", {right - (isReachable ? 0 : TextWidth(Small(), "x ")), _topLeft.y + 2}, HOT_COLOR);
+    }
+    if (readiness.isQueued)
+    {
+      AddText(Small(), ">", {_topLeft.x + 1, bottom}, QUEST_COLOR);
+    }
     const AbilityText& text = TextOf(_ability);
-    const std::string_view name = isAttack && m_isAttacking ? TextOf(TextId::FightAttackOn) : text.name;
+    const std::string_view name = AbilityName(_ability, m_isAttacking);
     AddText(Small(), text.key, {_topLeft.x + 2, _topLeft.y + 2}, QUEST_COLOR);
     const std::int32_t middle = _topLeft.x + ABILITY_SLOT_PIXELS / 2;
     AddText(Small(), name, {middle - TextWidth(Small(), name) / 2, _topLeft.y + ABILITY_SLOT_PIXELS + 3},
-            isMoment ? QUEST_COLOR : QUIET_TEXT_COLOR);
+            isMoment ? QUEST_COLOR : (isReady ? TEXT_COLOR : QUIET_TEXT_COLOR));
   }
 
   void BattleView::AddKnownAbilities(const BattleSnapshot& _state)
   {
-    constexpr std::int32_t PITCH = ABILITY_SLOT_PIXELS + 6;
-    constexpr std::int32_t JAM_GAP = 8; // It does not share the cooldown of the others, so it stands apart.
-    std::vector<Ability> known;
-    for (std::size_t i = 1; i <= ABILITY_COUNT; ++i)
+    const AbilityBarLayout bar = KnownAbilityBar(_state, m_actionBarTop);
+    AddBar({bar.left - PANEL_MARGIN, m_actionBarTop - 5}, bar.width + 2 * PANEL_MARGIN, ACTION_BAR_HEIGHT + 5, PANEL_COLOR);
+    for (std::size_t i = 0; i < bar.count; ++i)
     {
-      if (IsKnown(static_cast<Ability>(i), _state))
+      AddAbility(_state, bar.buttons[i].ability, bar.buttons[i].area.topLeft);
+    }
+  }
+
+  std::optional<Ability> BattleView::HoveredAbility(const BattleSnapshot& _state, const XMINT2& _mousePixel) const noexcept
+  {
+    if (IsLedByTheHand(_state) || _state.ship.isPod || _state.isDocked || _state.outcome == Outcome::Lost ||
+        (_state.outcome == Outcome::Won && !IsPlaying(_state)) || m_showsKeys || m_showsSkills || m_isSteering)
+    {
+      return std::nullopt;
+    }
+    const AbilityBarLayout bar = KnownAbilityBar(_state, m_actionBarTop);
+    for (std::size_t i = 0; i < bar.count; ++i)
+    {
+      if (bar.buttons[i].area.Contains(_mousePixel))
       {
-        known.push_back(static_cast<Ability>(i));
+        return bar.buttons[i].ability;
       }
     }
-    const std::int32_t width = static_cast<std::int32_t>(known.size()) * PITCH - 6 + JAM_GAP;
-    std::int32_t left = (SCREEN_WIDTH - width) / 2;
-    AddBar({left - PANEL_MARGIN, m_actionBarTop - 5}, width + 2 * PANEL_MARGIN, ACTION_BAR_HEIGHT + 5, PANEL_COLOR);
-    for (const Ability ability : known)
-    {
-      left += ability == Ability::Jam ? JAM_GAP : 0;
-      AddAbility(_state, ability, {left, m_actionBarTop});
-      left += PITCH;
-    }
+    return std::nullopt;
+  }
+
+  void BattleView::AddAbilityDetail(const BattleSnapshot& _state, Ability _ability, std::int32_t _bottom)
+  {
+    constexpr std::int32_t HEIGHT = 14;
+    const AbilityReadiness readiness = ReadinessOf(_ability, _state, m_selection.ContactIndex(), m_rocks);
+    const std::string detail = DescribeAbility(_ability, _state, readiness, m_isAttacking);
+    const Alphabet& letters = TextWidth(Large(), detail) <= SCREEN_WIDTH - 2 * PANEL_MARGIN ? Large() : Small();
+    const std::int32_t width = TextWidth(letters, detail) + 2 * PANEL_MARGIN;
+    const std::int32_t top = _bottom - HEIGHT;
+    AddBar({(SCREEN_WIDTH - width) / 2, top}, width, HEIGHT, PANEL_COLOR);
+    const Tint tint = readiness.targetBlock != Silence::None ? WARM_COLOR : (readiness.isHeatSlowed ? HOT_COLOR : TEXT_COLOR);
+    AddTextCentered(letters, detail, top + 3, tint);
   }
 
   void BattleView::AddActionBar(const BattleSnapshot& _state)
@@ -2308,8 +2382,7 @@ namespace Game
     {
       return;
     }
-    constexpr std::int32_t PITCH = ABILITY_SLOT_PIXELS + 6;
-    constexpr std::int32_t WIDTH = static_cast<std::int32_t>(ABILITY_COUNT) * PITCH + 2; // With all of them.
+    constexpr std::int32_t WIDTH = static_cast<std::int32_t>(ABILITY_COUNT) * ABILITY_PITCH_PIXELS + 2; // With all of them.
     constexpr std::int32_t LEFT = (SCREEN_WIDTH - WIDTH) / 2;
     AddKnownAbilities(_state);
     if (_state.story.IsCalling())

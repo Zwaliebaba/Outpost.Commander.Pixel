@@ -183,10 +183,30 @@ namespace Game
     HoldDrop,
 
     FightAttackOn,
+    FightAttackOff,
     FightCall,
     FightCallAgain,
     FightStopped,
     FightShieldGone,
+
+    AbilityTargetSelect,
+    AbilityOutOfSight,
+    AbilityBehindRock,
+    AbilityOutOfRange,
+    AbilityOutOfArc,
+    AbilityReloading,
+    AbilitySharedCooldown,
+    AbilityPersonalCooldown,
+    AbilityHeatSlowed,
+    AbilityQueued,
+    AbilityReadyCannon,
+    AbilityReadyLance,
+    AbilityReadyBurner,
+    AbilityReadyVent,
+    AbilityReadyJam,
+    AbilityReadyJamNow,
+    AbilityDescription,
+    AbilityDetailJoin,
 
     SeenUnsure,
     SeenSure,
@@ -254,6 +274,9 @@ namespace Game
     TargetTooFar,
     TargetTurn,
     TargetFires,
+    TargetReloading,
+    TargetSharedCooldown,
+    TargetHeatSlowed,
     TargetWouldCall,
     TargetIsAlone,
     TargetWatchesYou,
@@ -391,7 +414,7 @@ namespace Game
     NoteAdded,
     NoteAddedNoPrediction
   };
-  inline constexpr std::size_t TEXT_COUNT = 335;
+  inline constexpr std::size_t TEXT_COUNT = 357;
 
   /// What is said one after the other. The file says who speaks, and how many lines there are.
   enum class SceneId : std::uint8_t

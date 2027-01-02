@@ -87,6 +87,10 @@ namespace Game
     void AddEvening(const BattleSnapshot& _state);
     /// The keys that the commander has met, on the action bar.
     void AddKnownAbilities(const BattleSnapshot& _state);
+    /// What is under the pointer in the regular action bar. The first evening already has its own one-action box.
+    [[nodiscard]] std::optional<Ability> HoveredAbility(const BattleSnapshot& _state, const DirectX::XMINT2& _mousePixel) const noexcept;
+    /// One line about the hovered ability, above the action bar.
+    void AddAbilityDetail(const BattleSnapshot& _state, Ability _ability, std::int32_t _bottom);
     /// A Raider that blows up: a ring of fire that grows, and pieces that fly on for a while.
     void AddWreckage();
     enum class LocalPrompt : std::uint8_t
