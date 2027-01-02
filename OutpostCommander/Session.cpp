@@ -4,6 +4,7 @@
 
 #include "BattleWire.h"
 #include "LocalLink.h"
+#include "OwnAddress.h"
 
 #include <format>
 #include <utility>
@@ -11,20 +12,15 @@
 using namespace Neuron;
 using namespace Game;
 
-namespace
-{
-
-  constexpr const char* THIS_COMPUTER = "127.0.0.1";
-
-} // namespace
-
-Session::Session(std::filesystem::path _serverProgram, const CommanderRecord& _record, const Story& _story)
+Session::Session(std::filesystem::path _serverProgram, std::string _address, const CommanderRecord& _record, const Story& _story)
   : m_record(_record),
     m_story(_story),
+    m_address(std::move(_address)),
+    m_isHere(IsOwnAddress(m_address)),
     m_clock(TICKS_PER_SECOND),
     m_serverProgram(std::move(_serverProgram))
 {
-  PlayAtHome();
+  Connect();
 }
 
 void Session::Begin(Place _place)
@@ -32,7 +28,11 @@ void Session::Begin(Place _place)
   m_record = m_client != nullptr ? Record() : m_record; // It goes along to every other game.
   m_story = m_client != nullptr ? Known() : m_story;
   m_place = _place;
-  m_problem.clear();
+  m_refusal.reset();
+  m_triesAgain = true;
+  m_pauseSeconds = 0.0F;
+  m_startSeconds = 0.0F;
+  m_isPlaying = false;
   m_client = std::make_unique<BattleClient>(m_record.progress, m_record.belongings, m_story);
   m_client->SetPrediction(m_isPredicting);
   m_quic = nullptr;
@@ -46,12 +46,9 @@ void Session::Use(std::unique_ptr<Link> _link)
   ApplyTrouble();
 }
 
-void Session::Connect(const std::string& _address, const std::optional<Digest>& _mark)
+void Session::Connect()
 {
-  auto link = QuicLink::Connect(_address, SERVER_PORT, _mark);
-  m_quic = link.get();
-  m_isIntroduced = false;
-  Use(std::move(link));
+  Begin(Place::Server);
 }
 
 bool Session::IsIntroduced()
@@ -65,112 +62,137 @@ bool Session::IsIntroduced()
   {
     return false;
   }
-  m_client->Introduce(m_keys.KeyFor(*mark, m_place == Place::Guest ? m_guestAddress : std::string{}), m_startsOver);
+  m_client->Introduce(m_keys.KeyFor(*mark, m_isHere ? std::string{} : m_address), m_startsOver);
   m_isIntroduced = true;
   return true;
 }
 
-void Session::PlayInside(Scenario _scenario)
+void Session::PlayFightOnly()
 {
   Begin(Place::Inside);
   auto [clientEnd, serverEnd] = LocalLink::CreatePair();
-  m_server = std::make_unique<BattleServer>(_scenario);
+  m_server = std::make_unique<BattleServer>(Scenario::FightOnly);
   m_server->Add(std::move(serverEnd));
   Use(std::move(clientEnd));
 }
 
-void Session::PlayFightOnly()
+void Session::GiveUp(TextId _trouble, std::string _news, bool _triesAgain)
 {
-  PlayInside(Scenario::FightOnly);
-}
-
-void Session::PlayAtHome()
-{
-  m_homeTries = 0;
-  StartAtHome();
-}
-
-void Session::StartAtHome()
-{
-  Begin(Place::Home);
-  m_isAtHome = false;
-  m_homeSeconds = 0.0F;
-  if (m_process == nullptr || m_process->Look() != ServerProcess::State::Ready)
+  constexpr float PAUSE_SECONDS = 3.0F;
+  Begin(Place::Server);
+  m_refusal = _trouble;
+  m_triesAgain = _triesAgain;
+  m_pauseSeconds = PAUSE_SECONDS;
+  if (m_process != nullptr && m_process->Look() != ServerProcess::State::Ready)
   {
-    m_process.reset(); // The old one has to be gone first.
-    m_process = std::make_unique<ServerProcess>(m_serverProgram);
+    m_process.reset(); // The next try starts a new one.
+  }
+  if (_news != m_lastNews)
+  {
+    m_lastNews = _news;
+    m_news.push_back(std::move(_news));
   }
 }
 
-void Session::GiveUpHome(const std::string& _reason)
-{
-  PlayInside(Scenario::Salvage);
-  m_problem = TextOf(TextId::NoteInside);
-  m_news.push_back("The game goes on without its own server. " + _reason);
-}
-
-void Session::TendHome(float _frameSeconds)
+bool Session::IsServerReady(float _frameSeconds)
 {
   constexpr float LONGEST_START_SECONDS = 15.0F; // A virus scanner can look at a new program first.
-  constexpr std::uint32_t MOST_TRIES = 3;
+  if (!m_isHere)
+  {
+    return true; // Nobody can tell from here.
+  }
+  if (m_process == nullptr)
+  {
+    m_process = std::make_unique<ServerProcess>(m_serverProgram);
+  }
+  m_startSeconds += _frameSeconds;
   const ServerProcess::State state = m_process->Look();
-  if (m_link == nullptr)
+  if (state == ServerProcess::State::Failed || (state == ServerProcess::State::Starting && m_startSeconds > LONGEST_START_SECONDS))
   {
-    m_homeSeconds += _frameSeconds;
-    if (state == ServerProcess::State::Failed || m_homeSeconds > LONGEST_START_SECONDS)
-    {
-      GiveUpHome(m_process->LastWords());
-    }
-    else if (state != ServerProcess::State::Starting)
-    {
-      try
-      {
-        Connect(THIS_COMPUTER, std::nullopt); // Nobody is in between.
-        m_news.emplace_back(state == ServerProcess::State::Ready ? "The game has started its own server"
-                                                                 : "This computer has a server already, and the game joins that one");
-      }
-      catch (const std::exception& error)
-      {
-        GiveUpHome(error.what());
-      }
-    }
+    GiveUp(TextId::LinkNotStarted, "The server on this computer does not start. " + m_process->LastWords(), true);
+    return false;
+  }
+  return state != ServerProcess::State::Starting;
+}
+
+void Session::GoToServer(float _frameSeconds)
+{
+  m_pauseSeconds -= _frameSeconds;
+  if (!m_triesAgain || m_pauseSeconds > 0.0F || !IsServerReady(_frameSeconds))
+  {
     return;
   }
-  const Answer answer = m_client->ServerAnswer();
-  if (answer == Answer::Elsewhere)
+  try
   {
+    // On this computer nobody is in between.
+    auto link = QuicLink::Connect(m_address, SERVER_PORT, m_isHere ? std::nullopt : m_keys.Ring().MarkAt(m_address));
+    m_quic = link.get();
+    m_isIntroduced = false;
+    Use(std::move(link));
+  }
+  catch (const std::exception& error)
+  {
+    GiveUp(TextId::LinkNoAnswer, error.what(), true);
+  }
+}
+
+void Session::WatchServer()
+{
+  // A server that said no closes the connection soon after, and why is what the player has to know.
+  switch (m_client->ServerAnswer())
+  {
+  case Answer::Full:
+    GiveUp(TextId::LinkFull, "The server is full", true);
+    return;
+  case Answer::OtherVersion:
+    GiveUp(TextId::LinkOtherVersion, "The server has another version of the game", true);
+    return;
+  case Answer::Elsewhere:
     // Coming back by itself would throw out the other computer, which would do the same.
-    PlayInside(Scenario::Salvage);
-    m_problem = TextOf(TextId::NoteElsewhere);
-    m_news.emplace_back("The commander plays on another computer now");
+    GiveUp(TextId::LinkElsewhere, "The commander plays on another computer now", false);
     return;
+  case Answer::NeedsPasskey:
+    if (constexpr std::string_view NEWS = "The server wants a passkey first"; m_lastNews != NEWS)
+    {
+      m_lastNews = NEWS;
+      m_news.push_back(m_lastNews);
+    }
+    break;
+  default:
+    break;
   }
-  if (answer == Answer::Full || answer == Answer::OtherVersion)
+  if (m_quic->IsOtherServer())
   {
-    GiveUpHome(std::string(TextOf(answer == Answer::Full ? TextId::NoteFull : TextId::NoteOtherVersion)));
+    GiveUp(TextId::LinkWrongServer, "Another server than before answers at " + m_address, false);
   }
   else if (!m_link->IsOpen())
   {
-    ++m_homeTries;
-    m_news.emplace_back("The own server is gone");
-    if (m_homeTries < MOST_TRIES)
-    {
-      StartAtHome();
-    }
-    else
-    {
-      GiveUpHome(std::string(TextOf(TextId::NoteNoConnection)));
-    }
+    GiveUp(TextId::LinkNoAnswer, "The server at " + m_address + " does not answer", true);
   }
-  else if (m_client->HasPicture())
+  else if (m_client->HasPicture() && !std::exchange(m_isPlaying, true))
   {
-    if (!std::exchange(m_isAtHome, true))
-    {
-      m_news.emplace_back("The game plays on the own server");
-    }
-    m_homeTries = 0;
     m_startsOver = false;
+    m_lastNews = "The game plays on the server at " + m_address;
+    m_news.push_back(m_lastNews);
+    if (m_process != nullptr && m_process->Look() == ServerProcess::State::Ready)
+    {
+      m_news.emplace_back("It is the one that this game has started");
+    }
   }
+}
+
+bool Session::NeedsPasskey() const noexcept
+{
+  return m_link != nullptr && m_client->ServerAnswer() == Answer::NeedsPasskey;
+}
+
+std::optional<TextId> Session::Trouble() const noexcept
+{
+  if (IsReady() || NeedsPasskey())
+  {
+    return std::nullopt;
+  }
+  return m_refusal.value_or(TextId::LinkConnecting);
 }
 
 void Session::StartOver()
@@ -179,48 +201,17 @@ void Session::StartOver()
   m_story = {};
   m_client.reset(); // Or what it knows would go along.
   m_startsOver = true;
-  PlayAtHome();
-}
-
-void Session::Join(const std::string& _address)
-{
-  if (_address == THIS_COMPUTER)
-  {
-    PlayAtHome();
-    return;
-  }
-  try
-  {
-    Begin(Place::Guest);
-    m_guestAddress = _address;
-    Connect(_address, m_keys.Ring().MarkAt(_address));
-  }
-  catch (const std::exception& error)
-  {
-    m_problem = error.what();
-  }
+  Connect();
 }
 
 bool Session::Ask(const AccountRequest& _request)
 {
-  if (m_link == nullptr || !m_link->IsOpen() || !IsReady())
+  if (m_link == nullptr || !m_link->IsOpen() || (!IsReady() && !NeedsPasskey()))
   {
     return false;
   }
   m_link->SendSurely(WriteAccountRequest(_request));
   return true;
-}
-
-void Session::ConnectAgain()
-{
-  if (m_place == Place::Home)
-  {
-    StartAtHome();
-  }
-  else if (m_place == Place::Guest)
-  {
-    Join(std::string(m_guestAddress));
-  }
 }
 
 void Session::ChangeDelay(int _steps) noexcept
@@ -256,9 +247,13 @@ void Session::SwitchPrediction() noexcept
 
 void Session::Advance(float _frameSeconds, BattleCommand& _command, const BattleCommand& _held)
 {
-  if (m_place == Place::Home)
+  if (m_place == Place::Server && m_link == nullptr)
   {
-    TendHome(_frameSeconds);
+    GoToServer(_frameSeconds);
+  }
+  else if (m_place == Place::Server)
+  {
+    WatchServer();
   }
   for (std::uint32_t ticks = m_clock.Advance(_frameSeconds); ticks > 0 && m_link != nullptr; --ticks)
   {
@@ -281,44 +276,11 @@ BattleSnapshot Session::Picture(float _frameSeconds)
   return m_client->Picture(_frameSeconds);
 }
 
-TextId Session::GuestNote() const
-{
-  // A server that said no closes the connection soon after, and why is what the player has to know.
-  switch (m_client->ServerAnswer())
-  {
-  case Answer::Full:
-    return TextId::NoteFull;
-  case Answer::OtherVersion:
-    return TextId::NoteOtherVersion;
-  case Answer::Elsewhere:
-    return TextId::NoteElsewhereGuest;
-  default:
-    break;
-  }
-  if (m_quic != nullptr && m_quic->IsOtherServer())
-  {
-    return TextId::NoteWrongServer;
-  }
-  if (m_link == nullptr || !m_link->IsOpen())
-  {
-    return TextId::NoteNoConnection;
-  }
-  return m_client->HasPicture() ? TextId::NoteOtherServer : TextId::NoteConnecting;
-}
-
 std::vector<std::string> Session::Notes() const
 {
   std::vector<std::string> notes;
-  if (!m_problem.empty())
-  {
-    notes.push_back(m_problem);
-  }
-  if (m_place == Place::Guest)
-  {
-    notes.emplace_back(TextOf(GuestNote()));
-  }
   const bool isTroubled = m_trouble.roundTripSeconds > 0.0F || m_trouble.lostFraction > 0.0F || !m_isPredicting;
-  if (m_place == Place::Guest || isTroubled)
+  if ((m_place == Place::Server && !m_isHere) || isTroubled)
   {
     notes.push_back(FillText(TextOf(TextId::NoteAnswer), {{"milliseconds", std::format("{:.0f}", m_client->AnswerSeconds() * 1000.0F)}}));
   }

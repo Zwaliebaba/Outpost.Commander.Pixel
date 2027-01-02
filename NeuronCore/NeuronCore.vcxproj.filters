@@ -87,6 +87,9 @@
     <ClInclude Include="Passkey.h">
       <Filter>Files</Filter>
     </ClInclude>
+    <ClInclude Include="OwnAddress.h">
+      <Filter>Files</Filter>
+    </ClInclude>
     <ClCompile Include="BinaryFile.cpp">
       <Filter>Files</Filter>
     </ClCompile>
@@ -111,6 +114,9 @@
       <Filter>Files</Filter>
     </ClCompile>
     <ClCompile Include="Passkey.cpp">
+      <Filter>Files</Filter>
+    </ClCompile>
+    <ClCompile Include="OwnAddress.cpp">
       <Filter>Files</Filter>
     </ClCompile>
   </ItemGroup>

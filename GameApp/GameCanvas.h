@@ -37,7 +37,7 @@ namespace Game
   inline constexpr Neuron::Tint WARM_COLOR{255, 206, 84, 255};
   inline constexpr Neuron::Tint HOT_COLOR{250, 126, 52, 255};
 
-  /// The palette that gives a surface its colors (ADR-036). In the order of Palette.dds: Normal, and then Art/PaletteLooks.json.
+  /// The palette that gives a surface its colors (ADR-037). In the order of Palette.dds: Normal, and then Art/PaletteLooks.json.
   enum class Look : std::uint8_t
   {
     Normal,

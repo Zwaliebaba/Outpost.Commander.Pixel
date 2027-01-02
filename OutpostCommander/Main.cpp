@@ -4,6 +4,7 @@
 #include "AccountView.h"
 #include "BattleSounds.h"
 #include "CommanderFile.h"
+#include "ConnectionView.h"
 #include "FightLog.h"
 #include "GameSounds.h"
 #include "GameTexts.h"
@@ -14,6 +15,7 @@
 #include "MapFile.h"
 #include "MapView.h"
 #include "Selection.h"
+#include "ServerProgram.h"
 #include "Session.h"
 #include "SoundEngine.h"
 #include "StationView.h"
@@ -195,36 +197,10 @@ namespace
     return text;
   }
 
-  /// The keys that write an address, such as 192.168.1.20.
-  void TypeAddress(const Window& _window, std::string& _address)
-  {
-    constexpr std::size_t MAX_CHARACTERS = 15;
-    constexpr std::uint8_t DIGIT_COUNT = 10;
-    if (_window.WasKeyPressed(VK_BACK) && !_address.empty())
-    {
-      _address.pop_back();
-    }
-    if (_address.size() >= MAX_CHARACTERS)
-    {
-      return;
-    }
-    for (std::uint8_t i = 0; i < DIGIT_COUNT; ++i)
-    {
-      if (_window.WasKeyPressed(static_cast<std::uint8_t>('0' + i)) || _window.WasKeyPressed(static_cast<std::uint8_t>(VK_NUMPAD0 + i)))
-      {
-        _address += static_cast<char>('0' + i);
-      }
-    }
-    if (_window.WasKeyPressed(VK_OEM_PERIOD) || _window.WasKeyPressed(VK_DECIMAL))
-    {
-      _address += '.';
-    }
-  }
-
   /// The keys of the account screen. Nothing of it goes into the log, because a recovery code is typed here.
   AccountInput ReadAccountInput(const Window& _window, const XMINT2& _mousePixel, bool _mayOpen)
   {
-    AccountInput input{.toggles = _mayOpen && _window.WasKeyPressed(VK_F2),
+    AccountInput input{.toggles = _mayOpen && _window.WasKeyPressed(VK_RETURN),
                        .leaves = _window.WasKeyPressed(VK_ESCAPE),
                        .confirms = _window.WasKeyPressed(VK_RETURN),
                        .erases = _window.WasKeyPressed(VK_BACK)};
@@ -247,16 +223,16 @@ namespace
     return input;
   }
 
-  /// The function keys: where to play, and how bad the connection is.
+  /// The function keys for tests: only the fight and back, and how bad the connection is.
   void ChangeSession(const Window& _window, Session& _session)
   {
-    if (_window.WasKeyPressed(VK_F1))
-    {
-      _session.PlayAtHome();
-    }
-    if (_window.WasKeyPressed(VK_F10))
+    if (_window.WasKeyPressed(VK_F10) && _session.IsOnServer())
     {
       _session.PlayFightOnly(); // To test the fight without the way to it.
+    }
+    else if (_window.WasKeyPressed(VK_F10))
+    {
+      _session.Connect();
     }
     if (_window.WasKeyPressed(VK_F5))
     {
@@ -381,7 +357,33 @@ namespace
     graphics.WaitUntilIdle();
   }
 
-  void Play(HINSTANCE _instance)
+  /// What the command line of the game can say.
+  struct Options
+  {
+    std::string address{SERVER_ADDRESS};
+#ifdef _DEBUG
+    bool hasTestKeys = true;
+#else
+    bool hasTestKeys = false; // F4 wipes a commander, and nobody who only plays needs the others.
+#endif
+  };
+
+  Options ReadOptions(std::wstring_view _commandLine)
+  {
+    Options options;
+    std::istringstream words(winrt::to_string(_commandLine));
+    for (std::string word; words >> word;)
+    {
+      if (word == SERVER_OPTION)
+      {
+        words >> options.address;
+      }
+      options.hasTestKeys = options.hasTestKeys || word == "--test-keys";
+    }
+    return options;
+  }
+
+  void Play(HINSTANCE _instance, const Options& _options)
   {
     Window window(_instance, L"Outpost:Commander - salvage test");
     GraphicsDevice graphics(AdapterKind::Hardware);
@@ -407,7 +409,7 @@ namespace
     }
     MapFile mapFile;
     ExploredRegion explored = mapFile.Loaded();
-    Session session(ModuleDirectory(_instance) / L"OutpostServer.exe", commanderFile.Loaded(), storyFile.Loaded());
+    Session session(ModuleDirectory(_instance) / L"OutpostServer.exe", _options.address, commanderFile.Loaded(), storyFile.Loaded());
     BattleView view(textures);
     StationView station(textures);
     MapView map(textures);
@@ -416,6 +418,7 @@ namespace
     Selection selection;
     HangarView hangar;
     AccountView account(textures);
+    ConnectionView connection(textures);
     AccountFlow accountFlow; // After the session, which it talks to.
     station.ShowHangar(hangar);
     float logNoteSeconds = 0.0F;      // As long as this lasts, it says where the log is.
@@ -423,8 +426,7 @@ namespace
     float startingOverSeconds = 0.0F; // As long as this lasts, a second F4 begins everything again.
     BattleSnapshot snapshot;          // As it was drawn last, because that is what the commander answers to.
     BattleCommand command;
-    std::string address = "127.0.0.1"; // This computer, for two copies on one desk.
-    bool isTyping = false;
+    float waitingSeconds = 0.0F; // For the server. A short wait is not worth a word.
     bool showsSkills = false;
     bool showsLocker = false;
     bool showsKeys = false;
@@ -448,9 +450,12 @@ namespace
         continue;
       }
 
-      ChangeSession(window, session);
+      if (_options.hasTestKeys)
+      {
+        ChangeSession(window, session);
+      }
       startingOverSeconds = std::max(0.0F, startingOverSeconds - frameSeconds);
-      if (window.WasKeyPressed(VK_F4))
+      if (_options.hasTestKeys && session.IsReady() && window.WasKeyPressed(VK_F4))
       {
         constexpr float DOUBT_SECONDS = 3.0F;
         if (startingOverSeconds > 0.0F)
@@ -471,16 +476,22 @@ namespace
       }
       const XMINT2 mousePixel = ScenePixelBelowMouse(window);
       const bool wasInAccount = account.IsOpen();
-      accountFlow.Start(account.Step(ReadAccountInput(window, mousePixel, !isTyping && session.IsReady())), account, session);
-      const bool isInAccount = wasInAccount || account.IsOpen();                          // The key that closes it does nothing else.
-      MapInput mapInput{.closes = isTyping || isInAccount || startingOverSeconds > 0.0F}; // What is asked then has to be seen.
-      const std::string pressedKeys = isTyping || isInAccount ? std::string{} : PressedKeys(window); // Never what somebody types.
+      const bool mayOpenAccount = leavingSeconds > 0.0F && session.IsReady() && session.IsOnServer(); // Esc, and then Enter.
+      const AccountWish accountWish = account.Step(ReadAccountInput(window, mousePixel, mayOpenAccount));
+      accountFlow.Start(accountWish, account, session);
+      if (accountWish.kind == AccountWish::Kind::Quit)
+      {
+        window.Close();
+      }
+      const bool isInAccount = wasInAccount || account.IsOpen();                         // The key that closes it does nothing else.
+      MapInput mapInput{.closes = isInAccount || startingOverSeconds > 0.0F};            // What is asked then has to be seen.
+      const std::string pressedKeys = isInAccount ? std::string{} : PressedKeys(window); // Never what somebody types.
       BattleCommand held;
       held.aimPosition = view.WorldBelow(mousePixel);
       std::vector<std::string> notes;
-      leavingSeconds = std::max(0.0F, leavingSeconds - frameSeconds);
+      leavingSeconds = isInAccount ? 0.0F : std::max(0.0F, leavingSeconds - frameSeconds);
       const bool wasInHangar = hangar.IsOpen();
-      const bool isAway = isTyping || isInAccount || snapshot.isDocked; // In the station no key flies or fights.
+      const bool isAway = isInAccount || snapshot.isDocked; // In the station no key flies or fights.
       const bool usesWeapon = !isAway && (window.WasKeyPressed('2') || window.WasKeyPressed('3'));
       helm.Step(snapshot, {.switchesAttack = !isAway && window.WasKeyPressed('1'),
                            .usesWeapon = usesWeapon,
@@ -489,22 +500,10 @@ namespace
                            .targetIndex = selection.ContactIndex(),
                            .mousePlace = held.aimPosition});
       const bool isInScene = snapshot.isDocked && Game::StationView::IsScene(snapshot.story); // There every way out goes on.
-      const bool isFree = !isTyping && !isInAccount && !wasInHangar;
+      const bool isFree = !isInAccount && !wasInHangar;
       const StoryCommand wish =
         station.Step(snapshot, mousePixel, isFree && window.WasKeyPressed(VK_LBUTTON), isFree && isInScene && WantsToLeave(window));
-      if (isTyping)
-      {
-        held.aimPosition = helm.AimPosition();
-        TypeAddress(window, address);
-        command = held;
-        notes.push_back(FillText(TextOf(TextId::NoteJoin), {{"address", address}}));
-        if (window.WasKeyPressed(VK_RETURN))
-        {
-          session.Join(address);
-        }
-        isTyping = !window.WasKeyPressed(VK_RETURN) && !window.WasKeyPressed(VK_ESCAPE);
-      }
-      else if (isInAccount)
+      if (isInAccount)
       {
         held = {};
         const std::uint8_t waiting = command.changedFind; // No tick may have heard them yet.
@@ -555,7 +554,6 @@ namespace
           held.work = false;
           command.work = false;
         }
-        isTyping = window.WasKeyPressed(VK_F3);
         mapInput.toggles = window.WasKeyPressed('M');
         // Each of them is on the screen below it.
         mapInput.closes = mapInput.closes || window.WasKeyPressed('K') || window.WasKeyPressed('I') || window.WasKeyPressed('H');
@@ -605,6 +603,18 @@ namespace
       }
       session.Advance(frameSeconds, command, held);
       accountFlow.Step(account, session, window.Handle(), frameSeconds);
+      constexpr float SHORT_WAIT_SECONDS = 1.0F;
+      const std::optional<TextId> trouble = session.Trouble();
+      waitingSeconds = trouble.has_value() ? waitingSeconds + frameSeconds : 0.0F;
+      const bool saysTrouble = waitingSeconds > SHORT_WAIT_SECONDS;
+      if (saysTrouble && window.WasKeyPressed(VK_RETURN))
+      {
+        session.Connect();
+      }
+      if (saysTrouble && window.WasKeyPressed(VK_ESCAPE))
+      {
+        window.Close();
+      }
       snapshot = session.Picture(frameSeconds);
       if (session.OwnsFiles())
       {
@@ -655,7 +665,7 @@ namespace
       view.SetHelm(helm.IsAttacking(), helm.IsSteering(), selection);
       view.ShowSkills(showsSkills);
       view.ShowLocker(showsLocker);
-      view.ShowKeys(showsKeys);
+      view.ShowKeys(showsKeys, _options.hasTestKeys);
       view.NoteMap(hasSeenMap);
       view.NoteLetter(hasReadLetter);
       view.Follow(snapshot, mousePixel, frameSeconds);
@@ -663,17 +673,21 @@ namespace
       ID3D12GraphicsCommandList* commands = graphics.BeginFrame();
       scene.Begin(commands);
       std::span<const Sprite> frame;
-      if (!session.IsReady())
+      if (account.IsOpen())
       {
-        frame = view.BuildBlank();
+        frame = account.Build(mousePixel);
+      }
+      else if (!session.IsReady())
+      {
+        frame = saysTrouble ? connection.Build(trouble.value_or(TextId::LinkConnecting), session.Address()) : view.BuildBlank();
       }
       else
       {
         frame = snapshot.isDocked ? station.Build(snapshot, mousePixel) : view.Build(snapshot, mousePixel);
         frame = map.IsOpen() ? map.Build(snapshot, explored, mousePixel) : frame;
-        frame = account.IsOpen() ? account.Build(mousePixel) : frame;
       }
-      sprites.Draw(commands, slot, frame, snapshot.isDocked || map.IsOpen() || account.IsOpen() ? std::span<const Light>{} : view.Lights());
+      sprites.Draw(commands, slot, frame,
+                   !session.IsReady() || snapshot.isDocked || map.IsOpen() || account.IsOpen() ? std::span<const Light>{} : view.Lights());
       scene.End(commands);
       presenter.Draw(commands);
       graphics.EndFrame();
@@ -730,7 +744,7 @@ int WINAPI wWinMain(_In_ HINSTANCE _instance, _In_opt_ HINSTANCE /*_previous*/, 
     }
     else
     {
-      Play(_instance);
+      Play(_instance, ReadOptions(command));
     }
     return 0;
   }

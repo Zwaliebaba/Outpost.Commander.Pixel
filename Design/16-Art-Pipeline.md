@@ -102,7 +102,7 @@ The shader adds the light of nearby shots and explosions, in whole steps of the 
 3. Add the DDS to `OutpostCommander.vcxproj` and to `GameAppTests.vcxproj`, each with its `.filters`.
 4. Look at it in the game: `OutpostCommander.exe --art-preview <Object>`. Up and down choose an object, left and right a picture, L switches a light on.
 
-**A material** goes at the end of `Palette.json`. Anywhere else it shifts the numbers in every object, and then all of them must be rendered again. A changed color only needs one object to be rendered, which writes `Palette.dds`. The looks, such as hit and friend, are in `Art/PaletteLooks.json`, in the order of `Look` in `GameApp/GameCanvas.h` ([ADR-036](ADR/ADR-036-palette-looks.md)).
+**A material** goes at the end of `Palette.json`. Anywhere else it shifts the numbers in every object, and then all of them must be rendered again. A changed color only needs one object to be rendered, which writes `Palette.dds`. The looks, such as hit and friend, are in `Art/PaletteLooks.json`, in the order of `Look` in `GameApp/GameCanvas.h` ([ADR-037](ADR/ADR-036-palette-looks.md)).
 
 **A sound:** a `.wav` file, an entry in `OutpostCommander/Assets/Audio.json`, a name in `SoundId` and `SOUND_COUNT` in `GameApp/GameSounds.h` and in the list of `GameSounds.cpp`, and the file in the same project files. Replacing one is only the file. The settings are in [ADR-009](ADR/ADR-009-sound.md).
 

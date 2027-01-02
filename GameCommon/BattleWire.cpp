@@ -545,7 +545,7 @@ namespace Game
       _packet = {.answer = Answer::OtherVersion, .rocks = {}}; // Whatever it says, nothing after it would be understood.
       return true;
     }
-    _packet.answer = reader.ReadUpTo(Answer::Elsewhere);
+    _packet.answer = reader.ReadUpTo(Answer::NeedsPasskey);
     _packet.rocks.count = reader.Read<std::uint8_t>();
     _packet.rocks.sum = ReadPair(reader);
     return reader.IsComplete();

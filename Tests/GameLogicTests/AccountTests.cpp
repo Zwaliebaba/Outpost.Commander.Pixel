@@ -42,6 +42,7 @@ namespace GameLogicTests
         auto [here, there] = LocalLink::CreatePair();
         m_link = std::move(here);
         m_answer = Answer::None;
+        m_level = 0;
         m_link->SendSurely(WriteHello(
           {.isSameVersion = true, .key = m_key, .startsOver = _startsOver, .progress = AtLevel(_level), .belongings = {}, .story = {}}));
         m_server->Add(std::move(there));
@@ -86,12 +87,24 @@ namespace GameLogicTests
       {
         return Ask({.action = _action});
       }
-      AccountReply Create(const TestAuthenticator& _device, std::string_view _name)
+      AccountReply Create(const TestAuthenticator& _device, std::string_view _name, std::string_view _invitation = {})
       {
-        Assert::IsTrue(Ask(AccountAction::AskToCreate).news == AccountNews::Challenge);
+        if (Ask({.action = AccountAction::AskToCreate, .text = std::string(_invitation)}).news != AccountNews::Challenge)
+        {
+          return m_reply;
+        }
         return Ask({.action = AccountAction::Create,
                     .text = std::string(_name),
                     .signature = {.id = {}, .authenticatorData = _device.Create(), .signature = {}}});
+      }
+      /// Comes here for the first time, makes an account with this device, and plays.
+      void Register(const TestAuthenticator& _device, std::string_view _name, int _level)
+      {
+        Connect(_level);
+        Assert::IsTrue(m_answer == Answer::NeedsPasskey && m_level == 0);
+        Assert::IsTrue(Create(_device, _name).news == AccountNews::Created);
+        Connect(_level);
+        Assert::IsTrue(m_answer == Answer::Welcome);
       }
       AccountReply SignIn(const TestAuthenticator& _device)
       {
@@ -113,6 +126,10 @@ namespace GameLogicTests
       [[nodiscard]] Answer ServerAnswer() const noexcept
       {
         return m_answer;
+      }
+      [[nodiscard]] const Digest& Key() const noexcept
+      {
+        return m_key;
       }
       [[nodiscard]] bool IsOpen() const
       {
@@ -143,14 +160,16 @@ namespace GameLogicTests
       BattleServer server(Scenario::Salvage, {}, &archive, mark);
       Computer old(server, mark);
       old.Connect(4);
-      Assert::AreEqual(4, old.Level());
-      Assert::IsTrue(old.Ask(AccountAction::Look).passkeyCount == 0);
+      Assert::IsTrue(old.ServerAnswer() == Answer::NeedsPasskey && old.Ask(AccountAction::Look).passkeyCount == 0);
+      Assert::IsTrue(archive.Count() == 0 && server.CommanderCount() == 0); // Who only looks leaves nothing here.
       const AccountReply made = old.Create(phone, "Stefan");
       Assert::IsTrue(made.news == AccountNews::Created && made.name == "Stefan" && made.passkeyCount == 1 && made.computerCount == 1);
+      old.Connect(1);
+      Assert::AreEqual(4, old.Level()); // As it was when the passkey was made.
 
       Computer laptop(server, mark);
       laptop.Connect(2);
-      Assert::AreEqual(2, laptop.Level());
+      Assert::IsTrue(laptop.ServerAnswer() == Answer::NeedsPasskey);
       Assert::IsTrue(laptop.SignIn(phone).news == AccountNews::SignedIn);
       laptop.Connect(1); // The game does this by itself, and what it brings no longer counts.
       Assert::AreEqual(4, laptop.Level());
@@ -179,8 +198,7 @@ namespace GameLogicTests
         CommanderArchive archive(folder.Path());
         BattleServer server(Scenario::Salvage, {}, &archive, mark);
         Computer computer(server, mark);
-        computer.Connect(4);
-        Assert::IsTrue(computer.Create(phone, "Stefan").news == AccountNews::Created);
+        computer.Register(phone, "Stefan", 4);
         Assert::IsTrue(computer.Create(hardwareKey, "ignored").passkeyCount == 2);
         const AccountReply made = computer.Ask(AccountAction::MakeCode);
         Assert::IsTrue(made.news == AccountNews::CodeMade && made.hasCode && made.name == "Stefan");
@@ -218,8 +236,7 @@ namespace GameLogicTests
       CommanderArchive archive(folder.Path());
       BattleServer server(Scenario::Salvage, {}, &archive, mark);
       Computer owner(server, mark);
-      owner.Connect(4);
-      Assert::IsTrue(owner.Create(phone, "Stefan").news == AccountNews::Created);
+      owner.Register(phone, "Stefan", 4);
       Assert::IsTrue(owner.Create(phone, "Stefan").news == AccountNews::NotAccepted); // The same one again.
 
       Computer thief(server, mark);
@@ -233,7 +250,8 @@ namespace GameLogicTests
       Assert::IsTrue(friendly.Ask(AccountAction::AskToSignIn).news == AccountNews::Challenge);
       Assert::IsTrue(friendly.Ask(overheard).news == AccountNews::NotAccepted); // Another question was asked there.
       // The question for a new passkey is not one for signing in.
-      const Digest random = thief.Ask(AccountAction::AskToCreate).random;
+      const std::string invitation = owner.Ask(AccountAction::Invite).code;
+      const Digest random = thief.Ask({.action = AccountAction::AskToCreate, .text = invitation}).random;
       Assert::IsTrue(thief.Ask(thief.Signed(phone, random)).news == AccountNews::NotAccepted);
       // A server in between, with another mark.
       Computer betrayed(server, RandomSecret());
@@ -243,14 +261,17 @@ namespace GameLogicTests
       {
         Assert::IsTrue(thief.Ask({.action = AccountAction::UseCode, .text = std::string(guess)}).news == AccountNews::UnknownHere);
       }
+      // An account begins with a passkey, and not with a code.
+      Assert::IsTrue(thief.Ask(AccountAction::MakeCode).news == AccountNews::NotAccepted);
+      Assert::IsTrue(thief.Ask(AccountAction::SignOutOthers).news == AccountNews::NotAccepted);
       thief.Connect(1);
-      Assert::AreEqual(1, thief.Level());
-      Assert::IsTrue(thief.Ask(AccountAction::SignOutOthers).news == AccountNews::OthersSignedOut); // Of nothing.
+      Assert::IsTrue(thief.ServerAnswer() == Answer::NeedsPasskey && thief.Level() == 0);
+      Assert::AreEqual(std::size_t{1}, archive.Count());
       owner.Connect(1);
       Assert::AreEqual(4, owner.Level());
     }
 
-    TEST_METHOD(WhoIsSignedOutBecomesSomebodyElseUntilTheyComeBack)
+    TEST_METHOD(WhoIsSignedOutStaysOutUntilTheyComeBack)
     {
       const TestFolder folder("AccountSignedOut");
       const Digest mark = RandomSecret();
@@ -258,8 +279,7 @@ namespace GameLogicTests
       CommanderArchive archive(folder.Path());
       BattleServer server(Scenario::Salvage, {}, &archive, mark);
       Computer first(server, mark);
-      first.Connect(4);
-      Assert::IsTrue(first.Create(phone, "Stefan").news == AccountNews::Created);
+      first.Register(phone, "Stefan", 4);
       Computer second(server, mark);
       second.Connect(2);
       Assert::IsTrue(second.SignIn(phone).news == AccountNews::SignedIn);
@@ -268,12 +288,113 @@ namespace GameLogicTests
       Assert::IsTrue(alone.news == AccountNews::OthersSignedOut && alone.computerCount == 1);
 
       first.Connect(1, true); // Starting over must not reach the commander that it was signed out of.
-      Assert::AreEqual(1, first.Level());
+      Assert::IsTrue(first.ServerAnswer() == Answer::NeedsPasskey);
       second.Connect(1);
       Assert::AreEqual(4, second.Level());
       Assert::IsTrue(first.SignIn(phone).news == AccountNews::SignedIn);
       first.Connect(1);
       Assert::AreEqual(4, first.Level());
+    }
+
+    TEST_METHOD(ACommanderFromBeforeThePasskeysKeepsEverything)
+    {
+      const TestFolder folder("AccountFromBefore");
+      const Digest mark = RandomSecret();
+      const TestAuthenticator phone(PASSKEY_DOMAIN);
+      CommanderArchive archive(folder.Path());
+      BattleServer server(Scenario::Salvage, {}, &archive, mark);
+      Computer computer(server, mark);
+      archive.Keep(HashOf(computer.Key()), {.record = {.progress = AtLevel(5), .belongings = {}}, .story = {}, .account = {}});
+      computer.Register(phone, "Stefan", 2);
+      Assert::AreEqual(5, computer.Level()); // What the server knows counts, and not what the game brings.
+      Assert::AreEqual(std::size_t{1}, archive.Count());
+    }
+
+    TEST_METHOD(TheFirstAccountOwnsTheServerAndInvitesTheOthers)
+    {
+      const TestFolder folder("AccountInvited");
+      const Digest mark = RandomSecret();
+      const TestAuthenticator phone(PASSKEY_DOMAIN);
+      const TestAuthenticator second(PASSKEY_DOMAIN);
+      const TestAuthenticator third(PASSKEY_DOMAIN);
+      std::string open;
+      {
+        CommanderArchive archive(folder.Path());
+        BattleServer server(Scenario::Salvage, {}, &archive, mark);
+        Computer owner(server, mark);
+        owner.Connect(1);
+        Assert::IsFalse(owner.Ask(AccountAction::Look).needsInvitation);
+        owner.Register(phone, "Stefan", 1);
+        Assert::IsTrue(owner.Ask(AccountAction::Look).isOwner);
+
+        Computer guest(server, mark);
+        guest.Connect(1);
+        Assert::IsTrue(guest.Ask(AccountAction::Look).needsInvitation);
+        for (const std::string_view wrong : {"", "0000-0000-0000", "nonsense!"})
+        {
+          Assert::IsTrue(guest.Create(second, "Anna", wrong).news == AccountNews::NoInvitation);
+        }
+        const AccountReply made = owner.Ask(AccountAction::Invite);
+        Assert::IsTrue(made.news == AccountNews::InvitationMade && made.invitationCount == 1);
+        // Without a passkey at the end it is not used up, and two who show the same one do not both come in.
+        Computer other(server, mark);
+        other.Connect(1);
+        Assert::IsTrue(other.Ask({.action = AccountAction::AskToCreate, .text = made.code}).news == AccountNews::Challenge);
+        const AccountReply welcome = guest.Create(second, "Anna", made.code);
+        Assert::IsTrue(welcome.news == AccountNews::Created && !welcome.isOwner && !welcome.needsInvitation);
+        Assert::IsTrue(
+          other.Ask({.action = AccountAction::Create, .text = "Bert", .signature = {.authenticatorData = third.Create()}}).news ==
+          AccountNews::NoInvitation);
+        Assert::IsTrue(other.Create(third, "Bert", made.code).news == AccountNews::NoInvitation);
+        guest.Connect(1);
+        Assert::IsTrue(guest.Ask(AccountAction::Invite).news == AccountNews::NotAccepted); // Only the owner does.
+        Assert::IsTrue(owner.Ask(AccountAction::Look).invitationCount == 0);
+        open = owner.Ask(AccountAction::Invite).code;
+      }
+      CommanderArchive archive(folder.Path());
+      BattleServer server(Scenario::Salvage, {}, &archive, mark);
+      Computer late(server, mark);
+      late.Connect(1);
+      Assert::IsTrue(late.Create(third, "Bert", open).news == AccountNews::Created); // An invitation outlives the server.
+      // A recovery code is no invitation, and a server has one owner.
+      Assert::IsTrue(!late.Ask(AccountAction::Look).isOwner && archive.HasOwner());
+    }
+
+    TEST_METHOD(AnAccountFromBeforeThereWereOwnersBecomesTheOwner)
+    {
+      const TestFolder folder("AccountOwner");
+      const Digest mark = RandomSecret();
+      CommanderArchive archive(folder.Path());
+      BattleServer server(Scenario::Salvage, {}, &archive, mark);
+      Computer computer(server, mark);
+      const Digest id = HashOf(computer.Key());
+      archive.Keep(id, StoredCommander{});
+      archive.KeepAccount(id, {.name = "Stefan", .passkeys = {{.id = {std::byte{1}}, .publicKey = {std::byte{2}}}}, .computers = {id}});
+      computer.Connect(1);
+      Assert::IsTrue(computer.ServerAnswer() == Answer::Welcome && computer.Ask(AccountAction::Look).isOwner);
+    }
+
+    TEST_METHOD(WhoIsAtTheDeskTakesNoPlace)
+    {
+      const TestFolder folder("AccountDesk");
+      const Digest mark = RandomSecret();
+      const TestAuthenticator phone(PASSKEY_DOMAIN);
+      CommanderArchive archive(folder.Path());
+      BattleServer server(Scenario::Salvage, {}, &archive, mark);
+      std::vector<std::unique_ptr<Computer>> waiting;
+      for (std::size_t i = 0; i < MAX_COMMANDERS + 1; ++i)
+      {
+        waiting.push_back(std::make_unique<Computer>(server, mark));
+        waiting.back()->Connect(1);
+      }
+      Assert::IsTrue(server.HasRoom() && server.CommanderCount() == 0);
+      waiting.back()->Wait(60 * TICKS_PER_SECOND); // To find the phone.
+      Assert::IsTrue(waiting.back()->IsOpen());
+      Assert::IsTrue(waiting.back()->Create(phone, "Stefan").news == AccountNews::Created);
+      waiting.back()->Connect(1);
+      Assert::AreEqual(std::size_t{1}, server.CommanderCount());
+      waiting.back()->Wait(600 * TICKS_PER_SECOND);
+      Assert::IsFalse(waiting.front()->IsOpen()); // Nobody stands there for ever.
     }
 
     TEST_METHOD(ABrokenAccountStopsTheServer)
@@ -283,10 +404,12 @@ namespace GameLogicTests
                            .passkeys = {{.id = {std::byte{1}}, .publicKey = {std::byte{2}, std::byte{3}}},
                                         {.id = {std::byte{4}}, .publicKey = {std::byte{5}}}},
                            .computers = {RandomSecret(), RandomSecret()},
-                           .codeHash = RandomSecret()};
+                           .codeHash = RandomSecret(),
+                           .isOwner = true,
+                           .invitations = {RandomSecret()}};
       const std::string text = WriteStoredText(commander);
       Assert::IsTrue(ReadStoredText(text) == commander);
-      for (const std::string_view damaged : {"\"id\"", "\"computers\"", "\"Two Names 2\"", "\"0203\""})
+      for (const std::string_view damaged : {"\"id\"", "\"computers\"", "\"Two Names 2\"", "\"0203\"", "true"})
       {
         std::string other = text;
         other.replace(other.find(damaged), damaged.size(), "\"?\"");
@@ -304,6 +427,9 @@ namespace GameLogicTests
                                                               .passkeyCount = 2,
                                                               .computerCount = 3,
                                                               .hasCode = true,
+                                                              .isOwner = true,
+                                                              .needsInvitation = true,
+                                                              .invitationCount = 4,
                                                               .code = "code",
                                                               .random = RandomSecret(),
                                                               .knownIds = {device.Id(), {std::byte{1}}}});

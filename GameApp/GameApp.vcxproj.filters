@@ -177,6 +177,9 @@
     <ClInclude Include="AccountView.h">
       <Filter>View</Filter>
     </ClInclude>
+    <ClInclude Include="ConnectionView.h">
+      <Filter>View</Filter>
+    </ClInclude>
     <ClCompile Include="GrowthLines.cpp">
       <Filter>View</Filter>
     </ClCompile>
@@ -198,6 +201,9 @@
       <Filter>Client</Filter>
     </ClCompile>
     <ClCompile Include="AccountView.cpp">
+      <Filter>View</Filter>
+    </ClCompile>
+    <ClCompile Include="ConnectionView.cpp">
       <Filter>View</Filter>
     </ClCompile>
   </ItemGroup>

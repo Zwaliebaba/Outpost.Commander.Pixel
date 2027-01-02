@@ -49,7 +49,7 @@ These points argue against parts of the brief. They are open for Stefan to overr
 | Station | 197 pixels wide, in eleven pictures: dark, emergency, the lamps one by one, the mast and the radiators that come out, full power, and *Supplied* when the workshop runs. Lit pixels: 0, 1,191 and 1,571 |
 | Ships | The Wren with all its fitted parts, the Ram, and the two ships that are painted from it. Sixteen facings each, as before |
 | Places | The wreck of the Farshield, nine rocks, the ice, the planet, and stars in drifts |
-| Colors | A hit, a friend, the Warren, something wanted and something of theirs are sets of the palette ([ADR-036](../ADR/ADR-036-palette-looks.md)) |
+| Colors | A hit, a friend, the Warren, something wanted and something of theirs are sets of the palette ([ADR-037](../ADR/ADR-037-palette-looks.md)) |
 | Flight display | The layout of the concept, which Stefan chose after he had seen both. Name, hull, odds and the attack stand at the Raider, and C opens the rest beside it. Shield, hull, heat and level are in the lower left corner, and shield, hull and heat move to the ship while there is danger. And the scanner |
 | Effects | Star and sparks along the shot, a fireball of three tones, the shield on the side of the hit, a muzzle flash |
 | Camera | Gets under way and stops softly. Shakes by 2 pixels at most |

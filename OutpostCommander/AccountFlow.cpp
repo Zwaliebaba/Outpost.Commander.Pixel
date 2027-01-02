@@ -33,7 +33,8 @@ void AccountFlow::Start(const AccountWish& _wish, AccountView& _view, Session& _
     }
     m_use = _wish.kind == AccountWish::Kind::Create ? PasskeyUse::Create : PasskeyUse::SignIn;
     m_name = _wish.text;
-    Ask({.action = m_use == PasskeyUse::Create ? AccountAction::AskToCreate : AccountAction::AskToSignIn}, _view, _session);
+    Ask({.action = m_use == PasskeyUse::Create ? AccountAction::AskToCreate : AccountAction::AskToSignIn, .text = _wish.invitation}, _view,
+        _session);
     break;
   case AccountWish::Kind::MakeCode:
     Ask({.action = AccountAction::MakeCode}, _view, _session);
@@ -43,6 +44,12 @@ void AccountFlow::Start(const AccountWish& _wish, AccountView& _view, Session& _
     break;
   case AccountWish::Kind::SignOutOthers:
     Ask({.action = AccountAction::SignOutOthers}, _view, _session);
+    break;
+  case AccountWish::Kind::Invite:
+    Ask({.action = AccountAction::Invite}, _view, _session);
+    break;
+  case AccountWish::Kind::Play:
+    _session.Connect();
     break;
   default:
     break;
@@ -65,10 +72,9 @@ void AccountFlow::AskWindows(const AccountReply& _challenge, AccountView& _view,
     m_prompt.SignIn(_window, domain, std::move(clientData));
     return;
   }
-  const std::string place = _session.GuestAddress().empty() ? std::string{} : " at " + _session.GuestAddress();
   m_prompt.Create(_window, {.domain = domain,
                             .application = "Outpost:Commander",
-                            .user = m_name + place, // In the list of Windows, where the ones of several servers stand together.
+                            .user = m_name,
                             .clientData = std::move(clientData),
                             .knownIds = _challenge.knownIds});
 }
@@ -110,8 +116,12 @@ void AccountFlow::Hear(const AccountReply& _reply, AccountView& _view, Session& 
   if (_reply.news == AccountNews::SignedIn)
   {
     _session.AddNews("This computer is signed in, and the game connects again");
-    _session.ConnectAgain();
-    m_isReturning = true;
+    _session.Connect();
+  }
+  else if (_reply.news == AccountNews::Created && _session.NeedsPasskey() && !_reply.hasCode)
+  {
+    // The moment to write down a second way in is now. Later nobody does it.
+    Ask({.action = AccountAction::MakeCode}, _view, _session);
   }
 }
 
@@ -126,11 +136,13 @@ void AccountFlow::Step(AccountView& _view, Session& _session, HWND _window, floa
   {
     AnswerServer(*result, _view, _session);
   }
-  if (m_isReturning && _session.IsReady())
+  const bool isAtGate = _session.NeedsPasskey();
+  _view.SetGate(isAtGate, _session.HasCommander());
+  if (isAtGate && !std::exchange(m_wasAtGate, isAtGate))
   {
-    m_isReturning = false;
     Ask({.action = AccountAction::Look}, _view, _session);
   }
+  m_wasAtGate = isAtGate;
   m_silentSeconds = _view.IsWaiting() && !m_prompt.IsOpen() ? m_silentSeconds + _frameSeconds : 0.0F;
   if (m_silentSeconds > LONGEST_SILENCE_SECONDS)
   {

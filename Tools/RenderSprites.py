@@ -21,7 +21,7 @@ angles in a full turn from the default of 16: Rock uses 32, RadarDish 24, and th
 Ships have three engine poses with the secondary lamp off, then the same three with it lit. Wreck rows hold their debris poses,
 then the same poses with sparks. The row order and facing counts are mirrored in GameApp/GameTextures.h and Art/MvpAssets.md.
 
-The looks are in Art/PaletteLooks.json: what every object looks like when it is hit, belongs to a friend, and so on (Design/ADR/ADR-036).
+The looks are in Art/PaletteLooks.json: what every object looks like when it is hit, belongs to a friend, and so on (Design/ADR/ADR-037).
 Their order is that of Look in GameApp/GameCanvas.h.
 
 The four channels of a texel (Design/ADR/ADR-008): material, light from the left, and the normal to the right and up.

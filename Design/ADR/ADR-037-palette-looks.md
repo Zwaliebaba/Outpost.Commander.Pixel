@@ -1,4 +1,4 @@
-# ADR-036: A look is a set of colors, not a tint
+# ADR-037: A look is a set of colors, not a tint
 
 2 January 2027. Accepted. That all hulls become ivory, and that the home scene gets a new look, is Stefan's choice. How the colors are stored and chosen is Claude's.
 

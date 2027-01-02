@@ -65,7 +65,7 @@ float4 main(float4 position : SV_Position, float2 texturePixel : TEXTUREPIXEL, f
   }
 
   // Whole steps only, for the brightness and for the color of the light. Anything between them would no longer be pixel art. The light
-  // only leans the color of the material towards its own, so that a pale hull in a red light stays a pale hull (ADR-036).
+  // only leans the color of the material towards its own, so that a pale hull in a red light stays a pale hull (ADR-037).
   const int extraSteps = min(int(total * STEP_COUNT), 3);
   const float3 lit = palette.Load(int4(min(baseStep + extraSteps, STEP_COUNT - 1), surface.x, set, 0)).rgb;
   const float brightness = dot(lit, float3(0.3, 0.5, 0.2));

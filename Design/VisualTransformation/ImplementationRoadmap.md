@@ -12,7 +12,7 @@ Each task is one pull request into `feature/visual-transformation`, in this orde
 |---|---|---|---|---|
 | **2.1** | Baseline by Stefan: graphics time and a short film of one trip, on both computers | S | D1–D9 | The numbers stand in [AcceptanceCriteria.md](AcceptanceCriteria.md) |
 | **2.2** | Split `BattleView.cpp`: background, objects, effects, flight display in files of their own. No change in the picture | M | | 20 frames are equal to those of before, pixel by pixel |
-| **2.3** | Palette slices: `Sprite`, both shaders, `RenderSprites.py`, ADR-036, tests | M | 2.2 | A hit keeps the shape, and no sprite leaves the palette except through lights |
+| **2.3** | Palette slices: `Sprite`, both shaders, `RenderSprites.py`, ADR-037, tests | M | 2.2 | A hit keeps the shape, and no sprite leaves the palette except through lights |
 | **2.4** | The new ramps, and every object baked with them | S | 2.3 | All previews new, twice baked and equal |
 | **2.5** | Station: model in `Art/Outpost.blend`, ten frames, place of the dish | L | 2.4 | The three states are told apart at one look |
 | **2.6** | Wren, its fitted parts, then the Ram and the two ships painted from it | L | 2.4 | 16 facings, tests for the fitted parts pass |

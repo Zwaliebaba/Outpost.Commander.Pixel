@@ -137,7 +137,8 @@ namespace GameAppTests
       Assert::IsTrue(TextOf(Ability::None).name.empty() && TextOf(Ability::Jam).key == "E");
       Assert::IsTrue(TextOf(FindKind::Afterburner).name == "Afterburner" && TextOf(FitPlace::Stern).name == "Stern");
       Assert::IsTrue(TextOf(FitPlace::Nose).goesOn == "Goes on the nose" && TextOf(RaiderKind::Lurker).attack == "Volley");
-      Assert::IsTrue(TextOf(RaiderKind::Unknown).name == "?" && TextOf(TextId::NoteLeave) == "Esc again leaves the game");
+      Assert::IsTrue(TextOf(RaiderKind::Unknown).name == "?" &&
+                     TextOf(TextId::NoteLeave) == "Esc again leaves the game   Enter: your account");
       Assert::IsTrue(TextOf(TextId::AdviceSelect) == "Click a Raider, or press Tab");
       Assert::IsTrue(TextOf(TextId::CalloutSignal) == "Suri: A signal. Metallic, cold, still");
       Assert::IsTrue(SpokenIn(SceneId::WithCaller).size() == 6 && !SpokenIn(SceneId::WithCaller).front().speaker.has_value());

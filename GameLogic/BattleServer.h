@@ -18,7 +18,7 @@ namespace Game
   class BattleServer
   {
   public:
-    /// Without an archive it remembers nobody, and everybody is who they say they are. The archive must live longer than the server. The
+    /// Without an archive it remembers nobody, and everybody is who they say they are. With one, only whoever has a passkey plays. The archive must live longer than the server. The
     /// mark is the one that the clients know this server by, and passkeys are for it alone.
     explicit BattleServer(Scenario _scenario = Scenario::Salvage, const Sector& _sector = {}, CommanderArchive* _archive = nullptr,
                           const Neuron::Digest& _mark = {});
@@ -49,6 +49,9 @@ namespace Game
       std::unique_ptr<Neuron::Link> link;
       std::uint32_t waitedTicks = 0;
       bool isRefused = false;
+      bool isAtDesk = false; // Makes an account or signs in. After that they come back as somebody who is known.
+      AccountVisit account{};
+      std::vector<AccountRequest> requests{};
     };
 
     /// One commander and what they sent.
@@ -67,12 +70,14 @@ namespace Game
       Neuron::Digest id{};        // In the archive.
       std::uint32_t keptTick = 0; // When the archive got it last.
       std::uint32_t awayTicks = 0;
-      AccountVisit account;
-      std::vector<AccountRequest> requests; // Not answered yet.
+      AccountVisit account{};
+      std::vector<AccountRequest> requests{}; // Not answered yet.
     };
 
     /// Hears who is at the door, and gives them a place or an answer. Returns whether they are still there.
     [[nodiscard]] bool IsStillVisiting(Visitor& _visitor);
+    /// For somebody without a passkey here. They have no ship and take no place.
+    void ServeAtDesk(Visitor& _visitor);
     void Welcome(std::unique_ptr<Neuron::Link> _link, std::size_t _index, const Hello& _hello, const Neuron::Digest& _id,
                  const Neuron::Digest& _computer);
     /// Whoever had the seat on another computer hears why it is gone. Otherwise that one would come back at once, and throw out the new one.
@@ -86,7 +91,8 @@ namespace Game
     void Keep(Seat& _seat);
     void Tell(Seat& _seat);
     void Listen(Seat& _seat);
-    void AnswerNextRequest(Seat& _seat);
+    void AnswerNextRequest(Neuron::Link& _link, const Neuron::Digest& _commander, AccountVisit& _visit,
+                           std::vector<AccountRequest>& _requests) const;
     [[nodiscard]] static BattleCommand NextCommand(Seat& _seat);
     static void ShortenQueue(Seat& _seat);
     static void DoNextDeed(Seat& _seat, BattleCommand& _command);
