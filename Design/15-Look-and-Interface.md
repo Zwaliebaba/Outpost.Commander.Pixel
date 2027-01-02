@@ -62,7 +62,7 @@ The colors stand in `GameApp/GameCanvas.h`. Orange for heat must stay clearly di
 | A yellow diamond with `!` | What the first evening needs now, above it and in place of its name | Built |
 | An eye, open or struck out | The Raider you selected sees you, or not. Words stand there only for what lies between: *Watches you*, *Looks for you* | Built |
 | A picture of a find, and a check mark | In the hangar: what it is, and that it is on the ship | Built |
-| Shield, ship and thermometer | The three resource bars. Hatching on the shield shows capacity occupied by cargo; a plain dark part can recharge. `!` marks a depleted shield, critical hull or overheating | Built |
+| Shield, ship and thermometer | The three resource bars. Hatching on the shield shows capacity occupied by cargo. A plain dark part can recharge. `!` marks a depleted shield, critical hull or overheating. When towing, the shield is dim and has a warning. A cross at the shield shows the call-sign ship has none | Built |
 | A number, `x`, `!`, a small arrow on an ability | Seconds until ready, target trouble, heat delay, queued action. A pointed-at ability explains its state in words | Built |
 | Chevron below the ship | Friend | Proposed |
 | Filled, half, crossed out, hollow slot | Working, damaged, off, empty | Proposed, with damage per slot |

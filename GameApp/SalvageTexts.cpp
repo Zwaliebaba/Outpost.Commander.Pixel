@@ -9,6 +9,7 @@
 #include <format>
 
 using namespace DirectX;
+using namespace Neuron;
 
 namespace Game
 {
@@ -83,16 +84,15 @@ namespace Game
     if (!HasSalvage(_state.scenario) || (outsideCount == 0 && lostCount == 0))
     {
       const auto destroyedCount = std::ranges::count(_state.contacts, ContactState::Destroyed, &Contact::state);
-      return Neuron::FillText(TextOf(TextId::QuestDestroy),
-                              {{"done", std::to_string(destroyedCount)}, {"all", std::to_string(RAIDER_COUNT)}});
+      return FillText(TextOf(TextId::QuestDestroy), {{"done", std::to_string(destroyedCount)}, {"all", std::to_string(RAIDER_COUNT)}});
     }
     if (lostCount > 0)
     {
-      return Neuron::FillText(TextOf(TextId::QuestFetchLost), {{"count", std::to_string(lostCount)}});
+      return FillText(TextOf(TextId::QuestFetchLost), {{"count", std::to_string(lostCount)}});
     }
     const bool isWreckKnown =
       std::ranges::any_of(FindsOfWreck(_state), [](const Find& _find) { return _find.state != FindState::Unknown; });
-    return isWreckKnown ? Neuron::FillText(TextOf(TextId::QuestSearchWreck), {{"count", std::to_string(outsideCount)}})
+    return isWreckKnown ? FillText(TextOf(TextId::QuestSearchWreck), {{"count", std::to_string(outsideCount)}})
                         : std::string(TextOf(TextId::QuestFindSignal));
   }
 
@@ -227,8 +227,8 @@ namespace Game
 
   std::string FindPanelTitle(FindKind _kind)
   {
-    return Neuron::FillText(TextOf(TextId::HoldFindTitle),
-                            {{"name", std::string(TextOf(_kind).name)}, {"slot", std::string(TextOf(FitPlaceOf(_kind)).name)}});
+    return FillText(TextOf(TextId::HoldFindTitle),
+                    {{"name", std::string(TextOf(_kind).name)}, {"slot", std::string(TextOf(FitPlaceOf(_kind)).name)}});
   }
 
   std::string PickupShieldPrice(const CombatShip& _ship)
@@ -242,9 +242,9 @@ namespace Game
       return std::string(TextOf(TextId::HoldCostNoShield));
     }
     const float next = ShieldLeft(_ship.holdCount + 1);
-    return Neuron::FillText(TextOf(TextId::HoldCost), {{"now", std::format("{:.0f}", _ship.FullShield())},
-                                                       {"then", std::format("{:.0f}", _ship.WholeShield() * next)},
-                                                       {"percent", std::format("{:.0f}", next * 100.0F)}});
+    return FillText(TextOf(TextId::HoldCost), {{"now", std::format("{:.0f}", _ship.FullShield())},
+                                               {"then", std::format("{:.0f}", _ship.WholeShield() * next)},
+                                               {"percent", std::format("{:.0f}", next * 100.0F)}});
   }
 
   std::string_view SalvageCallout(const BattleSnapshot& _state) noexcept
