@@ -147,10 +147,10 @@ namespace GameCommonTests
 
     TEST_METHOD(AParkedShipMakesRoomAtTheDockOnly)
     {
-      const XMFLOAT2 near{20.0F, 0.0F};
-      Assert::IsTrue(BodyOf(near, false, true).isPushedAside);
-      Assert::IsFalse(BodyOf(near, true, true).isPushedAside);   // Under power it is no obstacle that waits there.
-      Assert::IsFalse(BodyOf(near, false, false).isPushedAside); // In another sector there is no dock.
+      const XMFLOAT2 atDock{20.0F, 0.0F};
+      Assert::IsTrue(BodyOf(atDock, false, true).isPushedAside);
+      Assert::IsFalse(BodyOf(atDock, true, true).isPushedAside);   // Under power it is no obstacle that waits there.
+      Assert::IsFalse(BodyOf(atDock, false, false).isPushedAside); // In another sector there is no dock.
       Assert::IsFalse(BodyOf({200.0F, 0.0F}, false, true).isPushedAside);
     }
 
