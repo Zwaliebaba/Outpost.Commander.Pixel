@@ -4,7 +4,7 @@ Status: 2 January 2027. For a Claude or Codex session, or for several, that star
 
 ## Where it stands
 
-2 January 2027: Stage 2 is in `main`. Stage 3 is built on `feature/visual-transformation` and waits for Stefan to play it. Begin with [what Stage 2 built](README.md#what-stage-2-built) and the [report on Stage 3](ImplementationReport.md): both list where the game differs from these documents. The next task is his verdict. To change a model of the home scene: edit `Art/Source/BuildHomeScene.py`, or `Art/Source/BuildShips.py` for the other ships and all wrecks of ships, run it with the name of the object, then `Tools/RenderSprites.py` on its `.blend`, and then `Tools/PaintOwnShips.py`.
+2 January 2027: all three stages are in `main`. Stefan has not played Stage 3 yet. Begin with [what Stage 2 built](README.md#what-stage-2-built) and the [report on Stage 3](ImplementationReport.md): both list where the game differs from these documents. The next task is his verdict. Whoever changes the model of the station or a wreck also looks at its circles in `GameCommon/Solids.cpp`, because ships stop there. To change a model of the home scene: edit `Art/Source/BuildHomeScene.py`, or `Art/Source/BuildShips.py` for the other ships and all wrecks of ships, run it with the name of the object, then `Tools/RenderSprites.py` on its `.blend`, and then `Tools/PaintOwnShips.py`.
 
 ## Start here
 
