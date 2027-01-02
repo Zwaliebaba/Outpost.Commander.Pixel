@@ -74,6 +74,7 @@ bool Session::IsIntroduced()
 
 void Session::PlayFightOnly()
 {
+  m_hasLostGame = false;
   Begin(Place::Inside);
   auto [clientEnd, serverEnd] = LocalLink::CreatePair();
   m_server = std::make_unique<BattleServer>(Scenario::FightOnly);
@@ -83,11 +84,13 @@ void Session::PlayFightOnly()
 
 void Session::GiveUp(TextId _trouble, std::string _news, bool _triesAgain)
 {
-  constexpr float PAUSE_SECONDS = 3.0F;
+  const bool wasPlaying = m_client->HasPicture();
+  m_hasLostGame = m_hasLostGame || wasPlaying;
+  m_failureCount = wasPlaying ? 0 : m_failureCount + 1;
   Begin(Place::Server);
   m_refusal = _trouble;
   m_triesAgain = _triesAgain;
-  m_pauseSeconds = PAUSE_SECONDS;
+  m_pauseSeconds = CONNECTION_PAUSE_SECONDS;
   if (m_process != nullptr && m_process->Look() != ServerProcess::State::Ready)
   {
     m_process.reset(); // The next try starts a new one.
@@ -182,6 +185,8 @@ void Session::WatchServer()
   else if (m_client->HasPicture() && !std::exchange(m_isPlaying, true))
   {
     m_startsOver = false;
+    m_hasLostGame = false;
+    m_failureCount = 0;
     m_lastNews = "The game plays on the server at " + m_address;
     m_news.push_back(m_lastNews);
     if (m_process != nullptr && m_process->Look() == ServerProcess::State::Ready)
@@ -205,8 +210,29 @@ std::optional<TextId> Session::Trouble() const noexcept
   return m_refusal.value_or(TextId::LinkConnecting);
 }
 
+ConnectionState Session::Connection() const
+{
+  return {.trouble = Trouble().value_or(TextId::LinkConnecting),
+          .address = m_address,
+          .ownAddresses = m_ownAddresses,
+          .isHere = m_isHere,
+          .wasPlaying = m_hasLostGame,
+          .tryNumber = m_failureCount + 1,
+          .triesAgain = m_triesAgain,
+          .pauseSeconds = std::max(m_pauseSeconds, 0.0F)};
+}
+
+float Session::SilentFraction() const noexcept
+{
+  constexpr float HICCUP_SECONDS = 1.0F; // Not worth a word.
+  constexpr float GONE_SECONDS = static_cast<float>(Neuron::GONE_AFTER_MILLISECONDS) / 1000.0F;
+  const float silentSeconds = m_place == Place::Server ? m_client->SilentSeconds() : 0.0F;
+  return silentSeconds < HICCUP_SECONDS ? 0.0F : std::min(silentSeconds / GONE_SECONDS, 1.0F);
+}
+
 void Session::StartOver()
 {
+  m_hasLostGame = false;
   m_record = {};
   m_story = {};
   m_client.reset(); // Or what it knows would go along.

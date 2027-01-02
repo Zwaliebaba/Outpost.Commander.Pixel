@@ -67,6 +67,11 @@ namespace Game
     {
       return std::exchange(m_accountReplies, {});
     }
+    /// How long ago the latest picture came. 0 before the first one.
+    [[nodiscard]] float SilentSeconds() const noexcept
+    {
+      return static_cast<float>(m_silentTicks) * TICK_SECONDS;
+    }
     /// How long the server takes to answer to a key.
     [[nodiscard]] float AnswerSeconds() const noexcept;
     /// Without prediction the ship does what the server says, when it says so. Only there to feel the difference.
@@ -97,7 +102,8 @@ namespace Game
     std::vector<RecordPacket> m_records;     // From the one of the latest picture on, in order.
     std::vector<SnapshotPacket> m_unmatched; // Pictures that came before their record.
     BattleSnapshot m_latest;
-    std::uint32_t m_tick = 0; // Of the latest snapshot.
+    std::uint32_t m_tick = 0;        // Of the latest snapshot.
+    std::uint32_t m_silentTicks = 0; // Since then.
     std::uint32_t m_lastNumber = 0;
     std::vector<BattleCommand> m_unheard;                   // Commands that are not in the latest snapshot.
     std::array<DirectX::XMFLOAT2, MOVER_COUNT> m_offsets{}; // From where something is to where it is drawn. They fade.

@@ -11,6 +11,9 @@
 namespace Neuron
 {
 
+  /// Who says nothing for so long is gone, and the connection ends.
+  inline constexpr std::uint32_t GONE_AFTER_MILLISECONDS = 5000;
+
   /// A connection to another computer, encrypted. Plain messages travel as QUIC datagrams, which are never sent again when they are lost,
   /// because a newer one is already on its way. Those that must arrive go over one QUIC stream beside them, which the client opens.
   class QuicLink : public Link

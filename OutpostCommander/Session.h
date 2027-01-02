@@ -2,6 +2,7 @@
 
 #include "BattleClient.h"
 #include "BattleServer.h"
+#include "ConnectionView.h"
 #include "DelayedLink.h"
 #include "GameTexts.h"
 #include "KeyFile.h"
@@ -58,15 +59,15 @@ public:
   }
   /// How it stands as long as nobody can play. Nothing when somebody can, or has to sign in first.
   [[nodiscard]] std::optional<Game::TextId> Trouble() const noexcept;
-  /// Of this computer, with commas, for when nobody answers.
-  [[nodiscard]] const std::string& OwnAddresses() const noexcept
+  /// The same with all that helps to find out why. Connecting as long as there is no trouble.
+  [[nodiscard]] Game::ConnectionState Connection() const;
+  /// The server went away in the middle of the game, and the commander does not play again yet.
+  [[nodiscard]] bool HasLostGame() const noexcept
   {
-    return m_ownAddresses;
+    return m_hasLostGame;
   }
-  [[nodiscard]] const std::string& Address() const noexcept
-  {
-    return m_address;
-  }
+  /// How much of the time has passed after which a server that says nothing is gone. 0 as long as it talks.
+  [[nodiscard]] float SilentFraction() const noexcept;
   /// Who the server is that answers. Nothing when there is none, or only the one inside the game.
   [[nodiscard]] std::optional<Neuron::Digest> ServerMark() const
   {
@@ -138,7 +139,9 @@ private:
   bool m_isHere = false;                 // The address is one of this computer.
   std::optional<Game::TextId> m_refusal; // Why it did not work the last time.
   bool m_triesAgain = true;
-  float m_pauseSeconds = 0.0F; // Until the next try.
+  float m_pauseSeconds = 0.0F;      // Until the next try.
+  std::uint32_t m_failureCount = 0; // Tries since the last time that it worked.
+  bool m_hasLostGame = false;
   float m_startSeconds = 0.0F; // Of waiting until the server on this computer is ready.
   bool m_isPlaying = false;    // The server has sent a picture.
   Neuron::TickClock m_clock;

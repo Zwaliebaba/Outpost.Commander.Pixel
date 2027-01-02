@@ -426,7 +426,10 @@ namespace
     float startingOverSeconds = 0.0F; // As long as this lasts, a second F4 begins everything again.
     BattleSnapshot snapshot;          // As it was drawn last, because that is what the commander answers to.
     BattleCommand command;
-    float waitingSeconds = 0.0F; // For the server. A short wait is not worth a word.
+    float waitingSeconds = 0.0F;       // For the server. A short wait is not worth a word.
+    std::span<const Sprite> gameFrame; // What the player saw of the game last.
+    std::vector<Sprite> lastGameFrame; // The same, kept when the server goes away.
+    bool hasLostGame = false;
     bool showsSkills = false;
     bool showsLocker = false;
     bool showsKeys = false;
@@ -606,14 +609,28 @@ namespace
       constexpr float SHORT_WAIT_SECONDS = 1.0F;
       const std::optional<TextId> trouble = session.Trouble();
       waitingSeconds = trouble.has_value() ? waitingSeconds + frameSeconds : 0.0F;
-      const bool saysTrouble = waitingSeconds > SHORT_WAIT_SECONDS;
-      if (saysTrouble && window.WasKeyPressed(VK_RETURN))
+      if (session.HasLostGame() && !std::exchange(hasLostGame, true))
       {
-        session.Connect();
+        lastGameFrame.assign(gameFrame.begin(), gameFrame.end());
       }
-      if (saysTrouble && window.WasKeyPressed(VK_ESCAPE))
+      hasLostGame = session.HasLostGame();
+      const bool saysTrouble = trouble.has_value() && (hasLostGame || waitingSeconds > SHORT_WAIT_SECONDS);
+      if (saysTrouble)
       {
-        window.Close();
+        const std::optional<ConnectionKey> clicked =
+          window.WasKeyPressed(VK_LBUTTON) ? connection.KeyAt(mousePixel) : std::optional<ConnectionKey>{};
+        if (window.WasKeyPressed(VK_RETURN) || clicked == ConnectionKey::TryNow)
+        {
+          session.Connect();
+        }
+        if (window.WasKeyPressed('L') || clicked == ConnectionKey::ShowLog)
+        {
+          logFile.Show();
+        }
+        if (window.WasKeyPressed(VK_ESCAPE) || clicked == ConnectionKey::Close)
+        {
+          window.Close();
+        }
       }
       snapshot = session.Picture(frameSeconds);
       if (session.OwnsFiles())
@@ -662,6 +679,7 @@ namespace
       soundEngine.Play(sounds.Listen(snapshot, frameSeconds), BattleSounds::ListenerOf(snapshot), frameSeconds);
       presenter.Resize(window.WidthPixels(), window.HeightPixels());
       view.SetLessMotion(!window.HasAnimations());
+      connection.SetLessMotion(!window.HasAnimations());
       view.SetHelm(helm.IsAttacking(), helm.IsSteering(), selection);
       view.ShowSkills(showsSkills);
       view.ShowLocker(showsLocker);
@@ -679,13 +697,15 @@ namespace
       }
       else if (!session.IsReady())
       {
-        frame = saysTrouble ? connection.Build(trouble.value_or(TextId::LinkConnecting), session.Address(), session.OwnAddresses())
-                            : view.BuildBlank();
+        const std::span<const Sprite> behind = hasLostGame ? std::span<const Sprite>(lastGameFrame) : std::span<const Sprite>{};
+        frame = saysTrouble ? connection.Build(session.Connection(), behind, mousePixel, frameSeconds) : view.BuildBlank();
       }
       else
       {
         frame = snapshot.isDocked ? station.Build(snapshot, mousePixel) : view.Build(snapshot, mousePixel);
         frame = map.IsOpen() ? map.Build(snapshot, explored, mousePixel) : frame;
+        gameFrame = frame;
+        frame = session.SilentFraction() > 0.0F ? connection.BuildWarning(frame, session.SilentFraction()) : frame;
       }
       sprites.Draw(commands, slot, frame,
                    !session.IsReady() || snapshot.isDocked || map.IsOpen() || account.IsOpen() ? std::span<const Light>{} : view.Lights());

@@ -218,6 +218,14 @@ jobs:
           if ($game.Count -eq 0) { throw 'No game with a server beside it.' }
           .\Build\CheckOwnServer.ps1 -Game $game[0].FullName
 
+      - name: Upload what the game looked like
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pictures
+          path: pictures
+          if-no-files-found: ignore
+
       - name: Upload the build log
         if: always()
         uses: actions/upload-artifact@v4

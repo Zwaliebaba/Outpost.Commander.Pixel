@@ -69,6 +69,14 @@ namespace Neuron
     m_sprites.push_back(sprite);
   }
 
+  void Canvas::AddSprites(std::span<const Sprite> _sprites)
+  {
+    for (const Sprite& sprite : _sprites)
+    {
+      Push(sprite);
+    }
+  }
+
   void Canvas::AddPicture(std::uint32_t _texture, std::uint32_t _slice, const XMINT2& _topLeft, Tint _tint, std::uint32_t _palette)
   {
     const auto& [size, isSurface] = m_desc.textures[_texture];

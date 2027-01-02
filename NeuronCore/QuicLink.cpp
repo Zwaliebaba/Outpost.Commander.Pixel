@@ -106,7 +106,6 @@ namespace Neuron
       explicit QuicConfiguration(const QUIC_CREDENTIAL_CONFIG& _credential, std::uint16_t _acceptedStreamCount)
         : m_api(QuicLibrary::Instance().Api())
       {
-        constexpr std::uint64_t GONE_AFTER_MILLISECONDS = 5000;
         constexpr std::uint32_t KEEP_ALIVE_MILLISECONDS = 1000;
         QUIC_SETTINGS settings{};
         settings.IdleTimeoutMs = GONE_AFTER_MILLISECONDS;
