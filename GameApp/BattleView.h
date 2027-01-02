@@ -134,8 +134,11 @@ namespace Game
     void AddLights(const BattleSnapshot& _state);
     void AddLight(const DirectX::XMFLOAT2& _place, float _reachPixels, float _strength, Neuron::Tint _color);
     /// Points at a place outside the picture, with its name. Returns true, and draws nothing, when the place is inside.
-    bool AddEdgeArrow(const DirectX::XMFLOAT2& _place, std::string_view _name, Mark _mark, Neuron::Tint _tint);
+    bool AddEdgeArrow(const BattleSnapshot& _state, const DirectX::XMFLOAT2& _place, std::string_view _name, Mark _mark,
+                      Neuron::Tint _tint);
     void AddMark(const DirectX::XMINT2& _topLeft, Mark _mark, Neuron::Tint _tint);
+    /// A small square silhouette with each row given by its bits.
+    void AddShape(const DirectX::XMINT2& _topLeft, std::span<const std::uint8_t> _rows, Neuron::Tint _tint);
     void AddContact(const BattleSnapshot& _state, std::size_t _index);
     /// The dock, the signal and the finds: their names, or arrows to them.
     void AddPlaces(const BattleSnapshot& _state, const FlightHints& _hints);
@@ -151,7 +154,7 @@ namespace Game
     void AddWork(const BattleSnapshot& _state);
     /// What the find beside the ship gives, what it costs, and what is left of the shield with it on board.
     void AddFindPanel(const BattleSnapshot& _state, std::int32_t _bottom);
-    void AddShipBars(const BattleSnapshot& _state);
+    void AddShipBars(const BattleSnapshot& _state, const DirectX::XMINT2& _mousePixel);
     /// Below the ship, because that is where the commander looks: why the cannon is silent.
     /// Notes the hits since the frame before, for the numbers that rise from whoever was hit.
     void NoteHits(const BattleSnapshot& _state, float _frameSeconds);
@@ -169,6 +172,7 @@ namespace Game
     void AddPreparations(const BattleSnapshot& _state);
     /// Around what is selected, and the window that says what is known about it.
     void AddSelected(const BattleSnapshot& _state);
+    [[nodiscard]] std::optional<Neuron::ScreenArea> SelectedArea(const BattleSnapshot& _state) const;
     void AddActionBar(const BattleSnapshot& _state);
     void AddAbility(const BattleSnapshot& _state, Ability _ability, const DirectX::XMINT2& _topLeft);
     void AddRing(const DirectX::XMINT2& _center, float _radiusPixels, float _fraction, Neuron::Tint _tint);
@@ -242,15 +246,15 @@ namespace Game
     RaiderKind m_learnedKind = RaiderKind::Unknown;  // Renn explains it, until the time is up.
     float m_learnedSeconds = 0.0F;
     std::vector<std::string> m_notes;
-    std::vector<DirectX::XMINT2> m_arrowNames; // Where the names beside the arrows of this frame are.
     struct EdgeArrow
     {
-      DirectX::XMINT2 pixel;
+      Neuron::ScreenArea area; // The arrow, its shape and name: none may overlap another.
       DirectX::XMFLOAT2 place; // Where it points to.
     };
-    std::vector<EdgeArrow> m_arrows; // Of this frame.
-    std::int32_t m_arrowTop = 0;     // They stay below this.
-    std::int32_t m_arrowBottom = 0;  // And above this.
+    std::vector<EdgeArrow> m_arrows;                  // Of this frame.
+    std::vector<Neuron::ScreenArea> m_arrowObstacles; // UI panels that have already claimed part of the picture.
+    std::int32_t m_arrowTop = 0;                      // They stay below this.
+    std::int32_t m_arrowBottom = 0;                   // And above this.
     std::int32_t m_actionBarTop = 0;
     std::string_view m_callout; // What the crew says.
     bool m_calloutIsWarning = false;

@@ -17,6 +17,7 @@
 #include <set>
 #include <span>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -71,6 +72,18 @@ namespace GameAppTests
     bool SameTint(const Tint& _left, const Tint& _right) noexcept
     {
       return _left.red == _right.red && _left.green == _right.green && _left.blue == _right.blue && _left.alpha == _right.alpha;
+    }
+
+    bool HasSmallText(const GameTextures& _textures, std::span<const Sprite> _frame, std::string_view _text, Tint _tint)
+    {
+      GameCanvas expected(_textures);
+      expected.AddInk(expected.Small(), _text, {0, 0}, _tint);
+      const auto sameGlyph = [](const Sprite& _a, const Sprite& _b)
+      {
+        return _a.textureIndex == _b.textureIndex && _a.source.x == _b.source.x && _a.source.y == _b.source.y &&
+               _a.source.width == _b.source.width && SameTint(_a.tint, _b.tint);
+      };
+      return !std::ranges::search(_frame, expected.Sprites(), sameGlyph).empty();
     }
 
     std::vector<Sprite> DockLamps(std::span<const Sprite> _frame)
@@ -176,6 +189,121 @@ namespace GameAppTests
       constexpr float EDGE_UNITS = SECTOR_UNITS / 2.0F;
       compare({-5, 2}, {EDGE_UNITS, 100.0F}, {-4, 2}, {-EDGE_UNITS, 100.0F});
       compare({9, -1}, {70.0F, EDGE_UNITS}, {9, 0}, {70.0F, -EDGE_UNITS});
+    }
+
+    TEST_METHOD(TheShipShowsShieldDamageSeparatelyFromCargoCapacity)
+    {
+      BattleSnapshot state;
+      state.scenario = Scenario::FightOnly;
+      state.outcome = Outcome::Fighting;
+      state.ship.fitted.Add(FindKind::DeepShield);
+      state.ship.holdCount = 2;
+      state.ship.shield = 16.0F; // Eight of the forty pixels, with twenty occupied by the cargo.
+      state.ship.hull = 20.0F;
+      state.ship.heat = 100.0F;
+      state.ship.isOverheated = true;
+      state.elapsedSeconds = 0.15F; // The overheated bar blinks, the resource icon and warning do not.
+      const GameTextures textures = LoadTextures();
+      BattleView view(textures);
+      view.Follow(state, {320, 180}, 0.0F);
+      const auto hasBar = [](std::span<const Sprite> _frame, const XMINT2& _topLeft, const XMINT2& _size, Tint _tint)
+      {
+        return std::ranges::any_of(_frame,
+                                   [&](const Sprite& _sprite)
+                                   {
+                                     return _sprite.textureIndex == static_cast<std::uint32_t>(TextureId::Interface) &&
+                                            _sprite.source.x == WHITE.x && _sprite.source.y == WHITE.y && _sprite.x == _topLeft.x &&
+                                            _sprite.y == _topLeft.y && _sprite.width == _size.x && _sprite.height == _size.y &&
+                                            SameTint(_sprite.tint, _tint);
+                                   });
+      };
+      const auto frame = view.Build(state, {303, 210});
+      Assert::IsTrue(hasBar(frame, {300, 209}, {8, 3}, SHIELD_COLOR)); // Shield damage is the dark space before the capacity hatching.
+      constexpr Tint TAKEN{92, 58, 66, 255};
+      constexpr Tint HATCH{146, 114, 132, 255};
+      Assert::IsTrue(hasBar(frame, {320, 209}, {20, 3}, TAKEN));
+      Assert::IsTrue(hasBar(frame, {322, 209}, {1, 1}, HATCH));
+      Assert::IsTrue(hasBar(frame, {293, 208}, {5, 1}, SHIELD_COLOR)); // The shield icon persists whatever its fill.
+      Assert::IsTrue(hasBar(frame, {344, 213}, {1, 1}, HOT_COLOR));    // Critical hull warning.
+      Assert::IsTrue(hasBar(frame, {344, 218}, {1, 1}, HOT_COLOR));    // Overheated warning even while the bar is dark.
+      Assert::IsTrue(HasSmallText(textures, frame, "Shield 16/40 (80 without cargo)", TEXT_COLOR));
+
+      state.ship.holdCount = 0;
+      state.ship.shield = state.ship.WholeShield();
+      const auto full = view.Build(state, {303, 210});
+      Assert::IsTrue(hasBar(full, {300, 209}, {40, 3}, SHIELD_COLOR));
+      Assert::IsFalse(hasBar(full, {320, 209}, {20, 3}, TAKEN));
+      Assert::IsTrue(HasSmallText(textures, full, "Shield 80/80", TEXT_COLOR));
+
+      state.ship.holdCount = HOLD_SIZE;
+      state.ship.shield = 0.0F;
+      const auto loaded = view.Build(state, {303, 210});
+      Assert::IsTrue(hasBar(loaded, {300, 209}, {40, 3}, TAKEN));
+      Assert::IsFalse(hasBar(loaded, {300, 209}, {40, 3}, SHIELD_COLOR));
+      Assert::IsTrue(HasSmallText(textures, loaded, "Shield 0/0 (80 without cargo)", TEXT_COLOR));
+    }
+
+    TEST_METHOD(EdgeArrowsShowOnlyKnownDistancesAndCanBeClickedEvenWhenPackedTogether)
+    {
+      const GameTextures textures = LoadTextures();
+      BattleSnapshot state;
+      state.scenario = Scenario::FightOnly;
+      state.outcome = Outcome::Fighting;
+      state.contacts[0] = {.kind = RaiderKind::Ram, .state = ContactState::Seen, .position = {1000.0F, -1000.0F}};
+      state.contacts[1] = {.state = ContactState::Trace, .position = {900.0F, -900.0F}};
+      state.contacts[2] = {.kind = RaiderKind::Lurker, .state = ContactState::LastKnown, .position = {800.0F, -800.0F}};
+      BattleView view(textures);
+      view.Follow(state, {320, 180}, 0.0F);
+      const auto frame = view.Build(state, {});
+      Assert::IsTrue(HasSmallText(textures, frame, "Ram 1410 u", ENEMY_COLOR));
+      Assert::IsTrue(HasSmallText(textures, frame, "Heat ~1270 u", WARM_COLOR));
+      Assert::IsTrue(HasSmallText(textures, frame, "Lurker ~1130 u", WARM_COLOR));
+
+      std::vector<XMINT2> arrows;
+      for (const Sprite& sprite : frame)
+      {
+        if (sprite.textureIndex == static_cast<std::uint32_t>(TextureId::Interface) && sprite.source.y == ARROW_FIRST.y &&
+            sprite.source.x < ARROW_COUNT * ARROW_FIRST.width && sprite.width == ARROW_FIRST.width && sprite.height == ARROW_FIRST.height)
+        {
+          arrows.push_back({sprite.x + sprite.width / 2, sprite.y + sprite.height / 2});
+        }
+      }
+      Assert::AreEqual(std::size_t{3}, arrows.size());
+      for (std::size_t i = 0; i < arrows.size(); ++i)
+      {
+        for (std::size_t j = 0; j < i; ++j)
+        {
+          Assert::IsTrue(std::abs(arrows[i].y - arrows[j].y) >= ARROW_FIRST.height);
+        }
+        const XMFLOAT2 clicked = view.PlaceClicked(arrows[i]);
+        Assert::AreEqual(state.contacts[i].position.x, clicked.x);
+        Assert::AreEqual(state.contacts[i].position.y, clicked.y);
+        Selection selection;
+        selection.Step(state, {.clickPlace = clicked});
+        Assert::AreEqual(static_cast<std::uint8_t>(i), selection.ContactIndex());
+        const XMFLOAT2 name = view.PlaceClicked({arrows[i].x - 24, arrows[i].y});
+        Assert::AreEqual(clicked.x, name.x); // The name moves with its arrow and points to the same contact.
+        Assert::AreEqual(clicked.y, name.y);
+      }
+
+      Selection selected;
+      selected.Step(state, {.clickPlace = state.contacts[2].position});
+      view.SetHelm(false, false, selected);
+      Assert::IsTrue(HasSmallText(textures, view.Build(state, {}), "~1130 u", QUIET_TEXT_COLOR));
+      state.contacts[1].state = ContactState::Unknown;
+      Assert::IsFalse(HasSmallText(textures, view.Build(state, {}), "Heat ~1270 u", WARM_COLOR));
+    }
+
+    TEST_METHOD(VeryDistantNavigationOnlyShowsDirection)
+    {
+      const GameTextures textures = LoadTextures();
+      BattleSnapshot state;
+      state.outcome = Outcome::Fighting;
+      state.region = {10000, 0}; // Too far for PlaceSeenFrom to carry its precise range.
+      BattleView view(textures);
+      view.Follow(state, {320, 180}, 0.0F);
+      const auto frame = view.Build(state, {});
+      Assert::IsTrue(HasSmallText(textures, frame, "Outpost far", QUEST_COLOR));
     }
 
     TEST_METHOD(EveryMaterialOfASurfaceTextureIsInThePalette)

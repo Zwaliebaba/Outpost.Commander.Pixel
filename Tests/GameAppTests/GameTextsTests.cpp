@@ -45,7 +45,7 @@ namespace GameAppTests
       {"over.", true, 600},          {"place.", false, 80},        {"prompt.", true, 300},
       {"quest.", true, 300},         {"seen.", true, 120},         {"skills.goesOn", false, 608},
       {"skills.limit", false, 608},  {"skills.", false, 220},      {"target.", false, 122}, // The window of what is selected.
-      {"trait.", false, 60},
+      {"trait.", false, 60},         {"vitals.", false, 180},
     });
 
     /// With two digits in every place.

@@ -190,6 +190,49 @@ namespace Game
       return Wrap(static_cast<std::int32_t>(_seconds * _timesPerSecond * 2.0F), 2) == 0;
     }
 
+    /// Distance to a known place, or a marker when the scanner only knows roughly where a Raider is.
+    std::string DistanceText(const XMFLOAT2& _from, const XMFLOAT2& _place, bool _isApproximate)
+    {
+      if (std::max(std::abs(_place.x), std::abs(_place.y)) >= FARTHEST_UNITS)
+      {
+        return std::string(TextOf(TextId::PlaceFar)); // PlaceSeenFrom only carries a direction beyond this distance.
+      }
+      constexpr float UNITS_PER_STEP = 10.0F; // Finer numbers only flicker.
+      const XMVECTOR apart = XMVectorSubtract(XMLoadFloat2(&_place), XMLoadFloat2(&_from));
+      const std::string distance =
+        std::format("{:.0f}", std::round(XMVectorGetX(XMVector2Length(apart)) / UNITS_PER_STEP) * UNITS_PER_STEP);
+      return FillText(TextOf(_isApproximate ? TextId::PlaceApproximate : TextId::PlaceDistance), {{"distance", distance}});
+    }
+
+    constexpr std::int32_t SELECTED_WIDTH = 134;
+    constexpr std::int32_t SELECTED_MARGIN = 6;
+    constexpr std::int32_t SELECTED_LINE_HEIGHT = 10;
+    constexpr std::int32_t SELECTED_NOTE_HEIGHT = 9;
+    constexpr std::int32_t SELECTED_GAP = 4;
+    struct SelectedLayout
+    {
+      ScreenArea frame;
+      XMINT2 title;
+      XMINT2 distance;
+      std::int32_t firstLine;
+    };
+    SelectedLayout LayoutSelected(const Alphabet& _small, const Alphabet& _large, const TargetText& _text, std::string_view _distance,
+                                  std::size_t _notes)
+    {
+      const std::int32_t left = SCREEN_WIDTH - SELECTED_WIDTH - 4;
+      const std::int32_t top = _notes == 0 ? 4 : static_cast<std::int32_t>(_notes) * SELECTED_NOTE_HEIGHT + 11;
+      const std::int32_t barHeight = (_text.hullFraction.has_value() ? 6 : 0) + (_text.lookFraction.has_value() ? 5 : 0);
+      const std::int32_t distanceLeft = left + SELECTED_WIDTH - SELECTED_MARGIN - TextWidth(_small, _distance);
+      const std::int32_t titleLeft = left + SELECTED_MARGIN + (_text.isSeeingYou.has_value() ? ICON_PIXELS + SELECTED_GAP : 0);
+      const bool isDistanceBelow = titleLeft + TextWidth(_large, _text.title) + SELECTED_GAP > distanceLeft;
+      const std::int32_t distanceHeight = isDistanceBelow ? SELECTED_LINE_HEIGHT : 0;
+      const std::int32_t height = 19 + distanceHeight + barHeight + static_cast<std::int32_t>(_text.lines.size()) * SELECTED_LINE_HEIGHT;
+      return {{{left - 1, top - 1}, {SELECTED_WIDTH + 2, height + 2}},
+              {titleLeft, top + 5},
+              {distanceLeft, top + (isDistanceBelow ? 16 : 6)},
+              top + 16 + distanceHeight};
+    }
+
     Tint ColorOf(HeatState _heat) noexcept
     {
       switch (_heat)
@@ -548,8 +591,8 @@ namespace Game
   std::span<const Sprite> BattleView::Build(const BattleSnapshot& _state, const XMINT2& _mousePixel)
   {
     Clear();
-    m_arrowNames.clear();
     m_arrows.clear();
+    m_arrowObstacles.clear();
     const bool isLed = IsLedByTheHand(_state);
     constexpr std::int32_t EDGE = 14;
     m_arrowTop = isLed ? EDGE : 38;                                            // Below the task.
@@ -596,7 +639,7 @@ namespace Game
     AddShots(_state);
     AddLights(_state);
     AddFriendBars(_state);
-    AddShipBars(_state);
+    AddShipBars(_state, _mousePixel);
     AddGunArc(_state);
     for (std::size_t i = 0; i < RAIDER_COUNT; ++i)
     {
@@ -654,7 +697,8 @@ namespace Game
       return;
     }
     if (const std::optional<EveningGoal> goal = EveningGoalOf(_state);
-        goal.has_value() && AddEdgeArrow(goal->place, goal->name, goal->isHome ? Mark::Home : Mark::Task, QUEST_COLOR) && !goal->isHome)
+        goal.has_value() && AddEdgeArrow(_state, goal->place, goal->name, goal->isHome ? Mark::Home : Mark::Task, QUEST_COLOR) &&
+        !goal->isHome)
     {
       // The box says what it is. The mark only says which one.
       constexpr std::int32_t ABOVE = 40;
@@ -909,10 +953,9 @@ namespace Game
 
   XMFLOAT2 BattleView::PlaceClicked(const XMINT2& _scenePixel) const noexcept
   {
-    constexpr std::int32_t REACH_PIXELS = 10;
     for (const EdgeArrow& arrow : m_arrows)
     {
-      if (std::abs(arrow.pixel.x - _scenePixel.x) <= REACH_PIXELS && std::abs(arrow.pixel.y - _scenePixel.y) <= REACH_PIXELS)
+      if (arrow.area.Contains(_scenePixel))
       {
         return arrow.place;
       }
@@ -1249,63 +1292,103 @@ namespace Game
     }
   }
 
-  bool BattleView::AddEdgeArrow(const XMFLOAT2& _place, std::string_view _name, Mark _mark, Tint _tint)
+  bool BattleView::AddEdgeArrow(const BattleSnapshot& _state, const XMFLOAT2& _place, std::string_view _name, Mark _mark, Tint _tint)
   {
     constexpr std::int32_t MARGIN = 14;
     const std::int32_t middleY = (m_arrowBottom + m_arrowTop) / 2;
     const XMINT2 pixel = OnScreen(_place);
-    const bool isInside = pixel.x >= MARGIN && pixel.x < SCREEN_WIDTH - MARGIN && pixel.y >= m_arrowTop && pixel.y < m_arrowBottom;
-    if (!isInside)
+    if (pixel.x >= MARGIN && pixel.x < SCREEN_WIDTH - MARGIN && pixel.y >= m_arrowTop && pixel.y < m_arrowBottom)
     {
-      // An arrow where the line from the middle of the screen to the place crosses the edge, with its name beside it.
-      const auto dx = static_cast<float>(pixel.x - CENTER_X);
-      const auto dy = static_cast<float>(pixel.y - middleY);
-      constexpr float HALF_WIDTH = static_cast<float>(CENTER_X - MARGIN);
-      const auto halfHeight = static_cast<float>(middleY - m_arrowTop);
-      const float shrink = std::min(HALF_WIDTH / std::max(std::abs(dx), 1.0F), halfHeight / std::max(std::abs(dy), 1.0F));
-      constexpr float ARROWS_PER_RADIAN = static_cast<float>(ARROW_COUNT) / XM_2PI;
-      SpriteRect arrow = ARROW_FIRST;
-      arrow.x += Wrap(WholePixel(std::atan2(dy, dx) * ARROWS_PER_RADIAN), ARROW_COUNT) * arrow.width;
-      XMINT2 edge{CENTER_X + WholePixel(dx * shrink), middleY + WholePixel(dy * shrink)};
-      constexpr std::int32_t GROWTH_RIGHT = 160;
-      if (edge.x < GROWTH_RIGHT)
-      {
-        edge.y = m_lockerBottom > 0 ? std::max(edge.y, m_lockerBottom + MARGIN) : edge.y;
-        edge.y = std::min(edge.y, GrowthTop() - MARGIN); // Whoever is after you matters more than what you learned.
-      }
-      AddCentered(arrow, edge, _tint);
-      m_arrows.push_back({edge, _place});
-      constexpr std::int32_t SHAPE_ROOM = 10;
-      const bool isRight = edge.x > CENTER_X;
-      const std::int32_t nameX = isRight ? edge.x - 10 - SHAPE_ROOM - TextWidth(Small(), _name) : edge.x + 10 + SHAPE_ROOM;
-      // Two arrows to about the same place would write their names over each other. The later one moves down.
-      constexpr std::int32_t LINE_HEIGHT = 8;
-      XMINT2 text{nameX, edge.y - 3};
-      const auto isTaken = [&](const XMINT2& _other)
-      { return std::abs(_other.y - text.y) < LINE_HEIGHT && (_other.x > CENTER_X) == (text.x > CENTER_X); };
-      for (auto taken = std::ranges::find_if(m_arrowNames, isTaken); taken != m_arrowNames.end();
-           taken = std::ranges::find_if(m_arrowNames, isTaken))
-      {
-        text.y = taken->y + LINE_HEIGHT;
-      }
-      m_arrowNames.push_back(text);
-      AddMark({isRight ? edge.x - 10 - 7 : edge.x + 10, text.y - 1}, _mark, _tint);
-      AddText(Small(), _name, text, _tint);
+      return true;
     }
-    return isInside;
+
+    const std::string label =
+      FillText(TextOf(TextId::PlaceLabel),
+               {{"name", std::string(_name)}, {"range", DistanceText(_state.ship.flight.position, _place, _mark == Mark::LostRaider)}});
+
+    // Where the line from the middle of the picture crosses the edge. Stacking arrows never changes the direction they point.
+    const auto dx = static_cast<float>(pixel.x - CENTER_X);
+    const auto dy = static_cast<float>(pixel.y - middleY);
+    constexpr float HALF_WIDTH = static_cast<float>(CENTER_X - MARGIN);
+    const auto halfHeight = static_cast<float>(middleY - m_arrowTop);
+    const float shrink = std::min(HALF_WIDTH / std::max(std::abs(dx), 1.0F), halfHeight / std::max(std::abs(dy), 1.0F));
+    constexpr float ARROWS_PER_RADIAN = static_cast<float>(ARROW_COUNT) / XM_2PI;
+    SpriteRect arrow = ARROW_FIRST;
+    arrow.x += Wrap(WholePixel(std::atan2(dy, dx) * ARROWS_PER_RADIAN), ARROW_COUNT) * arrow.width;
+    XMINT2 edge{CENTER_X + WholePixel(dx * shrink), middleY + WholePixel(dy * shrink)};
+
+    constexpr std::int32_t SHAPE_ROOM = 10;
+    constexpr std::int32_t ARROW_GAP = 10;
+    constexpr std::int32_t HALF_HEIGHT = 8; // Includes the arrow and the shadow of the letters.
+    const std::int32_t labelWidth = TextWidth(Small(), label);
+    const bool isRight = edge.x > CENTER_X;
+    const auto areaAt = [&](const XMINT2& _center)
+    {
+      const std::int32_t left = isRight ? _center.x - ARROW_GAP - SHAPE_ROOM - labelWidth - 1 : _center.x - HALF_HEIGHT;
+      const std::int32_t right = isRight ? _center.x + HALF_HEIGHT : _center.x + ARROW_GAP + SHAPE_ROOM + labelWidth + 2;
+      return ScreenArea{{left, _center.y - HALF_HEIGHT}, {right - left, 2 * HALF_HEIGHT}};
+    };
+    const ScreenArea wanted = areaAt(edge);
+    edge.x += std::max(0, -wanted.topLeft.x) - std::max(0, wanted.Right() - SCREEN_WIDTH);
+
+    // Give each complete arrow a place of its own. Pack in either direction, keeping it inside the same safe bounds.
+    std::int32_t top = m_arrowTop + HALF_HEIGHT;
+    std::int32_t bottom = m_arrowBottom - HALF_HEIGHT;
+    constexpr std::int32_t GROWTH_RIGHT = 160;
+    const ScreenArea side = areaAt(edge);
+    if (side.topLeft.x < HOLD_WIDTH && m_lockerBottom > 0)
+    {
+      top = std::max(top, m_lockerBottom + HALF_HEIGHT);
+    }
+    if (side.topLeft.x < GROWTH_RIGHT)
+    {
+      bottom = std::min(bottom, GrowthTop() - HALF_HEIGHT);
+    }
+    const auto overlaps = [](const ScreenArea& _left, const ScreenArea& _right)
+    {
+      return _left.topLeft.x < _right.Right() && _left.Right() > _right.topLeft.x && _left.topLeft.y < _right.Bottom() &&
+             _left.Bottom() > _right.topLeft.y;
+    };
+    std::optional<std::int32_t> nearest;
+    for (std::int32_t y = top; y <= bottom; ++y)
+    {
+      const ScreenArea area = areaAt({edge.x, y});
+      const bool isFree = std::ranges::none_of(m_arrows, [&](const EdgeArrow& _other) { return overlaps(area, _other.area); }) &&
+                          std::ranges::none_of(m_arrowObstacles, [&](const ScreenArea& _other) { return overlaps(area, _other); });
+      if (isFree && (!nearest.has_value() || std::abs(y - edge.y) < std::abs(*nearest - edge.y)))
+      {
+        nearest = y;
+      }
+    }
+    if (!nearest.has_value())
+    {
+      return false; // The edge is full. An overlapping arrow would lead to the wrong place when clicked.
+    }
+
+    edge.y = *nearest;
+    AddCentered(arrow, edge, _tint);
+    const std::int32_t nameX = isRight ? edge.x - ARROW_GAP - SHAPE_ROOM - labelWidth : edge.x + ARROW_GAP + SHAPE_ROOM;
+    AddMark({isRight ? edge.x - ARROW_GAP - 7 : edge.x + ARROW_GAP, edge.y - 4}, _mark, _tint);
+    AddText(Small(), label, {nameX, edge.y - 3}, _tint);
+    m_arrows.push_back({areaAt(edge), _place});
+    return false;
   }
 
   void BattleView::AddMark(const XMINT2& _topLeft, Mark _mark, Tint _tint)
   {
-    const MarkShape& shape = ShapeOf(_mark);
-    constexpr std::int32_t WIDTH = 7;
-    for (std::size_t row = 0; row < shape.size(); ++row)
+    AddShape(_topLeft, ShapeOf(_mark), _tint);
+  }
+
+  void BattleView::AddShape(const XMINT2& _topLeft, std::span<const std::uint8_t> _rows, Tint _tint)
+  {
+    const auto width = static_cast<std::int32_t>(_rows.size());
+    for (std::size_t row = 0; row < _rows.size(); ++row)
     {
       const std::int32_t y = _topLeft.y + static_cast<std::int32_t>(row);
-      for (std::int32_t x = 0; x < WIDTH; ++x)
+      for (std::int32_t x = 0; x < width; ++x)
       {
         std::int32_t length = 0; // Of the pixels that hang together.
-        while (x + length < WIDTH && ((shape[row] >> (WIDTH - 1 - x - length)) & 1) != 0)
+        while (x + length < width && ((_rows[row] >> (width - 1 - x - length)) & 1) != 0)
         {
           ++length;
         }
@@ -1332,7 +1415,8 @@ namespace Game
     const Tint tint = isSeen ? ENEMY_COLOR : WARM_COLOR;
     const XMINT2 place = OnScreen(contact.position);
 
-    if (!AddEdgeArrow(contact.position, name, isSeen ? Mark::Raider : Mark::LostRaider, tint))
+    if (!AddEdgeArrow(_state, contact.position, contact.state == ContactState::Trace ? TextOf(TextId::ContactHeat) : name,
+                      isSeen ? Mark::Raider : Mark::LostRaider, tint))
     {
       return;
     }
@@ -1894,38 +1978,109 @@ namespace Game
     AddTextCentered(Large(), price, top + 37, SHIELD_COLOR); // Before it is taken, and not after.
   }
 
-  void BattleView::AddShipBars(const BattleSnapshot& _state)
+  void BattleView::AddShipBars(const BattleSnapshot& _state, const XMINT2& _mousePixel)
   {
-    if (_state.outcome == Outcome::Lost || _state.ship.isPod)
+    const CombatShip& player = _state.ship;
+    if (_state.outcome == Outcome::Lost || player.isPod)
     {
       return;
     }
     constexpr std::int32_t WIDTH = 40;
-    constexpr std::int32_t BELOW = 30;
-    const XMINT2 ship = OnScreen(_state.ship.flight.position);
+    constexpr std::int32_t BELOW = 29;
+    constexpr std::int32_t SPACING = 5;
+    constexpr float LOW_HULL = 0.3F;
+    // At native size these small silhouettes say shield, ship and temperature even when a bar is empty.
+    constexpr std::array<std::uint8_t, 5> SHIELD_SHAPE{0b11111, 0b10001, 0b10001, 0b01010, 0b00100};
+    constexpr std::array<std::uint8_t, 5> HULL_SHAPE{0b00100, 0b01110, 0b01110, 0b11111, 0b10101};
+    constexpr std::array<std::uint8_t, 5> HEAT_SHAPE{0b00100, 0b00100, 0b00100, 0b01110, 0b01110};
+    constexpr std::array<std::uint8_t, 5> WARNING_SHAPE{0b00100, 0b00100, 0b00100, 0b00000, 0b00100};
+    const XMINT2 ship = OnScreen(player.flight.position);
     const XMINT2 shield{ship.x - WIDTH / 2, ship.y + BELOW};
-    const XMINT2 hull{shield.x, shield.y + 4};
+    const XMINT2 hull{shield.x, shield.y + SPACING};
+    const XMINT2 heat{shield.x, hull.y + SPACING};
+    const auto across = [](float _fraction) { return WholePixel(std::clamp(_fraction, 0.0F, 1.0F) * static_cast<float>(WIDTH)); };
+
+    const std::int32_t capacityWidth = across(player.FullShield() / player.WholeShield());
     AddBar(shield, WIDTH, 3, EMPTY_BAR_COLOR);
-    AddBar(shield, WholePixel(_state.ship.ShieldFraction() * static_cast<float>(WIDTH)), 3, SHIELD_COLOR);
-    // The part that carries what is in the hold.
+    AddBar(shield, std::min(across(player.ShieldFraction()), capacityWidth), 3, SHIELD_COLOR);
+    // Capacity occupied by cargo has its own hatching. Empty shield that can come back stays plainly dark.
     constexpr Tint TAKEN_COLOR{92, 58, 66, 255};
-    const std::int32_t takenWidth = WIDTH / HOLD_SIZE * _state.ship.holdCount;
-    AddBar({shield.x + WIDTH - takenWidth, shield.y}, takenWidth, 3, TAKEN_COLOR);
+    constexpr Tint HATCH_COLOR{146, 114, 132, 255};
+    const std::int32_t takenWidth = WIDTH - capacityWidth;
+    AddBar({shield.x + capacityWidth, shield.y}, takenWidth, 3, TAKEN_COLOR);
+    for (std::int32_t y = 0; y < 3; ++y)
+    {
+      for (std::int32_t x = 2 - y; x < takenWidth; x += 3)
+      {
+        AddBar({shield.x + capacityWidth + x, shield.y + y}, 1, 1, HATCH_COLOR);
+      }
+    }
     const bool isAboutToTake =
-      HasSalvage(_state.scenario) && StepOf(_state.story) >= StoryStep::Open && _state.ship.holdCount < HOLD_SIZE && IsFindInReach(_state);
+      HasSalvage(_state.scenario) && StepOf(_state.story) >= StoryStep::Open && player.holdCount < HOLD_SIZE && IsFindInReach(_state);
     if (isAboutToTake && IsBlinkOn(_state.elapsedSeconds, 2.0F))
     {
-      // The part that the next one would take.
-      AddBar({shield.x + WIDTH - takenWidth - WIDTH / HOLD_SIZE, shield.y}, WIDTH / HOLD_SIZE, 3, WARM_COLOR);
+      // Outline the next quarter that the cargo takes, without hiding how much shield is there right now.
+      const std::int32_t then = across(ShieldLeft(player.holdCount + 1));
+      AddBar({shield.x + then, shield.y}, capacityWidth - then, 1, WARM_COLOR);
+      AddBar({shield.x + then, shield.y + 2}, capacityWidth - then, 1, WARM_COLOR);
     }
     AddBar(hull, WIDTH, 3, EMPTY_BAR_COLOR);
-    AddBar(hull, WholePixel(_state.ship.HullFraction() * static_cast<float>(WIDTH)), 3, HULL_COLOR);
-    const XMINT2 heat{shield.x, hull.y + 4};
+    AddBar(hull, across(player.HullFraction()), 3, HULL_COLOR);
     AddBar(heat, WIDTH, 3, EMPTY_BAR_COLOR);
-    if (!_state.ship.isOverheated || IsBlinkOn(_state.elapsedSeconds, 5.0F))
+    if (!player.isOverheated || IsBlinkOn(_state.elapsedSeconds, 5.0F))
     {
-      AddBar(heat, WholePixel(_state.ship.HeatFraction() * static_cast<float>(WIDTH)), 3, ColorOf(_state.ship.Heat()));
+      AddBar(heat, across(player.HeatFraction()), 3, ColorOf(player.Heat()));
     }
+
+    AddShape({shield.x - 7, shield.y - 1}, SHIELD_SHAPE, SHIELD_COLOR);
+    AddShape({hull.x - 7, hull.y - 1}, HULL_SHAPE, HULL_COLOR);
+    AddShape({heat.x - 7, heat.y - 1}, HEAT_SHAPE, ColorOf(player.Heat()));
+    if (player.shield <= 0.0F && capacityWidth > 0)
+    {
+      AddShape({shield.x + WIDTH + 2, shield.y - 1}, WARNING_SHAPE, SHIELD_COLOR);
+    }
+    if (player.HullFraction() < LOW_HULL)
+    {
+      AddShape({hull.x + WIDTH + 2, hull.y - 1}, WARNING_SHAPE, HOT_COLOR);
+    }
+    if (player.isOverheated)
+    {
+      AddShape({heat.x + WIDTH + 2, heat.y - 1}, WARNING_SHAPE, HOT_COLOR);
+    }
+
+    // The full names and values are where a commander looks at a bar, so flying keeps the same small instrument.
+    const ScreenArea bars{{shield.x - 7, shield.y - 1}, {WIDTH + 7, 3 * SPACING}};
+    if (!bars.Contains(_mousePixel) || m_isSteering)
+    {
+      return;
+    }
+    const auto number = [](float _value) { return std::format("{:.0f}", _value); };
+    const auto row = (_mousePixel.y - bars.topLeft.y) / SPACING;
+    std::string text;
+    if (row == 0)
+    {
+      text = FillText(TextOf(player.holdCount > 0 ? TextId::VitalsShieldCargo : TextId::VitalsShield),
+                      {{"now", number(std::clamp(player.shield, 0.0F, player.FullShield()))},
+                       {"capacity", number(player.FullShield())},
+                       {"whole", number(player.WholeShield())}});
+    }
+    else if (row == 1)
+    {
+      text = FillText(TextOf(TextId::VitalsHull),
+                      {{"now", number(std::clamp(player.hull, 0.0F, player.FullHull()))}, {"capacity", number(player.FullHull())}});
+    }
+    else
+    {
+      text = FillText(TextOf(TextId::VitalsHeat), {{"percent", number(std::clamp(player.HeatFraction(), 0.0F, 1.0F) * 100.0F)}});
+    }
+    constexpr std::int32_t GAP = 9;
+    constexpr std::int32_t HEIGHT = 12;
+    const std::int32_t width = TextWidth(Small(), text) + 8;
+    const std::int32_t right = shield.x + WIDTH + GAP;
+    const std::int32_t x = right + width <= SCREEN_WIDTH ? right : std::max(0, bars.topLeft.x - width - 3);
+    const std::int32_t y = std::clamp(std::min(shield.y + row * SPACING - 4, bars.Bottom() - HEIGHT), 0, SCREEN_HEIGHT - HEIGHT);
+    AddBar({x, y}, width, HEIGHT, PANEL_COLOR);
+    AddText(Small(), text, {x + 4, y + 2}, TEXT_COLOR);
   }
 
   void BattleView::AddSilence(const BattleSnapshot& _state)
@@ -2003,6 +2158,19 @@ namespace Game
     }
   }
 
+  std::optional<ScreenArea> BattleView::SelectedArea(const BattleSnapshot& _state) const
+  {
+    const std::optional<TargetText> text = DescribeSelected(_state, m_selection, m_isAttacking);
+    const std::optional<XMFLOAT2> place = m_selection.Place(_state);
+    if (_state.outcome != Outcome::Fighting || IsLedByTheHand(_state) || !text.has_value() || !place.has_value())
+    {
+      return std::nullopt;
+    }
+    const bool isHidden = m_selection.Kind() == SelectedKind::Raider && _state.contacts[m_selection.Index()].state != ContactState::Seen;
+    const std::string distance = DistanceText(_state.ship.flight.position, *place, isHidden);
+    return LayoutSelected(Small(), Large(), *text, distance, m_notes.size()).frame;
+  }
+
   void BattleView::AddSelected(const BattleSnapshot& _state)
   {
     const std::optional<TargetText> text = DescribeSelected(_state, m_selection, m_isAttacking);
@@ -2031,42 +2199,32 @@ namespace Game
     AddCorners(OnScreen(*place), look.half, tint);
 
     // The window. Every line is something that is known; the rest is left out.
-    constexpr std::int32_t WIDTH = 134;
-    constexpr std::int32_t MARGIN = 6;
-    constexpr std::int32_t LINE_HEIGHT = 10;
-    constexpr std::int32_t NOTE_HEIGHT = 9;
     constexpr std::int32_t PIP = 5;
     constexpr std::array<Tint, 4> TONES{TEXT_COLOR, QUIET_TEXT_COLOR, HULL_COLOR, ENEMY_COLOR};
-    const std::int32_t left = SCREEN_WIDTH - WIDTH - 4;
-    const std::int32_t top = m_notes.empty() ? 4 : static_cast<std::int32_t>(m_notes.size()) * NOTE_HEIGHT + 11;
-    const std::int32_t barHeight = (text->hullFraction.has_value() ? 6 : 0) + (text->lookFraction.has_value() ? 5 : 0);
-    const std::int32_t height = 19 + barHeight + static_cast<std::int32_t>(text->lines.size()) * LINE_HEIGHT;
-    AddBar({left - 1, top - 1}, WIDTH + 2, height + 2, tint);
-    AddBar({left, top}, WIDTH, height, TEXT_SHADOW_COLOR);
-    std::int32_t titleLeft = left + MARGIN;
+    const std::string distance = DistanceText(_state.ship.flight.position, *place, isHidden);
+    const SelectedLayout layout = LayoutSelected(Small(), Large(), *text, distance, m_notes.size());
+    const std::int32_t left = layout.frame.topLeft.x + 1;
+    const std::int32_t top = layout.frame.topLeft.y + 1;
+    AddBar(layout.frame.topLeft, layout.frame.size.x, layout.frame.size.y, tint);
+    AddBar({left, top}, SELECTED_WIDTH, layout.frame.size.y - 2, TEXT_SHADOW_COLOR);
     if (text->isSeeingYou.has_value())
     {
-      constexpr std::int32_t GAP = 4;
-      AddPart(TextureId::MvpUi, 0, *text->isSeeingYou ? SEEN_ICON : UNSEEN_ICON, {titleLeft, top + 1});
-      titleLeft += ICON_PIXELS + GAP;
+      AddPart(TextureId::MvpUi, 0, *text->isSeeingYou ? SEEN_ICON : UNSEEN_ICON, {left + SELECTED_MARGIN, top + 1});
     }
-    AddText(Large(), text->title, {titleLeft, top + 5}, tint);
-    constexpr float UNITS_PER_STEP = 10.0F; // Finer than this the number only flickers.
-    const XMVECTOR apart = XMVectorSubtract(XMLoadFloat2(&*place), XMLoadFloat2(&_state.ship.flight.position));
-    const std::string distance = std::format("{:.0f}", std::round(XMVectorGetX(XMVector2Length(apart)) / UNITS_PER_STEP) * UNITS_PER_STEP);
-    AddText(Small(), distance, {left + WIDTH - MARGIN - TextWidth(Small(), distance), top + 6}, QUIET_TEXT_COLOR);
-    std::int32_t y = top + 16;
-    constexpr std::int32_t BAR_WIDTH = WIDTH - 2 * MARGIN;
+    AddText(Large(), text->title, layout.title, tint);
+    AddText(Small(), distance, layout.distance, QUIET_TEXT_COLOR);
+    std::int32_t y = layout.firstLine;
+    constexpr std::int32_t BAR_WIDTH = SELECTED_WIDTH - 2 * SELECTED_MARGIN;
     if (text->hullFraction.has_value())
     {
-      AddBar({left + MARGIN, y}, BAR_WIDTH, 3, EMPTY_BAR_COLOR);
-      AddBar({left + MARGIN, y}, WholePixel(*text->hullFraction * static_cast<float>(BAR_WIDTH)), 3, ENEMY_COLOR);
+      AddBar({left + SELECTED_MARGIN, y}, BAR_WIDTH, 3, EMPTY_BAR_COLOR);
+      AddBar({left + SELECTED_MARGIN, y}, WholePixel(*text->hullFraction * static_cast<float>(BAR_WIDTH)), 3, ENEMY_COLOR);
       y += 6;
     }
     for (std::size_t i = 0; i < text->lines.size(); ++i)
     {
       const TargetText::Line& line = text->lines[i];
-      AddText(Small(), line.text, {left + MARGIN, y}, TONES[static_cast<std::size_t>(line.tone)]);
+      AddText(Small(), line.text, {left + SELECTED_MARGIN, y}, TONES[static_cast<std::size_t>(line.tone)]);
       if (i == text->oddsLine && text->odds != Odds::Unknown)
       {
         // As blocks as well, because a color alone does not reach everybody.
@@ -2074,15 +2232,16 @@ namespace Game
         for (std::int32_t pip = 0; pip < PIP_COUNT; ++pip)
         {
           const bool isLit = pip < static_cast<std::int32_t>(text->odds);
-          AddBar({left + WIDTH - MARGIN - (PIP_COUNT - pip) * (PIP + 2) + 2, y}, PIP, PIP, isLit ? TEXT_COLOR : EMPTY_BAR_COLOR);
+          AddBar({left + SELECTED_WIDTH - SELECTED_MARGIN - (PIP_COUNT - pip) * (PIP + 2) + 2, y}, PIP, PIP,
+                 isLit ? TEXT_COLOR : EMPTY_BAR_COLOR);
         }
       }
-      y += LINE_HEIGHT;
+      y += SELECTED_LINE_HEIGHT;
     }
     if (text->lookFraction.has_value())
     {
-      AddBar({left + MARGIN, y}, BAR_WIDTH, 2, EMPTY_BAR_COLOR);
-      AddBar({left + MARGIN, y}, WholePixel(*text->lookFraction * static_cast<float>(BAR_WIDTH)), 2, SCANNER_COLOR);
+      AddBar({left + SELECTED_MARGIN, y}, BAR_WIDTH, 2, EMPTY_BAR_COLOR);
+      AddBar({left + SELECTED_MARGIN, y}, WholePixel(*text->lookFraction * static_cast<float>(BAR_WIDTH)), 2, SCANNER_COLOR);
     }
   }
 
@@ -2233,7 +2392,7 @@ namespace Game
     for (const Friend& other : _state.friends)
     {
       const XMINT2 ship = OnScreen(other.position);
-      if (!AddEdgeArrow(other.position, TextOf(TextId::PlaceFriend), Mark::Friend, FRIEND_COLOR))
+      if (!AddEdgeArrow(_state, other.position, TextOf(TextId::PlaceFriend), Mark::Friend, FRIEND_COLOR))
       {
         continue;
       }
