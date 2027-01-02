@@ -28,7 +28,7 @@ function Wait-Until([string]$What, [int]$Seconds, [scriptblock]$Test) {
   Write-Output "Yes: $What"
 }
 function Get-Servers { @(Get-Process OutpostServer -ErrorAction SilentlyContinue) }
-function Test-Log([string]$Text) { (Test-Path $log) -and (Select-String $log -SimpleMatch $Text -Quiet) }
+function Test-Log([string]$Text) { (Test-Path $log) -and (Select-String -Path $log -Pattern $Text -SimpleMatch -Quiet) }
 function Get-Accounts {
   # The server can be replacing a file at this moment. Then the next look finds it.
   @(Get-ChildItem $commanders -Filter *.json -ErrorAction SilentlyContinue | ForEach-Object {
