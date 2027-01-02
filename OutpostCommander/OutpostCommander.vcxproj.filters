@@ -377,6 +377,9 @@
     <ClInclude Include="MapFile.h">
       <Filter>App</Filter>
     </ClInclude>
+    <ClInclude Include="GameFolders.h">
+      <Filter>App</Filter>
+    </ClInclude>
     <ClInclude Include="KeyFile.h">
       <Filter>App</Filter>
     </ClInclude>
@@ -390,6 +393,9 @@
       <Filter>App</Filter>
     </ClCompile>
     <ClCompile Include="MapFile.cpp">
+      <Filter>App</Filter>
+    </ClCompile>
+    <ClCompile Include="GameFolders.cpp">
       <Filter>App</Filter>
     </ClCompile>
     <ClCompile Include="KeyFile.cpp">

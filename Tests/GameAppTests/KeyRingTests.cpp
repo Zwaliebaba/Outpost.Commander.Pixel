@@ -39,6 +39,20 @@ namespace GameAppTests
       Assert::IsFalse(KeyRing::ReadText("{}").has_value());
       Assert::IsTrue(KeyRing::ReadText(KeyRing{}.WriteText()) == KeyRing{});
     }
+
+    TEST_METHOD(AFileFromAnotherComputerIsNotABrokenOne)
+    {
+      KeyRing ring;
+      static_cast<void>(ring.KeyFor(RandomSecret(), "127.0.0.1"));
+      std::string text = ring.WriteText();
+      Assert::IsFalse(KeyRing::IsFromElsewhere(text));
+      Assert::IsFalse(KeyRing::IsFromElsewhere(std::string_view(text).substr(0, text.size() / 2)));
+      Assert::IsFalse(KeyRing::IsFromElsewhere(KeyRing{}.WriteText()));
+      char& letter = text[text.rfind('"') - 1]; // The end of the secret. Windows refuses it then, as it does on another computer.
+      letter = letter == '0' ? '1' : '0';
+      Assert::IsTrue(KeyRing::IsFromElsewhere(text));
+      Assert::IsFalse(KeyRing::ReadText(text).has_value());
+    }
   };
 
 } // namespace GameAppTests

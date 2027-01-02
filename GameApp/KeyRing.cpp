@@ -130,4 +130,18 @@ namespace Game
     }
   }
 
+  bool KeyRing::IsFromElsewhere(std::string_view _text)
+  {
+    try
+    {
+      const JsonValue whole = ParseJson(_text);
+      return std::ranges::any_of(Member<std::vector<JsonValue>>(whole, "servers"), [](const JsonValue& _server)
+                                 { return !ShowToUser(Must(BytesOfHex(Member<std::string>(_server, "key")), "key")).has_value(); });
+    }
+    catch (const std::runtime_error&)
+    {
+      return false; // It is broken, and that is something else.
+    }
+  }
+
 } // namespace Game

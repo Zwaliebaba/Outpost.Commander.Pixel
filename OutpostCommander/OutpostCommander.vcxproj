@@ -155,6 +155,7 @@
     <ClInclude Include="MapFile.h" />
     <ClInclude Include="ServerProcess.h" />
     <ClInclude Include="Session.h" />
+    <ClInclude Include="GameFolders.h" />
     <ClInclude Include="KeyFile.h" />
     <ClInclude Include="AccountFlow.h" />
   </ItemGroup>
@@ -169,6 +170,7 @@
     <ClCompile Include="MapFile.cpp" />
     <ClCompile Include="ServerProcess.cpp" />
     <ClCompile Include="Session.cpp" />
+    <ClCompile Include="GameFolders.cpp" />
     <ClCompile Include="KeyFile.cpp" />
     <ClCompile Include="AccountFlow.cpp" />
   </ItemGroup>

@@ -3,9 +3,8 @@
 #include "KeyFile.h"
 
 #include "BinaryFile.h"
+#include "GameFolders.h"
 #include "SafeFile.h"
-#include "ServerProgram.h"
-#include "UserFolders.h"
 
 #include <optional>
 #include <system_error>
@@ -26,7 +25,7 @@ KeyFile::KeyFile()
   constexpr const wchar_t* NAME = L"servers.json";
   constexpr const wchar_t* BROKEN_NAME = L"servers-broken.json";
   std::error_code ignored;
-  const std::vector<std::filesystem::path> folders = UserFolders(GAME_FOLDER);
+  const std::vector<std::filesystem::path>& folders = GameFolders();
   const auto folder = std::ranges::find_if(folders, [&](const auto& _folder) { return std::filesystem::exists(_folder / NAME, ignored); });
   if (folder != folders.end())
   {

@@ -3,8 +3,7 @@
 #include "StoryFile.h"
 
 #include "StoryRecord.h"
-#include "ServerProgram.h"
-#include "UserFolders.h"
+#include "GameFolders.h"
 
 #include <fstream>
 #include <iterator>
@@ -19,7 +18,7 @@ StoryFile::StoryFile()
 {
   constexpr const wchar_t* NAME = L"story.json";
   constexpr const wchar_t* BROKEN_NAME = L"story-broken.json";
-  const std::vector<std::filesystem::path> folders = Neuron::UserFolders(GAME_FOLDER);
+  const std::vector<std::filesystem::path>& folders = GameFolders();
   for (const std::filesystem::path& folder : folders)
   {
     std::ifstream file(folder / NAME, std::ios::binary);

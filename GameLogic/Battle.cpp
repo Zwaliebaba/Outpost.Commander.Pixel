@@ -430,6 +430,24 @@ namespace Game
     return std::nullopt;
   }
 
+  void Battle::Replace(std::size_t _index, const Raider& _raider)
+  {
+    if (_index == m_raiders.size())
+    {
+      m_raiders.push_back(_raider);
+    }
+    else
+    {
+      std::erase_if(m_shots, [&](const LiveShot& _live) { return _live.targetIndex == _index; });
+      m_raiders[_index] = _raider;
+    }
+    m_isPaid[_index] = false;
+    for (Commander& commander : m_commanders)
+    {
+      commander.tracks[_index] = {};
+    }
+  }
+
   void Battle::PostGuard(WarrenWay _way)
   {
     const auto way = static_cast<std::size_t>(_way);
@@ -441,20 +459,7 @@ namespace Game
     const auto level = static_cast<std::uint8_t>(std::max(1, m_lowestLevel + m_levelsAbove[GUARD_KINDS[way] == RaiderKind::Ram ? 1 : 0]));
     Raider guard(GUARD_KINDS[way], GUARD_POSTS[way][0], level);
     guard.Guard(GUARD_POSTS[way][0], GUARD_POSTS[way][1]);
-    if (*index == m_raiders.size())
-    {
-      m_raiders.push_back(guard);
-    }
-    else
-    {
-      std::erase_if(m_shots, [&](const LiveShot& _live) { return _live.targetIndex == *index; });
-      m_raiders[*index] = guard;
-    }
-    m_isPaid[*index] = false;
-    for (Commander& commander : m_commanders)
-    {
-      commander.tracks[*index] = {};
-    }
+    Replace(*index, guard);
     m_guards[way] = index;
   }
 
@@ -770,6 +775,17 @@ namespace Game
     }
   }
 
+  void Battle::SendCampAway()
+  {
+    const auto isBeginner = [](const Commander& _commander)
+    { return _commander.isPresent && StepOf(_commander.story.Known()) < StoryStep::Open; };
+    const auto isBusy = [](const Raider& _raider) { return _raider.IsAlive() && !_raider.IsIdle(); };
+    if (m_hasPatrol && std::ranges::any_of(m_commanders, isBeginner) && std::ranges::none_of(m_raiders, isBusy))
+    {
+      ForgetRaiders();
+    }
+  }
+
   void Battle::BringFirstRaider(std::size_t _index)
   {
     const Commander& commander = m_commanders[_index];
@@ -778,12 +794,19 @@ namespace Game
       return;
     }
     const XMFLOAT2& place = commander.ship.flight.position;
-    const auto first = std::ranges::find_if(m_raiders, &Raider::IsAlive);
+    const auto first = std::ranges::find_if(m_raiders, [](const Raider& _raider) { return _raider.IsAlive() && _raider.IsSlow(); });
     if (first == m_raiders.end())
     {
-      m_isFirstEvening = m_isFirstEvening || m_raiders.empty();
-      CallRaider(&place);
-      m_raiders.back().AimSlowly();
+      // Others may be after somebody who was here before. They stay, and are too strong for a first fight.
+      if (const std::optional<std::size_t> index = FreeRaider())
+      {
+        m_isFirstEvening = m_isFirstEvening || m_raiders.empty();
+        Raider raider(RaiderKind::Lurker, EntranceTo(place), commander.ship.progress.level);
+        raider.Hear(place);
+        raider.AimSlowly();
+        Replace(*index, raider);
+        m_outcome = m_outcome == Outcome::Won ? Outcome::Fighting : m_outcome;
+      }
     }
     else if (first->NoticeFraction() < 1.0F)
     {
@@ -907,6 +930,7 @@ namespace Game
     if (m_scenario == Scenario::Salvage)
     {
       StepTrail();
+      SendCampAway();
     }
     while (m_scenario == Scenario::Salvage && !IsAnybodyOnTrail() && m_raiders.size() < RAIDER_COUNT &&
            std::ranges::none_of(m_commanders, hasMore))

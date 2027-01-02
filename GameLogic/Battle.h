@@ -138,6 +138,8 @@ namespace Game
     /// Both are gone. Others come flying from where nobody can see it.
     void SendPatrol();
     void PostGuard(WarrenWay _way);
+    /// In this place there is another Raider from now on, and nobody knows anything about it yet.
+    void Replace(std::size_t _index, const Raider& _raider);
     /// On the way home with the courier, two of them are waiting. Once for each commander who takes it on the cable.
     void StopCourier();
     /// A Raider that nobody would miss, or the next one that did not come yet. Nothing when each of them is after somebody.
@@ -153,6 +155,9 @@ namespace Game
     void StepParts(std::size_t _index, const BattleCommand& _command) noexcept;
     /// The station, the caller, and what is heard and said with it.
     void StepStory(std::size_t _index, const BattleCommand& _command);
+    /// Somebody plays their first evening. The two that wait for a commander who was here before would be too strong for them, so they go as
+    /// soon as they are after nobody.
+    void SendCampAway();
     /// On the first evening one Raider comes to the light, and looks for the ship until it has found it.
     void BringFirstRaider(std::size_t _index);
     /// The Raider that the commander selected, when they see it.

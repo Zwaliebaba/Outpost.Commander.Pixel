@@ -74,7 +74,7 @@ Starting `OutpostCommander.exe` with `--art-preview` shows every texture instead
 
 ## What the game writes
 
-Everything is in the folder `OutpostCommander` in your documents, or in the public documents when Windows protects yours. Nothing is sent anywhere, except that your name, level, skills, finds, parts and story go to the server.
+Everything is in the folder `OutpostCommander` in your documents, or in the public documents when Windows protects yours. **When OneDrive gives two computers the same documents,** the second one has a folder of its own in it, such as `Computer-LAPTOP`, and everything below is in there ([ADR-032](ADR/ADR-032-server-memory.md)). Nothing is sent anywhere, except that your name, level, skills, finds, parts and story go to the server.
 
 | File | What it holds |
 |---|---|
