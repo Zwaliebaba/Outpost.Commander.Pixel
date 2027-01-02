@@ -78,7 +78,7 @@ The escape pod is in the game. The Freighter, Scout and the four recoverable hul
 | `MvpEffects.dds` | 256×192, 1 slice, 48 32×32 frames | New `MvpEffects.png` — six 8-frame families (shield impact, scan pulse, pickup, repair, boost and docking cue) |
 | `Rooms.dds` | 320×180, 6 slices | `Tools/BakeRooms.py` — hangar, quarters, a shut door, the first two again without the breaker, and the hangar with the still of Marrow, for the screen of the station |
 | `FirstEvening.dds` | 640×360, 7 slices | `Tools/BakeRooms.py` — the forty beds with their lamps, the room of Commander Halden, the hangar and the stores, as large as the screen |
-| `Palette.dds` | 5×15, 1 slice | `Palette.json` with emissive navigation colors appended; existing material order and color steps preserved |
+| `Palette.dds` | 5×18, 6 slices | `Palette.json`, with the empty row in front, and one slice for each look of `PaletteLooks.json` |
 
 `MvpAtlases.json` gives the exact label and rectangle for every icon, portrait and effect frame. The UI covers the original four items and blueprints, materials, access card, cargo, docking/repair, beacon/quest/own trace, affiliation and selection shapes, consider/hail/use, safe/live cursors, heat, visibility, scanner and neutral no-reading/jamming states, slot statuses, reusable panel parts, dialogue/keywords/loot/hangar, routes and rescue. The updated interaction proposal can use these without changing the existing two alphabets.
 

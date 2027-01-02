@@ -87,6 +87,7 @@ namespace Neuron
   } // namespace
 
   SpriteRenderer::SpriteRenderer(GraphicsDevice& _graphics, std::span<const Image> _textures, const Image& _palette)
+    : m_paletteCount(_palette.sliceCount)
   {
     ID3D12Device* device = _graphics.Device();
     CreatePipeline(device);
@@ -201,6 +202,8 @@ namespace Neuron
     {
       return;
     }
+    DEBUG_ASSERT_TEXT(std::ranges::all_of(drawn, [this](const Sprite& _sprite) { return _sprite.palette <= m_paletteCount; }),
+                      "A sprite asks for a palette past the last of {}.", m_paletteCount);
     std::memcpy(m_mappedInstances[_frameSlot], drawn.data(), drawn.size_bytes());
     LightBlock block{};
     block.lightCount = static_cast<std::uint32_t>(std::min<std::size_t>(_lights.size(), MAX_LIGHTS));

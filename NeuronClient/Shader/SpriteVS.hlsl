@@ -9,7 +9,7 @@ struct Output
   float4 position : SV_Position;
   float2 texturePixel : TEXTUREPIXEL;
   float4 tint : TINT;
-  nointerpolation uint3 picture : PICTURE; // Which texture, which slice, and whether it needs the palette.
+  nointerpolation uint3 picture : PICTURE; // Which texture, which slice, and which palette. 0 is none.
   nointerpolation float middleY : MIDDLEY; // Of the sprite, in pixels of the scene.
 };
 

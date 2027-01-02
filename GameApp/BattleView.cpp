@@ -1143,11 +1143,12 @@ namespace Game
       XMFLOAT2 position;
       TextureId texture;
       std::uint32_t slice;
-      Tint tint{};
+      Look look = Look::Normal;
       FindSet fitted{}; // Of a Wren. Drawn on top of it.
     };
     std::vector<Object> objects;
     objects.reserve(m_rocks.size() + RAIDER_COUNT + MAX_COMMANDERS + FIND_COUNT + MOST_PILES + 5 + DRIFTING_WRECK_COUNT);
+    const auto isOfWarren = [](const Rock& _rock) { return UnitsFromWarren(_rock.position) <= WARREN_UNITS; };
     const auto rocks = IsInRegion(_state) ? std::span<const Rock>(m_rocks) : std::span<const Rock>{};
     for (std::size_t i = 0; i < rocks.size(); ++i)
     {
@@ -1155,7 +1156,7 @@ namespace Game
       const std::uint32_t slice = RockSlice(rock, i, _state.elapsedSeconds);
       // The ice has the turn of one shape alone.
       objects.push_back(rock.isIce ? Object{rock.position, TextureId::Ice, slice % ROCK_ROTATION_FRAME_COUNT}
-                                   : Object{rock.position, TextureId::Rock, slice});
+                                   : Object{rock.position, TextureId::Rock, slice, isOfWarren(rock) ? Look::Warren : Look::Normal});
     }
     if (_state.scenario == Scenario::Salvage && IsInRegion(_state))
     {
@@ -1166,7 +1167,7 @@ namespace Game
       }
       if (_state.story.caller == CallerState::Floating)
       {
-        objects.push_back({_state.callerPlace, TextureId::CargoCrate, 0, ENEMY_COLOR});
+        objects.push_back({_state.callerPlace, TextureId::CargoCrate, 0, Look::Theirs});
       }
       objects.push_back({WRECK_PLACE, TextureId::Wreck, WreckAnimationSlice(TextureId::Wreck, 0, _state.elapsedSeconds)});
       const XMFLOAT2 buoy{WRECK_PLACE.x + WRECK_BEACON_OFFSET.x, WRECK_PLACE.y + WRECK_BEACON_OFFSET.y};
@@ -1195,7 +1196,7 @@ namespace Game
       }
       if (_state.story.power == Power::Emergency)
       {
-        objects.push_back({BREAKER_PLACE, TextureId::CargoCrate, 0, QUEST_COLOR});
+        objects.push_back({BREAKER_PLACE, TextureId::CargoCrate, 0, Look::Wanted});
       }
       for (std::uint32_t i = 0; i < FIND_COUNT; ++i)
       {
@@ -1215,24 +1216,24 @@ namespace Game
         const float phaseSeconds = 0.37F * static_cast<float>(i + 1U);
         const std::uint32_t slice =
           ShipAnimationSlice(FacingOf(contact.headingRadians), _state.elapsedSeconds + phaseSeconds, contact.isThrusting);
-        objects.push_back({contact.position, texture, slice, isHit ? HOT_COLOR : Tint{}});
+        objects.push_back({contact.position, texture, slice, isHit ? Look::Hit : Look::Normal});
       }
     }
     for (std::size_t i = 0; i < _state.friends.size(); ++i)
     {
-      // The same ship in another light, so that nobody takes it for their own. Its engine and lamps have their own phase.
+      // The same ship in other colors, so that nobody takes it for their own. Its engine and lamps have their own phase.
       const Friend& other = _state.friends[i];
       const float phaseSeconds = 0.83F + 0.41F * static_cast<float>(i);
       const std::uint32_t slice =
         ShipAnimationSlice(FacingOf(other.headingRadians), _state.elapsedSeconds + phaseSeconds, other.isThrusting);
-      objects.push_back({other.position, other.isPod ? TextureId::EscapePod : TextureOf(other.kind), slice, FRIEND_COLOR, other.fitted});
+      objects.push_back({other.position, other.isPod ? TextureId::EscapePod : TextureOf(other.kind), slice, Look::Friend, other.fitted});
     }
     if (_state.outcome != Outcome::Lost)
     {
       const CombatShip& ship = _state.ship;
       const std::uint32_t slice =
         ShipAnimationSlice(FacingOf(ship.flight.headingRadians), _state.elapsedSeconds, ship.flight.isThrusting, ship.burstSeconds > 0.0F);
-      objects.push_back({ship.flight.position, ship.isPod ? TextureId::EscapePod : TextureOf(ship.kind), slice, Tint{}, ship.fitted});
+      objects.push_back({ship.flight.position, ship.isPod ? TextureId::EscapePod : TextureOf(ship.kind), slice, Look::Normal, ship.fitted});
     }
 
     // What is nearer to the viewer is drawn later.
@@ -1242,7 +1243,7 @@ namespace Game
       const XMINT2& size = PictureSize(object.texture);
       const XMINT2 center = OnScreen(object.position);
       const XMINT2 topLeft{center.x - size.x / 2, center.y - size.y / 2};
-      AddPicture(object.texture, object.slice, topLeft, object.tint);
+      AddPicture(object.texture, object.slice, topLeft, object.look);
       if (object.texture == TextureId::Outpost)
       {
         AddRadarDish(center, RadarDishSlice(_state.elapsedSeconds, IsRadarPowered(static_cast<OutpostFrame>(object.slice))));
@@ -1252,7 +1253,7 @@ namespace Game
         const auto kind = static_cast<FindKind>(i);
         if (object.fitted.Has(kind))
         {
-          AddPicture(TextureId::WrenFits, FitSlice(kind, object.slice % static_cast<std::uint32_t>(FACING_COUNT)), topLeft, object.tint);
+          AddPicture(TextureId::WrenFits, FitSlice(kind, object.slice % static_cast<std::uint32_t>(FACING_COUNT)), topLeft, object.look);
         }
       }
     }
@@ -1617,7 +1618,7 @@ namespace Game
       const bool isOneRedLamp = frame == OutpostFrame::EmergencyFirstLamp || frame == OutpostFrame::FullPowerFirstLamp;
       if (frame == OutpostFrame::EmergencyHangar || isOneRedLamp)
       {
-        AddLight(ABOVE_HANGAR, 110.0F, isOneRedLamp ? 0.65F : 1.3F, ENEMY_COLOR);
+        AddLight(ABOVE_HANGAR, 110.0F, isOneRedLamp ? 0.35F : 0.6F, ENEMY_COLOR);
       }
     }
   }

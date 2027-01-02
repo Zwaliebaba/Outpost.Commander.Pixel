@@ -34,7 +34,8 @@ namespace Neuron
     Tint tint;
     std::uint32_t textureIndex = 0;
     std::uint32_t slice = 0;
-    std::uint32_t isSurface = 0; // 1: the texture holds material and light, and the palette has the color (ADR-008).
+    /// 0: the texture has the colors. 1 and up: it holds material and light (ADR-008), and the palette with this number has the color.
+    std::uint32_t palette = 0;
   };
   static_assert(sizeof(Sprite) == 48);
 

@@ -101,6 +101,56 @@ namespace NeuronClientTests
       Assert::AreEqual(dark[FIRST + 2], lit[FIRST + 2]);
     }
 
+    TEST_METHOD(ASpriteChoosesItsSetOfColors)
+    {
+      Image surface{1, 1, 1, std::vector<std::byte>(4, std::byte{0})};
+      surface.bytes[0] = std::byte{1};
+      Image palette{5, 2, 3, std::vector<std::byte>(std::size_t{3} * 40)};
+      for (std::size_t set = 0; set < 3; ++set)
+      {
+        palette.bytes[set * 40 + 20] = static_cast<std::byte>(60 + 60 * set);
+        palette.bytes[set * 40 + 23] = std::byte{255};
+      }
+      GraphicsDevice graphics(AdapterKind::Software);
+      SceneTarget scene(graphics.Device());
+      SpriteRenderer sprites(graphics, {&surface, 1}, palette);
+      const std::array<Sprite, 3> frame{{
+        {10, 20, 1, 1, {0, 0, 1, 1}, {}, 0, 0, 1},
+        {12, 20, 1, 1, {0, 0, 1, 1}, {}, 0, 0, 2},
+        {14, 20, 1, 1, {0, 0, 1, 1}, {}, 0, 0, 3},
+      }};
+      const std::vector<std::uint32_t> pixels = RenderFrame(graphics, scene, sprites, frame);
+      constexpr std::size_t ROW = std::size_t{20} * SCENE_WIDTH_PIXELS;
+      Assert::AreEqual(0xFF00003CU, pixels[ROW + 10]);
+      Assert::AreEqual(0xFF000078U, pixels[ROW + 12]);
+      Assert::AreEqual(0xFF0000B4U, pixels[ROW + 14]);
+    }
+
+    TEST_METHOD(ARedLightLeavesAPaleHullPale)
+    {
+      Image surface{1, 1, 1, std::vector<std::byte>(4)};
+      const std::array<int, 4> texel{1, 200, 128, 128}; // In good light, and it faces the viewer.
+      std::ranges::transform(texel, surface.bytes.begin(), [](int _value) { return static_cast<std::byte>(_value); });
+      Image palette{5, 2, 1, std::vector<std::byte>(40)};
+      for (std::size_t step = 0; step < 5; ++step)
+      {
+        const auto gray = static_cast<std::byte>(40 + 45 * step);
+        std::ranges::fill_n(palette.bytes.begin() + static_cast<std::ptrdiff_t>((5 + step) * 4), 3, gray);
+        palette.bytes[(5 + step) * 4 + 3] = std::byte{255};
+      }
+      GraphicsDevice graphics(AdapterKind::Software);
+      SceneTarget scene(graphics.Device());
+      SpriteRenderer sprites(graphics, {&surface, 1}, palette);
+      const std::array<Sprite, 1> frame{{{100, 100, 1, 1, {0, 0, 1, 1}, {}, 0, 0, 1}}};
+      const std::array<Light, 1> lights{
+        {{.position = {100.5F, 100.5F}, .reachPixels = 200.0F, .strength = 2.0F, .color = {1.0F, 0.0F, 0.0F}}}};
+      const std::uint32_t lit = RenderFrame(graphics, scene, sprites, frame, lights)[std::size_t{100} * SCENE_WIDTH_PIXELS + 100];
+      const std::uint32_t red = lit & 0xFFU;
+      const std::uint32_t green = (lit >> 8) & 0xFFU;
+      Assert::IsTrue(red > green);         // The light can be seen,
+      Assert::IsTrue(green * 4 > red * 3); // and the hull keeps its color.
+    }
+
     TEST_METHOD(AWindowIsBlackBeforeItsFirstFrame)
     {
       const Window window(ThisLibrary(), L"Test");

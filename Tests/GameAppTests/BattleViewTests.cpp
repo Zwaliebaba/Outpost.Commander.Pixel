@@ -76,6 +76,11 @@ namespace GameAppTests
       return _left.red == _right.red && _left.green == _right.green && _left.blue == _right.blue && _left.alpha == _right.alpha;
     }
 
+    bool HasLook(const Sprite& _sprite, Look _look) noexcept
+    {
+      return _sprite.palette == static_cast<std::uint32_t>(_look) + 1;
+    }
+
     bool HasText(const GameTextures& _textures, std::span<const Sprite> _frame, std::string_view _text, Tint _tint, bool _large = false)
     {
       GameCanvas expected(_textures);
@@ -358,6 +363,56 @@ namespace GameAppTests
       }
     }
 
+    TEST_METHOD(EveryLookHasItsOwnColorsAndLeavesWhatGlowsAlone)
+    {
+      const Image palette = LoadTextures().palette;
+      Assert::AreEqual(LOOK_COUNT, std::size_t{palette.sliceCount});
+      const auto normal = PictureBytes(palette, static_cast<std::uint32_t>(Look::Normal));
+      for (std::uint32_t look = 1; look < palette.sliceCount; ++look)
+      {
+        const auto changed = PictureBytes(palette, look);
+        Assert::IsFalse(std::ranges::equal(normal, changed));
+        for (std::size_t i = 0; i < normal.size(); i += 4)
+        {
+          Assert::IsTrue(normal[i + 3] == changed[i + 3]); // Empty stays empty.
+          Assert::IsTrue(normal[i + 3] == std::byte{255} || std::ranges::equal(normal.subspan(i, 4), changed.subspan(i, 4)));
+        }
+      }
+    }
+
+    TEST_METHOD(AnObjectShowsWhatItIsWithAPaletteAndNeverWithATint)
+    {
+      BattleSnapshot state;
+      state.scenario = Scenario::Salvage;
+      state.outcome = Outcome::Fighting;
+      state.contacts[0] = {.kind = RaiderKind::Ram, .state = ContactState::Seen, .position = {40.0F, 0.0F}, .sinceHitSeconds = 0.0F};
+      state.contacts[1] = {.kind = RaiderKind::Ram, .state = ContactState::Seen, .position = {90.0F, 0.0F}, .sinceHitSeconds = 1.0F};
+      state.story.power = Power::Emergency;
+      state.story.caller = CallerState::Floating;
+      state.callerPlace = {0.0F, 60.0F};
+      BattleView view(LoadTextures());
+      view.Follow(state, {320, 180}, 0.0F);
+      const auto frame = view.Build(state, {});
+      Assert::IsTrue(std::ranges::all_of(frame, [](const Sprite& _sprite) { return _sprite.palette == 0 || SameTint(_sprite.tint, {}); }));
+      const auto raiders = SpritesOf(frame, TextureId::Ram);
+      Assert::AreEqual(std::size_t{2}, raiders.size());
+      Assert::IsTrue(HasLook(raiders[0], Look::Hit) && HasLook(raiders[1], Look::Normal));
+      const auto countAt = [&](const XMFLOAT2& _place, TextureId _texture, Look _look)
+      {
+        state.ship.flight.position = _place;
+        view.Follow(state, {320, 180}, 0.0F);
+        const auto sprites = SpritesOf(view.Build(state, {}), _texture);
+        return std::ranges::count_if(sprites, [_look](const Sprite& _sprite) { return HasLook(_sprite, _look); });
+      };
+      Assert::IsTrue(countAt(BREAKER_PLACE, TextureId::CargoCrate, Look::Wanted) > 0);
+      state.callerPlace = BREAKER_PLACE;
+      Assert::IsTrue(countAt(BREAKER_PLACE, TextureId::CargoCrate, Look::Theirs) > 0);
+      // The rocks of the Warren are colder than all others.
+      Assert::IsTrue(countAt(WARREN_PLACE, TextureId::Rock, Look::Warren) > 3);
+      Assert::IsTrue(countAt(WARREN_PLACE, TextureId::Rock, Look::Normal) == 0);
+      Assert::IsTrue(countAt(DOCK_PLACE, TextureId::Rock, Look::Warren) == 0);
+    }
+
     TEST_METHOD(TheArtPreviewUsesTheRightTypeAndSliceOfEveryTexture)
     {
       const GameTextures textures = LoadTextures();
@@ -385,7 +440,7 @@ namespace GameAppTests
                                                            _sprite.source.height == height;
                                                   });
           Assert::IsTrue(found != frame.end());
-          Assert::AreEqual(description.isSurface ? 1U : 0U, found->isSurface);
+          Assert::AreEqual(description.isSurface ? 1U : 0U, found->palette);
           Assert::AreEqual(description.isSurface, !view.Lights().empty());
         }
       }
@@ -559,7 +614,7 @@ namespace GameAppTests
       {
         const auto frame = view.Build(state, {});
         const auto ships = SpritesOf(frame, TextureId::Wren);
-        const auto own = std::ranges::find_if(ships, [](const Sprite& _sprite) { return !SameTint(_sprite.tint, FRIEND_COLOR); });
+        const auto own = std::ranges::find_if(ships, [](const Sprite& _sprite) { return !HasLook(_sprite, Look::Friend); });
         Assert::IsTrue(own != ships.end());
         Assert::AreEqual(0U, own->slice % FACINGS);
         const auto fits = SpritesOf(frame, TextureId::WrenFits);
@@ -582,7 +637,7 @@ namespace GameAppTests
       Assert::AreEqual(std::size_t{1}, raiders.size());
       Assert::IsTrue(raiders.front().slice / FACINGS % FLAMES > 0);
       auto ships = SpritesOf(frame, TextureId::Wren);
-      auto other = std::ranges::find_if(ships, [](const Sprite& _sprite) { return SameTint(_sprite.tint, FRIEND_COLOR); });
+      auto other = std::ranges::find_if(ships, [](const Sprite& _sprite) { return HasLook(_sprite, Look::Friend); });
       Assert::IsTrue(other != ships.end());
       Assert::AreEqual(0U, other->slice / FACINGS % FLAMES);
       state.friends[0].isThrusting = true;
@@ -590,7 +645,7 @@ namespace GameAppTests
       frame = view.Build(state, {});
       Assert::IsTrue(SpritesOf(frame, TextureId::Ram).empty());
       ships = SpritesOf(frame, TextureId::Wren);
-      other = std::ranges::find_if(ships, [](const Sprite& _sprite) { return SameTint(_sprite.tint, FRIEND_COLOR); });
+      other = std::ranges::find_if(ships, [](const Sprite& _sprite) { return HasLook(_sprite, Look::Friend); });
       Assert::IsTrue(other != ships.end());
       Assert::IsTrue(other->slice / FACINGS % FLAMES > 0);
     }
