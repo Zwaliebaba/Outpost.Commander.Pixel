@@ -1,6 +1,6 @@
 // Every texture the game has loaded. SpriteRenderer.h has the same numbers.
 Texture2DArray<float4> textures[64] : register(t0, space0);
-// One row per material, one column per step of light. Alpha is 0 for empty space, 1 for what takes light, and between them
+// One slice per set of colors: as it is, hit, and so on. One row per material, one column per step of light. Alpha is 0 for empty space, 1 for what takes light, and between them
 // for what glows by itself.
 Texture2DArray<float4> palette : register(t0, space1);
 
@@ -26,15 +26,17 @@ float4 main(float4 position : SV_Position, float2 texturePixel : TEXTUREPIXEL, f
 {
   // Load, not Sample: a texel is a pixel, and nothing is ever filtered.
   const float4 texel = textures[NonUniformResourceIndex(picture.x)].Load(int4(texturePixel, picture.y, 0));
+  // The sprite counts the palettes from 1, and 0 says that the texture has the colors itself.
   if (picture.z == 0)
   {
     return texel * tint;
   }
 
   // Material, light and normal (ADR-008).
+  const int set = int(picture.z) - 1;
   const uint2 surface = uint2(texel.xy * 255.0 + 0.5);
   const int baseStep = min(surface.y * STEP_COUNT / 255, STEP_COUNT - 1);
-  const float4 baseColor = palette.Load(int4(baseStep, surface.x, 0, 0));
+  const float4 baseColor = palette.Load(int4(baseStep, surface.x, set, 0));
   if (baseColor.a < 1.0 || lightCount == 0)
   {
     return float4(baseColor.rgb, baseColor.a > 0.0 ? 1.0 : 0.0) * tint;
@@ -62,9 +64,10 @@ float4 main(float4 position : SV_Position, float2 texturePixel : TEXTUREPIXEL, f
     }
   }
 
-  // Whole steps only, for the brightness and for the color of the light. Anything between them would no longer be pixel art.
+  // Whole steps only, for the brightness and for the color of the light. Anything between them would no longer be pixel art. The light
+  // only leans the color of the material towards its own, so that a pale hull in a red light stays a pale hull (ADR-037).
   const int extraSteps = min(int(total * STEP_COUNT), 3);
-  const float3 lit = palette.Load(int4(min(baseStep + extraSteps, STEP_COUNT - 1), surface.x, 0, 0)).rgb;
+  const float3 lit = palette.Load(int4(min(baseStep + extraSteps, STEP_COUNT - 1), surface.x, set, 0)).rgb;
   const float brightness = dot(lit, float3(0.3, 0.5, 0.2));
-  return float4(lerp(lit, lightColor * (0.25 + brightness), extraSteps * 0.17), 1.0) * tint;
+  return float4(lerp(lit, lightColor * (0.25 + brightness), extraSteps * 0.08), 1.0) * tint;
 }

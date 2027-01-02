@@ -495,7 +495,10 @@
     "shieldCallSign": "No shield (call sign)",
     "shieldTowing": "Shield {now}/{capacity} (off while towing)",
     "hull": "Hull {now}/{capacity}",
-    "heat": "Heat {percent}%"
+    "heat": "Heat {percent}%",
+    "shieldName": "Shield",
+    "hullName": "Hull",
+    "heatName": "Heat"
   },
   "locker": {
     "title": "Locker",

@@ -109,7 +109,7 @@ namespace NeuronClientTests
       canvas.AddPicture(1, 0, {0, 360});
       Assert::AreEqual(std::size_t{1}, canvas.Sprites().size());
       const Sprite& sprite = canvas.Sprites().front();
-      Assert::IsTrue(sprite.textureIndex == 1 && sprite.slice == 7 && sprite.isSurface == 1 && sprite.width == 20 && sprite.height == 10);
+      Assert::IsTrue(sprite.textureIndex == 1 && sprite.slice == 7 && sprite.palette == 1 && sprite.width == 20 && sprite.height == 10);
     }
 
     TEST_METHOD(NothingIsDrawnOutsideTheClip)

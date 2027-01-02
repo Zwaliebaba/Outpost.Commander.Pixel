@@ -38,9 +38,10 @@ namespace Game
     FullPowerHangar,
     FullPowerWindow,
     EmergencyFirstLamp,
-    EmergencyHangar
+    EmergencyHangar,
+    Unfolding // The mast and the radiators on their way out, for a moment.
   };
-  inline constexpr std::uint32_t OUTPOST_FRAME_COUNT = 10;
+  inline constexpr std::uint32_t OUTPOST_FRAME_COUNT = 11;
 
   /// The buoy's three states, followed by two extra pictures of its active signal.
   enum class BeaconFrame : std::uint32_t

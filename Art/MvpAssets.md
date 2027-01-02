@@ -15,7 +15,7 @@ Every model has the object origin at the preview cell center. Ships share +X nos
 | `Ram` | Armored Raider | 104×80 | 16 × 6 = 96 | Three engine states and two secondary lamp states | Animated |
 | `Lurker` | Ambush Raider | 96×80 | 16 × 6 = 96 | Three engine states and two secondary lamp states | Animated |
 | `Rock` | Rotating asteroid cover | 96×96 | 32 × 9 = 288 | Nine shapes, 32 consecutive rotation angles per shape | Animated |
-| `Outpost` | Home, story states and power-up | 256×208 | 1 × 10 = 10 | Story states (0–2), beacon dark (3–4), full-power stages (5–7), emergency lamps (8–9) | Animated |
+| `Outpost` | Home, story states and power-up | 256×208 | 1 × 11 = 11 | Story states (0–2), beacon dark (3–4), full-power stages (5–7), emergency lamps (8–9), unfolding (10) | Animated |
 | `RadarDish` | Rotating roof-mounted communications dish | 48×48 | 24 × 1 = 24 | One full turn | Animated |
 | `Wreck` | Farshield exploration wreck | 208×144 | 1 × 16 = 16 | Eight debris angles, each with sparks absent or present | Animated |
 | `Finds` | The six first-hour equipment finds, and the Heat store | 48×48 | 1 × 7 = 7 | In `FindKind` order | Existing, validated |
@@ -39,7 +39,7 @@ Scale follows the active game. The existing station's visible extent is about 16
 
 `Rock.blend` uses 32 facings for each of its nine existing shapes. `Rock.dds` stores `shapeIndex * 32 + frame`. The game varies rotation period, phase and direction for each rock using the battle clock. The 96×96 cell, world position and collision circle are fixed. The same light and normal encoding is used at every angle.
 
-`Outpost.blend` has the following ten rows, each rendered with one facing. Use zero-padded frame collection names to keep their alphabetical order.
+`Outpost.blend` has the following eleven rows, each rendered with one facing. Use zero-padded frame collection names to keep their alphabetical order.
 
 | Slice | Picture |
 |---:|---|
@@ -53,10 +53,11 @@ Scale follows the active game. The existing station's visible extent is about 16
 | 7 | Full power coming online, both yellow hangar lamps and the first window |
 | 8 | Emergency generator starting, first hangar lamp red |
 | 9 | Emergency generator running, both hangar lamps red |
+| 10 | Full power coming online, the mast and the radiators on their way out |
 
-The first generator hold illuminates the emergency red lamps at 20% and 45% of actual work progress. While the replacement breaker is missing or aboard the ship, the red lights remain on with the existing red hangar illumination. Installing the breaker in the station restores full power. When the commander next goes outside, the yellow lamps and first window come on in three 0.4-second stages, and the powered mast then pulses for 0.4 seconds in each three-second cycle. The dock's existing 16 procedural lamps show a warm three-lamp chase when an empty ship approaches the fully powered station. The alternating yellow unload cue remains associated with carrying cargo.
+The first generator hold illuminates the emergency red lamps at 20% and 45% of actual work progress. While the replacement breaker is missing or aboard the ship, the red lights remain on with the existing red hangar illumination. Installing the breaker in the station restores full power. When the commander next goes outside, the lamps, the hangar and the first windows come on in three stages of 0.8 seconds, the mast and the radiators unfold in the last quarter of a second, and the powered mast then pulses for 0.4 seconds in each three-second cycle. Near the dock, 16 faint procedural lamps show a warm three-lamp chase when an empty ship approaches the fully powered station, and the lamps on the arms of the hangar run towards its mouth. The alternating yellow unload cue remains associated with carrying cargo.
 
-Each rock's original angle and the first three station states retain their original texture bytes. The two expanded texture arrays add approximately 11.23 MiB of uncompressed payload and use the same material palette and DDS format. The Blender models, texture contract in `GameApp/GameTextures.h` and preview sheets agree on the slice order.
+*Supplied* shows when the workshop runs, so once the ice is in it. `Outpost.blend`, `Wren.blend`, `Ram.blend`, `Rock.blend` and `Wreck.blend` are written by `Art/Source/BuildHomeScene.py`. The two expanded texture arrays add approximately 11.23 MiB of uncompressed payload and use the same material palette and DDS format. The Blender models, texture contract in `GameApp/GameTextures.h` and preview sheets agree on the slice order.
 
 ### P1 objects
 
@@ -78,7 +79,7 @@ The escape pod is in the game. The Freighter, Scout and the four recoverable hul
 | `MvpEffects.dds` | 256×192, 1 slice, 48 32×32 frames | New `MvpEffects.png` — six 8-frame families (shield impact, scan pulse, pickup, repair, boost and docking cue) |
 | `Rooms.dds` | 320×180, 6 slices | `Tools/BakeRooms.py` — hangar, quarters, a shut door, the first two again without the breaker, and the hangar with the still of Marrow, for the screen of the station |
 | `FirstEvening.dds` | 640×360, 7 slices | `Tools/BakeRooms.py` — the forty beds with their lamps, the room of Commander Halden, the hangar and the stores, as large as the screen |
-| `Palette.dds` | 5×15, 1 slice | `Palette.json` with emissive navigation colors appended; existing material order and color steps preserved |
+| `Palette.dds` | 5×18, 6 slices | `Palette.json`, with the empty row in front, and one slice for each look of `PaletteLooks.json` |
 
 `MvpAtlases.json` gives the exact label and rectangle for every icon, portrait and effect frame. The UI covers the original four items and blueprints, materials, access card, cargo, docking/repair, beacon/quest/own trace, affiliation and selection shapes, consider/hail/use, safe/live cursors, heat, visibility, scanner and neutral no-reading/jamming states, slot statuses, reusable panel parts, dialogue/keywords/loot/hangar, routes and rescue. The updated interaction proposal can use these without changing the existing two alphabets.
 

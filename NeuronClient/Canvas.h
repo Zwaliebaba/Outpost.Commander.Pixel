@@ -19,7 +19,7 @@ namespace Neuron
   struct CanvasTexture
   {
     DirectX::XMINT2 sizePixels{};
-    bool isSurface = false; // As in Sprite.
+    bool isSurface = false; // It holds material and light, and a palette has the colors (ADR-008).
   };
 
   /// The sprites of one frame, and how to add pictures, bars and letters to them (ADR-024). Every screen of a game is drawn on one. What can
@@ -73,8 +73,9 @@ namespace Neuron
       m_clip.reset();
     }
 
-    /// One picture of a texture other than the first.
-    void AddPicture(std::uint32_t _texture, std::uint32_t _slice, const DirectX::XMINT2& _topLeft, Tint _tint = {});
+    /// One picture of a texture other than the first. A surface takes its colors from the palette with this number, counted from 0.
+    void AddPicture(std::uint32_t _texture, std::uint32_t _slice, const DirectX::XMINT2& _topLeft, Tint _tint = {},
+                    std::uint32_t _palette = 0);
     /// A part of a picture, each of its pixels as so many on the scene.
     void AddPart(std::uint32_t _texture, std::uint32_t _slice, const SpriteRect& _source, const DirectX::XMINT2& _topLeft,
                  std::int32_t _scale = 1, Tint _tint = {});

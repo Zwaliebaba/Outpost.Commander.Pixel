@@ -9,7 +9,7 @@ namespace Neuron
 
   namespace
   {
-    constexpr D3D12_CLEAR_VALUE CLEAR_VALUE{DXGI_FORMAT_R8G8B8A8_UNORM, {{8.0F / 255.0F, 7.0F / 255.0F, 18.0F / 255.0F, 1.0F}}};
+    constexpr D3D12_CLEAR_VALUE CLEAR_VALUE{DXGI_FORMAT_R8G8B8A8_UNORM, {{6.0F / 255.0F, 8.0F / 255.0F, 18.0F / 255.0F, 1.0F}}};
   } // namespace
 
   SceneTarget::SceneTarget(ID3D12Device* _device)

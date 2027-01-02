@@ -171,6 +171,7 @@
     <ClCompile Include="HangarTests.cpp" />
     <ClCompile Include="MapTests.cpp" />
     <ClCompile Include="SelectionTests.cpp" />
+    <ClCompile Include="ScannerTests.cpp" />
     <ClCompile Include="BattleSoundsTests.cpp" />
     <ClCompile Include="KeyRingTests.cpp" />
     <ClCompile Include="AccountViewTests.cpp" />
