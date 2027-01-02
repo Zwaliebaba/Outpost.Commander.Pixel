@@ -90,10 +90,12 @@ namespace GameCommonTests
       const std::vector<Rock> solids = BuildSolids(BuildRockField());
       int freeCount = 0;
       int count = 0;
-      for (float x = -DOCK_RADIUS_UNITS; x <= DOCK_RADIUS_UNITS; x += 4.0F)
+      for (int column = 0; column <= 25; ++column)
       {
-        for (float y = -DOCK_RADIUS_UNITS; y <= DOCK_RADIUS_UNITS; y += 4.0F)
+        for (int row = 0; row <= 25; ++row)
         {
+          const float x = static_cast<float>(column) * 4.0F - DOCK_RADIUS_UNITS;
+          const float y = static_cast<float>(row) * 4.0F - DOCK_RADIUS_UNITS;
           if (std::hypot(x, y) < DOCK_RADIUS_UNITS)
           {
             ++count;
@@ -103,8 +105,9 @@ namespace GameCommonTests
       }
       Assert::IsTrue(freeCount * 100 >= count * 95, std::to_wstring(freeCount * 100 / count).c_str());
       // Straight in, from everywhere but behind.
-      for (float angle = -XM_PIDIV4; angle <= XM_PI - XM_PIDIV4; angle += 0.1F)
+      for (int step = 0; step < 32; ++step)
       {
+        const float angle = static_cast<float>(step) * 0.1F - XM_PIDIV4;
         XMFLOAT2 place{DOCK_PLACE.x + std::cos(angle) * 85.0F, DOCK_PLACE.y + std::sin(angle) * 85.0F};
         for (int i = 0; i < 85; ++i)
         {
@@ -119,8 +122,9 @@ namespace GameCommonTests
       const std::vector<Rock> solids = BuildSolids(BuildRockField());
       const auto canReach = [&](const XMFLOAT2& _place, float _reachUnits)
       {
-        for (float angle = 0.0F; angle < XM_2PI; angle += 0.2F)
+        for (int step = 0; step < 32; ++step)
         {
+          const float angle = static_cast<float>(step) * 0.2F;
           const float reach = _reachUnits * 0.8F;
           if (RoomAt({_place.x + std::cos(angle) * reach, _place.y + std::sin(angle) * reach}, solids) >= 0.0F)
           {
@@ -174,8 +178,9 @@ namespace GameCommonTests
     {
       const std::vector<Rock> solids = BuildSolids({});
       Courier courier{.state = CourierState::Towed, .position = {OUTPOST_PLACE.x + 160.0F, OUTPOST_PLACE.y}};
-      for (float angle = 0.0F; angle < XM_2PI; angle += 0.002F) // Once around, close to the hull.
+      for (int step = 0; step < 3142; ++step) // Once around, close to the hull.
       {
+        const float angle = static_cast<float>(step) * 0.002F;
         Tow(courier, {OUTPOST_PLACE.x + std::cos(angle + 0.6F) * 110.0F, OUTPOST_PLACE.y + std::sin(angle + 0.6F) * 110.0F}, solids);
         Assert::IsTrue(RoomAt(courier.position, solids) + SHIP_UNITS - COURIER_RADIUS_UNITS > -2.0F);
       }
