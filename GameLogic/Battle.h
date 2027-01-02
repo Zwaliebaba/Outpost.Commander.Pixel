@@ -108,7 +108,7 @@ namespace Game
     /// In the story the region never stays empty. The commanders, and whatever floats, stay where they are.
     void SendNewRaiders();
     /// Plays one tick of flying.
-    void Fly(std::size_t _index, const BattleCommand& _command) noexcept;
+    void Fly(std::size_t _index, const BattleCommand& _command);
     void AnswerRestart(std::size_t _index);
     void GiveNewShip(std::size_t _index);
     void EndIfOver();
@@ -165,6 +165,11 @@ namespace Game
     [[nodiscard]] bool WouldBringOthers(const Raider& _raider) const noexcept;
     [[nodiscard]] std::optional<DirectX::XMFLOAT2> HelperOf(const Raider& _raider) const noexcept;
     void Collide(std::size_t _raiderIndex, std::size_t _index);
+    /// Raiders in a fight push each other apart, and so do two that came to rest in one place. On its round one still passes the other: as soon
+    /// as they made room there as well, more of them woke up together, and fewer fights were won.
+    void KeepRaidersApart(std::size_t _raiderIndex);
+    /// Every ship and wreck that this commander meets and that does not stand still.
+    [[nodiscard]] std::vector<Body> BodiesFor(std::size_t _index) const;
     void UpdateTracks(Commander& _commander) const noexcept;
     /// The scanner looks closer at what the commander selected.
     void StepConsider(Commander& _commander, const BattleCommand& _command) const noexcept;
@@ -213,6 +218,7 @@ namespace Game
 
     Sector m_sector;
     std::vector<Rock> m_rocks;
+    std::vector<Rock> m_solids; // What stops a ship: the rocks, and in the story the station and the wrecks.
     Scenario m_scenario;
     std::optional<std::size_t> m_onlyRaider;
     LevelsAbove m_levelsAbove;

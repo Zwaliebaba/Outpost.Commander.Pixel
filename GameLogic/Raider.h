@@ -2,6 +2,7 @@
 
 #include "BattleMessages.h"
 #include "FlightModel.h"
+#include "Obstacles.h"
 #include "RockField.h"
 
 #include <DirectXMath.h>
@@ -39,7 +40,8 @@ namespace Game
     /// It stays near its post, and watches whoever it sees for a while before it attacks.
     Raider(RaiderKind _kind, const DirectX::XMFLOAT2& _position, std::uint8_t _level = 1);
 
-    /// Plays one tick. Returns true when it fires a bolt along its nose. It begins an attack only when it may.
+    /// Plays one tick, among the rocks and whatever else stands in the way (Solids.h). Returns true when it fires a bolt along its nose. It
+    /// begins an attack only when it may.
     [[nodiscard]] bool Step(const RaiderSenses& _senses, std::span<const Rock> _rocks, bool _mayAttack);
 
     /// Takes damage and remembers where it came from.
@@ -100,6 +102,8 @@ namespace Game
     }
     /// A heavy hit moves it, unless it is attacking: a mark must stay true.
     void XM_CALLCONV Push(DirectX::FXMVECTOR _velocity) noexcept;
+    /// It drifts out of the others, unless it is attacking, for the same reason.
+    void MakeRoom(std::span<const Body> _others, std::span<const Rock> _solids) noexcept;
 
     [[nodiscard]] RaiderKind Kind() const noexcept
     {

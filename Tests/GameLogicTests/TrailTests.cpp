@@ -4,6 +4,7 @@
 #include "Newcomer.h"
 #include "Parallel.h"
 #include "Pilot.h"
+#include "Solids.h"
 #include "StoryRun.h"
 #include "TrailPlayer.h"
 
@@ -42,7 +43,7 @@ namespace GameLogicTests
     Journey Travel(std::uint32_t _seed, WarrenWay _way, Habit _habit, Trail _until, std::uint8_t _level = 1)
     {
       constexpr std::uint32_t MOST_SECONDS = 600;
-      static const std::vector<Rock> ROCKS = BuildRockField();
+      static const std::vector<Rock> ROCKS = BuildSolids(BuildRockField());
       Battle battle;
       battle.Introduce(battle.Join().value_or(0), ProgressAt(_level, 0.5F), SCANNER_HOME, StoryOfTheTrail(Trail::None));
       TrailPlayer player(_seed, _way, _habit);
@@ -114,7 +115,7 @@ namespace GameLogicTests
         MetTwoMore,
         MetNobody
       };
-      const std::vector<Rock> rocks = BuildRockField();
+      const std::vector<Rock> rocks = BuildSolids(BuildRockField());
       const auto play = [&](std::uint32_t _seed)
       {
         Battle battle;

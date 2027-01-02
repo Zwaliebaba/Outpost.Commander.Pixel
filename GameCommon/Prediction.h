@@ -12,6 +12,7 @@ namespace Game
   ///
   /// The own ship and its guns follow the same rules as on the server. The others go on as they went, because nobody here knows what they
   /// will decide. The rocks are those of the region.
-  void PlayOn(BattleSnapshot& _state, std::span<const BattleCommand> _commands, std::span<const Rock> _rocks);
+  void PlayOn(BattleSnapshot& _state, std::span<const BattleCommand> _commands, std::span<const Rock> _rocks,
+              std::span<const Rock> _solids);
 
 } // namespace Game

@@ -71,7 +71,7 @@ namespace GameLogicTests
       battle.Introduce(0, {}, {}, StoryAfterTheEvening());
       battle.Introduce(1, {}, {}, StoryAfterTheEvening());
       std::array<BattleCommand, MAX_COMMANDERS> commands{};
-      // West, where no rock is in the way, to the middle of the next sector. There the station would be, if sectors did not count.
+      // West, past the station and where no rock is in the way, to the middle of the next sector. There the station would be, if sectors did not count.
       const auto flyTo = [&](float _headingRadians, const Sector& _sector, float _x)
       {
         constexpr std::uint32_t LIMIT_TICKS = 500 * TICKS_PER_SECOND;
@@ -82,7 +82,7 @@ namespace GameLogicTests
           {
             return true;
           }
-          commands[0].aimPosition = {ship.flight.position.x + 100.0F * std::cos(_headingRadians), 0.0F};
+          commands[0].aimPosition = {ship.flight.position.x + 100.0F * std::cos(_headingRadians), 20.0F};
           commands[0].input.thrust = true;
           battle.Step(commands);
         }

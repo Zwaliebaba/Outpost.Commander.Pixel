@@ -87,6 +87,27 @@ namespace Game
       }
     }
 
+    /// What the ship cannot fly through and what does not stand still. Raiders are left to the server, which decides what it costs.
+    void FindBodies(const BattleSnapshot& _state, std::vector<Body>& _bodies)
+    {
+      _bodies.clear();
+      if (_state.ship.isPod || _state.isDocked)
+      {
+        return;
+      }
+      for (const Friend& other : _state.friends)
+      {
+        if (!other.isPod)
+        {
+          _bodies.push_back(BodyOf(other.position, other.isThrusting, HasSalvage(_state.scenario) && IsInRegion(_state)));
+        }
+      }
+      if (HasSalvage(_state.scenario) && IsInRegion(_state) && _state.courier.state == CourierState::Adrift)
+      {
+        _bodies.push_back({.position = _state.courier.position, .radiusUnits = COURIER_RADIUS_UNITS});
+      }
+    }
+
     /// The guns and the action bar, as far as the ship itself is concerned.
     void PlayGunsOn(BattleSnapshot& _state, const BattleCommand& _command, std::vector<FiredShot>& _fired)
     {
@@ -102,8 +123,9 @@ namespace Game
 
   } // namespace
 
-  void PlayOn(BattleSnapshot& _state, std::span<const BattleCommand> _commands, std::span<const Rock> _rocks)
+  void PlayOn(BattleSnapshot& _state, std::span<const BattleCommand> _commands, std::span<const Rock> _rocks, std::span<const Rock> _solids)
   {
+    std::vector<Body> bodies;
     std::vector<FiredShot> firedShots;
     for (const BattleCommand& given : _commands)
     {
@@ -122,7 +144,8 @@ namespace Game
       }
       // In the order of the server.
       const Sector before = _state.ship.sector;
-      StepShipFlight(_state.ship, command, IsInRegion(_state) ? _rocks : std::span<const Rock>{});
+      FindBodies(_state, bodies);
+      StepShipFlight(_state.ship, command, IsInRegion(_state) ? _solids : std::span<const Rock>{}, bodies);
       if (_state.ship.sector != before)
       {
         MoveOthersTo(_state, before);

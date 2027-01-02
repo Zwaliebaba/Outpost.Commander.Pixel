@@ -7,6 +7,7 @@
 #include "LocalLink.h"
 #include "Prediction.h"
 #include "RegionHost.h"
+#include "Solids.h"
 #include "TestFolder.h"
 #include "TrailPlayer.h"
 
@@ -89,10 +90,10 @@ namespace GameLogicTests
         return m_latest;
       }
       /// The latest snapshot, played on with everything the server had not heard.
-      [[nodiscard]] BattleSnapshot Predicted(std::span<const Rock> _rocks) const
+      [[nodiscard]] BattleSnapshot Predicted(std::span<const Rock> _solids) const
       {
         BattleSnapshot state = m_latest.snapshot;
-        PlayOn(state, std::span(m_commands).subspan(m_latest.lastCommand), _rocks);
+        PlayOn(state, std::span(m_commands).subspan(m_latest.lastCommand), _solids, _solids);
         return state;
       }
 
@@ -266,7 +267,7 @@ namespace GameLogicTests
     TEST_METHOD(ThePredictedShipIsWhereTheServerPutsIt)
     {
       // Half of what makes a slow connection bearable: what the client shows now is what the server decides later. With a bad connection.
-      const std::vector<Rock> rocks = BuildRockField();
+      const std::vector<Rock> rocks = BuildSolids(BuildRockField());
       BattleServer server;
       TestClient client(server, {.roundTripSeconds = 0.15F, .lostFraction = 0.05F});
       RandomSequence random(5);
@@ -506,7 +507,7 @@ namespace GameLogicTests
     TEST_METHOD(TheStoryIsPlayedToItsEndOnABadConnection)
     {
       constexpr std::uint32_t LIMIT_TICKS = 900 * TICKS_PER_SECOND;
-      const std::vector<Rock> rocks = BuildRockField();
+      const std::vector<Rock> rocks = BuildSolids(BuildRockField());
       const TestFolder folder("WholeStory");
       const Digest key = RandomSecret();
       auto archive = std::make_unique<CommanderArchive>(folder.Path());
@@ -536,7 +537,7 @@ namespace GameLogicTests
     {
       constexpr std::uint32_t LIMIT_TICKS = 200 * TICKS_PER_SECOND;
       constexpr std::uint32_t TICKS_PER_LOOK = 6; // Nobody looks more often, and playing ahead for every tick is slow.
-      const std::vector<Rock> rocks = BuildRockField();
+      const std::vector<Rock> rocks = BuildSolids(BuildRockField());
       Story story = StoryAfterTheEvening();
       story.raiderCount = 1;
       const TestFolder folder("WholeTrail");
@@ -573,7 +574,7 @@ namespace GameLogicTests
     {
       constexpr std::uint32_t LIMIT_TICKS = 200 * TICKS_PER_SECOND;
       constexpr std::uint32_t TICKS_PER_LOOK = 6;
-      const std::vector<Rock> rocks = BuildRockField();
+      const std::vector<Rock> rocks = BuildSolids(BuildRockField());
       Story story = StoryAfterTheEvening();
       story.trail = Trail::ListRead;
       const TestFolder folder("WholeCourier");
@@ -609,7 +610,7 @@ namespace GameLogicTests
     {
       // From the lamps to the two things that people want: looking, asking, giving, bringing and paying.
       constexpr std::uint32_t LIMIT_TICKS = 1500 * TICKS_PER_SECOND;
-      const std::vector<Rock> rocks = BuildRockField();
+      const std::vector<Rock> rocks = BuildSolids(BuildRockField());
       Story story;
       story.power = Power::Full;
       story.caller = CallerState::WithSuri;

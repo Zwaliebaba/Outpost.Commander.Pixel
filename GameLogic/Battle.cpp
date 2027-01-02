@@ -5,6 +5,7 @@
 #include "Abilities.h"
 #include "Obstacles.h"
 #include "Odds.h"
+#include "Solids.h"
 
 using namespace DirectX;
 
@@ -17,7 +18,7 @@ namespace Game
     // Every number of the fight. Starting values, meant to be changed while playing.
     constexpr float START_HEADING_RADIANS = -XM_PIDIV4; // To the right of the screen.
     // Beside each other. The first one is where a commander alone starts.
-    constexpr std::array<XMFLOAT2, MAX_COMMANDERS> START_PLACES{{{0.0F, 0.0F}, {60.0F, 60.0F}, {-60.0F, -60.0F}, {-60.0F, 60.0F}}};
+    constexpr std::array<XMFLOAT2, MAX_COMMANDERS> START_PLACES{{{0.0F, 0.0F}, {60.0F, 60.0F}, {60.0F, -60.0F}, {-60.0F, 60.0F}}};
     // Where a commander comes from who has never been here. The outpost comes into the picture on the way.
     constexpr XMFLOAT2 ARRIVAL_OFFSET{330.0F, 330.0F};
     constexpr float ARRIVAL_HEADING_RADIANS = -3.0F * XM_PIDIV4; // Up the screen, towards the dock.
@@ -117,6 +118,7 @@ namespace Game
   Battle::Battle(Scenario _scenario, std::optional<std::size_t> _onlyRaider, const LevelsAbove& _levelsAbove, const Sector& _sector)
     : m_sector(_sector),
       m_rocks(BuildRockField()),
+      m_solids(HasSalvage(_scenario) ? BuildSolids(m_rocks) : m_rocks),
       m_scenario(_scenario),
       m_onlyRaider(_onlyRaider),
       m_levelsAbove(_levelsAbove)
@@ -329,7 +331,7 @@ namespace Game
         return DistanceBetween(XMLoadFloat2(&candidate), XMLoadFloat2(&_rock.position)) <
                _rock.radiusUnits + Raider::RADIUS_UNITS + FREE_UNITS;
       };
-      if (IsFarFromAll(candidate) && std::ranges::none_of(m_rocks, isInTheWay))
+      if (IsFarFromAll(candidate) && std::ranges::none_of(m_solids, isInTheWay))
       {
         entrance = candidate;
         break;
@@ -605,10 +607,36 @@ namespace Game
     m_raiders.emplace_back(RaiderKind::Lurker, SECOND_LURKER_START, LevelOfRaider(2));
   }
 
-  void Battle::Fly(std::size_t _index, const BattleCommand& _command) noexcept
+  std::vector<Body> Battle::BodiesFor(std::size_t _index) const
+  {
+    std::vector<Body> bodies;
+    const Commander& commander = m_commanders[_index];
+    if (commander.ship.isPod || commander.story.IsDocked())
+    {
+      return bodies;
+    }
+    for (std::size_t i = 0; i < MAX_COMMANDERS; ++i)
+    {
+      const CombatShip& other = m_commanders[i].ship;
+      if (i != _index && IsFlying(i) && !other.isPod && !m_commanders[i].story.IsDocked())
+      {
+        const XMFLOAT2 place = PlaceSeenFrom(commander.ship.sector, other.sector, other.flight.position);
+        bodies.push_back(BodyOf(place, other.flight.isThrusting, HasSalvage(m_scenario) && IsHere(commander)));
+      }
+    }
+    const Courier& courier = commander.story.SeenCourier(); // Everybody has their own.
+    if (HasSalvage(m_scenario) && IsHere(commander) && courier.state == CourierState::Adrift)
+    {
+      bodies.push_back({.position = courier.position, .radiusUnits = COURIER_RADIUS_UNITS});
+    }
+    return bodies;
+  }
+
+  void Battle::Fly(std::size_t _index, const BattleCommand& _command)
   {
     Commander& commander = m_commanders[_index];
-    StepShipFlight(commander.ship, _command, IsHere(commander) ? std::span<const Rock>(m_rocks) : std::span<const Rock>{});
+    StepShipFlight(commander.ship, _command, IsHere(commander) ? std::span<const Rock>(m_solids) : std::span<const Rock>{},
+                   BodiesFor(_index));
   }
 
   void Battle::StepSalvage(std::size_t _index, const BattleCommand& _command)
@@ -690,7 +718,7 @@ namespace Game
       return;
     }
     commander.story.Step(commander.ship, _command, commander.salvage.WorkFraction() > 0.0F, commander.salvage.OwnsAny());
-    commander.story.StepCourier(commander.ship, m_rocks);
+    commander.story.StepCourier(commander.ship, m_solids);
     if (commander.story.IsDocked() && commander.story.Known().trail >= Trail::ListRead)
     {
       commander.salvage.FindInStores(); // In the same tick as the list, so that nobody hears of one without the other.
@@ -1166,7 +1194,8 @@ namespace Game
     const auto attackerCount = std::ranges::count_if(m_raiders, [](const Raider& _r) { return _r.IsAlive() && _r.IsAttacking(); });
     const bool wasAttacking = raider.IsAttacking();
     const bool mayAttack = attackerCount < ATTACKERS_AT_ONCE && m_sinceAttackSeconds > BETWEEN_ATTACKS_SECONDS;
-    const bool fires = raider.Step(senses, m_rocks, mayAttack);
+    const bool fires = raider.Step(senses, m_solids, mayAttack);
+    KeepRaidersApart(_raiderIndex);
     m_sinceAttackSeconds = raider.IsAttacking() && !wasAttacking ? 0.0F : m_sinceAttackSeconds;
     if (fires)
     {
@@ -1196,6 +1225,22 @@ namespace Game
     }
   }
 
+  void Battle::KeepRaidersApart(std::size_t _raiderIndex)
+  {
+    Raider& raider = m_raiders[_raiderIndex];
+    std::vector<Body> others;
+    for (std::size_t i = 0; i < m_raiders.size(); ++i)
+    {
+      const Raider& other = m_raiders[i];
+      const bool passesBy = raider.IsIdle() && (raider.Ship().isThrusting || other.Ship().isThrusting);
+      if (i != _raiderIndex && other.IsAlive() && !passesBy)
+      {
+        others.push_back({.position = other.Ship().position, .radiusUnits = Raider::RADIUS_UNITS});
+      }
+    }
+    raider.MakeRoom(others, m_solids);
+  }
+
   void Battle::Collide(std::size_t _raiderIndex, std::size_t _index)
   {
     Raider& raider = m_raiders[_raiderIndex];
@@ -1208,7 +1253,7 @@ namespace Game
       return;
     }
     const XMVECTOR away = XMVector2Normalize(XMVectorSubtract(here, there));
-    ShoveTo(ship.flight, XMVectorMultiplyAdd(away, XMVectorReplicate(TOUCH_UNITS), there), CombatShip::RADIUS_UNITS, m_rocks);
+    ShoveTo(ship.flight, XMVectorMultiplyAdd(away, XMVectorReplicate(TOUCH_UNITS), there), CombatShip::RADIUS_UNITS, m_solids);
     if (raider.IsCharging())
     {
       constexpr float KNOCK_UNITS_PER_SECOND = 130.0F;
@@ -1564,7 +1609,7 @@ namespace Game
     for (const Raider& raider : m_raiders)
     {
       // Also of a Raider that is out of sight. What hits you must have been announced.
-      const std::optional<DangerMark> mark = raider.IsAlive() ? raider.Danger(m_rocks) : std::nullopt;
+      const std::optional<DangerMark> mark = raider.IsAlive() ? raider.Danger(m_solids) : std::nullopt;
       if (mark.has_value())
       {
         snapshot.marks.push_back(*mark);

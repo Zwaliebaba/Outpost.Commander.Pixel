@@ -3,7 +3,7 @@
 #include "Raider.h"
 
 #include "Abilities.h"
-#include "Obstacles.h"
+#include "Solids.h"
 #include "Warren.h"
 
 using namespace DirectX;
@@ -139,6 +139,16 @@ namespace Game
     const XMVECTOR here = XMLoadFloat2(&m_ship.position);
     const bool isBlocked = FindRockBetween(here, XMLoadFloat2(&_goal), _rocks) != nullptr;
     const XMFLOAT2 next = isBlocked ? NextOnWay(m_ship.position, _goal) : _goal;
+    if (!_rocks.empty() && _rocks.back().isHull)
+    {
+      const XMFLOAT2 around = NextAroundHulls(m_ship.position, next);
+      if (around.x != next.x || around.y != next.y)
+      {
+        // This way keeps clear of the hull already. Keeping away from every part of it as well could turn it back.
+        const auto firstHull = std::ranges::find(_rocks, true, &Rock::isHull);
+        return SteerTowards(m_ship, XMLoadFloat2(&around), {_rocks.begin(), firstHull});
+      }
+    }
     // Rocks on both sides would push it back and forth, so along a way it goes straight.
     const bool isOnWay =
       WarrenPartAt(m_ship.position) != WarrenPart::Outside && FindRockBetween(here, XMLoadFloat2(&next), _rocks) == nullptr;
@@ -223,6 +233,14 @@ namespace Game
     if (!IsAttacking())
     {
       XMStoreFloat2(&m_ship.velocity, XMVectorAdd(XMLoadFloat2(&m_ship.velocity), _velocity));
+    }
+  }
+
+  void Raider::MakeRoom(std::span<const Body> _others, std::span<const Rock> _solids) noexcept
+  {
+    if (!IsAttacking())
+    {
+      KeepOff(m_ship, m_ship.position, RADIUS_UNITS, _others, _solids);
     }
   }
 
@@ -499,7 +517,7 @@ namespace Game
     std::size_t best = _rocks.size();
     for (std::size_t i = 0; i < _rocks.size(); ++i)
     {
-      if (_rocks[i].radiusUnits < HIDING_ROCK_RADIUS_UNITS || (m_hasRock && i == m_rockIndex))
+      if (_rocks[i].isHull || _rocks[i].radiusUnits < HIDING_ROCK_RADIUS_UNITS || (m_hasRock && i == m_rockIndex))
       {
         continue;
       }
