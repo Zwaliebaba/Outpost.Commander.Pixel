@@ -288,7 +288,7 @@ namespace Game
     };
     constexpr std::array<Number, 6> NUMBERS{{
       {TextId::HangarHull, [](const CombatShip& _ship) { return _ship.FullHull(); }, 0},
-      {TextId::HangarShield, [](const CombatShip& _ship) { return _ship.WholeShield(); }, 0},
+      {TextId::HangarShield, [](const CombatShip& _ship) { return _ship.FullShield(); }, 0},
       {TextId::HangarSpeed, [](const CombatShip& _ship) { return TuningOf(_ship).maxSpeedUnitsPerSecond; }, 0},
       {TextId::HangarTurning, [](const CombatShip& _ship) { return DirectX::XMConvertToDegrees(TuningOf(_ship).turnRadiansPerSecond); }, 0},
       {TextId::HangarDamage, [](const CombatShip& _ship) { return CannonDamage(_ship) / CannonSeconds(_ship); }, 1},

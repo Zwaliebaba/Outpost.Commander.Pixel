@@ -310,7 +310,7 @@ namespace GameAppTests
       const std::size_t first = step(false);
       Assert::IsTrue(view.IsHaulShown() && !view.WantsFitting());
       state.elapsedSeconds += 10.0F;
-      Assert::IsTrue(step(false) > first); // One thing after the other, and then the shield.
+      Assert::IsTrue(step(false) > first); // One thing after the other.
       static_cast<void>(step(true));
       Assert::IsTrue(!view.IsHaulShown() && view.WantsFitting());
       static_cast<void>(step(false));
@@ -539,7 +539,7 @@ namespace GameAppTests
       asks("Stop beside one", "Wreck");
       state.ship.flight.position = FIND_PLACES[0];
       asks("Hold F: take it", TextOf(FindKind::Scanner).name);
-      Assert::IsTrue(EveningOutside(state, {}).line.contains("a quarter of our shield")); // Before it is taken.
+      Assert::IsTrue(EveningOutside(state, {}).line.contains("slower we fly")); // Before it is taken.
       state.ship.flight.velocity.x = WORK_SPEED_UNITS_PER_SECOND;
       Assert::IsTrue(EveningOutside(state, {}).action == TextOf(TextId::PromptStop));
       state.ship.flight.velocity = {};
@@ -549,10 +549,9 @@ namespace GameAppTests
       state.finds[0].state = FindState::Carried;
       state.ship.holdCount = 1;
       asks("home", "Outpost");
-      Assert::IsTrue(EveningOutside(state, {}).line.contains("75%"));
       state.ship.flight.position = FIND_PLACES[1];
       asks("take it, or fly home", "Outpost");
-      Assert::IsTrue(EveningOutside(state, {}).line.contains("50%"));
+      Assert::IsTrue(EveningOutside(state, {}).line.contains("make us slower"));
       state.contacts[1].state = ContactState::LastKnown;
       state.ship.flight.position = {600.0F, -500.0F};
       Assert::IsTrue(EveningOutside(state, {}).line.contains("heard"));

@@ -140,12 +140,9 @@ namespace Game
 
   inline constexpr std::uint8_t HOLD_SIZE = 4;
 
-  /// What is left of the shield with so many finds in the hold. It is the price of carrying: a slow ship alone got home as safely as an
-  /// empty one (Design/06-Finds-and-Fitting.md).
-  [[nodiscard]] constexpr float ShieldLeft(int _holdCount) noexcept
-  {
-    return 1.0F - static_cast<float>(_holdCount) / static_cast<float>(HOLD_SIZE);
-  }
+  /// What is left of the top speed with so many finds in the hold: from faster than everything to a little slower than a Ram. It is the only
+  /// price of carrying (Design/06-Finds-and-Fitting.md).
+  inline constexpr std::array<float, HOLD_SIZE + 1> HOLD_SPEED{1.0F, 0.912F, 0.824F, 0.706F, 0.588F};
 
   // Everybody knows these places, so no snapshot has to carry them. A ship docks in front of the outpost, where the hangar opens.
   inline constexpr DirectX::XMFLOAT2 DOCK_PLACE{0.0F, 0.0F};

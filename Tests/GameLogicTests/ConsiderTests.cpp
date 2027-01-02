@@ -102,11 +102,10 @@ namespace GameLogicTests
       ship.fitted.Add(FindKind::Afterburner); // Good for the way home, and hardly for a fight.
       Assert::IsTrue(OddsAgainst(ram, ship) == whole);
       ship.fitted = {};
-      ship.holdCount = 2;
-      ship.shield = ship.FullShield();
+      ship.holdCount = HOLD_SIZE; // It only flies slower.
       const Raider higher(RaiderKind::Ram, {}, 3);
       Assert::IsTrue(OddsAgainst(higher, CombatShip{}) == Odds::Even);
-      Assert::IsTrue(OddsAgainst(higher, ship) == Odds::Bad);
+      Assert::IsTrue(OddsAgainst(higher, ship) == Odds::Even);
       ship.holdCount = 0;
       ship.hull = 20.0F;
       ship.shield = 0.0F;

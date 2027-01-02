@@ -24,9 +24,6 @@ namespace Game
     constexpr float HOT_ABOVE = 70.0F;
     constexpr float RECOVERED_BELOW = 25.0F;
 
-    // By the finds in the hold: from faster than everything to a little slower than a Ram. The burst stays as it is, or no mark could be left.
-    constexpr std::array<float, HOLD_SIZE + 1> HOLD_SPEED{1.0F, 0.912F, 0.824F, 0.706F, 0.588F};
-
     constexpr float TOWING_SPEED = 0.34F;   // Slower than every Raider.
     constexpr float TOWING_TURNING = 0.45F; // Nobody steps aside with this behind them.
 
@@ -159,7 +156,7 @@ namespace Game
     }
 
     _ship.sinceHurtSeconds += TICK_SECONDS;
-    _ship.shield = std::min(_ship.shield, _ship.FullShield()); // Whatever was taken into the hold needs its part at once.
+    _ship.shield = std::min(_ship.shield, _ship.FullShield());
     if (_ship.sinceHurtSeconds > SHIELD_PAUSE_SECONDS && !_ship.fitted.Has(FindKind::DeepShield))
     {
       _ship.shield =
@@ -202,11 +199,6 @@ namespace Game
 
   float CombatShip::FullShield() const noexcept
   {
-    return WholeShield() * ShieldLeft(holdCount);
-  }
-
-  float CombatShip::WholeShield() const noexcept
-  {
     const float shieldOfWren =
       FIRST_SHIELD * SkillFactor(progress, Skill::Shields) + (fitted.Has(FindKind::DeepShield) ? DEEP_SHIELD : 0.0F);
     return shieldOfWren * SHIELD_OF_SHIP[static_cast<std::size_t>(kind)];
@@ -219,7 +211,7 @@ namespace Game
 
   float CombatShip::ShieldFraction() const noexcept
   {
-    const float whole = WholeShield();
+    const float whole = FullShield();
     return whole > 0.0F ? shield / whole : 0.0F;
   }
 

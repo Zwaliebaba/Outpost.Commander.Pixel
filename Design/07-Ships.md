@@ -25,7 +25,7 @@ In return the game is much easier to balance, each hull can have a strong silhou
 | Repair | The crew mends the hull after six quiet seconds. At the dock it goes much faster |
 | Cannon | On the nose. It fires by itself while the attack is on |
 | On the E key | The Jam. That the officer on duty decides this is decided and not built ([04-Raiders-and-Tactics.md](04-Raiders-and-Tactics.md#the-crew-in-a-fight)) |
-| Hold | Four finds. Each takes a quarter of the shield and makes the ship slower |
+| Hold | Four finds. Each makes the ship slower |
 | Open places | **Nose, spine and stern**, one find each |
 | Closed places | Flanks and belly. They stay closed on the Wren, so that other hulls can open them |
 

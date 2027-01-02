@@ -117,7 +117,7 @@ namespace Game
     float sinceBurstSeconds = 1000.0F;
     DirectX::XMFLOAT2 burstVelocity{};
     float sinceHurtSeconds = 1000.0F;
-    std::uint8_t holdCount = 0; // Finds in the hold. Each makes the ship slower and takes a part of the shield.
+    std::uint8_t holdCount = 0; // Finds in the hold. Each makes the ship slower.
     FindSet fitted;             // At most one at each place.
     bool isTowing = false;      // Something heavy hangs behind it: slow, and no burst.
     OwnShip kind = OwnShip::Wren;
@@ -133,12 +133,9 @@ namespace Game
     }
 
     [[nodiscard]] float FullHull() const noexcept;
-    /// With what the hold leaves of it.
+    /// Whatever is in the hold.
     [[nodiscard]] float FullShield() const noexcept;
-    /// With an empty hold.
-    [[nodiscard]] float WholeShield() const noexcept;
     [[nodiscard]] float HullFraction() const noexcept;
-    /// Of the whole shield, so what the hold takes shows as missing.
     [[nodiscard]] float ShieldFraction() const noexcept;
     [[nodiscard]] float HeatFraction() const noexcept;
     [[nodiscard]] HeatState Heat() const noexcept;

@@ -62,7 +62,7 @@ The colors stand in `GameApp/GameCanvas.h`. Orange for heat must stay clearly di
 | A yellow diamond with `!` | What the first evening needs now, above it and in place of its name | Built |
 | An eye, open or struck out | The Raider you selected sees you, or not. Words stand there only for what lies between: *Watches you*, *Looks for you* | Built |
 | A picture of a find, and a check mark | In the hangar: what it is, and that it is on the ship | Built |
-| Shield, ship and thermometer | The three resource bars. Hatching on the shield shows capacity occupied by cargo. A plain dark part can recharge. `!` marks a depleted shield, critical hull or overheating. When towing, the shield is dim and has a warning. A cross at the shield shows the call-sign ship has none | Built |
+| Shield, ship and thermometer | The three resource bars. The dark part of the shield can recharge. `!` marks a depleted shield, critical hull or overheating. When towing, the shield is dim and has a warning. A cross at the shield shows the call-sign ship has none | Built |
 | A number, `x`, `!`, a small arrow on an ability | Seconds until ready, target trouble, heat delay, queued action. A pointed-at ability explains its state in words | Built |
 | Chevron below the ship | Friend | Proposed |
 | Filled, half, crossed out, hollow slot | Working, damaged, off, empty | Proposed, with damage per slot |
@@ -79,12 +79,12 @@ The colors stand in `GameApp/GameCanvas.h`. Orange for heat must stay clearly di
 
 | Place | In the game | In the reference |
 |---|---|---|
-| Upper left | The task, and below it, small, always *Unseen*, *You are watched* or *They see you*. Near a find or with cargo aboard, four cargo slots, the capacity of the shield, and which find G will drop | The task |
+| Upper left | The task, and below it, small, always *Unseen*, *You are watched* or *They see you*. Near a find or with cargo aboard, four cargo slots, the speed that is left, and which find G will drop | The task |
 | Upper middle | One crew message or warning | Nothing |
 | Upper right | Notes on the network | Nothing. A name and a bar stand at the Raider itself |
 | Around your ship | While there is danger, three short resource bars with symbols and warnings. Point at a bar for its name and values. One action prompt tells you what to do. The arc of the guns while the attack is on | Nothing |
 | At a Raider | Name, level, hull bar, whether it notices you, what it prepares, and a number for each hit. When it is selected, also an eye and the odds as five blocks. **C** opens beside it what else you know, and closes it again (decided, 2 January 2027). Anything else that you select says at once what it is | Name and hull bar |
-| Lower middle | The known ability buttons with ready and blocked states, timers and a description when pointed at. A find shows where it fits, what it changes and the next shield capacity | Orders of the crew, while they run. They are gone: the crew takes no orders |
+| Lower middle | The known ability buttons with ready and blocked states, timers and a description when pointed at. A find shows where it fits, what it changes and the next top speed | Orders of the crew, while they run. They are gone: the crew takes no orders |
 | Lower left | Shield, hull and heat with their names, and your level, as long as there is no danger. What you just learned | The outline of the ship with its slots |
 | Lower right | The scanner (decided, 2 January 2027). While the box of Ines leads, only when a Raider is known | The scanner |
 
@@ -92,7 +92,7 @@ The colors stand in `GameApp/GameCanvas.h`. Orange for heat must stay clearly di
 
 **The scanner shows nothing that the player does not already know:** rocks, home, finds that float, friends, Raiders in sight as a cross, and a Raider that was lost as four dots at its last place. It is drawn from the same snapshot as the rest, so it cannot betray who hides. The quiet patches of the story ([12-Part-1.md](12-Part-1.md)) get their place there, and they still need the server.
 
-**One action at a time (built).** A warning from the crew comes before an explanation or a new key. While F is held, its progress and instruction stay readable. In danger an in-reach find still shows its fit and shield price, and its longer description waits. The hold shows the last item picked up and the capacity it cost. Opening the detail of a find or ability makes other optional information yield. Edge arrows keep their distance labels clear of panels and one another. The first evening retains its guided box and introduces abilities as they are learned.
+**One action at a time (built).** A warning from the crew comes before an explanation or a new key. While F is held, its progress and instruction stay readable. In danger an in-reach find still shows its fit and its price in speed, and its longer description waits. The hold shows the last item picked up and the speed that is left. Opening the detail of a find or ability makes other optional information yield. Edge arrows keep their distance labels clear of panels and one another. The first evening retains its guided box and introduces abilities as they are learned.
 
 **What drawing the reference showed:**
 
@@ -162,7 +162,7 @@ Every action gets one clear answer in picture and in sound, and important messag
 | An attack is announced | A red mark in space, or an orange bar at the Raider | A warning from its place | Built |
 | Overheated | The heat bar blinks | A hiss | Built |
 | Burst, Vent, Jam | The ship jumps; the bars change; the attack stops | One sound at three pitches | Built |
-| A find or the breaker is taken | It leaves space. A find appears in the hold, its slot is marked, and the shield capacity changes | The cable, and a chime of two notes | Built |
+| A find or the breaker is taken | It leaves space. A find appears in the hold, its slot is marked, and the speed beside it changes | The cable, and a chime of two notes | Built |
 | A find is fitted, or put in storage | It moves in the hangar | Two clanks and a hum | Built |
 | The power comes back | The lamps come on | The generator; inside a switch, three relays and machines that start | Built |
 | The first Raider is destroyed | The camera stays with it | After the explosion, four notes that climb | Built |
