@@ -165,17 +165,23 @@ namespace GameLogicTests
       const std::vector<Evening> evenings = PlayAll(COUNT, [](std::uint32_t _i) { return Play(_i, true); });
       Assert::IsTrue(std::ranges::none_of(evenings, &Evening::wasRepairedEarly));
       Assert::IsTrue(std::ranges::any_of(evenings, &Evening::wasRepaired));
-      // Measured over 200: 92% won, 2% lost. With the repair in the fight and the Raiders near the dock: 87% and 10%.
-      Assert::IsTrue(std::ranges::count_if(evenings, &Evening::isWon) >= 32);
-      Assert::IsTrue(std::ranges::count_if(evenings, &Evening::isLost) <= 4);
+      // Measured over 400: 90% won, 4% lost. With the repair in the fight and the Raiders near the dock: 87% and 10%. Forty players are few,
+      // so the bounds are three standard deviations away.
+      const auto won = std::ranges::count_if(evenings, &Evening::isWon);
+      const auto lost = std::ranges::count_if(evenings, &Evening::isLost);
+      Assert::IsTrue(won >= 30, std::format(L"{} won", won).c_str());
+      Assert::IsTrue(lost <= 5, std::format(L"{} lost", lost).c_str());
     }
 
     TEST_METHOD(ABeginnerMostlyWinsWithoutGoingHome)
     {
       constexpr std::uint32_t COUNT = 40;
       const std::vector<Evening> evenings = PlayAll(COUNT, [](std::uint32_t _i) { return Play(_i, false); });
-      // Measured over 200: 73% won, 24% lost. With the Raiders near the dock: 43% and 54%.
-      Assert::IsTrue(std::ranges::count_if(evenings, &Evening::isWon) >= 24);
+      // Measured over 400: 68% won, 27% lost. With the Raiders near the dock: 43% and 54%. Forty players win 27 times, give or take 3 for
+      // each standard deviation.
+      const auto won = std::ranges::count_if(evenings, &Evening::isWon);
+      Logger::WriteMessage(std::format(L"{} won", won).c_str());
+      Assert::IsTrue(won >= 18, std::format(L"{} won", won).c_str());
     }
 
     TEST_METHOD(StrongRaidersKeepAwayFromTheDockAfterTheStory)
