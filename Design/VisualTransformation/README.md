@@ -1,6 +1,6 @@
 # The visual transformation: The Lonely Frontier
 
-Status: 2 January 2027, **Stage 2 of 3 is built and waits for Stefan to play it**. Stage 3 is not approved, and nothing is in `main`. The documents say what was proposed. [What was built](#what-stage-2-built) says where the game differs from them.
+Status: 2 January 2027, **all three stages are built and in `main`**. Stefan has not played the last one yet. The documents say what was proposed. [What was built](#what-stage-2-built) says where the game differs from them.
 
 > An abandoned outpost. A missing crew. A hostile frontier. Every expedition brings you closer to discovering what happened and rebuilding what was lost.
 
@@ -90,4 +90,4 @@ Stefan chose *All of Stage 2* on 2 January 2027, with the recommended answer to 
 | **2** | The home scene as a vertical slice: station, Wren, Ram, Farshield wreck, rocks, planet, stars, flight display, light and motion | Stefan plays it on his own computers |
 | **3** | Everything else, one group at a time | `ImplementationReport.md` and his decision to merge |
 
-Nothing of this is merged into `main` without his explicit approval. He gave it for Stage 2 on 2 January 2027, and also said that Stage 3 may be built. Stage 3 waits for his word again before it goes into `main`.
+Nothing of this is merged into `main` without his explicit approval. He gave it for Stage 2 and for Stage 3 on 2 January 2027.

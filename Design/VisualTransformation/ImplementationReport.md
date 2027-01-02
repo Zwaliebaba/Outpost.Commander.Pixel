@@ -1,6 +1,6 @@
 # Report on Stage 3
 
-Status: 2 January 2027. Stage 3 is built on `feature/visual-transformation`. It waits for Stefan to play it, and for his word before it goes into `main`. What the earlier stages built is in [README.md](README.md#what-stage-2-built).
+Status: 2 January 2027. Stage 3 is in `main` since Stefan approved it that day. He has not played it yet. What the earlier stages built is in [README.md](README.md#what-stage-2-built).
 
 ## What was built
 
