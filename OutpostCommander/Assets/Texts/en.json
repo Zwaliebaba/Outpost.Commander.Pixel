@@ -151,6 +151,8 @@
     "stop": "Release the flight keys to stop",
     "recover": "Crew recovering from the hit",
     "working": "Keep holding F",
+    "repairWait": "Still in a fight: repairs in {seconds} s",
+    "repairing": "Repairing",
     "goInside": "Hold F: go inside"
   },
   "callout": {

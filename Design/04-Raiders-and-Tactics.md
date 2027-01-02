@@ -14,7 +14,7 @@ This document is about what happens before and around a fight: who sees whom, wh
 | Warm | 25 to 70 | 240 |
 | Hot | 70 and more | 420 |
 
-These numbers are built. The Heat radiator makes them a third larger ([06-Finds-and-Fitting.md](06-Finds-and-Fitting.md)). Whether you are seen is always on the screen. A ship that lies still at the dock and has not fired for 1.5 seconds is hidden.
+These numbers are built. The Heat radiator makes them a third larger ([06-Finds-and-Fitting.md](06-Finds-and-Fitting.md)). Whether you are seen is always on the screen. A ship that lies still at the dock and has not fired for 1.5 seconds is hidden, but the station repairs it only after the fight ([11](11-Station.md)).
 
 Attacking makes you hot and therefore visible, and cooling down makes you weak for a moment. That alternation gives a fight its rhythm, and rocks decide where you can take a breath. After 2.5 seconds without a shot a hot ship cools down within about three seconds. What each ability costs is in [03-Flying-and-Fighting.md](03-Flying-and-Fighting.md#the-action-bar).
 

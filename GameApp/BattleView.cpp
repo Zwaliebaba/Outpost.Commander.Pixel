@@ -753,6 +753,7 @@ namespace Game
     AddLights(_state);
     AddFriendBars(_state);
     AddShipBars(_state, _mousePixel);
+    AddRepair(_state);
     AddGunArc(_state);
     for (std::size_t i = 0; i < RAIDER_COUNT; ++i)
     {
@@ -2238,6 +2239,22 @@ namespace Game
       }
       AddBar({pixel.x - 1, pixel.y - 1}, 2, 2, color);
     }
+  }
+
+  void BattleView::AddRepair(const BattleSnapshot& _state)
+  {
+    const std::string text = RepairText(_state);
+    if (text.empty())
+    {
+      return;
+    }
+    constexpr std::int32_t BELOW = 46; // Under the bars that are at the ship after a hit.
+    constexpr std::int32_t HEIGHT = 11;
+    const XMINT2 ship = OnScreen(_state.ship.flight.position);
+    const std::int32_t width = TextWidth(Small(), text) + 8;
+    const XMINT2 corner{ship.x - width / 2, ship.y + BELOW};
+    AddBar(corner, width, HEIGHT, PANEL_COLOR);
+    AddText(Small(), text, {corner.x + 4, corner.y + 3}, RepairWaitSeconds(_state.ship) > 0.0F ? QUEST_COLOR : HULL_COLOR);
   }
 
   void BattleView::AddScannerArc(const BattleSnapshot& _state)

@@ -91,7 +91,10 @@ How the parts and the locker work is in [20-Items-and-Trade.md](20-Items-and-Tra
 ## The rules
 
 - **Nothing of the story is ever lost.** The caller stays with you when the ship is lost. One that still floats when the round ends is gone, and the next Raider leaves another.
-- **The station is safe.** A ship that is inside cannot be seen, hit or rammed, and is repaired. Outside everything goes on.
+- **The station is safe.** A ship that is inside cannot be seen, hit or rammed. Outside everything goes on.
+- **The station repairs only after the fight,** at the dock and inside: 10 seconds after the last shot and the last hit, then 30 hull a second. A line below the ship counts down. A Raider also needs 10 seconds to forget whom it lost.
+- **After the courier the strong Raiders wait further away,** 560 to 720 units from the dock instead of 335 to 515, so nobody can fight them from there. As long as the story needs the patrol it stays near home: moving it made that part harder, from 3 to 10 lost ships in 100.
+- **Measured** with 200 clumsy players of level 2 against all three: going home when badly hurt, 2% lose the ship (10% before). Never going home, 24% (54% before). So it is the distance that makes it fairer. The wait alone changes hardly anything in who wins: it ends repair in the middle of a fight, and no more. Not solved: a Raider keeps its damage while you are repaired, so flying home and back still wears it down.
 - **The region never stays empty.** After the third Raider it is quiet, and the next ones come while you are in the station, where nobody sees them arrive. No key calls them: Stefan pressed R after the last Raider and said "that does not make sense". What floats outside stays where it is. With other commanders they only come when nobody is near their posts.
 - **The story says where it stops.** When everything from the wreck is home, the question at the top becomes *That is the story so far. More is on its way.* That line goes when the next part is built.
 - **Everybody has their own story.** Who flies along does not see your caller, and your station is dark until you light it yourself.

@@ -42,6 +42,9 @@ namespace Game
   /// What the cable or the loaded ship would do here. Empty when neither is in reach.
   [[nodiscard]] std::string_view WorkPrompt(const BattleSnapshot& _state) noexcept;
 
+  /// At the dock with something to repair: how long the station still waits, or that it repairs. Empty anywhere else.
+  [[nodiscard]] std::string RepairText(const BattleSnapshot& _state);
+
   /// The single interaction that matters now, including approach and blocked states.
   [[nodiscard]] std::string_view InteractionPrompt(const BattleSnapshot& _state) noexcept;
 

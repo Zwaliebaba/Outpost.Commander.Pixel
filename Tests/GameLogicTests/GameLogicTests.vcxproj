@@ -165,6 +165,7 @@
     <ClCompile Include="BattleTests.cpp" />
     <ClCompile Include="BumpTests.cpp" />
     <ClCompile Include="CallTests.cpp" />
+    <ClCompile Include="HomeTests.cpp" />
     <ClCompile Include="RegionTests.cpp" />
     <ClCompile Include="PartsTests.cpp" />
     <ClCompile Include="SalvageTests.cpp" />

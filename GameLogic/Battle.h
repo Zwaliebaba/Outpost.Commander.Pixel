@@ -146,6 +146,8 @@ namespace Game
     void ArriveInWarren(std::size_t _raiderIndex) noexcept;
     /// Two Raiders on the way to the wreck, who hear each other. Only what is taken calls the third.
     void PlaceCamp();
+    /// Where those two wait: near home as long as somebody needs them for the story, and further away after it.
+    [[nodiscard]] std::array<DirectX::XMFLOAT2, 2> CampPlaces() const noexcept;
     void PlaceFighters();
     /// What Raiders left, the locker, and whoever wants something from it.
     void StepParts(std::size_t _index, const BattleCommand& _command) noexcept;
