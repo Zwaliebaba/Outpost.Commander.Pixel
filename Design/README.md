@@ -36,6 +36,7 @@ A space RPG in pixel art. You command for Farshield, bring an abandoned outpost 
 | [25-Universe-Map.md](25-Universe-Map.md) | The map on M: what it shows, what it keeps to itself, and how it grows |
 | [26-The-Courier.md](26-The-Courier.md) | The part after that, in eight screens: the ship that never came back *(spoilers for part 1)* |
 | [27-A-Ship-From-Scrap.md](27-A-Ship-From-Scrap.md) | A use for loot: repair the wreck of a Ram with parts of Raiders, in eight screens *(spoilers for part 1)* |
+| [VisualTransformation/](VisualTransformation/README.md) | A new look for the whole game in three stages: analysis, concept pictures, backlog. Stage 1, **proposed**, nothing of it is built |
 | [ADR/](ADR/README.md) | Engineering decisions, one file each |
 
 ## Three words for where you are
