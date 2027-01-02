@@ -17,7 +17,9 @@ LogFile::LogFile()
     std::error_code ignored; // What matters is whether the file opens.
     m_path = directory / L"fight-log.txt";
     std::filesystem::rename(m_path, directory / L"fight-log-previous.txt", ignored);
-    m_file.open(m_path, std::ios::out | std::ios::trunc);
+    std::ofstream(m_path, std::ios::out | std::ios::trunc).close();
+    // A second game on this computer has the same file, and neither may write over the lines of the other.
+    m_file.open(m_path, std::ios::out | std::ios::app);
     if (m_file.is_open())
     {
       const auto now = std::chrono::floor<std::chrono::seconds>(std::chrono::system_clock::now());
