@@ -8,7 +8,7 @@ A commander belonged to a secret in `servers.json` ([ADR-032](ADR-032-server-mem
 
 ## Decision
 
-**The secret of the computer stays.** It is how a computer is remembered, so nobody is asked for a finger each time the game starts. An account is added to the file of a commander: a name, the public keys, the hash of a recovery code, and the hashes of up to eight computers that are signed in. Who never makes one plays as before.
+**The secret of the computer stays.** It is how a computer is remembered, so nobody is asked for a finger each time the game starts. An account is added to the file of a commander: a name, the public keys, the hash of a recovery code, and the hashes of up to eight computers that are signed in. Since [ADR-036](ADR-036-passkey-to-play.md) nobody plays without one.
 
 **The game asks Windows, through `webauthn.dll`** (`NeuronClient/PasskeyPrompt`). Windows shows its own window, and the passkey is in Windows Hello, in a phone or in a hardware key. It waits on a thread of its own, and the game goes on.
 
@@ -22,9 +22,9 @@ A commander belonged to a secret in `servers.json` ([ADR-032](ADR-032-server-mem
 
 **An `AccountDesk` in `GameLogic` answers one question at a time,** over the reliable stream. A question of the server is good for five minutes and for one answer. Each connection gets one answer every quarter of a second, so guessing a code is hopeless.
 
-**Signing in connects again.** The server adds the computer to the account, and the next hello finds the other commander. What was on this computer stays behind, so the game wants the choice twice when that commander has no account.
+**Signing in connects again.** The server adds the computer to the account, and the next hello finds the other commander. What was on this computer stays behind, so the game wants the choice twice when that commander had come further than the start and has no account.
 
-**The same commander twice:** the newer connection wins, as before. The older game is told `Elsewhere` now and does not come back by itself. Otherwise two computers would push each other out forever. F1 or F3 takes the commander back.
+**The same commander twice:** the newer connection wins, as before. The older game is told `Elsewhere` now and does not come back by itself. Otherwise two computers would push each other out forever. Enter takes the commander back.
 
 ## Consequences
 
@@ -32,9 +32,8 @@ A commander belonged to a secret in `servers.json` ([ADR-032](ADR-032-server-mem
 - **Starting over with F4 keeps the account.** The commander is new, and the way in is not.
 - **Signing out the other computers** leaves only this one. A computer that was signed out is somebody new until it signs in again.
 - **Whoever sits at a computer that is signed in can add a passkey** or make a new code, without showing an older one. So a stolen computer has to be signed out from another one.
-- **A passkey belongs to one server.** The same player makes another one on the server of a friend, and Windows lists them under one domain.
-- **A server does not demand an account.** So nobody can be banned yet, and names are not unique and not shown to others.
+- **A passkey belongs to one server.** The same player makes another one on another server, and Windows lists them under one domain.
+- **Nobody can be banned yet,** and names are not unique and not shown to others.
 - **The first contact with a server is still trusted,** and a new player still brings the commander from their own files once ([ADR-032](ADR-032-server-memory.md)).
 - The name is personal data, and is in the file of the commander. Nothing else about a person is asked.
-- **No machine of ours can show a finger.** The tests have a device of their own that signs with a real key (`Tests/NeuronCoreTests/TestAuthenticator.h`), and the check is tested with the example of the W3C. The window of Windows itself is only tested by hand.
-- The version of the messages went up to 26.
+- **No machine of ours can show a finger.** The tests have a device of their own that signs with a real key (`Tests/NeuronCoreTests/TestAuthenticator.h`), and the check is tested with the example of the W3C. The whole way through the game is played with a stand-in for Windows ([ADR-036](ADR-036-passkey-to-play.md)). The window of Windows itself is only tested by hand.

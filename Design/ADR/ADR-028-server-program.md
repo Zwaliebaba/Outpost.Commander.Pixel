@@ -8,7 +8,7 @@ The server was a part of the game. It ticked in the picture loop of whoever pres
 
 ## Decision
 
-**`OutpostServer.exe` is a console program.** It builds on `NeuronCore`, `NeuronServer`, `GameCommon` and `GameLogic`, and on nothing of the client. `Build/CheckProjectFiles.py` refuses anything else. The game connects to it with F3, as to a copy of the game.
+**`OutpostServer.exe` is a console program.** It builds on `NeuronCore`, `NeuronServer`, `GameCommon` and `GameLogic`, and on nothing of the client. `Build/CheckProjectFiles.py` refuses anything else. The game connects to it over the network, also on the same computer.
 
 - **`RegionHost`** in `GameLogic` holds the regions. A real server plays **one**, because everybody is in one place (decided, [09](../09-Shared-Universe.md#when-there-are-thousands)). Four commanders fit in it, and a fifth is turned away. More regions exist only for measuring.
 - **When the last commander leaves, the region begins anew.** Before, somebody always stayed: the player who was the server. On a server that goes on, the next one would find the Raiders and the round of somebody else.
@@ -18,7 +18,7 @@ The server was a part of the game. It ticked in the picture loop of whoever pres
 
 ## Consequences
 
-- **The game starts this program for itself** ([ADR-031](ADR-031-own-server.md)). It still has a server inside, with the same code, for when that fails.
+- **The game starts this program for itself** ([ADR-031](ADR-031-own-server.md)). It still has a server inside, with the same code, for F10 alone.
 - **The server remembers its commanders** since [ADR-032](ADR-032-server-memory.md). Simulated players have none, and need none.
 - It is in the MSIX package of the game. It needs `msquic.dll` beside it.
 - Everything runs on one thread, apart from MsQuic's own. Whether that is enough is measured below.

@@ -6,7 +6,7 @@
 Reads Art/<Object>.blend, Art/Palette.json and, when it exists, Art/<Object>.touch.png. Writes:
 
     OutpostCommander/Assets/Textures/<Object>.dds   the data the game loads, one array slice per picture
-    OutpostCommander/Assets/Textures/Palette.dds    the colors, one row per material
+    OutpostCommander/Assets/Textures/Palette.dds    the colors, one row per material and one slice for each look
     Art/Preview/<Object>.png                        the same pictures in color, to look at and to touch up
     ... <Object>Fits.dds and .png                   what each "Fit ..." collection changes, to draw on top of the object
 
@@ -20,6 +20,9 @@ the pixels that differ. What is hidden from renders is left out. A scene propert
 angles in a full turn from the default of 16: Rock uses 32, RadarDish 24, and the stationary Outpost, Beacon and Wreck use 1.
 Ships have three engine poses with the secondary lamp off, then the same three with it lit. Wreck rows hold their debris poses,
 then the same poses with sparks. The row order and facing counts are mirrored in GameApp/GameTextures.h and Art/MvpAssets.md.
+
+The looks are in Art/PaletteLooks.json: what every object looks like when it is hit, belongs to a friend, and so on (Design/ADR/ADR-037).
+Their order is that of Look in GameApp/GameCanvas.h.
 
 The four channels of a texel (Design/ADR/ADR-008): material, light from the left, and the normal to the right and up.
 """
@@ -51,6 +54,25 @@ def read_palette():
     colors = np.array([[[int(c[i : i + 2], 16) for i in (1, 3, 5)] for c in row["colors"]] for row in rows], np.uint8)
     index = {row["name"]: i + 1 for i, row in enumerate(rows)}  # Material 0 is empty space.
     return index, np.array([False] + [row["glow"] for row in rows]), np.concatenate([np.zeros((1, LEVELS, 3), np.uint8), colors])
+
+
+def looks(palette, glows, index):
+    """The palette as it is, and then one for each look of Art/PaletteLooks.json. What glows stays as it is in all of them."""
+    rgb = lambda text: [int(text[i : i + 2], 16) for i in (1, 3, 5)]
+    result = [palette]
+    for look in json.loads((ROOT / "Art" / "PaletteLooks.json").read_text(encoding="utf-8")):
+        changed = palette.copy()
+        solid = ~glows & (np.arange(len(palette)) > 0)
+        if "brighter" in look:
+            steps = np.minimum(np.arange(LEVELS) + look["brighter"], LEVELS - 1)
+            changed[solid] = palette[solid][:, steps]
+            changed[solid, -1] = rgb(look["top"])
+        if "all" in look:
+            changed[solid] = [rgb(color) for color in look["all"]]
+        for name, colors in look.get("rows", {}).items():
+            changed[index[name]] = [rgb(color) for color in colors]
+        result.append(changed)
+    return np.array(result, np.uint8)
 
 
 def rows_named(prefix):
@@ -254,7 +276,9 @@ def main():
     write_dds(textures / f"{name}.dds", to_slices(sheet))
     alpha = np.where(glows, 128, 255)  # What glows takes no light from explosions.
     alpha[0] = 0  # The empty material is the transparent one.
-    write_dds(textures / "Palette.dds", np.dstack([palette, np.repeat(alpha[:, None], LEVELS, 1).astype(np.uint8)])[None])
+    colors = looks(palette, glows, material_index)
+    opacity = np.broadcast_to(alpha[None, :, None, None], (len(colors), len(palette), LEVELS, 1)).astype(np.uint8)
+    write_dds(textures / "Palette.dds", np.concatenate([colors, opacity], -1))
     write_png(ROOT / "Art" / "Preview" / f"{name}.png", colorize(sheet, palette))
 
     fits = [draw(set(frames[:1]) | {fit}) for fit in rows_named("Fit ")]

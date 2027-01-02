@@ -26,20 +26,21 @@ namespace Game
   enum class AccountAction : std::uint8_t
   {
     None,
-    Look,         // How it stands with the account.
-    AskToCreate,  // The random number for a new passkey.
-    AskToSignIn,  // The one for an old passkey.
-    Create,       // Here is the new passkey.
-    SignIn,       // Here is the signature.
-    MakeCode,     // A new recovery code. The old one no longer works.
-    UseCode,      // Sign in with it.
-    SignOutOthers // Only this computer stays signed in.
+    Look,          // How it stands with the account.
+    AskToCreate,   // The random number for a new passkey. Somebody new brings an invitation, if the server wants one.
+    AskToSignIn,   // The one for an old passkey.
+    Create,        // Here is the new passkey.
+    SignIn,        // Here is the signature.
+    MakeCode,      // A new recovery code. The old one no longer works.
+    UseCode,       // Sign in with it.
+    SignOutOthers, // Only this computer stays signed in.
+    Invite         // A code with which one other player can make an account. For the owner of the server.
   };
 
   struct AccountRequest
   {
     AccountAction action = AccountAction::None;
-    std::string text{};                   // The name for Create, the code for UseCode.
+    std::string text{};                   // The name for Create, the code for UseCode, the invitation for AskToCreate.
     Neuron::PasskeySignature signature{}; // For SignIn. Create has only the authenticator data.
   };
 
@@ -55,7 +56,9 @@ namespace Game
     NotAccepted, // The passkey or the signature is not right, or came too late.
     UnknownHere, // This server knows no such passkey or code.
     TooMany,     // Passkeys.
-    NotKept      // This server remembers nobody.
+    InvitationMade,
+    NoInvitation, // It is missing, wrong or used.
+    NotKept       // This server remembers nobody.
   };
 
   /// The answer to every request. How it stands with the account is always in it.
@@ -66,7 +69,10 @@ namespace Game
     std::uint8_t passkeyCount = 0;
     std::uint8_t computerCount = 0;
     bool hasCode = false;
-    std::string code{};                             // With CodeMade, and never again.
+    bool isOwner = false;                           // Of the server. They invite the others.
+    bool needsInvitation = false;                   // A new account here takes one.
+    std::uint8_t invitationCount = 0;               // That nobody used yet.
+    std::string code{};                             // With CodeMade or InvitationMade, and never again.
     Neuron::Digest random{};                        // With Challenge.
     std::vector<std::vector<std::byte>> knownIds{}; // With Challenge, for a new passkey. Whoever has one of them makes no second one.
   };

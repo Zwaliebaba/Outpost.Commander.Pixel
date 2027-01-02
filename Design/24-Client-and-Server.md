@@ -6,10 +6,10 @@ Status: 1 January 2027. Stefan asked how client and server are going to be manag
 
 - **The rules are on the right side already.** The server decides the flying, the fight, the Raiders, the story and the finds. The client sends keys and draws.
 - **The memory has moved to the server.** Since 1 January 2027 it keeps one file for each commander and believes the client only once ([ADR-032](ADR/ADR-032-server-memory.md)).
-- **The server was only a part of the game.** Since 1 January 2027 it is a program of its own, which the game starts and stops by itself ([ADR-031](ADR/ADR-031-own-server.md)).
+- **The server was only a part of the game.** Since 1 January 2027 it is a program of its own, which the game starts and stops by itself on the computer that has the address of the server ([ADR-031](ADR/ADR-031-own-server.md)).
 - **Everything between two computers goes over QUIC.** Keys and pictures are datagrams, which may get lost. Who you are, what you own and what you do in the station go over a reliable stream beside them, since 1 January 2027. Alone it is the same, with the server on your own computer.
 
-So the work was not to move the rules. It was to give the server a program, a memory, and a way to know who is talking. Accounts came on 2 January 2027 ([ADR-035](ADR/ADR-035-passkeys.md)).
+So the work was not to move the rules. It was to give the server a program, a memory, and a way to know who is talking. Accounts came on 2 January 2027 ([ADR-035](ADR/ADR-035-passkeys.md)), and on the same day one fixed server where nobody plays without one ([ADR-036](ADR/ADR-036-passkey-to-play.md)).
 
 **Decided by Stefan on 1 January 2027:** the program and the reliable stream are built first, before the next part of the story goes in. And your commander always lives on a server, also when you play alone.
 
@@ -21,7 +21,7 @@ flowchart LR
     C1["OutpostCommander.exe: keys, picture, sound"] <-->|"QUIC, starts and stops it"| S["OutpostServer.exe: rules, 120 ticks a second"]
     S --- F1[("One file for each commander")]
   end
-  subgraph two["OutpostCommander.exe, of a friend"]
+  subgraph two["OutpostCommander.exe, on any other computer"]
     C2["Client"] --- F2[("servers.json: a secret for each server")]
   end
   C2 <-->|"QUIC, UDP 27437"| S
@@ -37,9 +37,9 @@ flowchart LR
 | Story steps | Server (`StoryRun`). The client asks for things such as *look*, *give* and *go on* | The same |
 | Finds, small parts, what is fitted | Server (`SalvageRun`, `PartsRun`) | The same |
 | Experience, levels, skills | Server | The same |
-| How far you were when you join | Server, from its own storage. Only for whom it does not know yet, it takes what the client says | The server alone, before strangers play |
-| Saving | Server. The client keeps a copy, for when its own server does not start | The same |
-| Who you are | Server, from a secret that each installation of the game has. With a passkey or a recovery code it also knows you on another computer | The same, and it demands an account before strangers play |
+| How far you were when you join | Server, from its own storage. Only when somebody makes an account whom it does not know yet, it takes what the client says | The server alone, before strangers play |
+| Saving | Server. The client keeps a copy when the server is on the same computer | The same |
+| Who you are | Server, from a secret that each installation of the game has. That secret has to belong to an account with a passkey, or nobody plays | The same |
 | When the region ticks | A program with nothing else to do | The same |
 | What is selected, panels, camera | Client | The same |
 | Sound | Client. It compares two pictures and hears the difference | The same |
@@ -57,7 +57,7 @@ flowchart LR
 | See Raiders behind rocks | | Hardly. The server does not send them, except their shots within 460 units and the marks of their attacks. Every friend is always sent |
 | A program that plays for you | | Works, and no server can rule it out |
 | Pose as the server, or sit in between | | Only the very first time that you go there |
-| Take all four places and do nothing | | Works. Nobody needs an account to get one |
+| Take all four places and do nothing | | Works only with four accounts, and the owner gives an invitation for each |
 
 ### What goes over the network
 
@@ -83,7 +83,7 @@ Measured on 1 January 2027, without what QUIC and UDP add. How the stream works 
 flowchart LR
   subgraph game["OutpostCommander.exe"]
     C["Client"]
-    L["The same server code, only if the other does not start"]
+    L["The same server code, only for F10"]
     C <-->|"messages in memory"| L
   end
   subgraph server["OutpostServer.exe"]
@@ -122,7 +122,7 @@ flowchart LR
 
 **Decided: everybody always plays on a server, also alone.** There is one commander and one truth, and nobody plays when the server is down. Claude had advised against it: the game would still exist when the servers no longer do.
 
-**Built.** The game starts its own server and plays on it ([ADR-031](ADR/ADR-031-own-server.md)), and that server remembers you ([ADR-032](ADR/ADR-032-server-memory.md)). The server inside the game is only for when the other does not start.
+**Built.** The game goes to one server and nowhere else ([ADR-036](ADR/ADR-036-passkey-to-play.md)). On the computer with the address of that server it starts it ([ADR-031](ADR/ADR-031-own-server.md)). The server remembers you ([ADR-032](ADR/ADR-032-server-memory.md)). The server inside the game is only for the fight of F10.
 
 **The commander from your files moves to the server once** (Claude, not confirmed). A server takes what the game brings when it does not know you yet. Those files can be changed by hand, so before strangers play everybody has to begin at level 1, and the game has to say so before.
 
@@ -147,9 +147,9 @@ How they work is in [ADR-032](ADR/ADR-032-server-memory.md). Two things are diff
 
 ### How step 5 was built
 
-How it works is in [ADR-035](ADR/ADR-035-passkeys.md). Stefan does not want Microsoft accounts. So the server keeps the public keys of passkeys itself, under the domain `zwaliebaba.com`. Nobody has to make one, and nothing changes for who does not.
+How it works is in [ADR-035](ADR/ADR-035-passkeys.md). Stefan does not want Microsoft accounts. So the server keeps the public keys of passkeys itself, under the domain `zwaliebaba.com`. Since [ADR-036](ADR/ADR-036-passkey-to-play.md) everybody needs one, and after the first account everybody needs an invitation.
 
-**Still to do before strangers play:** a server that demands an account, a way to ban one, names that are unique, everybody beginning at level 1, and a first contact that does not have to be trusted.
+**Still to do before strangers play:** a website that gives out invitations by mail, a way to ban somebody, names that are unique, everybody beginning at level 1, and a first contact that does not have to be trusted.
 
 ### The next part of the story
 

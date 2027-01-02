@@ -24,8 +24,10 @@ namespace Game
   {
     std::string name{};
     std::vector<Neuron::Passkey> passkeys{};
-    std::vector<Neuron::Digest> computers{};  // The hashes of their secrets, the one that came last at the end.
-    std::optional<Neuron::Digest> codeHash{}; // Of the recovery code.
+    std::vector<Neuron::Digest> computers{};   // The hashes of their secrets, the one that came last at the end.
+    std::optional<Neuron::Digest> codeHash{};  // Of the recovery code.
+    bool isOwner = false;                      // Of the server. The first account is, and there is never a second one.
+    std::vector<Neuron::Digest> invitations{}; // The hashes of the codes that this player gave out, and that nobody used yet.
 
     [[nodiscard]] bool Exists() const noexcept
     {
@@ -70,6 +72,12 @@ namespace Game
     /// The commander whose account has this passkey or this code.
     [[nodiscard]] std::optional<Neuron::Digest> FindByPasskey(std::span<const std::byte> _passkeyId) const;
     [[nodiscard]] std::optional<Neuron::Digest> FindByCode(const Neuron::Digest& _codeHash) const;
+    /// Whether anybody can come in here with a passkey.
+    [[nodiscard]] bool HasAccounts() const noexcept;
+    [[nodiscard]] bool HasOwner() const noexcept;
+    /// Whether somebody gave out this invitation and nobody used it yet. Taking it is using it.
+    [[nodiscard]] bool HasInvitation(const Neuron::Digest& _hash) const noexcept;
+    [[nodiscard]] bool TakeInvitation(const Neuron::Digest& _hash);
     /// From now on they are like this. Does nothing when they were already. The account stays as it is, whatever is in there.
     void Keep(const Neuron::Digest& _id, const StoredCommander& _commander);
     /// Of a commander who is in the archive.

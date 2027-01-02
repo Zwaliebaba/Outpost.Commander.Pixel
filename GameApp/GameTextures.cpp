@@ -3,6 +3,7 @@
 #include "GameTextures.h"
 
 #include "DdsFile.h"
+#include "GameCanvas.h"
 #include "RockField.h"
 
 #include <algorithm>
@@ -193,6 +194,11 @@ namespace Game
       }
     }
     textures.palette = Neuron::ReadDdsFile(_directory / "Palette.dds");
+    if (textures.palette.sliceCount != LOOK_COUNT)
+    {
+      throw std::runtime_error(
+        std::format("Palette.dds has {} sets of colors and the game needs {}.", textures.palette.sliceCount, LOOK_COUNT));
+    }
     return textures;
   }
 

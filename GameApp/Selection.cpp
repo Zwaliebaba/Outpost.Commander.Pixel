@@ -41,7 +41,9 @@ namespace Game
 
   void Selection::Select(SelectedKind _kind, std::size_t _index) noexcept
   {
-    m_isConsidering = m_isConsidering && m_kind == _kind && m_index == _index;
+    const bool isSame = m_kind == _kind && m_index == _index;
+    m_isConsidering = m_isConsidering && isSame;
+    m_showsDetails = m_showsDetails && isSame;
     m_kind = _kind;
     m_index = _index;
   }
@@ -147,7 +149,11 @@ namespace Game
     {
       SelectNearestRaider(_state);
     }
-    m_isConsidering = m_isConsidering || (_input.wantsCloserLook && m_kind == SelectedKind::Raider);
+    if (_input.wantsCloserLook && m_kind == SelectedKind::Raider)
+    {
+      m_isConsidering = true; // Closing the details does not stop the scanner.
+      m_showsDetails = !m_showsDetails;
+    }
   }
 
   std::uint8_t Selection::ContactIndex() const noexcept

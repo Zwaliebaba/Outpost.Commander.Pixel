@@ -921,7 +921,7 @@ namespace Game
     constexpr std::int32_t PORTRAIT_PIXELS = 48;
     constexpr std::int32_t MARGIN = 8;
     constexpr std::int32_t LINE_HEIGHT = 12;
-    constexpr Tint FILL{18, 22, 42, 255};
+    constexpr Tint FILL{14, 18, 32, 255};
     const XMINT2& corner = EVENING_BOX.topLeft;
     AddPanel(_canvas, EVENING_BOX, {.fill = FILL, .frame = QUEST_COLOR});
     std::int32_t left = corner.x + MARGIN;

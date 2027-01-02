@@ -4,7 +4,9 @@ Status: 31 December 2026. **Built:** the game as it can be played now, its keys,
 
 ## Starting
 
-The game is for Windows 11, or Windows Server 2022 or newer (decided). Only playing over a network really needs it. It is built from `OutpostCommander.slnx` with Visual Studio 2026; how is in `AGENTS.md`. It starts in full screen, alone, with the first evening, or where you left the story.
+The game is for Windows 11, or Windows Server 2022 or newer (decided). Only playing over a network really needs it. It is built from `OutpostCommander.slnx` with Visual Studio 2026; how is in `AGENTS.md`. It starts in full screen and connects to the server at 10.0.0.127 by itself. `--server <address>` makes it go to another one.
+
+**The first time it asks for a passkey** ([ADR-036](ADR/ADR-036-passkey-to-play.md)). Choose *Make an account*, type a name, and let Windows make the passkey: with your phone if you want to play on another computer too. Write down the recovery code that follows. After that this computer is remembered, and the game starts with the first evening, or where you left the story. **The first account on a server owns it.** Everybody after that needs an invitation from the owner, and types it before the name.
 
 What there is to play now:
 
@@ -51,35 +53,41 @@ What there is to play now:
 
 | Key | What it does |
 |---|---|
-| F1 | Play on your own server, from the start of a round. Level, story and what is at home or on the ship are kept |
-| F2 | Your account on this server: make a passkey or a recovery code, or sign in with one. The game goes on behind it |
-| F3 | In flight: join a server. Type its address and press Enter. 127.0.0.1 is this computer, and the same as F1 |
-| F4 twice, within 3 seconds | Everything from the start, on your own server, as a new player: level, skills, finds, parts and story. The delay and the loss of F5 to F7 stay |
-| F5, F6 | 50 ms less or more delay, up to 500. Also works alone |
+| Esc, then Enter | Your account: another passkey, a new recovery code, signing out other computers, and for the owner of the server an invitation. The game goes on behind it |
+| F9 | Opens the folder with the log of the fight |
+| F11 | A window, and full screen again |
+
+### Only to test
+
+**These keys work in a Debug build.** In a Release build they are off, so that others do not have them, and `--test-keys` turns them on ([ADR-036](ADR/ADR-036-passkey-to-play.md)).
+
+| Key | What it does |
+|---|---|
+| F4 twice, within 3 seconds | Everything from the start on the server, as a new player: level, skills, finds, parts and story. Your account stays, and the server keeps one copy of what was. The delay and the loss of F5 to F7 stay |
+| F5, F6 | 50 ms less or more delay, up to 500 |
 | F7 | Loses 0, 5 or 10 of every 100 messages. What must arrive comes later instead |
 | F8 | Prediction off and on, to feel what it does |
-| F9 | Opens the folder with the log of the fight |
-| F10 | Only the fight, with a Ram and two Lurkers. A shortcut for testing, which the game does not mention. F1 goes back |
-| F11 | A window, and full screen again |
+| F10 | Only the fight, with a Ram and two Lurkers, inside the program and without the server. F10 again goes back |
+
 
 Starting `OutpostCommander.exe` with `--art-preview` shows every texture instead of the game: up and down for the texture, left and right for the picture, Space to animate, L for light, Home for all ships, Esc to close.
 
 ## What the game writes
 
-Everything is in the folder `OutpostCommander` in your documents, or in the public documents when Windows protects yours. Nothing is sent anywhere, except that your level, skills, finds, parts and story go to the server of a game that you join.
+Everything is in the folder `OutpostCommander` in your documents, or in the public documents when Windows protects yours. Nothing is sent anywhere, except that your name, level, skills, finds, parts and story go to the server.
 
 | File | What it holds |
 |---|---|
-| `commander.json` | A copy of level, skills, finds and parts, for when your server does not start. Your server reads it once, when it does not know you yet |
+| `commander.json` | A copy of level, skills, finds and parts, as long as the server is on this computer. A server takes it once, when you make an account and it does not know you yet |
 | `story.json` | The same for the story |
-| `Server`, a folder | The commanders on your own server, one file for each. A file with `-before` is from before the last F4 twice |
-| `servers.json` | Your secret for each server, hidden by Windows. Whoever loses it is a new commander everywhere |
+| `Server`, a folder | The commanders and accounts of the server on this computer, one file for each. A file with `-before` is from before the last F4 twice |
+| `servers.json` | Your secret for each server, hidden by Windows. Whoever loses it signs in again with the passkey or the recovery code |
 | `map.json` | What you flew past. Throw it away for a dark map |
 | `commander-before.json`, `story-before.json`, `map-before.json` | What you had before the last F4 twice. To go back, close the game, give them the names without *-before*, and throw `servers.json` away |
 | `fight-log.txt` | The log of this game |
 | `fight-log-previous.txt` | The log of the game before |
 
-A file that cannot be read never stops the game. It is kept as `commander-broken.json`, `story-broken.json` or `map-broken.json`, and a new one begins ([ADR-016](ADR/ADR-016-levels-and-skills.md), [ADR-017](ADR/ADR-017-story-of-one-commander.md)). A changed file is a stronger ship on a server that does not know you yet, and until there are accounts that is accepted ([05-Levels-and-Skills.md](05-Levels-and-Skills.md)).
+A file that cannot be read never stops the game. It is kept as `commander-broken.json`, `story-broken.json` or `map-broken.json`, and a new one begins ([ADR-016](ADR/ADR-016-levels-and-skills.md), [ADR-017](ADR/ADR-017-story-of-one-commander.md)). A changed file is a stronger ship on a server that does not know you yet, and as long as everybody is invited that is accepted ([05-Levels-and-Skills.md](05-Levels-and-Skills.md)).
 
 ### The log of the fight
 
@@ -89,17 +97,17 @@ It holds every key, what was selected, whether the attack was on, each shot and 
 
 Up to four copies of the game fly around the same rocks and fight the same Raiders. The server listens on UDP port 27437, and all copies must be the same build. How it works is in [ADR-007](ADR/ADR-007-two-ships-over-a-network.md).
 
-**The game starts its own server** and stops it again ([ADR-031](ADR/ADR-031-own-server.md)). Friends join it with F3 and the address of your computer. A second copy of the game on the same computer joins it by itself. When you close the game, it is over for them as well. Windows can ask once whether others may reach the server. Saying no only keeps friends out.
+**On the computer that has the address 10.0.0.127 the game starts the server,** and stops it again ([ADR-031](ADR/ADR-031-own-server.md)). Everywhere else it only connects. So the others can play as long as that computer plays. Windows can ask there once whether others may reach the server. Saying no keeps everybody else out.
 
 **To let a server go on without you,** start `OutpostServer.exe` with a double click before the game ([ADR-028](ADR/ADR-028-server-program.md)). Take the Release build. The game then plays on that one and does not stop it. It says how many commanders are there, and Ctrl+C stops it.
 
-When the last commander leaves, the region begins anew. A server remembers you ([ADR-032](ADR/ADR-032-server-memory.md)). When it is full, has another version of the game, or is not the server that was at that address before, the corner says so. If a friend has really moved their server to another computer, take the old one out of `servers.json`.
+When the last commander leaves, the region begins anew. A server remembers you ([ADR-032](ADR/ADR-032-server-memory.md)). When it does not answer, is full, has another version of the game, or is not the server that was at that address before, a screen says so, and there is no game until that is solved. If the server has really moved to another computer, take the old one out of `servers.json`.
 
-**What is where:** your commander is on your own server. On the server of a friend you begin with what you have at home, and from then on the two go their own way. A second copy of the game on the same computer is another commander. When a Raider is after you and the connection ends, your ship stays for ten seconds and can be lost. Come back in time, and you go on with it.
+**What is where:** your commander is on the server. A second copy of the game on the same computer asks for a passkey, and needs an account of its own to fly beside the first. When a Raider is after you and the connection ends, your ship stays for ten seconds and can be lost. Come back in time, and you go on with it.
 
-**Your commander on another computer:** press F2 and make a passkey **in your phone**, or a recovery code to write down. On the other computer join the same server with F3, press F2 and sign in. A passkey of Windows Hello works only on the computer where it was made. Nobody has to do this, and a computer stays signed in. How it works is in [ADR-035](ADR/ADR-035-passkeys.md).
+**Your commander on another computer:** choose *Sign in with a passkey* there, with a passkey **in your phone**, or use the recovery code. A passkey of Windows Hello works only on the computer where it was made. A computer stays signed in. How it works is in [ADR-035](ADR/ADR-035-passkeys.md).
 
-The upper right corner shows how long an answer takes. Other commanders are blue. Shots pass through friends, and whoever loses their ship jumps home in the pod while the others fight on.
+The upper right corner shows how long an answer takes, when the server is on another computer. Other commanders are blue. Shots pass through friends, and whoever loses their ship jumps home in the pod while the others fight on.
 
 | Added delay, there and back | Measured until the server answers |
 |---|---|

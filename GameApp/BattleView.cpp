@@ -4,6 +4,7 @@
 
 #include "AbilityTexts.h"
 #include "Controls.h"
+#include "Effects.h"
 #include "FirstEvening.h"
 #include "GameTexts.h"
 #include "WorkshopView.h"
@@ -11,6 +12,7 @@
 #include "PartsTexts.h"
 #include "RandomSequence.h"
 #include "SalvageTexts.h"
+#include "Scanner.h"
 #include "SceneTarget.h"
 #include "SkillTexts.h"
 #include "StoryTexts.h"
@@ -29,7 +31,11 @@ namespace Game
   namespace
   {
 
-    constexpr std::int32_t LEVEL_TOP = SCREEN_HEIGHT - 18; // The level and its bar, below left. What was learned stands on it.
+    // The lower left corner: shield, hull, heat and the level. What was learned stands on them.
+    constexpr std::int32_t CORNER_LEFT = 8;
+    constexpr std::int32_t CORNER_BAR_LEFT = 46;
+    constexpr std::int32_t CORNER_BAR_WIDTH = 60;
+    constexpr std::int32_t CORNER_LINE_HEIGHT = 10;
     constexpr std::int32_t GROWTH_LINE_HEIGHT = 9;
 
     constexpr std::int32_t PANEL_MARGIN = 8; // Beside a text on a panel.
@@ -96,14 +102,19 @@ namespace Game
       return bar;
     }
 
+    // The lamps around the dock. Their ring is faint, because it lies in empty space.
+    constexpr Tint DOCK_GUIDE_COLOR{240, 156, 92, 210};
+    constexpr Tint DOCK_RED_COLOR{206, 62, 58, 210};
+
     constexpr float BURST_SECONDS = 0.5F;      // How long an explosion is seen.
     constexpr float JUMP_FLASH_SECONDS = 0.5F; // When the escape pod has jumped.
     constexpr float VICTORY_SECONDS = 5.0F;
     constexpr float VICTORY_TALK_SECONDS = 2.6F; // The last part of it. Before that nobody says anything.
     constexpr float WRECKAGE_SECONDS = 2.4F;
-    constexpr float MOMENT_SECONDS = 1.1F;                // How long a Raider that was stopped, or a shield that broke, is made much of.
-    constexpr float FULL_POWER_STAGE_SECONDS = 0.8F;      // Each of the three steps from red lamps to warm ones and a lit window.
-    constexpr XMINT2 RADAR_ROOF_OFFSET_PIXELS{56, -40};   // The mount on the rear quarters roof, relative to the outpost's center.
+    constexpr float MOMENT_SECONDS = 1.1F;              // How long a Raider that was stopped, or a shield that broke, is made much of.
+    constexpr float FULL_POWER_STAGE_SECONDS = 0.8F;    // Each of the three steps from red lamps to warm ones and a lit window.
+    constexpr float UNFOLDING_SECONDS = 0.25F;          // The end of the last step: the mast and the radiators come out.
+    constexpr XMINT2 RADAR_ROOF_OFFSET_PIXELS{23, -35}; // The mount on the upper deck, behind the cupola, relative to the outpost's center.
     constexpr XMFLOAT2 WRECK_BEACON_OFFSET{27.0F, 25.0F}; // Farshield's distress buoy, beside the wreck and in its selection area.
 
     /// The smallest whole number not below zero with the same remainder.
@@ -173,9 +184,13 @@ namespace Game
           {
             return OutpostFrame::FullPowerFirstLamp;
           }
-          return _fullPowerSeconds > FULL_POWER_STAGE_SECONDS ? OutpostFrame::FullPowerHangar : OutpostFrame::FullPowerWindow;
+          if (_fullPowerSeconds > FULL_POWER_STAGE_SECONDS)
+          {
+            return OutpostFrame::FullPowerHangar;
+          }
+          return _fullPowerSeconds > UNFOLDING_SECONDS ? OutpostFrame::FullPowerWindow : OutpostFrame::Unfolding;
         }
-        return OutpostMastFrame(_state.elapsedSeconds);
+        return OutpostMastFrame(_state.elapsedSeconds, _state.story.secondShip.Has(RamSection::Fuel)); // The workshop runs on the ice.
       }
       if (_state.story.power == Power::Emergency || _state.story.power == Power::BreakerAboard)
       {
@@ -230,7 +245,6 @@ namespace Game
     constexpr std::int32_t SELECTED_WIDTH = 134;
     constexpr std::int32_t SELECTED_MARGIN = 6;
     constexpr std::int32_t SELECTED_LINE_HEIGHT = 10;
-    constexpr std::int32_t SELECTED_NOTE_HEIGHT = 9;
     constexpr std::int32_t SELECTED_GAP = 4;
     struct SelectedLayout
     {
@@ -238,23 +252,39 @@ namespace Game
       XMINT2 title;
       XMINT2 distance;
       std::int32_t firstLine;
+      bool hasTitle;
     };
+    /// Beside the thing, on the side away from the ship. A Raider in sight has its name, its hull and its odds above it already.
     SelectedLayout LayoutSelected(const Alphabet& _small, const Alphabet& _large, const TargetText& _text, std::string_view _distance,
-                                  std::size_t _notes)
+                                  const XMINT2& _place, const XMINT2& _half, const XMINT2& _ship, std::int32_t _bottom)
     {
-      const std::int32_t left = SCREEN_WIDTH - SELECTED_WIDTH - 4;
-      const std::int32_t top = _notes == 0 ? 4 : static_cast<std::int32_t>(_notes) * SELECTED_NOTE_HEIGHT + 11;
-      const std::int32_t barHeight = (_text.hullFraction.has_value() ? 6 : 0) + (_text.lookFraction.has_value() ? 5 : 0);
-      const std::int32_t distanceLeft = left + SELECTED_WIDTH - SELECTED_MARGIN - TextWidth(_small, _distance);
-      const std::int32_t titleLeft = left + SELECTED_MARGIN + (_text.isSeeingYou.has_value() ? ICON_PIXELS + SELECTED_GAP : 0);
-      const bool isDistanceBelow = titleLeft + TextWidth(_large, _text.title) + SELECTED_GAP > distanceLeft;
-      const std::int32_t distanceHeight = isDistanceBelow ? SELECTED_LINE_HEIGHT : 0;
-      const std::int32_t height = 19 + distanceHeight + barHeight + static_cast<std::int32_t>(_text.lines.size()) * SELECTED_LINE_HEIGHT;
-      return {{{left - 1, top - 1}, {SELECTED_WIDTH + 2, height + 2}},
-              {titleLeft, top + 5},
-              {distanceLeft, top + (isDistanceBelow ? 16 : 6)},
-              top + 16 + distanceHeight};
+      constexpr std::int32_t HIGHEST = 42; // Below what the crew says.
+      constexpr std::int32_t EDGE = 4;
+      const bool hasTitle = !_text.hullFraction.has_value();
+      const std::int32_t lineCount = static_cast<std::int32_t>(_text.lines.size()) - (!hasTitle && _text.odds != Odds::Unknown ? 1 : 0);
+      const bool isDistanceBelow =
+        TextWidth(_large, _text.title) + SELECTED_GAP + TextWidth(_small, _distance) > SELECTED_WIDTH - 2 * SELECTED_MARGIN;
+      const std::int32_t head = (hasTitle ? 12 : 0) + (hasTitle && !isDistanceBelow ? 0 : SELECTED_LINE_HEIGHT);
+      const std::int32_t height = 7 + head + lineCount * SELECTED_LINE_HEIGHT + (_text.lookFraction.has_value() ? 5 : 0);
+      const std::int32_t right = _place.x + _half.x + 8;
+      const std::int32_t left = _place.x - _half.x - 8 - SELECTED_WIDTH;
+      const bool fitsRight = right + SELECTED_WIDTH <= SCREEN_WIDTH - EDGE;
+      const bool fitsLeft = left >= EDGE;
+      const bool isRight = fitsRight && (_place.x >= _ship.x || !fitsLeft);
+      const std::int32_t x = std::clamp(isRight ? right : left, EDGE, SCREEN_WIDTH - EDGE - SELECTED_WIDTH);
+      const std::int32_t y = std::clamp(_place.y - height / 2, HIGHEST, std::max(HIGHEST, _bottom - EDGE - height));
+      const std::int32_t distanceTop = y + (hasTitle && isDistanceBelow ? 16 : 5);
+      return {.frame = {{x, y}, {SELECTED_WIDTH, height}},
+              .title = {x + SELECTED_MARGIN, y + 4},
+              .distance = {hasTitle && !isDistanceBelow ? x + SELECTED_WIDTH - SELECTED_MARGIN - TextWidth(_small, _distance)
+                                                        : x + SELECTED_MARGIN,
+                           distanceTop},
+              .firstLine = y + 5 + head,
+              .hasTitle = hasTitle};
     }
+
+    /// Half the size of the brackets around it. In the order of SelectedKind, and about as large as the thing itself.
+    constexpr std::array<XMINT2, 6> SELECTED_HALVES{{{}, {27, 27}, {18, 18}, {74, 40}, {112, 86}, {40, 27}}};
 
     Tint ColorOf(HeatState _heat) noexcept
     {
@@ -273,9 +303,8 @@ namespace Game
     /// layer repeats after the screen times its slowness, and only what is left of that counts.
     XMINT2 StarCamera(const Sector& _sector, const XMINT2& _camera) noexcept
     {
-      constexpr std::int64_t SLOWNESS = 24; // A multiple of that of every layer.
-      constexpr std::int64_t REPEAT_X = SCREEN_WIDTH * SLOWNESS;
-      constexpr std::int64_t REPEAT_Y = SCREEN_HEIGHT * SLOWNESS;
+      constexpr std::int64_t REPEAT_X = SCREEN_WIDTH * Starfield::SLOWEST;
+      constexpr std::int64_t REPEAT_Y = SCREEN_HEIGHT * Starfield::SLOWEST;
       constexpr auto SECTOR_PIXELS = static_cast<std::int64_t>(SECTOR_UNITS);
       const std::int64_t x = ((_sector.x % REPEAT_X - _sector.y % REPEAT_X) * SECTOR_PIXELS + _camera.x) % REPEAT_X;
       const std::int64_t y = ((_sector.x % REPEAT_Y + _sector.y % REPEAT_Y) * (SECTOR_PIXELS / 2) + _camera.y) % REPEAT_Y;
@@ -338,16 +367,16 @@ namespace Game
       const bool isWatched = IsWatched(_state);
       const Tint seen = isWatched ? WARM_COLOR : ENEMY_COLOR;
       return {.action = story.empty() ? QuestText(_state) : story,
-              .question = HasSalvage(_state.scenario) ? QuestionOf(_state) : std::string_view{},
+              .question = HasSalvage(_state.scenario) && !IsInFight(_state) ? QuestionOf(_state) : std::string_view{},
               .visibility = TextOf(isWatched ? TextId::SeenUnsure : (_state.isSeen ? TextId::SeenSure : TextId::SeenNobody)),
               .seenTint = _state.isSeen ? seen : COLD_COLOR};
     }
 
     ScreenArea QuestArea(const GameCanvas& _canvas, const QuestLines& _quest)
     {
-      const std::int32_t width = std::max({TextWidth(_canvas.Large(), _quest.action), TextWidth(_canvas.Large(), _quest.visibility),
+      const std::int32_t width = std::max({TextWidth(_canvas.Large(), _quest.action), TextWidth(_canvas.Small(), _quest.visibility),
                                            TextWidth(_canvas.Small(), _quest.question)});
-      return {{0, 0}, {width + 2 * PANEL_MARGIN, _quest.question.empty() ? 28 : 38}};
+      return {{0, 0}, {width + 2 * PANEL_MARGIN, _quest.question.empty() ? 26 : 35}};
     }
 
     ScreenArea NotesArea(const GameCanvas& _canvas, std::span<const std::string> _notes)
@@ -447,13 +476,17 @@ namespace Game
   {
   }
 
+  void BattleView::SetLessMotion(bool _isLess) noexcept
+  {
+    m_hasLessMotion = _isLess;
+  }
+
   void BattleView::Follow(const BattleSnapshot& _state, const XMINT2& _mousePixel, float _frameSeconds)
   {
     // Look towards the mouse, because that is where the fight is. Only in part, or the ship would leave the picture.
     constexpr float LEAD = 0.3F;
-    constexpr float EASE_PER_SECOND = 6.0F;
     const XMFLOAT2 fromMiddle{static_cast<float>(_mousePixel.x - CENTER_X), static_cast<float>(_mousePixel.y - CENTER_Y)};
-    XMVECTOR wanted = XMVectorScale(XMLoadFloat2(&fromMiddle), LEAD);
+    XMVECTOR wanted = m_hasLessMotion ? XMVectorZero() : XMVectorScale(XMLoadFloat2(&fromMiddle), LEAD);
     const std::uint8_t targetIndex = m_selection.ContactIndex();
     if (m_isAttacking && targetIndex < RAIDER_COUNT && _state.contacts[targetIndex].state == ContactState::Seen)
     {
@@ -464,7 +497,7 @@ namespace Game
         XMVectorSubtract(XMLoadFloat2(&_state.contacts[targetIndex].position), XMLoadFloat2(&_state.ship.flight.position));
       wanted = XMVectorClamp(XMVectorScale(WorldToScreen(apart), TARGET_LEAD), XMVectorNegate(FURTHEST), FURTHEST);
     }
-    else if (!m_isSteering)
+    else if (!m_isSteering && !m_hasLessMotion)
     {
       // The mouse is looking for something to select. A picture that moves along would take it away.
       constexpr float NOSE_LEAD_UNITS = 45.0F;
@@ -481,7 +514,7 @@ namespace Game
     else if (isLed && !m_isAttacking)
     {
       // Near home the outpost is in the picture as well. It is high, so the middle between the two is not the middle of what is seen.
-      constexpr XMVECTORF32 MAST{{{0.0F, -14.0F, 0.0F, 0.0F}}};
+      constexpr XMVECTORF32 MAST{{{0.0F, -26.0F, 0.0F, 0.0F}}};
       constexpr float HOME_UNITS = 380.0F;
       const XMFLOAT2 home = PlaceFromShip(_state, OUTPOST_PLACE);
       const XMVECTOR toHome = XMVectorSubtract(XMLoadFloat2(&home), XMLoadFloat2(&_state.ship.flight.position));
@@ -498,7 +531,7 @@ namespace Game
       const XMVECTOR lowest = XMVectorSet(-static_cast<float>(SCREEN_WIDTH), m_isAttacking ? -40.0F : -66.0F, 0.0F, 0.0F);
       wanted = XMVectorMax(XMVectorAdd(wanted, ABOVE_BOX), lowest);
     }
-    XMStoreFloat2(&m_lead, XMVectorLerp(XMLoadFloat2(&m_lead), wanted, 1.0F - std::exp(-EASE_PER_SECOND * _frameSeconds)));
+    EaseLead(wanted, _frameSeconds);
 
     // Ship and lead are rounded apart. Rounded together, the ship would shiver by a pixel while it flies.
     const XMINT2 ship = WholePixels(WorldToScreen(XMLoadFloat2(&_state.ship.flight.position)));
@@ -506,6 +539,9 @@ namespace Game
     m_camera = {ship.x + lead.x, ship.y + lead.y};
     m_starCamera = StarCamera(_state.ship.sector, m_camera);
     m_isInRegion = IsInRegion(_state);
+    constexpr float GRID_SECONDS = 0.6F; // To come and to go.
+    const float gridStep = _frameSeconds / GRID_SECONDS;
+    m_gridFraction = std::clamp(m_gridFraction + (IsInFight(_state) ? gridStep : -gridStep), 0.0F, 1.0F);
 
     // A change seen inside the station is held until the first exterior frame. A commander who already has full power sees steady lights.
     const bool isStationInRegion = HasSalvage(_state.scenario) && m_isInRegion;
@@ -533,21 +569,22 @@ namespace Game
 
     // The picture changes at once from the fight to the station. The flash makes that a jump.
     m_jumpSeconds = m_wasPod && !_state.ship.isPod ? JUMP_FLASH_SECONDS : std::max(0.0F, m_jumpSeconds - _frameSeconds);
+    const bool isLost = _state.outcome == Outcome::Lost;
+    if ((!m_wasPod && _state.ship.isPod) || (!m_wasLost && isLost))
+    {
+      m_wreckage.push_back({.position = _state.ship.flight.position}); // The own ship. A pod may have got out of it.
+    }
+    m_wasLost = isLost;
     m_wasPod = _state.ship.isPod;
 
-    constexpr float SHAKE_SECONDS = 0.25F;
-    constexpr float SHAKE_PIXELS = 5.0F;
-    const float shake = std::max(0.0F, 1.0F - _state.ship.sinceHurtSeconds / SHAKE_SECONDS) * SHAKE_PIXELS;
-    m_shake = {WholePixel(std::sin(_state.ship.sinceHurtSeconds * 95.0F) * shake),
-               WholePixel(std::cos(_state.ship.sinceHurtSeconds * 70.0F) * shake)};
-
     NoteHits(_state, _frameSeconds);
-    for (const Wreckage& wreckage : m_wreckage)
-    {
-      const float left = std::max(0.0F, 1.0F - wreckage.ageSeconds / SHAKE_SECONDS) * SHAKE_PIXELS;
-      m_shake.x += WholePixel(std::sin(wreckage.ageSeconds * 95.0F) * left);
-      m_shake.y += WholePixel(std::cos(wreckage.ageSeconds * 70.0F) * left);
-    }
+    ShakePicture(_state);
+    constexpr float DANGER_SECONDS = 2.5F; // So that they do not jump to and fro at the edge of a fight.
+    constexpr float HURT_SECONDS = 3.0F;
+    const bool isDanger = IsInFight(_state) || IsImmediateDanger(_state) || _state.ship.sinceHurtSeconds < HURT_SECONDS ||
+                          (m_isAttacking && targetIndex < RAIDER_COUNT);
+    m_dangerSeconds = isDanger ? DANGER_SECONDS : std::max(0.0F, m_dangerSeconds - _frameSeconds);
+    m_isLed = isLed;
     if (isLed)
     {
       m_newKeySeconds = 0.0F; // The guided box introduces the key at the moment it matters.
@@ -689,6 +726,11 @@ namespace Game
       }
     }
     ReserveDetails(hints);
+    const bool showsScanner = ShowsScanner(_state, isLed);
+    if (showsScanner)
+    {
+      m_arrowObstacles.push_back(SCANNER_AREA);
+    }
     AddBackground();
     AddGrid(_state.ship.flight.position);
     AddDockLights(_state);
@@ -711,6 +753,10 @@ namespace Game
     AddWreckage();
     AddMoments(_state);
     AddHitNumbers();
+    if (showsScanner)
+    {
+      AddScanner(*this, _state, m_rocks);
+    }
     if (isLed)
     {
       AddEvening(_state, hints);
@@ -725,9 +771,22 @@ namespace Game
     }
     if (m_jumpSeconds > 0.0F)
     {
-      const auto alpha = static_cast<std::uint8_t>(m_jumpSeconds / JUMP_FLASH_SECONDS * 255.0F);
-      const Tint flash{255, 255, 255, alpha};
-      AddBar({0, 0}, SCREEN_WIDTH, SCREEN_HEIGHT, flash);
+      // In four steps and not as a smooth fade.
+      constexpr float STEP_COUNT = 4.0F;
+      const float step = std::ceil(m_jumpSeconds / JUMP_FLASH_SECONDS * STEP_COUNT) / STEP_COUNT;
+      const Tint flash{255, 255, 255, static_cast<std::uint8_t>(step * 255.0F)};
+      if (m_hasLessMotion)
+      {
+        constexpr std::int32_t LINE_WIDTH = 2; // A frame says the same without a flash over the whole picture.
+        AddBar({0, 0}, SCREEN_WIDTH, LINE_WIDTH, flash);
+        AddBar({0, SCREEN_HEIGHT - LINE_WIDTH}, SCREEN_WIDTH, LINE_WIDTH, flash);
+        AddBar({0, LINE_WIDTH}, LINE_WIDTH, SCREEN_HEIGHT - 2 * LINE_WIDTH, flash);
+        AddBar({SCREEN_WIDTH - LINE_WIDTH, LINE_WIDTH}, LINE_WIDTH, SCREEN_HEIGHT - 2 * LINE_WIDTH, flash);
+      }
+      else
+      {
+        AddBar({0, 0}, SCREEN_WIDTH, SCREEN_HEIGHT, flash);
+      }
     }
     AddPointer(_mousePixel);
     return Sprites();
@@ -1084,25 +1143,11 @@ namespace Game
 
   void BattleView::AddBackground()
   {
-    // Three layers of stars. The further away, the darker and the slower they pass.
-    constexpr std::int32_t LAYER_COUNT = 3;
-    constexpr std::int32_t STARS_PER_LAYER = 130;
-    for (std::int32_t layer = 0; layer < LAYER_COUNT; ++layer)
-    {
-      const std::int32_t slowness = 12 - layer * 4;
-      const auto brightness = static_cast<std::uint8_t>(90 + layer * 65);
-      const Tint tint{brightness, brightness, 240, 255};
-      RandomSequence random(77U + static_cast<std::uint32_t>(layer));
-      for (std::int32_t i = 0; i < STARS_PER_LAYER; ++i)
-      {
-        const auto x = static_cast<std::int32_t>(random.Below(SCREEN_WIDTH));
-        const auto y = static_cast<std::int32_t>(random.Below(SCREEN_HEIGHT));
-        AddBar({Wrap(x - m_starCamera.x / slowness, SCREEN_WIDTH), Wrap(y - m_starCamera.y / slowness, SCREEN_HEIGHT)}, 1, 1, tint);
-      }
-    }
+    m_stars.AddTo(*this, m_starCamera, m_hasLessMotion);
 
-    constexpr std::int32_t PLANET_SLOWNESS = 20;
-    constexpr XMINT2 PLANET_AT_START{-190, 200};
+    // Near enough to have a side for each part of the region. From the Warren only its edge is left.
+    constexpr std::int32_t PLANET_SLOWNESS = 7;
+    constexpr XMINT2 PLANET_AT_START{424, 250};
     if (m_isInRegion) // The planet belongs there.
     {
       AddPicture(TextureId::Planet, 0,
@@ -1112,7 +1157,11 @@ namespace Game
 
   void BattleView::AddGrid(const XMFLOAT2& _around)
   {
-    // Faint and only near the ship: it shows speed and direction where there is nothing else to see it by.
+    // Faint, only near the ship, and only in a fight: there it shows how far away something is. At other times it would look like a floor.
+    if (m_gridFraction <= 0.0F)
+    {
+      return;
+    }
     constexpr float CELL_UNITS = 32.0F;
     constexpr float REACH_UNITS = 200.0F;
     constexpr float BRIGHTEST = 60.0F;
@@ -1129,7 +1178,8 @@ namespace Game
         if (fade > 0.0F)
         {
           const XMINT2 corner = OnScreen(top);
-          Add(GRID_CELL, {corner.x - GRID_CELL.width / 2, corner.y}, {40, 170, 220, static_cast<std::uint8_t>(fade * BRIGHTEST)});
+          Add(GRID_CELL, {corner.x - GRID_CELL.width / 2, corner.y},
+              {40, 170, 220, static_cast<std::uint8_t>(fade * BRIGHTEST * m_gridFraction)});
         }
       }
     }
@@ -1143,11 +1193,12 @@ namespace Game
       XMFLOAT2 position;
       TextureId texture;
       std::uint32_t slice;
-      Tint tint{};
+      Look look = Look::Normal;
       FindSet fitted{}; // Of a Wren. Drawn on top of it.
     };
     std::vector<Object> objects;
     objects.reserve(m_rocks.size() + RAIDER_COUNT + MAX_COMMANDERS + FIND_COUNT + MOST_PILES + 5 + DRIFTING_WRECK_COUNT);
+    const auto isOfWarren = [](const Rock& _rock) { return UnitsFromWarren(_rock.position) <= WARREN_UNITS; };
     const auto rocks = IsInRegion(_state) ? std::span<const Rock>(m_rocks) : std::span<const Rock>{};
     for (std::size_t i = 0; i < rocks.size(); ++i)
     {
@@ -1155,7 +1206,7 @@ namespace Game
       const std::uint32_t slice = RockSlice(rock, i, _state.elapsedSeconds);
       // The ice has the turn of one shape alone.
       objects.push_back(rock.isIce ? Object{rock.position, TextureId::Ice, slice % ROCK_ROTATION_FRAME_COUNT}
-                                   : Object{rock.position, TextureId::Rock, slice});
+                                   : Object{rock.position, TextureId::Rock, slice, isOfWarren(rock) ? Look::Warren : Look::Normal});
     }
     if (_state.scenario == Scenario::Salvage && IsInRegion(_state))
     {
@@ -1166,7 +1217,7 @@ namespace Game
       }
       if (_state.story.caller == CallerState::Floating)
       {
-        objects.push_back({_state.callerPlace, TextureId::CargoCrate, 0, ENEMY_COLOR});
+        objects.push_back({_state.callerPlace, TextureId::CargoCrate, 0, Look::Theirs});
       }
       objects.push_back({WRECK_PLACE, TextureId::Wreck, WreckAnimationSlice(TextureId::Wreck, 0, _state.elapsedSeconds)});
       const XMFLOAT2 buoy{WRECK_PLACE.x + WRECK_BEACON_OFFSET.x, WRECK_PLACE.y + WRECK_BEACON_OFFSET.y};
@@ -1195,7 +1246,7 @@ namespace Game
       }
       if (_state.story.power == Power::Emergency)
       {
-        objects.push_back({BREAKER_PLACE, TextureId::CargoCrate, 0, QUEST_COLOR});
+        objects.push_back({BREAKER_PLACE, TextureId::CargoCrate, 0, Look::Wanted});
       }
       for (std::uint32_t i = 0; i < FIND_COUNT; ++i)
       {
@@ -1215,24 +1266,24 @@ namespace Game
         const float phaseSeconds = 0.37F * static_cast<float>(i + 1U);
         const std::uint32_t slice =
           ShipAnimationSlice(FacingOf(contact.headingRadians), _state.elapsedSeconds + phaseSeconds, contact.isThrusting);
-        objects.push_back({contact.position, texture, slice, isHit ? HOT_COLOR : Tint{}});
+        objects.push_back({contact.position, texture, slice, isHit ? Look::Hit : Look::Normal});
       }
     }
     for (std::size_t i = 0; i < _state.friends.size(); ++i)
     {
-      // The same ship in another light, so that nobody takes it for their own. Its engine and lamps have their own phase.
+      // The same ship in other colors, so that nobody takes it for their own. Its engine and lamps have their own phase.
       const Friend& other = _state.friends[i];
       const float phaseSeconds = 0.83F + 0.41F * static_cast<float>(i);
       const std::uint32_t slice =
         ShipAnimationSlice(FacingOf(other.headingRadians), _state.elapsedSeconds + phaseSeconds, other.isThrusting);
-      objects.push_back({other.position, other.isPod ? TextureId::EscapePod : TextureOf(other.kind), slice, FRIEND_COLOR, other.fitted});
+      objects.push_back({other.position, other.isPod ? TextureId::EscapePod : TextureOf(other.kind), slice, Look::Friend, other.fitted});
     }
     if (_state.outcome != Outcome::Lost)
     {
       const CombatShip& ship = _state.ship;
       const std::uint32_t slice =
         ShipAnimationSlice(FacingOf(ship.flight.headingRadians), _state.elapsedSeconds, ship.flight.isThrusting, ship.burstSeconds > 0.0F);
-      objects.push_back({ship.flight.position, ship.isPod ? TextureId::EscapePod : TextureOf(ship.kind), slice, Tint{}, ship.fitted});
+      objects.push_back({ship.flight.position, ship.isPod ? TextureId::EscapePod : TextureOf(ship.kind), slice, Look::Normal, ship.fitted});
     }
 
     // What is nearer to the viewer is drawn later.
@@ -1242,17 +1293,18 @@ namespace Game
       const XMINT2& size = PictureSize(object.texture);
       const XMINT2 center = OnScreen(object.position);
       const XMINT2 topLeft{center.x - size.x / 2, center.y - size.y / 2};
-      AddPicture(object.texture, object.slice, topLeft, object.tint);
+      AddPicture(object.texture, object.slice, topLeft, object.look);
       if (object.texture == TextureId::Outpost)
       {
         AddRadarDish(center, RadarDishSlice(_state.elapsedSeconds, IsRadarPowered(static_cast<OutpostFrame>(object.slice))));
+        AddArmLamps(_state, center);
       }
       for (std::size_t i = 0; i < FIND_COUNT; ++i)
       {
         const auto kind = static_cast<FindKind>(i);
         if (object.fitted.Has(kind))
         {
-          AddPicture(TextureId::WrenFits, FitSlice(kind, object.slice % static_cast<std::uint32_t>(FACING_COUNT)), topLeft, object.tint);
+          AddPicture(TextureId::WrenFits, FitSlice(kind, object.slice % static_cast<std::uint32_t>(FACING_COUNT)), topLeft, object.look);
         }
       }
     }
@@ -1534,33 +1586,37 @@ namespace Game
     for (const Shot& shot : _state.shots)
     {
       const Look& look = LOOKS[static_cast<std::size_t>(shot.kind)];
-      for (std::int32_t i = 0; i < look.trailLength; ++i)
+      const auto pointBack = [&](float _seconds)
       {
         XMFLOAT2 point;
-        const float back = -look.trailSeconds * static_cast<float>(i);
-        XMStoreFloat2(&point, XMVectorMultiplyAdd(XMLoadFloat2(&shot.velocity), XMVectorReplicate(back), XMLoadFloat2(&shot.position)));
-        const XMINT2 pixel = OnScreen(point);
-        AddBar({pixel.x - look.size / 2, pixel.y - look.size / 2}, look.size, look.size, i == 0 ? TEXT_COLOR : look.tint);
+        XMStoreFloat2(&point,
+                      XMVectorMultiplyAdd(XMLoadFloat2(&shot.velocity), XMVectorReplicate(-_seconds), XMLoadFloat2(&shot.position)));
+        return OnScreen(point);
+      };
+      // From the end to the front, so that the bright head lies on top. The last half is thin.
+      for (std::int32_t i = look.trailLength - 1; i >= 0; --i)
+      {
+        const XMINT2 pixel = pointBack(look.trailSeconds * static_cast<float>(i));
+        const std::int32_t size = i * 2 >= look.trailLength ? std::max(1, look.size - 1) : look.size;
+        AddBar({pixel.x - size / 2, pixel.y - size / 2}, size, size, i < 2 ? TEXT_COLOR : look.tint);
+      }
+      constexpr float MUZZLE_SECONDS = 0.05F;
+      if (shot.ageSeconds < MUZZLE_SECONDS)
+      {
+        AddMuzzleFlash(*this, pointBack(shot.ageSeconds));
       }
     }
 
-    // Sparks that fly apart and fade. Their number and spread say how bad it was.
-    constexpr float SPARKS_PER_UNIT = 1.4F;
+    const XMINT2 ship = OnScreen(_state.ship.flight.position);
     for (const Burst& burst : _state.bursts)
     {
-      const float age = std::min(burst.ageSeconds / BURST_SECONDS, 1.0F);
-      const auto sparkCount = static_cast<std::uint32_t>(burst.radiusUnits * SPARKS_PER_UNIT) + 4;
       const XMINT2 center = OnScreen(burst.position);
-      RandomSequence random(sparkCount);
-      const auto alpha = static_cast<std::uint8_t>(255.0F * (1.0F - age));
-      for (std::uint32_t i = 0; i < sparkCount; ++i)
-      {
-        const float angle = random.Between(0.0F, XM_2PI);
-        const float reach = random.Between(0.3F, 1.0F) * burst.radiusUnits * (0.3F + age);
-        const std::int32_t size = burst.radiusUnits > 20.0F && age < 0.5F ? 3 : 2;
-        const Tint tint = i % 2 == 0 ? Tint{255, 236, 180, alpha} : Tint{255, 128, 56, alpha};
-        AddBar({center.x + WholePixel(std::cos(angle) * reach), center.y + WholePixel(std::sin(angle) * reach)}, size, size, tint);
-      }
+      const XMFLOAT2 apart{static_cast<float>(center.x - ship.x), static_cast<float>(center.y - ship.y)};
+      // Away from the own ship: along the shot when it hit another, and off the hull when it hit us. What is big flies everywhere.
+      constexpr float LARGEST_DIRECTED_UNITS = 20.0F;
+      const bool isDirected = burst.radiusUnits < LARGEST_DIRECTED_UNITS && std::abs(apart.x) + std::abs(apart.y) > 4.0F;
+      const std::optional<float> direction = isDirected ? std::optional{std::atan2(apart.y, apart.x)} : std::nullopt;
+      AddImpact(*this, center, burst.radiusUnits, std::min(burst.ageSeconds / BURST_SECONDS, 1.0F), direction, m_hasLessMotion);
     }
   }
 
@@ -1617,7 +1673,7 @@ namespace Game
       const bool isOneRedLamp = frame == OutpostFrame::EmergencyFirstLamp || frame == OutpostFrame::FullPowerFirstLamp;
       if (frame == OutpostFrame::EmergencyHangar || isOneRedLamp)
       {
-        AddLight(ABOVE_HANGAR, 110.0F, isOneRedLamp ? 0.65F : 1.3F, ENEMY_COLOR);
+        AddLight(ABOVE_HANGAR, 110.0F, isOneRedLamp ? 0.3F : 0.5F, ENEMY_COLOR);
       }
     }
   }
@@ -1767,7 +1823,15 @@ namespace Game
     else
     {
       AddMark({place.x - HALF, top - 8}, Mark::Raider, ENEMY_COLOR);
-      AddText(Small(), name, {place.x - HALF + 10, top - 7}, TEXT_COLOR);
+      // Where two of them meet, only the selected one keeps its name.
+      const std::uint8_t selected = m_selection.ContactIndex();
+      const XMINT2 other = selected < RAIDER_COUNT ? OnScreen(_state.contacts[selected].position) : XMINT2{};
+      const bool isCrowded = selected < RAIDER_COUNT && selected != _index && _state.contacts[selected].state == ContactState::Seen &&
+                             std::abs(other.x - place.x) < 72 && std::abs(other.y - place.y) < 30;
+      if (!isCrowded)
+      {
+        AddText(Small(), name, {place.x - HALF + 10, top - 7}, TEXT_COLOR);
+      }
     }
     // Its level beside the hull, so that whoever looks for somebody to fight sees it without selecting them.
     AddTextRight(Small(), std::format("{}", contact.level), {place.x - HALF - 2, top - 1}, QUEST_COLOR);
@@ -1785,6 +1849,10 @@ namespace Game
     {
       const bool isWanted = IsAnyOf(contact.cargo, PartsToFind(_state));
       addBelow(FillText(TextOf(TextId::RepairCarries), {{"parts", TextOf(contact.cargo)}}), isWanted ? QUEST_COLOR : QUIET_TEXT_COLOR);
+    }
+    if (contact.wouldBringOthers && m_selection.ContactIndex() == _index && contact.castFraction <= 0.0F && !m_selection.ShowsDetails())
+    {
+      addBelow(TextOf(TextId::TargetWouldCall), ENEMY_COLOR); // This must be known before the first shot, also without C.
     }
     if (contact.isFooled)
     {
@@ -1847,40 +1915,58 @@ namespace Game
     }
   }
 
-  void BattleView::AddWreckage()
+  void BattleView::EaseLead(FXMVECTOR _wanted, float _frameSeconds)
   {
-    constexpr std::uint32_t PIECE_COUNT = 46;
-    constexpr float FURTHEST_PIXELS = 74.0F;
+    // A spring that never swings past its place. The picture gets under way and stops as softly as the ship does, at any frame rate.
+    constexpr float PER_SECOND = 7.5F;
+    constexpr float FASTEST_PIXELS_PER_SECOND = 420.0F;
+    const float left = std::exp(-PER_SECOND * _frameSeconds);
+    const XMVECTOR apart = XMVectorSubtract(XMLoadFloat2(&m_lead), _wanted);
+    const XMVECTOR speed = XMLoadFloat2(&m_leadPixelsPerSecond);
+    const XMVECTOR pull = XMVectorMultiplyAdd(apart, XMVectorReplicate(PER_SECOND), speed);
+    const XMVECTOR next = XMVectorSubtract(speed, XMVectorScale(pull, PER_SECOND * _frameSeconds));
+    XMStoreFloat2(&m_lead, XMVectorAdd(_wanted, XMVectorScale(XMVectorMultiplyAdd(pull, XMVectorReplicate(_frameSeconds), apart), left)));
+    XMStoreFloat2(&m_leadPixelsPerSecond, XMVector2ClampLength(XMVectorScale(next, left), 0.0F, FASTEST_PIXELS_PER_SECOND));
+  }
+
+  void BattleView::ShakePicture(const BattleSnapshot& _state)
+  {
+    m_shake = {};
+    if (m_hasLessMotion)
+    {
+      return;
+    }
+    constexpr float SHAKE_SECONDS = 0.2F;
+    constexpr float STRONG_PIXELS = 2.0F;
+    constexpr float WEAK_PIXELS = 1.0F;
+    constexpr float LANCE_UNITS = 15.0F; // A burst at least this big is more than an ordinary hit.
+    const auto shake = [&](float _ageSeconds, float _pixels)
+    {
+      const float left = std::max(0.0F, 1.0F - _ageSeconds / SHAKE_SECONDS) * _pixels;
+      const XMINT2 moved{WholePixel(std::sin(_ageSeconds * 95.0F) * left), WholePixel(std::cos(_ageSeconds * 70.0F) * left)};
+      // The strongest one counts. Two at once do not add up.
+      m_shake.x = std::abs(moved.x) > std::abs(m_shake.x) ? moved.x : m_shake.x;
+      m_shake.y = std::abs(moved.y) > std::abs(m_shake.y) ? moved.y : m_shake.y;
+    };
+    shake(_state.ship.sinceHurtSeconds, STRONG_PIXELS);
     for (const Wreckage& wreckage : m_wreckage)
     {
-      const float age = wreckage.ageSeconds / WRECKAGE_SECONDS;
-      const float slowing = 1.0F - (1.0F - age) * (1.0F - age); // Fast at first.
-      const XMINT2 center = OnScreen(wreckage.position);
-      const auto alpha = static_cast<std::uint8_t>(255.0F * (1.0F - age));
-      if (age < 0.5F)
+      shake(wreckage.ageSeconds, STRONG_PIXELS);
+    }
+    for (const Burst& burst : _state.bursts)
+    {
+      if (burst.radiusUnits >= LANCE_UNITS)
       {
-        AddRing(center, 8.0F + 120.0F * slowing, 1.0F, Tint{255, 214, 140, alpha});
+        shake(burst.ageSeconds, WEAK_PIXELS);
       }
-      constexpr float FIREBALL_AGE = 0.18F;
-      if (age < FIREBALL_AGE)
-      {
-        const auto half = static_cast<std::int32_t>(30.0F * (1.0F - age / FIREBALL_AGE)) + 4;
-        for (std::int32_t y = -half; y <= half; y += 2)
-        {
-          const auto reach = static_cast<std::int32_t>(std::sqrt(static_cast<float>(half * half - y * y)));
-          AddBar({center.x - reach, center.y + y}, 2 * reach, 2, Tint{255, 244, 214, 230});
-        }
-      }
-      RandomSequence random(PIECE_COUNT);
-      for (std::uint32_t i = 0; i < PIECE_COUNT; ++i)
-      {
-        const float angle = random.Between(0.0F, XM_2PI);
-        const float reach = random.Between(0.15F, 1.0F) * FURTHEST_PIXELS * slowing;
-        const std::int32_t size = i % 5 == 0 && age < 0.7F ? 4 : 2;
-        const Tint hot = i % 2 == 0 ? Tint{255, 236, 180, alpha} : Tint{255, 128, 56, alpha};
-        const Tint tint = i % 5 == 0 ? Tint{150, 44, 52, alpha} : hot; // Some of it is a piece of the hull.
-        AddBar({center.x + WholePixel(std::cos(angle) * reach), center.y + WholePixel(std::sin(angle) * reach * 0.7F)}, size, size, tint);
-      }
+    }
+  }
+
+  void BattleView::AddWreckage()
+  {
+    for (const Wreckage& wreckage : m_wreckage)
+    {
+      AddExplosion(*this, OnScreen(wreckage.position), wreckage.ageSeconds / WRECKAGE_SECONDS, m_hasLessMotion);
     }
   }
 
@@ -1934,10 +2020,25 @@ namespace Game
       const std::string_view word = TextOf(TextId::FightShieldGone);
       AddText(Large(), word, {ship.x - TextWidth(Large(), word) / 2, ship.y - 50}, SHIELD_COLOR);
     }
-    constexpr float SHOWN_SECONDS = 0.15F;
+    constexpr float SHOWN_SECONDS = 0.2F;
     if (_state.ship.shield > 0.0F && _state.ship.sinceHurtSeconds < SHOWN_SECONDS)
     {
-      AddRing(ship, SHIELD_REACH_PIXELS, 1.0F, SHIELD_COLOR); // It holds. Nothing more than that.
+      // It holds. Nothing more than that, on the side where it was hit: there is the burst nearest to the ship.
+      const Burst* nearest = nullptr;
+      float nearestPixels = 70.0F;
+      for (const Burst& burst : _state.bursts)
+      {
+        const XMINT2 place = OnScreen(burst.position);
+        const float apart = std::hypot(static_cast<float>(place.x - ship.x), static_cast<float>(place.y - ship.y));
+        if (apart < nearestPixels && apart > 2.0F)
+        {
+          nearest = &burst;
+          nearestPixels = apart;
+        }
+      }
+      const XMINT2 hit = nearest != nullptr ? OnScreen(nearest->position) : XMINT2{ship.x, ship.y - 1};
+      AddShieldArc(*this, ship, std::atan2(static_cast<float>(hit.y - ship.y), static_cast<float>(hit.x - ship.x)),
+                   _state.ship.sinceHurtSeconds / SHOWN_SECONDS);
     }
   }
 
@@ -1994,54 +2095,100 @@ namespace Game
     }
   }
 
-  void BattleView::AddDockLights(const BattleSnapshot& _state)
+  BattleView::DockSignal BattleView::DockSignalOf(const BattleSnapshot& _state) const noexcept
   {
-    if (!HasSalvage(_state.scenario) || !IsInRegion(_state))
-    {
-      return;
-    }
-    // A ring of lamps in the plane the ships fly in. A warm chase marks home, and yellow lamps blink when there is something to unload.
-    constexpr std::int32_t LAMP_COUNT = 16;
-    constexpr std::int32_t GUIDE_LAMP_COUNT = 3;
     constexpr float GUIDE_REACH_UNITS = 280.0F;
     constexpr float GUIDE_LOOP_SECONDS = 2.4F;
-    constexpr Tint GUIDE_COLOR{240, 156, 92, 255};
-    const bool hasCargo = _state.ship.holdCount > 0;
-    const bool isGuiding =
-      _state.story.power == Power::Full && !hasCargo &&
-      XMVectorGetX(XMVector2Length(XMVectorSubtract(XMLoadFloat2(&_state.ship.flight.position), XMLoadFloat2(&DOCK_PLACE)))) <=
-        GUIDE_REACH_UNITS;
-    const auto leadingLamp =
-      static_cast<std::int32_t>(std::fmod(_state.elapsedSeconds, GUIDE_LOOP_SECONDS) / GUIDE_LOOP_SECONDS * static_cast<float>(LAMP_COUNT));
+    DockSignal lamps;
+    lamps.hasCargo = _state.ship.holdCount > 0;
+    lamps.isNear = XMVectorGetX(XMVector2Length(XMVectorSubtract(XMLoadFloat2(&_state.ship.flight.position), XMLoadFloat2(&DOCK_PLACE)))) <=
+                   GUIDE_REACH_UNITS;
+    lamps.isGuiding = _state.story.power == Power::Full && !lamps.hasCargo && lamps.isNear;
+    lamps.loopFraction = std::fmod(_state.elapsedSeconds, GUIDE_LOOP_SECONDS) / GUIDE_LOOP_SECONDS;
     // The generator lights them one by one in red, and the breaker one by one in their own color.
-    constexpr Tint EMERGENCY_COLOR{206, 62, 58, 255};
-    const OutpostFrame frame = FrameOfOutpost(_state, m_fullPowerSeconds);
     const bool isComingBack = _state.story.power == Power::Full && m_fullPowerSeconds > 0.0F;
-    const float back = 1.0F - m_fullPowerSeconds / (3.0F * FULL_POWER_STAGE_SECONDS);
-    const std::int32_t warmCount = isComingBack ? WholePixel(back * static_cast<float>(LAMP_COUNT)) : 0;
-    std::int32_t redCount = 0;
+    lamps.warmFraction = isComingBack ? 1.0F - m_fullPowerSeconds / (3.0F * FULL_POWER_STAGE_SECONDS) : 0.0F;
     if (_state.story.power == Power::Dark)
     {
-      redCount = frame == OutpostFrame::Abandoned ? 0 : WholePixel(_state.workFraction * static_cast<float>(LAMP_COUNT));
+      lamps.redFraction = FrameOfOutpost(_state, m_fullPowerSeconds) == OutpostFrame::Abandoned ? 0.0F : _state.workFraction;
     }
     else if (_state.story.power != Power::Full || isComingBack)
     {
-      redCount = LAMP_COUNT;
+      lamps.redFraction = 1.0F;
     }
+    return lamps;
+  }
+
+  void BattleView::AddArmLamps(const BattleSnapshot& _state, const XMINT2& _outpostCenter)
+  {
+    // On the two arms of the hangar, from their ends to the mouth. That is the way in, so the light runs that way.
+    constexpr std::int32_t COUNT = 3;
+    constexpr std::array<std::int32_t, COUNT> DOWN{56, 51, 46};
+    constexpr std::int32_t ASIDE = 42;
+    constexpr XMINT2 SIZE{4, 3};
+    constexpr Tint DARK{53, 57, 72, 255};
+    const DockSignal lamps = DockSignalOf(_state);
+    const auto litOf = [](float _fraction) { return WholePixel(_fraction * static_cast<float>(COUNT)); };
+    for (std::int32_t i = 0; i < COUNT; ++i)
+    {
+      std::optional<Tint> color; // Otherwise the lamp of the picture shows.
+      if (i < litOf(lamps.warmFraction))
+      {
+        color = DOCK_GUIDE_COLOR;
+      }
+      else if (i < litOf(lamps.redFraction))
+      {
+        color = DOCK_RED_COLOR;
+      }
+      else if (lamps.hasCargo)
+      {
+        color = IsBlinkOn(_state.elapsedSeconds + static_cast<float>(i % 2) * 0.25F, 2.0F) ? QUEST_COLOR : DARK;
+      }
+      else if (lamps.isGuiding)
+      {
+        // Two runs for each turn of the ring.
+        const auto step = static_cast<std::int32_t>(lamps.loopFraction * 2.0F * static_cast<float>(COUNT));
+        color = step % COUNT == i ? WARM_COLOR : DARK;
+      }
+      if (color.has_value())
+      {
+        color->alpha = 255;
+        for (const std::int32_t side : {-ASIDE, ASIDE})
+        {
+          AddBar({_outpostCenter.x + side - SIZE.x / 2, _outpostCenter.y + DOWN[static_cast<std::size_t>(i)] - SIZE.y / 2}, SIZE.x, SIZE.y,
+                 *color);
+        }
+      }
+    }
+  }
+
+  void BattleView::AddDockLights(const BattleSnapshot& _state)
+  {
+    const DockSignal lamps = DockSignalOf(_state);
+    if (!HasSalvage(_state.scenario) || !IsInRegion(_state) || !lamps.isNear)
+    {
+      return; // From afar the lamps on the arms show the way, and a ring would only look like something on a floor.
+    }
+    // A faint ring around the place where the ship has to be. A warm chase marks home, and yellow lamps blink when there is something to unload.
+    constexpr std::int32_t LAMP_COUNT = 16;
+    constexpr std::int32_t GUIDE_LAMP_COUNT = 3;
+    const auto leadingLamp = static_cast<std::int32_t>(lamps.loopFraction * static_cast<float>(LAMP_COUNT));
+    const std::int32_t warmCount = WholePixel(lamps.warmFraction * static_cast<float>(LAMP_COUNT));
+    const std::int32_t redCount = WholePixel(lamps.redFraction * static_cast<float>(LAMP_COUNT));
     for (std::int32_t i = 0; i < LAMP_COUNT; ++i)
     {
       const float angle = XM_2PI * static_cast<float>(i) / static_cast<float>(LAMP_COUNT);
       const XMINT2 pixel =
         OnScreen({DOCK_PLACE.x + std::cos(angle) * DOCK_RADIUS_UNITS, DOCK_PLACE.y + std::sin(angle) * DOCK_RADIUS_UNITS});
-      Tint color = i < redCount ? EMERGENCY_COLOR : QUIET_TEXT_COLOR;
+      Tint color = i < redCount ? DOCK_RED_COLOR : DOCK_UNLIT_COLOR;
       const bool isWarm = i < warmCount;
-      if (!isWarm && hasCargo && IsBlinkOn(_state.elapsedSeconds + static_cast<float>(i % 2) * 0.25F, 2.0F))
+      if (!isWarm && lamps.hasCargo && IsBlinkOn(_state.elapsedSeconds + static_cast<float>(i % 2) * 0.25F, 2.0F))
       {
         color = QUEST_COLOR;
       }
-      else if (isWarm || (isGuiding && Wrap(leadingLamp - i, LAMP_COUNT) < GUIDE_LAMP_COUNT))
+      else if (isWarm || (lamps.isGuiding && Wrap(leadingLamp - i, LAMP_COUNT) < GUIDE_LAMP_COUNT))
       {
-        color = GUIDE_COLOR;
+        color = DOCK_GUIDE_COLOR;
       }
       AddBar({pixel.x - 1, pixel.y - 1}, 2, 2, color);
     }
@@ -2343,6 +2490,16 @@ namespace Game
     AddTextCentered(Large(), price, top + (_compact ? 14 : 37), SHIELD_COLOR); // The next capacity, not how much is charged.
   }
 
+  bool BattleView::AreBarsAtShip() const noexcept
+  {
+    return m_dangerSeconds > 0.0F;
+  }
+
+  std::int32_t BattleView::CornerTop() const noexcept
+  {
+    return AreBarsAtShip() ? SCREEN_HEIGHT - 6 : SCREEN_HEIGHT - 2 - (m_isLed ? 3 : 4) * CORNER_LINE_HEIGHT;
+  }
+
   void BattleView::AddShipBars(const BattleSnapshot& _state, const XMINT2& _mousePixel)
   {
     const CombatShip& player = _state.ship;
@@ -2350,9 +2507,10 @@ namespace Game
     {
       return;
     }
-    constexpr std::int32_t WIDTH = 40;
+    const bool isAtShip = AreBarsAtShip();
+    const std::int32_t width = isAtShip ? 40 : CORNER_BAR_WIDTH;
     constexpr std::int32_t BELOW = 29;
-    constexpr std::int32_t SPACING = 5;
+    const std::int32_t spacing = isAtShip ? 5 : CORNER_LINE_HEIGHT;
     constexpr float LOW_HULL = 0.3F;
     // At native size these small silhouettes say shield, ship and temperature even when a bar is empty.
     constexpr std::array<std::uint8_t, 5> SHIELD_SHAPE{0b11111, 0b10001, 0b10001, 0b01010, 0b00100};
@@ -2361,22 +2519,22 @@ namespace Game
     constexpr std::array<std::uint8_t, 5> WARNING_SHAPE{0b00100, 0b00100, 0b00100, 0b00000, 0b00100};
     constexpr std::array<std::uint8_t, 5> OFF_SHAPE{0b10001, 0b01010, 0b00100, 0b01010, 0b10001};
     const XMINT2 ship = OnScreen(player.flight.position);
-    const XMINT2 shield{ship.x - WIDTH / 2, ship.y + BELOW};
-    const XMINT2 hull{shield.x, shield.y + SPACING};
-    const XMINT2 heat{shield.x, hull.y + SPACING};
-    const auto across = [](float _fraction) { return WholePixel(std::clamp(_fraction, 0.0F, 1.0F) * static_cast<float>(WIDTH)); };
+    const XMINT2 shield = isAtShip ? XMINT2{ship.x - width / 2, ship.y + BELOW} : XMINT2{CORNER_BAR_LEFT, CornerTop() + 2};
+    const XMINT2 hull{shield.x, shield.y + spacing};
+    const XMINT2 heat{shield.x, hull.y + spacing};
+    const auto across = [width](float _fraction) { return WholePixel(std::clamp(_fraction, 0.0F, 1.0F) * static_cast<float>(width)); };
 
     const bool hasShield = player.WholeShield() > 0.0F;
     const std::int32_t capacityWidth = hasShield ? across(player.FullShield() / player.WholeShield()) : 0;
     if (hasShield)
     {
-      AddBar(shield, WIDTH, 3, EMPTY_BAR_COLOR);
+      AddBar(shield, width, 3, EMPTY_BAR_COLOR);
       constexpr Tint OFF_COLOR{58, 74, 104, 255}; // The towing cable takes its power.
       AddBar(shield, std::min(across(player.ShieldFraction()), capacityWidth), 3, player.isTowing ? OFF_COLOR : SHIELD_COLOR);
       // Capacity occupied by cargo has its own hatching. Empty shield that can come back stays plainly dark.
       constexpr Tint TAKEN_COLOR{92, 58, 66, 255};
       constexpr Tint HATCH_COLOR{146, 114, 132, 255};
-      const std::int32_t takenWidth = WIDTH - capacityWidth;
+      const std::int32_t takenWidth = width - capacityWidth;
       AddBar({shield.x + capacityWidth, shield.y}, takenWidth, 3, TAKEN_COLOR);
       for (std::int32_t y = 0; y < 3; ++y)
       {
@@ -2397,9 +2555,9 @@ namespace Game
     {
       AddShape({shield.x + 2, shield.y - 1}, OFF_SHAPE, QUIET_TEXT_COLOR);
     }
-    AddBar(hull, WIDTH, 3, EMPTY_BAR_COLOR);
+    AddBar(hull, width, 3, EMPTY_BAR_COLOR);
     AddBar(hull, across(player.HullFraction()), 3, HULL_COLOR);
-    AddBar(heat, WIDTH, 3, EMPTY_BAR_COLOR);
+    AddBar(heat, width, 3, EMPTY_BAR_COLOR);
     if (!player.isOverheated || IsBlinkOn(_state.elapsedSeconds, 5.0F))
     {
       AddBar(heat, across(player.HeatFraction()), 3, ColorOf(player.Heat()));
@@ -2408,27 +2566,33 @@ namespace Game
     AddShape({shield.x - 7, shield.y - 1}, SHIELD_SHAPE, hasShield ? SHIELD_COLOR : QUIET_TEXT_COLOR);
     AddShape({hull.x - 7, hull.y - 1}, HULL_SHAPE, HULL_COLOR);
     AddShape({heat.x - 7, heat.y - 1}, HEAT_SHAPE, ColorOf(player.Heat()));
+    if (!isAtShip)
+    {
+      AddText(Small(), TextOf(TextId::VitalsShieldName), {CORNER_LEFT, shield.y - 1}, TEXT_COLOR);
+      AddText(Small(), TextOf(TextId::VitalsHullName), {CORNER_LEFT, hull.y - 1}, TEXT_COLOR);
+      AddText(Small(), TextOf(TextId::VitalsHeatName), {CORNER_LEFT, heat.y - 1}, TEXT_COLOR);
+    }
     if (hasShield && (player.isTowing || (player.shield <= 0.0F && capacityWidth > 0)))
     {
-      AddShape({shield.x + WIDTH + 2, shield.y - 1}, WARNING_SHAPE, player.isTowing ? WARM_COLOR : SHIELD_COLOR);
+      AddShape({shield.x + width + 2, shield.y - 1}, WARNING_SHAPE, player.isTowing ? WARM_COLOR : SHIELD_COLOR);
     }
     if (player.HullFraction() < LOW_HULL)
     {
-      AddShape({hull.x + WIDTH + 2, hull.y - 1}, WARNING_SHAPE, HOT_COLOR);
+      AddShape({hull.x + width + 2, hull.y - 1}, WARNING_SHAPE, HOT_COLOR);
     }
     if (player.isOverheated)
     {
-      AddShape({heat.x + WIDTH + 2, heat.y - 1}, WARNING_SHAPE, HOT_COLOR);
+      AddShape({heat.x + width + 2, heat.y - 1}, WARNING_SHAPE, HOT_COLOR);
     }
 
     // The full names and values are where a commander looks at a bar, so flying keeps the same small instrument.
-    const ScreenArea bars{{shield.x - 7, shield.y - 1}, {WIDTH + 7, 3 * SPACING}};
+    const ScreenArea bars{{shield.x - 7, shield.y - 1}, {width + 7, 3 * spacing}};
     if (!bars.Contains(_mousePixel) || m_isSteering)
     {
       return;
     }
     const auto number = [](float _value) { return std::format("{:.0f}", _value); };
-    const auto row = (_mousePixel.y - bars.topLeft.y) / SPACING;
+    const auto row = (_mousePixel.y - bars.topLeft.y) / spacing;
     std::string text;
     if (row == 0)
     {
@@ -2456,11 +2620,11 @@ namespace Game
     }
     constexpr std::int32_t GAP = 9;
     constexpr std::int32_t HEIGHT = 12;
-    const std::int32_t width = TextWidth(Small(), text) + 8;
-    const std::int32_t right = shield.x + WIDTH + GAP;
-    const std::int32_t x = right + width <= SCREEN_WIDTH ? right : std::max(0, bars.topLeft.x - width - 3);
-    const std::int32_t y = std::clamp(std::min(shield.y + row * SPACING - 4, bars.Bottom() - HEIGHT), 0, SCREEN_HEIGHT - HEIGHT);
-    AddBar({x, y}, width, HEIGHT, PANEL_COLOR);
+    const std::int32_t textWidth = TextWidth(Small(), text) + 8;
+    const std::int32_t right = shield.x + width + GAP;
+    const std::int32_t x = right + textWidth <= SCREEN_WIDTH ? right : std::max(0, bars.topLeft.x - textWidth - 3);
+    const std::int32_t y = std::clamp(std::min(shield.y + row * spacing - 4, bars.Bottom() - HEIGHT), 0, SCREEN_HEIGHT - HEIGHT);
+    AddBar({x, y}, textWidth, HEIGHT, PANEL_COLOR);
     AddText(Small(), text, {x + 4, y + 2}, TEXT_COLOR);
   }
 
@@ -2551,15 +2715,49 @@ namespace Game
 
   std::optional<ScreenArea> BattleView::SelectedArea(const BattleSnapshot& _state) const
   {
-    const std::optional<TargetText> text = DescribeSelected(_state, m_selection, m_isAttacking);
     const std::optional<XMFLOAT2> place = m_selection.Place(_state);
-    if (_state.outcome != Outcome::Fighting || IsLedByTheHand(_state) || !text.has_value() || !place.has_value())
+    const bool isRaider = m_selection.Kind() == SelectedKind::Raider;
+    if (_state.outcome != Outcome::Fighting || IsLedByTheHand(_state) || !place.has_value() || (isRaider && !m_selection.ShowsDetails()))
     {
       return std::nullopt;
     }
-    const bool isHidden = m_selection.Kind() == SelectedKind::Raider && _state.contacts[m_selection.Index()].state != ContactState::Seen;
+    const std::optional<TargetText> text = DescribeSelected(_state, m_selection, m_isAttacking);
+    if (!text.has_value())
+    {
+      return std::nullopt;
+    }
+    const bool isHidden = isRaider && _state.contacts[m_selection.Index()].state != ContactState::Seen;
     const std::string distance = DistanceText(_state.ship.flight.position, *place, isHidden);
-    return LayoutSelected(Small(), Large(), *text, distance, m_notes.size()).frame;
+    return LayoutSelected(Small(), Large(), *text, distance, OnScreen(*place),
+                          SELECTED_HALVES[static_cast<std::size_t>(m_selection.Kind())], OnScreen(_state.ship.flight.position),
+                          m_actionBarTop)
+      .frame;
+  }
+
+  void BattleView::AddOdds(const BattleSnapshot& _state)
+  {
+    const Contact& contact = _state.contacts[m_selection.Index()];
+    if (contact.state != ContactState::Seen)
+    {
+      return;
+    }
+    const XMINT2 place = OnScreen(contact.position);
+    constexpr std::int32_t HALF = 24;
+    const std::int32_t top = place.y - HALF - 26;
+    AddPart(TextureId::MvpUi, 0, contact.isSeeingYou ? SEEN_ICON : UNSEEN_ICON, {place.x - HALF - 20, top + 3});
+    if (contact.isUnderstood && contact.odds != Odds::Unknown)
+    {
+      // As blocks, because a color alone does not reach everybody. The word is among the details.
+      constexpr std::int32_t BLOCK_COUNT = 5;
+      constexpr std::int32_t BLOCK = 5;
+      const auto lit = static_cast<std::int32_t>(contact.odds);
+      const Tint tint = contact.odds <= Odds::Bad ? ENEMY_COLOR : (contact.odds == Odds::Even ? TEXT_COLOR : HULL_COLOR);
+      AddBar({place.x - HALF - 1, top}, BLOCK_COUNT * (BLOCK + 2), BLOCK + 2, TEXT_SHADOW_COLOR);
+      for (std::int32_t i = 0; i < BLOCK_COUNT; ++i)
+      {
+        AddBar({place.x - HALF + i * (BLOCK + 2), top + 1}, BLOCK, BLOCK, i < lit ? tint : EMPTY_BAR_COLOR);
+      }
+    }
   }
 
   void BattleView::AddSelected(const BattleSnapshot& _state)
@@ -2570,70 +2768,65 @@ namespace Game
     {
       return;
     }
-    // In the order of SelectedKind. About as large as the thing itself.
-    struct Look
-    {
-      XMINT2 half;
-      Tint tint;
-    };
-    constexpr std::array<Look, 6> LOOKS{{
-      {{}, QUIET_TEXT_COLOR},
-      {{27, 27}, ENEMY_COLOR},
-      {{18, 18}, QUEST_COLOR},
-      {{74, 40}, QUEST_COLOR},
-      {{112, 86}, HULL_COLOR},
-      {{40, 27}, QUEST_COLOR},
-    }};
-    const Look& look = LOOKS[static_cast<std::size_t>(m_selection.Kind())];
+    constexpr std::array<Tint, 6> TINTS{QUIET_TEXT_COLOR, ENEMY_COLOR, QUEST_COLOR, QUEST_COLOR, HULL_COLOR, QUEST_COLOR};
+    const auto kind = static_cast<std::size_t>(m_selection.Kind());
     const bool isRaider = m_selection.Kind() == SelectedKind::Raider;
     const bool isHidden = isRaider && _state.contacts[m_selection.Index()].state != ContactState::Seen;
-    const Tint tint = isHidden ? QUIET_TEXT_COLOR : look.tint;
-    AddCorners(OnScreen(*place), look.half, tint);
+    const Tint tint = isHidden ? QUIET_TEXT_COLOR : TINTS[kind];
+    const XMINT2 center = OnScreen(*place);
+    AddCorners(center, SELECTED_HALVES[kind], tint);
+    if (isRaider)
+    {
+      AddOdds(_state);
+    }
+    if (isRaider && !m_selection.ShowsDetails())
+    {
+      // How to learn more, as long as there is no fight that matters more.
+      if (!IsInFight(_state) || !_state.contacts[m_selection.Index()].isUnderstood)
+      {
+        const std::string_view hint = TextOf(TextId::TargetLook);
+        const std::int32_t width = TextWidth(Small(), hint);
+        const std::int32_t right = center.x + SELECTED_HALVES[kind].x + 8;
+        const std::int32_t x = right + width < SCREEN_WIDTH ? right : center.x - SELECTED_HALVES[kind].x - 8 - width;
+        AddBar({x - 3, center.y - 6}, width + 6, 11, PANEL_COLOR);
+        AddText(Small(), hint, {x, center.y - 3}, TEXT_COLOR);
+      }
+      return;
+    }
 
-    // The window. Every line is something that is known; the rest is left out.
-    constexpr std::int32_t PIP = 5;
+    // Every line is something that is known; the rest is left out.
     constexpr std::array<Tint, 4> TONES{TEXT_COLOR, QUIET_TEXT_COLOR, HULL_COLOR, ENEMY_COLOR};
     const std::string distance = DistanceText(_state.ship.flight.position, *place, isHidden);
-    const SelectedLayout layout = LayoutSelected(Small(), Large(), *text, distance, m_notes.size());
-    const std::int32_t left = layout.frame.topLeft.x + 1;
-    const std::int32_t top = layout.frame.topLeft.y + 1;
-    AddBar(layout.frame.topLeft, layout.frame.size.x, layout.frame.size.y, tint);
-    AddBar({left, top}, SELECTED_WIDTH, layout.frame.size.y - 2, TEXT_SHADOW_COLOR);
-    if (text->isSeeingYou.has_value())
+    const SelectedLayout layout = LayoutSelected(Small(), Large(), *text, distance, center, SELECTED_HALVES[kind],
+                                                 OnScreen(_state.ship.flight.position), m_actionBarTop);
+    const std::int32_t left = layout.frame.topLeft.x + SELECTED_MARGIN;
+    AddBar(layout.frame.topLeft, layout.frame.size.x, layout.frame.size.y, PANEL_COLOR);
+    AddBar(layout.frame.topLeft, 1, layout.frame.size.y, tint);
+    if (layout.hasTitle)
     {
-      AddPart(TextureId::MvpUi, 0, *text->isSeeingYou ? SEEN_ICON : UNSEEN_ICON, {left + SELECTED_MARGIN, top + 1});
+      AddText(Large(), text->title, layout.title, tint);
     }
-    AddText(Large(), text->title, layout.title, tint);
     AddText(Small(), distance, layout.distance, QUIET_TEXT_COLOR);
     std::int32_t y = layout.firstLine;
-    constexpr std::int32_t BAR_WIDTH = SELECTED_WIDTH - 2 * SELECTED_MARGIN;
-    if (text->hullFraction.has_value())
-    {
-      AddBar({left + SELECTED_MARGIN, y}, BAR_WIDTH, 3, EMPTY_BAR_COLOR);
-      AddBar({left + SELECTED_MARGIN, y}, WholePixel(*text->hullFraction * static_cast<float>(BAR_WIDTH)), 3, ENEMY_COLOR);
-      y += 6;
-    }
     for (std::size_t i = 0; i < text->lines.size(); ++i)
     {
       const TargetText::Line& line = text->lines[i];
-      AddText(Small(), line.text, {left + SELECTED_MARGIN, y}, TONES[static_cast<std::size_t>(line.tone)]);
-      if (i == text->oddsLine && text->odds != Odds::Unknown)
+      const bool isOdds = i == text->oddsLine && text->odds != Odds::Unknown;
+      if (isOdds && !layout.hasTitle)
       {
-        // As blocks as well, because a color alone does not reach everybody.
-        constexpr std::int32_t PIP_COUNT = 5;
-        for (std::int32_t pip = 0; pip < PIP_COUNT; ++pip)
-        {
-          const bool isLit = pip < static_cast<std::int32_t>(text->odds);
-          AddBar({left + SELECTED_WIDTH - SELECTED_MARGIN - (PIP_COUNT - pip) * (PIP + 2) + 2, y}, PIP, PIP,
-                 isLit ? TEXT_COLOR : EMPTY_BAR_COLOR);
-        }
+        // Beside the distance, as the blocks stand above the Raider.
+        AddTextRight(Small(), line.text, {layout.frame.Right() - SELECTED_MARGIN, layout.distance.y},
+                     TONES[static_cast<std::size_t>(line.tone)]);
+        continue;
       }
+      AddText(Small(), line.text, {left, y}, TONES[static_cast<std::size_t>(line.tone)]);
       y += SELECTED_LINE_HEIGHT;
     }
     if (text->lookFraction.has_value())
     {
-      AddBar({left + SELECTED_MARGIN, y}, BAR_WIDTH, 2, EMPTY_BAR_COLOR);
-      AddBar({left + SELECTED_MARGIN, y}, WholePixel(*text->lookFraction * static_cast<float>(BAR_WIDTH)), 2, SCANNER_COLOR);
+      constexpr std::int32_t BAR_WIDTH = SELECTED_WIDTH - 2 * SELECTED_MARGIN;
+      AddBar({left, y}, BAR_WIDTH, 2, EMPTY_BAR_COLOR);
+      AddBar({left, y}, WholePixel(*text->lookFraction * static_cast<float>(BAR_WIDTH)), 2, SCANNER_COLOR);
     }
   }
 
@@ -2694,7 +2887,6 @@ namespace Game
   void BattleView::AddKnownAbilities(const BattleSnapshot& _state)
   {
     const AbilityBarLayout bar = KnownAbilityBar(_state, m_actionBarTop);
-    AddBar({bar.left - PANEL_MARGIN, m_actionBarTop - 5}, bar.width + 2 * PANEL_MARGIN, ACTION_BAR_HEIGHT + 5, PANEL_COLOR);
     for (std::size_t i = 0; i < bar.count; ++i)
     {
       AddAbility(_state, bar.buttons[i].ability, bar.buttons[i].area.topLeft);
@@ -2899,9 +3091,8 @@ namespace Game
     constexpr std::int32_t LINE_HEIGHT = 11;
     const ScreenArea quest = QuestArea(*this, QuestOf(_state));
     const ScreenArea notes = NotesArea(*this, m_notes);
-    const std::optional<ScreenArea> selected = SelectedArea(_state);
     std::int32_t left = quest.Right() + GAP;
-    std::int32_t right = selected.has_value() ? selected->topLeft.x - GAP : SCREEN_WIDTH - GAP;
+    std::int32_t right = SCREEN_WIDTH - GAP;
     if (!m_notes.empty())
     {
       right = std::min(right, notes.topLeft.x - GAP);
@@ -2911,7 +3102,7 @@ namespace Game
     {
       top = std::max({quest.Bottom(), notes.Bottom(), m_lockerBottom}) + GAP;
       left = GAP;
-      right = selected.has_value() && selected->Bottom() > top ? selected->topLeft.x - GAP : SCREEN_WIDTH - GAP;
+      right = SCREEN_WIDTH - GAP;
     }
     ribbon.lines = WrapText(Large(), text, right - left - 2 * PANEL_MARGIN);
     std::int32_t width = 0;
@@ -2986,48 +3177,36 @@ namespace Game
   std::int32_t BattleView::GrowthTop() const noexcept
   {
     const auto lineCount = static_cast<std::int32_t>(m_growth.Lines().size());
-    return LEVEL_TOP - (lineCount > 0 ? lineCount * GROWTH_LINE_HEIGHT + 9 : 0);
+    return CornerTop() - (lineCount > 0 ? lineCount * GROWTH_LINE_HEIGHT + 3 : 0);
   }
 
   void BattleView::AddGrowth(const BattleSnapshot& _state)
   {
-    constexpr std::int32_t LEFT = 4;
-    constexpr std::int32_t BAR_WIDTH = 70;
-    constexpr std::int32_t MARGIN = 6;
     constexpr std::array<Tint, 3> TONES{TEXT_COLOR, SCANNER_COLOR, QUEST_COLOR};
-    const Progress& progress = _state.ship.progress;
-    const std::string level = FillText(TextOf(TextId::GrowthLevel), {{"level", std::to_string(progress.level)}});
-    const std::int32_t barLeft = LEFT + MARGIN + TextWidth(Small(), level) + MARGIN;
-    AddBar({LEFT, LEVEL_TOP}, barLeft + BAR_WIDTH + MARGIN - LEFT, 14, PANEL_COLOR);
-    AddText(Small(), level, {LEFT + MARGIN, LEVEL_TOP + 4}, QUEST_COLOR);
-    const bool isHighest = progress.level >= HIGHEST_LEVEL;
-    const float fraction = isHighest ? 1.0F : progress.experience / ExperienceNeeded(progress.level);
-    AddBar({barLeft, LEVEL_TOP + 5}, BAR_WIDTH, 4, EMPTY_BAR_COLOR);
-    AddBar({barLeft, LEVEL_TOP + 5}, WholePixel(fraction * static_cast<float>(BAR_WIDTH)), 4, QUEST_COLOR);
+    if (!AreBarsAtShip()) // In a fight nobody needs it.
+    {
+      const Progress& progress = _state.ship.progress;
+      const std::int32_t top = CornerTop() + 3 * CORNER_LINE_HEIGHT + 2;
+      AddText(Small(), FillText(TextOf(TextId::GrowthLevel), {{"level", std::to_string(progress.level)}}), {CORNER_LEFT, top - 1},
+              QUEST_COLOR);
+      const bool isHighest = progress.level >= HIGHEST_LEVEL;
+      const float fraction = isHighest ? 1.0F : progress.experience / ExperienceNeeded(progress.level);
+      AddBar({CORNER_BAR_LEFT, top + 1}, CORNER_BAR_WIDTH, 1, EMPTY_BAR_COLOR);
+      AddBar({CORNER_BAR_LEFT, top + 1}, WholePixel(fraction * static_cast<float>(CORNER_BAR_WIDTH)), 1, QUEST_COLOR);
+    }
 
     const std::span<const GrowthLines::Line> lines = m_growth.Lines();
-    if (lines.empty())
-    {
-      return;
-    }
-    std::int32_t width = 0;
-    for (const GrowthLines::Line& line : lines)
-    {
-      width = std::max(width, TextWidth(Small(), line.text));
-    }
     std::int32_t y = GrowthTop();
-    AddBar({LEFT, y}, width + 2 * MARGIN, LEVEL_TOP - 2 - y, PANEL_COLOR);
-    y += 5;
     for (const GrowthLines::Line& line : lines)
     {
-      AddText(Small(), line.text, {LEFT + MARGIN, y}, TONES[static_cast<std::size_t>(line.tone)]);
+      AddText(Small(), line.text, {CORNER_LEFT, y}, TONES[static_cast<std::size_t>(line.tone)]);
       y += GROWTH_LINE_HEIGHT;
     }
   }
 
   void BattleView::AddSkills(const Progress& _progress)
   {
-    constexpr Tint BEHIND{10, 12, 28, 240};
+    constexpr Tint BEHIND{10, 13, 26, 240};
     constexpr std::int32_t MARGIN = 16;
     constexpr std::int32_t HEAD_HEIGHT = 24;
     constexpr std::int32_t FIRST_TOP = 60;
@@ -3091,12 +3270,17 @@ namespace Game
   void BattleView::AddQuest(const BattleSnapshot& _state)
   {
     const QuestLines quest = QuestOf(_state);
-    const ScreenArea area = QuestArea(*this, quest);
-    AddBar(area.topLeft, area.size.x, area.size.y, PANEL_COLOR);
+    // A rock may pass behind it. Each line has its own ground, no wider than it needs.
+    AddBar({0, 2}, TextWidth(Large(), quest.action) + 9, 13, PANEL_COLOR);
+    AddBar({0, 15}, TextWidth(Small(), quest.visibility) + 9, 9, PANEL_COLOR);
+    if (!quest.question.empty())
+    {
+      AddBar({0, 24}, TextWidth(Small(), quest.question) + 9, 9, PANEL_COLOR);
+    }
     AddText(Large(), quest.action, {6, 5}, QUEST_COLOR);
-    AddText(Small(), quest.question, {6, 28}, QUIET_TEXT_COLOR);
     // Who is seen, and why, is the heart of this fight. So it is always on the screen.
-    AddText(Large(), quest.visibility, {6, 16}, quest.seenTint);
+    AddText(Small(), quest.visibility, {6, 17}, quest.seenTint);
+    AddText(Small(), quest.question, {6, 26}, QUIET_TEXT_COLOR);
   }
 
   void BattleView::AddMessage(const BattleSnapshot& _state)
@@ -3131,7 +3315,10 @@ namespace Game
         lines.push_back({TextOf(TextId::KeysTake), TEXT_COLOR});
       }
       lines.push_back({TextOf(TextId::KeysLearned), TEXT_COLOR});
-      lines.push_back({TextOf(TextId::KeysRounds), QUIET_TEXT_COLOR});
+      if (m_hasTestKeys)
+      {
+        lines.push_back({TextOf(TextId::KeysRounds), QUIET_TEXT_COLOR});
+      }
       lines.push_back({TextOf(isWaiting ? TextId::KeysStart : TextId::KeysClose), QUIET_TEXT_COLOR});
     }
     else

@@ -162,13 +162,34 @@
     <ClInclude Include="GrowthLines.h">
       <Filter>View</Filter>
     </ClInclude>
+    <ClInclude Include="Effects.h">
+      <Filter>View</Filter>
+    </ClInclude>
+    <ClInclude Include="Scanner.h">
+      <Filter>View</Filter>
+    </ClInclude>
+    <ClInclude Include="Starfield.h">
+      <Filter>View</Filter>
+    </ClInclude>
     <ClInclude Include="KeyRing.h">
       <Filter>Client</Filter>
     </ClInclude>
     <ClInclude Include="AccountView.h">
       <Filter>View</Filter>
     </ClInclude>
+    <ClInclude Include="ConnectionView.h">
+      <Filter>View</Filter>
+    </ClInclude>
     <ClCompile Include="GrowthLines.cpp">
+      <Filter>View</Filter>
+    </ClCompile>
+    <ClCompile Include="Effects.cpp">
+      <Filter>View</Filter>
+    </ClCompile>
+    <ClCompile Include="Scanner.cpp">
+      <Filter>View</Filter>
+    </ClCompile>
+    <ClCompile Include="Starfield.cpp">
       <Filter>View</Filter>
     </ClCompile>
   </ItemGroup>
@@ -180,6 +201,9 @@
       <Filter>Client</Filter>
     </ClCompile>
     <ClCompile Include="AccountView.cpp">
+      <Filter>View</Filter>
+    </ClCompile>
+    <ClCompile Include="ConnectionView.cpp">
       <Filter>View</Filter>
     </ClCompile>
   </ItemGroup>

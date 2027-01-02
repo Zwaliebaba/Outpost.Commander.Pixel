@@ -10,6 +10,7 @@
 #include "ScreenArea.h"
 #include "Selection.h"
 #include "Sprite.h"
+#include "Starfield.h"
 
 #include <DirectXMath.h>
 
@@ -47,6 +48,8 @@ namespace Game
     }
     /// Lines about the connection, in the upper right corner.
     void SetNotes(std::vector<std::string> _notes) noexcept;
+    /// For who has switched off the animation effects of Windows: no shaking, no wide flashes, and a camera that only follows the ship.
+    void SetLessMotion(bool _isLess) noexcept;
     /// Whether the attack is on, whether the mouse turns the ship, and what is selected. Call before Follow.
     void SetHelm(bool _isAttacking, bool _isSteering, const Selection& _selection) noexcept;
     /// What the crew has learned, over everything else. The fight goes on behind it.
@@ -70,9 +73,10 @@ namespace Game
       m_hasReadLetter = _hasRead;
     }
     /// All keys at once. They are also on the screen before a round, except on the first evening.
-    void ShowKeys(bool _isShown) noexcept
+    void ShowKeys(bool _isShown, bool _hasTestKeys = false) noexcept
     {
       m_showsKeys = _isShown;
+      m_hasTestKeys = _hasTestKeys;
     }
     /// Somebody wants to attack, and no Raider is known. That needs an answer too.
     void SayNobodyIsThere() noexcept;
@@ -82,6 +86,16 @@ namespace Game
     [[nodiscard]] DirectX::XMFLOAT2 WorldBelow(const DirectX::XMINT2& _scenePixel) const noexcept;
 
   private:
+    /// What the lamps at the dock say, on the hangar and around the dock alike.
+    struct DockSignal
+    {
+      bool isNear = false;
+      bool isGuiding = false; // Towards home.
+      bool hasCargo = false;
+      float loopFraction = 0.0F;
+      float redFraction = 0.0F;  // How many of them the generator lights.
+      float warmFraction = 0.0F; // How many of them the breaker has given back.
+    };
     /// The keys that the commander has met, on the action bar.
     void AddKnownAbilities(const BattleSnapshot& _state);
     /// What is under the pointer in the action bar, when it is shown.
@@ -89,6 +103,8 @@ namespace Game
     /// One line about the hovered ability, above the action bar.
     void AddAbilityDetail(const BattleSnapshot& _state, Ability _ability, std::int32_t _bottom);
     /// A Raider that blows up: a ring of fire that grows, and pieces that fly on for a while.
+    void EaseLead(DirectX::FXMVECTOR _wanted, float _frameSeconds);
+    void ShakePicture(const BattleSnapshot& _state);
     void AddWreckage();
     enum class LocalPrompt : std::uint8_t
     {
@@ -160,6 +176,9 @@ namespace Game
     void AddContact(const BattleSnapshot& _state, std::size_t _index);
     /// The dock, the signal and the finds: their names, or arrows to them.
     void AddPlaces(const BattleSnapshot& _state, const FlightHints& _hints);
+    [[nodiscard]] DockSignal DockSignalOf(const BattleSnapshot& _state) const noexcept;
+    /// On the hangar: they say from afar what the ring around the dock says from near by.
+    void AddArmLamps(const BattleSnapshot& _state, const DirectX::XMINT2& _outpostCenter);
     void AddDockLights(const BattleSnapshot& _state);
     /// What is in the hold, below the task.
     void AddHold(const BattleSnapshot& _state);
@@ -189,8 +208,13 @@ namespace Game
     /// What the Raiders are preparing, what burns, and how well the gunner has aimed at the target.
     void AddPreparations(const BattleSnapshot& _state);
     /// Around what is selected, and the window that says what is known about it.
+    /// The brackets, and what is known beside them: of a Raider after C, and of everything else at once.
     void AddSelected(const BattleSnapshot& _state);
+    void AddOdds(const BattleSnapshot& _state);
     [[nodiscard]] std::optional<Neuron::ScreenArea> SelectedArea(const BattleSnapshot& _state) const;
+    /// The bars stand at the ship while there is danger, because nobody looks at a corner then. Otherwise they are in the corner.
+    [[nodiscard]] bool AreBarsAtShip() const noexcept;
+    [[nodiscard]] std::int32_t CornerTop() const noexcept;
     void AddActionBar(const BattleSnapshot& _state);
     void AddAbility(const BattleSnapshot& _state, Ability _ability, const DirectX::XMINT2& _topLeft);
     void AddRing(const DirectX::XMINT2& _center, float _radiusPixels, float _fraction, Neuron::Tint _tint);
@@ -224,14 +248,18 @@ namespace Game
     float m_pickupSeconds = 0.0F; // Brief confirmation, in the hold itself.
     float m_lockerSeconds = 0.0F; // As long as it shows itself after something went in.
     Power m_powerBefore = Power::Dark;
+    Starfield m_stars;
+    float m_gridFraction = 0.0F;     // How much of the grid is there.
     float m_fullPowerSeconds = 0.0F; // Time left for the exterior lights after the breaker is replaced.
     bool m_wasDocked = false;
     float m_jumpSeconds = 0.0F; // How long the flash of a jump still lasts.
     bool m_wasPod = false;
+    bool m_wasLost = false;
     DirectX::XMINT2 m_camera{};     // The world pixel in the middle of the screen, told from the middle of the sector.
     DirectX::XMINT2 m_starCamera{}; // The same for the stars, which go on from one sector to the next.
     bool m_isInRegion = true;
     DirectX::XMFLOAT2 m_lead{}; // How far the camera looks from the ship towards the mouse, in pixels.
+    DirectX::XMFLOAT2 m_leadPixelsPerSecond{};
     struct HitNumber
     {
       DirectX::XMFLOAT2 position{};
@@ -260,9 +288,13 @@ namespace Game
     bool m_hasReadLetter = false;
     std::optional<std::uint8_t> m_visitsAtCourier; // How often the commander was at home, when Ines said what would help there.
     std::uint8_t m_wrecksLookedAt = 0;             // One bit for each DriftingWreck.
+    bool m_hasLessMotion = false;
+    float m_dangerSeconds = 0.0F; // How long the bars still stay at the ship.
+    bool m_isLed = false;
     bool m_showsSkills = false;
     bool m_showsLocker = false;
     bool m_showsKeys = false;
+    bool m_hasTestKeys = false;
     bool m_isAttacking = false;
     bool m_isSteering = false;
     Selection m_selection;

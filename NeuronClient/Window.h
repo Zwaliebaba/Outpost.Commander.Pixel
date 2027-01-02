@@ -44,6 +44,12 @@ namespace Neuron
       return m_widthPixels == 0 || m_heightPixels == 0;
     }
 
+    /// False for who has switched off "Animation effects" in the accessibility settings of Windows.
+    [[nodiscard]] bool HasAnimations() const noexcept
+    {
+      return m_hasAnimations;
+    }
+
     /// The buttons of the mouse count as keys: VK_LBUTTON and VK_RBUTTON.
     [[nodiscard]] bool IsKeyDown(std::uint8_t _virtualKey) const noexcept
     {
@@ -64,6 +70,7 @@ namespace Neuron
   private:
     static LRESULT CALLBACK HandleMessage(HWND _window, UINT _message, WPARAM _wide, LPARAM _long) noexcept;
     void ToggleFullScreen() noexcept;
+    void ReadAnimationSetting() noexcept;
     void SetMouseButton(std::uint8_t _virtualKey, bool _isDown) noexcept;
 
     HWND m_window = nullptr;
@@ -71,6 +78,7 @@ namespace Neuron
     std::uint32_t m_heightPixels = 0;
     bool m_open = true;
     bool m_fullScreen = false;
+    bool m_hasAnimations = true;
     WINDOWPLACEMENT m_windowedPlacement{}; // Where the framed window goes back to.
     DirectX::XMINT2 m_mousePosition{};
     std::array<bool, KEY_COUNT> m_keysDown{};

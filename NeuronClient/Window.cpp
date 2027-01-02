@@ -30,6 +30,8 @@ namespace Neuron
     windowClass.lpszClassName = CLASS_NAME;
     RegisterClassExW(&windowClass); // Fails harmlessly when the class is already there.
 
+    ReadAnimationSetting();
+
     RECT workArea{};
     SystemParametersInfoW(SPI_GETWORKAREA, 0, &workArea, 0);
     RECT border{};
@@ -76,6 +78,13 @@ namespace Neuron
   void Window::Close() noexcept
   {
     m_open = false;
+  }
+
+  void Window::ReadAnimationSetting() noexcept
+  {
+    BOOL isOn = TRUE; // Stays so when Windows does not answer.
+    SystemParametersInfoW(SPI_GETCLIENTAREAANIMATION, 0, &isOn, 0);
+    m_hasAnimations = isOn != FALSE;
   }
 
   void Window::ToggleFullScreen() noexcept
@@ -163,6 +172,9 @@ namespace Neuron
       // Windows would open the menu that this window does not have, and stop the game until the next key.
       self->m_keysPressed[_wide] = self->m_keysPressed[_wide] || (_message == WM_SYSKEYDOWN && (_long & KEY_WAS_DOWN) == 0);
       return 0;
+    case WM_SETTINGCHANGE:
+      self->ReadAnimationSetting(); // It may change while the game runs.
+      return DefWindowProcW(_window, _message, _wide, _long);
     case WM_KILLFOCUS:
       self->m_keysDown.fill(false); // The key-up goes to somebody else.
       return 0;

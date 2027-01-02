@@ -19,12 +19,14 @@ namespace Game
     constexpr std::string_view CODE_LETTERS = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
     constexpr std::size_t CODE_LENGTH = 20;
     constexpr std::size_t CODE_GROUP = 4;
+    // An invitation is good for one player and not for ever, and somebody has to type it from a message. 60 bits are plenty for that.
+    constexpr std::size_t INVITATION_LENGTH = 12;
 
-    std::string NewCode()
+    std::string NewCode(std::size_t _length)
     {
       const Digest random = RandomSecret();
       std::string code;
-      for (std::size_t i = 0; i < CODE_LENGTH; ++i)
+      for (std::size_t i = 0; i < _length; ++i)
       {
         code += i > 0 && i % CODE_GROUP == 0 ? "-" : "";
         code += CODE_LETTERS[std::to_integer<std::size_t>(random[i]) % CODE_LETTERS.size()];
@@ -33,7 +35,7 @@ namespace Game
     }
 
     /// However somebody writes it: small letters, without the lines, and O for 0. Nothing when it can be no code.
-    std::optional<Digest> HashOfCode(std::string_view _text)
+    std::optional<Digest> HashOfCode(std::string_view _text, std::size_t _length)
     {
       std::string letters;
       for (char letter : _text)
@@ -50,10 +52,20 @@ namespace Game
           return std::nullopt;
         }
       }
-      return letters.size() == CODE_LENGTH ? std::optional(HashOf(std::as_bytes(std::span(letters)))) : std::nullopt;
+      return letters.size() == _length ? std::optional(HashOf(std::as_bytes(std::span(letters)))) : std::nullopt;
     }
 
   } // namespace
+
+  bool AccountDesk::IsSignedIn(const Digest& _commander, const Digest& _computer) const
+  {
+    if (m_archive == nullptr)
+    {
+      return true;
+    }
+    const Account account = m_archive->Find(_commander).value_or(StoredCommander{}).account;
+    return !account.passkeys.empty() && std::ranges::contains(account.computers, _computer);
+  }
 
   AccountReply AccountDesk::Ask(const Account& _account, AccountVisit& _visit, PasskeyUse _use, std::uint32_t _tick) const
   {
@@ -82,8 +94,18 @@ namespace Game
     {
       return AccountNews::NotAccepted;
     }
+    const bool isFirst = !m_archive->HasAccounts();
+    if (NeedsInvitation(account) && (!_visit.invitation.has_value() || !m_archive->TakeInvitation(*_visit.invitation)))
+    {
+      return AccountNews::NoInvitation; // Somebody else was faster with the same one.
+    }
+    account.isOwner = account.isOwner || isFirst;
     account.name = account.name.empty() ? _request.text : account.name;
     account.passkeys.push_back(*passkey);
+    if (!m_archive->Find(_commander).has_value())
+    {
+      m_archive->Keep(_commander, _visit.brought);
+    }
     m_archive->KeepAccount(_commander, account);
     m_archive->SignIn(_commander, _visit.computer);
     return AccountNews::Created;
@@ -109,7 +131,7 @@ namespace Game
 
   AccountNews AccountDesk::UseCode(const AccountVisit& _visit, std::string_view _code) const
   {
-    const std::optional<Digest> hash = HashOfCode(_code);
+    const std::optional<Digest> hash = HashOfCode(_code, CODE_LENGTH);
     const std::optional<Digest> commander = hash.has_value() ? m_archive->FindByCode(*hash) : std::nullopt;
     if (!commander.has_value())
     {
@@ -121,12 +143,41 @@ namespace Game
 
   std::string AccountDesk::MakeCode(const Digest& _commander, const AccountVisit& _visit) const
   {
-    const std::string code = NewCode();
+    const std::string code = NewCode(CODE_LENGTH);
     Account account = m_archive->Find(_commander).value_or(StoredCommander{}).account;
-    account.codeHash = HashOfCode(code);
+    account.codeHash = HashOfCode(code, CODE_LENGTH);
     m_archive->KeepAccount(_commander, account);
     m_archive->SignIn(_commander, _visit.computer);
     return code;
+  }
+
+  bool AccountDesk::NeedsInvitation(const Account& _account) const
+  {
+    return !_account.Exists() && m_archive->HasAccounts();
+  }
+
+  std::string AccountDesk::Invite(const Digest& _commander) const
+  {
+    constexpr std::size_t MAX_INVITATIONS = 20;
+    const std::string code = NewCode(INVITATION_LENGTH);
+    Account account = m_archive->Find(_commander).value_or(StoredCommander{}).account;
+    account.invitations.push_back(HashOfCode(code, INVITATION_LENGTH).value_or(Digest{}));
+    if (account.invitations.size() > MAX_INVITATIONS)
+    {
+      account.invitations.erase(account.invitations.begin());
+    }
+    m_archive->KeepAccount(_commander, account);
+    return code;
+  }
+
+  void AccountDesk::NoteArrival(const Digest& _commander) const
+  {
+    if (m_archive != nullptr && !m_archive->HasOwner())
+    {
+      Account account = m_archive->Find(_commander).value_or(StoredCommander{}).account;
+      account.isOwner = true;
+      m_archive->KeepAccount(_commander, account);
+    }
   }
 
   void AccountDesk::SignOutOthers(const Digest& _commander, const AccountVisit& _visit) const
@@ -150,12 +201,20 @@ namespace Game
     // One question, one answer. Otherwise a signature that somebody overheard could be used again.
     const std::optional<Digest> random = std::exchange(_visit.random, std::nullopt);
     const bool isInTime = random.has_value() && _tick - _visit.askedTick <= LONGEST_TICKS;
+    const bool isSignedIn = IsSignedIn(_commander, _visit.computer);
     AccountReply reply;
     switch (_request.action)
     {
     case AccountAction::AskToCreate:
-      reply = Ask(m_archive->Find(_commander).value_or(StoredCommander{}).account, _visit, PasskeyUse::Create, _tick);
+    {
+      const Account account = m_archive->Find(_commander).value_or(StoredCommander{}).account;
+      _visit.invitation = HashOfCode(_request.text, INVITATION_LENGTH);
+      const bool isInvited = _visit.invitation.has_value() && m_archive->HasInvitation(*_visit.invitation);
+      // Before Windows makes a passkey that nobody could use.
+      reply = NeedsInvitation(account) && !isInvited ? AccountReply{.news = AccountNews::NoInvitation}
+                                                     : Ask(account, _visit, PasskeyUse::Create, _tick);
       break;
+    }
     case AccountAction::AskToSignIn:
       reply = Ask({}, _visit, PasskeyUse::SignIn, _tick);
       break;
@@ -169,13 +228,23 @@ namespace Game
       reply.news = UseCode(_visit, _request.text);
       break;
     case AccountAction::MakeCode:
-      reply.news = AccountNews::CodeMade;
-      reply.code = MakeCode(_commander, _visit);
+      reply.news = isSignedIn ? AccountNews::CodeMade : AccountNews::NotAccepted; // An account begins with a passkey.
+      reply.code = isSignedIn ? MakeCode(_commander, _visit) : std::string{};
       break;
     case AccountAction::SignOutOthers:
-      SignOutOthers(_commander, _visit);
-      reply.news = AccountNews::OthersSignedOut;
+      reply.news = isSignedIn ? AccountNews::OthersSignedOut : AccountNews::NotAccepted;
+      if (isSignedIn)
+      {
+        SignOutOthers(_commander, _visit);
+      }
       break;
+    case AccountAction::Invite:
+    {
+      const bool isAllowed = isSignedIn && m_archive->Find(_commander).value_or(StoredCommander{}).account.isOwner;
+      reply.news = isAllowed ? AccountNews::InvitationMade : AccountNews::NotAccepted;
+      reply.code = isAllowed ? Invite(_commander) : std::string{};
+      break;
+    }
     default:
       reply.news = AccountNews::Status;
       break;
@@ -185,6 +254,9 @@ namespace Game
     reply.passkeyCount = static_cast<std::uint8_t>(account.passkeys.size());
     reply.computerCount = static_cast<std::uint8_t>(account.computers.size());
     reply.hasCode = account.codeHash.has_value();
+    reply.isOwner = account.isOwner;
+    reply.needsInvitation = NeedsInvitation(account);
+    reply.invitationCount = static_cast<std::uint8_t>(account.invitations.size());
     return reply;
   }
 
