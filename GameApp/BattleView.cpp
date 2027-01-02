@@ -750,11 +750,11 @@ namespace Game
       const Tint flash{255, 255, 255, static_cast<std::uint8_t>(step * 255.0F)};
       if (m_hasLessMotion)
       {
-        constexpr std::int32_t EDGE = 2; // A frame says the same without a flash over the whole picture.
-        AddBar({0, 0}, SCREEN_WIDTH, EDGE, flash);
-        AddBar({0, SCREEN_HEIGHT - EDGE}, SCREEN_WIDTH, EDGE, flash);
-        AddBar({0, EDGE}, EDGE, SCREEN_HEIGHT - 2 * EDGE, flash);
-        AddBar({SCREEN_WIDTH - EDGE, EDGE}, EDGE, SCREEN_HEIGHT - 2 * EDGE, flash);
+        constexpr std::int32_t LINE_WIDTH = 2; // A frame says the same without a flash over the whole picture.
+        AddBar({0, 0}, SCREEN_WIDTH, LINE_WIDTH, flash);
+        AddBar({0, SCREEN_HEIGHT - LINE_WIDTH}, SCREEN_WIDTH, LINE_WIDTH, flash);
+        AddBar({0, LINE_WIDTH}, LINE_WIDTH, SCREEN_HEIGHT - 2 * LINE_WIDTH, flash);
+        AddBar({SCREEN_WIDTH - LINE_WIDTH, LINE_WIDTH}, LINE_WIDTH, SCREEN_HEIGHT - 2 * LINE_WIDTH, flash);
       }
       else
       {
