@@ -1,6 +1,6 @@
 # Find our forty
 
-Status: 2 January 2027. **Proposed, and nothing of it is built.** Stefan asked for the drawing and has not judged it yet. It continues the story after [26-The-Courier.md](26-The-Courier.md), and gives the call sign of [27-A-Ship-From-Scrap.md](27-A-Ship-From-Scrap.md) the use that it has been waiting for. It is a simpler version of question 4 in [12-Part-1.md](12-Part-1.md#4-what-do-they-want-people-for). Spoilers for part 1.
+Status: 2 January 2027. **Proposed, and nothing of it is built.** Stefan asked for the drawing and has not judged it yet. **It waits:** first the story before it gets longer ([29-Five-Hours.md](29-Five-Hours.md)). It continues the story after [26-The-Courier.md](26-The-Courier.md), and gives the call sign of [27-A-Ship-From-Scrap.md](27-A-Ship-From-Scrap.md) the use that it has been waiting for. It is a simpler version of question 4 in [12-Part-1.md](12-Part-1.md#4-what-do-they-want-people-for). Spoilers for part 1.
 
 **In short:** forty prisoners have to eat, so somebody brings them food. A Raider cargo ship stops in the dark part of the map every day. You slip in between its guards, or fight them, find our own soup on board, and put a beacon on the ship. The beacon flies along and shows where the crew is. Only Ines talks.
 
