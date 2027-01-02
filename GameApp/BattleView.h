@@ -7,6 +7,7 @@
 #include "GrowthLines.h"
 #include "Light.h"
 #include "RockField.h"
+#include "ScreenArea.h"
 #include "Selection.h"
 #include "Sprite.h"
 
@@ -15,6 +16,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <span>
 #include <string>
 #include <string_view>
@@ -87,8 +89,39 @@ namespace Game
     void AddKnownAbilities(const BattleSnapshot& _state);
     /// A Raider that blows up: a ring of fire that grows, and pieces that fly on for a while.
     void AddWreckage();
+    enum class LocalPrompt : std::uint8_t
+    {
+      Attack,
+      Work,
+      Listening
+    };
+    struct FlightHints
+    {
+      LocalPrompt prompt = LocalPrompt::Attack;
+      bool showsFind = false;
+      bool isFindCompact = false;
+      std::optional<Ability> hoveredAbility;
+      std::int32_t findBottom = 0;
+      std::int32_t abilityBottom = 0;
+      std::int32_t listeningBottom = 0;
+    };
+    struct CrewRibbon
+    {
+      Neuron::ScreenArea area;
+      std::vector<std::string_view> lines;
+      Neuron::Tint tint = TEXT_COLOR;
+      bool hasNewKey = false;
+      bool hasHeardLine = false;
+    };
+    /// Chooses the local action and what can be explained without giving a second order.
+    [[nodiscard]] FlightHints HintsOf(const BattleSnapshot& _state, const DirectX::XMINT2& _mousePixel) const;
+    /// Keeps a panel clear of the ship, its bars and its action prompt.
+    [[nodiscard]] std::int32_t DetailBottom(const BattleSnapshot& _state, std::int32_t _preferredBottom,
+                                            std::int32_t _height) const noexcept;
+    [[nodiscard]] CrewRibbon CrewOf(const BattleSnapshot& _state, const FlightHints& _hints) const;
+    void ReserveInterface(const BattleSnapshot& _state, const FlightHints& _hints, const CrewRibbon& _crew);
     /// Everything that tells and explains after that.
-    void AddInterface(const BattleSnapshot& _state);
+    void AddInterface(const BattleSnapshot& _state, const FlightHints& _hints, const CrewRibbon& _crew);
     [[nodiscard]] DirectX::XMINT2 OnScreen(const DirectX::XMFLOAT2& _world) const noexcept;
     void AddBackground();
     void AddGrid(const DirectX::XMFLOAT2& _around);
@@ -105,7 +138,7 @@ namespace Game
     void AddMark(const DirectX::XMINT2& _topLeft, Mark _mark, Neuron::Tint _tint);
     void AddContact(const BattleSnapshot& _state, std::size_t _index);
     /// The dock, the signal and the finds: their names, or arrows to them.
-    void AddPlaces(const BattleSnapshot& _state);
+    void AddPlaces(const BattleSnapshot& _state, const FlightHints& _hints);
     void AddDockLights(const BattleSnapshot& _state);
     /// What is in the hold, below the task.
     void AddHold(const BattleSnapshot& _state);
@@ -139,10 +172,10 @@ namespace Game
     void AddActionBar(const BattleSnapshot& _state);
     void AddAbility(const BattleSnapshot& _state, Ability _ability, const DirectX::XMINT2& _topLeft);
     void AddRing(const DirectX::XMINT2& _center, float _radiusPixels, float _fraction, Neuron::Tint _tint);
-    void AddCrew();
+    void AddCrew(const CrewRibbon& _crew);
     /// How far Suri is with the line that she listens to, around the ship.
     /// What Suri needs to hear a Raider, what is missing, and how much she has.
-    void AddListening(const BattleSnapshot& _state);
+    void AddListening(const BattleSnapshot& _state, bool _showPanel, std::int32_t _bottom);
     /// The level, and what was learned just now.
     void AddGrowth(const BattleSnapshot& _state);
     /// The height at which what was learned begins. What points out of the picture stays above it.
@@ -220,6 +253,9 @@ namespace Game
     std::int32_t m_arrowBottom = 0;  // And above this.
     std::int32_t m_actionBarTop = 0;
     std::string_view m_callout; // What the crew says.
+    bool m_calloutIsWarning = false;
+    bool m_newKeyVisible = false;
+    bool m_heardLineVisible = false;
     float m_calloutSeconds = 0.0F;
     std::uint8_t m_lineCount = 0; // Of the Raiders, in the frame before.
     std::string m_heard;          // The line that Suri wrote down just now.
