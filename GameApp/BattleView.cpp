@@ -41,6 +41,7 @@ namespace Game
     constexpr std::int32_t PANEL_MARGIN = 8; // Beside a text on a panel.
 
     // The hold and the locker, below the task.
+    constexpr float PICKUP_SEEN_SECONDS = 2.0F;
     constexpr std::int32_t HOLD_TOP = 40;
     constexpr std::int32_t HOLD_LEFT = 6;
     constexpr std::int32_t HOLD_LINE_HEIGHT = 9;
@@ -627,6 +628,10 @@ namespace Game
     }
     m_destroyedBefore = destroyed;
     m_growth.Step(_state, _frameSeconds);
+    for (const GrowthLines::Line& line : m_growth.Lines())
+    {
+      m_lastGrown = line.skill.has_value() ? line.skill : m_lastGrown;
+    }
 
     // Whatever is said stays long enough to be read.
     constexpr float CALLOUT_SECONDS = 1.4F;
@@ -642,7 +647,6 @@ namespace Game
     m_pickupSeconds = std::max(0.0F, m_pickupSeconds - _frameSeconds);
     if (m_holdBefore.has_value() && _state.ship.holdCount > *m_holdBefore && !_state.isDocked && IsPlaying(_state))
     {
-      constexpr float PICKUP_SEEN_SECONDS = 2.0F;
       m_pickupSeconds = PICKUP_SEEN_SECONDS;
     }
     else if (m_holdBefore.has_value() && _state.ship.holdCount < *m_holdBefore)
@@ -747,6 +751,7 @@ namespace Game
     AddSeenRing(_state);
     AddCable(_state);
     AddObjects(_state);
+    AddCharges(_state);
     AddWreckNames(_state);
     AddHoard(_state);
     AddShots(_state);
@@ -1319,6 +1324,48 @@ namespace Game
         if (object.fitted.Has(kind))
         {
           AddPicture(TextureId::WrenFits, FitSlice(kind, object.slice % static_cast<std::uint32_t>(FACING_COUNT)), topLeft, object.look);
+        }
+      }
+    }
+  }
+
+  void BattleView::AddCharges(const BattleSnapshot& _state)
+  {
+    // Each kind shows on its own body how far it is, as a second sign beside the bar below it.
+    for (const Contact& contact : _state.contacts)
+    {
+      if (contact.state != ContactState::Seen || contact.castFraction <= 0.0F)
+      {
+        continue;
+      }
+      const auto facing = static_cast<float>(FacingOf(contact.headingRadians)); // As the picture is, and not as the ship is.
+      const XMVECTOR along = DirectionOf(facing * XM_2PI / static_cast<float>(FACING_COUNT));
+      const XMVECTOR across = XMVector2Orthogonal(along);
+      const auto light = [&](float _along, float _across, std::int32_t _height)
+      {
+        XMFLOAT2 place;
+        XMStoreFloat2(
+          &place, XMVectorAdd(XMLoadFloat2(&contact.position), XMVectorAdd(XMVectorScale(along, _along), XMVectorScale(across, _across))));
+        const XMINT2 pixel = OnScreen(place);
+        AddBar({pixel.x, pixel.y - _height}, 2, 1, HOT_COLOR);
+      };
+      if (contact.kind == RaiderKind::Lurker) // The slit on its back, from the stern to the nose.
+      {
+        constexpr int LENGTH = 19;
+        for (int i = 0; i < static_cast<int>(std::ceil(contact.castFraction * static_cast<float>(LENGTH))); ++i)
+        {
+          light(-11.0F + static_cast<float>(i), 0.0F, 7);
+        }
+      }
+      else if (contact.kind == RaiderKind::Ram) // The three ribs on its back, one after the other.
+      {
+        constexpr int RIB_COUNT = 3;
+        for (int rib = 0; rib < std::min(1 + static_cast<int>(contact.castFraction * static_cast<float>(RIB_COUNT)), RIB_COUNT); ++rib)
+        {
+          for (int i = -4; i <= 4; ++i)
+          {
+            light(-12.8F + 3.2F * static_cast<float>(rib), static_cast<float>(i), 9);
+          }
         }
       }
     }
@@ -2435,7 +2482,17 @@ namespace Game
                {.fill = EMPTY_BAR_COLOR, .frame = isLast ? QUEST_COLOR : QUIET_TEXT_COLOR});
       if (isOccupied)
       {
-        AddPart(TextureId::MvpUi, 0, FIND_ICONS[carried[index]], {corner.x + 1, corner.y + 1});
+        constexpr float FLIGHT_SECONDS = 0.4F; // What was just taken comes from the ship, so that it is clear where it went.
+        const XMINT2 end{corner.x + 1, corner.y + 1};
+        XMINT2 place = end;
+        const float left = isLast && !m_hasLessMotion ? 1.0F - (PICKUP_SEEN_SECONDS - m_pickupSeconds) / FLIGHT_SECONDS : 0.0F;
+        if (m_pickupSeconds > 0.0F && left > 0.0F)
+        {
+          const XMINT2 ship = OnScreen(_state.ship.flight.position);
+          place = {end.x + WholePixel(static_cast<float>(ship.x - ICON_PIXELS / 2 - end.x) * left * left),
+                   end.y + WholePixel(static_cast<float>(ship.y - ICON_PIXELS / 2 - end.y) * left * left)};
+        }
+        AddPart(TextureId::MvpUi, 0, FIND_ICONS[carried[index]], place);
       }
     }
     if (!carried.empty())
@@ -3224,14 +3281,13 @@ namespace Game
 
   void BattleView::AddSkills(const Progress& _progress)
   {
-    constexpr Tint BEHIND{10, 13, 26, 240};
     constexpr std::int32_t MARGIN = 16;
     constexpr std::int32_t HEAD_HEIGHT = 24;
     constexpr std::int32_t FIRST_TOP = 60;
     constexpr std::int32_t ROW_HEIGHT = 44;
     constexpr std::int32_t RIGHT = SCREEN_WIDTH - MARGIN;
-    AddBar({0, 0}, SCREEN_WIDTH, SCREEN_HEIGHT, BEHIND);
-    AddBar({0, 0}, SCREEN_WIDTH, HEAD_HEIGHT, EMPTY_BAR_COLOR);
+    AddBar({0, 0}, SCREEN_WIDTH, SCREEN_HEIGHT, GROUND_COLOR);
+    AddBar({0, 0}, SCREEN_WIDTH, HEAD_HEIGHT, HEAD_COLOR);
     const std::string title = FillText(TextOf(TextId::SkillsTitle), {{"level", std::to_string(_progress.level)}});
     AddText(Large(), title, {MARGIN, 8}, QUEST_COLOR);
     const bool isHighest = _progress.level >= HIGHEST_LEVEL;
@@ -3271,7 +3327,14 @@ namespace Game
     const int limit = SkillLimitAt(_progress.level);
     const bool isAtLimit = skill.points >= limit;
     const auto barOf = [](float _fraction) { return WholePixel(_fraction * static_cast<float>(BAR_WIDTH)); };
-    AddText(Large(), text.name, {LEFT, _top}, TEXT_COLOR);
+    const bool isNewest = m_lastGrown == _skill; // What you learned last, so that it need not be looked for.
+    if (isNewest)
+    {
+      constexpr std::int32_t HEIGHT = 32;
+      AddPanel(*this, {{LEFT - 8, _top - 7}, {SCREEN_WIDTH - 2 * (LEFT - 8), HEIGHT}}, {.fill = HEAD_COLOR});
+      AddBar({LEFT - 8, _top - 7}, 2, HEIGHT, QUEST_COLOR);
+    }
+    AddText(Large(), text.name, {LEFT, _top}, isNewest ? QUEST_COLOR : TEXT_COLOR);
     AddText(Small(), text.person, {LEFT, _top + 13}, QUIET_TEXT_COLOR);
     AddBar({BAR_LEFT, _top + 1}, BAR_WIDTH, 6, EMPTY_BAR_COLOR);
     AddBar({BAR_LEFT, _top + 1}, barOf(static_cast<float>(skill.points) / static_cast<float>(limit)), 6, SCANNER_COLOR);
@@ -3358,7 +3421,8 @@ namespace Game
     {
       width = std::max(width, TextWidth(Large(), line.text) + 2 * PANEL_MARGIN);
     }
-    AddBar({(SCREEN_WIDTH - width) / 2, TOP}, width, static_cast<std::int32_t>(lines.size()) * LINE_HEIGHT + 10, PANEL_COLOR);
+    AddPanel(*this, {{(SCREEN_WIDTH - width) / 2, TOP}, {width, static_cast<std::int32_t>(lines.size()) * LINE_HEIGHT + 10}},
+             {.fill = {10, 13, 26, 240}, .frame = FRAME_COLOR});
     std::int32_t y = TOP + 7;
     for (const Line& line : lines)
     {

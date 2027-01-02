@@ -5,7 +5,6 @@
 #include "FirstEvening.h"
 #include "GameTexts.h"
 #include "GameTextures.h"
-#include "RandomSequence.h"
 #include "Warren.h"
 
 using namespace DirectX;
@@ -28,12 +27,11 @@ namespace Game
     constexpr auto CELL_WIDTH = static_cast<std::int32_t>(ExploredRegion::CELL_WIDTH_PIXELS / PICTURE_PIXELS_PER_PIXEL);
     constexpr auto CELL_HEIGHT = static_cast<std::int32_t>(ExploredRegion::CELL_HEIGHT_PIXELS / PICTURE_PIXELS_PER_PIXEL);
 
-    constexpr Tint SPACE_COLOR{7, 7, 16, 255};
     constexpr Tint DARK_COLOR{10, 11, 26, 255}; // Nobody has been there.
-    constexpr Tint KNOWN_COLOR{18, 22, 46, 255};
+    constexpr Tint KNOWN_COLOR{20, 25, 44, 255};
     constexpr Tint KNOWN_EDGE_COLOR{36, 46, 84, 255};
     constexpr Tint GRID_COLOR{22, 40, 66, 255};
-    constexpr Tint REGION_EDGE_COLOR{64, 84, 140, 255};
+    constexpr Tint REGION_EDGE_COLOR{72, 86, 124, 255};
     constexpr Tint ROCK_COLOR{150, 140, 138, 255};
     constexpr Tint ROCK_SHADE_COLOR{74, 68, 76, 255};
 
@@ -115,10 +113,11 @@ namespace Game
   std::span<const Sprite> MapView::Build(const BattleSnapshot& _state, const ExploredRegion& _explored, const XMINT2& _mousePixel)
   {
     Clear();
-    AddStars();
+    AddBar({0, 0}, SCREEN_WIDTH, SCREEN_HEIGHT, GROUND_COLOR);
+    m_stars.AddTo(*this, {0, 0}, true, 0.6F); // The drifts of the flight, with fewer stars: here they are not the subject.
     AddRegion(_explored);
     AddRocks(_explored);
-    AddBar({0, 0}, SCREEN_WIDTH, HEAD_HEIGHT, EMPTY_BAR_COLOR);
+    AddBar({0, 0}, SCREEN_WIDTH, HEAD_HEIGHT, HEAD_COLOR);
     AddText(Large(), TextOf(TextId::MapTitle), {MARGIN, 7}, QUEST_COLOR);
     AddTextRight(Small(), TextOf(TextId::MapClose), {SCREEN_WIDTH - MARGIN, 8}, TEXT_COLOR);
     AddTextCentered(Large(), TextOf(TextId::MapRegion), MIDDLE.y - HALF_HEIGHT - 14, FRIEND_COLOR);
@@ -135,21 +134,6 @@ namespace Game
     }
     AddArrow(_mousePixel, TEXT_COLOR);
     return Sprites();
-  }
-
-  void MapView::AddStars()
-  {
-    constexpr std::uint32_t SEED = 3;
-    constexpr int STAR_COUNT = 200;
-    constexpr std::array<Tint, 3> COLORS{{{40, 42, 70, 255}, {58, 60, 92, 255}, {30, 30, 54, 255}}};
-    AddBar({0, 0}, SCREEN_WIDTH, SCREEN_HEIGHT, SPACE_COLOR);
-    RandomSequence random(SEED);
-    for (int i = 0; i < STAR_COUNT; ++i)
-    {
-      const auto x = static_cast<std::int32_t>(random.Below(SCREEN_WIDTH));
-      const auto y = static_cast<std::int32_t>(random.Below(SCREEN_HEIGHT));
-      AddBar({x, y}, 1, 1, COLORS[random.Below(static_cast<std::uint32_t>(COLORS.size()))]);
-    }
   }
 
   void MapView::AddRegion(const ExploredRegion& _explored)

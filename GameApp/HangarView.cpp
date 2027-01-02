@@ -21,13 +21,9 @@ namespace Game
   namespace
   {
 
-    constexpr Tint BEHIND{12, 14, 30, 255};
-    constexpr Tint GRID{17, 20, 42, 255};
-    constexpr Tint HEAD_COLOR{20, 24, 50, 255};
-    constexpr Tint FRAME_COLOR{50, 62, 100, 255};
-    constexpr Tint DETAILS_FRAME_COLOR{120, 104, 50, 255};
-    constexpr Tint BOX_COLOR{8, 10, 24, 255};
-    constexpr RowStyle FINDS{.litFill = {40, 52, 96, 255}};
+    constexpr Tint AWAY_FROM_LAMP{120, 124, 150, 255}; // The room, so that the ship in front of it is the brightest thing.
+    constexpr Tint BOX_COLOR{10, 13, 26, 236};
+    constexpr RowStyle FINDS{.litFill = CHOSEN_COLOR};
     constexpr Tint MISSING_COLOR{84, 92, 124, 255};
 
     constexpr ScreenArea LIST{{8, 28}, {204, 302}};
@@ -187,26 +183,17 @@ namespace Game
 
   void HangarView::Draw(GameCanvas& _canvas, const BattleSnapshot& _state) const
   {
-    constexpr std::int32_t CELL = 16;
     constexpr std::int32_t BAR_HEIGHT = 20;
     constexpr std::int32_t FOOT_TOP = SCREEN_HEIGHT - BAR_HEIGHT - 2;
-    _canvas.AddBar({0, 0}, SCREEN_WIDTH, SCREEN_HEIGHT, BEHIND);
-    for (std::int32_t x = 0; x < SCREEN_WIDTH; x += CELL)
-    {
-      _canvas.AddBar({x, 0}, 1, SCREEN_HEIGHT, GRID);
-    }
-    for (std::int32_t y = 0; y < SCREEN_HEIGHT; y += CELL)
-    {
-      _canvas.AddBar({0, y}, SCREEN_WIDTH, 1, GRID);
-    }
+    _canvas.AddPicture(TextureId::FirstEvening, static_cast<std::uint32_t>(ScenePicture::Hangar), {0, 0}, AWAY_FROM_LAMP);
     _canvas.AddBar({0, 0}, SCREEN_WIDTH, BAR_HEIGHT, HEAD_COLOR);
     _canvas.AddText(_canvas.Large(), TextOf(TextId::HangarTitle), {INSET, 6}, QUEST_COLOR);
     _canvas.AddText(_canvas.Small(), FillText(TextOf(TextId::HangarShip), {{"level", std::to_string(_state.ship.progress.level)}}), {74, 7},
                     QUIET_TEXT_COLOR);
     _canvas.AddTextRight(_canvas.Small(), TextOf(TextId::HangarLeave), {SCREEN_WIDTH - INSET, 7}, QUIET_TEXT_COLOR);
     const BattleSnapshot state = WithWren(_state);
+    DrawShip(_canvas, state); // Before the panels: a wing may pass behind one.
     DrawList(_canvas, state);
-    DrawShip(_canvas, state);
     DrawDetails(_canvas, state);
     _canvas.AddBar({0, FOOT_TOP}, SCREEN_WIDTH, SCREEN_HEIGHT - FOOT_TOP, HEAD_COLOR);
     if (m_selected.has_value())
@@ -260,11 +247,11 @@ namespace Game
   void HangarView::DrawShip(GameCanvas& _canvas, const BattleSnapshot& _state) const
   {
     constexpr std::int32_t COLUMN = 66;
+    constexpr std::int32_t PLACES_HEIGHT = 34;
     constexpr std::int32_t MARGIN = 10;
     constexpr float TURNS_PER_SECOND = 1.6F; // From one picture to the next.
-    constexpr std::int32_t SCALE = 2;
-    constexpr std::int32_t MIDDLE_Y = 142;
-    AddPanel(_canvas, SHIP, {.fill = BOX_COLOR, .frame = FRAME_COLOR});
+    constexpr std::int32_t SCALE = 3;
+    constexpr std::int32_t MIDDLE_Y = 150;
     // It turns, or nobody would see what is on the stern.
     const auto facing = static_cast<std::uint32_t>(m_openSeconds * TURNS_PER_SECOND + 2.0F) % static_cast<std::uint32_t>(FACING_COUNT);
     const XMINT2& size = _canvas.PictureSize(TextureId::Wren);
@@ -278,6 +265,7 @@ namespace Game
         _canvas.AddPart(TextureId::WrenFits, FitSlice(static_cast<FindKind>(i), facing), whole, topLeft, SCALE);
       }
     }
+    _canvas.AddBar(SHIP.topLeft, SHIP.size.x, PLACES_HEIGHT, BOX_COLOR);
     for (std::int32_t i = 0; i < static_cast<std::int32_t>(FIT_PLACE_COUNT); ++i)
     {
       const auto place = static_cast<FitPlace>(i);
@@ -314,6 +302,7 @@ namespace Game
     now.isOverheated = false;
     const std::optional<CombatShip> then = m_selected.has_value() ? std::optional{Changed(now, *m_selected)} : std::nullopt;
     std::int32_t y = SHIP.Bottom() - 10 - (static_cast<std::int32_t>(NUMBERS.size()) + 1) * ROW_HEIGHT;
+    _canvas.AddBar({SHIP.topLeft.x, y - 7}, SHIP.size.x, SHIP.Bottom() - y + 7, BOX_COLOR);
     _canvas.AddTextRight(_canvas.Small(), TextOf(TextId::HangarNow), {NOW_RIGHT, y}, QUIET_TEXT_COLOR);
     if (then.has_value())
     {
@@ -342,7 +331,7 @@ namespace Game
     constexpr std::int32_t LEFT = DETAILS.topLeft.x + INSET;
     constexpr std::int32_t RIGHT = DETAILS.Right() - INSET;
     constexpr std::int32_t WIDTH = RIGHT - LEFT;
-    AddPanel(_canvas, DETAILS, {.fill = BOX_COLOR, .frame = DETAILS_FRAME_COLOR});
+    AddPanel(_canvas, DETAILS, {.fill = BOX_COLOR, .frame = FRAME_COLOR});
     std::int32_t y = DETAILS.topLeft.y + INSET;
     if (!m_selected.has_value())
     {

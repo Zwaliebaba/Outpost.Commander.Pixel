@@ -1,6 +1,6 @@
 # Roadmap and backlog
 
-Status: 2 January 2027. **Stage 2 is built**, except for what only Stefan can do: 2.1 (graphics time) and his verdict in 2.15. 2.2 was left out ([why](README.md#what-stage-2-built)). Stefan approved Stage 2 for `main` on 2 January 2027, and building Stage 3 on the branch. Stage 3 does not go into `main` without his word.
+Status: 2 January 2027. **Stage 2 is built**, except for what only Stefan can do: 2.1 (graphics time) and his verdict in 2.15. 2.2 was left out ([why](README.md#what-stage-2-built)). Stefan approved Stage 2 for `main` on 2 January 2027, and building Stage 3 on the branch. It is built since the same day ([ImplementationReport.md](ImplementationReport.md)), and does not go into `main` without his word.
 
 **Effort** is relative: S = 1, M = 3, L = 8, XL = 20. It compares tasks and promises no dates. Hours per hull have never been measured here, so the first ship of Stage 2 is timed and the rest is corrected by it.
 

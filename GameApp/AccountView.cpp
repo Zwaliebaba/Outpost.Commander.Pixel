@@ -28,8 +28,7 @@ namespace Game
     constexpr std::int32_t TYPED_TOP = 130;
     constexpr std::size_t MAX_CODE_LETTERS = 24; // With the lines in between.
 
-    constexpr Tint SPACE_COLOR{7, 7, 16, 255};
-    constexpr RowStyle CHOICE_STYLE{.fill = {18, 22, 46, 255}, .litFill = {36, 46, 84, 255}};
+    constexpr RowStyle CHOICE_STYLE{.fill = HEAD_COLOR, .litFill = CHOSEN_COLOR};
 
     /// Nobody holds Shift for a name here, so it gets its capitals by itself.
     void AddToName(std::string& _name, char _letter)
@@ -368,8 +367,8 @@ namespace Game
   std::span<const Sprite> AccountView::Build(const XMINT2& _mousePixel)
   {
     Clear();
-    AddBar({0, 0}, SCREEN_WIDTH, SCREEN_HEIGHT, SPACE_COLOR);
-    AddBar({0, 0}, SCREEN_WIDTH, HEAD_HEIGHT, EMPTY_BAR_COLOR);
+    AddBar({0, 0}, SCREEN_WIDTH, SCREEN_HEIGHT, GROUND_COLOR);
+    AddBar({0, 0}, SCREEN_WIDTH, HEAD_HEIGHT, HEAD_COLOR);
     AddText(Large(), TextOf(TextId::AccountTitle), {MARGIN, 7}, QUEST_COLOR);
     const TextId close = m_isGate ? TextId::AccountQuit : TextId::AccountClose;
     const TextId back = m_page == Page::NewCode ? TextId::AccountCodeClose : TextId::AccountBack;

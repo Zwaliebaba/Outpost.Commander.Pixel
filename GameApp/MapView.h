@@ -5,6 +5,7 @@
 #include "GameCanvas.h"
 #include "RockField.h"
 #include "Sprite.h"
+#include "Starfield.h"
 
 #include <DirectXMath.h>
 
@@ -41,7 +42,6 @@ namespace Game
     [[nodiscard]] static DirectX::XMINT2 PixelOf(const DirectX::XMFLOAT2& _place) noexcept;
 
   private:
-    void AddStars();
     void AddRegion(const ExploredRegion& _explored);
     void AddRocks(const ExploredRegion& _explored);
     void AddPlaces(const BattleSnapshot& _state);
@@ -50,6 +50,7 @@ namespace Game
     void AddShip(const BattleSnapshot& _state);
 
     std::vector<Rock> m_rocks;
+    Starfield m_stars;
     bool m_isOpen = false;
     bool m_wasAttacked = false;
     float m_sinceHurtSeconds = 0.0F; // In the frame before. It falls when something hits the ship.

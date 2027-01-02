@@ -96,7 +96,8 @@ namespace Game
       const Star& star = m_stars[i];
       const std::int32_t slowness = _hasOneSpeed ? static_cast<std::int32_t>(SLOWEST) : star.slowness;
       const XMINT2 pixel{Wrap(star.pixel.x - _camera.x / slowness, SCREEN_WIDTH), Wrap(star.pixel.y - _camera.y / slowness, SCREEN_HEIGHT)};
-      if (star.isCross)
+      const bool hasRoom = pixel.x > 0 && pixel.y > 0 && pixel.x < SCREEN_WIDTH - 1 && pixel.y < SCREEN_HEIGHT - 1;
+      if (star.isCross && hasRoom)
       {
         _canvas.AddBar({pixel.x - 1, pixel.y}, 3, 1, RAY);
         _canvas.AddBar({pixel.x, pixel.y - 1}, 1, 3, RAY);

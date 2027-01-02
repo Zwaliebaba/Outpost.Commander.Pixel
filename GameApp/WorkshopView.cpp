@@ -20,7 +20,8 @@ namespace Game
 
     constexpr std::array<OwnShip, OWN_SHIP_COUNT> SHIPS{OwnShip::Wren, OwnShip::RamWithShield, OwnShip::RamWithCallSign};
     constexpr std::uint32_t TO_THE_RIGHT = 0; // And a little towards us, as the floor lies.
-    constexpr Tint BOX_FILL{10, 12, 30, 230};
+    constexpr Tint BOX_FILL{10, 13, 26, 230};
+    constexpr Tint WITHOUT_LAMP{112, 116, 142, 255};
 
     Parts AtHand(const BattleSnapshot& _state) noexcept
     {
@@ -169,8 +170,11 @@ namespace Game
   {
     constexpr XMINT2 SHIP_MIDDLE{470, 186};
     constexpr std::int32_t SCALE = 3;
-    constexpr Tint WRECK_TINT{150, 150, 168, 255}; // It stands further back than the light.
     const SecondShip& ram = _state.story.secondShip;
+    // It stands further back than the light, and each section that is done brings a lamp.
+    const auto doneCount = static_cast<std::uint8_t>(std::ranges::count(ram.isDone, true));
+    const auto light = [&](std::uint8_t _dark, std::uint8_t _each) { return static_cast<std::uint8_t>(_dark + _each * doneCount); };
+    const Tint wreckTint{light(132, 24), light(134, 24), light(156, 20), 255};
     if (ram.Has(RamSection::Engine))
     {
       AddShip(_canvas, TextureId::Ram, ShipAnimationSlice(TO_THE_RIGHT, _state.elapsedSeconds, true), SHIP_MIDDLE, SCALE);
@@ -178,7 +182,7 @@ namespace Game
     else
     {
       AddShip(_canvas, TextureId::RamWreck, WreckAnimationSlice(TextureId::RamWreck, TO_THE_RIGHT, _state.elapsedSeconds), SHIP_MIDDLE,
-              SCALE, WRECK_TINT);
+              SCALE, wreckTint);
     }
 
     constexpr ScreenArea LIST{{24, 70}, {262, 148}};
@@ -242,7 +246,8 @@ namespace Game
       const auto index = static_cast<std::size_t>(ship);
       const bool isBelowMouse = area.Contains(_mousePixel);
       const bool isFlown = ram.hasChosen && ram.flown == ship;
-      AddPanel(_canvas, area, {.fill = isBelowMouse ? Tint{24, 30, 62, 235} : BOX_FILL});
+      const bool isLit = isBelowMouse || isFlown || !ram.hasChosen; // One lamp, over the ship that flies.
+      AddPanel(_canvas, area, {.fill = isBelowMouse ? Tint{24, 29, 50, 235} : BOX_FILL, .frame = FRAME_COLOR});
       const XMINT2 middle{area.Middle().x, area.topLeft.y + SHIP_BELOW_TOP};
       if (ship == OwnShip::RamWithShield)
       {
@@ -255,7 +260,8 @@ namespace Game
                          2, 2, SHIELD_COLOR);
         }
       }
-      AddShip(_canvas, TextureOf(ship), ShipAnimationSlice(TO_THE_RIGHT, _state.elapsedSeconds, isFlown), middle, 2);
+      AddShip(_canvas, TextureOf(ship), ShipAnimationSlice(TO_THE_RIGHT, _state.elapsedSeconds, isFlown), middle, 2,
+              isLit ? Tint{} : WITHOUT_LAMP);
       const std::string_view title = TextOf(TITLES[index]);
       _canvas.AddText(_canvas.Large(), title, {middle.x - TextWidth(_canvas.Large(), title) / 2, area.topLeft.y + 10}, QUEST_COLOR);
       constexpr std::int32_t INSET = 10;

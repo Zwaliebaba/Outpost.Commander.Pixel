@@ -62,7 +62,7 @@ These points argue against parts of the brief. They are open for Stefan to overr
 - **Effects are drawn by code,** not from two new sheets and not from `MvpEffects`. They need no texture, and each explosion can differ in size.
 - **With less motion the camera still looks toward the target,** because without that the target can be outside the picture.
 - **A Raider that prepares an attack has no colors of its own.** The word and the bar say it. This belongs to 3.13.
-- **Not redrawn, because they are in Stage 3:** the Lurker, crates, finds, wrecks of ships, the inside of the station and the hangar. Beside the new things they look older.
+- **The Lurker, the wrecks of ships, the inside of the station and the hangar came later,** with Stage 3: [ImplementationReport.md](ImplementationReport.md).
 
 ## Decided
 

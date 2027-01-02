@@ -149,6 +149,8 @@ namespace Game
     void AddBackground(float _dustFraction = 0.0F); // How much of the stars is hidden.
     void AddGrid(const DirectX::XMFLOAT2& _around);
     void AddObjects(const BattleSnapshot& _state);
+    /// What a Raider that prepares its attack shows on its own hull.
+    void AddCharges(const BattleSnapshot& _state);
     void AddRadarDish(const DirectX::XMINT2& _outpostCenter, std::uint32_t _slice);
     /// Where attacks are about to be.
     void AddMarks(const BattleSnapshot& _state);
@@ -284,6 +286,7 @@ namespace Game
     float m_newKeySeconds = 0.0F; // How long the crew still tells about a new key.
     DirectX::XMINT2 m_shake{};    // Moves the picture for a moment after a hit, but not the aim.
     GrowthLines m_growth;
+    std::optional<Skill> m_lastGrown; // Since the game started.
     bool m_hasSeenMap = false;
     bool m_hasReadLetter = false;
     std::optional<std::uint8_t> m_visitsAtCourier; // How often the commander was at home, when Ines said what would help there.
