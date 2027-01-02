@@ -31,7 +31,11 @@ namespace Game
   namespace
   {
 
-    constexpr std::int32_t LEVEL_TOP = SCREEN_HEIGHT - 18; // The level and its bar, below left. What was learned stands on it.
+    // The lower left corner: shield, hull, heat and the level. What was learned stands on them.
+    constexpr std::int32_t CORNER_LEFT = 8;
+    constexpr std::int32_t CORNER_BAR_LEFT = 46;
+    constexpr std::int32_t CORNER_BAR_WIDTH = 60;
+    constexpr std::int32_t CORNER_LINE_HEIGHT = 10;
     constexpr std::int32_t GROWTH_LINE_HEIGHT = 9;
 
     constexpr std::int32_t PANEL_MARGIN = 8; // Beside a text on a panel.
@@ -241,7 +245,6 @@ namespace Game
     constexpr std::int32_t SELECTED_WIDTH = 134;
     constexpr std::int32_t SELECTED_MARGIN = 6;
     constexpr std::int32_t SELECTED_LINE_HEIGHT = 10;
-    constexpr std::int32_t SELECTED_NOTE_HEIGHT = 9;
     constexpr std::int32_t SELECTED_GAP = 4;
     struct SelectedLayout
     {
@@ -249,23 +252,39 @@ namespace Game
       XMINT2 title;
       XMINT2 distance;
       std::int32_t firstLine;
+      bool hasTitle;
     };
+    /// Beside the thing, on the side away from the ship. A Raider in sight has its name, its hull and its odds above it already.
     SelectedLayout LayoutSelected(const Alphabet& _small, const Alphabet& _large, const TargetText& _text, std::string_view _distance,
-                                  std::size_t _notes)
+                                  const XMINT2& _place, const XMINT2& _half, const XMINT2& _ship, std::int32_t _bottom)
     {
-      const std::int32_t left = SCREEN_WIDTH - SELECTED_WIDTH - 4;
-      const std::int32_t top = _notes == 0 ? 4 : static_cast<std::int32_t>(_notes) * SELECTED_NOTE_HEIGHT + 11;
-      const std::int32_t barHeight = (_text.hullFraction.has_value() ? 6 : 0) + (_text.lookFraction.has_value() ? 5 : 0);
-      const std::int32_t distanceLeft = left + SELECTED_WIDTH - SELECTED_MARGIN - TextWidth(_small, _distance);
-      const std::int32_t titleLeft = left + SELECTED_MARGIN + (_text.isSeeingYou.has_value() ? ICON_PIXELS + SELECTED_GAP : 0);
-      const bool isDistanceBelow = titleLeft + TextWidth(_large, _text.title) + SELECTED_GAP > distanceLeft;
-      const std::int32_t distanceHeight = isDistanceBelow ? SELECTED_LINE_HEIGHT : 0;
-      const std::int32_t height = 19 + distanceHeight + barHeight + static_cast<std::int32_t>(_text.lines.size()) * SELECTED_LINE_HEIGHT;
-      return {{{left - 1, top - 1}, {SELECTED_WIDTH + 2, height + 2}},
-              {titleLeft, top + 5},
-              {distanceLeft, top + (isDistanceBelow ? 16 : 6)},
-              top + 16 + distanceHeight};
+      constexpr std::int32_t HIGHEST = 42; // Below what the crew says.
+      constexpr std::int32_t EDGE = 4;
+      const bool hasTitle = !_text.hullFraction.has_value();
+      const std::int32_t lineCount = static_cast<std::int32_t>(_text.lines.size()) - (!hasTitle && _text.odds != Odds::Unknown ? 1 : 0);
+      const bool isDistanceBelow =
+        TextWidth(_large, _text.title) + SELECTED_GAP + TextWidth(_small, _distance) > SELECTED_WIDTH - 2 * SELECTED_MARGIN;
+      const std::int32_t head = (hasTitle ? 12 : 0) + (hasTitle && !isDistanceBelow ? 0 : SELECTED_LINE_HEIGHT);
+      const std::int32_t height = 7 + head + lineCount * SELECTED_LINE_HEIGHT + (_text.lookFraction.has_value() ? 5 : 0);
+      const std::int32_t right = _place.x + _half.x + 8;
+      const std::int32_t left = _place.x - _half.x - 8 - SELECTED_WIDTH;
+      const bool fitsRight = right + SELECTED_WIDTH <= SCREEN_WIDTH - EDGE;
+      const bool fitsLeft = left >= EDGE;
+      const bool isRight = fitsRight && (_place.x >= _ship.x || !fitsLeft);
+      const std::int32_t x = std::clamp(isRight ? right : left, EDGE, SCREEN_WIDTH - EDGE - SELECTED_WIDTH);
+      const std::int32_t y = std::clamp(_place.y - height / 2, HIGHEST, std::max(HIGHEST, _bottom - EDGE - height));
+      const std::int32_t distanceTop = y + (hasTitle && isDistanceBelow ? 16 : 5);
+      return {.frame = {{x, y}, {SELECTED_WIDTH, height}},
+              .title = {x + SELECTED_MARGIN, y + 4},
+              .distance = {hasTitle && !isDistanceBelow ? x + SELECTED_WIDTH - SELECTED_MARGIN - TextWidth(_small, _distance)
+                                                        : x + SELECTED_MARGIN,
+                           distanceTop},
+              .firstLine = y + 5 + head,
+              .hasTitle = hasTitle};
     }
+
+    /// Half the size of the brackets around it. In the order of SelectedKind, and about as large as the thing itself.
+    constexpr std::array<XMINT2, 6> SELECTED_HALVES{{{}, {27, 27}, {18, 18}, {74, 40}, {112, 86}, {40, 27}}};
 
     Tint ColorOf(HeatState _heat) noexcept
     {
@@ -348,16 +367,16 @@ namespace Game
       const bool isWatched = IsWatched(_state);
       const Tint seen = isWatched ? WARM_COLOR : ENEMY_COLOR;
       return {.action = story.empty() ? QuestText(_state) : story,
-              .question = HasSalvage(_state.scenario) ? QuestionOf(_state) : std::string_view{},
+              .question = HasSalvage(_state.scenario) && !IsInFight(_state) ? QuestionOf(_state) : std::string_view{},
               .visibility = TextOf(isWatched ? TextId::SeenUnsure : (_state.isSeen ? TextId::SeenSure : TextId::SeenNobody)),
               .seenTint = _state.isSeen ? seen : COLD_COLOR};
     }
 
     ScreenArea QuestArea(const GameCanvas& _canvas, const QuestLines& _quest)
     {
-      const std::int32_t width = std::max({TextWidth(_canvas.Large(), _quest.action), TextWidth(_canvas.Large(), _quest.visibility),
+      const std::int32_t width = std::max({TextWidth(_canvas.Large(), _quest.action), TextWidth(_canvas.Small(), _quest.visibility),
                                            TextWidth(_canvas.Small(), _quest.question)});
-      return {{0, 0}, {width + 2 * PANEL_MARGIN, _quest.question.empty() ? 28 : 38}};
+      return {{0, 0}, {width + 2 * PANEL_MARGIN, _quest.question.empty() ? 26 : 35}};
     }
 
     ScreenArea NotesArea(const GameCanvas& _canvas, std::span<const std::string> _notes)
@@ -560,6 +579,12 @@ namespace Game
 
     NoteHits(_state, _frameSeconds);
     ShakePicture(_state);
+    constexpr float DANGER_SECONDS = 2.5F; // So that they do not jump to and fro at the edge of a fight.
+    constexpr float HURT_SECONDS = 3.0F;
+    const bool isDanger = IsInFight(_state) || IsImmediateDanger(_state) || _state.ship.sinceHurtSeconds < HURT_SECONDS ||
+                          (m_isAttacking && targetIndex < RAIDER_COUNT);
+    m_dangerSeconds = isDanger ? DANGER_SECONDS : std::max(0.0F, m_dangerSeconds - _frameSeconds);
+    m_isLed = isLed;
     if (isLed)
     {
       m_newKeySeconds = 0.0F; // The guided box introduces the key at the moment it matters.
@@ -1798,7 +1823,15 @@ namespace Game
     else
     {
       AddMark({place.x - HALF, top - 8}, Mark::Raider, ENEMY_COLOR);
-      AddText(Small(), name, {place.x - HALF + 10, top - 7}, TEXT_COLOR);
+      // Where two of them meet, only the selected one keeps its name.
+      const std::uint8_t selected = m_selection.ContactIndex();
+      const XMINT2 other = selected < RAIDER_COUNT ? OnScreen(_state.contacts[selected].position) : XMINT2{};
+      const bool isCrowded = selected < RAIDER_COUNT && selected != _index && _state.contacts[selected].state == ContactState::Seen &&
+                             std::abs(other.x - place.x) < 72 && std::abs(other.y - place.y) < 30;
+      if (!isCrowded)
+      {
+        AddText(Small(), name, {place.x - HALF + 10, top - 7}, TEXT_COLOR);
+      }
     }
     // Its level beside the hull, so that whoever looks for somebody to fight sees it without selecting them.
     AddTextRight(Small(), std::format("{}", contact.level), {place.x - HALF - 2, top - 1}, QUEST_COLOR);
@@ -1816,6 +1849,10 @@ namespace Game
     {
       const bool isWanted = IsAnyOf(contact.cargo, PartsToFind(_state));
       addBelow(FillText(TextOf(TextId::RepairCarries), {{"parts", TextOf(contact.cargo)}}), isWanted ? QUEST_COLOR : QUIET_TEXT_COLOR);
+    }
+    if (contact.wouldBringOthers && m_selection.ContactIndex() == _index && contact.castFraction <= 0.0F && !m_selection.ShowsDetails())
+    {
+      addBelow(TextOf(TextId::TargetWouldCall), ENEMY_COLOR); // This must be known before the first shot, also without C.
     }
     if (contact.isFooled)
     {
@@ -2453,6 +2490,16 @@ namespace Game
     AddTextCentered(Large(), price, top + (_compact ? 14 : 37), SHIELD_COLOR); // The next capacity, not how much is charged.
   }
 
+  bool BattleView::AreBarsAtShip() const noexcept
+  {
+    return m_dangerSeconds > 0.0F;
+  }
+
+  std::int32_t BattleView::CornerTop() const noexcept
+  {
+    return AreBarsAtShip() ? SCREEN_HEIGHT - 6 : SCREEN_HEIGHT - 2 - (m_isLed ? 3 : 4) * CORNER_LINE_HEIGHT;
+  }
+
   void BattleView::AddShipBars(const BattleSnapshot& _state, const XMINT2& _mousePixel)
   {
     const CombatShip& player = _state.ship;
@@ -2460,9 +2507,10 @@ namespace Game
     {
       return;
     }
-    constexpr std::int32_t WIDTH = 40;
+    const bool isAtShip = AreBarsAtShip();
+    const std::int32_t width = isAtShip ? 40 : CORNER_BAR_WIDTH;
     constexpr std::int32_t BELOW = 29;
-    constexpr std::int32_t SPACING = 5;
+    const std::int32_t spacing = isAtShip ? 5 : CORNER_LINE_HEIGHT;
     constexpr float LOW_HULL = 0.3F;
     // At native size these small silhouettes say shield, ship and temperature even when a bar is empty.
     constexpr std::array<std::uint8_t, 5> SHIELD_SHAPE{0b11111, 0b10001, 0b10001, 0b01010, 0b00100};
@@ -2471,22 +2519,22 @@ namespace Game
     constexpr std::array<std::uint8_t, 5> WARNING_SHAPE{0b00100, 0b00100, 0b00100, 0b00000, 0b00100};
     constexpr std::array<std::uint8_t, 5> OFF_SHAPE{0b10001, 0b01010, 0b00100, 0b01010, 0b10001};
     const XMINT2 ship = OnScreen(player.flight.position);
-    const XMINT2 shield{ship.x - WIDTH / 2, ship.y + BELOW};
-    const XMINT2 hull{shield.x, shield.y + SPACING};
-    const XMINT2 heat{shield.x, hull.y + SPACING};
-    const auto across = [](float _fraction) { return WholePixel(std::clamp(_fraction, 0.0F, 1.0F) * static_cast<float>(WIDTH)); };
+    const XMINT2 shield = isAtShip ? XMINT2{ship.x - width / 2, ship.y + BELOW} : XMINT2{CORNER_BAR_LEFT, CornerTop() + 2};
+    const XMINT2 hull{shield.x, shield.y + spacing};
+    const XMINT2 heat{shield.x, hull.y + spacing};
+    const auto across = [width](float _fraction) { return WholePixel(std::clamp(_fraction, 0.0F, 1.0F) * static_cast<float>(width)); };
 
     const bool hasShield = player.WholeShield() > 0.0F;
     const std::int32_t capacityWidth = hasShield ? across(player.FullShield() / player.WholeShield()) : 0;
     if (hasShield)
     {
-      AddBar(shield, WIDTH, 3, EMPTY_BAR_COLOR);
+      AddBar(shield, width, 3, EMPTY_BAR_COLOR);
       constexpr Tint OFF_COLOR{58, 74, 104, 255}; // The towing cable takes its power.
       AddBar(shield, std::min(across(player.ShieldFraction()), capacityWidth), 3, player.isTowing ? OFF_COLOR : SHIELD_COLOR);
       // Capacity occupied by cargo has its own hatching. Empty shield that can come back stays plainly dark.
       constexpr Tint TAKEN_COLOR{92, 58, 66, 255};
       constexpr Tint HATCH_COLOR{146, 114, 132, 255};
-      const std::int32_t takenWidth = WIDTH - capacityWidth;
+      const std::int32_t takenWidth = width - capacityWidth;
       AddBar({shield.x + capacityWidth, shield.y}, takenWidth, 3, TAKEN_COLOR);
       for (std::int32_t y = 0; y < 3; ++y)
       {
@@ -2507,9 +2555,9 @@ namespace Game
     {
       AddShape({shield.x + 2, shield.y - 1}, OFF_SHAPE, QUIET_TEXT_COLOR);
     }
-    AddBar(hull, WIDTH, 3, EMPTY_BAR_COLOR);
+    AddBar(hull, width, 3, EMPTY_BAR_COLOR);
     AddBar(hull, across(player.HullFraction()), 3, HULL_COLOR);
-    AddBar(heat, WIDTH, 3, EMPTY_BAR_COLOR);
+    AddBar(heat, width, 3, EMPTY_BAR_COLOR);
     if (!player.isOverheated || IsBlinkOn(_state.elapsedSeconds, 5.0F))
     {
       AddBar(heat, across(player.HeatFraction()), 3, ColorOf(player.Heat()));
@@ -2518,27 +2566,33 @@ namespace Game
     AddShape({shield.x - 7, shield.y - 1}, SHIELD_SHAPE, hasShield ? SHIELD_COLOR : QUIET_TEXT_COLOR);
     AddShape({hull.x - 7, hull.y - 1}, HULL_SHAPE, HULL_COLOR);
     AddShape({heat.x - 7, heat.y - 1}, HEAT_SHAPE, ColorOf(player.Heat()));
+    if (!isAtShip)
+    {
+      AddText(Small(), TextOf(TextId::VitalsShieldName), {CORNER_LEFT, shield.y - 1}, TEXT_COLOR);
+      AddText(Small(), TextOf(TextId::VitalsHullName), {CORNER_LEFT, hull.y - 1}, TEXT_COLOR);
+      AddText(Small(), TextOf(TextId::VitalsHeatName), {CORNER_LEFT, heat.y - 1}, TEXT_COLOR);
+    }
     if (hasShield && (player.isTowing || (player.shield <= 0.0F && capacityWidth > 0)))
     {
-      AddShape({shield.x + WIDTH + 2, shield.y - 1}, WARNING_SHAPE, player.isTowing ? WARM_COLOR : SHIELD_COLOR);
+      AddShape({shield.x + width + 2, shield.y - 1}, WARNING_SHAPE, player.isTowing ? WARM_COLOR : SHIELD_COLOR);
     }
     if (player.HullFraction() < LOW_HULL)
     {
-      AddShape({hull.x + WIDTH + 2, hull.y - 1}, WARNING_SHAPE, HOT_COLOR);
+      AddShape({hull.x + width + 2, hull.y - 1}, WARNING_SHAPE, HOT_COLOR);
     }
     if (player.isOverheated)
     {
-      AddShape({heat.x + WIDTH + 2, heat.y - 1}, WARNING_SHAPE, HOT_COLOR);
+      AddShape({heat.x + width + 2, heat.y - 1}, WARNING_SHAPE, HOT_COLOR);
     }
 
     // The full names and values are where a commander looks at a bar, so flying keeps the same small instrument.
-    const ScreenArea bars{{shield.x - 7, shield.y - 1}, {WIDTH + 7, 3 * SPACING}};
+    const ScreenArea bars{{shield.x - 7, shield.y - 1}, {width + 7, 3 * spacing}};
     if (!bars.Contains(_mousePixel) || m_isSteering)
     {
       return;
     }
     const auto number = [](float _value) { return std::format("{:.0f}", _value); };
-    const auto row = (_mousePixel.y - bars.topLeft.y) / SPACING;
+    const auto row = (_mousePixel.y - bars.topLeft.y) / spacing;
     std::string text;
     if (row == 0)
     {
@@ -2566,11 +2620,11 @@ namespace Game
     }
     constexpr std::int32_t GAP = 9;
     constexpr std::int32_t HEIGHT = 12;
-    const std::int32_t width = TextWidth(Small(), text) + 8;
-    const std::int32_t right = shield.x + WIDTH + GAP;
-    const std::int32_t x = right + width <= SCREEN_WIDTH ? right : std::max(0, bars.topLeft.x - width - 3);
-    const std::int32_t y = std::clamp(std::min(shield.y + row * SPACING - 4, bars.Bottom() - HEIGHT), 0, SCREEN_HEIGHT - HEIGHT);
-    AddBar({x, y}, width, HEIGHT, PANEL_COLOR);
+    const std::int32_t textWidth = TextWidth(Small(), text) + 8;
+    const std::int32_t right = shield.x + width + GAP;
+    const std::int32_t x = right + textWidth <= SCREEN_WIDTH ? right : std::max(0, bars.topLeft.x - textWidth - 3);
+    const std::int32_t y = std::clamp(std::min(shield.y + row * spacing - 4, bars.Bottom() - HEIGHT), 0, SCREEN_HEIGHT - HEIGHT);
+    AddBar({x, y}, textWidth, HEIGHT, PANEL_COLOR);
     AddText(Small(), text, {x + 4, y + 2}, TEXT_COLOR);
   }
 
@@ -2661,15 +2715,49 @@ namespace Game
 
   std::optional<ScreenArea> BattleView::SelectedArea(const BattleSnapshot& _state) const
   {
-    const std::optional<TargetText> text = DescribeSelected(_state, m_selection, m_isAttacking);
     const std::optional<XMFLOAT2> place = m_selection.Place(_state);
-    if (_state.outcome != Outcome::Fighting || IsLedByTheHand(_state) || !text.has_value() || !place.has_value())
+    const bool isRaider = m_selection.Kind() == SelectedKind::Raider;
+    if (_state.outcome != Outcome::Fighting || IsLedByTheHand(_state) || !place.has_value() || (isRaider && !m_selection.ShowsDetails()))
     {
       return std::nullopt;
     }
-    const bool isHidden = m_selection.Kind() == SelectedKind::Raider && _state.contacts[m_selection.Index()].state != ContactState::Seen;
+    const std::optional<TargetText> text = DescribeSelected(_state, m_selection, m_isAttacking);
+    if (!text.has_value())
+    {
+      return std::nullopt;
+    }
+    const bool isHidden = isRaider && _state.contacts[m_selection.Index()].state != ContactState::Seen;
     const std::string distance = DistanceText(_state.ship.flight.position, *place, isHidden);
-    return LayoutSelected(Small(), Large(), *text, distance, m_notes.size()).frame;
+    return LayoutSelected(Small(), Large(), *text, distance, OnScreen(*place),
+                          SELECTED_HALVES[static_cast<std::size_t>(m_selection.Kind())], OnScreen(_state.ship.flight.position),
+                          m_actionBarTop)
+      .frame;
+  }
+
+  void BattleView::AddOdds(const BattleSnapshot& _state)
+  {
+    const Contact& contact = _state.contacts[m_selection.Index()];
+    if (contact.state != ContactState::Seen)
+    {
+      return;
+    }
+    const XMINT2 place = OnScreen(contact.position);
+    constexpr std::int32_t HALF = 24;
+    const std::int32_t top = place.y - HALF - 26;
+    AddPart(TextureId::MvpUi, 0, contact.isSeeingYou ? SEEN_ICON : UNSEEN_ICON, {place.x - HALF - 20, top + 3});
+    if (contact.isUnderstood && contact.odds != Odds::Unknown)
+    {
+      // As blocks, because a color alone does not reach everybody. The word is among the details.
+      constexpr std::int32_t BLOCK_COUNT = 5;
+      constexpr std::int32_t BLOCK = 5;
+      const auto lit = static_cast<std::int32_t>(contact.odds);
+      const Tint tint = contact.odds <= Odds::Bad ? ENEMY_COLOR : (contact.odds == Odds::Even ? TEXT_COLOR : HULL_COLOR);
+      AddBar({place.x - HALF - 1, top}, BLOCK_COUNT * (BLOCK + 2), BLOCK + 2, TEXT_SHADOW_COLOR);
+      for (std::int32_t i = 0; i < BLOCK_COUNT; ++i)
+      {
+        AddBar({place.x - HALF + i * (BLOCK + 2), top + 1}, BLOCK, BLOCK, i < lit ? tint : EMPTY_BAR_COLOR);
+      }
+    }
   }
 
   void BattleView::AddSelected(const BattleSnapshot& _state)
@@ -2680,70 +2768,65 @@ namespace Game
     {
       return;
     }
-    // In the order of SelectedKind. About as large as the thing itself.
-    struct Look
-    {
-      XMINT2 half;
-      Tint tint;
-    };
-    constexpr std::array<Look, 6> LOOKS{{
-      {{}, QUIET_TEXT_COLOR},
-      {{27, 27}, ENEMY_COLOR},
-      {{18, 18}, QUEST_COLOR},
-      {{74, 40}, QUEST_COLOR},
-      {{112, 86}, HULL_COLOR},
-      {{40, 27}, QUEST_COLOR},
-    }};
-    const Look& look = LOOKS[static_cast<std::size_t>(m_selection.Kind())];
+    constexpr std::array<Tint, 6> TINTS{QUIET_TEXT_COLOR, ENEMY_COLOR, QUEST_COLOR, QUEST_COLOR, HULL_COLOR, QUEST_COLOR};
+    const auto kind = static_cast<std::size_t>(m_selection.Kind());
     const bool isRaider = m_selection.Kind() == SelectedKind::Raider;
     const bool isHidden = isRaider && _state.contacts[m_selection.Index()].state != ContactState::Seen;
-    const Tint tint = isHidden ? QUIET_TEXT_COLOR : look.tint;
-    AddCorners(OnScreen(*place), look.half, tint);
+    const Tint tint = isHidden ? QUIET_TEXT_COLOR : TINTS[kind];
+    const XMINT2 center = OnScreen(*place);
+    AddCorners(center, SELECTED_HALVES[kind], tint);
+    if (isRaider)
+    {
+      AddOdds(_state);
+    }
+    if (isRaider && !m_selection.ShowsDetails())
+    {
+      // How to learn more, as long as there is no fight that matters more.
+      if (!IsInFight(_state) || !_state.contacts[m_selection.Index()].isUnderstood)
+      {
+        const std::string_view hint = TextOf(TextId::TargetLook);
+        const std::int32_t width = TextWidth(Small(), hint);
+        const std::int32_t right = center.x + SELECTED_HALVES[kind].x + 8;
+        const std::int32_t x = right + width < SCREEN_WIDTH ? right : center.x - SELECTED_HALVES[kind].x - 8 - width;
+        AddBar({x - 3, center.y - 6}, width + 6, 11, PANEL_COLOR);
+        AddText(Small(), hint, {x, center.y - 3}, TEXT_COLOR);
+      }
+      return;
+    }
 
-    // The window. Every line is something that is known; the rest is left out.
-    constexpr std::int32_t PIP = 5;
+    // Every line is something that is known; the rest is left out.
     constexpr std::array<Tint, 4> TONES{TEXT_COLOR, QUIET_TEXT_COLOR, HULL_COLOR, ENEMY_COLOR};
     const std::string distance = DistanceText(_state.ship.flight.position, *place, isHidden);
-    const SelectedLayout layout = LayoutSelected(Small(), Large(), *text, distance, m_notes.size());
-    const std::int32_t left = layout.frame.topLeft.x + 1;
-    const std::int32_t top = layout.frame.topLeft.y + 1;
-    AddBar(layout.frame.topLeft, layout.frame.size.x, layout.frame.size.y, tint);
-    AddBar({left, top}, SELECTED_WIDTH, layout.frame.size.y - 2, TEXT_SHADOW_COLOR);
-    if (text->isSeeingYou.has_value())
+    const SelectedLayout layout = LayoutSelected(Small(), Large(), *text, distance, center, SELECTED_HALVES[kind],
+                                                 OnScreen(_state.ship.flight.position), m_actionBarTop);
+    const std::int32_t left = layout.frame.topLeft.x + SELECTED_MARGIN;
+    AddBar(layout.frame.topLeft, layout.frame.size.x, layout.frame.size.y, PANEL_COLOR);
+    AddBar(layout.frame.topLeft, 1, layout.frame.size.y, tint);
+    if (layout.hasTitle)
     {
-      AddPart(TextureId::MvpUi, 0, *text->isSeeingYou ? SEEN_ICON : UNSEEN_ICON, {left + SELECTED_MARGIN, top + 1});
+      AddText(Large(), text->title, layout.title, tint);
     }
-    AddText(Large(), text->title, layout.title, tint);
     AddText(Small(), distance, layout.distance, QUIET_TEXT_COLOR);
     std::int32_t y = layout.firstLine;
-    constexpr std::int32_t BAR_WIDTH = SELECTED_WIDTH - 2 * SELECTED_MARGIN;
-    if (text->hullFraction.has_value())
-    {
-      AddBar({left + SELECTED_MARGIN, y}, BAR_WIDTH, 3, EMPTY_BAR_COLOR);
-      AddBar({left + SELECTED_MARGIN, y}, WholePixel(*text->hullFraction * static_cast<float>(BAR_WIDTH)), 3, ENEMY_COLOR);
-      y += 6;
-    }
     for (std::size_t i = 0; i < text->lines.size(); ++i)
     {
       const TargetText::Line& line = text->lines[i];
-      AddText(Small(), line.text, {left + SELECTED_MARGIN, y}, TONES[static_cast<std::size_t>(line.tone)]);
-      if (i == text->oddsLine && text->odds != Odds::Unknown)
+      const bool isOdds = i == text->oddsLine && text->odds != Odds::Unknown;
+      if (isOdds && !layout.hasTitle)
       {
-        // As blocks as well, because a color alone does not reach everybody.
-        constexpr std::int32_t PIP_COUNT = 5;
-        for (std::int32_t pip = 0; pip < PIP_COUNT; ++pip)
-        {
-          const bool isLit = pip < static_cast<std::int32_t>(text->odds);
-          AddBar({left + SELECTED_WIDTH - SELECTED_MARGIN - (PIP_COUNT - pip) * (PIP + 2) + 2, y}, PIP, PIP,
-                 isLit ? TEXT_COLOR : EMPTY_BAR_COLOR);
-        }
+        // Beside the distance, as the blocks stand above the Raider.
+        AddTextRight(Small(), line.text, {layout.frame.Right() - SELECTED_MARGIN, layout.distance.y},
+                     TONES[static_cast<std::size_t>(line.tone)]);
+        continue;
       }
+      AddText(Small(), line.text, {left, y}, TONES[static_cast<std::size_t>(line.tone)]);
       y += SELECTED_LINE_HEIGHT;
     }
     if (text->lookFraction.has_value())
     {
-      AddBar({left + SELECTED_MARGIN, y}, BAR_WIDTH, 2, EMPTY_BAR_COLOR);
-      AddBar({left + SELECTED_MARGIN, y}, WholePixel(*text->lookFraction * static_cast<float>(BAR_WIDTH)), 2, SCANNER_COLOR);
+      constexpr std::int32_t BAR_WIDTH = SELECTED_WIDTH - 2 * SELECTED_MARGIN;
+      AddBar({left, y}, BAR_WIDTH, 2, EMPTY_BAR_COLOR);
+      AddBar({left, y}, WholePixel(*text->lookFraction * static_cast<float>(BAR_WIDTH)), 2, SCANNER_COLOR);
     }
   }
 
@@ -2804,7 +2887,6 @@ namespace Game
   void BattleView::AddKnownAbilities(const BattleSnapshot& _state)
   {
     const AbilityBarLayout bar = KnownAbilityBar(_state, m_actionBarTop);
-    AddBar({bar.left - PANEL_MARGIN, m_actionBarTop - 5}, bar.width + 2 * PANEL_MARGIN, ACTION_BAR_HEIGHT + 5, PANEL_COLOR);
     for (std::size_t i = 0; i < bar.count; ++i)
     {
       AddAbility(_state, bar.buttons[i].ability, bar.buttons[i].area.topLeft);
@@ -3009,9 +3091,8 @@ namespace Game
     constexpr std::int32_t LINE_HEIGHT = 11;
     const ScreenArea quest = QuestArea(*this, QuestOf(_state));
     const ScreenArea notes = NotesArea(*this, m_notes);
-    const std::optional<ScreenArea> selected = SelectedArea(_state);
     std::int32_t left = quest.Right() + GAP;
-    std::int32_t right = selected.has_value() ? selected->topLeft.x - GAP : SCREEN_WIDTH - GAP;
+    std::int32_t right = SCREEN_WIDTH - GAP;
     if (!m_notes.empty())
     {
       right = std::min(right, notes.topLeft.x - GAP);
@@ -3021,7 +3102,7 @@ namespace Game
     {
       top = std::max({quest.Bottom(), notes.Bottom(), m_lockerBottom}) + GAP;
       left = GAP;
-      right = selected.has_value() && selected->Bottom() > top ? selected->topLeft.x - GAP : SCREEN_WIDTH - GAP;
+      right = SCREEN_WIDTH - GAP;
     }
     ribbon.lines = WrapText(Large(), text, right - left - 2 * PANEL_MARGIN);
     std::int32_t width = 0;
@@ -3096,41 +3177,29 @@ namespace Game
   std::int32_t BattleView::GrowthTop() const noexcept
   {
     const auto lineCount = static_cast<std::int32_t>(m_growth.Lines().size());
-    return LEVEL_TOP - (lineCount > 0 ? lineCount * GROWTH_LINE_HEIGHT + 9 : 0);
+    return CornerTop() - (lineCount > 0 ? lineCount * GROWTH_LINE_HEIGHT + 3 : 0);
   }
 
   void BattleView::AddGrowth(const BattleSnapshot& _state)
   {
-    constexpr std::int32_t LEFT = 4;
-    constexpr std::int32_t BAR_WIDTH = 70;
-    constexpr std::int32_t MARGIN = 6;
     constexpr std::array<Tint, 3> TONES{TEXT_COLOR, SCANNER_COLOR, QUEST_COLOR};
-    const Progress& progress = _state.ship.progress;
-    const std::string level = FillText(TextOf(TextId::GrowthLevel), {{"level", std::to_string(progress.level)}});
-    const std::int32_t barLeft = LEFT + MARGIN + TextWidth(Small(), level) + MARGIN;
-    AddBar({LEFT, LEVEL_TOP}, barLeft + BAR_WIDTH + MARGIN - LEFT, 14, PANEL_COLOR);
-    AddText(Small(), level, {LEFT + MARGIN, LEVEL_TOP + 4}, QUEST_COLOR);
-    const bool isHighest = progress.level >= HIGHEST_LEVEL;
-    const float fraction = isHighest ? 1.0F : progress.experience / ExperienceNeeded(progress.level);
-    AddBar({barLeft, LEVEL_TOP + 5}, BAR_WIDTH, 4, EMPTY_BAR_COLOR);
-    AddBar({barLeft, LEVEL_TOP + 5}, WholePixel(fraction * static_cast<float>(BAR_WIDTH)), 4, QUEST_COLOR);
+    if (!AreBarsAtShip()) // In a fight nobody needs it.
+    {
+      const Progress& progress = _state.ship.progress;
+      const std::int32_t top = CornerTop() + 3 * CORNER_LINE_HEIGHT + 2;
+      AddText(Small(), FillText(TextOf(TextId::GrowthLevel), {{"level", std::to_string(progress.level)}}), {CORNER_LEFT, top - 1},
+              QUEST_COLOR);
+      const bool isHighest = progress.level >= HIGHEST_LEVEL;
+      const float fraction = isHighest ? 1.0F : progress.experience / ExperienceNeeded(progress.level);
+      AddBar({CORNER_BAR_LEFT, top + 1}, CORNER_BAR_WIDTH, 1, EMPTY_BAR_COLOR);
+      AddBar({CORNER_BAR_LEFT, top + 1}, WholePixel(fraction * static_cast<float>(CORNER_BAR_WIDTH)), 1, QUEST_COLOR);
+    }
 
     const std::span<const GrowthLines::Line> lines = m_growth.Lines();
-    if (lines.empty())
-    {
-      return;
-    }
-    std::int32_t width = 0;
-    for (const GrowthLines::Line& line : lines)
-    {
-      width = std::max(width, TextWidth(Small(), line.text));
-    }
     std::int32_t y = GrowthTop();
-    AddBar({LEFT, y}, width + 2 * MARGIN, LEVEL_TOP - 2 - y, PANEL_COLOR);
-    y += 5;
     for (const GrowthLines::Line& line : lines)
     {
-      AddText(Small(), line.text, {LEFT + MARGIN, y}, TONES[static_cast<std::size_t>(line.tone)]);
+      AddText(Small(), line.text, {CORNER_LEFT, y}, TONES[static_cast<std::size_t>(line.tone)]);
       y += GROWTH_LINE_HEIGHT;
     }
   }
@@ -3201,12 +3270,17 @@ namespace Game
   void BattleView::AddQuest(const BattleSnapshot& _state)
   {
     const QuestLines quest = QuestOf(_state);
-    const ScreenArea area = QuestArea(*this, quest);
-    AddBar(area.topLeft, area.size.x, area.size.y, PANEL_COLOR);
+    // A rock may pass behind it. Each line has its own ground, no wider than it needs.
+    AddBar({0, 2}, TextWidth(Large(), quest.action) + 9, 13, PANEL_COLOR);
+    AddBar({0, 15}, TextWidth(Small(), quest.visibility) + 9, 9, PANEL_COLOR);
+    if (!quest.question.empty())
+    {
+      AddBar({0, 24}, TextWidth(Small(), quest.question) + 9, 9, PANEL_COLOR);
+    }
     AddText(Large(), quest.action, {6, 5}, QUEST_COLOR);
-    AddText(Small(), quest.question, {6, 28}, QUIET_TEXT_COLOR);
     // Who is seen, and why, is the heart of this fight. So it is always on the screen.
-    AddText(Large(), quest.visibility, {6, 16}, quest.seenTint);
+    AddText(Small(), quest.visibility, {6, 17}, quest.seenTint);
+    AddText(Small(), quest.question, {6, 26}, QUIET_TEXT_COLOR);
   }
 
   void BattleView::AddMessage(const BattleSnapshot& _state)

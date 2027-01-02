@@ -50,14 +50,14 @@ These points argue against parts of the brief. They are open for Stefan to overr
 | Ships | The Wren with all its fitted parts, the Ram, and the two ships that are painted from it. Sixteen facings each, as before |
 | Places | The wreck of the Farshield, nine rocks, the ice, the planet, and stars in drifts |
 | Colors | A hit, a friend, the Warren, something wanted and something of theirs are sets of the palette ([ADR-036](../ADR/ADR-036-palette-looks.md)) |
-| Flight display | The layout that Stefan put on `main` on the same morning, in the new colors, and the scanner |
+| Flight display | The layout of the concept, which Stefan chose after he had seen both. Name, hull, odds and the attack stand at the Raider, and C opens the rest beside it. Shield, hull, heat and level are in the lower left corner, and shield, hull and heat move to the ship while there is danger. And the scanner |
 | Effects | Star and sparks along the shot, a fireball of three tones, the shield on the side of the hit, a muzzle flash |
 | Camera | Gets under way and stops softly. Shakes by 2 pixels at most |
 | Less motion | Follows *Animation effects* of Windows, also when it changes while the game runs |
 
 **Where it differs from the plan:**
 
-- **The panels stayed.** D3 and D5 proposed to take the window of the target away. On the morning of the approval Stefan put a display of his own on `main`, and that one is kept. So the panels still cover 10.7 percent of the picture in a fight (median) and 12.2 percent at the 95th percentile, and B1 (7 percent) is **not met**. This is his to choose: [fight.png](Images/After/fight.png) against [concept-fight-bars-at-ship.png](Images/After/concept-fight-bars-at-ship.png).
+- **The flight display keeps some of what was on `main`:** the symbols and warnings at the bars, what the crew says in the upper middle, and the arrows at the edge, of which there can be more than three. *Another one would hear it call* stands at a selected Raider without C, because that must be known before the first shot.
 - **`BattleView.cpp` was not split** (2.2). His work on the same file came in on the same day, and moving thousands of lines would have cost him conflicts. New parts are in files of their own: `Starfield`, `Scanner` and `Effects` in `GameApp`.
 - **Effects are drawn by code,** not from two new sheets and not from `MvpEffects`. They need no texture, and each explosion can differ in size.
 - **With less motion the camera still looks toward the target,** because without that the target can be outside the picture.
@@ -90,4 +90,4 @@ Stefan chose *All of Stage 2* on 2 January 2027, with the recommended answer to 
 | **2** | The home scene as a vertical slice: station, Wren, Ram, Farshield wreck, rocks, planet, stars, flight display, light and motion | Stefan plays it on his own computers |
 | **3** | Everything else, one group at a time | `ImplementationReport.md` and his decision to merge |
 
-Nothing of this is merged into `main` without his explicit approval.
+Nothing of this is merged into `main` without his explicit approval. He gave it for Stage 2 on 2 January 2027, and also said that Stage 3 may be built. Stage 3 waits for his word again before it goes into `main`.

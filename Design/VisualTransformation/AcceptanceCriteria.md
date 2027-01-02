@@ -39,7 +39,7 @@ Status: 2 January 2027. The baseline is **measured** at `d67d640`, and the crite
 | A4 | Wren 70 pixels wide, its areas differ by 22 %. Ram 67 pixels and 8 % | met |
 | A7 | 0.5 to 11.1 % of the picture, in twelve pictures of two trips and a fight | met |
 | A9 | Station and wreck baked again on the same computer: the same bytes. The others were not baked again | part |
-| B1 | Panels 10.7 % in the middle, 12.2 % at the 95th percentile, 42.6 % at most | **not met**, the layout on `main` was kept |
+| B1 | Text, panels, bars and scanner together: 6.1 % in the middle and 7.2 % at the 95th percentile of a fight in the open, 6.4 and 7.7 % in the Warren. Counted the same way as before, panels alone: 3.4 %, and it was 10.7 % | nearly |
 | B5, C3, C5 | Tests in `ScannerTests` and `BattleViewTests` | met |
 | C2 | No file of the fight or the server has changed | met |
 | Scale | 640x360, 1280x720, 1920x1080, 2560x1440 and 3840x2160: each pixel is a whole block, and the picture has 98 colors | met |

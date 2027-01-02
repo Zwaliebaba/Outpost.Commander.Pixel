@@ -79,16 +79,16 @@ The colors stand in `GameApp/GameCanvas.h`. Orange for heat must stay clearly di
 
 | Place | In the game | In the reference |
 |---|---|---|
-| Upper left | The task, and below it always *Unseen*, *You are watched* or *They see you*. Near a find or with cargo aboard, four cargo slots, the capacity of the shield, and which find G will drop | The task |
-| Upper middle | One crew message or warning, with room to wrap beside the selected window | Nothing |
-| Upper right | A window about what you selected: its hull, distance, what you know, the odds. Notes on the network above it | Nothing. A name and a bar stand at the Raider itself |
-| Around your ship | Three short resource bars with symbols and warnings. Point at a bar for its name and values. One action prompt tells you what to do. The arc of the guns while the attack is on | Nothing |
-| At a Raider | Name, level, hull bar, whether it notices you, what it prepares, and a number for each hit | Name and hull bar |
+| Upper left | The task, and below it, small, always *Unseen*, *You are watched* or *They see you*. Near a find or with cargo aboard, four cargo slots, the capacity of the shield, and which find G will drop | The task |
+| Upper middle | One crew message or warning | Nothing |
+| Upper right | Notes on the network | Nothing. A name and a bar stand at the Raider itself |
+| Around your ship | While there is danger, three short resource bars with symbols and warnings. Point at a bar for its name and values. One action prompt tells you what to do. The arc of the guns while the attack is on | Nothing |
+| At a Raider | Name, level, hull bar, whether it notices you, what it prepares, and a number for each hit. When it is selected, also an eye and the odds as five blocks. **C** opens beside it what else you know, and closes it again (decided, 2 January 2027). Anything else that you select says at once what it is | Name and hull bar |
 | Lower middle | The known ability buttons with ready and blocked states, timers and a description when pointed at. A find shows where it fits, what it changes and the next shield capacity | Orders of the crew, while they run. They are gone: the crew takes no orders |
-| Lower left | Your level and what you just learned | The outline of the ship with its slots |
+| Lower left | Shield, hull and heat with their names, and your level, as long as there is no danger. What you just learned | The outline of the ship with its slots |
 | Lower right | The scanner (decided, 2 January 2027). While the box of Ines leads, only when a Raider is known | The scanner |
 
-**The reason for the bars at the ship:** in an earlier fight the panels were in the corners, and you had to look away from the ship to read them. **Still missing from the reference** is the outline with slots. It waits for damage per slot.
+**The reason for the bars at the ship in a fight:** in an earlier fight the panels were in the corners, and you had to look away from the ship to read them. **Still missing from the reference** is the outline with slots. It waits for damage per slot.
 
 **The scanner shows nothing that the player does not already know:** rocks, home, finds that float, friends, Raiders in sight as a cross, and a Raider that was lost as four dots at its last place. It is drawn from the same snapshot as the rest, so it cannot betray who hides. The quiet patches of the story ([12-Part-1.md](12-Part-1.md)) get their place there, and they still need the server.
 

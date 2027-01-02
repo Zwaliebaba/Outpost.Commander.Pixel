@@ -120,6 +120,22 @@ namespace GameAppTests
       Assert::IsFalse(selection.IsConsidering());
     }
 
+    TEST_METHOD(TheDetailsOfARaiderOpenAndCloseWithoutStoppingTheLook)
+    {
+      const BattleSnapshot state = NearTheWreck();
+      Selection selection;
+      selection.Step(state, {.wantsNext = true});
+      Assert::IsFalse(selection.ShowsDetails());
+      selection.Step(state, {.wantsCloserLook = true});
+      selection.Step(state, {});
+      Assert::IsTrue(selection.ShowsDetails() && selection.IsConsidering());
+      selection.Step(state, {.wantsCloserLook = true});
+      Assert::IsTrue(!selection.ShowsDetails() && selection.IsConsidering());
+      selection.Step(state, {.wantsCloserLook = true});
+      selection.Step(state, {.wantsNext = true});
+      Assert::IsFalse(selection.ShowsDetails()); // The next one begins without them.
+    }
+
     TEST_METHOD(TheWindowSaysOnlyWhatIsKnown)
     {
       BattleSnapshot state = NearTheWreck();

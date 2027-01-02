@@ -29,7 +29,7 @@ namespace Game
     bool wantsCloserLook = false;
   };
 
-  /// The one thing that the commander has selected. Selecting only says what the window on the screen is about and gives nothing away.
+  /// The one thing that the commander has selected. Selecting gives nothing away to anybody.
   class Selection
   {
   public:
@@ -56,6 +56,11 @@ namespace Game
     {
       return m_isConsidering;
     }
+    /// Whether everything that is known about a Raider is shown beside it. C opens that and closes it again.
+    [[nodiscard]] bool ShowsDetails() const noexcept
+    {
+      return m_showsDetails;
+    }
     [[nodiscard]] std::optional<DirectX::XMFLOAT2> Place(const BattleSnapshot& _state) const noexcept;
 
   private:
@@ -67,6 +72,7 @@ namespace Game
     SelectedKind m_kind = SelectedKind::Nothing;
     std::size_t m_index = 0;
     bool m_isConsidering = false;
+    bool m_showsDetails = false;
   };
 
 } // namespace Game

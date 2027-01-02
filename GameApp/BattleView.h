@@ -207,8 +207,13 @@ namespace Game
     /// What the Raiders are preparing, what burns, and how well the gunner has aimed at the target.
     void AddPreparations(const BattleSnapshot& _state);
     /// Around what is selected, and the window that says what is known about it.
+    /// The brackets, and what is known beside them: of a Raider after C, and of everything else at once.
     void AddSelected(const BattleSnapshot& _state);
+    void AddOdds(const BattleSnapshot& _state);
     [[nodiscard]] std::optional<Neuron::ScreenArea> SelectedArea(const BattleSnapshot& _state) const;
+    /// The bars stand at the ship while there is danger, because nobody looks at a corner then. Otherwise they are in the corner.
+    [[nodiscard]] bool AreBarsAtShip() const noexcept;
+    [[nodiscard]] std::int32_t CornerTop() const noexcept;
     void AddActionBar(const BattleSnapshot& _state);
     void AddAbility(const BattleSnapshot& _state, Ability _ability, const DirectX::XMINT2& _topLeft);
     void AddRing(const DirectX::XMINT2& _center, float _radiusPixels, float _fraction, Neuron::Tint _tint);
@@ -283,6 +288,8 @@ namespace Game
     std::optional<std::uint8_t> m_visitsAtCourier; // How often the commander was at home, when Ines said what would help there.
     std::uint8_t m_wrecksLookedAt = 0;             // One bit for each DriftingWreck.
     bool m_hasLessMotion = false;
+    float m_dangerSeconds = 0.0F; // How long the bars still stay at the ship.
+    bool m_isLed = false;
     bool m_showsSkills = false;
     bool m_showsLocker = false;
     bool m_showsKeys = false;

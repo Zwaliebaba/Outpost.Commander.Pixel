@@ -178,6 +178,9 @@ namespace Game
     VitalsShieldTowing,
     VitalsHull,
     VitalsHeat,
+    VitalsShieldName,
+    VitalsHullName,
+    VitalsHeatName,
 
     LockerTitle,
     LockerEmpty,
@@ -642,7 +645,7 @@ namespace Game
     NoteAdded,
     NoteAddedNoPrediction
   };
-  inline constexpr std::size_t TEXT_COUNT = 583;
+  inline constexpr std::size_t TEXT_COUNT = 586;
 
   /// What is said one after the other. The file says who speaks, and how many lines there are.
   enum class SceneId : std::uint8_t

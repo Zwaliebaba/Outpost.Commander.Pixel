@@ -324,7 +324,7 @@ namespace GameAppTests
       }
 
       Selection selected;
-      selected.Step(state, {.clickPlace = state.contacts[2].position});
+      selected.Step(state, {.clickPlace = state.contacts[2].position, .wantsCloserLook = true});
       view.SetHelm(false, false, selected);
       Assert::IsTrue(HasSmallText(textures, view.Build(state, {}), "about 1130 u", QUIET_TEXT_COLOR));
       state.contacts[1].state = ContactState::Unknown;
@@ -1654,6 +1654,69 @@ namespace GameAppTests
         static_cast<void>(countWhole());
       }
       Assert::AreEqual(before, countWhole());
+    }
+
+    TEST_METHOD(TheTargetKeepsItsDetailsForWhoLooksCloser)
+    {
+      const GameTextures textures = LoadTextures();
+      BattleSnapshot state;
+      state.outcome = Outcome::Fighting;
+      EndTheLeading(state);
+      state.ship.flight.position = {700.0F, -700.0F};
+      state.contacts[0] = {
+        .kind = RaiderKind::Ram, .state = ContactState::Seen, .level = 3, .position = {800.0F, -700.0F}, .hullFraction = 0.5F};
+      state.contacts[0].isUnderstood = true;
+      state.contacts[0].odds = Odds::Good;
+      BattleView view(textures);
+      Selection selection;
+      selection.Step(state, {.wantsNext = true});
+      const auto build = [&]
+      {
+        view.SetHelm(false, false, selection);
+        view.Follow(state, {320, 180}, 0.0F);
+        return view.Build(state, {});
+      };
+      const auto blocks = [&]
+      {
+        // The odds: five places, and four of them are lit.
+        return std::ranges::count_if(build(), [](const Sprite& _sprite)
+                                     { return _sprite.width == 5 && _sprite.height == 5 && SameTint(_sprite.tint, HULL_COLOR); });
+      };
+      Assert::IsTrue(blocks() == 4);
+      Assert::IsTrue(HasSmallText(textures, build(), TextOf(TextId::TargetLook), TEXT_COLOR));
+      Assert::IsFalse(HasSmallText(textures, build(), TextOf(RaiderKind::Ram).weakness, TEXT_COLOR));
+      selection.Step(state, {.wantsCloserLook = true});
+      Assert::IsTrue(blocks() == 4);
+      Assert::IsTrue(HasSmallText(textures, build(), TextOf(RaiderKind::Ram).weakness, TEXT_COLOR));
+      Assert::IsTrue(HasSmallText(textures, build(), TextOf(TextId::OddsGood), HULL_COLOR)); // The word as well, not the color alone.
+    }
+
+    TEST_METHOD(TheBarsComeToTheShipInDangerAndGoBackToTheCorner)
+    {
+      const GameTextures textures = LoadTextures();
+      BattleSnapshot state;
+      state.outcome = Outcome::Fighting;
+      EndTheLeading(state);
+      state.ship.flight.position = {700.0F, -700.0F};
+      state.ship.sinceHurtSeconds = 100.0F;
+      BattleView view(textures);
+      const auto isInCorner = [&](float _seconds)
+      {
+        view.Follow(state, {320, 180}, _seconds);
+        const auto frame = view.Build(state, {});
+        const auto hull = std::ranges::find_if(frame, [](const Sprite& _sprite)
+                                               { return _sprite.height == 3 && _sprite.width > 20 && SameTint(_sprite.tint, HULL_COLOR); });
+        Assert::IsTrue(hull != frame.end());
+        const bool hasWord = HasSmallText(textures, frame, TextOf(TextId::VitalsHullName), TEXT_COLOR);
+        Assert::AreEqual(hull->x < 100, hasWord); // Words where there is room for them, and never the bars twice.
+        return hasWord;
+      };
+      Assert::IsTrue(isInCorner(0.1F));
+      state.ship.sinceHurtSeconds = 0.0F;
+      Assert::IsFalse(isInCorner(0.1F)); // At once.
+      state.ship.sinceHurtSeconds = 100.0F;
+      Assert::IsFalse(isInCorner(1.0F)); // Not to and fro.
+      Assert::IsTrue(isInCorner(3.0F));
     }
 
     TEST_METHOD(TheCameraGetsUnderWayAndStopsSoftly)
