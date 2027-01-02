@@ -23,8 +23,9 @@ namespace Game
   /// How it stands with the server as long as nobody can play.
   struct ConnectionState
   {
-    TextId trouble{}; // From LinkConnecting to LinkElsewhere.
-    std::string address{};
+    TextId trouble{};           // From LinkConnecting to LinkElsewhere.
+    std::string address{};      // Or the name, as it was asked for.
+    std::string foundAddress{}; // Behind the name. Empty when nobody knows it.
     std::string ownAddresses{}; // Of this computer, with commas.
     bool isHere = false;        // The server runs on this computer.
     bool wasPlaying = false;    // It went away in the middle of the game.

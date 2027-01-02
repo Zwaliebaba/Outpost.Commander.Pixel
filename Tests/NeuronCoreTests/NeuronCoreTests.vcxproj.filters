@@ -54,6 +54,9 @@
     <ClCompile Include="PasskeyTests.cpp">
       <Filter>Files</Filter>
     </ClCompile>
+    <ClCompile Include="AddressLookupTests.cpp">
+      <Filter>Files</Filter>
+    </ClCompile>
     <ClCompile Include="OwnAddressTests.cpp">
       <Filter>Files</Filter>
     </ClCompile>

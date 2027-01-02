@@ -1,5 +1,6 @@
 #include "pch.h"
 
+#include "AddressLookup.h"
 #include "CommanderArchive.h"
 #include "OwnAddress.h"
 #include "QuicLink.h"
@@ -212,6 +213,27 @@ namespace
     throw std::runtime_error("Windows gives the server no place for the commanders.");
   }
 
+  /// Tells where the games look for the server, when that is somewhere else. Not longer than somebody wants to wait for it.
+  void CheckName()
+  {
+    constexpr int LONGEST_MILLISECONDS = 3000;
+    constexpr int STEP_MILLISECONDS = 20;
+    const AddressLookup lookup{std::string(SERVER_ADDRESS)};
+    for (int waited = 0; waited < LONGEST_MILLISECONDS && !lookup.Found().has_value(); waited += STEP_MILLISECONDS)
+    {
+      std::this_thread::sleep_for(std::chrono::milliseconds(STEP_MILLISECONDS));
+    }
+    const std::vector<std::string> found = lookup.Found().value_or(std::vector<std::string>{});
+    if (found.empty())
+    {
+      Say(std::format("This computer does not know {}, where the games look for the server.", SERVER_ADDRESS));
+    }
+    else if (std::ranges::none_of(found, [](const std::string& _one) { return IsOwnAddress(_one); }))
+    {
+      Say(std::format("The games look for the server at {}. That leads to {}, and not to this computer.", SERVER_ADDRESS, found.front()));
+    }
+  }
+
   void Run(const Options& _options)
   {
     const std::filesystem::path folder = FolderFor(_options.port);
@@ -229,12 +251,14 @@ namespace
       addresses += addresses.empty() ? address : ", " + address;
     }
     Say(std::format("This computer has the address {}.", addresses.empty() ? "of no network" : addresses));
-    Say(
-      std::format("A game on this computer finds the server by itself. On another one, start it with {} and that address.", SERVER_OPTION));
     if (_options.isForGame)
     {
       std::thread(&StopWithTheGame).detach(); // It waits in Windows, and the end of the program ends it.
       Say(SERVER_READY);
+    }
+    else
+    {
+      CheckName();
     }
     const TickMeter meter = Serve(host, listener, 0, &archive);
     host.KeepAll();

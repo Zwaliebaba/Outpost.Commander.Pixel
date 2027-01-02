@@ -93,6 +93,7 @@ namespace Game
     static constexpr Report LOST{TextId::LinkLost, TextId::LinkLostNote, TextId::LinkGapLost, Signal::Broken, true};
     static constexpr Report NOT_STARTED{TextId::LinkNotStarted, TextId::LinkNotStartedNote, TextId::LinkGapNotStarted, Signal::Silent,
                                         true};
+    static constexpr Report NO_NAME{TextId::LinkNoName, TextId::LinkNoNameNote, TextId::LinkGapNoName, Signal::Silent, true};
     static constexpr Report FULL{TextId::LinkFull, TextId::LinkFullNote, TextId::LinkGapFull, Signal::Full};
     static constexpr Report OTHER_VERSION{TextId::LinkOtherVersion, TextId::LinkOtherVersionNote, TextId::LinkGapOtherVersion,
                                           Signal::Refused};
@@ -108,6 +109,8 @@ namespace Game
       return _state.wasPlaying ? LOST : ENDED;
     case TextId::LinkNotStarted:
       return NOT_STARTED;
+    case TextId::LinkNoName:
+      return NO_NAME;
     case TextId::LinkFull:
       return FULL;
     case TextId::LinkOtherVersion:
@@ -288,12 +291,14 @@ namespace Game
 
   void ConnectionView::AddPanelOf(const ConnectionState& _state, const Report& _report, const XMINT2& _mousePixel)
   {
-    const std::string note = FillText(TextOf(_report.note), {{"address", _state.address}});
+    const std::string& found = _state.foundAddress.empty() ? _state.address : _state.foundAddress;
+    const std::string both = found == _state.address ? found : _state.address + " (" + found + ")";
+    const std::string note = FillText(TextOf(_report.note), {{"address", both}});
     std::vector<std::string> checks;
     if (_report.hasChecks)
     {
       checks = {std::string(TextOf(TextId::LinkCheckRuns)),
-                FillText(TextOf(TextId::LinkCheckAddress), {{"address", _state.address}, {"own", _state.ownAddresses}}),
+                FillText(TextOf(TextId::LinkCheckAddress), {{"address", found}, {"own", _state.ownAddresses}}),
                 FillText(TextOf(TextId::LinkCheckFirewall), {{"port", std::to_string(SERVER_PORT)}})};
     }
     std::int32_t height = HEAD_HEIGHT + HeightOf(Large(), note, TEXT_WIDTH) + FOOT_HEIGHT;

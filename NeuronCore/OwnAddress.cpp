@@ -5,6 +5,7 @@
 #include <winsock2.h>
 #include <ws2tcpip.h>
 
+#include "AddressLookup.h"
 #include "OwnAddress.h"
 
 #include <array>
@@ -34,32 +35,15 @@ namespace Neuron
 
   std::vector<std::string> OwnAddresses()
   {
-    std::vector<std::string> addresses;
+    std::array<char, 256> name{};
     WSADATA ignored{};
     if (WSAStartup(MAKEWORD(2, 2), &ignored) != 0)
     {
-      return addresses;
+      return {};
     }
-    std::array<char, 256> name{};
-    addrinfo wanted{};
-    wanted.ai_family = AF_INET;
-    wanted.ai_socktype = SOCK_DGRAM;
-    addrinfo* found = nullptr;
-    if (gethostname(name.data(), static_cast<int>(name.size())) == 0 && getaddrinfo(name.data(), nullptr, &wanted, &found) == 0)
-    {
-      for (const addrinfo* entry = found; entry != nullptr; entry = entry->ai_next)
-      {
-        std::array<char, INET_ADDRSTRLEN> text{};
-        const auto* place = reinterpret_cast<const sockaddr_in*>(entry->ai_addr);
-        if (inet_ntop(AF_INET, &place->sin_addr, text.data(), text.size()) != nullptr)
-        {
-          addresses.emplace_back(text.data());
-        }
-      }
-      freeaddrinfo(found);
-    }
+    const bool hasName = gethostname(name.data(), static_cast<int>(name.size())) == 0;
     WSACleanup();
-    return addresses;
+    return hasName ? AddressesOf(name.data()) : std::vector<std::string>{};
   }
 
 } // namespace Neuron

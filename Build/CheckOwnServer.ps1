@@ -60,10 +60,9 @@ function Send-Keys([Diagnostics.Process]$To, [int[]]$Keys) {
 }
 function Start-Game { Start-Process (Join-Path $copy 'OutpostCommander.exe') -ArgumentList '--server', $address -PassThru }
 
-# An address of this computer in its network, as another computer would use it. 127.0.0.1 would hide mistakes.
-$address = @(Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.IPAddress -notlike '127.*' -and $_.IPAddress -notlike '169.254.*' -and $_.AddressState -eq 'Preferred' })[0].IPAddress
-if (-not $address) { throw 'This computer has no address in a network.' }
-Write-Output "The server is at $address"
+# The name of this computer, which Windows looks up to an address in the network. 127.0.0.1 would hide mistakes.
+$address = $env:COMPUTERNAME
+Write-Output "The server is at ${address}: $([Net.Dns]::GetHostAddresses($address).IPAddressToString -join ', ')"
 
 # A webauthn.dll beside a program goes before the one of Windows.
 New-Item -ItemType Directory $copy | Out-Null
