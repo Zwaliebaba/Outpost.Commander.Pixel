@@ -133,7 +133,7 @@ namespace Game
     std::uint8_t lineCount = 0;                     // How many lines of the Raiders Suri has written down.
     std::uint8_t words = 0;                         // One bit for each Word.
     std::array<std::uint8_t, PERSON_COUNT> asked{}; // For each Person, one bit for each Word.
-    SecondShip secondShip;
+    SecondShip secondShip{};
 
     [[nodiscard]] bool Knows(Word _word) const noexcept;
     void Learn(Word _word) noexcept;

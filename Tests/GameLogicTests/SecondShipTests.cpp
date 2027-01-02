@@ -222,7 +222,8 @@ namespace GameLogicTests
     TEST_METHOD(ALostRamLeavesTheFindsOfTheWrenAtHome)
     {
       SalvageRun run({.stored = {}, .fitted = FindSet::FromBits(0b1)});
-      CombatShip ram{.kind = OwnShip::RamWithShield};
+      CombatShip ram;
+      ram.kind = OwnShip::RamWithShield;
       run.Load(ram);
       Assert::IsTrue(ram.fitted.IsEmpty());
       run.LoseShip({500.0F, 500.0F}, ram.fitted);

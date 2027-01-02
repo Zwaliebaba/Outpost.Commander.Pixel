@@ -144,8 +144,10 @@ namespace GameCommonTests
     TEST_METHOD(EachOfTheThreeShipsPaysForWhatItHas)
     {
       CombatShip wren;
-      CombatShip ram{.kind = OwnShip::RamWithShield};
-      CombatShip disguised{.kind = OwnShip::RamWithCallSign};
+      CombatShip ram;
+      ram.kind = OwnShip::RamWithShield;
+      CombatShip disguised;
+      disguised.kind = OwnShip::RamWithCallSign;
       Assert::AreEqual(0.5F * wren.FullShield(), ram.FullShield(), 0.01F);
       Assert::AreEqual(0.0F, disguised.FullShield(), 0.0F);
       Assert::AreEqual(0.0F, disguised.ShieldFraction(), 0.0F);

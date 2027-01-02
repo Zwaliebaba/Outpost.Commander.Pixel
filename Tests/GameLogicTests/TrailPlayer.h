@@ -41,24 +41,7 @@ namespace GameLogicTests
     Game::BattleCommand Decide(const Game::BattleSnapshot& _state, std::span<const Game::Rock> _rocks)
     {
       Game::BattleCommand command = Choose(_state, _rocks);
-      // Whoever is stuck between rocks flies back a little, or aside.
-      constexpr float STUCK_UNITS_PER_SECOND = 12.0F;
-      constexpr float PATIENCE_SECONDS = 1.0F;
-      const bool isStuck =
-        command.input.thrust && std::hypot(_state.ship.flight.velocity.x, _state.ship.flight.velocity.y) < STUCK_UNITS_PER_SECOND;
-      m_stuckSeconds = isStuck || m_stuckSeconds > PATIENCE_SECONDS ? m_stuckSeconds + Game::TICK_SECONDS : 0.0F;
-      if (m_stuckSeconds > PATIENCE_SECONDS)
-      {
-        command.input.thrust = false;
-        command.input.reverse = m_stuckCount % 3 == 0;
-        command.input.slideLeft = m_stuckCount % 3 == 1;
-        command.input.slideRight = m_stuckCount % 3 == 2;
-        if (m_stuckSeconds > 2.0F * PATIENCE_SECONDS)
-        {
-          m_stuckSeconds = 0.0F;
-          ++m_stuckCount;
-        }
-      }
+      m_unsticker.Step(command, _state.ship.flight);
       return command;
     }
 
@@ -274,8 +257,7 @@ namespace GameLogicTests
     float m_runSeconds = 0.0F;
     float m_searchSeconds = 0.0F;
     DirectX::XMFLOAT2 m_lastSeen{};
-    float m_stuckSeconds = 0.0F;
-    std::uint32_t m_stuckCount = 0;
+    Unsticker m_unsticker;
     std::uint32_t m_tick = 0;
   };
 

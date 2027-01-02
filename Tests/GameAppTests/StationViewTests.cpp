@@ -801,7 +801,7 @@ namespace GameAppTests
       asks("one of theirs", "wherever you want");
       state.contacts[0] = {.kind = RaiderKind::Lurker, .state = ContactState::Seen, .isFooled = true};
       asks("Nobody even looks", "then they all know");
-      Assert::IsTrue(EveningOutside(state, {.isAttacking = true}).action.contains("hold your fire"));
+      Assert::IsTrue(EveningOutside(state, {.isAttacking = true, .advice = {}}).action.contains("hold your fire"));
       state.contacts[0].isFooled = false;
       asks("Now they know", "attack");
     }

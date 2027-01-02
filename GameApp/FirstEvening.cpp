@@ -788,7 +788,7 @@ namespace Game
     }
   }
 
-  std::optional<EveningGoal> EveningGoalOf(const BattleSnapshot& _state, bool _fetchesHeatStore) noexcept
+  std::optional<EveningGoal> EveningGoalOf(const BattleSnapshot& _state, bool _fetchesHeatStore)
   {
     if (_state.ship.isPod)
     {

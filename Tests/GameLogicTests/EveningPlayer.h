@@ -21,6 +21,14 @@ namespace GameLogicTests
 
     Game::BattleCommand Decide(const Game::BattleSnapshot& _state, std::span<const Game::Rock> _rocks)
     {
+      Game::BattleCommand command = Choose(_state, _rocks);
+      m_unsticker.Step(command, _state.ship.flight);
+      return command;
+    }
+
+  private:
+    Game::BattleCommand Choose(const Game::BattleSnapshot& _state, std::span<const Game::Rock> _rocks)
+    {
       if (_state.isDocked)
       {
         Game::BattleCommand command;
@@ -31,8 +39,15 @@ namespace GameLogicTests
         }
         return command;
       }
-      const auto isThere = [](const Game::Contact& _contact)
-      { return _contact.state == Game::ContactState::Seen || _contact.state == Game::ContactState::Trace; };
+      // Nobody follows a trace through the walls of the Warren. Whoever is there comes into sight on the way.
+      const DirectX::XMFLOAT2& here = _state.ship.flight.position;
+      const auto isThere = [&](const Game::Contact& _contact)
+      {
+        constexpr float NEAR_WARREN_UNITS = 500.0F;
+        const bool isAtWarren = DistanceBetween(_contact.position, Game::WARREN_PLACE) < NEAR_WARREN_UNITS ||
+                                DistanceBetween(here, Game::WARREN_PLACE) < NEAR_WARREN_UNITS;
+        return _contact.state == Game::ContactState::Seen || (_contact.state == Game::ContactState::Trace && !isAtWarren);
+      };
       const Game::StoryStep step = Game::StepOf(_state.story);
       if (std::ranges::any_of(_state.contacts, isThere))
       {
@@ -57,7 +72,6 @@ namespace GameLogicTests
       return GoAndHold(_state, Game::DOCK_PLACE, Game::DOCK_RADIUS_UNITS, _rocks);
     }
 
-  private:
     /// After the evening: what is on board and at home is enough for somebody who wants it.
     [[nodiscard]] static bool CanPay(const Game::BattleSnapshot& _state) noexcept
     {
@@ -107,9 +121,10 @@ namespace GameLogicTests
       // In a straight line from or to the Warren there is only rock.
       const DirectX::XMFLOAT2& here = _state.ship.flight.position;
       const bool isBlocked = Game::FindRockBetween(DirectX::XMLoadFloat2(&here), DirectX::XMLoadFloat2(&_place), _rocks) != nullptr;
-      const bool isInside = Game::WarrenPartAt(here) != Game::WarrenPart::Outside;
-      m_newcomer.Fly(command, _state.ship.flight, isBlocked ? Game::NextOnWay(here, _place) : _place, isNear,
-                     isInside ? std::span<const Game::Rock>{} : _rocks);
+      const DirectX::XMFLOAT2 next = isBlocked ? Game::NextOnWay(here, _place) : _place;
+      const bool isOnWay = Game::WarrenPartAt(here) != Game::WarrenPart::Outside &&
+                           Game::FindRockBetween(DirectX::XMLoadFloat2(&here), DirectX::XMLoadFloat2(&next), _rocks) == nullptr;
+      m_newcomer.Fly(command, _state.ship.flight, next, isNear, isOnWay ? std::span<const Game::Rock>{} : _rocks);
       command.work = isNear;
       return command;
     }
@@ -156,6 +171,7 @@ namespace GameLogicTests
     }
 
     Newcomer m_newcomer;
+    Unsticker m_unsticker;
     Game::Person m_receiver;
     std::uint32_t m_tick = 0;
   };

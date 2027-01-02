@@ -87,7 +87,7 @@ namespace Game
   [[nodiscard]] bool IsAtIce(const BattleSnapshot& _state) noexcept;
 
   /// Nothing while the Raider is what matters, or in the pod.
-  [[nodiscard]] std::optional<EveningGoal> EveningGoalOf(const BattleSnapshot& _state, bool _fetchesHeatStore = false) noexcept;
+  [[nodiscard]] std::optional<EveningGoal> EveningGoalOf(const BattleSnapshot& _state, bool _fetchesHeatStore = false);
 
   /// The ways into the Warren, while the commander looks at it from outside and can choose. Otherwise nothing.
   struct WayToChoose

@@ -151,18 +151,15 @@ namespace GameAppTests
       Assert::IsTrue(Says(Describe(state, selection), "Warm, under power"));
     }
 
-    TEST_METHOD(MarrowSaysWhatARaiderCarriesOnceTheStillRuns)
+    TEST_METHOD(TheWindowSaysWhatARaiderCarries)
     {
       BattleSnapshot state;
       state.contacts[0] = {.kind = RaiderKind::Lurker, .state = ContactState::Seen, .position = {100.0F, 0.0F}};
       Selection selection;
       selection.Step(state, {.wantsNext = true});
       Assert::IsFalse(Says(Describe(state, selection), "Carries 2 coils"));
-      state.story.Learn(Word::Still);
+      state.contacts[0].cargo = PartsCarriedBy(RaiderKind::Lurker, false); // The server knows who may be told.
       Assert::IsTrue(Says(Describe(state, selection), "Carries 2 coils"));
-      state.contacts[0].kind = RaiderKind::Unknown;
-      state.contacts[0].state = ContactState::Trace;
-      Assert::IsFalse(Says(Describe(state, selection), "Carries 2 coils"));
     }
 
     TEST_METHOD(TheNoseStaysUntilTheRightButtonIsHeld)
