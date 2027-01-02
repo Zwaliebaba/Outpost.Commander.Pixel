@@ -44,6 +44,8 @@ PROGRAMS = {"OutpostServer": {"NeuronCore", "NeuronServer", "GameCommon", "GameL
 SPELLINGS = re.compile(
     r"colour|behaviour|neighbour|flavour|harbour|centre(?!d)|grey|cancelled|"
     r"(?:initial|serial|normal|quant|synchron|optim)is(?:e|ing|ation)", re.IGNORECASE)
+# Names of the Windows SDK keep its spelling, also where it does not follow its own (R4).
+SDK_NAMES = {"ERROR_CANCELLED", "NTE_USER_CANCELLED"}
 TYPE = re.compile(r"\b(?:class|struct|enum(?:\s+class)?|concept|union)\s+([A-Za-z_]\w*)\s*(?:final\s*)?[:{=]|\busing\s+([A-Za-z_]\w*)\s*=")
 BAD_TYPE = re.compile(r"^[CSEI][A-Z][a-z]|(?:Base|Abstract|Impl|_t)$")
 # The namespaces a .cpp opens once it names them more often than this (AGENTS.md R10). Never std.
@@ -205,7 +207,7 @@ def check_names(path: Path) -> None:
         name = match.group(1) or match.group(2)
         if BAD_TYPE.search(name):
             problems.append(f"{where}: type {name} carries a prefix or affix (R2).")
-    for word in sorted({w for w in re.findall(r"[A-Za-z_]\w*", code) if SPELLINGS.search(w)}):
+    for word in sorted({w for w in re.findall(r"[A-Za-z_]\w*", code) if SPELLINGS.search(w)} - SDK_NAMES):
         problems.append(f"{where}: {word} is not the SDK's spelling (R11).")
     if re.search(r"<wrl/|\bMicrosoft::WRL\b|\bComPtr\b", code):
         problems.append(f"{where}: uses WRL. COM is C++/WinRT here: <winrt/base.h>, winrt::com_ptr and winrt::check_hresult (R12).")

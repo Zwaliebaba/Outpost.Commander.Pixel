@@ -2,6 +2,7 @@
 
 #include "CommanderArchive.h"
 
+#include "AccountMessages.h"
 #include "BinaryFile.h"
 #include "Debug.h"
 #include "Json.h"
@@ -24,12 +25,90 @@ namespace Game
     constexpr double TEXT_VERSION = 1.0;
     constexpr std::string_view ENDING = ".json";
 
+    /// Nothing when there is no such member.
+    const JsonValue* MemberOf(const JsonValue& _object, std::string_view _name) noexcept
+    {
+      const auto* members = _object.As<std::vector<JsonMember>>();
+      if (members == nullptr)
+      {
+        return nullptr;
+      }
+      const auto member = std::ranges::find(*members, _name, &JsonMember::name);
+      return member == members->end() ? nullptr : &member->value;
+    }
+
+    std::string WriteAccountText(const Account& _account)
+    {
+      // The name has only letters, digits and spaces.
+      std::string text = std::format("{{\n  \"name\": \"{}\",\n  \"passkeys\": [", _account.name);
+      std::string_view separator;
+      for (const Passkey& passkey : _account.passkeys)
+      {
+        text += std::format("{}\n    {{ \"id\": \"{}\", \"key\": \"{}\" }}", separator, HexOf(passkey.id), HexOf(passkey.publicKey));
+        separator = ",";
+      }
+      text += "],\n  \"computers\": [";
+      separator = {};
+      for (const Digest& computer : _account.computers)
+      {
+        text += std::format("{}\n    \"{}\"", separator, HexOf(computer));
+        separator = ",";
+      }
+      return text + std::format("],\n  \"code\": \"{}\"\n}}\n", _account.codeHash.has_value() ? HexOf(*_account.codeHash) : std::string{});
+    }
+
+    /// Nothing when a part is missing or impossible. Without its keys, somebody would be locked out and never know why.
+    std::optional<Account> ReadAccount(const JsonValue& _value)
+    {
+      const JsonValue* name = MemberOf(_value, "name");
+      const JsonValue* passkeys = MemberOf(_value, "passkeys");
+      const JsonValue* computers = MemberOf(_value, "computers");
+      const JsonValue* code = MemberOf(_value, "code");
+      if (name == nullptr || passkeys == nullptr || computers == nullptr || code == nullptr)
+      {
+        return std::nullopt;
+      }
+      const auto* nameText = name->As<std::string>();
+      const auto* passkeyList = passkeys->As<std::vector<JsonValue>>();
+      const auto* computerList = computers->As<std::vector<JsonValue>>();
+      const auto* codeText = code->As<std::string>();
+      if (nameText == nullptr || passkeyList == nullptr || computerList == nullptr || codeText == nullptr ||
+          (!nameText->empty() && !IsAccountName(*nameText)))
+      {
+        return std::nullopt;
+      }
+      const auto bytesIn = [](const JsonValue* _hex) -> std::optional<std::vector<std::byte>>
+      {
+        const auto* text = _hex != nullptr ? _hex->As<std::string>() : nullptr;
+        return text != nullptr && !text->empty() ? BytesOfHex(*text) : std::nullopt;
+      };
+      Account account{.name = *nameText, .passkeys = {}, .computers = {}, .codeHash = DigestOfHex(*codeText)};
+      bool isWhole = codeText->empty() || account.codeHash.has_value();
+      for (const JsonValue& value : *passkeyList)
+      {
+        const std::optional<std::vector<std::byte>> id = bytesIn(MemberOf(value, "id"));
+        const std::optional<std::vector<std::byte>> key = bytesIn(MemberOf(value, "key"));
+        isWhole = isWhole && id.has_value() && key.has_value();
+        account.passkeys.push_back({.id = id.value_or(std::vector<std::byte>{}), .publicKey = key.value_or(std::vector<std::byte>{})});
+      }
+      for (const JsonValue& value : *computerList)
+      {
+        const auto* text = value.As<std::string>();
+        const std::optional<Digest> computer = text != nullptr ? DigestOfHex(*text) : std::nullopt;
+        isWhole = isWhole && computer.has_value();
+        account.computers.push_back(computer.value_or(Digest{}));
+      }
+      return isWhole ? std::optional(account) : std::nullopt;
+    }
+
   } // namespace
 
   std::string WriteStoredText(const StoredCommander& _commander)
   {
-    return std::format("{{\n\"version\": {},\n\"commander\": {},\n\"story\": {}}}\n", TEXT_VERSION, WriteCommanderText(_commander.record),
-                       WriteStoryText(_commander.story));
+    const std::string account =
+      _commander.account == Account{} ? std::string{} : std::format(",\n\"account\": {}", WriteAccountText(_commander.account));
+    return std::format("{{\n\"version\": {},\n\"commander\": {},\n\"story\": {}{}}}\n", TEXT_VERSION, WriteCommanderText(_commander.record),
+                       WriteStoryText(_commander.story), account);
   }
 
   std::optional<StoredCommander> ReadStoredText(std::string_view _text)
@@ -44,19 +123,9 @@ namespace Game
       DebugTrace("A stored commander is no JSON: {}\n", error.what());
       return std::nullopt;
     }
-    const auto* members = whole.As<std::vector<JsonMember>>();
-    if (members == nullptr)
-    {
-      return std::nullopt;
-    }
-    const auto find = [members](std::string_view _name) -> const JsonValue*
-    {
-      const auto member = std::ranges::find(*members, _name, &JsonMember::name);
-      return member == members->end() ? nullptr : &member->value;
-    };
-    const JsonValue* version = find("version");
-    const JsonValue* commander = find("commander");
-    const JsonValue* story = find("story");
+    const JsonValue* version = MemberOf(whole, "version");
+    const JsonValue* commander = MemberOf(whole, "commander");
+    const JsonValue* story = MemberOf(whole, "story");
     if (version == nullptr || commander == nullptr || story == nullptr || version->As<double>() == nullptr ||
         *version->As<double>() != TEXT_VERSION)
     {
@@ -64,7 +133,13 @@ namespace Game
     }
     const std::optional<CommanderRecord> record = ReadCommander(*commander);
     const std::optional<Story> known = ReadStory(*story);
-    return record.has_value() && known.has_value() ? std::optional(StoredCommander{.record = *record, .story = *known}) : std::nullopt;
+    const JsonValue* accountPart = MemberOf(whole, "account"); // Most have none.
+    const std::optional<Account> account = accountPart != nullptr ? ReadAccount(*accountPart) : Account{};
+    if (!record.has_value() || !known.has_value() || !account.has_value())
+    {
+      return std::nullopt;
+    }
+    return StoredCommander{.record = *record, .story = *known, .account = *account};
   }
 
   CommanderArchive::CommanderArchive(std::filesystem::path _folder)
@@ -124,35 +199,109 @@ namespace Game
     return found == m_commanders.end() ? std::nullopt : std::optional(found->second);
   }
 
-  void CommanderArchive::Keep(const Digest& _id, const StoredCommander& _commander)
+  Digest CommanderArchive::CommanderOf(const Digest& _computer) const
   {
-    DEBUG_ASSERT(IsPossible(_commander.record.progress) && IsPossible(_commander.record.belongings) && IsPossible(_commander.story));
-    const auto [place, isNew] = m_commanders.try_emplace(_id);
-    if (!isNew && place->second == _commander)
+    const auto signedIn = std::ranges::find_if(m_commanders, [&_computer](const auto& _entry)
+                                               { return std::ranges::contains(_entry.second.account.computers, _computer); });
+    if (signedIn != m_commanders.end())
     {
-      return;
+      return signedIn->first;
     }
-    place->second = _commander;
+    // Whoever was signed out of the account of their first commander is a stranger to that one, and gets another one.
+    Digest id = _computer;
+    for (auto own = m_commanders.find(id); own != m_commanders.end() && own->second.account.Exists(); own = m_commanders.find(id))
+    {
+      id = HashOf(id);
+    }
+    return id;
+  }
+
+  std::optional<Digest> CommanderArchive::FindByPasskey(std::span<const std::byte> _passkeyId) const
+  {
+    const auto found =
+      std::ranges::find_if(m_commanders,
+                           [_passkeyId](const auto& _entry)
+                           {
+                             return std::ranges::any_of(_entry.second.account.passkeys, [_passkeyId](const Passkey& _passkey)
+                                                        { return std::ranges::equal(_passkey.id, _passkeyId); });
+                           });
+    return found == m_commanders.end() ? std::nullopt : std::optional(found->first);
+  }
+
+  std::optional<Digest> CommanderArchive::FindByCode(const Digest& _codeHash) const
+  {
+    const auto found =
+      std::ranges::find_if(m_commanders, [&_codeHash](const auto& _entry) { return _entry.second.account.codeHash == _codeHash; });
+    return found == m_commanders.end() ? std::nullopt : std::optional(found->first);
+  }
+
+  void CommanderArchive::WriteSoon(const Digest& _id, bool _putsAside)
+  {
     {
       const std::scoped_lock lock(m_mutex);
-      m_waiting[_id].commander = _commander; // Instead of what was not written yet.
+      Task& task = m_waiting[_id];
+      task.commander = m_commanders[_id]; // Instead of what was not written yet.
+      task.putsAside = task.putsAside || _putsAside;
     }
     m_changed.notify_all();
   }
 
-  void CommanderArchive::StartOver(const Digest& _id)
+  void CommanderArchive::Keep(const Digest& _id, const StoredCommander& _commander)
   {
-    if (!m_commanders.contains(_id))
+    DEBUG_ASSERT(IsPossible(_commander.record.progress) && IsPossible(_commander.record.belongings) && IsPossible(_commander.story));
+    const auto [place, isNew] = m_commanders.try_emplace(_id);
+    if (!isNew && place->second.record == _commander.record && place->second.story == _commander.story)
     {
       return;
     }
-    m_commanders[_id] = {};
+    place->second.record = _commander.record;
+    place->second.story = _commander.story;
+    WriteSoon(_id, false);
+  }
+
+  void CommanderArchive::KeepAccount(const Digest& _id, const Account& _account)
+  {
+    const auto place = m_commanders.find(_id);
+    if (place != m_commanders.end() && place->second.account != _account)
     {
-      const std::scoped_lock lock(m_mutex);
-      // What was not written yet is lost with this. It is ten seconds of practice at most.
-      m_waiting[_id] = {.commander = {}, .putsAside = true};
+      place->second.account = _account;
+      WriteSoon(_id, false);
     }
-    m_changed.notify_all();
+  }
+
+  void CommanderArchive::SignIn(const Digest& _id, const Digest& _computer)
+  {
+    constexpr std::size_t MAX_COMPUTERS = 8;
+    for (auto& [id, commander] : m_commanders)
+    {
+      if (std::erase(commander.account.computers, _computer) > 0 && id != _id)
+      {
+        WriteSoon(id, false);
+      }
+    }
+    const auto place = m_commanders.find(_id);
+    if (place == m_commanders.end())
+    {
+      return;
+    }
+    std::vector<Digest>& computers = place->second.account.computers;
+    computers.push_back(_computer);
+    if (computers.size() > MAX_COMPUTERS)
+    {
+      computers.erase(computers.begin());
+    }
+    WriteSoon(_id, false);
+  }
+
+  void CommanderArchive::StartOver(const Digest& _id)
+  {
+    const auto place = m_commanders.find(_id);
+    if (place == m_commanders.end())
+    {
+      return;
+    }
+    place->second = {.record = {}, .story = {}, .account = std::move(place->second.account)};
+    WriteSoon(_id, true); // What was not written yet is lost with this. It is ten seconds of practice at most.
   }
 
   bool CommanderArchive::IsWriting() const

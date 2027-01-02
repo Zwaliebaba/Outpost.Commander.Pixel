@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Passkey.h"
 #include "ProgressText.h"
 #include "Secret.h"
 #include "Story.h"
@@ -10,17 +11,35 @@
 #include <map>
 #include <mutex>
 #include <optional>
+#include <span>
 #include <string>
 #include <thread>
+#include <vector>
 
 namespace Game
 {
+
+  /// Who may play a commander, besides the computer that they began on. Without a passkey and without a code there is no account.
+  struct Account
+  {
+    std::string name{};
+    std::vector<Neuron::Passkey> passkeys{};
+    std::vector<Neuron::Digest> computers{};  // The hashes of their secrets, the one that came last at the end.
+    std::optional<Neuron::Digest> codeHash{}; // Of the recovery code.
+
+    [[nodiscard]] bool Exists() const noexcept
+    {
+      return !passkeys.empty() || codeHash.has_value();
+    }
+    [[nodiscard]] bool operator==(const Account&) const = default;
+  };
 
   /// All that a server remembers of a commander.
   struct StoredCommander
   {
     CommanderRecord record;
     Story story;
+    Account account{};
 
     [[nodiscard]] bool operator==(const StoredCommander&) const = default;
   };
@@ -46,9 +65,18 @@ namespace Game
 
     /// The commander with this number, or nothing when nobody has it yet.
     [[nodiscard]] std::optional<StoredCommander> Find(const Neuron::Digest& _id) const;
-    /// From now on they are like this. Does nothing when they were already.
+    /// The commander that this computer plays: the one whose account it is signed in to, or else its own.
+    [[nodiscard]] Neuron::Digest CommanderOf(const Neuron::Digest& _computer) const;
+    /// The commander whose account has this passkey or this code.
+    [[nodiscard]] std::optional<Neuron::Digest> FindByPasskey(std::span<const std::byte> _passkeyId) const;
+    [[nodiscard]] std::optional<Neuron::Digest> FindByCode(const Neuron::Digest& _codeHash) const;
+    /// From now on they are like this. Does nothing when they were already. The account stays as it is, whatever is in there.
     void Keep(const Neuron::Digest& _id, const StoredCommander& _commander);
-    /// Begins them anew. What they were stays in the folder once, with "-before" in the name.
+    /// Of a commander who is in the archive.
+    void KeepAccount(const Neuron::Digest& _id, const Account& _account);
+    /// This computer plays that commander from now on, and no other one. Of too many computers the one that came first is out.
+    void SignIn(const Neuron::Digest& _id, const Neuron::Digest& _computer);
+    /// Begins them anew, with the same account. What they were stays in the folder once, with "-before" in the name.
     void StartOver(const Neuron::Digest& _id);
 
     [[nodiscard]] std::size_t Count() const noexcept
@@ -70,6 +98,8 @@ namespace Game
     using Tasks = std::map<Neuron::Digest, Task>;
 
     void Load();
+    /// Hands them to the thread that writes.
+    void WriteSoon(const Neuron::Digest& _id, bool _putsAside);
     void Work();
     [[nodiscard]] bool Write(const Neuron::Digest& _id, const Task& _task) const noexcept;
     [[nodiscard]] std::filesystem::path FileOf(const Neuron::Digest& _id, std::string_view _ending) const;

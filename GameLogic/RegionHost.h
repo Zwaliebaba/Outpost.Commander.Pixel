@@ -17,8 +17,10 @@ namespace Game
   class RegionHost
   {
   public:
-    /// A server that remembers has one region: nobody looks for a commander in the others.
-    explicit RegionHost(std::size_t _regionCount = 1, Scenario _scenario = Scenario::Salvage, CommanderArchive* _archive = nullptr);
+    /// A server that remembers has one region: nobody looks for a commander in the others. The mark is the one that the clients
+    /// know it by.
+    explicit RegionHost(std::size_t _regionCount = 1, Scenario _scenario = Scenario::Salvage, CommanderArchive* _archive = nullptr,
+                        const Neuron::Digest& _mark = {});
 
     /// Sends somebody to the first region with a free place. When there is none, the last region tells them.
     void Add(std::unique_ptr<Neuron::Link> _link);

@@ -137,6 +137,14 @@ void Session::TendHome(float _frameSeconds)
     return;
   }
   const Answer answer = m_client->ServerAnswer();
+  if (answer == Answer::Elsewhere)
+  {
+    // Coming back by itself would throw out the other computer, which would do the same.
+    PlayInside(Scenario::Salvage);
+    m_problem = TextOf(TextId::NoteElsewhere);
+    m_news.emplace_back("The commander plays on another computer now");
+    return;
+  }
   if (answer == Answer::Full || answer == Answer::OtherVersion)
   {
     GiveUpHome(std::string(TextOf(answer == Answer::Full ? TextId::NoteFull : TextId::NoteOtherVersion)));
@@ -190,6 +198,28 @@ void Session::Join(const std::string& _address)
   catch (const std::exception& error)
   {
     m_problem = error.what();
+  }
+}
+
+bool Session::Ask(const AccountRequest& _request)
+{
+  if (m_link == nullptr || !m_link->IsOpen() || !IsReady())
+  {
+    return false;
+  }
+  m_link->SendSurely(WriteAccountRequest(_request));
+  return true;
+}
+
+void Session::ConnectAgain()
+{
+  if (m_place == Place::Home)
+  {
+    StartAtHome();
+  }
+  else if (m_place == Place::Guest)
+  {
+    Join(std::string(m_guestAddress));
   }
 }
 
@@ -260,6 +290,8 @@ TextId Session::GuestNote() const
     return TextId::NoteFull;
   case Answer::OtherVersion:
     return TextId::NoteOtherVersion;
+  case Answer::Elsewhere:
+    return TextId::NoteElsewhereGuest;
   default:
     break;
   }

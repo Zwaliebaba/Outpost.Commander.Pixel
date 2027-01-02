@@ -150,6 +150,7 @@
     <ClCompile Include="Obstacles.cpp" />
     <ClCompile Include="ProgressText.cpp" />
     <ClCompile Include="StoryRecord.cpp" />
+    <ClCompile Include="AccountMessages.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="pch.h" />
@@ -172,6 +173,8 @@
     <ClInclude Include="Obstacles.h" />
     <ClInclude Include="ProgressText.h" />
     <ClInclude Include="StoryRecord.h" />
+    <ClInclude Include="WireHeader.h" />
+    <ClInclude Include="AccountMessages.h" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\NeuronCore\NeuronCore.vcxproj">

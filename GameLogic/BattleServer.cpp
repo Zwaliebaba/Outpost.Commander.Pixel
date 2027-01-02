@@ -25,12 +25,13 @@ namespace Game
 
   } // namespace
 
-  BattleServer::BattleServer(Scenario _scenario, const Sector& _sector, CommanderArchive* _archive)
+  BattleServer::BattleServer(Scenario _scenario, const Sector& _sector, CommanderArchive* _archive, const Digest& _mark)
     : m_scenario(_scenario),
       m_sector(_sector),
       m_battle(_scenario, std::nullopt, Battle::ROUND_LEVELS, _sector),
       m_rocks(MarkOf(BuildRockField())),
-      m_archive(_archive)
+      m_archive(_archive),
+      m_desk(_archive, _mark)
   {
   }
 
@@ -49,13 +50,15 @@ namespace Game
     return m_seats.size() + static_cast<std::size_t>(comingCount) < MAX_COMMANDERS;
   }
 
-  void BattleServer::Welcome(std::unique_ptr<Link> _link, std::size_t _index, const Hello& _hello, const Digest& _id)
+  void BattleServer::Welcome(std::unique_ptr<Link> _link, std::size_t _index, const Hello& _hello, const Digest& _id,
+                             const Digest& _computer)
   {
     _link->SendSurely(WriteAnswer({.answer = Answer::Welcome, .rocks = m_rocks}));
     Seat seat;
     seat.link = std::move(_link);
     seat.index = _index;
     seat.id = _id;
+    seat.account.computer = _computer;
     // Whoever is in the archive is what the archive says. Others bring what they have, once. If that is not possible, they are new.
     const std::optional<StoredCommander> stored = m_archive != nullptr ? m_archive->Find(_id) : std::nullopt;
     if (stored.has_value())
@@ -70,13 +73,24 @@ namespace Game
     m_seats.push_back(std::move(seat));
   }
 
-  void BattleServer::TakeOver(Seat& _seat, std::unique_ptr<Link> _link)
+  void BattleServer::SayElsewhere(Seat& _seat, const Digest& _computer)
   {
+    if (_seat.account.computer != _computer && _seat.link->IsOpen())
+    {
+      _seat.link->SendSurely(WriteAnswer({.answer = Answer::Elsewhere, .rocks = m_rocks}));
+      m_leaving.push_back({.link = std::move(_seat.link), .isRefused = true});
+    }
+  }
+
+  void BattleServer::TakeOver(Seat& _seat, std::unique_ptr<Link> _link, const Digest& _computer)
+  {
+    SayElsewhere(_seat, _computer);
     _link->SendSurely(WriteAnswer({.answer = Answer::Welcome, .rocks = m_rocks}));
     Seat seat; // A new client counts from the start.
     seat.link = std::move(_link);
     seat.index = _seat.index;
     seat.id = _seat.id;
+    seat.account.computer = _computer;
     _seat = std::move(seat);
   }
 
@@ -139,18 +153,21 @@ namespace Game
       return false;
     }
     Digest id{};
+    Digest computer{};
     if (hello.isSameVersion && m_archive != nullptr)
     {
       if (hello.key == Digest{})
       {
         return false; // No game forgets its key.
       }
-      id = HashOf(hello.key);
+      computer = HashOf(hello.key);
+      id = m_archive->CommanderOf(computer);
       const auto seat = std::ranges::find(m_seats, id, &Seat::id);
       if (hello.startsOver)
       {
         if (seat != m_seats.end())
         {
+          SayElsewhere(*seat, computer);
           m_battle.Leave(seat->index);
           m_seats.erase(seat);
           ForgetRoundIfEmpty();
@@ -159,14 +176,14 @@ namespace Game
       }
       else if (seat != m_seats.end())
       {
-        TakeOver(*seat, std::move(_visitor.link));
+        TakeOver(*seat, std::move(_visitor.link), computer);
         return false;
       }
     }
     const std::optional<std::size_t> index = hello.isSameVersion ? m_battle.Join() : std::nullopt;
     if (index.has_value())
     {
-      Welcome(std::move(_visitor.link), *index, hello, id);
+      Welcome(std::move(_visitor.link), *index, hello, id, computer);
       return false;
     }
     ++m_refusedCount;
@@ -178,7 +195,8 @@ namespace Game
 
   void BattleServer::Listen(Seat& _seat)
   {
-    constexpr std::size_t MAX_WAITING_DEEDS = 64; // Nobody presses that much ahead.
+    constexpr std::size_t MAX_WAITING_DEEDS = 64;   // Nobody presses that much ahead.
+    constexpr std::size_t MAX_WAITING_REQUESTS = 4; // And here they wait for the answer.
     std::vector<std::byte> message;
     while (_seat.link->ReceiveSure(message))
     {
@@ -186,6 +204,11 @@ namespace Game
       if (ReadDeed(message, deed) && _seat.deeds.size() < MAX_WAITING_DEEDS)
       {
         _seat.deeds.push_back(deed);
+      }
+      AccountRequest request;
+      if (ReadAccountRequest(message, request) && _seat.requests.size() < MAX_WAITING_REQUESTS)
+      {
+        _seat.requests.push_back(std::move(request));
       }
     }
     CommandPacket packet;
@@ -205,6 +228,15 @@ namespace Game
           _seat.waiting.push_back(packet.commands[i]);
         }
       }
+    }
+  }
+
+  void BattleServer::AnswerNextRequest(Seat& _seat)
+  {
+    if (!_seat.requests.empty())
+    {
+      _seat.link->SendSurely(WriteAccountReply(m_desk.Answer(_seat.id, _seat.account, _seat.requests.front(), m_tick)));
+      _seat.requests.erase(_seat.requests.begin());
     }
   }
 
@@ -281,6 +313,7 @@ namespace Game
       ForgetRoundIfEmpty();
     }
     std::erase_if(m_visitors, [this](Visitor& _visitor) { return !IsStillVisiting(_visitor); });
+    std::erase_if(m_leaving, [this](Visitor& _visitor) { return !IsStillVisiting(_visitor); });
     ++m_tick;
     std::array<BattleCommand, MAX_COMMANDERS> commands{};
     for (Seat& seat : m_seats)
@@ -290,6 +323,7 @@ namespace Game
       if (m_tick % TICKS_BETWEEN_LOOKS == 0)
       {
         ShortenQueue(seat);
+        AnswerNextRequest(seat); // No faster, because checking a signature costs a part of a tick.
       }
       if (!seat.link->IsOpen())
       {

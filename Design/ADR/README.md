@@ -34,11 +34,12 @@ Status: 1 January 2027. One file for each decision about how the game is built. 
 | [032](ADR-032-server-memory.md) | A server is known by its key and a player by a secret, and the server keeps one file for each commander | `NeuronCore`, `GameLogic`, `GameApp`, `OutpostServer` |
 | [033](ADR-033-courier.md) | Each commander has their own courier. It hangs on a cable with a longest length, and its place is not stored | `GameCommon/Courier`, `GameLogic/StoryRun`, `GameLogic/Battle` |
 | [034](ADR-034-second-ship.md) | The kind of ship travels with every ship. Who is fooled is decided for each Raider and each commander | `GameCommon/SecondShip`, `GameLogic/Battle`, `GameLogic/StoryRun`, `GameApp/WorkshopView` |
+| [035](ADR-035-passkeys.md) | Players sign in with a passkey that our own server knows. What is signed names the server, so it is good for no other one | `NeuronCore/Passkey`, `NeuronClient/PasskeyPrompt`, `GameCommon`, `GameLogic/AccountDesk`, `GameApp/AccountView` |
 
 ## A new one
 
 - **When:** a file format, a message, the shape of a subsystem, a new package, or an exception to a rule in `AGENTS.md`. Not for a number that is being tuned.
-- **The next number is 035.** The file is `ADR-035-<slug>.md`. Numbers are never used again, also not those of the list below.
+- **The next number is 036.** The file is `ADR-036-<slug>.md`. Numbers are never used again, also not those of the list below.
 - **In the same commit** as the change that it describes, with a line in the table above.
 - **It has** a title, the date, whether it is accepted, who chose what (Stefan, or Claude and not confirmed), the context, the decision and the consequences. The consequences say what it rules out.
 - **Figures are measured**, and the text says how.

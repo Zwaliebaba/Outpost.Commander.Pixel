@@ -142,6 +142,7 @@
     <ClCompile Include="BattleServer.cpp" />
     <ClCompile Include="RegionHost.cpp" />
     <ClCompile Include="CommanderArchive.cpp" />
+    <ClCompile Include="AccountDesk.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="pch.h" />
@@ -154,6 +155,7 @@
     <ClInclude Include="BattleServer.h" />
     <ClInclude Include="RegionHost.h" />
     <ClInclude Include="CommanderArchive.h" />
+    <ClInclude Include="AccountDesk.h" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\NeuronCore\NeuronCore.vcxproj">

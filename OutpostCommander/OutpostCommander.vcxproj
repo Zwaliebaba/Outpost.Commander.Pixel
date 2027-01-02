@@ -100,7 +100,7 @@
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>d3d12.lib;dxgi.lib;dxguid.lib;gdi32.lib;xaudio2.lib;crypt32.lib;ncrypt.lib;bcrypt.lib;shell32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>d3d12.lib;dxgi.lib;dxguid.lib;gdi32.lib;xaudio2.lib;crypt32.lib;ncrypt.lib;bcrypt.lib;webauthn.lib;shell32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -156,6 +156,7 @@
     <ClInclude Include="ServerProcess.h" />
     <ClInclude Include="Session.h" />
     <ClInclude Include="KeyFile.h" />
+    <ClInclude Include="AccountFlow.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Main.cpp" />
@@ -169,6 +170,7 @@
     <ClCompile Include="ServerProcess.cpp" />
     <ClCompile Include="Session.cpp" />
     <ClCompile Include="KeyFile.cpp" />
+    <ClCompile Include="AccountFlow.cpp" />
   </ItemGroup>
   <ItemGroup>
     <Image Include="Assets\LockScreenLogo.scale-200.png" />

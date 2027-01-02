@@ -169,9 +169,11 @@
     <ClCompile Include="MessageFramesTests.cpp" />
     <ClCompile Include="JsonTests.cpp" />
     <ClCompile Include="SecretTests.cpp" />
+    <ClCompile Include="PasskeyTests.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="pch.h" />
+    <ClInclude Include="TestAuthenticator.h" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\NeuronCore\NeuronCore.vcxproj">

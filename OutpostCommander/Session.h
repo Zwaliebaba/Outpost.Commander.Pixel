@@ -13,6 +13,7 @@
 #include <cstdint>
 #include <filesystem>
 #include <memory>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -36,6 +37,25 @@ public:
   void ChangeDelay(int _steps) noexcept;
   void ChangeLoss() noexcept;
   void SwitchPrediction() noexcept;
+
+  /// Sends something about the account. Returns false when there is no server to hear it.
+  [[nodiscard]] bool Ask(const Game::AccountRequest& _request);
+  [[nodiscard]] std::vector<Game::AccountReply> TakeAccountReplies()
+  {
+    return m_client->TakeAccountReplies();
+  }
+  /// To the same server, which decides anew who this computer is.
+  void ConnectAgain();
+  /// Who the server is that answers. Nothing when there is none, or only the one inside the game.
+  [[nodiscard]] std::optional<Neuron::Digest> ServerMark() const
+  {
+    return m_quic != nullptr ? m_quic->ServerMark() : std::nullopt;
+  }
+  /// Empty at home.
+  [[nodiscard]] std::string GuestAddress() const
+  {
+    return m_place == Place::Guest ? m_guestAddress : std::string{};
+  }
 
   /// Lets time pass, for the server as well. What was pressed is taken out of the command once a tick has heard it.
   void Advance(float _frameSeconds, Game::BattleCommand& _command, const Game::BattleCommand& _held);
@@ -63,6 +83,10 @@ public:
   }
   /// What there is to tell about the connection. Empty when playing alone with nothing changed.
   [[nodiscard]] std::vector<std::string> Notes() const;
+  void AddNews(std::string _news)
+  {
+    m_news.push_back(std::move(_news));
+  }
   /// What happened with the server since the last call, for the log.
   [[nodiscard]] std::vector<std::string> TakeNews()
   {
