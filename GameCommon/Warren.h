@@ -13,7 +13,7 @@ namespace Game
 {
 
   /// The place where the Raiders hide (Design/23-Where-To.md): a knot of rocks above home on the screen, too dense to fly through, with two
-  /// ways into it. Both end where they keep what they stole.
+  /// ways into it. Both end at the key that they stole.
   inline constexpr DirectX::XMFLOAT2 WARREN_PLACE{-340.0F, -880.0F};
   inline constexpr float WARREN_UNITS = 330.0F; // No rock of it is further away from its middle.
   /// From here somebody sees what it is, and both ways into it.
@@ -37,7 +37,7 @@ namespace Game
   /// Near here two Raiders fly their rounds, on the way from home to the wreck. One of them can show the way.
   inline constexpr DirectX::XMFLOAT2 PATROL_PLACE{330.0F, -195.0F};
 
-  /// What was stolen, and among it the key of Commander Halden.
+  /// The key of Commander Halden. Nothing else floats there.
   inline constexpr DirectX::XMFLOAT2 KEY_PLACE = WarrenPlace(0.0F, 130.0F);
 
   /// Where each way begins, turns twice, and ends.

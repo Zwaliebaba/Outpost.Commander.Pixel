@@ -20,7 +20,7 @@ After the last find Stefan asked: "there is nothing else to do, is that correct?
 | 4 | A knot of rocks, the Warren, with two ways in | Choose left or right |
 | 5 left | Wide open, and a Ram on its round | Fight it, or wait for a gap |
 | 5 right | Narrow and dark, and a Lurker that waits | Fly slowly, or strike first |
-| 6 | The empty boxes of what the Raiders stole, and among them Halden's key | Hold F: take it. Then the arrow points home |
+| 6 | Halden's key, which the Raiders stole | Hold F: take it. Then the arrow points home |
 | 7 | The stores open. The racks are empty, except for one find | Click the list on the wall |
 | 8 | The ships that left on the last day. A courier never came back | The next question: *find that ship*, which is [question 3](12-Part-1.md#3-did-anybody-know) |
 
@@ -57,7 +57,7 @@ All 720 simulated journeys brought the key home, in 38 to 77 seconds. Of each gr
 
 **On a bad connection** (100 ms, 10 of 100 messages lost) 12 of 12 who slipped past brought the key home, at most 10 seconds after they saw the Warren. That works because the game shows your own ship where it is now. Who flew by the late picture of the server got stuck and lost up to seven ships.
 
-**The boxes around the key are empty.** They looked like the parts that a Raider leaves, and Stefan tried to get at them (2 January 2027). Now they are as dark as the rocks there, and Ines says that they are empty. What somebody can take always has bright colors, and a name or a prompt.
+**Only the key floats there.** Five crates with lamps lay around it, as scenery. They looked like the parts that a Raider leaves, and Stefan tried to get at them. He chose to remove them (2 January 2027). So the place looks emptier, and it has no red light of its own any more.
 
 **The key is never lost.** With a destroyed ship it jumps home in the pod.
 
