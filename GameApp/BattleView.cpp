@@ -4,6 +4,7 @@
 
 #include "AbilityTexts.h"
 #include "Controls.h"
+#include "Effects.h"
 #include "FirstEvening.h"
 #include "GameTexts.h"
 #include "WorkshopView.h"
@@ -11,6 +12,7 @@
 #include "PartsTexts.h"
 #include "RandomSequence.h"
 #include "SalvageTexts.h"
+#include "Scanner.h"
 #include "SceneTarget.h"
 #include "SkillTexts.h"
 #include "StoryTexts.h"
@@ -282,9 +284,8 @@ namespace Game
     /// layer repeats after the screen times its slowness, and only what is left of that counts.
     XMINT2 StarCamera(const Sector& _sector, const XMINT2& _camera) noexcept
     {
-      constexpr std::int64_t SLOWNESS = 24; // A multiple of that of every layer.
-      constexpr std::int64_t REPEAT_X = SCREEN_WIDTH * SLOWNESS;
-      constexpr std::int64_t REPEAT_Y = SCREEN_HEIGHT * SLOWNESS;
+      constexpr std::int64_t REPEAT_X = SCREEN_WIDTH * Starfield::SLOWEST;
+      constexpr std::int64_t REPEAT_Y = SCREEN_HEIGHT * Starfield::SLOWEST;
       constexpr auto SECTOR_PIXELS = static_cast<std::int64_t>(SECTOR_UNITS);
       const std::int64_t x = ((_sector.x % REPEAT_X - _sector.y % REPEAT_X) * SECTOR_PIXELS + _camera.x) % REPEAT_X;
       const std::int64_t y = ((_sector.x % REPEAT_Y + _sector.y % REPEAT_Y) * (SECTOR_PIXELS / 2) + _camera.y) % REPEAT_Y;
@@ -456,13 +457,17 @@ namespace Game
   {
   }
 
+  void BattleView::SetLessMotion(bool _isLess) noexcept
+  {
+    m_hasLessMotion = _isLess;
+  }
+
   void BattleView::Follow(const BattleSnapshot& _state, const XMINT2& _mousePixel, float _frameSeconds)
   {
     // Look towards the mouse, because that is where the fight is. Only in part, or the ship would leave the picture.
     constexpr float LEAD = 0.3F;
-    constexpr float EASE_PER_SECOND = 6.0F;
     const XMFLOAT2 fromMiddle{static_cast<float>(_mousePixel.x - CENTER_X), static_cast<float>(_mousePixel.y - CENTER_Y)};
-    XMVECTOR wanted = XMVectorScale(XMLoadFloat2(&fromMiddle), LEAD);
+    XMVECTOR wanted = m_hasLessMotion ? XMVectorZero() : XMVectorScale(XMLoadFloat2(&fromMiddle), LEAD);
     const std::uint8_t targetIndex = m_selection.ContactIndex();
     if (m_isAttacking && targetIndex < RAIDER_COUNT && _state.contacts[targetIndex].state == ContactState::Seen)
     {
@@ -473,7 +478,7 @@ namespace Game
         XMVectorSubtract(XMLoadFloat2(&_state.contacts[targetIndex].position), XMLoadFloat2(&_state.ship.flight.position));
       wanted = XMVectorClamp(XMVectorScale(WorldToScreen(apart), TARGET_LEAD), XMVectorNegate(FURTHEST), FURTHEST);
     }
-    else if (!m_isSteering)
+    else if (!m_isSteering && !m_hasLessMotion)
     {
       // The mouse is looking for something to select. A picture that moves along would take it away.
       constexpr float NOSE_LEAD_UNITS = 45.0F;
@@ -507,7 +512,7 @@ namespace Game
       const XMVECTOR lowest = XMVectorSet(-static_cast<float>(SCREEN_WIDTH), m_isAttacking ? -40.0F : -66.0F, 0.0F, 0.0F);
       wanted = XMVectorMax(XMVectorAdd(wanted, ABOVE_BOX), lowest);
     }
-    XMStoreFloat2(&m_lead, XMVectorLerp(XMLoadFloat2(&m_lead), wanted, 1.0F - std::exp(-EASE_PER_SECOND * _frameSeconds)));
+    EaseLead(wanted, _frameSeconds);
 
     // Ship and lead are rounded apart. Rounded together, the ship would shiver by a pixel while it flies.
     const XMINT2 ship = WholePixels(WorldToScreen(XMLoadFloat2(&_state.ship.flight.position)));
@@ -515,6 +520,9 @@ namespace Game
     m_camera = {ship.x + lead.x, ship.y + lead.y};
     m_starCamera = StarCamera(_state.ship.sector, m_camera);
     m_isInRegion = IsInRegion(_state);
+    constexpr float GRID_SECONDS = 0.6F; // To come and to go.
+    const float gridStep = _frameSeconds / GRID_SECONDS;
+    m_gridFraction = std::clamp(m_gridFraction + (IsInFight(_state) ? gridStep : -gridStep), 0.0F, 1.0F);
 
     // A change seen inside the station is held until the first exterior frame. A commander who already has full power sees steady lights.
     const bool isStationInRegion = HasSalvage(_state.scenario) && m_isInRegion;
@@ -542,21 +550,14 @@ namespace Game
 
     // The picture changes at once from the fight to the station. The flash makes that a jump.
     m_jumpSeconds = m_wasPod && !_state.ship.isPod ? JUMP_FLASH_SECONDS : std::max(0.0F, m_jumpSeconds - _frameSeconds);
+    if (!m_wasPod && _state.ship.isPod)
+    {
+      m_wreckage.push_back({.position = _state.ship.flight.position}); // What the pod has left behind.
+    }
     m_wasPod = _state.ship.isPod;
 
-    constexpr float SHAKE_SECONDS = 0.25F;
-    constexpr float SHAKE_PIXELS = 5.0F;
-    const float shake = std::max(0.0F, 1.0F - _state.ship.sinceHurtSeconds / SHAKE_SECONDS) * SHAKE_PIXELS;
-    m_shake = {WholePixel(std::sin(_state.ship.sinceHurtSeconds * 95.0F) * shake),
-               WholePixel(std::cos(_state.ship.sinceHurtSeconds * 70.0F) * shake)};
-
     NoteHits(_state, _frameSeconds);
-    for (const Wreckage& wreckage : m_wreckage)
-    {
-      const float left = std::max(0.0F, 1.0F - wreckage.ageSeconds / SHAKE_SECONDS) * SHAKE_PIXELS;
-      m_shake.x += WholePixel(std::sin(wreckage.ageSeconds * 95.0F) * left);
-      m_shake.y += WholePixel(std::cos(wreckage.ageSeconds * 70.0F) * left);
-    }
+    ShakePicture(_state);
     if (isLed)
     {
       m_newKeySeconds = 0.0F; // The guided box introduces the key at the moment it matters.
@@ -698,6 +699,11 @@ namespace Game
       }
     }
     ReserveDetails(hints);
+    const bool showsScanner = ShowsScanner(_state, isLed);
+    if (showsScanner)
+    {
+      m_arrowObstacles.push_back(SCANNER_AREA);
+    }
     AddBackground();
     AddGrid(_state.ship.flight.position);
     AddDockLights(_state);
@@ -720,6 +726,10 @@ namespace Game
     AddWreckage();
     AddMoments(_state);
     AddHitNumbers();
+    if (showsScanner)
+    {
+      AddScanner(*this, _state, m_rocks);
+    }
     if (isLed)
     {
       AddEvening(_state, hints);
@@ -734,9 +744,22 @@ namespace Game
     }
     if (m_jumpSeconds > 0.0F)
     {
-      const auto alpha = static_cast<std::uint8_t>(m_jumpSeconds / JUMP_FLASH_SECONDS * 255.0F);
-      const Tint flash{255, 255, 255, alpha};
-      AddBar({0, 0}, SCREEN_WIDTH, SCREEN_HEIGHT, flash);
+      // In four steps and not as a smooth fade.
+      constexpr float STEP_COUNT = 4.0F;
+      const float step = std::ceil(m_jumpSeconds / JUMP_FLASH_SECONDS * STEP_COUNT) / STEP_COUNT;
+      const Tint flash{255, 255, 255, static_cast<std::uint8_t>(step * 255.0F)};
+      if (m_hasLessMotion)
+      {
+        constexpr std::int32_t EDGE = 2; // A frame says the same without a flash over the whole picture.
+        AddBar({0, 0}, SCREEN_WIDTH, EDGE, flash);
+        AddBar({0, SCREEN_HEIGHT - EDGE}, SCREEN_WIDTH, EDGE, flash);
+        AddBar({0, EDGE}, EDGE, SCREEN_HEIGHT - 2 * EDGE, flash);
+        AddBar({SCREEN_WIDTH - EDGE, EDGE}, EDGE, SCREEN_HEIGHT - 2 * EDGE, flash);
+      }
+      else
+      {
+        AddBar({0, 0}, SCREEN_WIDTH, SCREEN_HEIGHT, flash);
+      }
     }
     AddPointer(_mousePixel);
     return Sprites();
@@ -1093,25 +1116,11 @@ namespace Game
 
   void BattleView::AddBackground()
   {
-    // Three layers of stars. The further away, the darker and the slower they pass.
-    constexpr std::int32_t LAYER_COUNT = 3;
-    constexpr std::int32_t STARS_PER_LAYER = 130;
-    for (std::int32_t layer = 0; layer < LAYER_COUNT; ++layer)
-    {
-      const std::int32_t slowness = 12 - layer * 4;
-      const auto brightness = static_cast<std::uint8_t>(90 + layer * 65);
-      const Tint tint{brightness, brightness, 240, 255};
-      RandomSequence random(77U + static_cast<std::uint32_t>(layer));
-      for (std::int32_t i = 0; i < STARS_PER_LAYER; ++i)
-      {
-        const auto x = static_cast<std::int32_t>(random.Below(SCREEN_WIDTH));
-        const auto y = static_cast<std::int32_t>(random.Below(SCREEN_HEIGHT));
-        AddBar({Wrap(x - m_starCamera.x / slowness, SCREEN_WIDTH), Wrap(y - m_starCamera.y / slowness, SCREEN_HEIGHT)}, 1, 1, tint);
-      }
-    }
+    m_stars.AddTo(*this, m_starCamera, m_hasLessMotion);
 
-    constexpr std::int32_t PLANET_SLOWNESS = 20;
-    constexpr XMINT2 PLANET_AT_START{-190, 200};
+    // Near enough to have a side for each part of the region. From the Warren only its edge is left.
+    constexpr std::int32_t PLANET_SLOWNESS = 7;
+    constexpr XMINT2 PLANET_AT_START{424, 250};
     if (m_isInRegion) // The planet belongs there.
     {
       AddPicture(TextureId::Planet, 0,
@@ -1121,7 +1130,11 @@ namespace Game
 
   void BattleView::AddGrid(const XMFLOAT2& _around)
   {
-    // Faint and only near the ship: it shows speed and direction where there is nothing else to see it by.
+    // Faint, only near the ship, and only in a fight: there it shows how far away something is. At other times it would look like a floor.
+    if (m_gridFraction <= 0.0F)
+    {
+      return;
+    }
     constexpr float CELL_UNITS = 32.0F;
     constexpr float REACH_UNITS = 200.0F;
     constexpr float BRIGHTEST = 60.0F;
@@ -1138,7 +1151,8 @@ namespace Game
         if (fade > 0.0F)
         {
           const XMINT2 corner = OnScreen(top);
-          Add(GRID_CELL, {corner.x - GRID_CELL.width / 2, corner.y}, {40, 170, 220, static_cast<std::uint8_t>(fade * BRIGHTEST)});
+          Add(GRID_CELL, {corner.x - GRID_CELL.width / 2, corner.y},
+              {40, 170, 220, static_cast<std::uint8_t>(fade * BRIGHTEST * m_gridFraction)});
         }
       }
     }
@@ -1545,33 +1559,37 @@ namespace Game
     for (const Shot& shot : _state.shots)
     {
       const Look& look = LOOKS[static_cast<std::size_t>(shot.kind)];
-      for (std::int32_t i = 0; i < look.trailLength; ++i)
+      const auto pointBack = [&](float _seconds)
       {
         XMFLOAT2 point;
-        const float back = -look.trailSeconds * static_cast<float>(i);
-        XMStoreFloat2(&point, XMVectorMultiplyAdd(XMLoadFloat2(&shot.velocity), XMVectorReplicate(back), XMLoadFloat2(&shot.position)));
-        const XMINT2 pixel = OnScreen(point);
-        AddBar({pixel.x - look.size / 2, pixel.y - look.size / 2}, look.size, look.size, i == 0 ? TEXT_COLOR : look.tint);
+        XMStoreFloat2(&point,
+                      XMVectorMultiplyAdd(XMLoadFloat2(&shot.velocity), XMVectorReplicate(-_seconds), XMLoadFloat2(&shot.position)));
+        return OnScreen(point);
+      };
+      // From the end to the front, so that the bright head lies on top. The last half is thin.
+      for (std::int32_t i = look.trailLength - 1; i >= 0; --i)
+      {
+        const XMINT2 pixel = pointBack(look.trailSeconds * static_cast<float>(i));
+        const std::int32_t size = i * 2 >= look.trailLength ? std::max(1, look.size - 1) : look.size;
+        AddBar({pixel.x - size / 2, pixel.y - size / 2}, size, size, i < 2 ? TEXT_COLOR : look.tint);
+      }
+      constexpr float MUZZLE_SECONDS = 0.05F;
+      if (shot.ageSeconds < MUZZLE_SECONDS)
+      {
+        AddMuzzleFlash(*this, pointBack(shot.ageSeconds));
       }
     }
 
-    // Sparks that fly apart and fade. Their number and spread say how bad it was.
-    constexpr float SPARKS_PER_UNIT = 1.4F;
+    const XMINT2 ship = OnScreen(_state.ship.flight.position);
     for (const Burst& burst : _state.bursts)
     {
-      const float age = std::min(burst.ageSeconds / BURST_SECONDS, 1.0F);
-      const auto sparkCount = static_cast<std::uint32_t>(burst.radiusUnits * SPARKS_PER_UNIT) + 4;
       const XMINT2 center = OnScreen(burst.position);
-      RandomSequence random(sparkCount);
-      const auto alpha = static_cast<std::uint8_t>(255.0F * (1.0F - age));
-      for (std::uint32_t i = 0; i < sparkCount; ++i)
-      {
-        const float angle = random.Between(0.0F, XM_2PI);
-        const float reach = random.Between(0.3F, 1.0F) * burst.radiusUnits * (0.3F + age);
-        const std::int32_t size = burst.radiusUnits > 20.0F && age < 0.5F ? 3 : 2;
-        const Tint tint = i % 2 == 0 ? Tint{255, 236, 180, alpha} : Tint{255, 128, 56, alpha};
-        AddBar({center.x + WholePixel(std::cos(angle) * reach), center.y + WholePixel(std::sin(angle) * reach)}, size, size, tint);
-      }
+      const XMFLOAT2 apart{static_cast<float>(center.x - ship.x), static_cast<float>(center.y - ship.y)};
+      // Away from the own ship: along the shot when it hit another, and off the hull when it hit us. What is big flies everywhere.
+      constexpr float LARGEST_DIRECTED_UNITS = 20.0F;
+      const bool isDirected = burst.radiusUnits < LARGEST_DIRECTED_UNITS && std::abs(apart.x) + std::abs(apart.y) > 4.0F;
+      const std::optional<float> direction = isDirected ? std::optional{std::atan2(apart.y, apart.x)} : std::nullopt;
+      AddImpact(*this, center, burst.radiusUnits, std::min(burst.ageSeconds / BURST_SECONDS, 1.0F), direction, m_hasLessMotion);
     }
   }
 
@@ -1858,40 +1876,58 @@ namespace Game
     }
   }
 
-  void BattleView::AddWreckage()
+  void BattleView::EaseLead(FXMVECTOR _wanted, float _frameSeconds)
   {
-    constexpr std::uint32_t PIECE_COUNT = 46;
-    constexpr float FURTHEST_PIXELS = 74.0F;
+    // A spring that never swings past its place. The picture gets under way and stops as softly as the ship does, at any frame rate.
+    constexpr float PER_SECOND = 7.5F;
+    constexpr float FASTEST_PIXELS_PER_SECOND = 420.0F;
+    const float left = std::exp(-PER_SECOND * _frameSeconds);
+    const XMVECTOR apart = XMVectorSubtract(XMLoadFloat2(&m_lead), _wanted);
+    const XMVECTOR speed = XMLoadFloat2(&m_leadPixelsPerSecond);
+    const XMVECTOR pull = XMVectorMultiplyAdd(apart, XMVectorReplicate(PER_SECOND), speed);
+    const XMVECTOR next = XMVectorSubtract(speed, XMVectorScale(pull, PER_SECOND * _frameSeconds));
+    XMStoreFloat2(&m_lead, XMVectorAdd(_wanted, XMVectorScale(XMVectorMultiplyAdd(pull, XMVectorReplicate(_frameSeconds), apart), left)));
+    XMStoreFloat2(&m_leadPixelsPerSecond, XMVector2ClampLength(XMVectorScale(next, left), 0.0F, FASTEST_PIXELS_PER_SECOND));
+  }
+
+  void BattleView::ShakePicture(const BattleSnapshot& _state)
+  {
+    m_shake = {};
+    if (m_hasLessMotion)
+    {
+      return;
+    }
+    constexpr float SHAKE_SECONDS = 0.2F;
+    constexpr float STRONG_PIXELS = 2.0F;
+    constexpr float WEAK_PIXELS = 1.0F;
+    constexpr float LANCE_UNITS = 15.0F; // A burst at least this big is more than an ordinary hit.
+    const auto shake = [&](float _ageSeconds, float _pixels)
+    {
+      const float left = std::max(0.0F, 1.0F - _ageSeconds / SHAKE_SECONDS) * _pixels;
+      const XMINT2 moved{WholePixel(std::sin(_ageSeconds * 95.0F) * left), WholePixel(std::cos(_ageSeconds * 70.0F) * left)};
+      // The strongest one counts. Two at once do not add up.
+      m_shake.x = std::abs(moved.x) > std::abs(m_shake.x) ? moved.x : m_shake.x;
+      m_shake.y = std::abs(moved.y) > std::abs(m_shake.y) ? moved.y : m_shake.y;
+    };
+    shake(_state.ship.sinceHurtSeconds, STRONG_PIXELS);
     for (const Wreckage& wreckage : m_wreckage)
     {
-      const float age = wreckage.ageSeconds / WRECKAGE_SECONDS;
-      const float slowing = 1.0F - (1.0F - age) * (1.0F - age); // Fast at first.
-      const XMINT2 center = OnScreen(wreckage.position);
-      const auto alpha = static_cast<std::uint8_t>(255.0F * (1.0F - age));
-      if (age < 0.5F)
+      shake(wreckage.ageSeconds, STRONG_PIXELS);
+    }
+    for (const Burst& burst : _state.bursts)
+    {
+      if (burst.radiusUnits >= LANCE_UNITS)
       {
-        AddRing(center, 8.0F + 120.0F * slowing, 1.0F, Tint{255, 214, 140, alpha});
+        shake(burst.ageSeconds, WEAK_PIXELS);
       }
-      constexpr float FIREBALL_AGE = 0.18F;
-      if (age < FIREBALL_AGE)
-      {
-        const auto half = static_cast<std::int32_t>(30.0F * (1.0F - age / FIREBALL_AGE)) + 4;
-        for (std::int32_t y = -half; y <= half; y += 2)
-        {
-          const auto reach = static_cast<std::int32_t>(std::sqrt(static_cast<float>(half * half - y * y)));
-          AddBar({center.x - reach, center.y + y}, 2 * reach, 2, Tint{255, 244, 214, 230});
-        }
-      }
-      RandomSequence random(PIECE_COUNT);
-      for (std::uint32_t i = 0; i < PIECE_COUNT; ++i)
-      {
-        const float angle = random.Between(0.0F, XM_2PI);
-        const float reach = random.Between(0.15F, 1.0F) * FURTHEST_PIXELS * slowing;
-        const std::int32_t size = i % 5 == 0 && age < 0.7F ? 4 : 2;
-        const Tint hot = i % 2 == 0 ? Tint{255, 236, 180, alpha} : Tint{255, 128, 56, alpha};
-        const Tint tint = i % 5 == 0 ? Tint{150, 44, 52, alpha} : hot; // Some of it is a piece of the hull.
-        AddBar({center.x + WholePixel(std::cos(angle) * reach), center.y + WholePixel(std::sin(angle) * reach * 0.7F)}, size, size, tint);
-      }
+    }
+  }
+
+  void BattleView::AddWreckage()
+  {
+    for (const Wreckage& wreckage : m_wreckage)
+    {
+      AddExplosion(*this, OnScreen(wreckage.position), wreckage.ageSeconds / WRECKAGE_SECONDS, m_hasLessMotion);
     }
   }
 
@@ -1945,10 +1981,25 @@ namespace Game
       const std::string_view word = TextOf(TextId::FightShieldGone);
       AddText(Large(), word, {ship.x - TextWidth(Large(), word) / 2, ship.y - 50}, SHIELD_COLOR);
     }
-    constexpr float SHOWN_SECONDS = 0.15F;
+    constexpr float SHOWN_SECONDS = 0.2F;
     if (_state.ship.shield > 0.0F && _state.ship.sinceHurtSeconds < SHOWN_SECONDS)
     {
-      AddRing(ship, SHIELD_REACH_PIXELS, 1.0F, SHIELD_COLOR); // It holds. Nothing more than that.
+      // It holds. Nothing more than that, on the side where it was hit: there is the burst nearest to the ship.
+      const Burst* nearest = nullptr;
+      float nearestPixels = 70.0F;
+      for (const Burst& burst : _state.bursts)
+      {
+        const XMINT2 place = OnScreen(burst.position);
+        const float apart = std::hypot(static_cast<float>(place.x - ship.x), static_cast<float>(place.y - ship.y));
+        if (apart < nearestPixels && apart > 2.0F)
+        {
+          nearest = &burst;
+          nearestPixels = apart;
+        }
+      }
+      const XMINT2 hit = nearest != nullptr ? OnScreen(nearest->position) : XMINT2{ship.x, ship.y - 1};
+      AddShieldArc(*this, ship, std::atan2(static_cast<float>(hit.y - ship.y), static_cast<float>(hit.x - ship.x)),
+                   _state.ship.sinceHurtSeconds / SHOWN_SECONDS);
     }
   }
 
@@ -3084,7 +3135,7 @@ namespace Game
 
   void BattleView::AddSkills(const Progress& _progress)
   {
-    constexpr Tint BEHIND{10, 12, 28, 240};
+    constexpr Tint BEHIND{10, 13, 26, 240};
     constexpr std::int32_t MARGIN = 16;
     constexpr std::int32_t HEAD_HEIGHT = 24;
     constexpr std::int32_t FIRST_TOP = 60;

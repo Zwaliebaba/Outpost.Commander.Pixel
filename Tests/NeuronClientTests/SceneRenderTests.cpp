@@ -147,8 +147,9 @@ namespace NeuronClientTests
       const std::uint32_t lit = RenderFrame(graphics, scene, sprites, frame, lights)[std::size_t{100} * SCENE_WIDTH_PIXELS + 100];
       const std::uint32_t red = lit & 0xFFU;
       const std::uint32_t green = (lit >> 8) & 0xFFU;
+      // At three steps of light a quarter of the color comes from the light. So green keeps about seven tenths of red, and it was four.
       Assert::IsTrue(red > green);         // The light can be seen,
-      Assert::IsTrue(green * 4 > red * 3); // and the hull keeps its color.
+      Assert::IsTrue(green * 3 > red * 2); // and the hull keeps its color.
     }
 
     TEST_METHOD(AWindowIsBlackBeforeItsFirstFrame)

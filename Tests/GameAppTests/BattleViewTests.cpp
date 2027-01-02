@@ -1656,6 +1656,123 @@ namespace GameAppTests
       Assert::AreEqual(before, countWhole());
     }
 
+    TEST_METHOD(TheCameraGetsUnderWayAndStopsSoftly)
+    {
+      // The commander turns round on the spot, so the camera has to look the other way.
+      BattleSnapshot state;
+      state.outcome = Outcome::Fighting;
+      EndTheLeading(state);
+      state.ship.flight.position = {700.0F, -700.0F};
+      BattleView view(LoadTextures());
+      const auto shipX = [&]
+      {
+        view.Follow(state, {320, 180}, 1.0F / 60.0F);
+        return SpritesOf(view.Build(state, {}), TextureId::Wren).front().x;
+      };
+      for (int i = 0; i < 180; ++i)
+      {
+        static_cast<void>(shipX());
+      }
+      const std::int32_t start = shipX();
+      Assert::AreEqual(start, shipX()); // It is at rest.
+      state.ship.flight.headingRadians = XM_PI;
+      std::int32_t place = start;
+      std::int32_t step = 0;
+      for (int i = 0; i < 180; ++i)
+      {
+        const std::int32_t next = shipX();
+        Assert::IsTrue(next >= place && std::abs(next - place - step) <= 2); // Never back, and no jerk.
+        step = next - place;
+        place = next;
+      }
+      Assert::IsTrue(place > start + 50 && step == 0);
+    }
+
+    TEST_METHOD(AHitShakesThePictureALittleAndNotWithLessMotion)
+    {
+      BattleSnapshot state;
+      state.outcome = Outcome::Fighting;
+      EndTheLeading(state);
+      state.ship.flight.position = {700.0F, -700.0F};
+      for (const bool isLess : {false, true})
+      {
+        BattleView view(LoadTextures());
+        view.SetLessMotion(isLess);
+        state.ship.sinceHurtSeconds = 10.0F;
+        view.Follow(state, {320, 180}, 0.0F);
+        const Sprite still = SpritesOf(view.Build(state, {}), TextureId::Wren).front();
+        std::int32_t furthest = 0;
+        for (int i = 0; i < 20; ++i)
+        {
+          state.ship.sinceHurtSeconds = static_cast<float>(i) / 60.0F;
+          view.Follow(state, {320, 180}, 0.0F);
+          const Sprite ship = SpritesOf(view.Build(state, {}), TextureId::Wren).front();
+          furthest = std::max({furthest, std::abs(ship.x - still.x), std::abs(ship.y - still.y)});
+        }
+        Assert::AreEqual(isLess ? 0 : 2, furthest);
+      }
+    }
+
+    TEST_METHOD(LessMotionLeavesEveryWarningOnTheScreen)
+    {
+      BattleSnapshot state;
+      state.outcome = Outcome::Fighting;
+      EndTheLeading(state);
+      state.ship.flight.position = {700.0F, -700.0F};
+      state.ship.sinceHurtSeconds = 0.05F;
+      state.contacts[0] = {.kind = RaiderKind::Ram,
+                           .state = ContactState::Seen,
+                           .level = 3,
+                           .position = {790.0F, -700.0F},
+                           .hullFraction = 0.5F,
+                           .castFraction = 0.5F,
+                           .isSeeingYou = true,
+                           .noticeFraction = 0.5F};
+      // Glyphs are the only sprites of the interface that are taken from its picture, apart from arrows and icons, which count as well.
+      const auto said = [&](bool _isLess)
+      {
+        BattleView view(LoadTextures());
+        view.SetLessMotion(_isLess);
+        view.Follow(state, {320, 180}, 0.0F);
+        auto signs = SpritesOf(view.Build(state, {}), TextureId::Interface);
+        std::erase_if(signs, [](const Sprite& _sprite) { return _sprite.source.x == WHITE.x && _sprite.source.y == WHITE.y; });
+        return signs.size();
+      };
+      Assert::IsTrue(said(false) > 20);
+      Assert::AreEqual(said(false), said(true));
+    }
+
+    TEST_METHOD(TheShieldLightsUpOnTheSideOfTheHit)
+    {
+      BattleSnapshot state;
+      state.outcome = Outcome::Fighting;
+      EndTheLeading(state);
+      state.ship.flight.position = {700.0F, -700.0F};
+      state.ship.shield = 20.0F;
+      state.ship.sinceHurtSeconds = 0.05F;
+      BattleView view(LoadTextures());
+      for (const float side : {-1.0F, 1.0F})
+      {
+        // On the screen this is straight to the left and straight to the right.
+        state.bursts.assign(1, {.position = {700.0F + side * 10.0F, -700.0F - side * 10.0F}, .radiusUnits = 9.0F, .ageSeconds = 0.05F});
+        view.Follow(state, {320, 180}, 0.0F);
+        const Sprite ship = SpritesOf(view.Build(state, {}), TextureId::Wren).front();
+        const std::int32_t middle = ship.x + ship.width / 2;
+        const std::int32_t signsBelow = ship.y + ship.height / 2 + 28; // There are the bars of the ship, in the same color.
+        std::size_t count = 0;
+        for (const Sprite& sprite : SpritesOf(view.Build(state, {}), TextureId::Interface))
+        {
+          if (SameTint(sprite.tint, SHIELD_COLOR) && sprite.width == 1 && sprite.height == 1 && sprite.y < signsBelow &&
+              std::abs(sprite.x - middle) < 60)
+          {
+            Assert::IsTrue(static_cast<float>(sprite.x - middle) * side > 0.0F);
+            ++count;
+          }
+        }
+        Assert::IsTrue(count > 8);
+      }
+    }
+
     TEST_METHOD(AnExplosionGivesLightUntilItIsOver)
     {
       BattleSnapshot state;
