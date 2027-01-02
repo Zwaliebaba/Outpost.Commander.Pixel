@@ -6,6 +6,7 @@
 
 #include <DirectXMath.h>
 
+#include <cstddef>
 #include <cstdint>
 
 namespace Game
@@ -31,9 +32,22 @@ namespace Game
   inline constexpr Neuron::Tint HULL_COLOR{94, 214, 120, 255};
   inline constexpr Neuron::Tint SHIELD_COLOR{92, 170, 255, 255};
   inline constexpr Neuron::Tint FRIEND_COLOR{140, 190, 255, 255};
+  inline constexpr Neuron::Tint DOCK_UNLIT_COLOR{146, 154, 184, 90};
   inline constexpr Neuron::Tint COLD_COLOR{92, 140, 255, 255};
   inline constexpr Neuron::Tint WARM_COLOR{255, 206, 84, 255};
   inline constexpr Neuron::Tint HOT_COLOR{255, 112, 48, 255};
+
+  /// The palette that gives a surface its colors (ADR-036). In the order of Palette.dds: Normal, and then Art/PaletteLooks.json.
+  enum class Look : std::uint8_t
+  {
+    Normal,
+    Hit,    // Bright for a moment.
+    Friend, // The ship of another commander, never to be taken for your own.
+    Warren, // Dark and cold rock.
+    Wanted, // What the story asks for.
+    Theirs  // What the Raiders left.
+  };
+  inline constexpr std::size_t LOOK_COUNT = 6;
 
   /// What an arrow or a name is about. Each has its own shape, so that it does not depend on the color alone.
   enum class Mark : std::uint8_t
@@ -60,6 +74,10 @@ namespace Game
     void AddPicture(TextureId _texture, std::uint32_t _slice, const DirectX::XMINT2& _topLeft, Neuron::Tint _tint = {})
     {
       Canvas::AddPicture(static_cast<std::uint32_t>(_texture), _slice, _topLeft, _tint);
+    }
+    void AddPicture(TextureId _texture, std::uint32_t _slice, const DirectX::XMINT2& _topLeft, Look _look)
+    {
+      Canvas::AddPicture(static_cast<std::uint32_t>(_texture), _slice, _topLeft, {}, static_cast<std::uint32_t>(_look));
     }
     void AddPart(TextureId _texture, std::uint32_t _slice, const Neuron::SpriteRect& _source, const DirectX::XMINT2& _topLeft,
                  std::int32_t _scale = 1, Neuron::Tint _tint = {})

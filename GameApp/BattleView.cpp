@@ -96,14 +96,19 @@ namespace Game
       return bar;
     }
 
+    // The lamps around the dock. Their ring is faint, because it lies in empty space.
+    constexpr Tint DOCK_GUIDE_COLOR{240, 156, 92, 210};
+    constexpr Tint DOCK_RED_COLOR{206, 62, 58, 210};
+
     constexpr float BURST_SECONDS = 0.5F;      // How long an explosion is seen.
     constexpr float JUMP_FLASH_SECONDS = 0.5F; // When the escape pod has jumped.
     constexpr float VICTORY_SECONDS = 5.0F;
     constexpr float VICTORY_TALK_SECONDS = 2.6F; // The last part of it. Before that nobody says anything.
     constexpr float WRECKAGE_SECONDS = 2.4F;
-    constexpr float MOMENT_SECONDS = 1.1F;                // How long a Raider that was stopped, or a shield that broke, is made much of.
-    constexpr float FULL_POWER_STAGE_SECONDS = 0.8F;      // Each of the three steps from red lamps to warm ones and a lit window.
-    constexpr XMINT2 RADAR_ROOF_OFFSET_PIXELS{56, -40};   // The mount on the rear quarters roof, relative to the outpost's center.
+    constexpr float MOMENT_SECONDS = 1.1F;              // How long a Raider that was stopped, or a shield that broke, is made much of.
+    constexpr float FULL_POWER_STAGE_SECONDS = 0.8F;    // Each of the three steps from red lamps to warm ones and a lit window.
+    constexpr float UNFOLDING_SECONDS = 0.25F;          // The end of the last step: the mast and the radiators come out.
+    constexpr XMINT2 RADAR_ROOF_OFFSET_PIXELS{23, -35}; // The mount on the upper deck, behind the cupola, relative to the outpost's center.
     constexpr XMFLOAT2 WRECK_BEACON_OFFSET{27.0F, 25.0F}; // Farshield's distress buoy, beside the wreck and in its selection area.
 
     /// The smallest whole number not below zero with the same remainder.
@@ -173,9 +178,13 @@ namespace Game
           {
             return OutpostFrame::FullPowerFirstLamp;
           }
-          return _fullPowerSeconds > FULL_POWER_STAGE_SECONDS ? OutpostFrame::FullPowerHangar : OutpostFrame::FullPowerWindow;
+          if (_fullPowerSeconds > FULL_POWER_STAGE_SECONDS)
+          {
+            return OutpostFrame::FullPowerHangar;
+          }
+          return _fullPowerSeconds > UNFOLDING_SECONDS ? OutpostFrame::FullPowerWindow : OutpostFrame::Unfolding;
         }
-        return OutpostMastFrame(_state.elapsedSeconds);
+        return OutpostMastFrame(_state.elapsedSeconds, _state.story.secondShip.Has(RamSection::Fuel)); // The workshop runs on the ice.
       }
       if (_state.story.power == Power::Emergency || _state.story.power == Power::BreakerAboard)
       {
@@ -481,7 +490,7 @@ namespace Game
     else if (isLed && !m_isAttacking)
     {
       // Near home the outpost is in the picture as well. It is high, so the middle between the two is not the middle of what is seen.
-      constexpr XMVECTORF32 MAST{{{0.0F, -14.0F, 0.0F, 0.0F}}};
+      constexpr XMVECTORF32 MAST{{{0.0F, -26.0F, 0.0F, 0.0F}}};
       constexpr float HOME_UNITS = 380.0F;
       const XMFLOAT2 home = PlaceFromShip(_state, OUTPOST_PLACE);
       const XMVECTOR toHome = XMVectorSubtract(XMLoadFloat2(&home), XMLoadFloat2(&_state.ship.flight.position));
@@ -1143,11 +1152,12 @@ namespace Game
       XMFLOAT2 position;
       TextureId texture;
       std::uint32_t slice;
-      Tint tint{};
+      Look look = Look::Normal;
       FindSet fitted{}; // Of a Wren. Drawn on top of it.
     };
     std::vector<Object> objects;
     objects.reserve(m_rocks.size() + RAIDER_COUNT + MAX_COMMANDERS + FIND_COUNT + MOST_PILES + 5 + DRIFTING_WRECK_COUNT);
+    const auto isOfWarren = [](const Rock& _rock) { return UnitsFromWarren(_rock.position) <= WARREN_UNITS; };
     const auto rocks = IsInRegion(_state) ? std::span<const Rock>(m_rocks) : std::span<const Rock>{};
     for (std::size_t i = 0; i < rocks.size(); ++i)
     {
@@ -1155,7 +1165,7 @@ namespace Game
       const std::uint32_t slice = RockSlice(rock, i, _state.elapsedSeconds);
       // The ice has the turn of one shape alone.
       objects.push_back(rock.isIce ? Object{rock.position, TextureId::Ice, slice % ROCK_ROTATION_FRAME_COUNT}
-                                   : Object{rock.position, TextureId::Rock, slice});
+                                   : Object{rock.position, TextureId::Rock, slice, isOfWarren(rock) ? Look::Warren : Look::Normal});
     }
     if (_state.scenario == Scenario::Salvage && IsInRegion(_state))
     {
@@ -1166,7 +1176,7 @@ namespace Game
       }
       if (_state.story.caller == CallerState::Floating)
       {
-        objects.push_back({_state.callerPlace, TextureId::CargoCrate, 0, ENEMY_COLOR});
+        objects.push_back({_state.callerPlace, TextureId::CargoCrate, 0, Look::Theirs});
       }
       objects.push_back({WRECK_PLACE, TextureId::Wreck, WreckAnimationSlice(TextureId::Wreck, 0, _state.elapsedSeconds)});
       const XMFLOAT2 buoy{WRECK_PLACE.x + WRECK_BEACON_OFFSET.x, WRECK_PLACE.y + WRECK_BEACON_OFFSET.y};
@@ -1195,7 +1205,7 @@ namespace Game
       }
       if (_state.story.power == Power::Emergency)
       {
-        objects.push_back({BREAKER_PLACE, TextureId::CargoCrate, 0, QUEST_COLOR});
+        objects.push_back({BREAKER_PLACE, TextureId::CargoCrate, 0, Look::Wanted});
       }
       for (std::uint32_t i = 0; i < FIND_COUNT; ++i)
       {
@@ -1215,24 +1225,24 @@ namespace Game
         const float phaseSeconds = 0.37F * static_cast<float>(i + 1U);
         const std::uint32_t slice =
           ShipAnimationSlice(FacingOf(contact.headingRadians), _state.elapsedSeconds + phaseSeconds, contact.isThrusting);
-        objects.push_back({contact.position, texture, slice, isHit ? HOT_COLOR : Tint{}});
+        objects.push_back({contact.position, texture, slice, isHit ? Look::Hit : Look::Normal});
       }
     }
     for (std::size_t i = 0; i < _state.friends.size(); ++i)
     {
-      // The same ship in another light, so that nobody takes it for their own. Its engine and lamps have their own phase.
+      // The same ship in other colors, so that nobody takes it for their own. Its engine and lamps have their own phase.
       const Friend& other = _state.friends[i];
       const float phaseSeconds = 0.83F + 0.41F * static_cast<float>(i);
       const std::uint32_t slice =
         ShipAnimationSlice(FacingOf(other.headingRadians), _state.elapsedSeconds + phaseSeconds, other.isThrusting);
-      objects.push_back({other.position, other.isPod ? TextureId::EscapePod : TextureOf(other.kind), slice, FRIEND_COLOR, other.fitted});
+      objects.push_back({other.position, other.isPod ? TextureId::EscapePod : TextureOf(other.kind), slice, Look::Friend, other.fitted});
     }
     if (_state.outcome != Outcome::Lost)
     {
       const CombatShip& ship = _state.ship;
       const std::uint32_t slice =
         ShipAnimationSlice(FacingOf(ship.flight.headingRadians), _state.elapsedSeconds, ship.flight.isThrusting, ship.burstSeconds > 0.0F);
-      objects.push_back({ship.flight.position, ship.isPod ? TextureId::EscapePod : TextureOf(ship.kind), slice, Tint{}, ship.fitted});
+      objects.push_back({ship.flight.position, ship.isPod ? TextureId::EscapePod : TextureOf(ship.kind), slice, Look::Normal, ship.fitted});
     }
 
     // What is nearer to the viewer is drawn later.
@@ -1242,17 +1252,18 @@ namespace Game
       const XMINT2& size = PictureSize(object.texture);
       const XMINT2 center = OnScreen(object.position);
       const XMINT2 topLeft{center.x - size.x / 2, center.y - size.y / 2};
-      AddPicture(object.texture, object.slice, topLeft, object.tint);
+      AddPicture(object.texture, object.slice, topLeft, object.look);
       if (object.texture == TextureId::Outpost)
       {
         AddRadarDish(center, RadarDishSlice(_state.elapsedSeconds, IsRadarPowered(static_cast<OutpostFrame>(object.slice))));
+        AddArmLamps(_state, center);
       }
       for (std::size_t i = 0; i < FIND_COUNT; ++i)
       {
         const auto kind = static_cast<FindKind>(i);
         if (object.fitted.Has(kind))
         {
-          AddPicture(TextureId::WrenFits, FitSlice(kind, object.slice % static_cast<std::uint32_t>(FACING_COUNT)), topLeft, object.tint);
+          AddPicture(TextureId::WrenFits, FitSlice(kind, object.slice % static_cast<std::uint32_t>(FACING_COUNT)), topLeft, object.look);
         }
       }
     }
@@ -1617,7 +1628,7 @@ namespace Game
       const bool isOneRedLamp = frame == OutpostFrame::EmergencyFirstLamp || frame == OutpostFrame::FullPowerFirstLamp;
       if (frame == OutpostFrame::EmergencyHangar || isOneRedLamp)
       {
-        AddLight(ABOVE_HANGAR, 110.0F, isOneRedLamp ? 0.65F : 1.3F, ENEMY_COLOR);
+        AddLight(ABOVE_HANGAR, 110.0F, isOneRedLamp ? 0.3F : 0.5F, ENEMY_COLOR);
       }
     }
   }
@@ -1994,54 +2005,100 @@ namespace Game
     }
   }
 
-  void BattleView::AddDockLights(const BattleSnapshot& _state)
+  BattleView::DockSignal BattleView::DockSignalOf(const BattleSnapshot& _state) const noexcept
   {
-    if (!HasSalvage(_state.scenario) || !IsInRegion(_state))
-    {
-      return;
-    }
-    // A ring of lamps in the plane the ships fly in. A warm chase marks home, and yellow lamps blink when there is something to unload.
-    constexpr std::int32_t LAMP_COUNT = 16;
-    constexpr std::int32_t GUIDE_LAMP_COUNT = 3;
     constexpr float GUIDE_REACH_UNITS = 280.0F;
     constexpr float GUIDE_LOOP_SECONDS = 2.4F;
-    constexpr Tint GUIDE_COLOR{240, 156, 92, 255};
-    const bool hasCargo = _state.ship.holdCount > 0;
-    const bool isGuiding =
-      _state.story.power == Power::Full && !hasCargo &&
-      XMVectorGetX(XMVector2Length(XMVectorSubtract(XMLoadFloat2(&_state.ship.flight.position), XMLoadFloat2(&DOCK_PLACE)))) <=
-        GUIDE_REACH_UNITS;
-    const auto leadingLamp =
-      static_cast<std::int32_t>(std::fmod(_state.elapsedSeconds, GUIDE_LOOP_SECONDS) / GUIDE_LOOP_SECONDS * static_cast<float>(LAMP_COUNT));
+    DockSignal lamps;
+    lamps.hasCargo = _state.ship.holdCount > 0;
+    lamps.isNear = XMVectorGetX(XMVector2Length(XMVectorSubtract(XMLoadFloat2(&_state.ship.flight.position), XMLoadFloat2(&DOCK_PLACE)))) <=
+                   GUIDE_REACH_UNITS;
+    lamps.isGuiding = _state.story.power == Power::Full && !lamps.hasCargo && lamps.isNear;
+    lamps.loopFraction = std::fmod(_state.elapsedSeconds, GUIDE_LOOP_SECONDS) / GUIDE_LOOP_SECONDS;
     // The generator lights them one by one in red, and the breaker one by one in their own color.
-    constexpr Tint EMERGENCY_COLOR{206, 62, 58, 255};
-    const OutpostFrame frame = FrameOfOutpost(_state, m_fullPowerSeconds);
     const bool isComingBack = _state.story.power == Power::Full && m_fullPowerSeconds > 0.0F;
-    const float back = 1.0F - m_fullPowerSeconds / (3.0F * FULL_POWER_STAGE_SECONDS);
-    const std::int32_t warmCount = isComingBack ? WholePixel(back * static_cast<float>(LAMP_COUNT)) : 0;
-    std::int32_t redCount = 0;
+    lamps.warmFraction = isComingBack ? 1.0F - m_fullPowerSeconds / (3.0F * FULL_POWER_STAGE_SECONDS) : 0.0F;
     if (_state.story.power == Power::Dark)
     {
-      redCount = frame == OutpostFrame::Abandoned ? 0 : WholePixel(_state.workFraction * static_cast<float>(LAMP_COUNT));
+      lamps.redFraction = FrameOfOutpost(_state, m_fullPowerSeconds) == OutpostFrame::Abandoned ? 0.0F : _state.workFraction;
     }
     else if (_state.story.power != Power::Full || isComingBack)
     {
-      redCount = LAMP_COUNT;
+      lamps.redFraction = 1.0F;
     }
+    return lamps;
+  }
+
+  void BattleView::AddArmLamps(const BattleSnapshot& _state, const XMINT2& _outpostCenter)
+  {
+    // On the two arms of the hangar, from their ends to the mouth. That is the way in, so the light runs that way.
+    constexpr std::int32_t COUNT = 3;
+    constexpr std::array<std::int32_t, COUNT> DOWN{56, 51, 46};
+    constexpr std::int32_t ASIDE = 42;
+    constexpr XMINT2 SIZE{4, 3};
+    constexpr Tint DARK{53, 57, 72, 255};
+    const DockSignal lamps = DockSignalOf(_state);
+    const auto litOf = [](float _fraction) { return WholePixel(_fraction * static_cast<float>(COUNT)); };
+    for (std::int32_t i = 0; i < COUNT; ++i)
+    {
+      std::optional<Tint> color; // Otherwise the lamp of the picture shows.
+      if (i < litOf(lamps.warmFraction))
+      {
+        color = DOCK_GUIDE_COLOR;
+      }
+      else if (i < litOf(lamps.redFraction))
+      {
+        color = DOCK_RED_COLOR;
+      }
+      else if (lamps.hasCargo)
+      {
+        color = IsBlinkOn(_state.elapsedSeconds + static_cast<float>(i % 2) * 0.25F, 2.0F) ? QUEST_COLOR : DARK;
+      }
+      else if (lamps.isGuiding)
+      {
+        // Two runs for each turn of the ring.
+        const auto step = static_cast<std::int32_t>(lamps.loopFraction * 2.0F * static_cast<float>(COUNT));
+        color = step % COUNT == i ? WARM_COLOR : DARK;
+      }
+      if (color.has_value())
+      {
+        color->alpha = 255;
+        for (const std::int32_t side : {-ASIDE, ASIDE})
+        {
+          AddBar({_outpostCenter.x + side - SIZE.x / 2, _outpostCenter.y + DOWN[static_cast<std::size_t>(i)] - SIZE.y / 2}, SIZE.x, SIZE.y,
+                 *color);
+        }
+      }
+    }
+  }
+
+  void BattleView::AddDockLights(const BattleSnapshot& _state)
+  {
+    const DockSignal lamps = DockSignalOf(_state);
+    if (!HasSalvage(_state.scenario) || !IsInRegion(_state) || !lamps.isNear)
+    {
+      return; // From afar the lamps on the arms show the way, and a ring would only look like something on a floor.
+    }
+    // A faint ring around the place where the ship has to be. A warm chase marks home, and yellow lamps blink when there is something to unload.
+    constexpr std::int32_t LAMP_COUNT = 16;
+    constexpr std::int32_t GUIDE_LAMP_COUNT = 3;
+    const auto leadingLamp = static_cast<std::int32_t>(lamps.loopFraction * static_cast<float>(LAMP_COUNT));
+    const std::int32_t warmCount = WholePixel(lamps.warmFraction * static_cast<float>(LAMP_COUNT));
+    const std::int32_t redCount = WholePixel(lamps.redFraction * static_cast<float>(LAMP_COUNT));
     for (std::int32_t i = 0; i < LAMP_COUNT; ++i)
     {
       const float angle = XM_2PI * static_cast<float>(i) / static_cast<float>(LAMP_COUNT);
       const XMINT2 pixel =
         OnScreen({DOCK_PLACE.x + std::cos(angle) * DOCK_RADIUS_UNITS, DOCK_PLACE.y + std::sin(angle) * DOCK_RADIUS_UNITS});
-      Tint color = i < redCount ? EMERGENCY_COLOR : QUIET_TEXT_COLOR;
+      Tint color = i < redCount ? DOCK_RED_COLOR : DOCK_UNLIT_COLOR;
       const bool isWarm = i < warmCount;
-      if (!isWarm && hasCargo && IsBlinkOn(_state.elapsedSeconds + static_cast<float>(i % 2) * 0.25F, 2.0F))
+      if (!isWarm && lamps.hasCargo && IsBlinkOn(_state.elapsedSeconds + static_cast<float>(i % 2) * 0.25F, 2.0F))
       {
         color = QUEST_COLOR;
       }
-      else if (isWarm || (isGuiding && Wrap(leadingLamp - i, LAMP_COUNT) < GUIDE_LAMP_COUNT))
+      else if (isWarm || (lamps.isGuiding && Wrap(leadingLamp - i, LAMP_COUNT) < GUIDE_LAMP_COUNT))
       {
-        color = GUIDE_COLOR;
+        color = DOCK_GUIDE_COLOR;
       }
       AddBar({pixel.x - 1, pixel.y - 1}, 2, 2, color);
     }

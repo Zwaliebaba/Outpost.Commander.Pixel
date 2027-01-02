@@ -69,7 +69,7 @@ namespace Neuron
     m_sprites.push_back(sprite);
   }
 
-  void Canvas::AddPicture(std::uint32_t _texture, std::uint32_t _slice, const XMINT2& _topLeft, Tint _tint)
+  void Canvas::AddPicture(std::uint32_t _texture, std::uint32_t _slice, const XMINT2& _topLeft, Tint _tint, std::uint32_t _palette)
   {
     const auto& [size, isSurface] = m_desc.textures[_texture];
     if (_topLeft.x < SCENE_WIDTH && _topLeft.y < SCENE_HEIGHT && _topLeft.x + size.x > 0 && _topLeft.y + size.y > 0)
@@ -82,7 +82,7 @@ namespace Neuron
             .tint = _tint,
             .textureIndex = _texture,
             .slice = _slice,
-            .isSurface = isSurface ? 1U : 0U});
+            .palette = isSurface ? _palette + 1 : 0U});
     }
   }
 
@@ -97,7 +97,7 @@ namespace Neuron
           .tint = _tint,
           .textureIndex = _texture,
           .slice = _slice,
-          .isSurface = m_desc.textures[_texture].isSurface ? 1U : 0U});
+          .palette = m_desc.textures[_texture].isSurface ? 1U : 0U});
   }
 
   void Canvas::Add(const SpriteRect& _source, const XMINT2& _topLeft, Tint _tint)

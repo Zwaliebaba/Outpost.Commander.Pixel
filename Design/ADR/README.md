@@ -35,6 +35,7 @@ Status: 1 January 2027. One file for each decision about how the game is built. 
 | [033](ADR-033-courier.md) | Each commander has their own courier. It hangs on a cable with a longest length, and its place is not stored | `GameCommon/Courier`, `GameLogic/StoryRun`, `GameLogic/Battle` |
 | [034](ADR-034-second-ship.md) | The kind of ship travels with every ship. Who is fooled is decided for each Raider and each commander | `GameCommon/SecondShip`, `GameLogic/Battle`, `GameLogic/StoryRun`, `GameApp/WorkshopView` |
 | [035](ADR-035-passkeys.md) | Players sign in with a passkey that our own server knows. What is signed names the server, so it is good for no other one | `NeuronCore/Passkey`, `NeuronClient/PasskeyPrompt`, `GameCommon`, `GameLogic/AccountDesk`, `GameApp/AccountView` |
+| [036](ADR-036-palette-looks.md) | A look, such as hit or friend, is a set of colors in `Palette.dds` and never a tint | `Art/PaletteLooks.json`, `NeuronClient/Sprite.h`, `GameApp/GameCanvas.h` |
 
 ## A new one
 

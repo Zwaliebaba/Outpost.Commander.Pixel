@@ -82,6 +82,16 @@ namespace Game
     [[nodiscard]] DirectX::XMFLOAT2 WorldBelow(const DirectX::XMINT2& _scenePixel) const noexcept;
 
   private:
+    /// What the lamps at the dock say, on the hangar and around the dock alike.
+    struct DockSignal
+    {
+      bool isNear = false;
+      bool isGuiding = false; // Towards home.
+      bool hasCargo = false;
+      float loopFraction = 0.0F;
+      float redFraction = 0.0F;  // How many of them the generator lights.
+      float warmFraction = 0.0F; // How many of them the breaker has given back.
+    };
     /// The keys that the commander has met, on the action bar.
     void AddKnownAbilities(const BattleSnapshot& _state);
     /// What is under the pointer in the action bar, when it is shown.
@@ -160,6 +170,9 @@ namespace Game
     void AddContact(const BattleSnapshot& _state, std::size_t _index);
     /// The dock, the signal and the finds: their names, or arrows to them.
     void AddPlaces(const BattleSnapshot& _state, const FlightHints& _hints);
+    [[nodiscard]] DockSignal DockSignalOf(const BattleSnapshot& _state) const noexcept;
+    /// On the hangar: they say from afar what the ring around the dock says from near by.
+    void AddArmLamps(const BattleSnapshot& _state, const DirectX::XMINT2& _outpostCenter);
     void AddDockLights(const BattleSnapshot& _state);
     /// What is in the hold, below the task.
     void AddHold(const BattleSnapshot& _state);
