@@ -36,11 +36,21 @@ namespace Game
   /// The one line that says what to do next.
   [[nodiscard]] std::string QuestText(const BattleSnapshot& _state);
 
-  /// What the key F would do here. Empty when it does nothing.
+  /// What must happen before F can do its work, or the action itself. Shared by the first evening and free flight.
+  [[nodiscard]] std::string_view WorkAdvice(const BattleSnapshot& _state, std::string_view _action) noexcept;
+
+  /// What the cable or the loaded ship would do here. Empty when neither is in reach.
   [[nodiscard]] std::string_view WorkPrompt(const BattleSnapshot& _state) noexcept;
 
-  /// The find to explain: the nearest one that floats close by. Nothing when there is none.
+  /// The single interaction that matters now, including approach and blocked states.
+  [[nodiscard]] std::string_view InteractionPrompt(const BattleSnapshot& _state) noexcept;
+
+  /// The find the cable reaches, or the next loose one nearby. Nothing when none can be approached.
   [[nodiscard]] std::optional<FindKind> FindToExplain(const BattleSnapshot& _state) noexcept;
+
+  /// The name and its place on the ship, and what one more find would do to the current ship's maximum shield.
+  [[nodiscard]] std::string FindPanelTitle(FindKind _kind);
+  [[nodiscard]] std::string PickupShieldPrice(const CombatShip& _ship);
 
   /// What the crew says about the wreck and the way home. Empty when there is nothing to say.
   [[nodiscard]] std::string_view SalvageCallout(const BattleSnapshot& _state) noexcept;

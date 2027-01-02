@@ -56,12 +56,14 @@ The colors stand in `GameApp/GameCanvas.h`. Orange for heat must stay clearly di
 |---|---|---|
 | Corner angles | What you selected | Built |
 | `?` | A trace of heat, or where a Raider was last seen | Built |
-| Arrow at the edge, with a name | Something outside the picture. It can be clicked. The shape between the two says what it is | Built |
+| Arrow at the edge, with a name and a distance | Something outside the picture. Its whole label can be clicked. The shape between the two says what it is. The distance to a trace or last known position is marked as approximate | Built |
 | A house, a diamond, a triangle | Home, the task, a Raider. The triangle is hollow when nobody sees the Raider now | Built |
 | Five blocks beside the odds | How good your chances are | Built |
 | A yellow diamond with `!` | What the first evening needs now, above it and in place of its name | Built |
 | An eye, open or struck out | The Raider you selected sees you, or not. Words stand there only for what lies between: *Watches you*, *Looks for you* | Built |
 | A picture of a find, and a check mark | In the hangar: what it is, and that it is on the ship | Built |
+| Shield, ship and thermometer | The three resource bars. Hatching on the shield shows capacity occupied by cargo. A plain dark part can recharge. `!` marks a depleted shield, critical hull or overheating. When towing, the shield is dim and has a warning. A cross at the shield shows the call-sign ship has none | Built |
+| A number, `x`, `!`, a small arrow on an ability | Seconds until ready, target trouble, heat delay, queued action. A pointed-at ability explains its state in words | Built |
 | Chevron below the ship | Friend | Proposed |
 | Filled, half, crossed out, hollow slot | Working, damaged, off, empty | Proposed, with damage per slot |
 
@@ -77,16 +79,18 @@ The colors stand in `GameApp/GameCanvas.h`. Orange for heat must stay clearly di
 
 | Place | In the game | In the reference |
 |---|---|---|
-| Upper left | The task, and below it always *Unseen*, *You are watched* or *They see you*. With finds on board, the list of the hold | The task |
-| Upper middle | One line of what the crew says, or a new level | Nothing |
-| Upper right | A window about what you selected: its hull, what you know, the odds. Notes on the network above it | Nothing. A name and a bar stand at the Raider itself |
-| Around your ship | Three short bars below it: shield, hull, heat. What is wrong when the cannon is silent. The arc of the guns while the attack is on | Nothing |
+| Upper left | The task, and below it always *Unseen*, *You are watched* or *They see you*. Near a find or with cargo aboard, four cargo slots, the capacity of the shield, and which find G will drop | The task |
+| Upper middle | One crew message or warning, with room to wrap beside the selected window | Nothing |
+| Upper right | A window about what you selected: its hull, distance, what you know, the odds. Notes on the network above it | Nothing. A name and a bar stand at the Raider itself |
+| Around your ship | Three short resource bars with symbols and warnings. Point at a bar for its name and values. One action prompt tells you what to do. The arc of the guns while the attack is on | Nothing |
 | At a Raider | Name, level, hull bar, whether it notices you, what it prepares, and a number for each hit | Name and hull bar |
-| Lower middle | The action bar: 1 to 4, and E apart because it does not share their cooldown | Orders of the crew, while they run. They are gone: the crew takes no orders |
+| Lower middle | The known ability buttons with ready and blocked states, timers and a description when pointed at. A find shows where it fits, what it changes and the next shield capacity | Orders of the crew, while they run. They are gone: the crew takes no orders |
 | Lower left | Your level and what you just learned | The outline of the ship with its slots |
 | Lower right | Nothing | The scanner |
 
 **The reason for the bars at the ship:** in an earlier fight the panels were in the corners, and you had to look away from the ship to read them. **Still missing from the reference** are the scanner and the outline with slots. The outline waits for damage per slot. The scanner is needed for the story: the quiet patches ([12-Part-1.md](12-Part-1.md)) have no place to be seen without it.
+
+**One action at a time (built).** A warning from the crew comes before an explanation or a new key. While F is held, its progress and instruction stay readable. In danger an in-reach find still shows its fit and shield price, and its longer description waits. The hold shows the last item picked up and the capacity it cost. Opening the detail of a find or ability makes other optional information yield. Edge arrows keep their distance labels clear of panels and one another. The first evening retains its guided box and introduces abilities as they are learned.
 
 **What drawing the reference showed:**
 
@@ -156,7 +160,7 @@ Every action gets one clear answer in picture and in sound, and important messag
 | An attack is announced | A red mark in space, or an orange bar at the Raider | A warning from its place | Built |
 | Overheated | The heat bar blinks | A hiss | Built |
 | Burst, Vent, Jam | The ship jumps; the bars change; the attack stops | One sound at three pitches | Built |
-| A find or the breaker is taken | It leaves space and stands in the hold | The cable, and a chime of two notes | Built |
+| A find or the breaker is taken | It leaves space. A find appears in the hold, its slot is marked, and the shield capacity changes | The cable, and a chime of two notes | Built |
 | A find is fitted, or put in storage | It moves in the hangar | Two clanks and a hum | Built |
 | The power comes back | The lamps come on | The generator; inside a switch, three relays and machines that start | Built |
 | The first Raider is destroyed | The camera stays with it | After the explosion, four notes that climb | Built |

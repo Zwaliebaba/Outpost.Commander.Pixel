@@ -45,6 +45,11 @@ namespace Game
     PromptUnload,
     PromptTake,
     PromptHoldFull,
+    PromptApproachFind,
+    PromptApproachDock,
+    PromptStop,
+    PromptRecover,
+    PromptWorking,
 
     CalloutVolleyHide,
     CalloutVolleyJam,
@@ -163,6 +168,16 @@ namespace Game
     PlaceBreaker,
     PlaceLeftBehind,
     PlaceFriend,
+    PlaceLabel,
+    PlaceDistance,
+    PlaceApproximate,
+    PlaceFar,
+    VitalsShield,
+    VitalsShieldCargo,
+    VitalsShieldCallSign,
+    VitalsShieldTowing,
+    VitalsHull,
+    VitalsHeat,
 
     LockerTitle,
     LockerEmpty,
@@ -172,14 +187,38 @@ namespace Game
     LockerClose,
 
     HoldTitle,
+    HoldPicked,
     HoldShield,
+    HoldNoShield,
     HoldDrop,
 
     FightAttackOn,
+    FightAttackOff,
     FightCall,
     FightCallAgain,
     FightStopped,
     FightShieldGone,
+
+    AbilityTargetSelect,
+    AbilityOutOfSight,
+    AbilityBehindRock,
+    AbilityOutOfRange,
+    AbilityOutOfArc,
+    AbilityReloading,
+    AbilitySharedCooldown,
+    AbilityPersonalCooldown,
+    AbilityHeatSlowed,
+    AbilityQueued,
+    AbilityReadyCannon,
+    AbilityReadyLance,
+    AbilityReadyBurner,
+    AbilityReadyVent,
+    AbilityReadyVentCooling,
+    AbilityReadyVentTowing,
+    AbilityReadyJam,
+    AbilityReadyJamNow,
+    AbilityDescription,
+    AbilityDetailJoin,
 
     SeenUnsure,
     SeenSure,
@@ -247,6 +286,9 @@ namespace Game
     TargetTooFar,
     TargetTurn,
     TargetFires,
+    TargetReloading,
+    TargetSharedCooldown,
+    TargetHeatSlowed,
     TargetWouldCall,
     TargetIsAlone,
     TargetWatchesYou,
@@ -531,6 +573,8 @@ namespace Game
     HaulAgain,
     HaulGoOn,
     HoldCost,
+    HoldCostNoShield,
+    HoldFindTitle,
 
     MapTitle,
     MapClose,
@@ -598,7 +642,7 @@ namespace Game
     NoteAdded,
     NoteAddedNoPrediction
   };
-  inline constexpr std::size_t TEXT_COUNT = 540;
+  inline constexpr std::size_t TEXT_COUNT = 583;
 
   /// What is said one after the other. The file says who speaks, and how many lines there are.
   enum class SceneId : std::uint8_t

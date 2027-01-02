@@ -7,6 +7,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <span>
+#include <string>
 #include <string_view>
 
 namespace Game
@@ -41,6 +42,36 @@ namespace Game
 
   /// What the commander can do about it. Empty when there is nothing to do but wait.
   [[nodiscard]] std::string_view AdviceFor(Silence _silence, const BattleSnapshot& _state, std::uint8_t _targetIndex) noexcept;
+
+  /// Which timer is keeping an ability waiting. Jam and Vent have their own timers as well as the shared one where applicable.
+  enum class AbilityDelay : std::uint8_t
+  {
+    None,
+    Reloading,
+    Shared,
+    Personal
+  };
+
+  /// Reach and readiness are separate: an ability can be waiting for its crew while its target is also out of reach.
+  struct AbilityReadiness
+  {
+    Silence targetBlock = Silence::None; // Only the reasons that concern the target.
+    AbilityDelay delay = AbilityDelay::None;
+    float waitSeconds = 0.0F;
+    float waitFraction = 0.0F;
+    bool isHeatSlowed = false;
+    bool isQueued = false;
+    bool isMoment = false; // A tactical opportunity worth singling out, even when it is a moment early.
+  };
+
+  [[nodiscard]] AbilityReadiness ReadinessOf(Ability _ability, const BattleSnapshot& _state, std::uint8_t _targetIndex,
+                                             std::span<const Rock> _rocks) noexcept;
+  [[nodiscard]] std::string_view AbilityName(Ability _ability, bool _isAttacking) noexcept;
+  /// Remaining time, rounded up so that a waiting ability never displays zero.
+  [[nodiscard]] std::string AbilitySecondsText(float _seconds);
+  /// A concise explanation of what the hovered button does or what it is waiting for.
+  [[nodiscard]] std::string DescribeAbility(Ability _ability, const BattleSnapshot& _state, const AbilityReadiness& _readiness,
+                                            bool _isAttacking);
 
   /// The turn from the nose to a Raider, negative to the left.
   [[nodiscard]] float TurnToContact(const BattleSnapshot& _state, std::uint8_t _targetIndex) noexcept;

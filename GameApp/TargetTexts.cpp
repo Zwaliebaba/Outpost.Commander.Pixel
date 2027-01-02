@@ -2,7 +2,7 @@
 
 #include "TargetTexts.h"
 
-#include "Abilities.h"
+#include "AbilityTexts.h"
 #include "GameTexts.h"
 
 #include <array>
@@ -71,25 +71,36 @@ namespace Game
     }
 
     /// Why the cannon fires, or why not. Otherwise silence looks like a defect.
-    TargetText::Line DescribeAttack(const CombatShip& _ship, const Contact& _contact, bool _isAttacking)
+    TargetText::Line DescribeAttack(const BattleSnapshot& _state, std::uint8_t _index, bool _isAttacking)
     {
       if (!_isAttacking)
       {
         return {std::string(TextOf(TextId::TargetAttack)), Tone::Quiet};
       }
-      const bool isSeen = _contact.state == ContactState::Seen;
-      switch (
-        FindTargetProblem(_ship, Ability::Cannon, isSeen ? std::optional<AimTarget>{{_contact.position, _contact.velocity}} : std::nullopt))
+      const AbilityReadiness readiness = ReadinessOf(Ability::Cannon, _state, _index, {});
+      switch (readiness.targetBlock)
       {
-      case TargetProblem::NoTarget:
+      case Silence::NothingSelected:
+      case Silence::OutOfSight:
+      case Silence::BehindRock:
         return {std::string(TextOf(TextId::TargetOutOfSight)), Tone::Danger};
-      case TargetProblem::TooFar:
+      case Silence::TooFar:
         return {std::string(TextOf(TextId::TargetTooFar)), Tone::Danger};
-      case TargetProblem::BesideNose:
+      case Silence::BesideNose:
         return {std::string(TextOf(TextId::TargetTurn)), Tone::Danger};
       default:
-        return {std::string(TextOf(TextId::TargetFires)), Tone::Good};
+        break;
       }
+      if (readiness.isHeatSlowed)
+      {
+        return {std::string(TextOf(TextId::TargetHeatSlowed)), Tone::Danger};
+      }
+      if (readiness.delay != AbilityDelay::None)
+      {
+        return {std::string(TextOf(readiness.delay == AbilityDelay::Shared ? TextId::TargetSharedCooldown : TextId::TargetReloading)),
+                Tone::Quiet};
+      }
+      return {std::string(TextOf(TextId::TargetFires)), Tone::Good};
     }
 
     /// Whether this one can bring another. Nobody is told that it cannot, unless there is another one to be afraid of.
@@ -180,7 +191,7 @@ namespace Game
       }
       if (_isAttacking || _state.contacts[_selection.Index()].state == ContactState::Seen)
       {
-        text.lines.push_back(DescribeAttack(_state.ship, _state.contacts[_selection.Index()], _isAttacking));
+        text.lines.push_back(DescribeAttack(_state, _selection.ContactIndex(), _isAttacking));
       }
       return text;
     case SelectedKind::Find:
@@ -196,7 +207,7 @@ namespace Game
     }
     case SelectedKind::Wreck:
     {
-      const bool isKnown = std::ranges::any_of(_state.finds, [](const Find& _find) { return _find.state != FindState::Unknown; });
+      const bool isKnown = std::ranges::any_of(FindsOfWreck(_state), [](const Find& _find) { return _find.state != FindState::Unknown; });
       const auto leftCount = std::ranges::count(FindsOfWreck(_state), FindState::Floating, &Find::state);
       text.title = TextOf(isKnown ? TextId::TargetWreck : TextId::PlaceSignal);
       text.lines.push_back({std::string(TextOf(TextId::TargetWreckTraits)), Tone::Plain});

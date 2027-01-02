@@ -151,6 +151,23 @@ namespace GameAppTests
       Assert::IsTrue(Says(Describe(state, selection), "Warm, under power"));
     }
 
+    TEST_METHOD(TheTargetWindowDoesNotSayTheCannonFiresWhileItWaits)
+    {
+      BattleSnapshot state = NearTheWreck();
+      state.ship.flight.headingRadians = XM_PI; // The Ram is to the left of the ship.
+      Selection selection;
+      selection.Step(state, {.wantsNext = true});
+      Assert::IsTrue(Says(Describe(state, selection, true), TextOf(TextId::TargetFires)));
+      state.ship.cannonSeconds = 0.5F;
+      Assert::IsTrue(Says(Describe(state, selection, true), TextOf(TextId::TargetReloading)));
+      state.ship.abilities.sharedSeconds = 0.5F;
+      Assert::IsTrue(Says(Describe(state, selection, true), TextOf(TextId::TargetSharedCooldown)));
+      state.ship.isOverheated = true;
+      Assert::IsTrue(Says(Describe(state, selection, true), TextOf(TextId::TargetHeatSlowed)));
+      selection.Step(state, {.wantsNext = true});
+      Assert::IsTrue(Says(Describe(state, selection, true), TextOf(TextId::TargetOutOfSight)));
+    }
+
     TEST_METHOD(TheWindowSaysWhatARaiderCarries)
     {
       BattleSnapshot state;

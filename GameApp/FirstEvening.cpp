@@ -13,6 +13,7 @@
 #include "WorkshopView.h"
 
 #include <ranges>
+#include <utility>
 
 using namespace DirectX;
 using namespace Neuron;
@@ -31,9 +32,17 @@ namespace Game
       return XMVectorGetX(XMVector2Length(XMVectorSubtract(XMLoadFloat2(&there), XMLoadFloat2(&_state.ship.flight.position))));
     }
 
+    EveningText SaidByInes(std::string_view _line, std::string_view _action)
+    {
+      return {.speaker = NameOf(Person::Ines), .face = Person::Ines, .line = std::string(_line), .action = _action};
+    }
     EveningText SaidByInes(std::string_view _line, TextId _action)
     {
-      return {.speaker = NameOf(Person::Ines), .face = Person::Ines, .line = std::string(_line), .action = TextOf(_action)};
+      return SaidByInes(_line, TextOf(_action));
+    }
+    EveningText SaidByInes(TextId _line, std::string_view _action)
+    {
+      return SaidByInes(TextOf(_line), _action);
     }
     EveningText SaidByInes(TextId _line, TextId _action)
     {
@@ -47,10 +56,17 @@ namespace Game
       return FillText(TextOf(_line), {{"now", percent(_holdCount)}, {"then", percent(std::min<int>(_holdCount + 1, HOLD_SIZE))}});
     }
 
-    /// Fly there, or what to do when the ship has arrived.
-    TextId AtHome(const BattleSnapshot& _state, TextId _whenThere) noexcept
+    /// Keep the spoken line, and make its action reflect whether the crew can work.
+    EveningText WorkingHere(const BattleSnapshot& _state, EveningText _text)
     {
-      return DistanceTo(_state, DOCK_PLACE) < DOCK_RADIUS_UNITS ? _whenThere : TextId::EveningFlyHome;
+      _text.action = WorkAdvice(_state, _text.action);
+      return _text;
+    }
+
+    /// Fly there, or what to do when the ship has arrived.
+    std::string_view AtHome(const BattleSnapshot& _state, TextId _whenThere) noexcept
+    {
+      return DistanceTo(_state, DOCK_PLACE) < DOCK_RADIUS_UNITS ? WorkAdvice(_state, TextOf(_whenThere)) : TextOf(TextId::EveningFlyHome);
     }
 
     EveningText ArrivalOf(const BattleSnapshot& _state)
@@ -65,7 +81,7 @@ namespace Game
       EveningText text =
         SaidByInes(TextId::EveningDark, distance < DOCK_RADIUS_UNITS ? TextId::EveningStartGenerator : TextId::EveningStopInRing);
       text.speaker = TextOf(TextId::EveningInes); // The first time it also says who that is.
-      return text;
+      return distance < DOCK_RADIUS_UNITS ? WorkingHere(_state, std::move(text)) : text;
     }
 
     bool IsSeen(const Contact& _contact) noexcept
@@ -218,7 +234,9 @@ namespace Game
       if (part == WarrenPart::Hoard)
       {
         const bool isThere = DistanceTo(_state, KEY_PLACE) < WORK_REACH_UNITS;
-        return FightOnTrailOf(_state, _fight, SaidByInes(TextId::TrailKey, isThere ? TextId::TrailTakeKey : TextId::TrailStopAtKey));
+        const EveningText text = isThere ? WorkingHere(_state, SaidByInes(TextId::TrailKey, TextId::TrailTakeKey))
+                                         : SaidByInes(TextId::TrailKey, TextId::TrailStopAtKey);
+        return FightOnTrailOf(_state, _fight, text);
       }
       if (part == WarrenPart::Outside)
       {
@@ -281,13 +299,15 @@ namespace Game
       }
       if (holdCount > 0 && isNearHome)
       {
-        return SaidByInes(WithShield(TextId::EveningCarrying, holdCount),
-                          DistanceTo(_state, DOCK_PLACE) < DOCK_RADIUS_UNITS ? TextId::EveningUnload : TextId::EveningStopInRing);
+        const bool isInRing = DistanceTo(_state, DOCK_PLACE) < DOCK_RADIUS_UNITS;
+        EveningText text =
+          SaidByInes(WithShield(TextId::EveningCarrying, holdCount), isInRing ? TextId::EveningUnload : TextId::EveningStopInRing);
+        return isInRing ? WorkingHere(_state, std::move(text)) : text;
       }
-      if (holdCount < HOLD_SIZE && FindInReach(_state.ship.flight, _state.finds) < FIND_COUNT)
+      if (holdCount < HOLD_SIZE && FindToExplain(_state).has_value() && FindInReach(_state.ship.flight, _state.finds) < FIND_COUNT)
       {
-        return holdCount == 0 ? SaidByInes(TextId::EveningTakeFirst, TextId::EveningTake)
-                              : SaidByInes(WithShield(TextId::EveningTakeMore, holdCount), TextId::EveningTakeOrHome);
+        return WorkingHere(_state, holdCount == 0 ? SaidByInes(TextId::EveningTakeFirst, TextId::EveningTake)
+                                                  : SaidByInes(WithShield(TextId::EveningTakeMore, holdCount), TextId::EveningTakeOrHome));
       }
       if (holdCount > 0)
       {
@@ -316,7 +336,7 @@ namespace Game
       {
         if (DistanceToCourier(_state) < WORK_REACH_UNITS)
         {
-          return SaidByInes(TextId::CourierThereYouAre, TextId::CourierLookInside);
+          return WorkingHere(_state, SaidByInes(TextId::CourierThereYouAre, TextId::CourierLookInside));
         }
         for (const XMFLOAT2& place : std::span(DRIFTING_WRECK_PLACES).subspan(1))
         {
@@ -356,8 +376,9 @@ namespace Game
         if (isThere)
         {
           const TextId glows = _state.ship.fitted.Has(FindKind::HeatStore) ? TextId::CourierWillHide : TextId::CourierWillGlow;
-          return FightOnTrailOf(_state, _fight,
-                                SaidByInes(glows, _fight.fetchesHeatStore ? TextId::CourierFetchOrTow : TextId::CourierTow));
+          return FightOnTrailOf(
+            _state, _fight,
+            WorkingHere(_state, SaidByInes(glows, _fight.fetchesHeatStore ? TextId::CourierFetchOrTow : TextId::CourierTow)));
         }
         return FightOnTrailOf(_state, _fight,
                               _fight.fetchesHeatStore ? SaidByInes(TextId::CourierFetch, AtHome(_state, TextId::EveningGoInside))
@@ -368,7 +389,7 @@ namespace Game
         return FightOnTrailOf(_state, _fight, SaidByInes(TextId::CourierWaits, TextId::TrailAttackOne)); // Nobody lets go to fly on.
       }
       return FightOnTrailOf(_state, _fight,
-                            isThere ? SaidByInes(TextId::CourierBeside, TextId::CourierTow)
+                            isThere ? WorkingHere(_state, SaidByInes(TextId::CourierBeside, TextId::CourierTow))
                                     : SaidByInes(TextId::CourierWaits, TextId::TrailFollowArrow));
     }
 
@@ -427,13 +448,14 @@ namespace Game
     {
       if (const PartPile* pile = PileToTake(_state); pile != nullptr)
       {
-        return SaidByInes(TextId::RepairPile,
-                          DistanceTo(_state, pile->position) < CALLER_REACH_UNITS ? TextId::RepairTakePile : TextId::RepairFlyToPile);
+        return DistanceTo(_state, pile->position) < CALLER_REACH_UNITS
+                 ? WorkingHere(_state, SaidByInes(TextId::RepairPile, TextId::RepairTakePile))
+                 : SaidByInes(TextId::RepairPile, TextId::RepairFlyToPile);
       }
       if (IsAtIce(_state))
       {
-        return SaidByInes(TextId::RepairPale,
-                          DistanceTo(_state, ICE_PLACE) < ICE_REACH_UNITS ? TextId::RepairCutIce : TextId::RepairStopAtIce);
+        return DistanceTo(_state, ICE_PLACE) < ICE_REACH_UNITS ? WorkingHere(_state, SaidByInes(TextId::RepairPale, TextId::RepairCutIce))
+                                                               : SaidByInes(TextId::RepairPale, TextId::RepairStopAtIce);
       }
       if (std::optional<EveningText> carriers = CarriersOf(_state); carriers.has_value())
       {
@@ -600,7 +622,8 @@ namespace Game
       {
         return SaidByInes(TextId::EveningRed, TextId::EveningFlyToWreck);
       }
-      return SaidByInes(TextId::EveningBreaker, distance < WORK_REACH_UNITS ? TextId::EveningTakeBreaker : TextId::EveningStopBeside);
+      return distance < WORK_REACH_UNITS ? WorkingHere(_state, SaidByInes(TextId::EveningBreaker, TextId::EveningTakeBreaker))
+                                         : SaidByInes(TextId::EveningBreaker, TextId::EveningStopBeside);
     }
     case StoryStep::BringBreaker:
       return SaidByInes(TextId::EveningHaveBreaker, AtHome(_state, TextId::EveningPutBreaker));
