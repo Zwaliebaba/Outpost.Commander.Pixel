@@ -335,6 +335,14 @@ namespace Game
     /// What the Raiders stole lies around the key.
     constexpr std::array<XMFLOAT2, 5> HOARD_CRATES{WarrenPlace(-46.0F, 158.0F), WarrenPlace(-26.0F, 172.0F), WarrenPlace(30.0F, 176.0F),
                                                    WarrenPlace(48.0F, 150.0F), WarrenPlace(-50.0F, 118.0F)};
+    constexpr std::int32_t LAMP_HEIGHT = 15; // The Raiders put one on each of them. In the Warren there is no other light.
+
+    /// The rock in the Warren has ground itself to dust, which hides most of the stars for who is inside.
+    float DustFraction(const XMFLOAT2& _place) noexcept
+    {
+      constexpr float MOST = 0.85F;
+      return MOST * std::clamp(2.0F * (1.0F - UnitsFromWarren(_place) / WARREN_UNITS), 0.0F, 1.0F);
+    }
 
     bool IsFindInReach(const BattleSnapshot& _state) noexcept
     {
@@ -731,7 +739,7 @@ namespace Game
     {
       m_arrowObstacles.push_back(SCANNER_AREA);
     }
-    AddBackground();
+    AddBackground(IsInRegion(_state) ? DustFraction(_state.ship.flight.position) : 0.0F);
     AddGrid(_state.ship.flight.position);
     AddDockLights(_state);
     AddScannerArc(_state);
@@ -1141,9 +1149,9 @@ namespace Game
     return {screen.x - m_camera.x + CENTER_X + m_shake.x, screen.y - m_camera.y + CENTER_Y + m_shake.y};
   }
 
-  void BattleView::AddBackground()
+  void BattleView::AddBackground(float _dustFraction)
   {
-    m_stars.AddTo(*this, m_starCamera, m_hasLessMotion);
+    m_stars.AddTo(*this, m_starCamera, m_hasLessMotion, _dustFraction);
 
     // Near enough to have a side for each part of the region. From the Warren only its edge is left.
     constexpr std::int32_t PLANET_SLOWNESS = 7;
@@ -1195,6 +1203,7 @@ namespace Game
       std::uint32_t slice;
       Look look = Look::Normal;
       FindSet fitted{}; // Of a Wren. Drawn on top of it.
+      bool hasLamp = false;
     };
     std::vector<Object> objects;
     objects.reserve(m_rocks.size() + RAIDER_COUNT + MAX_COMMANDERS + FIND_COUNT + MOST_PILES + 5 + DRIFTING_WRECK_COUNT);
@@ -1242,7 +1251,7 @@ namespace Game
       }
       for (const XMFLOAT2& crate : HOARD_CRATES)
       {
-        objects.push_back({crate, TextureId::CargoCrate, 1});
+        objects.push_back({.position = crate, .texture = TextureId::CargoCrate, .slice = 1, .hasLamp = true});
       }
       if (_state.story.power == Power::Emergency)
       {
@@ -1298,6 +1307,11 @@ namespace Game
       {
         AddRadarDish(center, RadarDishSlice(_state.elapsedSeconds, IsRadarPowered(static_cast<OutpostFrame>(object.slice))));
         AddArmLamps(_state, center);
+      }
+      if (object.hasLamp)
+      {
+        AddBar({center.x, center.y - LAMP_HEIGHT}, 1, LAMP_HEIGHT - 4, EMPTY_BAR_COLOR); // The pole it stands on.
+        AddBar({center.x - 1, center.y - LAMP_HEIGHT - 2}, 3, 2, ENEMY_COLOR);
       }
       for (std::size_t i = 0; i < FIND_COUNT; ++i)
       {
@@ -1674,6 +1688,10 @@ namespace Game
       if (frame == OutpostFrame::EmergencyHangar || isOneRedLamp)
       {
         AddLight(ABOVE_HANGAR, 110.0F, isOneRedLamp ? 0.3F : 0.5F, ENEMY_COLOR);
+      }
+      for (const XMFLOAT2& crate : HOARD_CRATES)
+      {
+        AddLight(crate, 150.0F, 0.5F, ENEMY_COLOR);
       }
     }
   }

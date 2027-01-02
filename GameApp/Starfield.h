@@ -21,8 +21,8 @@ namespace Game
 
     Starfield();
 
-    /// With one speed all stars pass as slowly as the furthest ones.
-    void AddTo(GameCanvas& _canvas, const DirectX::XMINT2& _camera, bool _hasOneSpeed) const;
+    /// With one speed all stars pass as slowly as the furthest ones. Dust hides a part of them, from 0 to 1.
+    void AddTo(GameCanvas& _canvas, const DirectX::XMINT2& _camera, bool _hasOneSpeed, float _hiddenFraction) const;
 
   private:
     struct Star

@@ -146,7 +146,7 @@ namespace Game
     /// Everything that tells and explains after that.
     void AddInterface(const BattleSnapshot& _state, const FlightHints& _hints, const CrewRibbon& _crew);
     [[nodiscard]] DirectX::XMINT2 OnScreen(const DirectX::XMFLOAT2& _world) const noexcept;
-    void AddBackground();
+    void AddBackground(float _dustFraction = 0.0F); // How much of the stars is hidden.
     void AddGrid(const DirectX::XMFLOAT2& _around);
     void AddObjects(const BattleSnapshot& _state);
     void AddRadarDish(const DirectX::XMINT2& _outpostCenter, std::uint32_t _slice);

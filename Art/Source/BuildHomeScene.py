@@ -29,13 +29,20 @@ frames = []  # The collections that new parts go into. Empty: the part is in eve
 
 # --- The file. ---
 
-def begin(width, height, facings):
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    bpy.context.preferences.filepaths.save_version = 0
+def add_materials():
+    """One for each row of the palette. Blender does not store the ones that nothing uses, so a file that is opened needs this too."""
     for row in PALETTE:
+        if row["name"] in bpy.data.materials:
+            continue
         material = bpy.data.materials.new(row["name"])
         color = row["colors"][3]
         material.diffuse_color = tuple(int(color[i : i + 2], 16) / 255 for i in (1, 3, 5)) + (1,)
+
+
+def begin(width, height, facings):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.context.preferences.filepaths.save_version = 0
+    add_materials()
     scene = bpy.context.scene
     if facings != 16:
         scene["facings"] = facings
