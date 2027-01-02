@@ -38,6 +38,8 @@ function Get-Accounts {
 # The runner draws on its processor, so a picture can take a while. Each key is down for some of them.
 function Send-Keys([Diagnostics.Process]$To, [int[]]$Keys) {
   $To.Refresh()
+  if ($To.MainWindowHandle -eq 0) { throw 'The game has no window yet.' } # Windows would take the keys and throw them away.
+  Start-Sleep -Seconds 1 # The screen takes none while it asks the server how things stand.
   foreach ($key in $Keys) {
     if (-not [Check.Keys]::PostMessageW($To.MainWindowHandle, 0x0100, $key, 0)) { throw 'The window of the game takes no keys.' }
     Start-Sleep -Milliseconds 300
@@ -79,7 +81,9 @@ try {
 
   # Another player as far as the server knows, until the passkey says otherwise. Its own server finds the other one and ends at once.
   $second = Start-Game
-  Wait-Until 'a second game is asked for a passkey' 60 { Test-Log 'The server wants a passkey first' } # It began the log anew.
+  Wait-Until 'a second game is asked for a passkey' 60 {
+    (Test-Log 'The server wants a passkey first') -and -not (Test-Log 'this game has started') # Or it is still the log of the first game.
+  }
   Send-Keys $second ([int][char]'2')
   Wait-Until 'the second game signs in with the same passkey' 30 { $accounts = @(Get-Accounts); $accounts.Count -eq 1 -and $accounts[0].computers.Count -eq 2 }
   Wait-Until 'the second game plays' 30 { Test-Log 'The game plays on the server at 127.0.0.1' }
