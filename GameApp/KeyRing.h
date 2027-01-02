@@ -25,6 +25,8 @@ namespace Game
     [[nodiscard]] std::string WriteText() const;
     /// Nothing when it is no such text, or from another user or computer.
     [[nodiscard]] static std::optional<KeyRing> ReadText(std::string_view _text);
+    /// The text is right, but another user or computer hid the secrets in it.
+    [[nodiscard]] static bool IsFromElsewhere(std::string_view _text);
 
     [[nodiscard]] bool operator==(const KeyRing&) const = default;
 

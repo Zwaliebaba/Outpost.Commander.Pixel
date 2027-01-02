@@ -21,6 +21,7 @@ Status: 1 January 2027. **Decided:** what stands under [What is decided](#what-i
 | A friend | Always visible, drawn in blue. Shots pass through friends |
 | Losing a ship | Your pod jumps home while the others fight on, and they see it |
 | Raiders | Take their level from the lowest commander when the round begins. Each goes for the nearest ship it sees |
+| A beginner who joins | Has the quiet first evening that everybody has. Raiders that wait for the others near the station leave, as soon as they are after nobody, and the first one that comes has the level of the beginner. Until the beginner has brought a find home, no others wait there, so the others have less to do |
 | Experience | Everybody who hit a Raider gets all of it, so a friend is never a cost |
 | What the server sends | Only what a commander may know. A changed client finds nothing behind a rock |
 

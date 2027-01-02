@@ -30,6 +30,7 @@ How far a commander had come was in files on the computer of the player, and eve
 
 - **`commander.json` and `story.json` are copies now.** The first game keeps them up to date as long as it plays on a server on the same computer. They are for a server that does not know this commander yet. Playing on a server elsewhere does not change them.
 - **Who loses `servers.json` or the computer loses the commanders on all servers,** except where a passkey in a phone or a recovery code gives them back ([ADR-035](ADR-035-passkeys.md)). Who steals it as the same user of Windows has them.
+- **Two computers can share the documents,** through OneDrive. Neither can read the secrets of the other, and each took the file of the other for a broken one and put it aside. So the folder belongs to the computer whose secrets are in it, and another one keeps all its files in `Computer-<name>` inside it (`OutpostCommander/GameFolders`, 2 January 2027).
 - **The first contact is trusted.** Somebody in between at that moment is not noticed. The server prints its mark when it starts, and it is in `servers.json` of whoever joined.
 - **A server that moves to another computer has another mark.** Players have to take it out of their `servers.json`, and are somebody else there. Copying the folder of the commanders is not enough.
 - **Closing the game still saves the ship on the own server,** because that server stops with the game.

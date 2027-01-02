@@ -223,6 +223,48 @@ namespace GameLogicTests
       Assert::AreEqual(state.ship.progress.level, state.contacts[1].level);
     }
 
+    TEST_METHOD(ABeginnerWhoJoinsACommanderOfLevelFourHasAnEveningOfTheirOwn)
+    {
+      // Before this was looked after, the Raiders that waited for the other one came first, and a beginner lost about two ships.
+      constexpr std::uint32_t PLAYER_COUNT = 12;
+      const std::vector<Rock> rocks = BuildSolids(BuildRockField());
+      int lossCount = 0;
+      for (std::uint32_t seed = 0; seed < PLAYER_COUNT; ++seed)
+      {
+        Battle battle;
+        Story done = StoryAfterTheEvening();
+        done.trail = Trail::CourierSent;
+        done.secondShip.isLookedAt = true;
+        const std::size_t other = battle.Join().value_or(0);
+        battle.Introduce(other, ProgressAt(4, 0.5F), Wearing({FindKind::Scanner}), done);
+        // Half of them are in the station, and the others fight. Then somebody begins, and the other one does nothing any more.
+        Newcomer fighter(seed + 500, 0.5F, true);
+        for (std::uint32_t tick = 0; tick < (seed % 2 == 0 ? 5 : 90) * SECOND; ++tick)
+        {
+          std::array<BattleCommand, MAX_COMMANDERS> commands{};
+          commands[other] = seed % 2 == 0 ? HOLD_F : fighter.Decide(battle.Snapshot(other), rocks);
+          battle.Step(commands);
+        }
+        const std::size_t beginner = battle.Join().value_or(0);
+        battle.Introduce(beginner, {});
+        EveningPlayer player(seed);
+        bool wasPod = false;
+        bool isDone = false;
+        for (std::uint32_t tick = 0; tick < 240 * SECOND && !isDone; ++tick)
+        {
+          const BattleSnapshot state = battle.Snapshot(beginner);
+          isDone = StepOf(state.story) == StoryStep::Open;
+          lossCount += state.ship.isPod && !wasPod ? 1 : 0;
+          wasPod = state.ship.isPod;
+          std::array<BattleCommand, MAX_COMMANDERS> commands{};
+          commands[beginner] = player.Decide(state, rocks);
+          battle.Step(commands);
+        }
+        Assert::IsTrue(isDone, std::to_wstring(seed).c_str());
+      }
+      Assert::IsTrue(lossCount <= 2, std::to_wstring(lossCount).c_str());
+    }
+
     TEST_METHOD(ALostShipDoesNotEndTheFirstFight)
     {
       Story story;
