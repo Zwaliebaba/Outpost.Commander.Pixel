@@ -4,18 +4,14 @@
 
 #include "Debug.h"
 #include "Json.h"
-#include "PartsTexts.h"
-#include "SalvageTexts.h"
-#include "SkillTexts.h"
 
 #include <format>
 #include <stdexcept>
 
+using namespace Neuron;
+
 namespace Game
 {
-
-  using Neuron::JsonMember;
-  using Neuron::JsonValue;
 
   namespace
   {
@@ -103,8 +99,8 @@ namespace Game
 
   std::string_view RecordNameOf(FindKind _kind) noexcept
   {
-    constexpr std::array<std::string_view, FIND_COUNT> NAMES{"Focused scanner", "Prow plate",  "Short cannon",
-                                                             "Heat radiator",   "Deep shield", "Afterburner"};
+    constexpr std::array<std::string_view, FIND_COUNT> NAMES{"Focused scanner", "Prow plate",  "Short cannon", "Heat radiator",
+                                                             "Deep shield",     "Afterburner", "Heat store"};
     return NAMES[static_cast<std::size_t>(_kind)];
   }
 
@@ -141,30 +137,29 @@ namespace Game
     return text + "\n  }\n}\n";
   }
 
-  std::optional<CommanderRecord> ReadCommanderText(std::string_view _text)
+  std::optional<CommanderRecord> ReadCommander(const JsonValue& _whole)
   {
     try
     {
-      const JsonValue whole = Neuron::ParseJson(_text);
-      if (NumberOf(whole, "version") != TEXT_VERSION)
+      if (NumberOf(_whole, "version") != TEXT_VERSION)
       {
         return std::nullopt;
       }
       CommanderRecord record;
       Progress& progress = record.progress;
-      progress.level = WholeNumberOf(whole, "level");
-      progress.experience = static_cast<float>(NumberOf(whole, "experience"));
-      const JsonValue& skills = ObjectOf(whole, "skills");
+      progress.level = WholeNumberOf(_whole, "level");
+      progress.experience = static_cast<float>(NumberOf(_whole, "experience"));
+      const JsonValue& skills = ObjectOf(_whole, "skills");
       for (std::size_t i = 0; i < SKILL_COUNT; ++i)
       {
         const JsonValue& skill = ObjectOf(skills, RecordNameOf(static_cast<Skill>(i)));
         progress.skills[i] = {.points = WholeNumberOf(skill, "points"), .practice = static_cast<float>(NumberOf(skill, "practice"))};
       }
-      if (const JsonValue* finds = FindIn(whole, "finds"))
+      if (const JsonValue* finds = FindIn(_whole, "finds"))
       {
         record.belongings = BelongingsOf(*finds);
       }
-      if (const JsonValue* parts = FindIn(whole, "parts")) // Whoever played before there were any has none.
+      if (const JsonValue* parts = FindIn(_whole, "parts")) // Whoever played before there were any has none.
       {
         for (std::size_t i = 0; i < PART_COUNT; ++i)
         {
@@ -175,8 +170,21 @@ namespace Game
     }
     catch (const std::runtime_error& error)
     {
-      Neuron::DebugTrace("commander.json cannot be read: {}\n", error.what());
+      DebugTrace("A commander cannot be read: {}\n", error.what());
       return std::nullopt; // A person may have changed it, or the disk was full.
+    }
+  }
+
+  std::optional<CommanderRecord> ReadCommanderText(std::string_view _text)
+  {
+    try
+    {
+      return ReadCommander(ParseJson(_text));
+    }
+    catch (const std::runtime_error& error)
+    {
+      DebugTrace("commander.json is no JSON: {}\n", error.what());
+      return std::nullopt;
     }
   }
 

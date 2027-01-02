@@ -6,6 +6,7 @@
 #include "Controls.h"
 #include "FirstEvening.h"
 #include "GameTexts.h"
+#include "WorkshopView.h"
 #include "GameTextures.h"
 #include "PartsTexts.h"
 #include "RandomSequence.h"
@@ -14,6 +15,7 @@
 #include "SkillTexts.h"
 #include "StoryTexts.h"
 #include "TargetTexts.h"
+#include "Warren.h"
 
 #include <format>
 #include <functional>
@@ -41,6 +43,8 @@ namespace Game
     constexpr std::int32_t HOLD_SLOT_PIXELS = ICON_PIXELS + 2;
     constexpr std::int32_t HOLD_SLOT_GAP = 2;
     constexpr std::int32_t HOLD_BOTTOM = HOLD_SLOT_TOP + HOLD_SLOT_PIXELS + 2;
+    constexpr std::int32_t REPAIR_LIST_TOP = 8;
+    constexpr std::int32_t REPAIR_LIST_WIDTH = 92;
 
     constexpr std::int32_t ABILITY_SLOT_PIXELS = 22;
     constexpr std::int32_t ABILITY_PITCH_PIXELS = ABILITY_SLOT_PIXELS + 6;
@@ -203,34 +207,6 @@ namespace Game
              _frame == OutpostFrame::SuppliedBeaconDark;
     }
 
-    // What a mark is about shows in its shape as well as in its color. Seven rows of seven pixels, the first one on the left.
-    using MarkShape = std::array<std::uint8_t, 7>;
-    constexpr MarkShape HOME_SHAPE{0b0001000, 0b0011100, 0b0111110, 0b1111111, 0b0111110, 0b0110110, 0b0110110};
-    constexpr MarkShape TASK_SHAPE{0b0001000, 0b0011100, 0b0111110, 0b1111111, 0b0111110, 0b0011100, 0b0001000};
-    constexpr MarkShape PLACE_SHAPE{0b0001000, 0b0010100, 0b0100010, 0b1000001, 0b0100010, 0b0010100, 0b0001000};
-    constexpr MarkShape RAIDER_SHAPE{0b1111111, 0b1111111, 0b0111110, 0b0111110, 0b0011100, 0b0011100, 0b0001000};
-    constexpr MarkShape LOST_RAIDER_SHAPE{0b1111111, 0b1000001, 0b0100010, 0b0100010, 0b0010100, 0b0010100, 0b0001000};
-    constexpr MarkShape FRIEND_SHAPE{0b0011100, 0b0111110, 0b1111111, 0b1111111, 0b1111111, 0b0111110, 0b0011100};
-
-    const MarkShape& ShapeOf(Mark _mark) noexcept
-    {
-      switch (_mark)
-      {
-      case Mark::Home:
-        return HOME_SHAPE;
-      case Mark::Task:
-        return TASK_SHAPE;
-      case Mark::Raider:
-        return RAIDER_SHAPE;
-      case Mark::LostRaider:
-        return LOST_RAIDER_SHAPE;
-      case Mark::Friend:
-        return FRIEND_SHAPE;
-      default:
-        return PLACE_SHAPE;
-      }
-    }
-
     /// Changes a few times per second, for warnings.
     bool IsBlinkOn(float _seconds, float _timesPerSecond) noexcept
     {
@@ -326,6 +302,10 @@ namespace Game
       };
       return std::ranges::any_of(_state.contacts, isFighting);
     }
+
+    /// What the Raiders stole lies around the key.
+    constexpr std::array<XMFLOAT2, 5> HOARD_CRATES{WarrenPlace(-46.0F, 158.0F), WarrenPlace(-26.0F, 172.0F), WarrenPlace(30.0F, 176.0F),
+                                                   WarrenPlace(48.0F, 150.0F), WarrenPlace(-50.0F, 118.0F)};
 
     bool IsFindInReach(const BattleSnapshot& _state) noexcept
     {
@@ -505,7 +485,10 @@ namespace Game
       constexpr float HOME_UNITS = 380.0F;
       const XMFLOAT2 home = PlaceFromShip(_state, OUTPOST_PLACE);
       const XMVECTOR toHome = XMVectorSubtract(XMLoadFloat2(&home), XMLoadFloat2(&_state.ship.flight.position));
-      const bool isNearHome = XMVectorGetX(XMVector2Length(toHome)) < HOME_UNITS;
+      const std::optional<EveningGoal> goal = EveningGoalOf(_state, FetchesHeatStore(_state));
+      const bool isLeaving = _state.courier.state == CourierState::Leaving; // The courier, and everybody looks after it.
+      const bool isAboutHome = StepOf(_state.story) < StoryStep::Open || isLeaving || (goal.has_value() && goal->isHome);
+      const bool isNearHome = isAboutHome && XMVectorGetX(XMVector2Length(toHome)) < HOME_UNITS;
       wanted = isNearHome ? XMVectorAdd(XMVectorScale(WorldToScreen(toHome), 0.5F), MAST) : wanted;
     }
     if (isLed)
@@ -565,16 +548,33 @@ namespace Game
       m_shake.x += WholePixel(std::sin(wreckage.ageSeconds * 95.0F) * left);
       m_shake.y += WholePixel(std::cos(wreckage.ageSeconds * 70.0F) * left);
     }
-    if (m_newKeyVisible)
+    if (isLed)
+    {
+      m_newKeySeconds = 0.0F; // The guided box introduces the key at the moment it matters.
+    }
+    else if (m_newKeyVisible)
     {
       m_newKeySeconds = std::max(0.0F, m_newKeySeconds - _frameSeconds);
+    }
+    m_wrecksLookedAt = IsAtWrecks(_state) ? m_wrecksLookedAt : std::uint8_t{0};
+    if (m_selection.Kind() == SelectedKind::DriftingWreck)
+    {
+      m_wrecksLookedAt = static_cast<std::uint8_t>(m_wrecksLookedAt | (1U << m_selection.Index()));
+    }
+    if (StepOf(_state.story) != StoryStep::ReadLetter)
+    {
+      m_visitsAtCourier.reset();
+    }
+    else if (!m_visitsAtCourier.has_value() && m_hasReadLetter && IsBesideCourier(_state))
+    {
+      m_visitsAtCourier = _state.hangarVisits;
     }
     const std::uint8_t destroyed = _state.story.raiderCount;
     if (destroyed < m_destroyedBefore)
     {
       m_newKeySeconds = 0.0F;
     }
-    if (HasSalvage(_state.scenario) && destroyed > m_destroyedBefore && m_destroyedBefore > 0 && destroyed > 1)
+    if (HasSalvage(_state.scenario) && !isLed && destroyed > m_destroyedBefore && m_destroyedBefore > 0 && destroyed > 1)
     {
       constexpr float READ_SECONDS = 6.0F;
       m_newKey = destroyed == 2 ? TextId::NewKeyVent : TextId::NewKeyBurner;
@@ -605,7 +605,7 @@ namespace Game
       m_pickupSeconds = 0.0F;
     }
     m_holdBefore = _state.ship.holdCount;
-    if (m_heardLineVisible)
+    if (m_heardLineVisible || isLed)
     {
       m_heardSeconds = std::max(0.0F, m_heardSeconds - _frameSeconds);
     }
@@ -660,8 +660,8 @@ namespace Game
     PrepareLocker(_state);
     const FlightHints hints = isLed ? EveningHintsOf(_state, _mousePixel) : HintsOf(_state, _mousePixel);
     const CrewRibbon crew = isLed ? CrewRibbon{} : CrewOf(_state, hints);
-    m_newKeyVisible = crew.hasNewKey;
-    m_heardLineVisible = crew.hasHeardLine;
+    m_newKeyVisible = crew.hasNewKey && !m_showsKeys && !m_showsSkills;
+    m_heardLineVisible = crew.hasHeardLine && !m_showsKeys && !m_showsSkills;
     if (!isLed)
     {
       ReserveInterface(_state, crew);
@@ -674,6 +674,14 @@ namespace Game
     {
       // The guide stays at the bottom, and the few actions there must still be readable when an arrow points down.
       m_arrowObstacles.push_back(EVENING_BOX);
+      if (HasWreckAtHome(_state.story) && _state.story.secondShip.IsInWork() && !_state.ship.isPod)
+      {
+        m_arrowObstacles.push_back({{0, REPAIR_LIST_TOP}, {REPAIR_LIST_WIDTH, m_lockerBottom - REPAIR_LIST_TOP}});
+      }
+      if (!m_notes.empty())
+      {
+        m_arrowObstacles.push_back(NotesArea(*this, m_notes));
+      }
       if (hints.showsBar)
       {
         const AbilityBarLayout bar = KnownAbilityBar(_state, m_actionBarTop);
@@ -686,7 +694,11 @@ namespace Game
     AddDockLights(_state);
     AddScannerArc(_state);
     AddMarks(_state);
+    AddSeenRing(_state);
+    AddCable(_state);
     AddObjects(_state);
+    AddWreckNames(_state);
+    AddHoard(_state);
     AddShots(_state);
     AddLights(_state);
     AddFriendBars(_state);
@@ -747,15 +759,30 @@ namespace Game
       AddNotes();
       return;
     }
-    if (const std::optional<EveningGoal> goal = EveningGoalOf(_state);
-        goal.has_value() && AddEdgeArrow(_state, goal->place, goal->name, goal->isHome ? Mark::Home : Mark::Task, QUEST_COLOR) &&
-        !goal->isHome)
+    const std::optional<XMFLOAT2> earth = EarthToShow(_state, m_hasSeenMap);
+    if (earth.has_value())
     {
-      // The box says what it is. The mark only says which one.
-      constexpr std::int32_t ABOVE = 40;
-      const XMINT2 place = OnScreen(goal->place);
-      AddPart(TextureId::MvpUi, 0, QUEST_ICON, {place.x - ICON_PIXELS / 2, std::max(place.y - ABOVE, 2)});
+      static_cast<void>(AddEdgeArrow(_state, *earth, TextOf(TextId::MapEarth), Mark::Place, QUIET_TEXT_COLOR));
     }
+    std::vector<EveningGoal> goals = earth.has_value() ? std::vector<EveningGoal>{} : RepairGoalsOf(_state);
+    if (const std::optional<EveningGoal> goal = earth.has_value() ? std::nullopt : EveningGoalOf(_state, FetchesHeatStore(_state));
+        goal.has_value())
+    {
+      goals.push_back(*goal);
+    }
+    for (const EveningGoal& goal : goals)
+    {
+      if (AddEdgeArrow(_state, goal.place, goal.name, goal.isHome ? Mark::Home : Mark::Task, QUEST_COLOR) && !goal.isHome)
+      {
+        // The box says what it is. The mark only says which one.
+        constexpr std::int32_t ABOVE = 40;
+        const XMINT2 place = OnScreen(goal.place);
+        AddPart(TextureId::MvpUi, 0, QUEST_ICON, {place.x - ICON_PIXELS / 2, std::max(place.y - ABOVE, 2)});
+      }
+    }
+    AddWaysToChoose(_state);
+    AddIceCut(_state);
+    AddRepairList(_state);
     constexpr float WORK_RADIUS_PIXELS = 26.0F;
     const CombatShip& ship = _state.ship;
     const float ringFraction = ship.isPod ? 1.0F - ship.jumpSeconds / CombatShip::POD_JUMP_SECONDS : _state.workFraction;
@@ -768,7 +795,10 @@ namespace Game
       if (contact.state == ContactState::Seen && !ship.isPod)
       {
         constexpr XMINT2 HALF{27, 27};
-        AddCorners(OnScreen(contact.position), HALF, ENEMY_COLOR);
+        if (!contact.isFooled) // That one is no danger.
+        {
+          AddCorners(OnScreen(contact.position), HALF, ENEMY_COLOR);
+        }
       }
     }
     if (_hints.showsBar)
@@ -784,10 +814,19 @@ namespace Game
     {
       AddAbilityDetail(_state, *_hints.hoveredAbility, _hints.abilityBottom);
     }
-    AddEveningBox(
-      *this, EveningOutside(_state, {.isAttacking = isAttacking,
-                                     .targetIndex = targetIndex,
-                                     .advice = AdviceFor(WhySilent(_state, targetIndex, m_isAttacking, m_rocks), _state, targetIndex)}));
+    const bool isLetterShown = IsLetterShown(_state) && !m_hasReadLetter;
+    if (isLetterShown)
+    {
+      AddPaper(*this, _state.story, true);
+    }
+    AddEveningBox(*this,
+                  EveningOutside(_state, {.isAttacking = isAttacking,
+                                          .targetIndex = targetIndex,
+                                          .advice = AdviceFor(WhySilent(_state, targetIndex, m_isAttacking, m_rocks), _state, targetIndex),
+                                          .hasSeenMap = m_hasSeenMap,
+                                          .wrecksLookedAt = m_wrecksLookedAt,
+                                          .hasReadLetter = m_hasReadLetter,
+                                          .fetchesHeatStore = FetchesHeatStore(_state)}));
     AddNotes();
     if (m_showsKeys)
     {
@@ -834,7 +873,7 @@ namespace Game
   BattleView::FlightHints BattleView::EveningHintsOf(const BattleSnapshot& _state, const XMINT2& _mousePixel) const
   {
     FlightHints hints;
-    if (!IsPlaying(_state) || _state.ship.isPod || m_victorySeconds > 0.0F)
+    if (!IsPlaying(_state) || _state.ship.isPod || m_victorySeconds > 0.0F || (IsLetterShown(_state) && !m_hasReadLetter))
     {
       return hints;
     }
@@ -845,7 +884,7 @@ namespace Game
       hints.hoveredAbility = HoveredAbility(_state, _mousePixel);
     }
     hints.showsFind =
-      StepOf(_state.story) == StoryStep::Open && FindToExplain(_state).has_value() && (!hints.showsBar || IsFindInReach(_state));
+      StepOf(_state.story) >= StoryStep::Open && FindToExplain(_state).has_value() && (!hints.showsBar || IsFindInReach(_state));
     hints.isFindCompact = hints.showsBar;
     PositionDetails(_state, hints, hints.showsBar ? m_actionBarTop - 10 : EVENING_BOX.topLeft.y - 6);
     return hints;
@@ -1108,12 +1147,15 @@ namespace Game
       FindSet fitted{}; // Of a Wren. Drawn on top of it.
     };
     std::vector<Object> objects;
-    objects.reserve(m_rocks.size() + RAIDER_COUNT + MAX_COMMANDERS + FIND_COUNT + MOST_PILES + 5);
+    objects.reserve(m_rocks.size() + RAIDER_COUNT + MAX_COMMANDERS + FIND_COUNT + MOST_PILES + 5 + DRIFTING_WRECK_COUNT);
     const auto rocks = IsInRegion(_state) ? std::span<const Rock>(m_rocks) : std::span<const Rock>{};
     for (std::size_t i = 0; i < rocks.size(); ++i)
     {
       const Rock& rock = rocks[i];
-      objects.push_back({rock.position, TextureId::Rock, RockSlice(rock, i, _state.elapsedSeconds)});
+      const std::uint32_t slice = RockSlice(rock, i, _state.elapsedSeconds);
+      // The ice has the turn of one shape alone.
+      objects.push_back(rock.isIce ? Object{rock.position, TextureId::Ice, slice % ROCK_ROTATION_FRAME_COUNT}
+                                   : Object{rock.position, TextureId::Rock, slice});
     }
     if (_state.scenario == Scenario::Salvage && IsInRegion(_state))
     {
@@ -1129,6 +1171,28 @@ namespace Game
       objects.push_back({WRECK_PLACE, TextureId::Wreck, WreckAnimationSlice(TextureId::Wreck, 0, _state.elapsedSeconds)});
       const XMFLOAT2 buoy{WRECK_PLACE.x + WRECK_BEACON_OFFSET.x, WRECK_PLACE.y + WRECK_BEACON_OFFSET.y};
       objects.push_back({buoy, TextureId::Beacon, static_cast<std::uint32_t>(ActiveBeaconFrame(_state.elapsedSeconds))});
+      const auto drifting = [&](DriftingWreck _wreck, TextureId _texture, float _turnSeconds)
+      {
+        const std::uint32_t facing = FacingOf(std::fmod(_state.elapsedSeconds / _turnSeconds, 1.0F) * XM_2PI);
+        objects.push_back({DRIFTING_WRECK_PLACES[static_cast<std::size_t>(_wreck)], _texture,
+                           WreckAnimationSlice(_texture, facing, _state.elapsedSeconds)});
+      };
+      drifting(DriftingWreck::Wren, TextureId::WrenWreck, 11.0F); // These two tumble, and the courier does not.
+      drifting(DriftingWreck::Ram, TextureId::RamWreck, -15.0F);
+      if (_state.courier.state == CourierState::Leaving)
+      {
+        objects.push_back({_state.courier.position, TextureId::Courier,
+                           ShipAnimationSlice(FacingOf(_state.courier.headingRadians), _state.elapsedSeconds, true)});
+      }
+      else if (_state.courier.state != CourierState::Nowhere)
+      {
+        objects.push_back({_state.courier.position, TextureId::CourierWreck,
+                           WreckAnimationSlice(TextureId::CourierWreck, FacingOf(_state.courier.headingRadians), _state.elapsedSeconds)});
+      }
+      for (const XMFLOAT2& crate : HOARD_CRATES)
+      {
+        objects.push_back({crate, TextureId::CargoCrate, 1});
+      }
       if (_state.story.power == Power::Emergency)
       {
         objects.push_back({BREAKER_PLACE, TextureId::CargoCrate, 0, QUEST_COLOR});
@@ -1161,14 +1225,14 @@ namespace Game
       const float phaseSeconds = 0.83F + 0.41F * static_cast<float>(i);
       const std::uint32_t slice =
         ShipAnimationSlice(FacingOf(other.headingRadians), _state.elapsedSeconds + phaseSeconds, other.isThrusting);
-      objects.push_back({other.position, other.isPod ? TextureId::EscapePod : TextureId::Wren, slice, FRIEND_COLOR, other.fitted});
+      objects.push_back({other.position, other.isPod ? TextureId::EscapePod : TextureOf(other.kind), slice, FRIEND_COLOR, other.fitted});
     }
     if (_state.outcome != Outcome::Lost)
     {
       const CombatShip& ship = _state.ship;
       const std::uint32_t slice =
         ShipAnimationSlice(FacingOf(ship.flight.headingRadians), _state.elapsedSeconds, ship.flight.isThrusting, ship.burstSeconds > 0.0F);
-      objects.push_back({ship.flight.position, ship.isPod ? TextureId::EscapePod : TextureId::Wren, slice, Tint{}, ship.fitted});
+      objects.push_back({ship.flight.position, ship.isPod ? TextureId::EscapePod : TextureOf(ship.kind), slice, Tint{}, ship.fitted});
     }
 
     // What is nearer to the viewer is drawn later.
@@ -1191,6 +1255,198 @@ namespace Game
           AddPicture(TextureId::WrenFits, FitSlice(kind, object.slice % static_cast<std::uint32_t>(FACING_COUNT)), topLeft, object.tint);
         }
       }
+    }
+  }
+
+  bool BattleView::FetchesHeatStore(const BattleSnapshot& _state) const noexcept
+  {
+    return IsHeatStoreAtHome(_state) && m_visitsAtCourier == std::optional{_state.hangarVisits};
+  }
+
+  void BattleView::AddSeenRing(const BattleSnapshot& _state)
+  {
+    if (!_state.ship.isTowing || !IsInRegion(_state))
+    {
+      return;
+    }
+    constexpr float UNITS_BETWEEN_DOTS = 5.0F;
+    const float radius = _state.ship.SeenFromUnits();
+    const Tint color = _state.ship.ShownHeat() == HeatState::Cold ? SHIELD_COLOR : HOT_COLOR;
+    const auto count = static_cast<std::uint32_t>(std::lround(XM_2PI * radius / UNITS_BETWEEN_DOTS));
+    const XMVECTOR middle = XMLoadFloat2(&_state.ship.flight.position);
+    for (std::uint32_t i = 0; i < count; ++i)
+    {
+      constexpr std::uint32_t GAP = 3; // Every third dot is missing.
+      if (i % GAP != 0)
+      {
+        XMFLOAT2 place;
+        const float radians = XM_2PI * static_cast<float>(i) / static_cast<float>(count);
+        XMStoreFloat2(&place, XMVectorMultiplyAdd(DirectionOf(radians), XMVectorReplicate(radius), middle));
+        AddBar(OnScreen(place), 2, 1, color);
+      }
+    }
+  }
+
+  void BattleView::AddCable(const BattleSnapshot& _state)
+  {
+    if (_state.courier.state != CourierState::Towed || !IsInRegion(_state))
+    {
+      return;
+    }
+    constexpr std::int32_t LINK_COUNT = 40;
+    constexpr float SAG_PIXELS = 6.0F;
+    constexpr float FROM_SHIP = 0.16F; // It begins behind the engines, and not in the middle of the ship.
+    constexpr float TO_COURIER = 0.84F;
+    const XMINT2 from = OnScreen(_state.ship.flight.position);
+    const XMINT2 to = OnScreen(_state.courier.position);
+    for (std::int32_t i = 0; i <= LINK_COUNT; ++i)
+    {
+      const float part = static_cast<float>(i) / static_cast<float>(LINK_COUNT);
+      const float along = FROM_SHIP + (TO_COURIER - FROM_SHIP) * part;
+      const float sag = 4.0F * part * (1.0F - part) * SAG_PIXELS;
+      AddBar({from.x + WholePixel(static_cast<float>(to.x - from.x) * along),
+              from.y + WholePixel(static_cast<float>(to.y - from.y) * along + sag)},
+             2, 1, QUIET_TEXT_COLOR);
+    }
+  }
+
+  void BattleView::AddWreckNames(const BattleSnapshot& _state)
+  {
+    if (!IsAtWrecks(_state))
+    {
+      return;
+    }
+    for (std::size_t i = 0; i < DRIFTING_WRECK_COUNT; ++i)
+    {
+      const bool isSelected = m_selection.Kind() == SelectedKind::DriftingWreck && m_selection.Index() == i;
+      const XMFLOAT2 there = PlaceFromShip(_state, DRIFTING_WRECK_PLACES[i]);
+      const std::string_view name = TextOf(TextId::CourierWreck);
+      if (!AddEdgeArrow(_state, there, name, Mark::Task, isSelected ? QUEST_COLOR : QUIET_TEXT_COLOR))
+      {
+        continue;
+      }
+      const XMINT2 place = OnScreen(there);
+      AddText(Small(), name, {place.x - TextWidth(Small(), name) / 2, place.y - 46}, isSelected ? QUEST_COLOR : TEXT_COLOR);
+      if ((m_wrecksLookedAt & (1U << i)) != 0)
+      {
+        const bool isCourier = i == static_cast<std::size_t>(DriftingWreck::Courier);
+        const std::string_view how = TextOf(isCourier ? TextId::CourierStraight : TextId::CourierTumbles);
+        AddText(Small(), how, {place.x - TextWidth(Small(), how) / 2, place.y - 37}, isSelected ? QUEST_COLOR : QUIET_TEXT_COLOR);
+      }
+      if (isSelected)
+      {
+        AddCorners(place, {40, 27}, QUEST_COLOR);
+      }
+    }
+  }
+
+  void BattleView::AddHoard(const BattleSnapshot& _state)
+  {
+    const StoryStep step = StepOf(_state.story);
+    if (!HasSalvage(_state.scenario) || !IsInRegion(_state) || step < StoryStep::Open || step > StoryStep::TakeKey)
+    {
+      return; // The key is somewhere else, or nobody knows that there is one.
+    }
+    // A key of brass, large enough to see what it is. A card would look like a phone.
+    constexpr Tint DARK{96, 66, 20, 255};
+    constexpr Tint GOLD{255, 206, 84, 255};
+    constexpr Tint LIGHT{255, 240, 180, 255};
+    struct Part
+    {
+      XMINT2 topLeft;
+      XMINT2 size;
+      Tint tint;
+    };
+    constexpr std::array<Part, 12> KEY{{{{-13, -6}, {11, 12}, DARK},
+                                        {{-12, -5}, {9, 10}, GOLD},
+                                        {{-10, -3}, {5, 6}, DARK},
+                                        {{-3, -2}, {17, 5}, DARK},
+                                        {{-3, -1}, {16, 3}, GOLD},
+                                        {{6, 2}, {4, 5}, DARK},
+                                        {{7, 2}, {2, 4}, GOLD},
+                                        {{11, 2}, {4, 6}, DARK},
+                                        {{12, 2}, {2, 5}, GOLD},
+                                        {{-11, -5}, {7, 1}, LIGHT},
+                                        {{-2, -1}, {14, 1}, LIGHT},
+                                        {{-12, -4}, {1, 7}, LIGHT}}};
+    const XMINT2 place = OnScreen(KEY_PLACE);
+    for (const Part& part : KEY)
+    {
+      AddBar({place.x + part.topLeft.x, place.y + part.topLeft.y}, part.size.x, part.size.y, part.tint);
+    }
+  }
+
+  void BattleView::AddIceCut(const BattleSnapshot& _state)
+  {
+    if (!IsAtIce(_state))
+    {
+      return;
+    }
+    constexpr std::int32_t LABEL_ABOVE = 44;
+    const XMINT2 ice = OnScreen(PlaceFromShip(_state, ICE_PLACE));
+    const std::string_view name = TextOf(TextId::RepairIce);
+    AddText(Small(), name, {ice.x - TextWidth(Small(), name) / 2, ice.y - LABEL_ABOVE}, QUEST_COLOR);
+    AddCorners(ice, {46, 34}, QUEST_COLOR);
+    const XMVECTOR apart = XMVectorSubtract(XMLoadFloat2(&ICE_PLACE), XMLoadFloat2(&_state.ship.flight.position));
+    if (_state.workFraction <= 0.0F || XMVectorGetX(XMVector2Length(apart)) > ICE_REACH_UNITS)
+    {
+      return;
+    }
+    // The cable glows from the ship to the side of the rock, and chips fly off where it cuts.
+    constexpr std::int32_t LINK_COUNT = 20;
+    constexpr std::int32_t FIRST_LINK = 7;
+    constexpr Tint GLOW{190, 232, 255, 255};
+    constexpr Tint CHIP{214, 240, 255, 255};
+    const XMINT2 ship = OnScreen(_state.ship.flight.position);
+    const XMINT2 cut{ice.x + (ship.x - ice.x) * 2 / 5, ice.y + (ship.y - ice.y) * 2 / 5};
+    for (std::int32_t i = FIRST_LINK; i <= LINK_COUNT; ++i)
+    {
+      AddBar({ship.x + (cut.x - ship.x) * i / LINK_COUNT, ship.y + (cut.y - ship.y) * i / LINK_COUNT}, 3, 1, GLOW);
+    }
+    constexpr std::uint32_t CHIP_COUNT = 9;
+    constexpr float CHIPS_PER_SECOND = 8.0F;
+    RandomSequence random(static_cast<std::uint32_t>(_state.elapsedSeconds * CHIPS_PER_SECOND));
+    for (std::uint32_t i = 0; i < CHIP_COUNT; ++i)
+    {
+      const auto x = WholePixel(random.Between(-14.0F, 14.0F));
+      const auto y = WholePixel(random.Between(-12.0F, 12.0F));
+      const std::int32_t size = 1 + static_cast<std::int32_t>(i % 2);
+      AddBar({cut.x + x, cut.y + y}, size, size, CHIP);
+    }
+  }
+
+  void BattleView::AddRepairList(const BattleSnapshot& _state)
+  {
+    if (!HasWreckAtHome(_state.story) || !_state.story.secondShip.IsInWork() || _state.ship.isPod)
+    {
+      return;
+    }
+    AddBar({0, REPAIR_LIST_TOP}, REPAIR_LIST_WIDTH, m_lockerBottom - REPAIR_LIST_TOP, PANEL_COLOR);
+    std::int32_t y = REPAIR_LIST_TOP + 4;
+    for (const RepairRow& row : RepairRows(_state))
+    {
+      if (row.isDone)
+      {
+        continue;
+      }
+      AddText(Small(), row.thing, {HOLD_LEFT, y}, row.isEnough ? HULL_COLOR : TEXT_COLOR);
+      AddTextRight(Small(), row.count, {REPAIR_LIST_WIDTH - HOLD_LEFT, y}, row.isEnough ? HULL_COLOR : QUIET_TEXT_COLOR);
+      y += HOLD_LINE_HEIGHT;
+    }
+  }
+
+  void BattleView::AddWaysToChoose(const BattleSnapshot& _state)
+  {
+    for (const WayToChoose& way : WaysToChoose(_state))
+    {
+      if (!AddEdgeArrow(_state, way.place, way.name, Mark::Task, QUEST_COLOR))
+      {
+        continue;
+      }
+      const XMINT2 place = OnScreen(way.place);
+      AddPart(TextureId::MvpUi, 0, QUEST_ICON, {place.x - ICON_PIXELS / 2, place.y - 24});
+      AddText(Large(), way.name, {place.x - TextWidth(Large(), way.name) / 2, place.y - 4}, QUEST_COLOR);
+      AddText(Small(), way.what, {place.x - TextWidth(Small(), way.what) / 2, place.y + 9}, TEXT_COLOR);
     }
   }
 
@@ -1371,7 +1627,8 @@ namespace Game
     constexpr std::int32_t MARGIN = 14;
     const std::int32_t middleY = (m_arrowBottom + m_arrowTop) / 2;
     const XMINT2 pixel = OnScreen(_place);
-    if (pixel.x >= MARGIN && pixel.x < SCREEN_WIDTH - MARGIN && pixel.y >= m_arrowTop && pixel.y < m_arrowBottom)
+    if (pixel.x >= MARGIN && pixel.x < SCREEN_WIDTH - MARGIN && pixel.y >= m_arrowTop && pixel.y < m_arrowBottom &&
+        std::ranges::none_of(m_arrowObstacles, [&](const ScreenArea& _other) { return _other.Contains(pixel); }))
     {
       return true;
     }
@@ -1441,11 +1698,6 @@ namespace Game
     AddText(Small(), label, {nameX, edge.y - 3}, _tint);
     m_arrows.push_back({areaAt(edge), _place});
     return false;
-  }
-
-  void BattleView::AddMark(const XMINT2& _topLeft, Mark _mark, Tint _tint)
-  {
-    AddShape(_topLeft, ShapeOf(_mark), _tint);
   }
 
   void BattleView::AddShape(const XMINT2& _topLeft, std::span<const std::uint8_t> _rows, Tint _tint)
@@ -1522,6 +1774,22 @@ namespace Game
     AddNotice(contact, {place.x - HALF, place.y + HALF + 2}, _state.elapsedSeconds);
     AddBar({place.x - HALF, top}, BAR_WIDTH, 3, EMPTY_BAR_COLOR);
     AddBar({place.x - HALF, top}, WholePixel(contact.hullFraction * static_cast<float>(BAR_WIDTH)), 3, ENEMY_COLOR);
+
+    std::int32_t below = place.y + HALF + (contact.noticeFraction > 0.0F && contact.noticeFraction < 1.0F ? 18 : 6);
+    const auto addBelow = [&](std::string_view _text, Tint _tint)
+    {
+      AddText(Small(), _text, {place.x - TextWidth(Small(), _text) / 2, below}, _tint);
+      below += HOLD_LINE_HEIGHT;
+    };
+    if (!contact.cargo.IsEmpty() && contact.castFraction <= 0.0F) // The attack is written there too, and matters more.
+    {
+      const bool isWanted = IsAnyOf(contact.cargo, PartsToFind(_state));
+      addBelow(FillText(TextOf(TextId::RepairCarries), {{"parts", TextOf(contact.cargo)}}), isWanted ? QUEST_COLOR : QUIET_TEXT_COLOR);
+    }
+    if (contact.isFooled)
+    {
+      addBelow(TextOf(TextId::RepairFooled), QUIET_TEXT_COLOR);
+    }
   }
 
   void BattleView::NoteHits(const BattleSnapshot& _state, float _frameSeconds)
@@ -1862,15 +2130,15 @@ namespace Game
     const auto distanceTo = [](const XMFLOAT2& _a, const XMFLOAT2& _b)
     { return XMVectorGetX(XMVector2Length(XMVectorSubtract(XMLoadFloat2(&_a), XMLoadFloat2(&_b)))); };
     const bool isNear = distanceTo(_state.ship.flight.position, wreck) < NEAR_UNITS;
-    const bool isKnown = std::ranges::any_of(_state.finds, [](const Find& _find) { return _find.state != FindState::Unknown; });
+    const bool isKnown = std::ranges::any_of(std::span(_state.finds).first<WRECK_FIND_COUNT>(),
+                                             [](const Find& _find) { return _find.state != FindState::Unknown; });
     constexpr std::int32_t BELOW = 22;
     const std::optional<FindKind> explained = _hints.showsFind ? FindToExplain(_state) : std::nullopt;
     bool isWreckNamed = false; // One arrow to the same place is enough.
     for (std::size_t i = 0; i < FIND_COUNT; ++i)
     {
       const Find& find = _state.finds[i];
-      const bool isInWreck =
-        find.state == FindState::Unknown || (find.state == FindState::Floating && distanceTo(find.position, FIND_PLACES[i]) < 1.0F);
+      const bool isInWreck = IsInWreck(find, i);
       if (isInWreck && !isNear)
       {
         if (!isWreckNamed)
@@ -1915,6 +2183,12 @@ namespace Game
     const bool showsHold = ShowsHold(_state);
     m_lockerTop = showsHold ? HOLD_BOTTOM : HOLD_TOP;
     m_lockerBottom = showsHold ? HOLD_BOTTOM : 0;
+    if (HasSalvage(_state.scenario) && HasWreckAtHome(_state.story) && _state.story.secondShip.IsInWork())
+    {
+      const auto missing = static_cast<std::int32_t>(std::ranges::count(_state.story.secondShip.isDone, false));
+      m_lockerBottom = REPAIR_LIST_TOP + missing * HOLD_LINE_HEIGHT + 6; // The list of what is missing, in place of the locker.
+      return;
+    }
     if (!HasSalvage(_state.scenario) || !IsPlaying(_state) || IsLedByTheHand(_state) || (!m_showsLocker && m_lockerSeconds <= 0.0F))
     {
       return;
@@ -1969,9 +2243,11 @@ namespace Game
     const TextId title = m_pickupSeconds > 0.0F ? TextId::HoldPicked : TextId::HoldTitle;
     AddText(Small(), FillText(TextOf(title), {{"count", std::to_string(_state.ship.holdCount)}, {"size", std::to_string(HOLD_SIZE)}}),
             {HOLD_LEFT, HOLD_TOP + 4}, QUEST_COLOR);
-    AddTextRight(Small(),
-                 FillText(TextOf(TextId::HoldShield), {{"percent", std::format("{:.0f}", ShieldLeft(_state.ship.holdCount) * 100.0F)}}),
-                 {HOLD_WIDTH - HOLD_LEFT, HOLD_TOP + 4}, SHIELD_COLOR);
+    const std::string capacity =
+      _state.ship.WholeShield() <= 0.0F
+        ? std::string(TextOf(TextId::HoldNoShield))
+        : FillText(TextOf(TextId::HoldShield), {{"percent", std::format("{:.0f}", ShieldLeft(_state.ship.holdCount) * 100.0F)}});
+    AddTextRight(Small(), capacity, {HOLD_WIDTH - HOLD_LEFT, HOLD_TOP + 4}, SHIELD_COLOR);
 
     // In the order they went in. The framed last one is what G drops.
     std::vector<std::size_t> carried;
@@ -2083,35 +2359,43 @@ namespace Game
     constexpr std::array<std::uint8_t, 5> HULL_SHAPE{0b00100, 0b01110, 0b01110, 0b11111, 0b10101};
     constexpr std::array<std::uint8_t, 5> HEAT_SHAPE{0b00100, 0b00100, 0b00100, 0b01110, 0b01110};
     constexpr std::array<std::uint8_t, 5> WARNING_SHAPE{0b00100, 0b00100, 0b00100, 0b00000, 0b00100};
+    constexpr std::array<std::uint8_t, 5> OFF_SHAPE{0b10001, 0b01010, 0b00100, 0b01010, 0b10001};
     const XMINT2 ship = OnScreen(player.flight.position);
     const XMINT2 shield{ship.x - WIDTH / 2, ship.y + BELOW};
     const XMINT2 hull{shield.x, shield.y + SPACING};
     const XMINT2 heat{shield.x, hull.y + SPACING};
     const auto across = [](float _fraction) { return WholePixel(std::clamp(_fraction, 0.0F, 1.0F) * static_cast<float>(WIDTH)); };
 
-    const std::int32_t capacityWidth = across(player.FullShield() / player.WholeShield());
-    AddBar(shield, WIDTH, 3, EMPTY_BAR_COLOR);
-    AddBar(shield, std::min(across(player.ShieldFraction()), capacityWidth), 3, SHIELD_COLOR);
-    // Capacity occupied by cargo has its own hatching. Empty shield that can come back stays plainly dark.
-    constexpr Tint TAKEN_COLOR{92, 58, 66, 255};
-    constexpr Tint HATCH_COLOR{146, 114, 132, 255};
-    const std::int32_t takenWidth = WIDTH - capacityWidth;
-    AddBar({shield.x + capacityWidth, shield.y}, takenWidth, 3, TAKEN_COLOR);
-    for (std::int32_t y = 0; y < 3; ++y)
+    const bool hasShield = player.WholeShield() > 0.0F;
+    const std::int32_t capacityWidth = hasShield ? across(player.FullShield() / player.WholeShield()) : 0;
+    if (hasShield)
     {
-      for (std::int32_t x = 2 - y; x < takenWidth; x += 3)
+      AddBar(shield, WIDTH, 3, EMPTY_BAR_COLOR);
+      constexpr Tint OFF_COLOR{58, 74, 104, 255}; // The towing cable takes its power.
+      AddBar(shield, std::min(across(player.ShieldFraction()), capacityWidth), 3, player.isTowing ? OFF_COLOR : SHIELD_COLOR);
+      // Capacity occupied by cargo has its own hatching. Empty shield that can come back stays plainly dark.
+      constexpr Tint TAKEN_COLOR{92, 58, 66, 255};
+      constexpr Tint HATCH_COLOR{146, 114, 132, 255};
+      const std::int32_t takenWidth = WIDTH - capacityWidth;
+      AddBar({shield.x + capacityWidth, shield.y}, takenWidth, 3, TAKEN_COLOR);
+      for (std::int32_t y = 0; y < 3; ++y)
       {
-        AddBar({shield.x + capacityWidth + x, shield.y + y}, 1, 1, HATCH_COLOR);
+        for (std::int32_t x = 2 - y; x < takenWidth; x += 3)
+        {
+          AddBar({shield.x + capacityWidth + x, shield.y + y}, 1, 1, HATCH_COLOR);
+        }
+      }
+      if (player.holdCount < HOLD_SIZE && IsFindInReach(_state) && IsBlinkOn(_state.elapsedSeconds, 2.0F))
+      {
+        // Outline the next quarter that the cargo takes, without hiding how much shield is there right now.
+        const std::int32_t then = across(ShieldLeft(player.holdCount + 1));
+        AddBar({shield.x + then, shield.y}, capacityWidth - then, 1, WARM_COLOR);
+        AddBar({shield.x + then, shield.y + 2}, capacityWidth - then, 1, WARM_COLOR);
       }
     }
-    const bool isAboutToTake =
-      HasSalvage(_state.scenario) && StepOf(_state.story) >= StoryStep::Open && player.holdCount < HOLD_SIZE && IsFindInReach(_state);
-    if (isAboutToTake && IsBlinkOn(_state.elapsedSeconds, 2.0F))
+    else
     {
-      // Outline the next quarter that the cargo takes, without hiding how much shield is there right now.
-      const std::int32_t then = across(ShieldLeft(player.holdCount + 1));
-      AddBar({shield.x + then, shield.y}, capacityWidth - then, 1, WARM_COLOR);
-      AddBar({shield.x + then, shield.y + 2}, capacityWidth - then, 1, WARM_COLOR);
+      AddShape({shield.x + 2, shield.y - 1}, OFF_SHAPE, QUIET_TEXT_COLOR);
     }
     AddBar(hull, WIDTH, 3, EMPTY_BAR_COLOR);
     AddBar(hull, across(player.HullFraction()), 3, HULL_COLOR);
@@ -2121,12 +2405,12 @@ namespace Game
       AddBar(heat, across(player.HeatFraction()), 3, ColorOf(player.Heat()));
     }
 
-    AddShape({shield.x - 7, shield.y - 1}, SHIELD_SHAPE, SHIELD_COLOR);
+    AddShape({shield.x - 7, shield.y - 1}, SHIELD_SHAPE, hasShield ? SHIELD_COLOR : QUIET_TEXT_COLOR);
     AddShape({hull.x - 7, hull.y - 1}, HULL_SHAPE, HULL_COLOR);
     AddShape({heat.x - 7, heat.y - 1}, HEAT_SHAPE, ColorOf(player.Heat()));
-    if (player.shield <= 0.0F && capacityWidth > 0)
+    if (hasShield && (player.isTowing || (player.shield <= 0.0F && capacityWidth > 0)))
     {
-      AddShape({shield.x + WIDTH + 2, shield.y - 1}, WARNING_SHAPE, SHIELD_COLOR);
+      AddShape({shield.x + WIDTH + 2, shield.y - 1}, WARNING_SHAPE, player.isTowing ? WARM_COLOR : SHIELD_COLOR);
     }
     if (player.HullFraction() < LOW_HULL)
     {
@@ -2148,10 +2432,18 @@ namespace Game
     std::string text;
     if (row == 0)
     {
-      text = FillText(TextOf(player.holdCount > 0 ? TextId::VitalsShieldCargo : TextId::VitalsShield),
-                      {{"now", number(std::clamp(player.shield, 0.0F, player.FullShield()))},
-                       {"capacity", number(player.FullShield())},
-                       {"whole", number(player.WholeShield())}});
+      if (!hasShield)
+      {
+        text = TextOf(TextId::VitalsShieldCallSign);
+      }
+      else
+      {
+        const TextId label =
+          player.isTowing ? TextId::VitalsShieldTowing : (player.holdCount > 0 ? TextId::VitalsShieldCargo : TextId::VitalsShield);
+        text = FillText(TextOf(label), {{"now", number(std::clamp(player.shield, 0.0F, player.FullShield()))},
+                                        {"capacity", number(player.FullShield())},
+                                        {"whole", number(player.WholeShield())}});
+      }
     }
     else if (row == 1)
     {
@@ -2284,12 +2576,13 @@ namespace Game
       XMINT2 half;
       Tint tint;
     };
-    constexpr std::array<Look, 5> LOOKS{{
+    constexpr std::array<Look, 6> LOOKS{{
       {{}, QUIET_TEXT_COLOR},
       {{27, 27}, ENEMY_COLOR},
       {{18, 18}, QUEST_COLOR},
       {{74, 40}, QUEST_COLOR},
       {{112, 86}, HULL_COLOR},
+      {{40, 27}, QUEST_COLOR},
     }};
     const Look& look = LOOKS[static_cast<std::size_t>(m_selection.Kind())];
     const bool isRaider = m_selection.Kind() == SelectedKind::Raider;

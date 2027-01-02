@@ -8,12 +8,14 @@
 #include "PartsTexts.h"
 #include "SalvageTexts.h"
 #include "StoryTexts.h"
+#include "Warren.h"
 #include "TestTextures.h"
 
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <ranges>
 #include <set>
 #include <span>
 #include <string>
@@ -111,11 +113,15 @@ namespace GameAppTests
       return story;
     }
 
-    /// Nobody leads by the hand any more, and the whole interface is there. That also takes a find at home.
+    /// Nobody leads by the hand any more, and the whole interface is there.
     void EndTheLeading(BattleSnapshot& _state)
     {
       _state.story = StoryAfterTheEvening();
-      _state.finds[FIND_COUNT - 1].state = FindState::Stored;
+      _state.story.trail = Trail::CourierSent;
+      _state.story.secondShip = {.isLookedAt = true, .isDone = {true, true, true, true}, .hasChosen = true};
+      _state.finds[WRECK_FIND_COUNT - 1].state = FindState::Stored;
+      _state.finds[static_cast<std::size_t>(FindKind::HeatStore)].state = FindState::Stored;
+      _state.courier.state = CourierState::Nowhere;
     }
 
   } // namespace
@@ -246,6 +252,27 @@ namespace GameAppTests
       Assert::IsTrue(hasBar(loaded, {300, 209}, {40, 3}, TAKEN));
       Assert::IsFalse(hasBar(loaded, {300, 209}, {40, 3}, SHIELD_COLOR));
       Assert::IsTrue(HasSmallText(textures, loaded, "Shield 0/0 (80 without cargo)", TEXT_COLOR));
+
+      state.ship.kind = OwnShip::RamWithCallSign;
+      state.ship.fitted = {};
+      state.ship.holdCount = 2;
+      const auto disguised = view.Build(state, {303, 210});
+      Assert::IsFalse(hasBar(disguised, {300, 209}, {40, 3}, TAKEN));
+      Assert::IsFalse(hasBar(disguised, {300, 209}, {40, 3}, SHIELD_COLOR));
+      Assert::IsFalse(hasBar(disguised, {320, 209}, {20, 3}, TAKEN));
+      Assert::IsTrue(HasSmallText(textures, disguised, "No shield (call sign)", TEXT_COLOR));
+
+      state.ship.kind = OwnShip::Wren;
+      state.ship.fitted.Add(FindKind::DeepShield);
+      state.ship.holdCount = 0;
+      state.ship.shield = state.ship.WholeShield();
+      state.ship.isTowing = true;
+      constexpr Tint INACTIVE{58, 74, 104, 255};
+      const auto towing = view.Build(state, {303, 210});
+      Assert::IsTrue(hasBar(towing, {300, 209}, {40, 3}, INACTIVE));
+      Assert::IsFalse(hasBar(towing, {300, 209}, {40, 3}, SHIELD_COLOR));
+      Assert::IsTrue(hasBar(towing, {344, 208}, {1, 1}, WARM_COLOR));
+      Assert::IsTrue(HasSmallText(textures, towing, "Shield 80/80 (off while towing)", TEXT_COLOR));
     }
 
     TEST_METHOD(EdgeArrowsShowOnlyKnownDistancesAndCanBeClickedEvenWhenPackedTogether)
@@ -789,6 +816,92 @@ namespace GameAppTests
       }
       state.story.power = Power::BreakerAboard;
       Assert::IsTrue(marks(DOCK_PLACE).empty()); // Home needs no mark.
+      state.story = StoryAfterTheEvening();
+      state.story.trail = Trail::WarrenSeen;
+      Assert::AreEqual(std::size_t{2}, marks(WarrenPlace(0.0F, -360.0F)).size()); // Left or right.
+    }
+
+    TEST_METHOD(TheThreeWrecksAndTheCourierAreDrawnWhereTheStoryNeedsThem)
+    {
+      BattleSnapshot state;
+      state.outcome = Outcome::Fighting;
+      state.story = StoryAfterTheEvening();
+      BattleView view(LoadTextures());
+      const auto count = [&](Trail _trail, const XMFLOAT2& _place, TextureId _texture)
+      {
+        state.story.trail = _trail;
+        state.ship.flight.position = _place;
+        view.Follow(state, {320, 180}, 0.0F);
+        return SpritesOf(view.Build(state, {}), _texture).size();
+      };
+      const XMFLOAT2 before{WRECKS_PLACE.x, WRECKS_PLACE.y + 165.0F};
+      Assert::AreEqual(std::size_t{1}, count(Trail::ListRead, before, TextureId::CourierWreck));
+      Assert::AreEqual(std::size_t{1}, count(Trail::CourierTowed, before, TextureId::CourierWreck));
+      state.courier.state = CourierState::Leaving;
+      state.courier.position = DOCK_PLACE;
+      Assert::AreEqual(std::size_t{1}, count(Trail::CourierSent, DOCK_PLACE, TextureId::Courier)); // It flies again.
+      state.courier.state = CourierState::Nowhere;
+      Assert::AreEqual(std::size_t{0}, count(Trail::CourierSent, DOCK_PLACE, TextureId::Courier));
+      Assert::AreEqual(std::size_t{0}, count(Trail::CourierSent, before, TextureId::CourierWreck));
+    }
+
+    TEST_METHOD(ARingShowsFromHowFarATowingShipIsSeen)
+    {
+      BattleView view(LoadTextures());
+      BattleSnapshot state;
+      state.outcome = Outcome::Fighting;
+      state.story = StoryAfterTheEvening();
+      state.story.trail = Trail::CourierTowed;
+      state.ship.flight.position = {200.0F, -700.0F};
+      // How wide the ring of this color is on the screen. Zero is none.
+      const auto widthOf = [&](const Tint& _tint)
+      {
+        view.Follow(state, {320, 180}, 0.0F);
+        const auto isDot = [&](const Sprite& _sprite)
+        {
+          return _sprite.width == 2 && _sprite.height == 1 && _sprite.tint.red == _tint.red && _sprite.tint.green == _tint.green &&
+                 _sprite.tint.blue == _tint.blue;
+        };
+        auto dots = view.Build(state, {}) | std::views::filter(isDot);
+        const auto [least, most] = std::ranges::minmax_element(dots, {}, &Sprite::x);
+        return least == dots.end() ? 0 : static_cast<std::int32_t>(most->x - least->x);
+      };
+      Assert::IsTrue(widthOf(SHIELD_COLOR) == 0 && widthOf(HOT_COLOR) == 0);
+      state.ship.isTowing = true;
+      const std::int32_t cold = widthOf(SHIELD_COLOR);
+      Assert::IsTrue(cold > 200 && widthOf(HOT_COLOR) == 0);
+      state.ship.heat = 50.0F;
+      Assert::IsTrue(widthOf(HOT_COLOR) > 2 * cold && widthOf(SHIELD_COLOR) == 0);
+      state.ship.fitted.Add(FindKind::HeatStore);
+      Assert::AreEqual(cold, widthOf(SHIELD_COLOR));
+    }
+
+    TEST_METHOD(InesSendsYouHomeForTheHeatStoreOnce)
+    {
+      BattleView view(LoadTextures());
+      BattleSnapshot state;
+      state.outcome = Outcome::Fighting;
+      state.story = StoryAfterTheEvening();
+      state.story.trail = Trail::LetterFound;
+      state.courier = {.state = CourierState::Adrift, .position = DRIFTING_WRECK_PLACES[0]};
+      state.ship.flight.position = DRIFTING_WRECK_PLACES[0];
+      state.finds[static_cast<std::size_t>(FindKind::HeatStore)].state = FindState::Stored;
+      const auto hasHome = [&]
+      {
+        view.Follow(state, {320, 180}, 0.0F);
+        // The yellow arrow to the outpost stands at the left edge, above the box of Ines.
+        return std::ranges::any_of(view.Build(state, {}),
+                                   [](const Sprite& _sprite)
+                                   {
+                                     return _sprite.x < 60 && _sprite.y > 60 && _sprite.y < 290 && _sprite.tint.red == QUEST_COLOR.red &&
+                                            _sprite.tint.green == QUEST_COLOR.green && _sprite.tint.blue == QUEST_COLOR.blue;
+                                   });
+      };
+      const bool withLetter = hasHome();
+      view.NoteLetter(true);
+      Assert::IsTrue(!withLetter && hasHome());
+      state.hangarVisits = 1; // They were there, and left without it.
+      Assert::IsFalse(hasHome());
     }
 
     TEST_METHOD(TheOutpostBeaconPulsesOnlyOnFullPower)
@@ -1246,8 +1359,53 @@ namespace GameAppTests
       Assert::IsTrue(QuestText(state) == "Search the wreck  5 left");
       state.finds[1] = {.state = FindState::Floating, .position = {300.0F, 300.0F}};
       Assert::IsTrue(QuestText(state) == "Fetch what you left behind  1");
+      for (std::size_t i = 0; i < WRECK_FIND_COUNT; ++i)
+      {
+        state.finds[i].state = FindState::Stored;
+      }
+      state.finds[static_cast<std::size_t>(FindKind::HeatStore)] = {.state = FindState::Floating, .position = {300.0F, 300.0F}};
+      Assert::IsTrue(QuestText(state) == "Fetch what you left behind  1"); // It can be lost, but was never in the wreck.
       state.outcome = Outcome::Lost;
       Assert::IsTrue(WorkPrompt(state).empty() && InteractionPrompt(state).empty());
+    }
+
+    TEST_METHOD(TheLaterStoryWorkExplainsWhyItCannotStart)
+    {
+      BattleSnapshot state;
+      state.outcome = Outcome::Fighting;
+      state.story = StoryAfterTheEvening();
+      state.story.trail = Trail::WarrenSeen;
+      state.ship.flight.position = KEY_PLACE;
+      state.ship.flight.velocity.x = WORK_SPEED_UNITS_PER_SECOND;
+      Assert::IsTrue(EveningOutside(state, {}).action == TextOf(TextId::PromptStop));
+      Assert::IsTrue(InteractionPrompt(state) == TextOf(TextId::PromptStop));
+      state.ship.flight.velocity = {};
+      state.workFraction = 0.5F;
+      Assert::IsTrue(EveningOutside(state, {}).action == TextOf(TextId::PromptWorking));
+      Assert::IsTrue(InteractionPrompt(state) == TextOf(TextId::PromptWorking));
+      state.workFraction = 0.0F;
+      Assert::IsTrue(EveningOutside(state, {}).action == TextOf(TextId::TrailTakeKey));
+
+      state.story.trail = Trail::ListRead;
+      state.ship.flight.position = state.courier.position;
+      state.ship.sinceHurtSeconds = 0.1F;
+      Assert::IsTrue(EveningOutside(state, {}).action == TextOf(TextId::PromptRecover));
+      Assert::IsTrue(InteractionPrompt(state) == TextOf(TextId::PromptRecover));
+      state.ship.sinceHurtSeconds = 1.0F;
+      Assert::IsTrue(EveningOutside(state, {}).action == TextOf(TextId::CourierLookInside));
+      state.story.trail = Trail::LetterFound;
+      state.workFraction = 0.5F;
+      Assert::IsTrue(EveningOutside(state, {.hasReadLetter = true}).action == TextOf(TextId::PromptWorking));
+      Assert::IsTrue(InteractionPrompt(state) == TextOf(TextId::PromptWorking));
+
+      state.story.trail = Trail::CourierSent;
+      state.story.secondShip.isLookedAt = true;
+      state.courier.state = CourierState::Nowhere;
+      state.ship.flight.position = {ICE_PLACE.x - ICE_REACH_UNITS + 5.0F, ICE_PLACE.y};
+      Assert::IsTrue(EveningOutside(state, {}).action == TextOf(TextId::PromptWorking));
+      Assert::IsTrue(InteractionPrompt(state) == TextOf(TextId::PromptWorking));
+      state.workFraction = 0.0F;
+      Assert::IsTrue(EveningOutside(state, {}).action == TextOf(TextId::RepairCutIce));
     }
 
     TEST_METHOD(TheFindPanelUsesTheReachableFindAndTheShipsActualShieldCapacity)
@@ -1279,6 +1437,9 @@ namespace GameAppTests
       Assert::AreEqual(std::string("Max shield: 20 to 0 (0%)"), PickupShieldPrice(state.ship));
       state.ship.holdCount = HOLD_SIZE;
       Assert::IsTrue(PickupShieldPrice(state.ship) == TextOf(TextId::PromptHoldFull));
+      state.ship = {};
+      state.ship.kind = OwnShip::RamWithCallSign;
+      Assert::IsTrue(PickupShieldPrice(state.ship) == TextOf(TextId::HoldCostNoShield));
     }
 
     TEST_METHOD(AWarningLeavesTheCurrentActionAndThePriceReadable)

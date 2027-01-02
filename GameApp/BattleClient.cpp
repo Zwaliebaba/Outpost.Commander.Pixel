@@ -2,7 +2,6 @@
 
 #include "BattleClient.h"
 
-#include "BattleWire.h"
 #include "Prediction.h"
 
 using namespace DirectX;
@@ -21,23 +20,24 @@ namespace Game
   void BattleClient::Step(const BattleCommand& _command, Neuron::Link& _link)
   {
     constexpr std::size_t MAX_UNHEARD = std::size_t{2} * TICKS_PER_SECOND; // The server is gone, or as good as gone.
+    if (!std::exchange(m_hasSaidHello, true))
+    {
+      _link.SendSurely(WriteHello({.isSameVersion = true,
+                                   .key = m_key,
+                                   .startsOver = m_startsOver,
+                                   .progress = m_progress,
+                                   .belongings = m_belongings,
+                                   .story = m_story}));
+    }
     if (!HasPicture())
     {
-      return; // Nobody listens yet. What was sent now would only stand in the way later.
-    }
-    if (!m_isIntroduced)
-    {
-      // Again and again, because it can get lost. Whoever plays first is taken for a beginner, so the keys wait.
-      constexpr std::uint32_t REPEAT_TICKS = TICKS_PER_SECOND / 10;
-      if (m_untilIntroductionTicks == 0)
-      {
-        _link.Send(WriteIntroduction(m_progress, m_belongings, m_story));
-        m_untilIntroductionTicks = REPEAT_TICKS;
-      }
-      --m_untilIntroductionTicks;
-      return;
+      return; // Nobody plays yet. What was sent now would only stand in the way later.
     }
     ++m_lastNumber;
+    if (HasDeed(_command))
+    {
+      _link.SendSurely(WriteDeed({.command = m_lastNumber, .changedFind = _command.changedFind, .story = _command.story}));
+    }
     m_unheard.push_back(_command);
     if (m_unheard.size() > MAX_UNHEARD)
     {
@@ -53,36 +53,100 @@ namespace Game
     }
   }
 
+  void BattleClient::ListenSurely(Neuron::Link& _link)
+  {
+    std::vector<std::byte> message;
+    AnswerPacket answer;
+    RecordPacket record;
+    AccountReply reply;
+    while (_link.ReceiveSure(message))
+    {
+      if (ReadAnswer(message, answer))
+      {
+        // Between other rocks nothing would be where it is drawn.
+        const bool hasOtherRocks = answer.answer == Answer::Welcome && !AreSame(answer.rocks, MarkOf(m_rocks));
+        m_answer = hasOtherRocks ? Answer::OtherVersion : answer.answer;
+      }
+      else if (ReadRecord(message, record))
+      {
+        if (!m_records.empty() && m_records.back().number == record.number)
+        {
+          m_records.pop_back(); // Only the practice is newer.
+        }
+        m_records.push_back(record);
+      }
+      else if (ReadAccountReply(message, reply))
+      {
+        m_accountReplies.push_back(std::move(reply));
+        reply = {};
+      }
+    }
+  }
+
+  const RecordPacket* BattleClient::RecordFor(const SnapshotPacket& _packet) const noexcept
+  {
+    const auto found = std::ranges::find(m_records, _packet.recordNumber, &RecordPacket::number);
+    return found == m_records.end() ? nullptr : &*found;
+  }
+
   void BattleClient::Listen(Neuron::Link& _link)
   {
+    constexpr std::size_t MAX_UNMATCHED = 64; // More than a second. The newest ones are those that matter.
+    ListenSurely(_link);
     std::vector<std::byte> message;
     SnapshotPacket packet;
     while (_link.Receive(message))
     {
-      if (!ReadSnapshot(message, packet) || packet.tick <= m_tick || packet.lastCommand > m_lastNumber)
+      if (ReadSnapshot(message, packet) && packet.tick > m_tick && packet.lastCommand <= m_lastNumber)
       {
-        continue;
+        m_unmatched.push_back(std::move(packet));
+        packet = {};
       }
-      const BattleSnapshot predicted = Predict();
-      const BattleSnapshot old = std::exchange(m_latest, std::move(packet.snapshot));
-      const bool isFirst = std::exchange(m_tick, packet.tick) == 0;
-      m_isIntroduced = m_isIntroduced || packet.isIntroduced;
-      const std::size_t unheardCount = std::min<std::size_t>(m_lastNumber - packet.lastCommand, m_unheard.size());
-      m_unheard.erase(m_unheard.begin(), m_unheard.end() - static_cast<std::ptrdiff_t>(unheardCount));
+    }
+    if (m_answer != Answer::Welcome)
+    {
+      m_unmatched.clear();
+      return;
+    }
+    // A picture and its record travel apart. A picture without its record would show a find in two places, or in none.
+    std::ranges::sort(m_unmatched, {}, &SnapshotPacket::tick);
+    for (SnapshotPacket& waiting : m_unmatched)
+    {
+      const RecordPacket* record = RecordFor(waiting);
+      if (waiting.tick > m_tick && record != nullptr)
+      {
+        Show(waiting, *record);
+      }
+    }
+    std::erase_if(m_unmatched, [this](const SnapshotPacket& _waiting) { return _waiting.tick <= m_tick; });
+    if (m_unmatched.size() > MAX_UNMATCHED)
+    {
+      m_unmatched.erase(m_unmatched.begin(), m_unmatched.end() - static_cast<std::ptrdiff_t>(MAX_UNMATCHED));
+    }
+  }
 
-      // The server knows better. What is drawn slides to the right place instead of jumping there, unless it is something new.
-      constexpr float JUMP_UNITS = 60.0F;
-      const BattleSnapshot corrected = Predict();
-      const std::array<XMFLOAT2, MOVER_COUNT> before = PlacesOf(predicted, corrected.ship.sector);
-      const std::array<XMFLOAT2, MOVER_COUNT> after = PlacesOf(corrected, corrected.ship.sector);
-      for (std::size_t i = 0; i < MOVER_COUNT; ++i)
-      {
-        const XMVECTOR error = XMVectorSubtract(XMLoadFloat2(&before[i]), XMLoadFloat2(&after[i]));
-        const XMVECTOR offset = XMVectorAdd(XMLoadFloat2(&m_offsets[i]), error);
-        const bool isNew = isFirst || (i > 0 && old.contacts[i - 1].state != m_latest.contacts[i - 1].state);
-        const bool isFar = XMVectorGetX(XMVector2Length(offset)) > JUMP_UNITS;
-        XMStoreFloat2(&m_offsets[i], isNew || isFar ? XMVectorZero() : offset);
-      }
+  void BattleClient::Show(SnapshotPacket& _packet, const RecordPacket& _record)
+  {
+    PutInto(_packet.snapshot, _record);
+    std::erase_if(m_records, [number = _record.number](const RecordPacket& _older) { return _older.number < number; });
+    const BattleSnapshot predicted = Predict();
+    const BattleSnapshot old = std::exchange(m_latest, std::move(_packet.snapshot));
+    const bool isFirst = std::exchange(m_tick, _packet.tick) == 0;
+    const std::size_t unheardCount = std::min<std::size_t>(m_lastNumber - _packet.lastCommand, m_unheard.size());
+    m_unheard.erase(m_unheard.begin(), m_unheard.end() - static_cast<std::ptrdiff_t>(unheardCount));
+
+    // The server knows better. What is drawn slides to the right place instead of jumping there, unless it is something new.
+    constexpr float JUMP_UNITS = 60.0F;
+    const BattleSnapshot corrected = Predict();
+    const std::array<XMFLOAT2, MOVER_COUNT> before = PlacesOf(predicted, corrected.ship.sector);
+    const std::array<XMFLOAT2, MOVER_COUNT> after = PlacesOf(corrected, corrected.ship.sector);
+    for (std::size_t i = 0; i < MOVER_COUNT; ++i)
+    {
+      const XMVECTOR error = XMVectorSubtract(XMLoadFloat2(&before[i]), XMLoadFloat2(&after[i]));
+      const XMVECTOR offset = XMVectorAdd(XMLoadFloat2(&m_offsets[i]), error);
+      const bool isNew = isFirst || (i > 0 && old.contacts[i - 1].state != m_latest.contacts[i - 1].state);
+      const bool isFar = XMVectorGetX(XMVector2Length(offset)) > JUMP_UNITS;
+      XMStoreFloat2(&m_offsets[i], isNew || isFar ? XMVectorZero() : offset);
     }
   }
 
@@ -112,7 +176,7 @@ namespace Game
     constexpr float FADE_PER_SECOND = 12.0F;
     const float kept = std::exp(-FADE_PER_SECOND * _frameSeconds);
     BattleSnapshot state = Predict();
-    if (!m_isIntroduced)
+    if (!HasPicture())
     {
       state.ship.progress = m_progress;
       state.ship.fitted = m_belongings.fitted;

@@ -32,9 +32,10 @@ What there is to play now:
 | T | Renn calls the selected Raider, if he has the caller, or Ines laid her line |
 | K | What the crew has learned. K or Esc closes it. The fight goes on behind it |
 | I | The locker: what is in it, what is at home, and who wants something of it. I or Esc closes it. It also shows itself for a moment when something goes in |
+| M | The universe map. M or Esc closes it, and so does a Raider that attacks. The ship flies on behind it |
 | H | All keys. H or Esc closes them. The fight goes on behind it |
 | R | Only with F10: fight again after the last Raider, or after a lost ship. In the story new Raiders come while you are in the station |
-| Esc | Closes the keys, then the skills, then the locker, then lets go of the selection. Twice within 3 seconds, with nothing selected: leaves the game |
+| Esc | Closes the map, then the keys, then the skills, then the locker, then lets go of the selection. Twice within 3 seconds, with nothing selected: leaves the game |
 
 ### In the station
 
@@ -50,12 +51,12 @@ What there is to play now:
 
 | Key | What it does |
 |---|---|
-| F1 | Play alone, from the start of a round. Level, story and what is at home or on the ship are kept |
-| F2 | Be the server, and play yourself |
-| F3 | In flight: join a server. Type its address and press Enter. 127.0.0.1 is this computer |
-| F4 twice, within 3 seconds | Everything from the start, alone, as a new player: level, skills, finds, parts and story. The delay and the loss of F5 to F7 stay |
+| F1 | Play on your own server, from the start of a round. Level, story and what is at home or on the ship are kept |
+| F2 | Your account on this server: make a passkey or a recovery code, or sign in with one. The game goes on behind it |
+| F3 | In flight: join a server. Type its address and press Enter. 127.0.0.1 is this computer, and the same as F1 |
+| F4 twice, within 3 seconds | Everything from the start, on your own server, as a new player: level, skills, finds, parts and story. The delay and the loss of F5 to F7 stay |
 | F5, F6 | 50 ms less or more delay, up to 500. Also works alone |
-| F7 | Loses 0, 5 or 10 of every 100 messages |
+| F7 | Loses 0, 5 or 10 of every 100 messages. What must arrive comes later instead |
 | F8 | Prediction off and on, to feel what it does |
 | F9 | Opens the folder with the log of the fight |
 | F10 | Only the fight, with a Ram and two Lurkers. A shortcut for testing, which the game does not mention. F1 goes back |
@@ -69,13 +70,16 @@ Everything is in the folder `OutpostCommander` in your documents, or in the publ
 
 | File | What it holds |
 |---|---|
-| `commander.json` | Level, skills, the finds in storage and on the ship, and the small parts at home and in the locker. Throw it away to begin again at level 1 |
-| `story.json` | How far you are in the story |
-| `commander-before.json`, `story-before.json` | What you had before the last F4 twice. To go back, close the game and give them the names without *-before* |
+| `commander.json` | A copy of level, skills, finds and parts, for when your server does not start. Your server reads it once, when it does not know you yet |
+| `story.json` | The same for the story |
+| `Server`, a folder | The commanders on your own server, one file for each. A file with `-before` is from before the last F4 twice |
+| `servers.json` | Your secret for each server, hidden by Windows. Whoever loses it is a new commander everywhere |
+| `map.json` | What you flew past. Throw it away for a dark map |
+| `commander-before.json`, `story-before.json`, `map-before.json` | What you had before the last F4 twice. To go back, close the game, give them the names without *-before*, and throw `servers.json` away |
 | `fight-log.txt` | The log of this game |
 | `fight-log-previous.txt` | The log of the game before |
 
-A file that cannot be read never stops the game. It is kept as `commander-broken.json` or `story-broken.json`, and a new one begins ([ADR-016](ADR/ADR-016-levels-and-skills.md), [ADR-017](ADR/ADR-017-story-of-one-commander.md)). A changed file is a stronger ship, and until there are accounts that is accepted ([05-Levels-and-Skills.md](05-Levels-and-Skills.md)).
+A file that cannot be read never stops the game. It is kept as `commander-broken.json`, `story-broken.json` or `map-broken.json`, and a new one begins ([ADR-016](ADR/ADR-016-levels-and-skills.md), [ADR-017](ADR/ADR-017-story-of-one-commander.md)). A changed file is a stronger ship on a server that does not know you yet, and until there are accounts that is accepted ([05-Levels-and-Skills.md](05-Levels-and-Skills.md)).
 
 ### The log of the fight
 
@@ -84,6 +88,16 @@ It holds every key, what was selected, whether the attack was on, each shot and 
 ## Two ships over a network
 
 Up to four copies of the game fly around the same rocks and fight the same Raiders. The server listens on UDP port 27437, and all copies must be the same build. How it works is in [ADR-007](ADR/ADR-007-two-ships-over-a-network.md).
+
+**The game starts its own server** and stops it again ([ADR-031](ADR/ADR-031-own-server.md)). Friends join it with F3 and the address of your computer. A second copy of the game on the same computer joins it by itself. When you close the game, it is over for them as well. Windows can ask once whether others may reach the server. Saying no only keeps friends out.
+
+**To let a server go on without you,** start `OutpostServer.exe` with a double click before the game ([ADR-028](ADR/ADR-028-server-program.md)). Take the Release build. The game then plays on that one and does not stop it. It says how many commanders are there, and Ctrl+C stops it.
+
+When the last commander leaves, the region begins anew. A server remembers you ([ADR-032](ADR/ADR-032-server-memory.md)). When it is full, has another version of the game, or is not the server that was at that address before, the corner says so. If a friend has really moved their server to another computer, take the old one out of `servers.json`.
+
+**What is where:** your commander is on your own server. On the server of a friend you begin with what you have at home, and from then on the two go their own way. A second copy of the game on the same computer is another commander. When a Raider is after you and the connection ends, your ship stays for ten seconds and can be lost. Come back in time, and you go on with it.
+
+**Your commander on another computer:** press F2 and make a passkey **in your phone**, or a recovery code to write down. On the other computer join the same server with F3, press F2 and sign in. A passkey of Windows Hello works only on the computer where it was made. Nobody has to do this, and a computer stays signed in. How it works is in [ADR-035](ADR/ADR-035-passkeys.md).
 
 The upper right corner shows how long an answer takes. Other commanders are blue. Shots pass through friends, and whoever loses their ship jumps home in the pod while the others fight on.
 
@@ -95,11 +109,11 @@ The upper right corner shows how long an answer takes. Other commanders are blue
 | 200 | 237 |
 | 300 | 345 |
 
-**What is known.** An earlier way of fighting still worked for a simulated player at 300 ms and with 10 of every 100 messages lost, and got worse at 500. **The fight of now has not been measured with delay.** After a hit by a Ram at 200 ms the ship can jump visibly once, because the client cannot know about the hit. And a fight gets easier with each friend ([09-Shared-Universe.md](09-Shared-Universe.md)).
+**What is known.** An earlier way of fighting still worked for a simulated player at 300 ms and with 10 of every 100 messages lost, and got worse at 500. **Stefan tried the fight of now with 100 ms added, and it still feels good** (1 January 2027). It has not been measured with delay. After a hit by a Ram at 200 ms the ship can jump visibly once, because the client cannot know about the hit. And a fight gets easier with each friend ([09-Shared-Universe.md](09-Shared-Universe.md)).
 
 **What to find out by playing:**
 
-1. At which delay does it stop feeling good, and what goes wrong first: turning, stepping out of a mark, or the Jam?
+1. At which delay above 100 ms does it stop feeling good, and what goes wrong first: turning, stepping out of a mark, or the Jam?
 2. Does the other ship move smoothly?
 3. Is fighting side by side more fun than alone, or only busier?
 
@@ -222,6 +236,14 @@ Two goals that were set beforehand were not met, and Stefan settled the fight wi
 2. Did you notice that one called the other, and did you know why?
 3. Did you read the line about who would hear it, or did you look at where they flew?
 4. Was drawing one away clever, or only waiting?
+
+**The second ship** ([27](27-A-Ship-From-Scrap.md), after the courier)
+
+1. What did you fetch first, and why?
+2. Did you attack a Raider because of what it carried?
+3. Did you look at the ship in the hangar each time you came home, or did you fly out at once?
+4. Did you try both ways, and which ship do you fly now?
+5. Did you ever lose sight of which of the red ships was yours?
 
 The questions about the first evening are in [11-Station.md](11-Station.md), those about the network above.
 

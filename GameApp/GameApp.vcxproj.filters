@@ -24,7 +24,16 @@
     <ClInclude Include="HangarView.h">
       <Filter>View</Filter>
     </ClInclude>
+    <ClInclude Include="ExploredRegion.h">
+      <Filter>View</Filter>
+    </ClInclude>
+    <ClInclude Include="MapView.h">
+      <Filter>View</Filter>
+    </ClInclude>
     <ClInclude Include="StationView.h">
+      <Filter>View</Filter>
+    </ClInclude>
+    <ClInclude Include="WorkshopView.h">
       <Filter>View</Filter>
     </ClInclude>
     <ClInclude Include="AbilityTexts.h">
@@ -81,7 +90,16 @@
     <ClCompile Include="HangarView.cpp">
       <Filter>View</Filter>
     </ClCompile>
+    <ClCompile Include="ExploredRegion.cpp">
+      <Filter>View</Filter>
+    </ClCompile>
+    <ClCompile Include="MapView.cpp">
+      <Filter>View</Filter>
+    </ClCompile>
     <ClCompile Include="StationView.cpp">
+      <Filter>View</Filter>
+    </ClCompile>
+    <ClCompile Include="WorkshopView.cpp">
       <Filter>View</Filter>
     </ClCompile>
     <ClCompile Include="SalvageTexts.cpp">
@@ -144,25 +162,25 @@
     <ClInclude Include="GrowthLines.h">
       <Filter>View</Filter>
     </ClInclude>
+    <ClInclude Include="KeyRing.h">
+      <Filter>Client</Filter>
+    </ClInclude>
+    <ClInclude Include="AccountView.h">
+      <Filter>View</Filter>
+    </ClInclude>
     <ClCompile Include="GrowthLines.cpp">
-      <Filter>View</Filter>
-    </ClCompile>
-    <ClInclude Include="ProgressText.h">
-      <Filter>View</Filter>
-    </ClInclude>
-    <ClInclude Include="StoryRecord.h">
-      <Filter>View</Filter>
-    </ClInclude>
-    <ClCompile Include="ProgressText.cpp">
-      <Filter>View</Filter>
-    </ClCompile>
-    <ClCompile Include="StoryRecord.cpp">
       <Filter>View</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="pch.cpp">
       <Filter>Project Files</Filter>
+    </ClCompile>
+    <ClCompile Include="KeyRing.cpp">
+      <Filter>Client</Filter>
+    </ClCompile>
+    <ClCompile Include="AccountView.cpp">
+      <Filter>View</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

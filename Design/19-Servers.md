@@ -1,6 +1,6 @@
 # Servers for thousands of players
 
-Status: 1 January 2027. **Decided:** the universe is divided into int64 sectors, and that is built ([ADR-020](ADR/ADR-020-sectors.md)). **Decided:** the servers are a design for now, and a place has no copies: everybody who is there is in one crowd. **Everything else below is proposed, and nothing of it is built.** What many players do to the game itself is in [09-Shared-Universe.md](09-Shared-Universe.md#when-there-are-thousands).
+Status: 1 January 2027. **Decided:** the universe is divided into int64 sectors, and that is built ([ADR-020](ADR/ADR-020-sectors.md)). **Decided:** the servers are a design for now, and a place has no copies: everybody who is there is in one crowd. **Everything else below is proposed, and nothing of it is built.** What many players do to the game itself is in [09-Shared-Universe.md](09-Shared-Universe.md#when-there-are-thousands). How the game first becomes two programs is in [24-Client-and-Server.md](24-Client-and-Server.md).
 
 ## In short
 
@@ -77,8 +77,8 @@ So a crash costs at most a minute of practice and the trip you were on. What was
 
 ## Accounts
 
-- **The client has to check who the server is** first. It does not do that now ([ADR-007](ADR/ADR-007-two-ships-over-a-network.md)).
-- **Signing in with a Microsoft account** fits a game that is an MSIX package on Windows, and then we never store a password. What it takes has not been worked out.
+- **The client checks who the server is** first ([ADR-032](ADR/ADR-032-server-memory.md)).
+- **Players sign in with a passkey of our own** (decided and built, [ADR-035](ADR/ADR-035-passkeys.md)). There are no Microsoft accounts, and we store no password. Each server has its own accounts. With more servers they have to share one list, and that is not worked out.
 - Everybody starts again at level 1 that day, because a file on somebody's own computer proves nothing.
 - Names, addresses and what people did are personal data. Asking for as little as possible is the cheapest protection.
 
@@ -88,7 +88,7 @@ The server needs Windows, because msQUIC uses Windows' own encryption (decided),
 
 ## In which order
 
-Each step is useful without the next one.
+Each step is useful without the next one. **Steps 1 and 2 are worked out as five smaller ones in [24](24-Client-and-Server.md#in-which-order).**
 
 | Step | What | Done when |
 |---|---|---|

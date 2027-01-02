@@ -202,4 +202,33 @@ namespace GameLogicTests
     bool m_hasHeading = false;
   };
 
+  /// Whoever is stuck between rocks flies back a little, or aside.
+  class Unsticker
+  {
+  public:
+    void Step(Game::BattleCommand& _command, const Game::ShipState& _ship)
+    {
+      constexpr float STUCK_UNITS_PER_SECOND = 12.0F;
+      constexpr float PATIENCE_SECONDS = 1.0F;
+      const bool isStuck = _command.input.thrust && std::hypot(_ship.velocity.x, _ship.velocity.y) < STUCK_UNITS_PER_SECOND;
+      m_seconds = isStuck || m_seconds > PATIENCE_SECONDS ? m_seconds + Game::TICK_SECONDS : 0.0F;
+      if (m_seconds > PATIENCE_SECONDS)
+      {
+        _command.input.thrust = false;
+        _command.input.reverse = m_count % 3 == 0;
+        _command.input.slideLeft = m_count % 3 == 1;
+        _command.input.slideRight = m_count % 3 == 2;
+        if (m_seconds > 2.0F * PATIENCE_SECONDS)
+        {
+          m_seconds = 0.0F;
+          ++m_count;
+        }
+      }
+    }
+
+  private:
+    float m_seconds = 0.0F;
+    std::uint32_t m_count = 0;
+  };
+
 } // namespace GameLogicTests

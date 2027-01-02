@@ -181,9 +181,8 @@ namespace Game
     {
     case SelectedKind::Raider:
       text = DescribeRaider(_state.contacts[_selection.Index()], _state.ship.progress.level, _selection.IsConsidering());
-      if (_state.story.Knows(Word::Still) && HasSalvage(_state.scenario) && _state.contacts[_selection.Index()].kind != RaiderKind::Unknown)
+      if (const Parts cargo = _state.contacts[_selection.Index()].cargo; !cargo.IsEmpty())
       {
-        const Parts cargo = PartsLeftBy(_selection.Index());
         text.lines.push_back({FillText(TextOf(TextId::TargetCarries), {{"parts", TextOf(cargo)}}), Tone::Plain});
       }
       if (std::optional<TargetText::Line> call = DescribeCall(_state, _selection.Index()); call.has_value())
@@ -208,14 +207,14 @@ namespace Game
     }
     case SelectedKind::Wreck:
     {
-      const bool isKnown = std::ranges::any_of(_state.finds, [](const Find& _find) { return _find.state != FindState::Unknown; });
-      const auto leftCount = std::ranges::count(_state.finds, FindState::Floating, &Find::state);
+      const bool isKnown = std::ranges::any_of(FindsOfWreck(_state), [](const Find& _find) { return _find.state != FindState::Unknown; });
+      const auto leftCount = std::ranges::count(FindsOfWreck(_state), FindState::Floating, &Find::state);
       text.title = TextOf(isKnown ? TextId::TargetWreck : TextId::PlaceSignal);
       text.lines.push_back({std::string(TextOf(TextId::TargetWreckTraits)), Tone::Plain});
-      text.lines.push_back(
-        {isKnown ? FillText(TextOf(TextId::TargetFindsLeft), {{"count", std::to_string(leftCount)}, {"all", std::to_string(FIND_COUNT)}})
-                 : std::string(TextOf(TextId::TargetOnlyEyes)),
-         Tone::Quiet});
+      text.lines.push_back({isKnown ? FillText(TextOf(TextId::TargetFindsLeft),
+                                               {{"count", std::to_string(leftCount)}, {"all", std::to_string(WRECK_FIND_COUNT)}})
+                                    : std::string(TextOf(TextId::TargetOnlyEyes)),
+                            Tone::Quiet});
       return text;
     }
     case SelectedKind::Outpost:

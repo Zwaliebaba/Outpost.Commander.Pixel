@@ -12,9 +12,9 @@ Many players will share one universe ([09-Shared-Universe.md](../09-Shared-Unive
 
 **The client predicts its own ship.** Each answer from the server says which command it has played. The client takes that picture and plays every later command on top of it (`Prediction.cpp`), with the same code as the server (`CombatShip.cpp` and `Abilities.cpp` in `GameCommon`). So ship, guns and heat answer at once, and only hits wait for the server. Raiders, friends and shots are moved forward to the same moment, so a marked attack comes when it seems to come. A correction fades in about a quarter of a second, and jumps when it is larger than 60 units.
 
-**Everything is a datagram of at most 1100 bytes.** Nothing is sent again. A client repeats its unconfirmed commands, at most 64 in a packet, 60 times a second. The server sends a whole picture 40 times a second, so a lost message is overtaken by the next one. A picture that does not fit leaves out shots of commanders before those of Raiders.
+**Keys and pictures are datagrams of at most 1100 bytes.** Nothing of it is sent again. What must arrive goes over a stream beside them ([ADR-029](ADR-029-reliable-stream.md)). A client repeats its unconfirmed commands, at most 64 in a packet, 60 times a second. The server sends a whole picture 40 times a second, so a lost message is overtaken by the next one. A picture that does not fit leaves out shots of commanders before those of Raiders.
 
-**A client introduces itself first.** The level, the finds and the story of a commander go to the server before the first command ([ADR-016](ADR-016-levels-and-skills.md)).
+**A client introduces itself first,** over the stream. The level, the finds and the story of a commander go to the server before the first command ([ADR-016](ADR-016-levels-and-skills.md)).
 
 **Nothing from outside is trusted.** Every number that arrives is checked, and a message that is too short, too long or nonsense is dropped whole. Tests cut and damage messages at every place.
 
@@ -24,12 +24,12 @@ Many players will share one universe ([09-Shared-Universe.md](../09-Shared-Unive
 
 **The server listens on UDP port 27437.** From 49152 on, Windows hands ports out and sets blocks of them aside, so a higher port cannot be used on every computer. On one computer the block was 50365 to 50464.
 
-**Versions.** The protocol is named `outpost-battle-2`, and `BattleWire.cpp` holds the version of the messages, now **14**. A message with another version is dropped, so client and server must be the same build. Whoever changes a message raises that number.
+**Versions.** The protocol is named `outpost-battle-3`, and `BattleWire.cpp` holds the version of the messages. A server answers another version that it is another one, so client and server must be the same build. Whoever changes a message raises that number.
 
 ## Consequences
 
-- **The client does not check who the server is.** The test server makes its own certificate, and the client accepts any. The traffic is encrypted, but somebody in between could pose as the server. That is acceptable for a test on your own network. **It has to change before there are accounts.**
-- The key of that certificate is stored in Windows for the current user, under the name `OutpostCommanderTestServer`, because Windows does the encryption in another process.
+- **The client knows a server by the key of its certificate** ([ADR-032](ADR-032-server-memory.md)). The server makes the certificate itself.
+- The key of that certificate is stored in Windows for the current user, under the name `OutpostCommanderServer`, because Windows does the encryption in another process.
 - Client and server both need Windows 11 or Windows Server 2022. `msquic.dll` is loaded when somebody first plays over a network, so playing alone does not need it.
 - Anyone who can reach the port can join while a copy is the server. There is no password, and there are at most four commanders.
 - `msquic.dll` is listed as content of the executable, because the MSIX package does not pick it up otherwise (Stefan wants it in the deployment for sure). The workflow fails when it is missing. **After an update of the NuGet package, the version in that path changes too.** Forgetting it stops the build.
@@ -39,4 +39,4 @@ Many players will share one universe ([09-Shared-Universe.md](../09-Shared-Unive
 - **Shots do not look back in time.** The server does not work out what a commander saw when they fired. Because everything is drawn at the moment the server will hear the command, aiming still works, but a Raider that turns in that short time is not where it was drawn.
 - **More than one region.** A ship can leave the region ([ADR-020](ADR-020-sectors.md)), but there is no other one to arrive in, and no other server.
 - **Who may see a friend.** Friends are always shown, wherever they are. In a region with many commanders that is too much to send.
-- The server lives inside a copy of the game. When that copy closes, the fight is over for everyone.
+- **Who the server is.** It is a program on the computer of one of the players, and it stops with their game unless it was started by hand ([ADR-031](ADR-031-own-server.md)).

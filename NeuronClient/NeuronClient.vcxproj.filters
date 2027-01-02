@@ -136,6 +136,9 @@
     <ClInclude Include="SoundEngine.h">
       <Filter>Audio</Filter>
     </ClInclude>
+    <ClInclude Include="PasskeyPrompt.h">
+      <Filter>Window and input</Filter>
+    </ClInclude>
     <ClCompile Include="Wave.cpp">
       <Filter>Audio</Filter>
     </ClCompile>
@@ -155,6 +158,9 @@
   <ItemGroup>
     <ClCompile Include="pch.cpp">
       <Filter>Project Files</Filter>
+    </ClCompile>
+    <ClCompile Include="PasskeyPrompt.cpp">
+      <Filter>Window and input</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

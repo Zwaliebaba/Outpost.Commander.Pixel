@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Json.h"
 #include "Progress.h"
 #include "Salvage.h"
 
@@ -28,5 +29,7 @@ namespace Game
 
   /// Nothing when it is no such text, or when nobody can have come that far. A text from before the finds is one without any.
   [[nodiscard]] std::optional<CommanderRecord> ReadCommanderText(std::string_view _text);
+  /// The same for a part of a larger text.
+  [[nodiscard]] std::optional<CommanderRecord> ReadCommander(const Neuron::JsonValue& _whole);
 
 } // namespace Game

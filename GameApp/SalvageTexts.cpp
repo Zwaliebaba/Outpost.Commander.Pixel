@@ -4,6 +4,7 @@
 
 #include "GameTexts.h"
 #include "PartsTexts.h"
+#include "Warren.h"
 
 #include <format>
 
@@ -59,31 +60,38 @@ namespace Game
     return TextsInUse().fitPlaces[static_cast<std::size_t>(_place)];
   }
 
+  std::span<const Find> FindsOfWreck(const BattleSnapshot& _state) noexcept
+  {
+    return std::span(_state.finds).first(WRECK_FIND_COUNT);
+  }
+
   std::string QuestText(const BattleSnapshot& _state)
   {
-    const auto outsideCount = std::ranges::count_if(_state.finds, IsOutside);
+    const auto outsideCount = std::ranges::count_if(FindsOfWreck(_state), IsOutside);
+    std::size_t lostCount = 0; // Floats somewhere else: where a ship was lost, or where it was dropped.
+    for (std::size_t i = 0; i < FIND_COUNT; ++i)
+    {
+      const Find& find = _state.finds[i];
+      lostCount +=
+        find.state == FindState::Floating && (i >= WRECK_FIND_COUNT || DistanceBetween(find.position, FIND_PLACES[i]) > 1.0F) ? 1 : 0;
+    }
     if (HasSalvage(_state.scenario) && _state.ship.holdCount > 0)
     {
-      const bool hasRoom = _state.ship.holdCount < HOLD_SIZE && outsideCount > 0;
+      const bool hasRoom = _state.ship.holdCount < HOLD_SIZE && (outsideCount > 0 || lostCount > 0);
       return std::string(TextOf(hasRoom ? TextId::QuestTakeAnother : TextId::QuestBringHome));
     }
-    if (!HasSalvage(_state.scenario) || outsideCount == 0)
+    if (!HasSalvage(_state.scenario) || (outsideCount == 0 && lostCount == 0))
     {
       const auto destroyedCount = std::ranges::count(_state.contacts, ContactState::Destroyed, &Contact::state);
       return Neuron::FillText(TextOf(TextId::QuestDestroy),
                               {{"done", std::to_string(destroyedCount)}, {"all", std::to_string(RAIDER_COUNT)}});
     }
-    std::size_t lostCount = 0; // Floats somewhere else: where a ship was lost, or where it was dropped.
-    for (std::size_t i = 0; i < FIND_COUNT; ++i)
-    {
-      const Find& find = _state.finds[i];
-      lostCount += find.state == FindState::Floating && DistanceBetween(find.position, FIND_PLACES[i]) > 1.0F ? 1 : 0;
-    }
     if (lostCount > 0)
     {
       return Neuron::FillText(TextOf(TextId::QuestFetchLost), {{"count", std::to_string(lostCount)}});
     }
-    const bool isWreckKnown = std::ranges::any_of(_state.finds, [](const Find& _find) { return _find.state != FindState::Unknown; });
+    const bool isWreckKnown =
+      std::ranges::any_of(FindsOfWreck(_state), [](const Find& _find) { return _find.state != FindState::Unknown; });
     return isWreckKnown ? Neuron::FillText(TextOf(TextId::QuestSearchWreck), {{"count", std::to_string(outsideCount)}})
                         : std::string(TextOf(TextId::QuestFindSignal));
   }
@@ -134,6 +142,7 @@ namespace Game
     }
     const bool isInRing = IsInDockRing(_state);
     const std::string_view work = WorkPrompt(_state);
+    const StoryStep step = StepOf(_state.story);
     if (!isInRing && !work.empty() && _state.ship.holdCount < HOLD_SIZE)
     {
       return work; // The cable takes the find before the rest.
@@ -147,9 +156,25 @@ namespace Game
     {
       return WorkAdvice(_state, TextOf(TextId::EveningTakeBreaker));
     }
+    if (HasWreckAtHome(_state.story) && _state.story.secondShip.NeedsIce() && DistanceBetween(ship, ICE_PLACE) < ICE_REACH_UNITS)
+    {
+      return WorkAdvice(_state, TextOf(TextId::RepairCutIce));
+    }
+    if (_state.courier.state == CourierState::Towed && DistanceBetween(ship, DOCK_PLACE) > HARBOR_UNITS)
+    {
+      return TextOf(TextId::CourierLetGo); // This is a press of F, not a held interaction.
+    }
+    if (_state.courier.state == CourierState::Adrift && _state.story.trail >= Trail::ListRead && _state.story.trail < Trail::CourierHome &&
+        DistanceBetween(ship, _state.courier.position) < WORK_REACH_UNITS)
+    {
+      return WorkAdvice(_state, TextOf(_state.story.trail == Trail::ListRead ? TextId::CourierLookInside : TextId::CourierTow));
+    }
+    if (step == StoryStep::TakeKey && DistanceBetween(ship, KEY_PLACE) < WORK_REACH_UNITS)
+    {
+      return WorkAdvice(_state, TextOf(TextId::TrailTakeKey));
+    }
     if (isInRing && CanDockOrStartGenerator(_state))
     {
-      const StoryStep step = StepOf(_state.story);
       if (step == StoryStep::Arrive || step == StoryStep::BringBreaker)
       {
         return WorkAdvice(_state, TextOf(step == StoryStep::Arrive ? TextId::EveningStartGenerator : TextId::EveningPutBreaker));
@@ -212,6 +237,10 @@ namespace Game
     {
       return std::string(TextOf(TextId::PromptHoldFull));
     }
+    if (_ship.WholeShield() <= 0.0F)
+    {
+      return std::string(TextOf(TextId::HoldCostNoShield));
+    }
     const float next = ShieldLeft(_ship.holdCount + 1);
     return Neuron::FillText(TextOf(TextId::HoldCost), {{"now", std::format("{:.0f}", _ship.FullShield())},
                                                        {"then", std::format("{:.0f}", _ship.WholeShield() * next)},
@@ -251,13 +280,14 @@ namespace Game
                                                            TextId::CalloutThirdRaider};
       return TextOf(WARNINGS[holdCount - 1U]);
     }
-    const bool isUntouched = std::ranges::all_of(_state.finds, [](const Find& _find) { return _find.state == FindState::Floating; });
+    const bool isUntouched =
+      std::ranges::all_of(FindsOfWreck(_state), [](const Find& _find) { return _find.state == FindState::Floating; });
     if (isUntouched && isAtWreck)
     {
       return TextOf(toWreckUnits < CLOSE_UNITS ? TextId::CalloutTouchCallsRaider : TextId::CalloutSixThings);
     }
-    return _state.elapsedSeconds < START_SECONDS && std::ranges::any_of(_state.finds, IsOutside) ? TextOf(TextId::CalloutSignal)
-                                                                                                 : std::string_view{};
+    return _state.elapsedSeconds < START_SECONDS && std::ranges::any_of(FindsOfWreck(_state), IsOutside) ? TextOf(TextId::CalloutSignal)
+                                                                                                         : std::string_view{};
   }
 
 } // namespace Game

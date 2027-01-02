@@ -62,6 +62,24 @@
     <ClCompile Include="BattleServer.cpp">
       <Filter>Server</Filter>
     </ClCompile>
+    <ClCompile Include="RegionHost.cpp">
+      <Filter>Server</Filter>
+    </ClCompile>
+    <ClCompile Include="CommanderArchive.cpp">
+      <Filter>Server</Filter>
+    </ClCompile>
+    <ClCompile Include="AccountDesk.cpp">
+      <Filter>Server</Filter>
+    </ClCompile>
+    <ClInclude Include="RegionHost.h">
+      <Filter>Server</Filter>
+    </ClInclude>
+    <ClInclude Include="CommanderArchive.h">
+      <Filter>Server</Filter>
+    </ClInclude>
+    <ClInclude Include="AccountDesk.h">
+      <Filter>Server</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config">

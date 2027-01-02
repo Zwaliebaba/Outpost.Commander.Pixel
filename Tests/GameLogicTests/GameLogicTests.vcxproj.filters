@@ -18,10 +18,16 @@
     <ClInclude Include="Newcomer.h">
       <Filter>Battle</Filter>
     </ClInclude>
+    <ClInclude Include="TrailPlayer.h">
+      <Filter>Battle</Filter>
+    </ClInclude>
     <ClInclude Include="EveningPlayer.h">
       <Filter>Battle</Filter>
     </ClInclude>
     <ClInclude Include="Round.h">
+      <Filter>Battle</Filter>
+    </ClInclude>
+    <ClInclude Include="TestFolder.h">
       <Filter>Battle</Filter>
     </ClInclude>
     <ClInclude Include="Parallel.h">
@@ -54,12 +60,27 @@
     <ClCompile Include="ConsiderTests.cpp">
       <Filter>Battle</Filter>
     </ClCompile>
+    <ClCompile Include="CourierTests.cpp">
+      <Filter>Battle</Filter>
+    </ClCompile>
+    <ClCompile Include="SecondShipTests.cpp">
+      <Filter>Battle</Filter>
+    </ClCompile>
+    <ClCompile Include="TrailTests.cpp">
+      <Filter>Battle</Filter>
+    </ClCompile>
     <ClCompile Include="LevelTests.cpp">
       <Filter>Battle</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="BattleServerTests.cpp">
+      <Filter>Battle</Filter>
+    </ClCompile>
+    <ClCompile Include="CommanderArchiveTests.cpp">
+      <Filter>Battle</Filter>
+    </ClCompile>
+    <ClCompile Include="AccountTests.cpp">
       <Filter>Battle</Filter>
     </ClCompile>
   </ItemGroup>

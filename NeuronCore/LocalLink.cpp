@@ -5,7 +5,7 @@
 namespace Neuron
 {
 
-  LocalLink::LocalLink(std::shared_ptr<Queue> _outgoing, std::shared_ptr<Queue> _incoming) noexcept
+  LocalLink::LocalLink(std::shared_ptr<Way> _outgoing, std::shared_ptr<Way> _incoming) noexcept
     : m_outgoing(std::move(_outgoing)),
       m_incoming(std::move(_incoming))
   {
@@ -13,25 +13,40 @@ namespace Neuron
 
   std::pair<std::unique_ptr<LocalLink>, std::unique_ptr<LocalLink>> LocalLink::CreatePair()
   {
-    const auto there = std::make_shared<Queue>();
-    const auto back = std::make_shared<Queue>();
+    const auto there = std::make_shared<Way>();
+    const auto back = std::make_shared<Way>();
     return {std::make_unique<LocalLink>(there, back), std::make_unique<LocalLink>(back, there)};
   }
 
   void LocalLink::Send(std::span<const std::byte> _message)
   {
-    m_outgoing->emplace_back(_message.begin(), _message.end());
+    m_outgoing->plain.emplace_back(_message.begin(), _message.end());
+  }
+
+  void LocalLink::SendSurely(std::span<const std::byte> _message)
+  {
+    m_outgoing->sure.emplace_back(_message.begin(), _message.end());
+  }
+
+  bool LocalLink::Take(Queue& _queue, std::vector<std::byte>& _message)
+  {
+    if (_queue.empty())
+    {
+      return false;
+    }
+    _message = std::move(_queue.front());
+    _queue.pop_front();
+    return true;
   }
 
   bool LocalLink::Receive(std::vector<std::byte>& _message)
   {
-    if (m_incoming->empty())
-    {
-      return false;
-    }
-    _message = std::move(m_incoming->front());
-    m_incoming->pop_front();
-    return true;
+    return Take(m_incoming->plain, _message);
+  }
+
+  bool LocalLink::ReceiveSure(std::vector<std::byte>& _message)
+  {
+    return Take(m_incoming->sure, _message);
   }
 
   bool LocalLink::IsOpen() const

@@ -1,5 +1,6 @@
 #include "pch.h"
 
+#include "CombatShip.h"
 #include "Story.h"
 
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
@@ -86,6 +87,71 @@ namespace GameCommonTests
       Assert::IsTrue(StepOf(story) == StoryStep::GiveCaller);
       story.caller = CallerState::WithRenn;
       Assert::IsTrue(StepOf(story) == StoryStep::WithCaller);
+    }
+
+    TEST_METHOD(TheTrailGoesOnWhereTheEveningEnds)
+    {
+      Story story;
+      story.power = Power::Full;
+      story.Learn(Word::MadeBeds);
+      story.raiderCount = 1;
+      story.trail = Trail::RaiderGotAway;
+      Assert::IsFalse(IsPossible(story)); // Nobody looks for the crew before the log is read.
+      story.hasReadLog = true;
+      for (const auto& [trail, step] :
+           {std::pair{Trail::None, StoryStep::Open}, std::pair{Trail::RaiderGotAway, StoryStep::FindWarren},
+            std::pair{Trail::WarrenSeen, StoryStep::TakeKey}, std::pair{Trail::KeyAboard, StoryStep::BringKey},
+            std::pair{Trail::StoresOpen, StoryStep::ReadList}, std::pair{Trail::ListRead, StoryStep::FindCourier},
+            std::pair{Trail::LetterFound, StoryStep::ReadLetter}, std::pair{Trail::CourierTowed, StoryStep::BringCourier},
+            std::pair{Trail::CourierHome, StoryStep::SendCourier}, std::pair{Trail::CourierSent, StoryStep::FindForty}})
+      {
+        story.trail = trail;
+        Assert::IsTrue(StepOf(story) == step && IsPossible(story));
+        Assert::IsTrue(IsShut(Room::Stores, story) == (trail < Trail::StoresOpen) && IsShut(Room::CommandersRooms, story));
+      }
+      story.trail = static_cast<Trail>(static_cast<int>(Trail::CourierSent) + 1);
+      Assert::IsFalse(IsPossible(story));
+    }
+
+    TEST_METHOD(TheSecondShipIsRepairedBeforeItFlies)
+    {
+      Story story;
+      story.power = Power::Full;
+      story.Learn(Word::MadeBeds);
+      story.raiderCount = 1;
+      story.hasReadLog = true;
+      story.trail = Trail::CourierSent;
+      SecondShip& ram = story.secondShip;
+      Assert::IsTrue(HasWreckAtHome(story) && !CollectsParts(story) && !ram.NeedsIce() && IsPossible(story));
+      ram.isDone[static_cast<std::size_t>(RamSection::Engine)] = true;
+      Assert::IsFalse(IsPossible(story)); // Nobody repairs what they have not looked at.
+      ram.isLookedAt = true;
+      Assert::IsTrue(IsPossible(story) && ram.IsInWork() && CollectsParts(story) && NeedsLenses(story) && ram.NeedsIce());
+      Assert::IsTrue(PartsMissing(ram) == Parts{{4, 0, 2}});
+      ram.flown = OwnShip::RamWithShield;
+      Assert::IsFalse(IsPossible(story));
+      ram.isDone.fill(true);
+      Assert::IsFalse(IsPossible(story)); // Nobody flies it before they have chosen what goes into it.
+      ram.hasChosen = true;
+      Assert::IsTrue(IsPossible(story) && ram.IsWhole() && !CollectsParts(story) && PartsMissing(ram).IsEmpty());
+      ram.isIceAboard = true;
+      Assert::IsFalse(IsPossible(story));
+      ram.isIceAboard = false;
+      story.trail = Trail::CourierHome;
+      Assert::IsFalse(IsPossible(story)); // The drone brings it after the courier is gone.
+    }
+
+    TEST_METHOD(EachOfTheThreeShipsPaysForWhatItHas)
+    {
+      CombatShip wren;
+      CombatShip ram;
+      ram.kind = OwnShip::RamWithShield;
+      CombatShip disguised;
+      disguised.kind = OwnShip::RamWithCallSign;
+      Assert::AreEqual(0.5F * wren.FullShield(), ram.FullShield(), 0.01F);
+      Assert::AreEqual(0.0F, disguised.FullShield(), 0.0F);
+      Assert::AreEqual(0.0F, disguised.ShieldFraction(), 0.0F);
+      Assert::IsTrue(disguised.IsDisguised() && !ram.IsDisguised() && !wren.IsDisguised());
     }
 
     TEST_METHOD(OnlyNewLinesTeachSuriToUnderstandRaiders)

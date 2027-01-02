@@ -30,8 +30,7 @@ REQUIRED = {
 INSTRUCTION_SETS = {"x64": "AdvancedVectorExtensions2", "ARM64": "CPUExtensionRequirementsARMv87"}
 CONFIGURATIONS = {f"{configuration}|{platform}" for configuration in ("Debug", "Release") for platform in INSTRUCTION_SETS}
 CONDITION = re.compile(r"'(\$\([^']*)'\s*==\s*'([^']*)'")
-# Who may build on whom (ADR-004). The client side and the server side meet only in the executable, so that the two can become
-# separate programs later. The tests of a library may use that library and what it may build on.
+# Who may build on whom (ADR-004). The client side and the server side meet only in the game, which still has a server inside. The tests of a library may use that library and what it may build on.
 LIBRARIES = {
     "NeuronCore": set(),
     "NeuronServer": {"NeuronCore"},
@@ -40,9 +39,13 @@ LIBRARIES = {
     "GameLogic": {"NeuronCore", "NeuronServer", "GameCommon"},
     "GameApp": {"NeuronCore", "NeuronClient", "GameCommon"},
 }
+# The server program has no test library, and nothing of the client (ADR-028).
+PROGRAMS = {"OutpostServer": {"NeuronCore", "NeuronServer", "GameCommon", "GameLogic"}}
 SPELLINGS = re.compile(
     r"colour|behaviour|neighbour|flavour|harbour|centre(?!d)|grey|cancelled|"
     r"(?:initial|serial|normal|quant|synchron|optim)is(?:e|ing|ation)", re.IGNORECASE)
+# Names of the Windows SDK keep its spelling, also where it does not follow its own (R4).
+SDK_NAMES = {"ERROR_CANCELLED", "NTE_USER_CANCELLED"}
 TYPE = re.compile(r"\b(?:class|struct|enum(?:\s+class)?|concept|union)\s+([A-Za-z_]\w*)\s*(?:final\s*)?[:{=]|\busing\s+([A-Za-z_]\w*)\s*=")
 BAD_TYPE = re.compile(r"^[CSEI][A-Z][a-z]|(?:Base|Abstract|Impl|_t)$")
 # The namespaces a .cpp opens once it names them more often than this (AGENTS.md R10). Never std.
@@ -158,13 +161,13 @@ def check_guid(project: Path, solution_id: str) -> None:
 def check_edges(project: Path) -> None:
     is_test = project.parent.parent.name == "Tests"
     library = project.stem.removesuffix("Tests") if is_test else project.stem
-    if library not in LIBRARIES:
+    if library not in LIBRARIES and (is_test or library not in PROGRAMS):
         if is_test or project.stem != "OutpostCommander":
             problems.append(f"{project.name}: {library} is not in LIBRARIES in CheckProjectFiles.py, with what it may build on.")
         return
     if is_test != project.stem.endswith("Tests"):
         problems.append(f"{project.name}: only test libraries end in Tests, and they live in Tests/<Library>Tests.")
-    allowed = LIBRARIES[library] | ({library, "Tests"} if is_test else set())
+    allowed = {**LIBRARIES, **PROGRAMS}[library] | ({library, "Tests"} if is_test else set())
     references = {Path(node.attrib["Include"].replace("\\", "/")).stem for node in ET.parse(project).iter(MSBUILD + "ProjectReference")}
     includes = settings(project, "Debug").get("ClCompile/AdditionalIncludeDirectories", "")
     references |= set(re.findall(r"\$\(SolutionDir\)(\w+)", includes))
@@ -204,7 +207,7 @@ def check_names(path: Path) -> None:
         name = match.group(1) or match.group(2)
         if BAD_TYPE.search(name):
             problems.append(f"{where}: type {name} carries a prefix or affix (R2).")
-    for word in sorted({w for w in re.findall(r"[A-Za-z_]\w*", code) if SPELLINGS.search(w)}):
+    for word in sorted({w for w in re.findall(r"[A-Za-z_]\w*", code) if SPELLINGS.search(w)} - SDK_NAMES):
         problems.append(f"{where}: {word} is not the SDK's spelling (R11).")
     if re.search(r"<wrl/|\bMicrosoft::WRL\b|\bComPtr\b", code):
         problems.append(f"{where}: uses WRL. COM is C++/WinRT here: <winrt/base.h>, winrt::com_ptr and winrt::check_hresult (R12).")

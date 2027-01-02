@@ -21,6 +21,7 @@ A space RPG in pixel art. You command for Farshield, bring an abandoned outpost 
 | [11-Station.md](11-Station.md) | The station and the first evening, as built *(spoilers for question 1 only)* |
 | [21-Clear-Start.md](21-Clear-Start.md) | The review of the first two starts: where a new player got lost, and the rules that follow from it *(spoilers for question 1 only)* |
 | [22-Simple-Start.md](22-Simple-Start.md) | The start as built: eight screens, one person who talks, one action at a time *(spoilers for part 1)* |
+| [23-Where-To.md](23-Where-To.md) | The next part of the story, in eight screens, and how it is built *(spoilers for part 1)* |
 | [12-Part-1.md](12-Part-1.md) | The outpost: questions 1 to 5, the first hour, the device, what the game remembers |
 | [13-Part-2.md](13-Part-2.md) | The wrong stars: questions 6 to 10 |
 | [14-Part-3.md](14-Part-3.md) | Bringing them home: questions 11 to 13 |
@@ -31,6 +32,10 @@ A space RPG in pixel art. You command for Farshield, bring an abandoned outpost 
 | [18-Plan.md](18-Plan.md) | What is built, what comes next, open questions, the backlog |
 | [19-Servers.md](19-Servers.md) | How the servers could carry thousands of players, what that costs, in which order. Nothing of it is built |
 | [20-Items-and-Trade.md](20-Items-and-Trade.md) | Everything that is not a find: the locker, containers, mass, selling, trading, and what makes trading safe. Nothing of it is built |
+| [24-Client-and-Server.md](24-Client-and-Server.md) | Who decides what now, what a player could cheat with, and the steps to a server of its own. The plan is proposed |
+| [25-Universe-Map.md](25-Universe-Map.md) | The map on M: what it shows, what it keeps to itself, and how it grows |
+| [26-The-Courier.md](26-The-Courier.md) | The part after that, in eight screens: the ship that never came back *(spoilers for part 1)* |
+| [27-A-Ship-From-Scrap.md](27-A-Ship-From-Scrap.md) | A use for loot: repair the wreck of a Ram with parts of Raiders, in eight screens *(spoilers for part 1)* |
 | [ADR/](ADR/README.md) | Engineering decisions, one file each |
 
 ## Three words for where you are

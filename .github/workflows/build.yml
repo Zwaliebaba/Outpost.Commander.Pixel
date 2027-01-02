@@ -27,7 +27,7 @@ name: Build
 # step below: the checker fails when Debug and Release drift apart on any setting that is not
 # about optimisation, so the Release nobody compiles here still cannot quietly lose an include
 # directory or sit on an older language standard. Before a release, somebody builds Release for
-# real -- see AGENTS.md §3.
+# real -- see AGENTS.md §3. Started by hand, this workflow does it too.
 #
 # X64 ONLY. ARM64 is a platform of the solution as well, and Stefan builds and tests it on a laptop
 # (ADR-019). Here the project checker compares the settings of the two.
@@ -53,7 +53,13 @@ on:
   pull_request:
     branches: [main]
     paths-ignore: ['Design/**']
+  # By hand, and then also as Release: before a release, and to measure the server, which Debug slows down many times.
   workflow_dispatch:
+    inputs:
+      configuration:
+        type: choice
+        options: [Debug, Release]
+        default: Debug
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -64,12 +70,12 @@ permissions:
 
 jobs:
   windows:
-    name: Debug|x64
+    name: ${{ inputs.configuration || 'Debug' }}|x64
     runs-on: windows-latest
     timeout-minutes: 30
 
     env:
-      CONFIGURATION: Debug
+      CONFIGURATION: ${{ inputs.configuration || 'Debug' }}
       PLATFORM: x64
 
     steps:
@@ -144,7 +150,7 @@ jobs:
         if: steps.solution.outputs.path != ''
         shell: pwsh
         run: |
-          $needed = @('OutpostCommander.exe', 'msquic.dll') + @(Get-ChildItem OutpostCommander/Assets/Textures -Filter *.dds | ForEach-Object { "Assets/Textures/$($_.Name)" })
+          $needed = @('OutpostCommander.exe', 'OutpostServer.exe', 'msquic.dll') + @(Get-ChildItem OutpostCommander/Assets/Textures -Filter *.dds | ForEach-Object { "Assets/Textures/$($_.Name)" })
           $needed += @('Assets/Audio.json') + @(Get-ChildItem OutpostCommander/Assets/Audio -Filter *.wav | ForEach-Object { "Assets/Audio/$($_.Name)" })
           $needed += @(Get-ChildItem OutpostCommander/Assets/Texts -Filter *.json | ForEach-Object { "Assets/Texts/$($_.Name)" })
           Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -192,6 +198,24 @@ jobs:
           if (-not $vstest) { throw "vstest.console.exe not found." }
           & $vstest $suites /Platform:x64 /Logger:trx /ResultsDirectory:TestResults
           if ($LASTEXITCODE -ne 0) { throw "vstest reported failures." }
+
+      # The real program over the real network of the runner (ADR-028). How fast it is depends on the runner and is only printed.
+      # It fails when somebody did not get in, or heard too little.
+      - name: Measure the server with simulated players
+        if: steps.solution.outputs.path != ''
+        shell: pwsh
+        run: |
+          & "x64\$env:CONFIGURATION\OutpostServer.exe" --measure 100 30
+          if ($LASTEXITCODE -ne 0) { throw "The server did not carry its simulated players." }
+
+      # The real game with its real window, on a processor that draws (ADR-031). It looks at the processes and at the log of the game.
+      - name: Let the game start and stop its own server
+        if: steps.solution.outputs.path != ''
+        shell: pwsh
+        run: |
+          $game = @(Get-ChildItem "x64\$env:CONFIGURATION" -Recurse -Filter OutpostCommander.exe | Where-Object { Test-Path (Join-Path $_.DirectoryName 'OutpostServer.exe') })
+          if ($game.Count -eq 0) { throw 'No game with a server beside it.' }
+          .\Build\CheckOwnServer.ps1 -Game $game[0].FullName
 
       - name: Upload the build log
         if: always()

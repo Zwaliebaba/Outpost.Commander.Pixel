@@ -10,16 +10,21 @@ One region, for up to four commanders over a network: a dark station, a wreck wi
 |---|---|---|
 | Flying and the one fight | [03](03-Flying-and-Fighting.md) | **Settled** |
 | Raiders that call each other, and a camp of two | [04](04-Raiders-and-Tactics.md#choosing-your-fight) | Waits to be played |
-| Two ships over a network, with adjustable delay | [17](17-Playing-and-Testing.md#two-ships-over-a-network) | Waits to be played |
+| Two ships over a network, with adjustable delay | [17](17-Playing-and-Testing.md#two-ships-over-a-network) | A fight still feels good with 100 ms of delay. Two commanders together wait to be played |
+| A server program without a window | [17](17-Playing-and-Testing.md#two-ships-over-a-network), [24](24-Client-and-Server.md) | Nothing to see: the game plays as before |
 | Levels 1 to 5, six skills, Raiders with levels | [05](05-Levels-and-Skills.md) | Waits to be played |
 | Carry four finds, use three, six finds | [06](06-Finds-and-Fitting.md) | Waits to be played |
 | The first evening at the station, in eight screens | [22](22-Simple-Start.md), [11](11-Station.md) | The two versions before it were not clear. He played this one and asked for four things, which are built and wait to be played |
-| Small parts from Raiders, the locker, and the first errand | [11](11-Station.md#the-first-errand), [20](20-Items-and-Trade.md#what-is-built) | Waits to be played |
+| The way to the Warren, left or right, and the key of the stores | [23](23-Where-To.md) | Built, and waits to be played |
+| The courier: find it, tow it home, and send it to Earth | [26](26-The-Courier.md) | Built, and waits to be played |
+| A second ship, repaired with parts of Raiders | [27](27-A-Ship-From-Scrap.md) | Built, and waits to be played |
+| Small parts from Raiders, and the locker | [20](20-Items-and-Trade.md#what-is-built) | Waits to be played, with the second ship. The [first errand](11-Station.md#the-first-errand) is asleep |
 | The escape pod that you steer until it jumps home | [08](08-Expeditions-and-Loss.md#when-the-ship-is-destroyed) | Waits to be played |
 | A universe of int64 sectors, with one region in it | [ADR-020](ADR/ADR-020-sectors.md) | Nothing to see: the game plays as before |
+| The universe map on M, with one region on it | [25](25-Universe-Map.md) | He chose the drawing. Waits to be played |
 | Two alphabets, and placeholder sounds | [15](15-Look-and-Interface.md) | The alphabets are decided. Nobody has judged the sounds by ear |
 
-**Decided and not built:** the officer who decides what E does, your own name and portrait, levels that belong to a region, traces of other commanders, the quiet patches, aids for difficulty, the frontier, and the story from question 2 on, with the fuel that starts the workshop.
+**Decided and not built:** the officer who decides what E does, your own name and portrait, levels that belong to a region, traces of other commanders, the quiet patches, aids for difficulty, the frontier, and the story from question 2 on.
 
 ## What could come next
 
@@ -27,13 +32,13 @@ Every step is one playtest. What to look for is in [17-Playing-and-Testing.md](1
 
 | Step | What | You play to find out |
 |---|---|---|
-| **1. Play what is there** | Seven parts wait for a verdict, and the next steps lean on them | Is it fun beyond a fight? |
-| **2. The Warren** *(question 2 of [part 1](12-Part-1.md#2-who-had-our-card))* | A place that stays, with its own levels, and Raiders that come back. That they [call each other](04-Raiders-and-Tactics.md#choosing-your-fight) is built already. The supply ship that follows you, Captain Vos and Pim, Halden's card, and the ice for the workshop | Do you wait and plan before you press 1? Do you go deeper than you had to? |
+| **1. Play what is there** | Eight parts wait for a verdict, and the next steps lean on them | Is it fun beyond a fight? |
+| **2. The Warren** *(question 2 of [part 1](12-Part-1.md#2-who-had-our-card))* | The place itself is built, in a simpler story ([23](23-Where-To.md)). Still to come: its own levels, and Raiders that come back. That they [call each other](04-Raiders-and-Tactics.md#choosing-your-fight) is built already. The supply ship that follows you, Captain Vos and Pim, and Halden's card | Do you wait and plan before you press 1? Do you go deeper than you had to? |
 | **3. More ways** | What levels open, the scanner and salvage skills, the far wreck with three more finds, signals that tell what is there | Do you fit the ship for what you expect? |
 | **4. Together** | Threat by heat, selecting what a friend selected, shield for a friend, short calls, and the lowered veteran ([09](09-Shared-Universe.md#doing-something-for-each-other)) | Does somebody do something for somebody else? |
-| **5. The workshop** | Two or three kinds of parts, and two recipes that want the same one | Do you save a part instead of using it? |
+| **5. The workshop** | *Built, ahead of the others:* a second ship, repaired with parts of Raiders ([27](27-A-Ship-From-Scrap.md)). It replaces the older idea of two recipes that want the same part | Do you attack a Raider for what it carries? |
 | **Then** | Questions 3 to 5 of part 1, and the Lantern | |
-| **Later** | Parts 2 and 3, accounts and a server of its own ([19](19-Servers.md#in-which-order)), the frontier | |
+| **Later** | Parts 2 and 3, a server that remembers, and accounts ([24](24-Client-and-Server.md#in-which-order)), the frontier | |
 
 **What had to hold for Raiders that call each other:** simulated players that pull one at a time win clearly more than those that charge in. That holds. A fleeing Raider would be caught about half the time. That does not: it is 95%. **What has to hold for step 4:** it works at 100 and 200 ms delay, and heat changes whom a Raider goes for.
 

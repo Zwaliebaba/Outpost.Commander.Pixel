@@ -136,6 +136,7 @@
     <ClCompile Include="BattleView.cpp" />
     <ClCompile Include="GameCanvas.cpp" />
     <ClCompile Include="StationView.cpp" />
+    <ClCompile Include="WorkshopView.cpp" />
     <ClCompile Include="PartsTexts.cpp" />
     <ClCompile Include="SalvageTexts.cpp" />
     <ClCompile Include="StoryTexts.cpp" />
@@ -147,20 +148,23 @@
     <ClCompile Include="SkillTexts.cpp" />
     <ClCompile Include="GameTexts.cpp" />
     <ClCompile Include="GrowthLines.cpp" />
-    <ClCompile Include="ProgressText.cpp" />
     <ClCompile Include="HangarView.cpp" />
-    <ClCompile Include="StoryRecord.cpp" />
+    <ClCompile Include="ExploredRegion.cpp" />
+    <ClCompile Include="MapView.cpp" />
     <ClCompile Include="Helm.cpp" />
     <ClCompile Include="GameTextures.cpp" />
     <ClCompile Include="BattleClient.cpp" />
     <ClCompile Include="GameSounds.cpp" />
     <ClCompile Include="BattleSounds.cpp" />
+    <ClCompile Include="KeyRing.cpp" />
+    <ClCompile Include="AccountView.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="pch.h" />
     <ClInclude Include="BattleView.h" />
     <ClInclude Include="GameCanvas.h" />
     <ClInclude Include="StationView.h" />
+    <ClInclude Include="WorkshopView.h" />
     <ClInclude Include="PartsTexts.h" />
     <ClInclude Include="SalvageTexts.h" />
     <ClInclude Include="StoryTexts.h" />
@@ -172,14 +176,16 @@
     <ClInclude Include="SkillTexts.h" />
     <ClInclude Include="GameTexts.h" />
     <ClInclude Include="GrowthLines.h" />
-    <ClInclude Include="ProgressText.h" />
     <ClInclude Include="HangarView.h" />
-    <ClInclude Include="StoryRecord.h" />
+    <ClInclude Include="ExploredRegion.h" />
+    <ClInclude Include="MapView.h" />
     <ClInclude Include="Helm.h" />
     <ClInclude Include="GameTextures.h" />
     <ClInclude Include="BattleClient.h" />
     <ClInclude Include="GameSounds.h" />
     <ClInclude Include="BattleSounds.h" />
+    <ClInclude Include="KeyRing.h" />
+    <ClInclude Include="AccountView.h" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\NeuronCore\NeuronCore.vcxproj">

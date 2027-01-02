@@ -87,8 +87,8 @@ namespace GameAppTests
       {
         Assert::IsTrue(text.contains(std::format("\"{}\": ", name)));
       }
-      constexpr std::array<std::string_view, FIND_COUNT> FINDS{"Focused scanner", "Prow plate",  "Short cannon",
-                                                               "Heat radiator",   "Deep shield", "Afterburner"};
+      constexpr std::array<std::string_view, FIND_COUNT> FINDS{"Focused scanner", "Prow plate",  "Short cannon", "Heat radiator",
+                                                               "Deep shield",     "Afterburner", "Heat store"};
       for (std::size_t i = 0; i < FIND_COUNT; ++i)
       {
         Assert::IsTrue(RecordNameOf(static_cast<FindKind>(i)) == FINDS[i]);
@@ -152,46 +152,89 @@ namespace GameAppTests
       Assert::IsTrue(DescribeDifference(1, 9) == "8 below you, teaches nearly nothing");
     }
 
-    TEST_METHOD(TheClientSaysWhoItIsUntilTheServerHeardIt)
+    TEST_METHOD(TheClientSaysOnceWhoItIsAndWaitsForTheServer)
     {
       auto [here, server] = Neuron::LocalLink::CreatePair();
       BattleClient client(Experienced(), Everything().belongings);
-      const auto step = [&] { client.Step({.input = {.thrust = true}}, *here); };
       std::vector<std::byte> message;
-      SnapshotPacket packet{.tick = 1, .lastCommand = 0, .isIntroduced = false, .snapshot = {}};
-      server->Send(WriteSnapshot(packet));
-      client.Listen(*here);
-      int introductionCount = 0;
-      for (std::uint32_t i = 0; i < TICKS_PER_SECOND; ++i)
-      {
-        step();
-        while (server->Receive(message))
-        {
-          Progress progress;
-          Belongings belongings;
-          Story story;
-          Assert::IsTrue(ReadIntroduction(message, progress, belongings, story) && progress == Experienced() &&
-                         belongings == Everything().belongings); // And no command before it.
-          ++introductionCount;
-        }
-      }
-      Assert::IsTrue(introductionCount > 3);
-      Assert::IsTrue(client.HasPicture() && !client.IsIntroduced()); // Nothing of this is drawn.
-      // The server still plays with a beginner. That must not be shown, and must never get into the file.
+      Hello hello;
+      client.Step({.input = {.thrust = true}}, *here);
+      client.Step({.input = {.thrust = true}}, *here);
+      Assert::IsTrue(server->ReceiveSure(message) && ReadHello(message, hello) && hello.progress == Experienced() &&
+                     hello.belongings == Everything().belongings);
+      Assert::IsFalse(server->ReceiveSure(message) || server->Receive(message)); // And no command before the server answered.
+      // What is not known yet must not be shown, and must never get into the file.
       Assert::IsTrue(client.Learned() == Experienced() && client.Owned() == Everything().belongings &&
                      client.Picture(0.0F).ship.progress == Experienced());
 
-      packet.tick = 2;
-      packet.isIntroduced = true;
+      server->SendSurely(WriteAnswer({.answer = Answer::Welcome, .rocks = MarkOf(BuildRockField())}));
+      SnapshotPacket packet{.tick = 1, .lastCommand = 0, .recordNumber = 1, .snapshot = {}};
       packet.snapshot.ship.progress = Experienced();
       packet.snapshot.ship.progress.experience += 100.0F;
       server->Send(WriteSnapshot(packet));
       client.Listen(*here);
-      Assert::IsTrue(client.IsIntroduced() && client.Learned() == packet.snapshot.ship.progress);
-      step();
-      step();
+      Assert::IsTrue(client.ServerAnswer() == Answer::Welcome && !client.HasPicture()); // Without its record it is not whole.
+      server->SendSurely(WriteRecord(RecordOf(packet.snapshot, 1)));
+      client.Listen(*here);
+      Assert::IsTrue(client.HasPicture() && client.Learned() == packet.snapshot.ship.progress);
+
+      BattleCommand command;
+      command.changedFind = 2;
+      client.Step(command, *here);
+      client.Step({}, *here);
       CommandPacket commands;
+      Deed deed;
       Assert::IsTrue(server->Receive(message) && ReadCommands(message, commands) && commands.firstNumber == 1);
+      Assert::IsTrue(server->ReceiveSure(message) && ReadDeed(message, deed) && deed.command == 1 && deed.changedFind == 2);
+    }
+
+    TEST_METHOD(APictureIsShownWithItsOwnRecord)
+    {
+      auto [here, server] = Neuron::LocalLink::CreatePair();
+      BattleClient client;
+      server->SendSurely(WriteAnswer({.answer = Answer::Welcome, .rocks = MarkOf(BuildRockField())}));
+      const auto send = [&](std::uint32_t _tick, std::uint32_t _number)
+      { server->Send(WriteSnapshot({.tick = _tick, .lastCommand = 0, .recordNumber = _number, .snapshot = {}})); };
+      const auto tell = [&](std::uint32_t _number)
+      {
+        RecordPacket record;
+        record.number = _number;
+        record.hangarVisits = static_cast<std::uint8_t>(_number);
+        server->SendSurely(WriteRecord(record));
+      };
+      const auto visits = [&]
+      {
+        client.Listen(*here);
+        return static_cast<int>(client.Picture(0.0F).hangarVisits);
+      };
+      tell(1);
+      send(3, 1);
+      Assert::AreEqual(1, visits());
+      tell(2); // The news comes before the picture.
+      Assert::AreEqual(1, visits());
+      send(6, 1);
+      Assert::AreEqual(1, visits());
+      send(9, 2);
+      Assert::AreEqual(2, visits());
+      send(12, 3); // And now the pictures come first.
+      send(15, 4);
+      Assert::AreEqual(2, visits());
+      tell(3);
+      Assert::AreEqual(3, visits());
+      tell(4);
+      Assert::AreEqual(4, visits());
+    }
+
+    TEST_METHOD(AServerThatSaysNoIsHeard)
+    {
+      auto [here, server] = Neuron::LocalLink::CreatePair();
+      BattleClient client;
+      server->SendSurely(WriteAnswer({.answer = Answer::Welcome, .rocks = {.count = 1, .sum = {}}})); // Other rocks are another version.
+      client.Listen(*here);
+      Assert::IsTrue(client.ServerAnswer() == Answer::OtherVersion);
+      server->SendSurely(WriteAnswer({.answer = Answer::Full, .rocks = {}}));
+      client.Listen(*here);
+      Assert::IsTrue(client.ServerAnswer() == Answer::Full && !client.HasPicture());
     }
   };
 

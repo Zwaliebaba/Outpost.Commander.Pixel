@@ -30,8 +30,8 @@ namespace Game
   public:
     /// Closes when the ship leaves the station. Returns the number of the find to change, or NO_FIND.
     [[nodiscard]] std::uint8_t Step(const BattleSnapshot& _state, const HangarInput& _input);
-    /// From the station.
-    void Open() noexcept;
+    /// From the station. What was just brought home is the first to look at.
+    void Open(std::optional<FindKind> _brought = std::nullopt) noexcept;
     [[nodiscard]] bool IsOpen() const noexcept
     {
       return m_isOpen;

@@ -25,17 +25,6 @@
 namespace Game
 {
 
-  /// What an arrow or a name is about. Each has its own shape, so that it does not depend on the color alone.
-  enum class Mark : std::uint8_t
-  {
-    Home,
-    Task, // Where to go now.
-    Place,
-    Raider,
-    LostRaider, // Where it was, or where something warm is.
-    Friend
-  };
-
   /// Turns what the server last told into the list of sprites of one frame.
   class BattleView : private GameCanvas
   {
@@ -69,6 +58,16 @@ namespace Game
     void ShowLocker(bool _isShown) noexcept
     {
       m_showsLocker = _isShown;
+    }
+    /// The commander has opened the universe map since the game began.
+    void NoteMap(bool _hasSeen) noexcept
+    {
+      m_hasSeenMap = _hasSeen;
+    }
+    /// The commander has put the letter from the courier away.
+    void NoteLetter(bool _hasRead) noexcept
+    {
+      m_hasReadLetter = _hasRead;
     }
     /// All keys at once. They are also on the screen before a round, except on the first evening.
     void ShowKeys(bool _isShown) noexcept
@@ -141,10 +140,21 @@ namespace Game
     void AddShots(const BattleSnapshot& _state);
     void AddLights(const BattleSnapshot& _state);
     void AddLight(const DirectX::XMFLOAT2& _place, float _reachPixels, float _strength, Neuron::Tint _color);
-    /// Points at a place outside the picture, with its name. Returns true, and draws nothing, when the place is inside.
+    void AddWaysToChoose(const BattleSnapshot& _state);
+    /// The name of the ice, and the cable while it cuts.
+    void AddIceCut(const BattleSnapshot& _state);
+    /// What the Ram still needs, at the upper left.
+    void AddRepairList(const BattleSnapshot& _state);
+    void AddHoard(const BattleSnapshot& _state);
+    /// From the ship to the courier. It hangs a little, because it is heavy.
+    [[nodiscard]] bool FetchesHeatStore(const BattleSnapshot& _state) const noexcept;
+    void AddSeenRing(const BattleSnapshot& _state);
+    void AddCable(const BattleSnapshot& _state);
+    /// What can be seen of each of the three wrecks, as soon as the commander has looked at it.
+    void AddWreckNames(const BattleSnapshot& _state);
+    /// Points at a place outside the picture, with its name and distance. Returns true when the place is inside.
     bool AddEdgeArrow(const BattleSnapshot& _state, const DirectX::XMFLOAT2& _place, std::string_view _name, Mark _mark,
                       Neuron::Tint _tint);
-    void AddMark(const DirectX::XMINT2& _topLeft, Mark _mark, Neuron::Tint _tint);
     /// A small square silhouette with each row given by its bits.
     void AddShape(const DirectX::XMINT2& _topLeft, std::span<const std::uint8_t> _rows, Neuron::Tint _tint);
     void AddContact(const BattleSnapshot& _state, std::size_t _index);
@@ -246,6 +256,10 @@ namespace Game
     float m_newKeySeconds = 0.0F; // How long the crew still tells about a new key.
     DirectX::XMINT2 m_shake{};    // Moves the picture for a moment after a hit, but not the aim.
     GrowthLines m_growth;
+    bool m_hasSeenMap = false;
+    bool m_hasReadLetter = false;
+    std::optional<std::uint8_t> m_visitsAtCourier; // How often the commander was at home, when Ines said what would help there.
+    std::uint8_t m_wrecksLookedAt = 0;             // One bit for each DriftingWreck.
     bool m_showsSkills = false;
     bool m_showsLocker = false;
     bool m_showsKeys = false;

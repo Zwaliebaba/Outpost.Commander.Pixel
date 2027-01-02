@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Parts.h"
+#include "SecondShip.h"
 
 #include <DirectXMath.h>
 
@@ -65,9 +66,34 @@ namespace Game
     SeeBeds,      // All lamps are on. Forty beds, and all of them made.
     FirstRaider,  // It has seen the light, and comes to the outpost.
     ComeHome,     // It is gone, and the door of Commander Halden is open.
-    Open,         // The first evening is over, and the commander decides what comes next.
+    Open,         // The first evening is over. As soon as a find is home: let a Raider get away, and see where it hides.
+    FindWarren,   // One of them got away. The commander knows in which direction it went.
+    TakeKey,      // The commander has seen the Warren. In there is the key of Commander Halden.
+    BringKey,     // It is on board.
+    ReadList,     // The stores are open, and a list stands in there.
+    FindCourier,  // The next question. It is one of three wrecks, on the way to Earth.
+    ReadLetter,   // The commander has looked inside, and holds the letter of Commander Halden.
+    BringCourier, // On the cable, or where somebody let it go.
+    SendCourier,  // It stands in the hangar, and flies again.
+    FindForty,    // The next question. Nothing in the game answers it yet. Until then there is a second ship to repair.
     GiveCaller,   // The caller is on board, and only Suri or Renn can have it. No Raider leaves one yet: it comes with the next question.
     WithCaller
+  };
+
+  /// How far the commander is with the question where the crew was taken (Design/23-Where-To.md, Design/26-The-Courier.md). It only ever goes up, and a lost ship
+  /// takes nothing of it away.
+  enum class Trail : std::uint8_t
+  {
+    None,
+    RaiderGotAway,
+    WarrenSeen,
+    KeyAboard,
+    StoresOpen,
+    ListRead,
+    LetterFound,
+    CourierTowed,
+    CourierHome,
+    CourierSent
   };
 
   /// The box that Raiders talk with.
@@ -100,12 +126,14 @@ namespace Game
   {
     Power power = Power::Dark;
     bool hasReadLog = false; // Of Commander Halden. That ends the first evening.
+    Trail trail = Trail::None;
     CallerState caller = CallerState::Nowhere;
     std::uint8_t raiderCount = 0;                   // How many Raiders are destroyed, up to MOST_RAIDERS.
     bool isCallerShared = false;                    // Ines laid a line, so whoever did not get it has it too.
     std::uint8_t lineCount = 0;                     // How many lines of the Raiders Suri has written down.
     std::uint8_t words = 0;                         // One bit for each Word.
     std::array<std::uint8_t, PERSON_COUNT> asked{}; // For each Person, one bit for each Word.
+    SecondShip secondShip{};
 
     [[nodiscard]] bool Knows(Word _word) const noexcept;
     void Learn(Word _word) noexcept;
@@ -128,10 +156,18 @@ namespace Game
   /// The parts that somebody would like to have, and told you so when you asked about the coils. Empty when they want nothing now.
   [[nodiscard]] Parts WantOf(const Story& _story, Person _person) noexcept;
 
+  /// The courier is gone, and the drone has brought the wreck of a Ram. It waits for whoever wants it.
+  [[nodiscard]] bool HasWreckAtHome(const Story& _story) noexcept;
+
+  /// The commander has a use for what Raiders carry.
+  [[nodiscard]] bool CollectsParts(const Story& _story) noexcept;
+  /// The same for what only the guards of the Warren carry. So long there are guards.
+  [[nodiscard]] bool NeedsLenses(const Story& _story) noexcept;
+
   /// How well Suri understands Raiders. Only a line that she never heard before teaches her something.
   [[nodiscard]] int RaiderSpeech(const Story& _story) noexcept;
 
-  [[nodiscard]] bool IsShut(Room _room) noexcept;
+  [[nodiscard]] bool IsShut(Room _room, const Story& _story = {}) noexcept;
   /// Whether there is light to look around in a room.
   [[nodiscard]] bool IsLit(Room _room, Power _power) noexcept;
   /// Where a thing stands that you can look at.
@@ -147,8 +183,9 @@ namespace Game
     Look,  // At the thing of this word.
     Ask,   // This person about this word.
     Give,  // The caller to this person.
-    GoOn,  // What there was to see on the first evening is seen, and the ship goes out again.
-    Pay    // This person gets the parts that they want.
+    GoOn,  // What there was to see is seen. On the first evening the ship goes out again.
+    Pay,   // This person gets the parts that they want.
+    Fly    // This ship leaves the hangar from now on.
   };
 
   /// What a commander does in the station. It counts only there.
@@ -157,6 +194,7 @@ namespace Game
     StoryAction action = StoryAction::None;
     Person person = Person::Ines;
     Word word = Word::MadeBeds;
+    OwnShip ship = OwnShip::Wren;
   };
 
   /// Beside the wreck, out of reach of the cable from every find. It lies there until somebody has taken it, so it cannot be lost.

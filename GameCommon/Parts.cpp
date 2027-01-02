@@ -2,6 +2,8 @@
 
 #include "Parts.h"
 
+#include "BattleMessages.h"
+
 #include <functional>
 
 namespace Game
@@ -33,11 +35,20 @@ namespace Game
     }
   }
 
-  Parts PartsLeftBy(std::size_t _raiderIndex) noexcept
+  Parts PartsCarriedBy(RaiderKind _kind, bool _isGuard) noexcept
   {
-    // First a Lurker, which has to stay cold. Then two Rams, which carry heavy plates, and the last and strongest one sees best.
-    constexpr std::array<Parts, 3> LEFT{{{{2, 0, 0}}, {{0, 1, 0}}, {{0, 1, 1}}}};
-    return _raiderIndex < LEFT.size() ? LEFT[_raiderIndex] : Parts{};
+    constexpr Parts KEEPS_WATCH{{0, 0, 2}};
+    constexpr Parts STAYS_COLD{{2, 0, 0}};
+    constexpr Parts TURNS_HEAVY_PLATES{{0, 1, 0}};
+    if (_kind == RaiderKind::Unknown)
+    {
+      return {};
+    }
+    if (_isGuard)
+    {
+      return KEEPS_WATCH;
+    }
+    return _kind == RaiderKind::Lurker ? STAYS_COLD : TURNS_HEAVY_PLATES;
   }
 
 } // namespace Game

@@ -1,6 +1,6 @@
 # Decisions
 
-Status: 1 January 2027. **Only what stands here is settled.** Everything else in `Design/` is a proposal, also when it is built. A new decision is added here first, and then worked into the document it is about. When a decision is replaced, it moves to [Replaced](#replaced). Where two documents disagree, this one is right.
+Status: 2 January 2027. **Only what stands here is settled.** Everything else in `Design/` is a proposal, also when it is built. A new decision is added here first, and then worked into the document it is about. When a decision is replaced, it moves to [Replaced](#replaced). Where two documents disagree, this one is right.
 
 All decisions are Stefan's. *Proposed by Claude* means that he agreed with a proposal. The dates are in December 2026, and *1 Jan* is in 2027. What is still open is in [18-Plan.md](18-Plan.md#open-questions).
 
@@ -101,8 +101,12 @@ The whole plot is in [10-Story.md](10-Story.md). **These rows give it away.**
 | **The start is eight screens:** one question, one person who talks, one action at a time. The finds come right after it, and the other people, parts and errands later | After playing the steps: "There are too much topics running in parallel", "Keep it simple with not too many people you can talk to". How it works is in [22](22-Simple-Start.md) | 1 Jan |
 | **After the evening the game opens up bit by bit:** one message at a time, abilities one by one, and the price of a find before you take it. **The first fight has one tactical action and a victory with a moment of its own, the mystery is read and seen instead of told, and coming home with finds is a reward before the hangar opens** | Asked for after playing the eight screens. How each of them is done is chosen by Claude, in [22](22-Simple-Start.md#after-his-first-game) | 1 Jan |
 | **The start looks and reads better in six points:** nothing important behind the box, the station comes alive in steps, clear moments in a fight, the station over the whole screen, shapes besides colors, shorter and more natural lines | Asked for after playing it again. How each of them is done is chosen by Claude, in [22](22-Simple-Start.md#his-second-round) | 1 Jan |
+| **The next part is built as drawn:** follow a hurt Raider to where they hide, choose left or right, and bring a key home ([23](23-Where-To.md)). `R` no longer calls new Raiders in the story | After the last find there was "nothing else to do". Rejected: only the chase first; changing the story | 1 Jan |
+| **The courier part is built as drawn:** find it in the dark part of the map, tow it home, and send it on to Earth ([26](26-The-Courier.md)) | Rejected: keeping the courier as a second ship; changing the story first | 1 Jan |
+| **The tow teaches what the Heat store is for:** towing makes heat, the Heat store hides you, and a ring shows from how far you are seen ([26](26-The-Courier.md#what-the-tow-teaches)) | The story is a tutorial, so every part has to teach something new about playing. He thought of the new finds himself. The numbers are ours | 2 Jan |
+| **Loot gets a use: a second ship from scrap, built as drawn** ([27](27-A-Ship-From-Scrap.md)). The call sign that fools Raiders gets its real use later, in the search for the crew | There was nothing to do between the parts of the story. Rejected: without the call sign; playing first; another use for loot. The details and numbers are ours | 2 Jan |
 | **The caller is out of the start, and comes later** | "We need to remove the phone, that comes later." Tried before, the same day: the first Raider leaves it, and then the third | 1 Jan |
-| **Fuel for the station comes later,** in question 2: once, from ice, and it starts the workshop. *Not built* | Proposed by Claude. Rejected: mining and making fuel before the first evening can go on, because nobody has learned to fight by then | 1 Jan |
+| **Fuel for the station comes later,** in question 2: once, from ice, and it starts the workshop. Built with the [second ship](27-A-Ship-From-Scrap.md) | Proposed by Claude. Rejected: mining and making fuel before the first evening can go on, because nobody has learned to fight by then | 1 Jan |
 | **Part 1 is being built** | That it begins with the first evening is ours, because everything after it needs the station, the people and the words | 31 |
 
 ## Look and interface
@@ -118,6 +122,7 @@ The whole plot is in [10-Story.md](10-Story.md). **These rows give it away.**
 | **Flight HUD feedback.** Resource symbols and capacity hatching, distances to known contacts, ability readiness and reasons for silence, cargo slots and the shield price of a find, one local action at a time | Stefan requested the P0 interface improvements after watching the first minutes. The additions stay in the existing panels and two alphabets. Warnings have priority, and descriptions yield to an action already under way | 2 Jan |
 | **One size, 640×360, with two alphabets:** the small one for lists, values and item descriptions, the large one for story, crew talk and warnings | Rejected: a finer layer for the interface; large letters only; a larger picture for everything | 31 |
 | **Borderless full screen** at the start | | 30 |
+| **A universe map,** built right away and as drawn: the region you are in is open, other regions fold up around it | Asked for by Stefan. Rejected: waiting for the next part of the story, which was our advice, or for a second region; the region as one small dot in a dark universe. [25](25-Universe-Map.md) | 1 Jan |
 
 ## Technology
 
@@ -131,6 +136,11 @@ How each is done is in [ADR/](ADR/README.md).
 | **One DDS per object, with material, light and normal.** The shader picks the color from the palette | Explosions can light a ship without leaving the palette. Rejected: a color DDS plus a normal map; color only | 30 |
 | **NuGet packages from Microsoft are allowed,** and the game is an MSIX package | [ADR-005](ADR/ADR-005-msix-and-microsoft-packages.md) | 30 |
 | **The network is msQUIC,** with an adjustable delay to test with | [ADR-007](ADR/ADR-007-two-ships-over-a-network.md) | 30 |
+| **The server becomes a program of its own, and gets a reliable stream, before the next part of the story goes in** | Against Claude's advice, which was to do it after that part. Rejected beside it: not before more of the story exists. [24](24-Client-and-Server.md) | 1 Jan |
+| **Your commander always lives on a server, also when you play alone** | One commander and one truth. Against Claude's advice: nobody can play when the server is down. Rejected: in your own files when you play alone. How the server remembers them is in [ADR-032](ADR/ADR-032-server-memory.md) | 1 Jan |
+| **The game starts and stops its own server** | So that nobody has to start a second program before every game. How it works is in [ADR-031](ADR/ADR-031-own-server.md) | 1 Jan |
+| **The first server runs on Stefan's own PC** | Free and quick to test. The price: others can only play while it is on and can be reached | 1 Jan |
+| **Players sign in with a passkey that our own server knows, under the domain `zwaliebaba.com`** | No password to store or forget, and nobody else between us and the player. The domain can never change. Rejected: Microsoft accounts; only a design now. [ADR-035](ADR/ADR-035-passkeys.md) | 2 Jan |
 | **Windows 11 and Windows Server 2022 or newer,** for the game and for the server | msQUIC with Windows' own encryption needs it. No Windows 10, no Linux | 30 |
 | **Sound is XAudio2 in 3D,** described by `Audio.json` | [ADR-009](ADR/ADR-009-sound.md) | 30 |
 | **All texts and the scenes of the story are in one JSON file per language.** The steps of the story follow with question 2 | Another language must be possible, and a text must be easy to change. Two examples tell what an engine for the steps needs. Rejected: that engine now; everything later. [ADR-025](ADR/ADR-025-texts.md) | 1 Jan |

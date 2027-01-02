@@ -57,7 +57,7 @@ The third Raider keeps the round open: whoever goes home with two finds has met 
 
 **When you lose the ship,** what was on it and in its hold floats where it fell. So you can put something else on the new Wren and go back. It also makes you think twice about taking your best three into a hard fight. The rest of losing a ship is in [08-Expeditions-and-Loss.md](08-Expeditions-and-Loss.md).
 
-**When you close the game,** what is at home or on the ship is kept in `commander.json`. What floats or is in the hold lies in the wreck again the next time. Nothing is lost for good, and closing the game is no way to escape with a full hold. How it is made is in [ADR-018](ADR/ADR-018-finds-storage-and-hangar.md).
+**When you close the game,** what is at home or on the ship is kept by the server. What floats or is in the hold lies in the wreck again the next time. Nothing is lost for good, and closing the game is no way to escape with a full hold. How it is made is in [ADR-018](ADR/ADR-018-finds-storage-and-hangar.md).
 
 ## The six finds
 
@@ -90,7 +90,7 @@ The third Raider keeps the round open: whoever goes home with two finds has met 
 
 ## Three more finds
 
-**Proposed.** Each place then has three. These numbers come from an earlier simulation at level 5, where differences below 0.2 are noise.
+**The Heat store is built** and lies in the stores of the station ([23](23-Where-To.md#as-built)). With it everything cools 40% slower instead of half as fast, and it wins at most 7 of 100 fights more than an empty ship. **The other two are proposed.** Each place then has three. Since 2 January it has a use outside fights: with it nobody sees how hot [towing](26-The-Courier.md#what-the-tow-teaches) makes the ship. These numbers come from an earlier simulation at level 5, where differences below 0.2 are noise.
 
 | Place | Find | Gives | Costs | Worth |
 |---|---|---|---|---|
@@ -98,7 +98,7 @@ The third Raider keeps the round open: whoever goes home with two finds has met 
 | **Stern** | **Decoy** | A burst leaves a hot spot behind that Raiders aim at | The burst costs twice as much heat | Not measured |
 | | **Side racks** | Room for two more finds, which take no shield | The speed of four finds, and the stern is full | Nothing in a fight |
 
-The Heat store is a trap for whoever only lets the cannon fire: that wins 3%. Some combinations will matter without being explained. The Heat store keeps you hot enough for a large Vent, and only Vent fills the Deep shield, but both want the spine. Side racks and an empty nose make a freighter that has to run.
+The Heat store does nothing for whoever only lets the cannon fire: that wins 14 of 100 fights one level up, against 16 without it. Some combinations will matter without being explained. The Heat store keeps you hot enough for a large Vent, and only Vent fills the Deep shield, but both want the spine. Side racks and an empty nose make a freighter that has to run.
 
 ## The rules that keep finds and levels apart
 
@@ -116,7 +116,7 @@ The Heat store is a trap for whoever only lets the cannon fire: that wins 3%. So
 
 ## Small parts
 
-**Decided and built.** Ordinary Raiders leave small parts. They go into a separate locker, take nothing from your shield, and cannot be put on the ship. They serve the [first errand](11-Station.md#the-first-errand), and later making things.
+**Decided and built.** Ordinary Raiders leave small parts. They go into a separate locker, take nothing from your shield, and cannot be put on the ship. They repair the [second ship](27-A-Ship-From-Scrap.md), and the [first errand](11-Station.md#the-first-errand) wants them too when the caller is back.
 
 There are three: coils, servos and lenses. Proposed for later: few kinds, and each wanted by a person or a recipe. Nothing exists only to be sold. The locker, the kinds and everything else that is not a find are in [20-Items-and-Trade.md](20-Items-and-Trade.md).
 

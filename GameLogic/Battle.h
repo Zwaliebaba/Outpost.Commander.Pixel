@@ -7,6 +7,7 @@
 #include "RockField.h"
 #include "SalvageRun.h"
 #include "StoryRun.h"
+#include "Warren.h"
 
 #include <DirectXMath.h>
 
@@ -44,6 +45,9 @@ namespace Game
     /// chosen again to suit them.
     void Introduce(std::size_t _index, const Progress& _progress, const Belongings& _belongings = {}, const Story& _story = {});
 
+    /// A Raider is after this commander, or looks for them. Who goes away now must not get away with it.
+    [[nodiscard]] bool IsInDanger(std::size_t _index) const noexcept;
+
     /// Plays one tick. The command of a place where nobody sits is ignored.
     void Step(std::span<const BattleCommand, MAX_COMMANDERS> _commands);
     /// What this commander may know. A Raider that is hidden is not in it.
@@ -60,7 +64,9 @@ namespace Game
       std::uint8_t traitCount = 0;  // How many traits the commander knows.
       float considerSeconds = 0.0F; // How long the scanner has looked for the next thing to learn.
       bool isSeeingYou = false;
-      bool hasHit = false;                             // So its end teaches this commander something.
+      bool hasHit = false;      // So its end teaches this commander something.
+      bool wasBetrayed = false; // It was hit by a ship with the call sign of the Raiders.
+      bool knowsShip = false;   // That one, and whoever was near enough to hear it. The call sign fools them no more.
       std::array<std::uint8_t, SKILL_COUNT> lessons{}; // How often each skill learned from it.
     };
 
@@ -74,7 +80,8 @@ namespace Game
       std::array<bool, RAIDER_KIND_COUNT> understands{}; // For each RaiderKind. A new ship or a new fight does not change it.
       bool isPresent = false;                            // Somebody sits here.
       bool isLost = false;
-      bool isSeen = false; // By a Raider.
+      bool isSeen = false;     // By a Raider.
+      bool wasStopped = false; // With the courier on the cable.
     };
 
     /// A shot and what only the server knows about it.
@@ -90,6 +97,12 @@ namespace Game
     void Restart();
     /// As if none had ever come. The next ones follow the level of whoever is here now.
     void ForgetRaiders();
+    /// Somebody collects what Raiders carry. So long the region fills up again whenever that commander is at home.
+    [[nodiscard]] bool IsAnybodyCollecting() const noexcept;
+    /// Somebody is missing out there, or stands guard in the Warren, and nobody would see it when others take their places.
+    [[nodiscard]] bool IsRoundUsed() const noexcept;
+    /// The guards of the Warren have what somebody needs, and that commander comes near.
+    [[nodiscard]] bool IsAnybodyAfterGuards() const noexcept;
     /// Somebody is in the station, and nobody else is near the place where Raiders wait.
     [[nodiscard]] bool IsNobodyLooking() const noexcept;
     /// In the story the region never stays empty. The commanders, and whatever floats, stay where they are.
@@ -114,6 +127,23 @@ namespace Game
     void AddRaider(const DirectX::XMFLOAT2& _start);
     /// Everybody here has the first evening behind them, and brought a find home. Before that one Raider at a time is enough to learn.
     [[nodiscard]] bool IsReadyForCamp() const noexcept;
+    /// This commander looks for the place where the Raiders hide, and needs one that runs there.
+    [[nodiscard]] static bool IsTracking(const Commander& _commander) noexcept;
+    /// Somebody looks for that place, or for what is in it. So long the Raiders keep to their part in the story.
+    [[nodiscard]] bool IsAnybodyOnTrail() const noexcept;
+    /// Somebody looks for the courier or brings it home. Until two of them stop it, the region is as quiet as Ines says.
+    [[nodiscard]] bool IsAnybodyAfterCourier() const noexcept;
+    /// For whoever is tracking there is always a patrol near home, and in the Warren somebody guards each way.
+    void StepTrail();
+    /// Both are gone. Others come flying from where nobody can see it.
+    void SendPatrol();
+    void PostGuard(WarrenWay _way);
+    /// On the way home with the courier, two of them are waiting. Once for each commander who takes it on the cable.
+    void StopCourier();
+    /// A Raider that nobody would miss, or the next one that did not come yet. Nothing when each of them is after somebody.
+    [[nodiscard]] std::optional<std::size_t> FreeRaider() const noexcept;
+    /// It was let go. Nobody has to have kept up with it.
+    void ArriveInWarren(std::size_t _raiderIndex) noexcept;
     /// Two Raiders on the way to the wreck, who hear each other. Only what is taken calls the third.
     void PlaceCamp();
     void PlaceFighters();
@@ -154,8 +184,12 @@ namespace Game
     [[nodiscard]] std::uint8_t LevelOfRaider(std::size_t _raiderIndex) const noexcept;
     void StepBursts();
     [[nodiscard]] bool Sees(const Raider& _raider, const CombatShip& _ship) const noexcept;
+    /// Whether this Raider would attack the ship when it sees it.
+    [[nodiscard]] bool KnowsShip(std::size_t _raiderIndex, const Commander& _commander) const noexcept;
+    /// Whoever was hit by a ship that looked like one of theirs tells everybody near. At home the ship gets another number.
+    void SpreadWord(Commander& _commander) const noexcept;
     /// What a Raider notices. Whoever it sees is told so.
-    [[nodiscard]] RaiderSenses LookAround(const Raider& _raider) noexcept;
+    [[nodiscard]] RaiderSenses LookAround(std::size_t _raiderIndex) noexcept;
     [[nodiscard]] bool XM_CALLCONV IsNearAnybody(DirectX::FXMVECTOR _place) const noexcept;
     [[nodiscard]] bool IsFlying(std::size_t _index) const noexcept
     {
@@ -182,7 +216,10 @@ namespace Game
     Scenario m_scenario;
     std::optional<std::size_t> m_onlyRaider;
     LevelsAbove m_levelsAbove;
-    bool m_isFirstEvening = false; // This round began with the Raider that came to the outpost.
+    bool m_hasPatrol = false; // The two near home came in this round.
+    float m_withoutPatrolSeconds = 0.0F;
+    std::array<std::optional<std::size_t>, WARREN_WAY_COUNT> m_guards{}; // Which Raider keeps each way. A destroyed one still does.
+    bool m_isFirstEvening = false;                                       // This round began with the Raider that came to the outpost.
     std::size_t m_round = 0;
     std::uint8_t m_lowestLevel = 1;            // Of the commanders, when this round began.
     std::vector<Raider> m_raiders;             // Those that came so far, always in the same order.

@@ -148,6 +148,31 @@
       <Link>Assets\Textures\MvpUi.dds</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <Content Include="Assets\Textures\Courier.dds">
+      <Filter>Assets\Textures</Filter>
+      <Link>Assets\Textures\Courier.dds</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Textures\CourierWreck.dds">
+      <Filter>Assets\Textures</Filter>
+      <Link>Assets\Textures\CourierWreck.dds</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Textures\OwnRam.dds">
+      <Filter>Assets\Textures</Filter>
+      <Link>Assets\Textures\OwnRam.dds</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Textures\DisguisedRam.dds">
+      <Filter>Assets\Textures</Filter>
+      <Link>Assets\Textures\DisguisedRam.dds</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\Textures\Ice.dds">
+      <Filter>Assets\Textures</Filter>
+      <Link>Assets\Textures\Ice.dds</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <Content Include="Assets\Textures\CrewPortraits.dds">
       <Filter>Assets\Textures</Filter>
       <Link>Assets\Textures\CrewPortraits.dds</Link>
@@ -328,19 +353,19 @@
     <ClInclude Include="LogFile.h">
       <Filter>App</Filter>
     </ClInclude>
+    <ClInclude Include="ServerProcess.h">
+      <Filter>App</Filter>
+    </ClInclude>
     <ClInclude Include="Session.h">
       <Filter>App</Filter>
     </ClInclude>
     <ClCompile Include="LogFile.cpp">
       <Filter>App</Filter>
     </ClCompile>
-    <ClCompile Include="Session.cpp">
+    <ClCompile Include="ServerProcess.cpp">
       <Filter>App</Filter>
     </ClCompile>
-    <ClInclude Include="UserFolders.h">
-      <Filter>App</Filter>
-    </ClInclude>
-    <ClCompile Include="UserFolders.cpp">
+    <ClCompile Include="Session.cpp">
       <Filter>App</Filter>
     </ClCompile>
     <ClInclude Include="CommanderFile.h">
@@ -349,10 +374,28 @@
     <ClInclude Include="StoryFile.h">
       <Filter>App</Filter>
     </ClInclude>
+    <ClInclude Include="MapFile.h">
+      <Filter>App</Filter>
+    </ClInclude>
+    <ClInclude Include="KeyFile.h">
+      <Filter>App</Filter>
+    </ClInclude>
+    <ClInclude Include="AccountFlow.h">
+      <Filter>App</Filter>
+    </ClInclude>
     <ClCompile Include="CommanderFile.cpp">
       <Filter>App</Filter>
     </ClCompile>
     <ClCompile Include="StoryFile.cpp">
+      <Filter>App</Filter>
+    </ClCompile>
+    <ClCompile Include="MapFile.cpp">
+      <Filter>App</Filter>
+    </ClCompile>
+    <ClCompile Include="KeyFile.cpp">
+      <Filter>App</Filter>
+    </ClCompile>
+    <ClCompile Include="AccountFlow.cpp">
       <Filter>App</Filter>
     </ClCompile>
   </ItemGroup>

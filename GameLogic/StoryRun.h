@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CombatShip.h"
+#include "Courier.h"
 #include "Story.h"
 
 #include <DirectXMath.h>
@@ -28,9 +29,20 @@ namespace Game
     }
 
     /// Plays one tick: holding F, and what the commander does in the station. While the crew is busy with a find, everything else waits.
-    void Step(CombatShip& _ship, const BattleCommand& _command, bool _isCrewBusy) noexcept;
+    /// Whoever brought a first find home looks for the place where the Raiders hide.
+    void Step(CombatShip& _ship, const BattleCommand& _command, bool _isCrewBusy, bool _knowsWhatToLookFor = false) noexcept;
+    /// The cable goes where the ship went in this tick. In the sector of the region.
+    void StepCourier(CombatShip& _ship, std::span<const Rock> _rocks) noexcept;
+    /// The ship is lost, or it has left the region. The courier waits where it is.
+    void LetGo() noexcept;
+    [[nodiscard]] const Courier& SeenCourier() const noexcept
+    {
+      return m_courier;
+    }
     /// A Raider that this commander hit is destroyed.
     void DestroyRaider() noexcept;
+    /// A Raider that this commander let go has reached the place where it hides.
+    void LoseRaider() noexcept;
     /// A Raider leaves its caller there. None does yet: it comes with the question after the first evening.
     void LeaveCaller(const DirectX::XMFLOAT2& _place) noexcept;
     /// How far away each Raider is that talks now, and whether the ship is so silent that Suri can listen. It has to go on for a while, and
@@ -38,6 +50,11 @@ namespace Game
     void Listen(std::span<const float> _distancesUnits, bool _isSilent) noexcept;
     /// Somebody has the parts that they wanted, and does with them what they said.
     void Fulfil(Person _person) noexcept;
+    /// What the second ship needs for it is at home.
+    void Finish(RamSection _section) noexcept
+    {
+      m_story.secondShip.isDone[static_cast<std::size_t>(_section)] = true;
+    }
     /// There is a coil to ask about.
     void ShowCoils() noexcept
     {
@@ -84,11 +101,17 @@ namespace Game
 
     void StepInStation(const StoryCommand& _command) noexcept;
     void GoOn() noexcept;
+    /// Looks inside the courier, takes it on the cable or lets it go. Returns true when F was about that.
+    [[nodiscard]] bool StepCable(const CombatShip& _ship, bool _isPressed, bool _isWorking) noexcept;
     void Give(Person _person) noexcept;
     [[nodiscard]] bool Work(float _seconds) noexcept;
 
     Story m_story;
     bool m_isDocked = false;
+    Courier m_courier;
+    float m_leavingSeconds = 0.0F;
+    bool m_wasWorking = false; // F, in the tick before.
+    bool m_isKeyUsed = false;  // F has done something with the courier, and does the next thing only when it is pressed again.
     DirectX::XMFLOAT2 m_callerPlace{};
     float m_workFraction = 0.0F;
     float m_callSeconds = 0.0F;

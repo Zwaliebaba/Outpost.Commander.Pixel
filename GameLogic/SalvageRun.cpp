@@ -34,7 +34,7 @@ namespace Game
   void SalvageRun::LookForWreck(const CombatShip& _ship, std::span<const Rock> _rocks) noexcept
   {
     const XMVECTOR here = XMLoadFloat2(&_ship.flight.position);
-    for (std::size_t i = 0; i < FIND_COUNT; ++i)
+    for (std::size_t i = 0; i < WRECK_FIND_COUNT; ++i)
     {
       const XMVECTOR there = XMLoadFloat2(&FIND_PLACES[i]);
       const bool isNear = XMVectorGetX(XMVector2Length(XMVectorSubtract(there, here))) < RECOGNIZED_UNITS;
@@ -102,7 +102,7 @@ namespace Game
   void SalvageRun::Load(CombatShip& _ship) const noexcept
   {
     _ship.holdCount = CountIn(m_finds, FindState::Carried);
-    _ship.fitted = BelongingsIn(m_finds).fitted;
+    _ship.fitted = _ship.kind == OwnShip::Wren ? BelongingsIn(m_finds).fitted : FindSet{}; // They were made for the Wren, and stay on it.
   }
 
   bool SalvageRun::OwnsAny() const noexcept
@@ -113,7 +113,7 @@ namespace Game
 
   bool SalvageRun::HasMoreInWreck() const noexcept
   {
-    for (std::size_t i = 0; i < FIND_COUNT; ++i)
+    for (std::size_t i = 0; i < WRECK_FIND_COUNT; ++i)
     {
       const bool isOutside = m_finds[i].state == FindState::Unknown || m_finds[i].state == FindState::Floating;
       if (isOutside && !m_taken.Has(static_cast<FindKind>(i)))
@@ -145,7 +145,7 @@ namespace Game
         const auto order = static_cast<std::uint8_t>(last < FIND_COUNT ? m_finds[last].holdOrder + 1 : 0);
         m_finds[inReach] = {.state = FindState::Carried, .holdOrder = order};
         const auto kind = static_cast<FindKind>(inReach);
-        event = m_taken.Has(kind) ? SalvageEvent::None : SalvageEvent::TakenFromWreck;
+        event = m_taken.Has(kind) || inReach >= WRECK_FIND_COUNT ? SalvageEvent::None : SalvageEvent::TakenFromWreck;
         m_taken.Add(kind);
       }
     }
@@ -155,6 +155,16 @@ namespace Game
     }
     Load(_ship);
     return event;
+  }
+
+  void SalvageRun::FindInStores() noexcept
+  {
+    Find& find = m_finds[static_cast<std::size_t>(FindKind::HeatStore)];
+    if (find.state == FindState::Unknown)
+    {
+      find.state = FindState::Stored;
+      ++m_hangarVisits;
+    }
   }
 
   void SalvageRun::LetGo() noexcept
@@ -173,13 +183,13 @@ namespace Game
     Load(_ship);
   }
 
-  void SalvageRun::LoseShip(const XMFLOAT2& _place) noexcept
+  void SalvageRun::LoseShip(const XMFLOAT2& _place, const FindSet& _fitted) noexcept
   {
     // In a ring, or nobody could tell them apart. No rock is so near that the cable cannot reach them all.
     constexpr float ASIDE_UNITS = 24.0F;
     for (std::size_t i = 0; i < FIND_COUNT; ++i)
     {
-      if (m_finds[i].state == FindState::Carried || m_finds[i].state == FindState::Fitted)
+      if (m_finds[i].state == FindState::Carried || _fitted.Has(static_cast<FindKind>(i)))
       {
         const float angle = XM_2PI * static_cast<float>(i) / static_cast<float>(FIND_COUNT);
         m_finds[i] = {.state = FindState::Floating,
@@ -199,7 +209,8 @@ namespace Game
       }
       else if (find.state == FindState::Floating)
       {
-        find = {};
+        const bool isFromWreck = &find < &m_finds[0] + WRECK_FIND_COUNT;
+        find = isFromWreck ? Find{} : Find{.state = FindState::Stored};
       }
     }
     m_taken = {};

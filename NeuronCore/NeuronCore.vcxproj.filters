@@ -61,12 +61,30 @@
     <ClCompile Include="QuicLink.cpp">
       <Filter>Network</Filter>
     </ClCompile>
+    <ClInclude Include="MessageFrames.h">
+      <Filter>Network</Filter>
+    </ClInclude>
+    <ClCompile Include="MessageFrames.cpp">
+      <Filter>Network</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="BinaryFile.h">
       <Filter>Files</Filter>
     </ClInclude>
     <ClInclude Include="Json.h">
+      <Filter>Files</Filter>
+    </ClInclude>
+    <ClInclude Include="UserFolders.h">
+      <Filter>Files</Filter>
+    </ClInclude>
+    <ClInclude Include="SafeFile.h">
+      <Filter>Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Secret.h">
+      <Filter>Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Passkey.h">
       <Filter>Files</Filter>
     </ClInclude>
     <ClCompile Include="BinaryFile.cpp">
@@ -82,6 +100,18 @@
     </ClCompile>
     <ClCompile Include="Debug.cpp">
       <Filter>Project Files</Filter>
+    </ClCompile>
+    <ClCompile Include="UserFolders.cpp">
+      <Filter>Files</Filter>
+    </ClCompile>
+    <ClCompile Include="SafeFile.cpp">
+      <Filter>Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Secret.cpp">
+      <Filter>Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Passkey.cpp">
+      <Filter>Files</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

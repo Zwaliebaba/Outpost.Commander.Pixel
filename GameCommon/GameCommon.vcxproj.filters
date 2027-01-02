@@ -27,19 +27,37 @@
     <ClInclude Include="RockField.h">
       <Filter>Flight</Filter>
     </ClInclude>
+    <ClInclude Include="Courier.h">
+      <Filter>Flight</Filter>
+    </ClInclude>
+    <ClInclude Include="Warren.h">
+      <Filter>Flight</Filter>
+    </ClInclude>
     <ClInclude Include="Salvage.h">
       <Filter>Flight</Filter>
     </ClInclude>
     <ClInclude Include="Parts.h">
       <Filter>Flight</Filter>
     </ClInclude>
+    <ClInclude Include="SecondShip.h">
+      <Filter>Flight</Filter>
+    </ClInclude>
     <ClCompile Include="RockField.cpp">
+      <Filter>Flight</Filter>
+    </ClCompile>
+    <ClCompile Include="Courier.cpp">
+      <Filter>Flight</Filter>
+    </ClCompile>
+    <ClCompile Include="Warren.cpp">
       <Filter>Flight</Filter>
     </ClCompile>
     <ClCompile Include="Salvage.cpp">
       <Filter>Flight</Filter>
     </ClCompile>
     <ClCompile Include="Parts.cpp">
+      <Filter>Flight</Filter>
+    </ClCompile>
+    <ClCompile Include="SecondShip.cpp">
       <Filter>Flight</Filter>
     </ClCompile>
     <ClInclude Include="Sector.h">
@@ -54,6 +72,9 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="BattleWire.h">
+      <Filter>Messages</Filter>
+    </ClInclude>
+    <ClInclude Include="ServerProgram.h">
       <Filter>Messages</Filter>
     </ClInclude>
     <ClCompile Include="BattleWire.cpp">
@@ -91,11 +112,32 @@
     <ClInclude Include="Story.h">
       <Filter>Flight</Filter>
     </ClInclude>
+    <ClInclude Include="ProgressText.h">
+      <Filter>Messages</Filter>
+    </ClInclude>
+    <ClInclude Include="StoryRecord.h">
+      <Filter>Messages</Filter>
+    </ClInclude>
+    <ClInclude Include="WireHeader.h">
+      <Filter>Messages</Filter>
+    </ClInclude>
+    <ClInclude Include="AccountMessages.h">
+      <Filter>Messages</Filter>
+    </ClInclude>
     <ClCompile Include="Progress.cpp">
       <Filter>Flight</Filter>
     </ClCompile>
     <ClCompile Include="Story.cpp">
       <Filter>Flight</Filter>
+    </ClCompile>
+    <ClCompile Include="ProgressText.cpp">
+      <Filter>Messages</Filter>
+    </ClCompile>
+    <ClCompile Include="StoryRecord.cpp">
+      <Filter>Messages</Filter>
+    </ClCompile>
+    <ClCompile Include="AccountMessages.cpp">
+      <Filter>Messages</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

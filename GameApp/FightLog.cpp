@@ -147,6 +147,10 @@ namespace Game
         const std::string level = now.level > 0 ? std::format(", level {}", now.level) : "";
         Note(std::format("RAIDER   {}: {}{}", NameOf(_state, i), NameOf(now.state), level));
       }
+      if (now.isRunningHome && !before.isRunningHome)
+      {
+        Note(std::format("RAIDER   {}: runs for home", NameOf(_state, i)));
+      }
       if (now.state == ContactState::Seen && before.state == ContactState::Seen)
       {
         if (now.hullFraction < before.hullFraction && now.sinceHitSeconds < before.sinceHitSeconds)
@@ -227,11 +231,32 @@ namespace Game
     {
       Note(std::format("STORY    {}", _state.isDocked ? "goes into the station" : "leaves the station"));
     }
+    if (_state.ship.isTowing != m_before.ship.isTowing)
+    {
+      const XMFLOAT2& place = _state.courier.position;
+      Note(std::format("COURIER  {} at {:.0f} {:.0f}", _state.ship.isTowing ? "on the cable" : "off the cable", place.x, place.y));
+    }
     if (StepOf(now) != StepOf(before))
     {
-      constexpr std::array<std::string_view, 9> STEPS{"arrive",       "find the breaker",     "bring the breaker home",
-                                                      "see the beds", "the first Raider",     "come home",
-                                                      "open",         "give the caller away", "with the caller"};
+      constexpr std::array<std::string_view, 18> STEPS{"arrive",
+                                                       "find the breaker",
+                                                       "bring the breaker home",
+                                                       "see the beds",
+                                                       "the first Raider",
+                                                       "come home",
+                                                       "open",
+                                                       "find the Warren",
+                                                       "take the key",
+                                                       "bring the key home",
+                                                       "read the list",
+                                                       "find the courier",
+                                                       "read the letter",
+                                                       "bring the courier home",
+                                                       "send the courier off",
+                                                       "find the forty",
+                                                       "give the caller away",
+                                                       "with the caller"};
+      static_assert(STEPS.size() == static_cast<std::size_t>(StoryStep::WithCaller) + 1);
       Note(std::format("STEP     {}", STEPS[static_cast<std::size_t>(StepOf(now))]));
     }
     if (now.power != before.power)
@@ -256,6 +281,7 @@ namespace Game
     {
       Note(std::format("STORY    lines heard: {}", now.lineCount));
     }
+    StepSecondShip(now.secondShip, before.secondShip);
     constexpr std::array<std::string_view, WORD_COUNT> WORDS{"The made beds", "The fire",       "The duty list", "The light switch",
                                                              "The caller",    "The first line", "The coils",     "The still"};
     constexpr std::array<std::string_view, PERSON_COUNT> PEOPLE{"Ines", "Renn", "Suri", "Marrow"};
@@ -273,6 +299,31 @@ namespace Game
           Note(std::format("STORY    asks {} about: {}", PEOPLE[person], WORDS[word]));
         }
       }
+    }
+  }
+
+  void FightLog::StepSecondShip(const SecondShip& _now, const SecondShip& _before)
+  {
+    if (_now.isLookedAt && !_before.isLookedAt)
+    {
+      Note("RAM      knows what it needs");
+    }
+    if (_now.isIceAboard && !_before.isIceAboard)
+    {
+      Note("RAM      ice on board");
+    }
+    constexpr std::array<std::string_view, RAM_SECTION_COUNT> SECTIONS{"fuel", "engine", "cooling", "eyes"};
+    for (std::size_t i = 0; i < RAM_SECTION_COUNT; ++i)
+    {
+      if (_now.isDone[i] && !_before.isDone[i])
+      {
+        Note(std::format("RAM      has its {}", SECTIONS[i]));
+      }
+    }
+    if (_now.flown != _before.flown || _now.hasChosen != _before.hasChosen)
+    {
+      constexpr std::array<std::string_view, OWN_SHIP_COUNT> SHIPS{"the Wren", "the Ram with our shield", "the Ram with their call sign"};
+      Note(std::format("RAM      flies now: {}", SHIPS[static_cast<std::size_t>(_now.flown)]));
     }
   }
 

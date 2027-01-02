@@ -35,6 +35,7 @@ namespace Game
 
     constexpr float COOLING_PER_SECOND = 6.0F;
     constexpr float REST_COOLING_PER_SECOND = 26.0F;
+    constexpr float HEAT_STORE_COOLING_FACTOR = 0.6F; // What it keeps inside has to go somewhere.
     constexpr float RADIATOR_COOLING_PER_SECOND = 9.0F;
     constexpr float RADIATOR_REST_COOLING_PER_SECOND = 44.0F;
     constexpr float REST_AFTER_SECONDS = 2.5F; // Without a shot.
@@ -184,7 +185,11 @@ namespace Game
     const bool hasRadiator = _ship.fitted.Has(FindKind::Radiator);
     const float cooling = hasRadiator ? RADIATOR_COOLING_PER_SECOND : COOLING_PER_SECOND;
     const float restCooling = hasRadiator ? RADIATOR_REST_COOLING_PER_SECOND : REST_COOLING_PER_SECOND;
-    Cool(_ship, _ship.sinceShotSeconds > REST_AFTER_SECONDS ? restCooling : cooling);
+    const float factor = _ship.fitted.Has(FindKind::HeatStore) ? HEAT_STORE_COOLING_FACTOR : 1.0F;
+    if (!_ship.IsPulling(_command)) // Under load the engine only gets warmer.
+    {
+      Cool(_ship, factor * (_ship.sinceShotSeconds > REST_AFTER_SECONDS ? restCooling : cooling));
+    }
 
     const TargetProblem problem = FindTargetProblem(_ship, Ability::Lance, _target); // The same for all but the cannon.
     const bool canReach = problem == TargetProblem::None;

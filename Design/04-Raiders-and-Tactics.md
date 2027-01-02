@@ -82,6 +82,7 @@ At most two Raiders attack at the same time, and two attacks never begin within 
 - **The window says it before you attack.** *Another one would hear it call*, in red, or *Nobody would hear it call*, in green. The second line only shows when there is another one to be afraid of. Renn says the same aloud when you select one that is not alone. When a Raider calls, the word *Calls* blinks over it and Suri shouts.
 - **Your heat decides how many you wake,** because it decides from how far you are noticed. Being out of reach of a call is not enough: whoever fights beside the other one wakes it as well. So you draw yours away.
 - **Fleeing brings help.** Below a quarter of its hull a Raider runs once. It runs to the nearest other one within 450 units that is after nobody yet, and calls all the way.
+- **Running home** *(built for [the trail](23-Where-To.md#as-built))*. While somebody looks for the place where the Raiders hide, whoever of the patrol is below 40% of its hull runs there instead, and does not turn back.
 - **Going home** *(proposed)*. A Raider that lost you repairs itself at its post, and stays alert for half a minute.
 
 **The camp.** A Ram and a Lurker go round their posts side by side, on the way from home to the wreck. They are close enough to hear each other for about 6 seconds, and then apart for about 13. So whoever watches first finds a moment, and nobody waits long for it. The third Raider is alone. With F10 they always stand like that.

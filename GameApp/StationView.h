@@ -8,6 +8,7 @@
 #include "ScreenArea.h"
 #include "Story.h"
 #include "StoryTexts.h"
+#include "WorkshopView.h"
 
 #include <DirectXMath.h>
 
@@ -54,6 +55,11 @@ namespace Game
     [[nodiscard]] bool WantsFitting() const noexcept
     {
       return m_wantsFitting;
+    }
+    /// The last find that the click on WantsFitting was about. Nothing when it was the word in the hangar.
+    [[nodiscard]] std::optional<FindKind> Brought() const noexcept
+    {
+      return m_brought;
     }
 
     [[nodiscard]] static Neuron::ScreenArea AreaOf(Room _room) noexcept;
@@ -113,10 +119,14 @@ namespace Game
     std::vector<FindKind> m_carried;           // In the hold, in the frame before.
     std::vector<FindKind> m_haul;              // Was just brought home.
     bool m_isFirstHaul = false;
+    std::optional<FindKind> m_brought;
+    bool m_isFromStores = false; // The haul, or its last thing.
+    StoryStep m_stepBefore = StoryStep::Arrive;
     Room m_room = Room::Hangar;
     std::optional<Person> m_person; // Who the commander talks to.
     std::vector<Spoken> m_scene;    // The first one is on the screen, and the rest follows with each click.
     const HangarView* m_hangar = nullptr;
+    WorkshopView m_workshop;
     bool m_wantsFitting = false;
   };
 

@@ -110,7 +110,9 @@ namespace Game
       case Ability::Burner:
         return FillText(TextOf(TextId::AbilityReadyBurner), {{"seconds", std::format("{:.0f}", BURN_SECONDS)}});
       case Ability::Vent:
-        return std::string(TextOf(TextId::AbilityReadyVent));
+        return std::string(TextOf(_state.ship.FullShield() <= 0.0F
+                                    ? TextId::AbilityReadyVentCooling
+                                    : (_state.ship.isTowing ? TextId::AbilityReadyVentTowing : TextId::AbilityReadyVent)));
       default:
         return std::string(TextOf(_readiness.isMoment ? TextId::AbilityReadyJamNow : TextId::AbilityReadyJam));
       }

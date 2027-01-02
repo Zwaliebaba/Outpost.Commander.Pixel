@@ -157,18 +157,20 @@ namespace Game
 
   bool StationView::IsScene(const Story& _story) noexcept
   {
-    return StepOf(_story) < StoryStep::Open;
+    const StoryStep step = StepOf(_story);
+    const bool isWreckNew = HasWreckAtHome(_story) && !_story.secondShip.isLookedAt;
+    return step < StoryStep::Open || step == StoryStep::ReadList || step == StoryStep::SendCourier || isWreckNew;
   }
 
   bool StationView::CanFit(const Story& _story) noexcept
   {
     const StoryStep step = StepOf(_story);
-    return step == StoryStep::Open || step == StoryStep::WithCaller;
+    return step >= StoryStep::Open && !IsScene(_story) && step != StoryStep::GiveCaller;
   }
 
   bool StationView::IsCrewShown(const Story& _story) noexcept
   {
-    return StepOf(_story) > StoryStep::Open;
+    return StepOf(_story) >= StoryStep::GiveCaller;
   }
 
   void StationView::Say(std::optional<Person> _speaker, std::string_view _text)
@@ -184,6 +186,7 @@ namespace Game
   StoryCommand StationView::Step(const BattleSnapshot& _state, const XMINT2& _mousePixel, bool _isClicked, bool _goesOnByKey)
   {
     NoteHaul(_state);
+    const StoryCommand toShip = m_workshop.Step(_state, _mousePixel, _isClicked && m_isInside && !IsHaulShown());
     if (!_state.isDocked)
     {
       m_isInside = false;
@@ -200,8 +203,18 @@ namespace Game
       m_room = Room::Hangar;
       m_person.reset();
       m_scene.clear();
+      if (WorkshopView::IsShown(_state.story))
+      {
+        return {}; // There Ines has something else to say.
+      }
+      if (IsHeatStoreAtHome(_state))
+      {
+        const Spoken putOn{.speaker = Person::Ines, .text = TextOf(TextId::CourierPutOn)};
+        SayNext(std::span(&putOn, 1));
+        return {};
+      }
       SayNext(SceneOf(StepOf(_state.story)));
-      if (StepOf(_state.story) == StoryStep::Open && HasOnlyStored(_state) && !IsHaulShown())
+      if (!IsCrewShown(_state.story) && HasOnlyStored(_state) && !IsHaulShown())
       {
         SayNext(UnloadedScene());
       }
@@ -212,6 +225,7 @@ namespace Game
       m_wantsFitting = _isClicked;
       if (_isClicked)
       {
+        m_brought = m_haul.back();
         m_haul.clear();
       }
       return {};
@@ -223,7 +237,12 @@ namespace Game
       m_person = IsCrewShown(_state.story) ? m_scene.front().speaker : std::nullopt; // The list of the crew shows who that is.
       return {};
     }
+    m_brought = IsHeatStoreAtHome(_state) ? std::optional{FindKind::HeatStore} : std::nullopt; // The hangar opens with it.
     m_wantsFitting = _isClicked && m_room == Room::Hangar && CanFit(_state.story) && AreaOfFitting(_state.story).Contains(_mousePixel);
+    if (WorkshopView::IsShown(_state.story))
+    {
+      return toShip;
+    }
     return _isClicked && !m_wantsFitting ? Click(_state, _mousePixel) : StoryCommand{};
   }
 
@@ -246,8 +265,15 @@ namespace Game
       return {};
     }
     case EveningPage::Look:
-      m_page = _goesOnByKey || (_isClicked && AreaToRead(_state.story).Contains(_mousePixel)) ? EveningPage::Read : m_page;
+    {
+      const bool isChosen = _goesOnByKey || (_isClicked && AreaToRead(_state.story).Contains(_mousePixel));
+      if (StepOf(_state.story) >= StoryStep::SendCourier) // There is nothing to read about a ship.
+      {
+        return {.action = isChosen ? StoryAction::GoOn : StoryAction::None, .person = {}, .word = {}};
+      }
+      m_page = isChosen ? EveningPage::Read : m_page;
       return {};
+    }
     case EveningPage::Read:
       m_page = _goesOnByKey || _isClicked ? EveningPage::Talk : m_page;
       return {};
@@ -264,13 +290,27 @@ namespace Game
     if (hasUnloaded && _state.isDocked && step >= StoryStep::Open && step != StoryStep::GiveCaller) // The story comes first.
     {
       m_haul = m_carried;
+      if (m_isFromStores) // The story may come one message before the find.
+      {
+        m_haul.push_back(FindKind::HeatStore);
+      }
       m_sinceSeconds = _state.elapsedSeconds;
       const auto isHome = [](const Find& _find) { return _find.state == FindState::Stored || _find.state == FindState::Fitted; };
       m_isFirstHaul = std::ranges::count_if(_state.finds, isHome) <= static_cast<std::ptrdiff_t>(m_haul.size());
     }
+    if (_state.isDocked && step == StoryStep::FindCourier && m_stepBefore == StoryStep::ReadList)
+    {
+      // The one box that the Raiders left. It comes after what was in the hold.
+      m_haul.push_back(FindKind::HeatStore);
+      m_isFromStores = true;
+      m_isInside = false;
+      m_sinceSeconds = _state.elapsedSeconds;
+    }
+    m_stepBefore = step;
     if (!_state.isDocked)
     {
       m_haul.clear();
+      m_isFromStores = false;
     }
     m_carried.clear();
     for (std::size_t i = 0; i < FIND_COUNT; ++i)
@@ -298,10 +338,12 @@ namespace Game
     const float seconds = _state.elapsedSeconds - m_sinceSeconds;
     AddPicture(TextureId::FirstEvening, static_cast<std::uint32_t>(ScenePicture::Hangar), {0, 0});
     AddBar({0, 0}, SCREEN_WIDTH, SCREEN_HEIGHT, {8, 9, 20, 90});
-    const ScreenArea panel{{LEFT_EDGE, TOP}, {WIDTH, 78 + count * LINE_HEIGHT}};
+    const bool hadHold = !m_isFromStores || count > 1;
+    const ScreenArea panel{{LEFT_EDGE, TOP}, {WIDTH, (hadHold ? 78 : 44) + count * LINE_HEIGHT}};
     AddPanel(*this, panel, {.fill = FILL, .frame = QUEST_COLOR});
-    const std::string title =
-      count == 1 ? std::string(TextOf(TextId::HaulTitleOne)) : FillText(TextOf(TextId::HaulTitleMany), {{"count", std::to_string(count)}});
+    const std::string title = m_isFromStores ? std::string(TextOf(TextId::HaulFromStores))
+                              : count == 1   ? std::string(TextOf(TextId::HaulTitleOne))
+                                             : FillText(TextOf(TextId::HaulTitleMany), {{"count", std::to_string(count)}});
     AddTextCentered(Large(), title, TOP + 10, QUEST_COLOR);
     std::int32_t y = TOP + 26;
     for (std::int32_t i = 0; i < count; ++i)
@@ -317,18 +359,23 @@ namespace Game
     }
     // Then the shield comes back, from what the load had left of it.
     const float filling = std::clamp((seconds - STEP_SECONDS * static_cast<float>(count + 1)) / 0.8F, 0.0F, 1.0F);
-    const float before = ShieldLeft(count);
+    const float before = ShieldLeft(count - (m_isFromStores ? 1 : 0)); // That one was never in the hold.
     AddText(Small(), TextOf(TextId::HaulSafe), {LEFT_EDGE + MARGIN, y + 2}, QUIET_TEXT_COLOR);
-    AddBar({LEFT_EDGE + MARGIN, y + 14}, BAR_WIDTH, 5, EMPTY_BAR_COLOR);
-    AddBar({LEFT_EDGE + MARGIN, y + 14}, static_cast<std::int32_t>((before + (1.0F - before) * filling) * static_cast<float>(BAR_WIDTH)), 5,
-           SHIELD_COLOR);
-    if (filling >= 1.0F)
+    if (hadHold)
     {
-      AddText(Large(), TextOf(TextId::HaulShield), {LEFT_EDGE + MARGIN, y + 25}, SHIELD_COLOR);
+      AddBar({LEFT_EDGE + MARGIN, y + 14}, BAR_WIDTH, 5, EMPTY_BAR_COLOR);
+      AddBar({LEFT_EDGE + MARGIN, y + 14}, static_cast<std::int32_t>((before + (1.0F - before) * filling) * static_cast<float>(BAR_WIDTH)),
+             5, SHIELD_COLOR);
+      if (filling >= 1.0F)
+      {
+        AddText(Large(), TextOf(TextId::HaulShield), {LEFT_EDGE + MARGIN, y + 25}, SHIELD_COLOR);
+      }
     }
     AddEveningBox(*this, {.speaker = NameOf(Person::Ines),
                           .face = Person::Ines,
-                          .line = std::string(TextOf(m_isFirstHaul ? TextId::HaulFirst : TextId::HaulAgain)),
+                          .line = std::string(TextOf(m_isFromStores  ? TextId::HaulOneLeft
+                                                     : m_isFirstHaul ? TextId::HaulFirst
+                                                                     : TextId::HaulAgain)),
                           .action = TextOf(TextId::HaulGoOn)});
   }
 
@@ -337,8 +384,28 @@ namespace Game
     const EveningPage page = m_isInside ? m_page : FirstPageOf(_state.story);
     const float seconds = m_isInside ? _state.elapsedSeconds - m_sinceSeconds : 0.0F;
     const ScenePicture beds = page == EveningPage::Silence ? BedsAfter(seconds) : ScenePicture::Beds;
-    AddPicture(TextureId::FirstEvening,
-               static_cast<std::uint32_t>(StepOf(_state.story) == StoryStep::ComeHome ? ScenePicture::HaldensRoom : beds), {0, 0});
+    const StoryStep step = StepOf(_state.story);
+    const ScenePicture withPaper = step == StoryStep::ReadList ? ScenePicture::Stores : ScenePicture::HaldensRoom;
+    const ScenePicture other = step >= StoryStep::SendCourier ? ScenePicture::Hangar : withPaper;
+    AddPicture(TextureId::FirstEvening, static_cast<std::uint32_t>(step == StoryStep::SeeBeds ? beds : other), {0, 0});
+    if (step == StoryStep::SendCourier)
+    {
+      constexpr std::int32_t SCALE = 4;
+      constexpr std::uint32_t TO_THE_RIGHT = 0; // And a little towards us, as the floor lies.
+      const XMINT2& size = PictureSize(TextureId::Courier);
+      const XMINT2 middle = AreaToRead(_state.story).Middle();
+      AddPart(TextureId::Courier, ShipAnimationSlice(TO_THE_RIGHT, _state.elapsedSeconds, false), {0, 0, size.x, size.y},
+              {middle.x - size.x * SCALE / 2, middle.y - size.y * SCALE / 2}, SCALE);
+    }
+    if (step == StoryStep::FindForty)
+    {
+      constexpr std::int32_t SCALE = 3;
+      constexpr Tint WRECK_TINT{150, 150, 168, 255};
+      const XMINT2& size = PictureSize(TextureId::RamWreck);
+      const XMINT2 middle = AreaToRead(_state.story).Middle();
+      AddPart(TextureId::RamWreck, WreckAnimationSlice(TextureId::RamWreck, 0, _state.elapsedSeconds), {0, 0, size.x, size.y},
+              {middle.x - size.x * SCALE / 2, middle.y - size.y * SCALE / 2}, SCALE, WRECK_TINT);
+    }
     if (page == EveningPage::Look)
     {
       constexpr std::int32_t ROOM = 6;
@@ -346,9 +413,10 @@ namespace Game
       const bool isLit = area.Contains(_mousePixel) || std::fmod(_state.elapsedSeconds, 1.0F) < 0.6F;
       AddCorners(area.Middle(), {area.size.x / 2 + ROOM, area.size.y / 2 + ROOM}, isLit ? QUEST_COLOR : QUIET_TEXT_COLOR);
     }
-    if (page == EveningPage::Read)
+    const bool isTalkedAbout = page == EveningPage::Talk && step == StoryStep::ReadList;
+    if (page == EveningPage::Read || isTalkedAbout)
     {
-      AddPaper(*this, _state.story);
+      AddPaper(*this, _state.story, isTalkedAbout);
     }
     if (const std::optional<EveningText> text = EveningInside(_state.story, page); text.has_value())
     {
@@ -358,6 +426,15 @@ namespace Game
 
   void StationView::BuildHangar(const BattleSnapshot& _state, const XMINT2& _mousePixel)
   {
+    if (WorkshopView::IsShown(_state.story))
+    {
+      const ScreenArea fitting = AreaOfFitting(_state.story);
+      m_workshop.Draw(*this, _state, _mousePixel);
+      AddButton(*this,
+                {.area = fitting, .text = TextOf(TextId::StationFit), .tint = QUEST_COLOR, .isBelowMouse = fitting.Contains(_mousePixel)},
+                ROWS);
+      return;
+    }
     AddPicture(TextureId::FirstEvening, static_cast<std::uint32_t>(ScenePicture::Hangar), {0, 0});
     const std::optional<Person> speaker = m_scene.empty() ? std::nullopt : m_scene.front().speaker;
     if (!HasMoreToSay())
@@ -373,7 +450,9 @@ namespace Game
     AddEveningBox(*this, {.speaker = speaker.has_value() ? NameOf(*speaker) : std::string_view{},
                           .face = speaker,
                           .line = std::string(Text()),
-                          .action = TextOf(HasMoreToSay() ? TextId::StationGoOn : TextId::StationLeave)});
+                          .action = TextOf(HasMoreToSay()              ? TextId::StationGoOn
+                                           : IsHeatStoreAtHome(_state) ? TextId::TaskFitHeatStore
+                                                                       : TextId::StationLeave)});
   }
 
   StoryCommand StationView::Click(const BattleSnapshot& _state, const XMINT2& _pixel)

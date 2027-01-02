@@ -4,6 +4,7 @@
 
 #include <array>
 #include <optional>
+#include <span>
 #include <string>
 #include <string_view>
 
@@ -28,6 +29,9 @@ namespace Game
     std::string_view goesOn; // A find that goes there.
   };
   [[nodiscard]] const FitPlaceText& TextOf(FitPlace _place) noexcept;
+
+  /// What floats in the wreck at the start. What lies in the stores of the outpost is not among it.
+  [[nodiscard]] std::span<const Find> FindsOfWreck(const BattleSnapshot& _state) noexcept;
 
   /// The one line that says what to do next.
   [[nodiscard]] std::string QuestText(const BattleSnapshot& _state);

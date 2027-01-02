@@ -42,6 +42,9 @@
     <ClCompile Include="HangarTests.cpp">
       <Filter>View</Filter>
     </ClCompile>
+    <ClCompile Include="MapTests.cpp">
+      <Filter>View</Filter>
+    </ClCompile>
     <ClCompile Include="SelectionTests.cpp">
       <Filter>View</Filter>
     </ClCompile>
@@ -159,6 +162,31 @@
     <Content Include="..\..\OutpostCommander\Assets\Textures\MvpUi.dds">
       <Filter>Assets</Filter>
       <Link>Assets\Textures\MvpUi.dds</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\OutpostCommander\Assets\Textures\Courier.dds">
+      <Filter>Assets</Filter>
+      <Link>Assets\Textures\Courier.dds</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\OutpostCommander\Assets\Textures\CourierWreck.dds">
+      <Filter>Assets</Filter>
+      <Link>Assets\Textures\CourierWreck.dds</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\OutpostCommander\Assets\Textures\OwnRam.dds">
+      <Filter>Assets</Filter>
+      <Link>Assets\Textures\OwnRam.dds</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\OutpostCommander\Assets\Textures\DisguisedRam.dds">
+      <Filter>Assets</Filter>
+      <Link>Assets\Textures\DisguisedRam.dds</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="..\..\OutpostCommander\Assets\Textures\Ice.dds">
+      <Filter>Assets</Filter>
+      <Link>Assets\Textures\Ice.dds</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <Content Include="..\..\OutpostCommander\Assets\Textures\CrewPortraits.dds">
@@ -305,6 +333,12 @@
   <ItemGroup>
     <ClCompile Include="BattleSoundsTests.cpp">
       <Filter>Audio</Filter>
+    </ClCompile>
+    <ClCompile Include="KeyRingTests.cpp">
+      <Filter>View</Filter>
+    </ClCompile>
+    <ClCompile Include="AccountViewTests.cpp">
+      <Filter>View</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

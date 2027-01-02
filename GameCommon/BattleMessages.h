@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CombatShip.h"
+#include "Courier.h"
 #include "FlightModel.h"
 #include "Salvage.h"
 #include "Sector.h"
@@ -97,6 +98,7 @@ namespace Game
     bool isThrusting = false;
     bool isOpen = false;           // It has just attacked and cannot do anything. Every hit counts for more.
     bool isFleeing = false;        // Badly damaged. It turns back after a while.
+    bool isRunningHome = false;    // To the Warren, and it does not turn back. Whoever follows it sees where that is.
     bool isCalling = false;        // Another Raider just heard it, and comes.
     bool wouldBringOthers = false; // Another one is near enough to hear it, with no rock in between.
     float sinceHitSeconds = 1000.0F;
@@ -112,6 +114,8 @@ namespace Game
     float noticeFraction = 0.0F;   // One when it attacks. Below that it only watches, and still lets you go.
     bool isUnderstood = false;     // The commander knows how its kind fights.
     Odds odds = Odds::Unknown;
+    Parts cargo{};         // What it leaves when it is destroyed. Only for a commander who has a use for that.
+    bool isFooled = false; // It sees the ship, and takes it for one of its own.
   };
 
   // How long a Raider prepares an attack, from the first moment that it can be jammed.
@@ -155,12 +159,13 @@ namespace Game
     float hullFraction = 0.0F;
     bool isThrusting = false;
     bool isPod = false; // Their ship is lost.
+    OwnShip kind = OwnShip::Wren;
     FindSet fitted;
   };
 
   /// Everything the server tells one commander about one moment. The client draws this and decides nothing.
   ///
-  /// What stands still is told in the sector of the region: the station, the wreck, the rocks, the finds, the parts and the caller. What moves is told in
+  /// What stands still is told in the sector of the region: the station, the wreck, the rocks, the finds, the parts, the caller and the courier. What moves is told in
   /// the sector of the ship. As long as the ship is in its region, that is the same.
   struct BattleSnapshot
   {
@@ -184,7 +189,8 @@ namespace Game
     Story story;
     bool isDocked = false;           // In the station. Nothing outside can reach the ship.
     DirectX::XMFLOAT2 callerPlace{}; // Only while the caller floats.
-    float callSeconds = 0.0F;        // Until Renn can call again.
+    Courier courier;
+    float callSeconds = 0.0F; // Until Renn can call again.
     Hearing hearing = Hearing::Nothing;
     float listenFraction = 0.0F; // One when Suri has a whole line.
 

@@ -105,7 +105,7 @@ The breaker stays. It is the reason for the first trip.
 
 - **There is little to choose.** It is a straight line of a few minutes, with one fight, in which only E is a choice. That is the price of a start in which nobody gets lost.
 - **The mystery gets smaller.** Halden's log now says on the first evening that the Raiders took the crew alive. In [part 1](12-Part-1.md) that was an answer for later, so the later questions have to be rewritten.
-- **Screen 8 asks a question that the game cannot answer yet.** The next storyboard has to be that answer, or the story stops there.
+- **Screen 8 asks a question.** [23-Where-To.md](23-Where-To.md) is the answer.
 
 ## How we know it works
 

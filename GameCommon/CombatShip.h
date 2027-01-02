@@ -4,6 +4,7 @@
 #include "Progress.h"
 #include "RockField.h"
 #include "Salvage.h"
+#include "SecondShip.h"
 #include "Sector.h"
 #include "Story.h"
 
@@ -97,7 +98,10 @@ namespace Game
     static constexpr float RADIUS_UNITS = 13.0F;
     static constexpr float FIRST_HULL = 100.0F; // At level 1, and with nothing learned.
     static constexpr float FIRST_SHIELD = 40.0F;
-    static constexpr float POD_JUMP_SECONDS = 4.0F;   // Long enough to see what happened, and too short to become a chore.
+    static constexpr float POD_JUMP_SECONDS = 4.0F;  // Long enough to see what happened, and too short to become a chore.
+    static constexpr float SEEN_COLD_UNITS = 110.0F; // Seen from how far, by how hot. The same rule holds for both sides.
+    static constexpr float SEEN_WARM_UNITS = 240.0F;
+    static constexpr float SEEN_HOT_UNITS = 420.0F;
     static constexpr float SHOT_REACH_UNITS = 460.0F; // Further away nobody sees a shot.
 
     Sector sector; // Where the position below is in.
@@ -114,10 +118,18 @@ namespace Game
     float sinceHurtSeconds = 1000.0F;
     std::uint8_t holdCount = 0; // Finds in the hold. Each makes the ship slower and takes a part of the shield.
     FindSet fitted;             // At most one at each place.
-    bool isPod = false;         // The ship is lost, and the crew is in the escape pod. It has an engine, one jump home and nothing else.
-    float jumpSeconds = 0.0F;   // Until the pod jumps.
+    bool isTowing = false;      // Something heavy hangs behind it: slow, and no burst.
+    OwnShip kind = OwnShip::Wren;
+    bool isPod = false;       // The ship is lost, and the crew is in the escape pod. It has an engine, one jump home and nothing else.
+    float jumpSeconds = 0.0F; // Until the pod jumps.
     AbilityState abilities;
     Progress progress; // Of its commander. It is here because it changes what the ship can do.
+
+    /// Raiders take it for one of theirs, until it shoots at them.
+    [[nodiscard]] bool IsDisguised() const noexcept
+    {
+      return kind == OwnShip::RamWithCallSign;
+    }
 
     [[nodiscard]] float FullHull() const noexcept;
     /// With what the hold leaves of it.
@@ -129,6 +141,12 @@ namespace Game
     [[nodiscard]] float ShieldFraction() const noexcept;
     [[nodiscard]] float HeatFraction() const noexcept;
     [[nodiscard]] HeatState Heat() const noexcept;
+    /// As a Raider sees it from far away. The Heat store hides what is only warm.
+    [[nodiscard]] HeatState ShownHeat() const noexcept;
+    /// From how far away a Raider sees it, without a rock in between.
+    [[nodiscard]] float SeenFromUnits() const noexcept;
+    /// With something heavy behind it the engine makes the ship warm, and never hot.
+    [[nodiscard]] bool IsPulling(const BattleCommand& _command) const noexcept;
     /// Slow enough for Suri to hear something outside.
     [[nodiscard]] bool IsStill() const noexcept;
   };

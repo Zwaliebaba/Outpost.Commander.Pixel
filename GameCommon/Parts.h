@@ -9,7 +9,9 @@
 namespace Game
 {
 
-  /// What ordinary Raiders leave behind (Design/20-Items-and-Trade.md). It is counted, and one is like the other.
+  enum class RaiderKind : std::uint8_t;
+
+  /// What Raiders leave behind (Design/20-Items-and-Trade.md). It is counted, and one is like the other.
   enum class PartKind : std::uint8_t
   {
     Coil,
@@ -46,7 +48,7 @@ namespace Game
   };
   inline constexpr std::size_t MOST_PILES = 4; // With a fifth, the oldest is gone.
 
-  /// What a Raider of a round with salvage leaves, by its number in the round. So whoever wants something knows whom to go for.
-  [[nodiscard]] Parts PartsLeftBy(std::size_t _raiderIndex) noexcept;
+  /// What a Raider has on board, and leaves when it is destroyed. Never by luck, so whoever wants something knows whom to go for.
+  [[nodiscard]] Parts PartsCarriedBy(RaiderKind _kind, bool _isGuard) noexcept;
 
 } // namespace Game

@@ -128,6 +128,14 @@ namespace GameAppTests
       Assert::IsTrue(AbilityName(Ability::Cannon, false) == "Attack off" && AbilityName(Ability::Cannon, true) == "Attack on");
       Assert::IsTrue(DescribeAbility(Ability::Vent, state, ReadinessOf(Ability::Vent, state, NO_TARGET, {}), false) ==
                      "Vent - Ready. Turns heat into shield");
+      state.ship.kind = OwnShip::RamWithCallSign;
+      Assert::IsTrue(DescribeAbility(Ability::Vent, state, ReadinessOf(Ability::Vent, state, NO_TARGET, {}), false) ==
+                     "Vent - Ready. Empties heat");
+      state.ship.kind = OwnShip::Wren;
+      state.ship.isTowing = true;
+      Assert::IsTrue(DescribeAbility(Ability::Vent, state, ReadinessOf(Ability::Vent, state, NO_TARGET, {}), false) ==
+                     "Vent - Ready. Empties heat, fills inactive shield");
+      state.ship.isTowing = false;
       state.contacts[0].castFraction = 0.4F;
       Assert::IsTrue(DescribeAbility(Ability::Jam, state, ReadinessOf(Ability::Jam, state, 0, {}), false) ==
                      "Jam - Ready. Stop the attack now");
