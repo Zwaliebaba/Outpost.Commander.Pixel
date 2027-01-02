@@ -549,13 +549,42 @@ namespace GameLogicTests
                      stored->record.belongings == OwnedIn(client.Latest().snapshot));
     }
 
+    TEST_METHOD(TheWallIsFoundOnABadConnection)
+    {
+      constexpr std::uint32_t LIMIT_TICKS = 200 * TICKS_PER_SECOND;
+      constexpr std::uint32_t TICKS_PER_LOOK = 6; // Nobody looks more often, and playing ahead for every tick is slow.
+      const std::vector<Rock> rocks = BuildSolidsWithWall(BuildRockField());
+      Story story = StoryAfterTheEvening();
+      story.raiderCount = 1;
+      BattleServer server;
+      TestClient client(server, {.roundTripSeconds = 0.1F, .lostFraction = 0.1F},
+                        {.belongings = {.stored = {}, .fitted = FindSet::FromBits(0b1)}, .story = story});
+      TrailPlayer player(3, WarrenWay::Right, TrailPlayer::Habit::Slips); // The narrow way is the hard one.
+      BattleSnapshot seen;
+      Trail last = Trail::None;
+      for (std::uint32_t i = 0; i < LIMIT_TICKS && last != Trail::WallSeen; ++i)
+      {
+        if (i % TICKS_PER_LOOK == 0 && client.Latest().tick > 0)
+        {
+          seen = client.Predicted(rocks);
+        }
+        client.Step(client.Latest().tick > 0 ? player.Decide(seen, rocks) : BattleCommand{});
+        server.Step();
+        Assert::IsTrue(client.Latest().snapshot.story.trail >= last);
+        last = client.Latest().snapshot.story.trail;
+      }
+      Assert::IsTrue(last == Trail::WallSeen);
+    }
+
     TEST_METHOD(TheKeyComesHomeOnABadConnection)
     {
+      // In the heavy ship, and back at the wall.
       constexpr std::uint32_t LIMIT_TICKS = 200 * TICKS_PER_SECOND;
       constexpr std::uint32_t TICKS_PER_LOOK = 6; // Nobody looks more often, and playing ahead for every tick is slow.
       const std::vector<Rock> rocks = BuildSolids(BuildRockField());
       Story story = StoryAfterTheEvening();
-      story.raiderCount = 1;
+      story.trail = Trail::WallSeen;
+      story.secondShip = {.isLookedAt = true, .isDone = {true, true, true, true}, .hasChosen = true, .flown = OwnShip::RamWithShield};
       const TestFolder folder("WholeTrail");
       const Digest key = RandomSecret();
       CommanderArchive archive(folder.Path());
@@ -565,7 +594,7 @@ namespace GameLogicTests
       TestClient client(server, {.roundTripSeconds = 0.1F, .lostFraction = 0.1F}, who);
       TrailPlayer player(3, WarrenWay::Right, TrailPlayer::Habit::Slips); // The narrow way is the hard one.
       BattleSnapshot seen;
-      Trail last = Trail::None;
+      Trail last = Trail::WallSeen;
       bool hasHeatStore = false;
       for (std::uint32_t i = 0; i < LIMIT_TICKS && last != Trail::ListRead; ++i)
       {
@@ -576,6 +605,10 @@ namespace GameLogicTests
         client.Step(client.Latest().tick > 0 ? player.Decide(seen, rocks) : BattleCommand{});
         server.Step();
         const BattleSnapshot& state = client.Latest().snapshot;
+        if (client.Latest().tick == 0)
+        {
+          continue;
+        }
         Assert::IsTrue(state.story.trail >= last); // What was done stays done.
         last = state.story.trail;
         hasHeatStore = state.finds[static_cast<std::size_t>(FindKind::HeatStore)].state == FindState::Stored;
