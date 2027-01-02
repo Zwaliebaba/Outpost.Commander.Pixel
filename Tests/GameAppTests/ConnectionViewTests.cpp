@@ -100,7 +100,8 @@ namespace GameAppTests
     TEST_METHOD(TheLastPictureOfTheGameStaysBehindIt)
     {
       ConnectionView view(LoadTextures());
-      const std::vector<Sprite> game{{.x = 11, .y = 22, .width = 33, .height = 44}, {.x = 55, .y = 66, .width = 7, .height = 8}};
+      const std::vector<Sprite> game{{.x = 11, .y = 22, .width = 33, .height = 44, .source = {}},
+                                     {.x = 55, .y = 66, .width = 7, .height = 8, .source = {}}};
       const auto isGame = [&](const Sprite& _sprite)
       { return std::ranges::any_of(game, [&](const Sprite& _mine) { return _mine.x == _sprite.x && _mine.width == _sprite.width; }); };
       const auto isPlanet = [](const Sprite& _sprite) { return _sprite.textureIndex == static_cast<std::uint32_t>(TextureId::Planet); };
