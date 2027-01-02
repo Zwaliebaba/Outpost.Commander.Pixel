@@ -27,6 +27,9 @@
     <ClCompile Include="RockFieldTests.cpp">
       <Filter>Flight</Filter>
     </ClCompile>
+    <ClCompile Include="SolidsTests.cpp">
+      <Filter>Flight</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="AbilitiesTests.cpp">

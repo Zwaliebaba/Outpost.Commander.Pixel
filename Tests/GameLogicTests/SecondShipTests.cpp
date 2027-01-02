@@ -4,6 +4,7 @@
 #include "Parallel.h"
 #include "Pilot.h"
 #include "SalvageRun.h"
+#include "Solids.h"
 #include "StoryRun.h"
 #include "TrailPlayer.h"
 
@@ -44,7 +45,7 @@ namespace GameLogicTests
     Journey Repair(std::uint32_t _seed)
     {
       constexpr std::uint32_t MOST_SECONDS = 900;
-      static const std::vector<Rock> ROCKS = BuildRockField();
+      static const std::vector<Rock> ROCKS = BuildSolids(BuildRockField());
       Battle battle;
       battle.Introduce(battle.Join().value_or(0), {}, {.stored = {}, .fitted = FindSet::FromBits(0b1)}, StoryOfTheShip({}));
       TrailPlayer player(_seed, _seed % 2 == 0 ? WarrenWay::Left : WarrenWay::Right, TrailPlayer::Habit::Fights,
@@ -71,7 +72,7 @@ namespace GameLogicTests
     struct Flight
     {
       Battle battle;
-      std::vector<Rock> rocks = BuildRockField();
+      std::vector<Rock> rocks = BuildSolids(BuildRockField());
       BattleSnapshot state;
 
       explicit Flight(const SecondShip& _ship, const Belongings& _belongings = {.stored = {}, .fitted = FindSet::FromBits(0b1)})
@@ -206,8 +207,8 @@ namespace GameLogicTests
     TEST_METHOD(TheCallSignFoolsRaidersUntilTheyAreShot)
     {
       Flight wren(WholeShip(OwnShip::Wren));
-      static_cast<void>(wren.StayBesideARaider(40.0F, false));
-      Assert::IsTrue(wren.state.ship.sinceHurtSeconds < 40.0F);
+      static_cast<void>(wren.StayBesideARaider(20.0F, false));
+      Assert::IsTrue(wren.state.ship.sinceHurtSeconds < 20.0F);
 
       Flight ram(WholeShip(OwnShip::RamWithCallSign));
       constexpr float LONG_SECONDS = 40.0F;

@@ -33,6 +33,7 @@ What it means in play is in [03-Flying-and-Fighting.md](03-Flying-and-Fighting.m
 | **No pause in any fight,** also not in your own assignments | One way of fighting everywhere, and nobody can stop a shared universe | 30 |
 | **Heat and cover are the source of tactics:** heat gives you away, and large bodies block shots and scanners | Light and shade are only for the looks. The rules and numbers stay proposed | 30 |
 | **The crew talks in a fight and takes no orders,** and the officer on duty decides what E does and what is called out. You choose that officer before the fight. *Not built* | No extra key. Four crew orders were too much | 30 |
+| **Everything is solid, also other players.** You fly around the station and the wrecks, Raiders push each other apart, and players bump into each other. Docking stays as easy as it was | Until then a ship only stopped at rocks and at Raiders. Against Claude's advice, which was to keep flying through other players, because somebody can block a dock. That touching does no damage, that nobody can push somebody else, and that a parked ship makes room at the dock are choices by Claude | 2 Jan |
 | **Fewer asteroids:** less than half are left. That those near the Raiders' posts stay is our choice | After playing | 31 |
 | **A log of the fight** | To find out why something does not work, instead of trial and error | 31 |
 

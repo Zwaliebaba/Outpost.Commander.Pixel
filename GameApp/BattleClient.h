@@ -85,7 +85,8 @@ namespace Game
     void Show(SnapshotPacket& _packet, const RecordPacket& _record);
 
     std::vector<Rock> m_rocks;
-    Progress m_progress; // As the commander came.
+    std::vector<Rock> m_solids; // The same rocks, the station and the wrecks.
+    Progress m_progress;        // As the commander came.
     Belongings m_belongings;
     Story m_story;
     Neuron::Digest m_key{};

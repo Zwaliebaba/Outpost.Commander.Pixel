@@ -37,11 +37,12 @@ Status: 1 January 2027. One file for each decision about how the game is built. 
 | [035](ADR-035-passkeys.md) | Players sign in with a passkey that our own server knows. What is signed names the server, so it is good for no other one | `NeuronCore/Passkey`, `NeuronClient/PasskeyPrompt`, `GameCommon`, `GameLogic/AccountDesk`, `GameApp/AccountView` |
 | [036](ADR-036-passkey-to-play.md) | One server at a fixed address, and nobody plays there without a passkey. The first account owns it and gives out invitations | `GameCommon/ServerProgram`, `GameLogic/AccountDesk`, `GameLogic/BattleServer`, `OutpostCommander/Session` |
 | [037](ADR-037-palette-looks.md) | A look, such as hit or friend, is a set of colors in `Palette.dds` and never a tint | `Art/PaletteLooks.json`, `NeuronClient/Sprite.h`, `GameApp/GameCanvas.h` |
+| [038](ADR-038-solid-ships.md) | The station, the wrecks and every ship stop a ship. What stands still is a list of circles that both sides build, and what moves only ever stops itself | `GameCommon/Solids`, `GameCommon/Obstacles`, `GameLogic/Battle`, `GameCommon/Prediction` |
 
 ## A new one
 
 - **When:** a file format, a message, the shape of a subsystem, a new package, or an exception to a rule in `AGENTS.md`. Not for a number that is being tuned.
-- **The next number is 038.** The file is `ADR-038-<slug>.md`. Numbers are never used again, also not those of the list below.
+- **The next number is 039.** The file is `ADR-039-<slug>.md`. Numbers are never used again, also not those of the list below.
 - **In the same commit** as the change that it describes, with a line in the table above.
 - **It has** a title, the date, whether it is accepted, who chose what (Stefan, or Claude and not confirmed), the context, the decision and the consequences. The consequences say what it rules out.
 - **Figures are measured**, and the text says how.

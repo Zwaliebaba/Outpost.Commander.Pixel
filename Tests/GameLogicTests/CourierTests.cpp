@@ -4,6 +4,7 @@
 #include "Courier.h"
 #include "Parallel.h"
 #include "Pilot.h"
+#include "Solids.h"
 #include "StoryRun.h"
 #include "TrailPlayer.h"
 
@@ -52,7 +53,7 @@ namespace GameLogicTests
     Journey Travel(std::uint32_t _seed, WhenStopped _whenStopped, FindSet _fitted = SCANNER_ONLY)
     {
       constexpr std::uint32_t MOST_SECONDS = 600;
-      static const std::vector<Rock> ROCKS = BuildRockField();
+      static const std::vector<Rock> ROCKS = BuildSolids(BuildRockField());
       Battle battle;
       battle.Introduce(battle.Join().value_or(0), {}, {.stored = {}, .fitted = _fitted}, StoryOfTheCourier(Trail::ListRead));
       TrailPlayer player(_seed, WarrenWay::Left, TrailPlayer::Habit::Fights, _whenStopped);

@@ -18,6 +18,20 @@ namespace Game
   /// it stays where it was before.
   bool PushOutOfRocks(ShipState& _ship, const DirectX::XMFLOAT2& _before, float _radiusUnits, std::span<const Rock> _rocks) noexcept;
 
+  /// Something else that flies, or that only one commander sees, and that a ship cannot fly through.
+  struct Body
+  {
+    DirectX::XMFLOAT2 position{};
+    float radiusUnits = 0.0F;
+    bool isPushedAside = false; // It makes room for a ship under power.
+  };
+
+  /// Stops a ship at each of these. It never moves the others, so nobody can push somebody into a rock or a fight. Whoever is inside one
+  /// already, because both left the hangar at once, drifts out of it slowly. With its own place as the one before, a ship is not stopped and
+  /// only drifts apart.
+  void KeepOff(ShipState& _ship, const DirectX::XMFLOAT2& _before, float _radiusUnits, std::span<const Body> _bodies,
+               std::span<const Rock> _rocks) noexcept;
+
   /// Puts a ship there, unless it would end up in a rock.
   void XM_CALLCONV ShoveTo(ShipState& _ship, DirectX::FXMVECTOR _place, float _radiusUnits, std::span<const Rock> _rocks) noexcept;
 

@@ -296,7 +296,7 @@ namespace GameCommonTests
         command.fire = true;
         command.targetIndex = 1;
       }
-      PlayOn(state, commands, {});
+      PlayOn(state, commands, {}, {});
       Assert::IsTrue(state.outcome == Outcome::Fighting);
       Assert::IsTrue(state.ship.flight.position.x > 0.5F);
       Assert::IsTrue(state.shots.size() == 1);
@@ -310,7 +310,7 @@ namespace GameCommonTests
       state.isDocked = true;
       state.ship.sinceHurtSeconds = 5.0F;
       const std::vector<BattleCommand> commands(12, {.input = {.thrust = true}, .aimPosition = {100.0F, 0.0F}, .burst = true});
-      PlayOn(state, commands, {});
+      PlayOn(state, commands, {}, {});
       Assert::AreEqual(0.0F, state.ship.flight.position.x, 0.001F);
       Assert::IsTrue(state.ship.sinceHurtSeconds > 5.05F); // Or it would look as if the ship was just hit.
     }

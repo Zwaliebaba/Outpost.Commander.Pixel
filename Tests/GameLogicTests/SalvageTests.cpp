@@ -4,6 +4,7 @@
 #include "Pilot.h"
 #include "Round.h"
 #include "SalvageRun.h"
+#include "Solids.h"
 
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
 using namespace Game;
@@ -50,7 +51,7 @@ namespace GameLogicTests
 
     private:
       Battle m_battle;
-      std::vector<Rock> m_rocks = BuildRockField();
+      std::vector<Rock> m_rocks = BuildSolids(BuildRockField());
     };
 
     bool IsLoaded(const BattleSnapshot& _state)
@@ -176,7 +177,7 @@ namespace GameLogicTests
       Battle battle;
       Belongings all{.stored = FindSet::FromBits(0xFF), .fitted = {}};
       battle.Introduce(battle.Join().value_or(0), {}, all, StoryAfterTheEvening());
-      const std::vector<Rock> rocks = BuildRockField();
+      const std::vector<Rock> rocks = BuildSolids(BuildRockField());
       Pilot pilot;
       for (std::uint32_t i = 0; i < 300 * SECOND && battle.Snapshot(0).outcome <= Outcome::Fighting; ++i)
       {
@@ -322,7 +323,7 @@ namespace GameLogicTests
       {
         battle.Introduce(battle.Join().value_or(0), {}, {}, StoryAfterTheEvening());
       }
-      const std::vector<Rock> rocks = BuildRockField();
+      const std::vector<Rock> rocks = BuildSolids(BuildRockField());
       std::array<SalvagePilot, 2> pilots{SalvagePilot{FindKind::Scanner}, SalvagePilot{FindKind::Scanner}};
       std::array<bool, 2> hasTaken{};
       for (std::uint32_t i = 0; i < 60 * SECOND && !(hasTaken[0] && hasTaken[1]); ++i)

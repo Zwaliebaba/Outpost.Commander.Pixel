@@ -3,6 +3,7 @@
 #include "BattleClient.h"
 
 #include "Prediction.h"
+#include "Solids.h"
 
 using namespace DirectX;
 
@@ -11,6 +12,7 @@ namespace Game
 
   BattleClient::BattleClient(const Progress& _progress, const Belongings& _belongings, const Story& _story)
     : m_rocks(BuildRockField()),
+      m_solids(BuildSolids(m_rocks)),
       m_progress(_progress),
       m_belongings(_belongings),
       m_story(_story)
@@ -64,7 +66,7 @@ namespace Game
       if (ReadAnswer(message, answer))
       {
         // Between other rocks nothing would be where it is drawn.
-        const bool hasOtherRocks = answer.answer == Answer::Welcome && !AreSame(answer.rocks, MarkOf(m_rocks));
+        const bool hasOtherRocks = answer.answer == Answer::Welcome && !AreSame(answer.rocks, MarkOf(m_solids));
         m_answer = hasOtherRocks ? Answer::OtherVersion : answer.answer;
       }
       else if (ReadRecord(message, record))
@@ -166,7 +168,7 @@ namespace Game
     BattleSnapshot state = m_latest;
     if (m_isPredicting)
     {
-      PlayOn(state, m_unheard, m_rocks);
+      PlayOn(state, m_unheard, m_rocks, HasSalvage(state.scenario) ? m_solids : m_rocks);
     }
     return state;
   }

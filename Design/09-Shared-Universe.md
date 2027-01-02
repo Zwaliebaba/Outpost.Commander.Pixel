@@ -110,7 +110,7 @@ With two commanders one can run hot while the other comes in cold. The Moth of [
 ## Still to choose
 
 - **How does a fight grow with the number of commanders?** More Raiders, stronger ones, or a Raider that takes on two at once?
-- **How do we stop players from harming each other in other ways?** Taking what somebody fought for, leading Raiders to them, blocking a dock. Proposed: everyone who took part gets their own find, ships do not collide with each other near a base, and a Raider follows only the group that woke it until somebody else shoots at it. Shots that pass through friends are built.
+- **How do we stop players from harming each other in other ways?** Taking what somebody fought for, leading Raiders to them, blocking a dock. Proposed: everyone who took part gets their own find, a ship stops at another one and cannot push it, a parked ship makes room at the dock ([built](ADR/ADR-038-solid-ships.md)), and a Raider follows only the group that woke it until somebody else shoots at it. Shots that pass through friends are built.
 - **What does the frontier do when few people play?** A front that needs a hundred commanders falls on a quiet evening. Proposed: it moves with what each commander does, compared with how many are there.
 - **Which places are only for you and your group,** and which for everybody? In the test everyone sees the same wreck.
 

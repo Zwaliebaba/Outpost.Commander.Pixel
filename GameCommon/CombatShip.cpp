@@ -2,8 +2,6 @@
 
 #include "CombatShip.h"
 
-#include "Obstacles.h"
-
 using namespace DirectX;
 
 namespace Game
@@ -111,7 +109,8 @@ namespace Game
     _ship.isOverheated = _ship.isOverheated && _ship.heat > RECOVERED_BELOW;
   }
 
-  void StepShipFlight(CombatShip& _ship, const BattleCommand& _command, std::span<const Rock> _rocks) noexcept
+  void StepShipFlight(CombatShip& _ship, const BattleCommand& _command, std::span<const Rock> _solids,
+                      std::span<const Body> _bodies) noexcept
   {
     constexpr float TOO_CLOSE_UNITS = 6.0F; // The place is the ship itself, which says nothing about a direction.
     FlightInput input = _command.input;
@@ -141,7 +140,8 @@ namespace Game
                     XMVectorMultiplyAdd(extra, XMVectorReplicate(TICK_SECONDS), XMLoadFloat2(&_ship.flight.position)));
       _ship.flight.velocity = _ship.burstVelocity;
     }
-    PushOutOfRocks(_ship.flight, before, CombatShip::RADIUS_UNITS, _rocks);
+    PushOutOfRocks(_ship.flight, before, CombatShip::RADIUS_UNITS, _solids);
+    KeepOff(_ship.flight, before, CombatShip::RADIUS_UNITS, _bodies, _solids);
     SettleIn(_ship.sector, _ship.flight.position);
 
     if (_ship.IsPulling(_command))
@@ -164,6 +164,14 @@ namespace Game
     {
       _ship.hull = std::min(_ship.FullHull(), _ship.hull + PATCH_PER_SECOND * LevelFactor(_ship.progress.level) * TICK_SECONDS);
     }
+  }
+
+  Body BodyOf(const XMFLOAT2& _position, bool _isThrusting, bool _isInRegion) noexcept
+  {
+    const float fromDock = XMVectorGetX(XMVector2Length(XMVectorSubtract(XMLoadFloat2(&_position), XMLoadFloat2(&DOCK_PLACE))));
+    return {.position = _position,
+            .radiusUnits = CombatShip::RADIUS_UNITS,
+            .isPushedAside = !_isThrusting && _isInRegion && fromDock < DOCK_RADIUS_UNITS + CombatShip::RADIUS_UNITS};
   }
 
   bool HasAnyKey(const BattleCommand& _command) noexcept

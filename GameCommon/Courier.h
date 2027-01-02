@@ -51,6 +51,7 @@ namespace Game
     float headingRadians = -1.42F; // Towards Earth.
   };
 
+  inline constexpr float COURIER_RADIUS_UNITS = 11.0F;
   inline constexpr float CABLE_UNITS = 85.0F;
   inline constexpr float HARBOR_UNITS = 200.0F; // So near to home the cable stays on, and whatever is this near comes inside.
 
