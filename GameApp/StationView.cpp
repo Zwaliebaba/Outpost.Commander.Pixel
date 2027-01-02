@@ -332,7 +332,6 @@ namespace Game
     constexpr std::int32_t ICON_SCALE = 2;
     constexpr std::int32_t BESIDE_ICON = 42;
     constexpr Tint FILL{10, 13, 26, 245};
-    constexpr std::int32_t BAR_WIDTH = WIDTH - 2 * MARGIN;
     constexpr float STEP_SECONDS = 0.45F; // Between one thing and the next.
     const auto count = static_cast<std::int32_t>(m_haul.size());
     const float seconds = _state.elapsedSeconds - m_sinceSeconds;
