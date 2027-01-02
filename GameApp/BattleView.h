@@ -248,6 +248,7 @@ namespace Game
     bool m_wasDocked = false;
     float m_jumpSeconds = 0.0F; // How long the flash of a jump still lasts.
     bool m_wasPod = false;
+    bool m_wasLost = false;
     DirectX::XMINT2 m_camera{};     // The world pixel in the middle of the screen, told from the middle of the sector.
     DirectX::XMINT2 m_starCamera{}; // The same for the stars, which go on from one sector to the next.
     bool m_isInRegion = true;

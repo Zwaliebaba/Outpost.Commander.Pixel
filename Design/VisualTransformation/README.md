@@ -1,12 +1,12 @@
 # The visual transformation: The Lonely Frontier
 
-Status: 2 January 2027, **Stage 1 of 3**. Everything in this folder is **proposed** unless a line says decided or built. No production code and no production asset has changed. Stage 2 starts only after Stefan approves it.
+Status: 2 January 2027, **Stage 2 of 3 is built and waits for Stefan to play it**. Stage 3 is not approved, and nothing is in `main`. The documents say what was proposed. [What was built](#what-stage-2-built) says where the game differs from them.
 
 > An abandoned outpost. A missing crew. A hostile frontier. Every expedition brings you closer to discovering what happened and rebuilding what was lost.
 
-![Proposed: coming home](Images/After/concept-home.png)
+![The game after Stage 2: the workshop runs](Images/After/station-supplied.png)
 
-*A concept at 640x360. It is not the game: every position in it is made up. The sprites are real output of the Blender pipeline, drawn by [Concept/DrawConcept.py](Concept/DrawConcept.py).*
+*The game, at 640x360. The concept that it follows is [concept-home.png](Images/After/concept-home.png).*
 
 ## The documents
 
@@ -21,7 +21,7 @@ Status: 2 January 2027, **Stage 1 of 3**. Everything in this folder is **propose
 | [AcceptanceCriteria.md](AcceptanceCriteria.md) | The measured baseline and the numbers that decide whether a stage is done |
 | [AgentExecutionGuide.md](AgentExecutionGuide.md) | How another session or several agents carry this on |
 
-Pictures: [Before](Images/Before) is the game as it is on `main` at `d67d640`, [After](Images/After) holds the concepts, [NativeResolution](Images/NativeResolution) the sprites one to one, [Reference](Images/Reference) the two studies that were decided on 30 December. The concept art that the brief mentions does not exist, so nothing here refers to it.
+Pictures: [Before](Images/Before) is the game as it is on `main` at `d67d640`, [After](Images/After) holds the game after Stage 2 under the same names, and the concepts, [NativeResolution](Images/NativeResolution) the sprites one to one, [Reference](Images/Reference) the two studies that were decided on 30 December. The concept art that the brief mentions does not exist, so nothing here refers to it.
 
 ## What the analysis found
 
@@ -42,9 +42,33 @@ These points argue against parts of the brief. They are open for Stefan to overr
 - **It asks for three states of the station that reflect real game state.** The game has state for two and a half. *Supplied* needs a trigger, and Stefan has to choose which.
 - **Three stages in one branch** mean weeks in which `main` moves. This conflicts with "one change per PR" in `AGENTS.md`, and the risk is real: eighty-two pull requests were merged in four days.
 
-## Decisions that wait for Stefan
+## What Stage 2 built
 
-| | Question | Recommended | If not |
+| | In the game |
+|---|---|
+| Station | 197 pixels wide, in eleven pictures: dark, emergency, the lamps one by one, the mast and the radiators that come out, full power, and *Supplied* when the workshop runs. Lit pixels: 0, 1,191 and 1,571 |
+| Ships | The Wren with all its fitted parts, the Ram, and the two ships that are painted from it. Sixteen facings each, as before |
+| Places | The wreck of the Farshield, nine rocks, the ice, the planet, and stars in drifts |
+| Colors | A hit, a friend, the Warren, something wanted and something of theirs are sets of the palette ([ADR-036](../ADR/ADR-036-palette-looks.md)) |
+| Flight display | The layout that Stefan put on `main` on the same morning, in the new colors, and the scanner |
+| Effects | Star and sparks along the shot, a fireball of three tones, the shield on the side of the hit, a muzzle flash |
+| Camera | Gets under way and stops softly. Shakes by 2 pixels at most |
+| Less motion | Follows *Animation effects* of Windows, also when it changes while the game runs |
+
+**Where it differs from the plan:**
+
+- **The panels stayed.** D3 and D5 proposed to take the window of the target away. On the morning of the approval Stefan put a display of his own on `main`, and that one is kept. So the panels still cover 10.7 percent of the picture in a fight (median) and 12.2 percent at the 95th percentile, and B1 (7 percent) is **not met**. This is his to choose: [fight.png](Images/After/fight.png) against [concept-fight-bars-at-ship.png](Images/After/concept-fight-bars-at-ship.png).
+- **`BattleView.cpp` was not split** (2.2). His work on the same file came in on the same day, and moving thousands of lines would have cost him conflicts. New parts are in files of their own: `Starfield`, `Scanner` and `Effects` in `GameApp`.
+- **Effects are drawn by code,** not from two new sheets and not from `MvpEffects`. They need no texture, and each explosion can differ in size.
+- **With less motion the camera still looks toward the target,** because without that the target can be outside the picture.
+- **A Raider that prepares an attack has no colors of its own.** The word and the bar say it. This belongs to 3.13.
+- **Not redrawn, because they are in Stage 3:** the Lurker, crates, finds, wrecks of ships, the inside of the station and the hangar. Beside the new things they look older.
+
+## Decided
+
+Stefan chose *All of Stage 2* on 2 January 2027, with the recommended answer to D1 to D9.
+
+| | Question | Recommended, and chosen | If not |
 |---|---|---|---|
 | **D1** | Is the concept station the direction? | Yes: a round habitat with modules on corridors, a hangar with an open mouth and two arms, 197 pixels wide | Another drawing before any code |
 | **D2** | Ivory hulls in place of blue-white ones, for ships and station alike? | Yes. One ramp of five colors changes all of them at once | Keep the ramp, redraw only shapes |

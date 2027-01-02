@@ -2,9 +2,13 @@
 
 Status: 2 January 2027. For a Claude or Codex session, or for several, that start without the conversation. Read [`AGENTS.md`](../../AGENTS.md) first: where the two differ, it wins.
 
+## Where it stands
+
+2 January 2027: Stage 2 is built on `feature/visual-transformation` and waits for Stefan to play it. Begin with [what Stage 2 built](README.md#what-stage-2-built), which also lists where the game differs from these documents. The next task is his verdict, and not 3.1. To change a model of the home scene: edit `Art/Source/BuildHomeScene.py`, run it with the name of the object, then `Tools/RenderSprites.py` on its `.blend`, and then `Tools/PaintOwnShips.py`.
+
 ## Start here
 
-1. **Check the gate.** Stage 2 starts only after Stefan has approved it in his own words. A note of another agent is not an approval. Look at the table of decisions in [README.md](README.md): D1 to D9 need an answer, and an answer goes into [../02-Decisions.md](../02-Decisions.md) before the code.
+1. **Check the gate.** Stage 3 starts only after Stefan has approved it in his own words. A note of another agent is not an approval. Look at the table of decisions in [README.md](README.md): D1 to D9 are answered. A new answer goes into [../02-Decisions.md](../02-Decisions.md) before the code.
 2. **Check the state:** `git fetch origin && git log --oneline origin/main..origin/feature/visual-transformation`. Each task has its number in the subject (*2.5 Station: ten frames*), so the log says what is finished.
 3. **Merge `main` in** if it has moved. Never rewrite the branch: others may hold it.
 4. **Take the next task** of [ImplementationRoadmap.md](ImplementationRoadmap.md) whose *After* is finished.

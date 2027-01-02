@@ -57,7 +57,7 @@ Scale follows the active game. The existing station's visible extent is about 16
 
 The first generator hold illuminates the emergency red lamps at 20% and 45% of actual work progress. While the replacement breaker is missing or aboard the ship, the red lights remain on with the existing red hangar illumination. Installing the breaker in the station restores full power. When the commander next goes outside, the lamps, the hangar and the first windows come on in three stages of 0.8 seconds, the mast and the radiators unfold in the last quarter of a second, and the powered mast then pulses for 0.4 seconds in each three-second cycle. Near the dock, 16 faint procedural lamps show a warm three-lamp chase when an empty ship approaches the fully powered station, and the lamps on the arms of the hangar run towards its mouth. The alternating yellow unload cue remains associated with carrying cargo.
 
-*Supplied* shows when the workshop runs, so once the ice is in it. `Outpost.blend`, `Wren.blend`, `Ram.blend` and `Rock.blend` are written by `Art/Source/BuildHomeScene.py`. The two expanded texture arrays add approximately 11.23 MiB of uncompressed payload and use the same material palette and DDS format. The Blender models, texture contract in `GameApp/GameTextures.h` and preview sheets agree on the slice order.
+*Supplied* shows when the workshop runs, so once the ice is in it. `Outpost.blend`, `Wren.blend`, `Ram.blend`, `Rock.blend` and `Wreck.blend` are written by `Art/Source/BuildHomeScene.py`. The two expanded texture arrays add approximately 11.23 MiB of uncompressed payload and use the same material palette and DDS format. The Blender models, texture contract in `GameApp/GameTextures.h` and preview sheets agree on the slice order.
 
 ### P1 objects
 

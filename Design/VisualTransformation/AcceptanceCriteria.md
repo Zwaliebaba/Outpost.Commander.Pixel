@@ -30,6 +30,25 @@ Status: 2 January 2027. The baseline is **measured** at `d67d640`, and the crite
 
 ## Stage 2
 
+**Result on 2 January 2027.** Measured on the program under Wine, on the files and in tests. What is not in the list was not measured.
+
+| # | Result | |
+|---|---|---|
+| A2 | 197 pixels | met |
+| A3 | 0, 1,191 and 1,571 lit pixels, so 1.32 times | met |
+| A4 | Wren 70 pixels wide, its areas differ by 22 %. Ram 67 pixels and 8 % | met |
+| A7 | 0.5 to 11.1 % of the picture, in twelve pictures of two trips and a fight | met |
+| A9 | Station and wreck baked again on the same computer: the same bytes. The others were not baked again | part |
+| B1 | Panels 10.7 % in the middle, 12.2 % at the 95th percentile, 42.6 % at most | **not met**, the layout on `main` was kept |
+| B5, C3, C5 | Tests in `ScannerTests` and `BattleViewTests` | met |
+| C2 | No file of the fight or the server has changed | met |
+| Scale | 640x360, 1280x720, 1920x1080, 2560x1440 and 3840x2160: each pixel is a whole block, and the picture has 98 colors | met |
+| Sprites | 1,594 per frame in a fight and 2,763 at most, of 8,192. `main` has 1,181 and 2,202 | met |
+| Lights | 7 at most, of 32 | met |
+| Time to build a frame | 33 µs in the middle and 57 µs at the 99th percentile, and 32 and 54 on `main`, on the same computer | met |
+| Textures | 74.4 MB, and 74.2 MB on `main` | met |
+| Graphics time, Release, ARM64, two players over the network | | **open**, only Stefan can |
+
 **Look.** Measured by a script on frames of the real program.
 
 | # | Criterion | Number |

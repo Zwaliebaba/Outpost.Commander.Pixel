@@ -76,7 +76,7 @@ Steps, not smooth fades: with 4 steps of alpha every in-between picture is the s
 | Goes | Stays |
 |---|---|
 | Shake | Engine, lamps, sparks at half the number |
-| Lead of the camera | Following the ship |
+| Lead of the camera to the nose and the mouse | Following the ship, and the lead toward a target in a fight, or the target can be outside the picture |
 | Screens and panels that move | They appear at once |
 | Star layers at different speeds | One speed |
 | Flashes over more than 32 pixels | A frame around the object instead |

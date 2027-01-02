@@ -550,10 +550,12 @@ namespace Game
 
     // The picture changes at once from the fight to the station. The flash makes that a jump.
     m_jumpSeconds = m_wasPod && !_state.ship.isPod ? JUMP_FLASH_SECONDS : std::max(0.0F, m_jumpSeconds - _frameSeconds);
-    if (!m_wasPod && _state.ship.isPod)
+    const bool isLost = _state.outcome == Outcome::Lost;
+    if ((!m_wasPod && _state.ship.isPod) || (!m_wasLost && isLost))
     {
-      m_wreckage.push_back({.position = _state.ship.flight.position}); // What the pod has left behind.
+      m_wreckage.push_back({.position = _state.ship.flight.position}); // The own ship. A pod may have got out of it.
     }
+    m_wasLost = isLost;
     m_wasPod = _state.ship.isPod;
 
     NoteHits(_state, _frameSeconds);

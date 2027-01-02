@@ -143,6 +143,7 @@ How each is done is in [ADR/](ADR/README.md).
 | **Players sign in with a passkey that our own server knows, under the domain `zwaliebaba.com`** | No password to store or forget, and nobody else between us and the player. The domain can never change. Rejected: Microsoft accounts; only a design now. [ADR-035](ADR/ADR-035-passkeys.md) | 2 Jan |
 | **Windows 11 and Windows Server 2022 or newer,** for the game and for the server | msQUIC with Windows' own encryption needs it. No Windows 10, no Linux | 30 |
 | **Sound is XAudio2 in 3D,** described by `Audio.json` | [ADR-009](ADR/ADR-009-sound.md) | 30 |
+| **The new look: Stage 2, the whole home scene,** with the nine answers in [VisualTransformation](VisualTransformation/README.md#decided) | Station, ivory hulls, scanner, *Supplied* when the workshop runs, no lamp ring from afar, grid only in a fight, less motion with the setting of Windows. Rejected: the station first and then play; changing the concept first. Nothing goes into `main` without Stefan's word, and Stage 3 is not decided | 2 Jan |
 | **All texts and the scenes of the story are in one JSON file per language.** The steps of the story follow with question 2 | Another language must be possible, and a text must be easy to change. Two examples tell what an engine for the steps needs. Rejected: that engine now; everything later. [ADR-025](ADR/ADR-025-texts.md) | 1 Jan |
 
 ## Replaced

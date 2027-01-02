@@ -40,7 +40,7 @@ Status: 1 January 2027. One file for each decision about how the game is built. 
 ## A new one
 
 - **When:** a file format, a message, the shape of a subsystem, a new package, or an exception to a rule in `AGENTS.md`. Not for a number that is being tuned.
-- **The next number is 036.** The file is `ADR-036-<slug>.md`. Numbers are never used again, also not those of the list below.
+- **The next number is 037.** The file is `ADR-036-<slug>.md`. Numbers are never used again, also not those of the list below.
 - **In the same commit** as the change that it describes, with a line in the table above.
 - **It has** a title, the date, whether it is accepted, who chose what (Stefan, or Claude and not confirmed), the context, the decision and the consequences. The consequences say what it rules out.
 - **Figures are measured**, and the text says how.

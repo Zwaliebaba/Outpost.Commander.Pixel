@@ -1742,6 +1742,23 @@ namespace GameAppTests
       Assert::AreEqual(said(false), said(true));
     }
 
+    TEST_METHOD(TheOwnShipFliesApartWhenItIsLost)
+    {
+      BattleSnapshot state;
+      state.outcome = Outcome::Fighting;
+      state.scenario = Scenario::FightOnly;
+      BattleView view(LoadTextures());
+      view.Follow(state, {320, 180}, 0.0F);
+      state.outcome = Outcome::Lost;
+      view.Follow(state, {320, 180}, 0.1F);
+      const std::size_t atFirst = view.Build(state, {}).size();
+      for (int i = 0; i < 40; ++i)
+      {
+        view.Follow(state, {320, 180}, 0.1F);
+      }
+      Assert::IsTrue(atFirst > view.Build(state, {}).size() + 20); // Once, and then it is over.
+    }
+
     TEST_METHOD(TheShieldLightsUpOnTheSideOfTheHit)
     {
       BattleSnapshot state;
