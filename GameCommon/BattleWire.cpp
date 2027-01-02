@@ -4,6 +4,7 @@
 
 #include "ByteStream.h"
 #include "Link.h"
+#include "WireHeader.h"
 
 using namespace DirectX;
 
@@ -15,20 +16,6 @@ namespace Game
 
   namespace
   {
-
-    // A change in anything below needs a new version. Two versions understand of each other only the first two bytes, and the answer.
-    constexpr std::uint8_t VERSION = 25;
-
-    enum class MessageKind : std::uint8_t
-    {
-      None,
-      Commands,
-      Snapshot,
-      Hello,  // This number and the next one stay as they are in every version.
-      Answer, // The byte after the header is an Answer, also in every version.
-      Deed,
-      Record
-    };
 
     constexpr float STEPS_PER_UNIT = 32.0F; // For what is only drawn: a thirty-second of a pixel.
     constexpr float STEPS_PER_SECOND = 50.0F;
@@ -421,18 +408,6 @@ namespace Game
       return std::min({_count, room / _bytesEach, LIMIT});
     }
 
-    void WriteHeader(ByteWriter& _writer, MessageKind _kind)
-    {
-      _writer.Write(VERSION);
-      _writer.Write(_kind);
-    }
-
-    bool ReadHeader(ByteReader& _reader, MessageKind _kind) noexcept
-    {
-      const auto version = _reader.Read<std::uint8_t>();
-      return version == VERSION && _reader.Read<MessageKind>() == _kind;
-    }
-
   } // namespace
 
   RockMark MarkOf(std::span<const Rock> _rocks) noexcept
@@ -529,7 +504,7 @@ namespace Game
       return false;
     }
     _hello = {};
-    _hello.isSameVersion = version == VERSION;
+    _hello.isSameVersion = version == WIRE_VERSION;
     if (!_hello.isSameVersion)
     {
       return true;
@@ -565,12 +540,12 @@ namespace Game
     {
       return false;
     }
-    if (version != VERSION)
+    if (version != WIRE_VERSION)
     {
       _packet = {.answer = Answer::OtherVersion, .rocks = {}}; // Whatever it says, nothing after it would be understood.
       return true;
     }
-    _packet.answer = reader.ReadUpTo(Answer::OtherVersion);
+    _packet.answer = reader.ReadUpTo(Answer::Elsewhere);
     _packet.rocks.count = reader.Read<std::uint8_t>();
     _packet.rocks.sum = ReadPair(reader);
     return reader.IsComplete();

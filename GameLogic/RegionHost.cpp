@@ -5,11 +5,11 @@
 namespace Game
 {
 
-  RegionHost::RegionHost(std::size_t _regionCount, Scenario _scenario, CommanderArchive* _archive)
+  RegionHost::RegionHost(std::size_t _regionCount, Scenario _scenario, CommanderArchive* _archive, const Neuron::Digest& _mark)
   {
     for (std::size_t i = 0; i < _regionCount; ++i)
     {
-      m_regions.push_back(std::make_unique<BattleServer>(_scenario, Sector{.x = static_cast<std::int64_t>(i), .y = 0}, _archive));
+      m_regions.push_back(std::make_unique<BattleServer>(_scenario, Sector{.x = static_cast<std::int64_t>(i), .y = 0}, _archive, _mark));
     }
   }
 

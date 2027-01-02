@@ -337,6 +337,9 @@
     <ClCompile Include="KeyRingTests.cpp">
       <Filter>View</Filter>
     </ClCompile>
+    <ClCompile Include="AccountViewTests.cpp">
+      <Filter>View</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config">

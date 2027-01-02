@@ -211,8 +211,8 @@ namespace
   {
     const std::filesystem::path folder = FolderFor(_options.port);
     CommanderArchive archive(folder);
-    RegionHost host(1, Scenario::Salvage, &archive);
     QuicListener listener(_options.port);
+    RegionHost host(1, Scenario::Salvage, &archive, listener.Mark());
     Say(std::format("Outpost:Commander server. Listening on UDP port {}.{}", _options.port,
                     _options.isForGame ? " It stops together with the game." : " Press Ctrl+C to stop."));
     const std::u8string place = folder.u8string();

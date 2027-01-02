@@ -51,10 +51,16 @@
     <ClCompile Include="SecretTests.cpp">
       <Filter>Files</Filter>
     </ClCompile>
+    <ClCompile Include="PasskeyTests.cpp">
+      <Filter>Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="pch.h">
       <Filter>Project Files</Filter>
+    </ClInclude>
+    <ClInclude Include="TestAuthenticator.h">
+      <Filter>Files</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

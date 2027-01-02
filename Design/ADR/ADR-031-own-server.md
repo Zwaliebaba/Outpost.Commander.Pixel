@@ -15,7 +15,7 @@ Stefan has decided that a commander always lives on a server, also alone ([24](.
 - **There is one server for each port on a computer.** A second one finds the mutex of the first and ends with code 3. The game then joins the one that is there. So a second game on the same computer plays along with the first, as another commander, and a server that somebody started by hand is used and never stopped.
 - **When the server is gone, the game starts a new one,** for example when the first of two games closes. How far the commander is goes along. This also happens after a long stop at a breakpoint, because the server drops whoever is silent for five seconds.
 - **When that fails three times, or the server cannot start at all,** the game goes on with the server inside it, as before, and the corner says so. The log of the fight has the reason after `SERVER`.
-- **F2 is gone.** Whoever plays on their own server can always be joined. F10 still plays inside the program.
+- **F2 no longer starts a server.** It opens the account now ([ADR-035](ADR-035-passkeys.md)). Whoever plays on their own server can always be joined. F10 still plays inside the program.
 
 `OutpostCommander.vcxproj` builds the server first, and `Build/PackageServer.targets` puts it beside the game and into the MSIX package. `Build/CheckOwnServer.ps1` starts the real game twice on the computer of the workflow, kills one, closes the other, and looks at which servers are left.
 

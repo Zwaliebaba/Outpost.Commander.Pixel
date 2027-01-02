@@ -118,6 +118,12 @@
     <ClInclude Include="StoryRecord.h">
       <Filter>Messages</Filter>
     </ClInclude>
+    <ClInclude Include="WireHeader.h">
+      <Filter>Messages</Filter>
+    </ClInclude>
+    <ClInclude Include="AccountMessages.h">
+      <Filter>Messages</Filter>
+    </ClInclude>
     <ClCompile Include="Progress.cpp">
       <Filter>Flight</Filter>
     </ClCompile>
@@ -128,6 +134,9 @@
       <Filter>Messages</Filter>
     </ClCompile>
     <ClCompile Include="StoryRecord.cpp">
+      <Filter>Messages</Filter>
+    </ClCompile>
+    <ClCompile Include="AccountMessages.cpp">
       <Filter>Messages</Filter>
     </ClCompile>
   </ItemGroup>

@@ -139,6 +139,7 @@ How each is done is in [ADR/](ADR/README.md).
 | **Your commander always lives on a server, also when you play alone** | One commander and one truth. Against Claude's advice: nobody can play when the server is down. Rejected: in your own files when you play alone. How the server remembers them is in [ADR-032](ADR/ADR-032-server-memory.md) | 1 Jan |
 | **The game starts and stops its own server** | So that nobody has to start a second program before every game. How it works is in [ADR-031](ADR/ADR-031-own-server.md) | 1 Jan |
 | **The first server runs on Stefan's own PC** | Free and quick to test. The price: others can only play while it is on and can be reached | 1 Jan |
+| **Players sign in with a passkey that our own server knows, under the domain `zwaliebaba.com`** | No password to store or forget, and nobody else between us and the player. The domain can never change. Rejected: Microsoft accounts; only a design now. [ADR-035](ADR/ADR-035-passkeys.md) | 2 Jan |
 | **Windows 11 and Windows Server 2022 or newer,** for the game and for the server | msQUIC with Windows' own encryption needs it. No Windows 10, no Linux | 30 |
 | **Sound is XAudio2 in 3D,** described by `Audio.json` | [ADR-009](ADR/ADR-009-sound.md) | 30 |
 | **All texts and the scenes of the story are in one JSON file per language.** The steps of the story follow with question 2 | Another language must be possible, and a text must be easy to change. Two examples tell what an engine for the steps needs. Rejected: that engine now; everything later. [ADR-025](ADR/ADR-025-texts.md) | 1 Jan |

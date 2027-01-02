@@ -9,7 +9,7 @@ Status: 1 January 2027. Stefan asked how client and server are going to be manag
 - **The server was only a part of the game.** Since 1 January 2027 it is a program of its own, which the game starts and stops by itself ([ADR-031](ADR/ADR-031-own-server.md)).
 - **Everything between two computers goes over QUIC.** Keys and pictures are datagrams, which may get lost. Who you are, what you own and what you do in the station go over a reliable stream beside them, since 1 January 2027. Alone it is the same, with the server on your own computer.
 
-So the work was not to move the rules. It was to give the server a program, a memory, and a way to know who is talking. What is left are accounts.
+So the work was not to move the rules. It was to give the server a program, a memory, and a way to know who is talking. Accounts came on 2 January 2027 ([ADR-035](ADR/ADR-035-passkeys.md)).
 
 **Decided by Stefan on 1 January 2027:** the program and the reliable stream are built first, before the next part of the story goes in. And your commander always lives on a server, also when you play alone.
 
@@ -39,7 +39,7 @@ flowchart LR
 | Experience, levels, skills | Server | The same |
 | How far you were when you join | Server, from its own storage. Only for whom it does not know yet, it takes what the client says | The server alone, before strangers play |
 | Saving | Server. The client keeps a copy, for when its own server does not start | The same |
-| Who you are | Server, from a secret that each installation of the game has | Accounts |
+| Who you are | Server, from a secret that each installation of the game has. With a passkey or a recovery code it also knows you on another computer | The same, and it demands an account before strangers play |
 | When the region ticks | A program with nothing else to do | The same |
 | What is selected, panels, camera | Client | The same |
 | Sound | Client. It compares two pictures and hears the difference | The same |
@@ -57,7 +57,7 @@ flowchart LR
 | See Raiders behind rocks | | Hardly. The server does not send them, except their shots within 460 units and the marks of their attacks. Every friend is always sent |
 | A program that plays for you | | Works, and no server can rule it out |
 | Pose as the server, or sit in between | | Only the very first time that you go there |
-| Take all four places and do nothing | | Works. Nobody has to say who they are to get one |
+| Take all four places and do nothing | | Works. Nobody needs an account to get one |
 
 ### What goes over the network
 
@@ -65,6 +65,7 @@ flowchart LR
 |---|---|---|---|
 | To the server | Keys: every command that is not confirmed yet, at most 64 | 60 times a second | 7 bytes, and 12 for each command |
 | | *Stream:* hello, with your secret, level, skills, finds, parts and story | Once | 86 bytes |
+| | *Stream:* a question about your account, such as a new passkey | When you ask | At most about 2 KB, mostly far less |
 | | *Stream:* a deed in the station | When it is done | 10 bytes |
 | To the client | One picture | 40 times a second | 341 bytes alone in an empty place. 538 with three friends, parts afloat and three attacks, before any shot. At most 1,100 |
 | | *Stream:* the answer to the hello | Once | 12 bytes |
@@ -108,7 +109,8 @@ flowchart LR
 | Keys for flying and fighting | Version, how far you are, and the answer: welcome, full, or another version |
 | Pictures of ships, Raiders, shots and attacks | The record of your commander, when you arrive and after each change: finds, parts, story, practice |
 | Level, skill points and what is fitted, because the client needs them to calculate your ship ahead | What you do in the station: fit, give, pay |
-| | Later: who you are, names, short calls, selling, trading, and the address of the next server |
+| | Your account: passkeys, the recovery code, signing in |
+| | Later: names of others, short calls, selling, trading, and the address of the next server |
 
 **Why not everything over a stream:** one lost packet holds up everything behind it in the same stream. That is right for a trade, and wrong for a fight.
 
@@ -134,7 +136,7 @@ Each step is useful without the next one, and the game keeps working after each.
 | **2. The stream** (built) | The right half of the table above | New parts of the story no longer make every picture larger, a wrong version says so, and nothing that matters gets lost | The story is played from start to end with 10 of 100 messages lost, and nothing is missing or doubled |
 | **3. A server you can trust** (built) | The client checks the certificate | Nobody can pose as the server. **Without this step a key or a password may not be sent** | A test server with a wrong certificate is refused |
 | **4. A server that remembers** (built) | Storage, and a secret key for each installation of the game | The large hole is closed, with no sign-in and no personal data | The server is switched off in the middle of a fight, and nobody loses more than a minute |
-| **5. Accounts** | Signing in with a Microsoft account, and names | Your commander on a second computer, and somebody to ban | Before strangers play |
+| **5. Accounts** (built) | A passkey of our own, a recovery code, and a name. No Microsoft accounts (decided) | Your commander on a second computer, and a way back when the first one breaks | You sign in on a second computer with your phone, and your commander is there |
 | **Then** | Two regions, the crowd, the frontier | | [19](19-Servers.md#in-which-order), from step 3 |
 
 **Steps 1 and 2 come before the part of the story that is finished now** (decided). Each part adds fields to the introduction, the picture and the two files. What is added before step 2 has to move later. **The first server runs on Stefan's own PC** (decided). It is free and quick to test, and others can only play while that PC is on and can be reached. **Steps 3 and 4 were built right after,** because a commander can only live on a server that remembers them (decided).
@@ -142,6 +144,12 @@ Each step is useful without the next one, and the game keeps working after each.
 ### How steps 3 and 4 were built
 
 How they work is in [ADR-032](ADR/ADR-032-server-memory.md). Two things are different from the first plan. The client remembers the key of a server, and there is no certificate from an authority, because a server at home has no name on the internet. That comes when a server runs somewhere else. And the secret is made by the client.
+
+### How step 5 was built
+
+How it works is in [ADR-035](ADR/ADR-035-passkeys.md). Stefan does not want Microsoft accounts. So the server keeps the public keys of passkeys itself, under the domain `zwaliebaba.com`. Nobody has to make one, and nothing changes for who does not.
+
+**Still to do before strangers play:** a server that demands an account, a way to ban one, names that are unique, everybody beginning at level 1, and a first contact that does not have to be trusted.
 
 ### The next part of the story
 
@@ -162,5 +170,5 @@ How they work is in [ADR-032](ADR/ADR-032-server-memory.md). Two things are diff
 - **The delay was judged by one person, once.** Stefan tried a fight with 100 milliseconds added, and it still feels good. Above that nobody knows, and a player on another continent has more.
 - **When the server is down, nobody plays,** not even alone. That is the price of the second decision.
 - **Four commanders is the limit of the one region,** and a fifth is turned away. The crowd of the decision needs the work in [19](19-Servers.md#what-a-crowd-costs).
-- **A key on a computer can be stolen like a password,** by any program that runs as you. For a game without money that is acceptable. With trading it is not, so step 5 comes before trading.
+- **A key on a computer can be stolen like a password,** by any program that runs as you. For a game without money that is acceptable. With trading it is not. A passkey cannot be stolen that way, but a computer that is signed in can be used by such a program.
 - **Who runs the server** when it is no longer Stefan's own computer, updates Windows on it, and restores a backup, is not answered. It is a job that does not end.

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "AccountMessages.h"
 #include "BattleWire.h"
 #include "Link.h"
 #include "RockField.h"
@@ -7,6 +8,7 @@
 #include <DirectXMath.h>
 
 #include <array>
+#include <utility>
 #include <vector>
 
 namespace Game
@@ -60,6 +62,11 @@ namespace Game
     {
       return HasPicture() ? m_latest.story : m_story;
     }
+    /// What the server said about the account since the last call.
+    [[nodiscard]] std::vector<AccountReply> TakeAccountReplies()
+    {
+      return std::exchange(m_accountReplies, {});
+    }
     /// How long the server takes to answer to a key.
     [[nodiscard]] float AnswerSeconds() const noexcept;
     /// Without prediction the ship does what the server says, when it says so. Only there to feel the difference.
@@ -85,6 +92,7 @@ namespace Game
     bool m_startsOver = false;
     bool m_hasSaidHello = false;
     Answer m_answer = Answer::None;
+    std::vector<AccountReply> m_accountReplies;
     std::vector<RecordPacket> m_records;     // From the one of the latest picture on, in order.
     std::vector<SnapshotPacket> m_unmatched; // Pictures that came before their record.
     BattleSnapshot m_latest;

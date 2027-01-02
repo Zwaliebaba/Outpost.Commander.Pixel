@@ -165,6 +165,9 @@
     <ClInclude Include="KeyRing.h">
       <Filter>Client</Filter>
     </ClInclude>
+    <ClInclude Include="AccountView.h">
+      <Filter>View</Filter>
+    </ClInclude>
     <ClCompile Include="GrowthLines.cpp">
       <Filter>View</Filter>
     </ClCompile>
@@ -175,6 +178,9 @@
     </ClCompile>
     <ClCompile Include="KeyRing.cpp">
       <Filter>Client</Filter>
+    </ClCompile>
+    <ClCompile Include="AccountView.cpp">
+      <Filter>View</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

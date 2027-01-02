@@ -58,6 +58,7 @@ namespace Game
     std::vector<std::byte> message;
     AnswerPacket answer;
     RecordPacket record;
+    AccountReply reply;
     while (_link.ReceiveSure(message))
     {
       if (ReadAnswer(message, answer))
@@ -73,6 +74,11 @@ namespace Game
           m_records.pop_back(); // Only the practice is newer.
         }
         m_records.push_back(record);
+      }
+      else if (ReadAccountReply(message, reply))
+      {
+        m_accountReplies.push_back(std::move(reply));
+        reply = {};
       }
     }
   }

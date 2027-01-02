@@ -52,6 +52,7 @@ What there is to play now:
 | Key | What it does |
 |---|---|
 | F1 | Play on your own server, from the start of a round. Level, story and what is at home or on the ship are kept |
+| F2 | Your account on this server: make a passkey or a recovery code, or sign in with one. The game goes on behind it |
 | F3 | In flight: join a server. Type its address and press Enter. 127.0.0.1 is this computer, and the same as F1 |
 | F4 twice, within 3 seconds | Everything from the start, on your own server, as a new player: level, skills, finds, parts and story. The delay and the loss of F5 to F7 stay |
 | F5, F6 | 50 ms less or more delay, up to 500. Also works alone |
@@ -95,6 +96,8 @@ Up to four copies of the game fly around the same rocks and fight the same Raide
 When the last commander leaves, the region begins anew. A server remembers you ([ADR-032](ADR/ADR-032-server-memory.md)). When it is full, has another version of the game, or is not the server that was at that address before, the corner says so. If a friend has really moved their server to another computer, take the old one out of `servers.json`.
 
 **What is where:** your commander is on your own server. On the server of a friend you begin with what you have at home, and from then on the two go their own way. A second copy of the game on the same computer is another commander. When a Raider is after you and the connection ends, your ship stays for ten seconds and can be lost. Come back in time, and you go on with it.
+
+**Your commander on another computer:** press F2 and make a passkey **in your phone**, or a recovery code to write down. On the other computer join the same server with F3, press F2 and sign in. A passkey of Windows Hello works only on the computer where it was made. Nobody has to do this, and a computer stays signed in. How it works is in [ADR-035](ADR/ADR-035-passkeys.md).
 
 The upper right corner shows how long an answer takes. Other commanders are blue. Shots pass through friends, and whoever loses their ship jumps home in the pod while the others fight on.
 

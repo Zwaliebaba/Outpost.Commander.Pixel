@@ -56,7 +56,8 @@ namespace Game
     None, // Not yet.
     Welcome,
     Full,
-    OtherVersion
+    OtherVersion,
+    Elsewhere // Later, after a welcome: the same commander plays on another computer now.
   };
 
   /// Enough to notice that client and server fly between different rocks. Not every last bit, because x64 and ARM64 round differently.

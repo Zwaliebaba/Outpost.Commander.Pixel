@@ -80,6 +80,9 @@
     <ClCompile Include="CommanderArchiveTests.cpp">
       <Filter>Battle</Filter>
     </ClCompile>
+    <ClCompile Include="AccountTests.cpp">
+      <Filter>Battle</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config">

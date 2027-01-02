@@ -20,16 +20,16 @@ How far a commander had come was in files on the computer of the player, and eve
 
 **The server believes a commander once.** Whoever it does not know brings what their game has in its files. From then on only the server counts. So nobody loses what they have, and a changed file works once for each server. That has to end before strangers play.
 
-**Who leaves while a Raider is after them leaves the ship behind for ten seconds.** It can be lost. Whoever comes back in that time goes on with it. The same secret a second time pushes the first connection out, because that one is most often dead.
+**Who leaves while a Raider is after them leaves the ship behind for ten seconds.** It can be lost. Whoever comes back in that time goes on with it. The same commander a second time pushes the first connection out, because that one is most often dead. If it is not, its game is told so and stays away ([ADR-035](ADR-035-passkeys.md)).
 
-**F4 twice is a hello that asks to start over.** The server keeps one copy of what was, with `-before` in the name.
+**F4 twice is a hello that asks to start over.** The server keeps one copy of what was, with `-before` in the name. An account stays.
 
 **A second game on the same computer is another player.** It makes its secret from the one of the first game and its own number. Otherwise the two would push each other out. Only the first game writes the files.
 
 ## Consequences
 
 - **`commander.json` and `story.json` are copies now.** The first game keeps them up to date as long as it plays on its own server, for the case that the server does not start. What is played in that case is lost when the server is back, because the server knows better. On the server of a friend the commander goes on apart from the one at home, and the files do not change.
-- **Who loses `servers.json` or the computer loses the commanders on all servers,** until there are accounts. Who steals it as the same user of Windows has them.
+- **Who loses `servers.json` or the computer loses the commanders on all servers,** unless they made a passkey or a recovery code there ([ADR-035](ADR-035-passkeys.md)). Who steals it as the same user of Windows has them.
 - **The first contact is trusted.** Somebody in between at that moment is not noticed. The server prints its mark when it starts, and it is in `servers.json` of whoever joined.
 - **A server that moves to another computer has another mark.** Players have to take it out of their `servers.json`, and are somebody else there. Copying the folder of the commanders is not enough.
 - **Closing the game still saves the ship on the own server,** because that server stops with the game.
