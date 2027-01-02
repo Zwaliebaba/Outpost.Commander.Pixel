@@ -104,7 +104,14 @@ namespace Game
 
   bool HasWreckAtHome(const Story& _story) noexcept
   {
-    return _story.trail == Trail::CourierSent && StepOf(_story) == StoryStep::FindForty;
+    const StoryStep step = StepOf(_story);
+    const bool isOnWayThere = step >= StoryStep::TakeKey && step <= StoryStep::SendCourier && _story.secondShip.isLookedAt;
+    return step == StoryStep::BreakWall || step == StoryStep::FindForty || isOnWayThere;
+  }
+
+  bool HasWall(const Story& _story) noexcept
+  {
+    return _story.trail < Trail::WallBroken;
   }
 
   bool CollectsParts(const Story& _story) noexcept
@@ -159,7 +166,7 @@ namespace Game
            (_story.trail == Trail::None || _story.hasReadLog) && hasTaken == _story.Knows(Word::Caller) &&
            isGiven == _story.Knows(Word::FirstLine) && isGiven == (_story.lineCount > 0) && (_story.lineCount <= 1 || _story.IsHeard()) &&
            (!_story.isCallerShared || (isGiven && _story.power == Power::Full && _story.HasAsked(Person::Ines, Word::Coils))) &&
-           IsPossible(_story.secondShip) && (_story.secondShip == SecondShip{} || _story.trail == Trail::CourierSent) &&
+           IsPossible(_story.secondShip) && (_story.secondShip == SecondShip{} || _story.trail >= Trail::WallSeen) &&
            (!_story.Knows(Word::Still) || (_story.power == Power::Full && _story.HasAsked(Person::Marrow, Word::Coils)));
   }
 

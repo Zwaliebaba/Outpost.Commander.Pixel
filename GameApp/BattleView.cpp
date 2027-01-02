@@ -476,7 +476,8 @@ namespace Game
 
   BattleView::BattleView(const GameTextures& _textures)
     : GameCanvas(_textures),
-      m_rocks(BuildRockField())
+      m_rocks(BuildRockField()),
+      m_wall(BuildWall())
   {
   }
 
@@ -1206,7 +1207,7 @@ namespace Game
       FindSet fitted{}; // Of a Wren. Drawn on top of it.
     };
     std::vector<Object> objects;
-    objects.reserve(m_rocks.size() + RAIDER_COUNT + MAX_COMMANDERS + FIND_COUNT + MOST_PILES + 5 + DRIFTING_WRECK_COUNT);
+    objects.reserve(m_rocks.size() + m_wall.size() + RAIDER_COUNT + MAX_COMMANDERS + FIND_COUNT + MOST_PILES + 5 + DRIFTING_WRECK_COUNT);
     const auto isOfWarren = [](const Rock& _rock) { return UnitsFromWarren(_rock.position) <= WARREN_UNITS; };
     const auto rocks = IsInRegion(_state) ? std::span<const Rock>(m_rocks) : std::span<const Rock>{};
     for (std::size_t i = 0; i < rocks.size(); ++i)
@@ -1219,6 +1220,10 @@ namespace Game
     }
     if (_state.scenario == Scenario::Salvage && IsInRegion(_state))
     {
+      for (std::size_t i = 0; i < m_wall.size() && HasWall(_state.story); ++i)
+      {
+        objects.push_back({m_wall[i].position, TextureId::Rock, RockSlice(m_wall[i], i, _state.elapsedSeconds), Look::Warren});
+      }
       objects.push_back({OUTPOST_PLACE, TextureId::Outpost, static_cast<std::uint32_t>(FrameOfOutpost(_state, m_fullPowerSeconds))});
       for (const PartPile& pile : _state.piles)
       {
@@ -1359,7 +1364,7 @@ namespace Game
 
   bool BattleView::FetchesHeatStore(const BattleSnapshot& _state) const noexcept
   {
-    return IsHeatStoreAtHome(_state) && m_visitsAtCourier == std::optional{_state.hangarVisits};
+    return IsHeatStoreNotAboard(_state) && m_visitsAtCourier == std::optional{_state.hangarVisits};
   }
 
   void BattleView::AddSeenRing(const BattleSnapshot& _state)

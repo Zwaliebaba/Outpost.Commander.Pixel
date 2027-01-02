@@ -460,6 +460,28 @@ namespace GameAppTests
       }
     }
 
+    TEST_METHOD(AStoryFromBeforeTheWallIsPastItWhenItHadTheKey)
+    {
+      Story story = FullStory();
+      const auto readAsBefore = [&](int _trail)
+      {
+        std::string text = WriteStoryText(story);
+        const auto put = [&](std::string_view _name, std::string_view _before, int _number)
+        {
+          const std::string old = std::format("\"{}\": {}", _name, _before);
+          Assert::IsTrue(text.contains(old));
+          text.replace(text.find(old), old.size(), std::format("\"{}\": {}", _name, _number));
+        };
+        put("version", "9", 8);
+        put("trail", std::to_string(static_cast<int>(story.trail)), _trail);
+        const std::optional<Story> read = ReadStoryText(text);
+        Assert::IsTrue(read.has_value());
+        return read->trail;
+      };
+      Assert::IsTrue(readAsBefore(0) == Trail::None && readAsBefore(2) == Trail::WarrenSeen);
+      Assert::IsTrue(readAsBefore(3) == Trail::KeyAboard && readAsBefore(9) == Trail::CourierSent);
+    }
+
     TEST_METHOD(TheStorySurvivesTheFileAndABrokenOneBeginsAgain)
     {
       Story story = FullStory();
@@ -854,9 +876,9 @@ namespace GameAppTests
     TEST_METHOD(AStoryFromBeforeTheCourierGoesOn)
     {
       Story story = StoryAfterTheEvening();
-      story.trail = Trail::ListRead;
+      story.trail = Trail::WarrenSeen;
       std::string text = WriteStoryText(story);
-      const std::string_view version = "\"version\": 8";
+      const std::string_view version = "\"version\": 9";
       Assert::IsTrue(text.contains(version));
       text.replace(text.find(version), version.size(), "\"version\": 6");
       Assert::IsTrue(ReadStoryText(text) == story);

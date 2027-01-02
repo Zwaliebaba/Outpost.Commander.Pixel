@@ -109,6 +109,12 @@ namespace Game
     {
       m_story.trail = Trail::WarrenSeen; // Also for whoever found it without following anybody.
     }
+    const auto isBeforeIt = [&](const XMFLOAT2& _wall) { return distanceTo(_wall) < WALL_SEEN_UNITS; };
+    if (m_story.trail == Trail::WarrenSeen && WarrenPartAt(_ship.flight.position) != WarrenPart::Outside &&
+        std::ranges::any_of(WALL_PLACES, isBeforeIt))
+    {
+      m_story.trail = Trail::WallSeen;
+    }
     const StoryStep step = StepOf(m_story);
     if (isWorking && step == StoryStep::TakeKey && distanceTo(KEY_PLACE) < WORK_REACH_UNITS)
     {
@@ -307,6 +313,16 @@ namespace Game
   void StoryRun::LoseRaider() noexcept
   {
     m_story.trail = m_story.hasReadLog ? std::max(m_story.trail, Trail::RaiderGotAway) : m_story.trail;
+  }
+
+  bool StoryRun::BreakWall() noexcept
+  {
+    if (!HasWall(m_story) || m_story.trail < Trail::WarrenSeen)
+    {
+      return false;
+    }
+    m_story.trail = Trail::WallBroken;
+    return true;
   }
 
   void StoryRun::LeaveCaller(const XMFLOAT2& _place) noexcept

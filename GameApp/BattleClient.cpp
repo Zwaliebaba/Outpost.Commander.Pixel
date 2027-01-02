@@ -13,6 +13,7 @@ namespace Game
   BattleClient::BattleClient(const Progress& _progress, const Belongings& _belongings, const Story& _story)
     : m_rocks(BuildRockField()),
       m_solids(BuildSolids(m_rocks)),
+      m_solidsWithWall(BuildSolidsWithWall(m_rocks)),
       m_progress(_progress),
       m_belongings(_belongings),
       m_story(_story)
@@ -170,7 +171,8 @@ namespace Game
     BattleSnapshot state = m_latest;
     if (m_isPredicting)
     {
-      PlayOn(state, m_unheard, m_rocks, HasSalvage(state.scenario) ? m_solids : m_rocks);
+      const std::vector<Rock>& inStory = IsStoppedByWall(state.story, state.ship) ? m_solidsWithWall : m_solids;
+      PlayOn(state, m_unheard, m_rocks, HasSalvage(state.scenario) ? inStory : m_rocks);
     }
     return state;
   }

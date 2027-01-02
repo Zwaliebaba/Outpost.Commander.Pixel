@@ -1471,7 +1471,7 @@ namespace GameAppTests
       BattleSnapshot state;
       state.outcome = Outcome::Fighting;
       state.story = StoryAfterTheEvening();
-      state.story.trail = Trail::WarrenSeen;
+      state.story.trail = Trail::WallBroken;
       state.ship.flight.position = KEY_PLACE;
       state.ship.flight.velocity.x = WORK_SPEED_UNITS_PER_SECOND;
       Assert::IsTrue(EveningOutside(state, {}).action == TextOf(TextId::PromptStop));
@@ -1867,6 +1867,26 @@ namespace GameAppTests
         Assert::IsTrue(hasLessMotion ? first == last : first > later && later > last);
         Assert::IsTrue(last < 40);
       }
+    }
+
+    TEST_METHOD(TheWallStandsUntilThisCommanderBrokeIt)
+    {
+      const GameTextures textures = LoadTextures();
+      const auto rockCount = [&](Trail _trail)
+      {
+        BattleSnapshot state;
+        state.scenario = Scenario::Salvage;
+        state.outcome = Outcome::Fighting;
+        state.story = StoryAfterTheEvening();
+        state.story.trail = _trail;
+        state.ship.flight.position = WALL_PLACES[0];
+        BattleView view(textures);
+        view.Follow(state, {320, 180}, 0.0F);
+        const auto isRock = [](const Sprite& _sprite) { return _sprite.textureIndex == static_cast<std::uint32_t>(TextureId::Rock); };
+        return std::ranges::count_if(view.Build(state, {}), isRock);
+      };
+      Assert::IsTrue(rockCount(Trail::WarrenSeen) == rockCount(Trail::WallSeen));
+      Assert::IsTrue(rockCount(Trail::WallSeen) > rockCount(Trail::WallBroken));
     }
 
     TEST_METHOD(TheWarrenHidesMostOfTheStars)

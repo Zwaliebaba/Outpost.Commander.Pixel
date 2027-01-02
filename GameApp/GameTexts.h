@@ -409,6 +409,7 @@ namespace Game
     TaskFollowRaider,
     TaskFindWarren,
     TaskFindCourier,
+    TaskBreakWall,
     PlaceRaiders,
     PlaceKey,
     TrailShowUs,
@@ -424,6 +425,12 @@ namespace Game
     TrailFollowArrow,
     TrailTwoWays,
     TrailBackThere,
+    TrailTooLight,
+    TrailHeavyEnough,
+    TrailPushThrough,
+    TrailIntoWall,
+    TrailTakeHeavy,
+    TrailWallOpen,
     TrailChoose,
     TrailLeft,
     TrailLeftIs,
@@ -465,6 +472,7 @@ namespace Game
     CourierWillHide,
     CourierFetch,
     CourierPutOn,
+    CourierOnlyWren,
     CourierUnseen,
     CourierKeepOutside,
     CourierTooClose,
@@ -486,6 +494,7 @@ namespace Game
     CourierSigned,
     RepairComeAndSee,
     RepairDontBeAngry,
+    RepairForWall,
     RepairClickShip,
     RepairTitle,
     RepairFuel,
@@ -527,6 +536,7 @@ namespace Game
     RepairWrenIs,
     RepairOurShieldIs,
     RepairCallSignIs,
+    RepairOnlyHeavy,
     RepairIsReady,
     RepairChoseWren,
     RepairChoseShield,
@@ -693,7 +703,7 @@ namespace Game
     NoteAdded,
     NoteAddedNoPrediction
   };
-  inline constexpr std::size_t TEXT_COUNT = 634;
+  inline constexpr std::size_t TEXT_COUNT = 644;
 
   /// What is said one after the other. The file says who speaks, and how many lines there are.
   enum class SceneId : std::uint8_t

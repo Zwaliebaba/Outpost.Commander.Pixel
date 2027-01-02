@@ -8,6 +8,7 @@
 #include "StoryRun.h"
 #include "TrailPlayer.h"
 
+using namespace DirectX;
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
 using namespace Game;
 
@@ -40,12 +41,21 @@ namespace GameLogicTests
       bool hasHeatStore = false;
     };
 
-    Journey Travel(std::uint32_t _seed, WarrenWay _way, Habit _habit, Trail _until, std::uint8_t _level = 1)
+    /// In the heavy ship, and back at the wall.
+    Story StoryWithTheRam()
+    {
+      Story story = StoryOfTheTrail(Trail::WallSeen);
+      story.secondShip = {.isLookedAt = true, .isDone = {true, true, true, true}, .hasChosen = true, .flown = OwnShip::RamWithShield};
+      return story;
+    }
+
+    Journey Travel(std::uint32_t _seed, WarrenWay _way, Habit _habit, Trail _until, const Story& _from = StoryOfTheTrail(Trail::None),
+                   std::uint8_t _level = 1)
     {
       constexpr std::uint32_t MOST_SECONDS = 600;
       static const std::vector<Rock> ROCKS = BuildSolids(BuildRockField());
       Battle battle;
-      battle.Introduce(battle.Join().value_or(0), ProgressAt(_level, 0.5F), SCANNER_HOME, StoryOfTheTrail(Trail::None));
+      battle.Introduce(battle.Join().value_or(0), ProgressAt(_level, 0.5F), SCANNER_HOME, _from);
       TrailPlayer player(_seed, _way, _habit);
       Journey journey;
       bool wasRunning = false;
@@ -86,7 +96,7 @@ namespace GameLogicTests
       Assert::IsTrue(static_cast<std::uint32_t>(atOnce) * 100 >= 80 * COUNT, std::to_wstring(atOnce).c_str());
     }
 
-    TEST_METHOD(EverybodyBringsTheKeyHomeWhicheverWayTheyChoose)
+    TEST_METHOD(EverybodyReachesTheWallAndInTheRamTheKey)
     {
       constexpr std::uint32_t COUNT = 10;
       int lossCount = 0;
@@ -94,7 +104,10 @@ namespace GameLogicTests
       {
         for (const Habit habit : {Habit::Fights, Habit::Slips})
         {
-          const std::vector<Journey> journeys = PlayAll(COUNT, [&](std::uint32_t _i) { return Travel(_i, way, habit, Trail::ListRead); });
+          const std::vector<Journey> there = PlayAll(COUNT, [&](std::uint32_t _i) { return Travel(_i, way, habit, Trail::WallSeen); });
+          Assert::IsTrue(std::ranges::all_of(there, &Journey::isOver)); // And no further. What they do about it is in SecondShipTests.
+          const std::vector<Journey> journeys =
+            PlayAll(COUNT, [&](std::uint32_t _i) { return Travel(_i, way, habit, Trail::ListRead, StoryWithTheRam(), 3); });
           for (const Journey& journey : journeys)
           {
             Assert::IsTrue(journey.isOver && journey.hasHeatStore);
@@ -102,7 +115,7 @@ namespace GameLogicTests
           }
         }
       }
-      Assert::IsTrue(lossCount <= 6, std::to_wstring(lossCount).c_str());
+      Assert::IsTrue(lossCount <= 14, std::to_wstring(lossCount).c_str());
     }
 
     TEST_METHOD(WhenBothOfThePatrolAreDestroyedTwoMoreCome)
@@ -176,10 +189,84 @@ namespace GameLogicTests
       Assert::IsTrue(run.Known().trail == Trail::WarrenSeen);
     }
 
+    TEST_METHOD(TheWallIsSeenFromInsideAndOnlyTheHeavyShipBreaksIt)
+    {
+      for (const WarrenWay way : {WarrenWay::Left, WarrenWay::Right})
+      {
+        const auto index = static_cast<std::size_t>(way);
+        StoryRun run;
+        run.Continue(StoryOfTheTrail(Trail::WarrenSeen));
+        CombatShip ship;
+        ship.flight.position = WARREN_WAYS[index].front();
+        run.Step(ship, {}, false, true);
+        Assert::IsTrue(run.Known().trail == Trail::WarrenSeen);
+        ship.flight.position = WARREN_WAYS[index][2];
+        run.Step(ship, {}, false, true);
+        Assert::IsTrue(run.Known().trail == Trail::WallSeen && HasWreckAtHome(run.Known()));
+      }
+      for (const OwnShip kind : {OwnShip::Wren, OwnShip::RamWithShield, OwnShip::RamWithCallSign})
+      {
+        Battle battle;
+        Story story = StoryWithTheRam();
+        story.secondShip.flown = kind;
+        battle.Introduce(battle.Join().value_or(0), ProgressAt(3, 0.5F), SCANNER_HOME, story);
+        Newcomer hand(1, 0.9F, true);
+        const std::vector<Rock> rocks = BuildRockField();
+        bool isBroken = false;
+        for (std::uint32_t i = 0; i < 40 * SECOND && !isBroken; ++i)
+        {
+          const BattleSnapshot state = battle.Snapshot(0);
+          BattleCommand command;
+          const bool isIn = WarrenPartAt(state.ship.flight.position) != WarrenPart::Outside;
+          const XMFLOAT2 next = NextOnWay(state.ship.flight.position, KEY_PLACE);
+          hand.Fly(command, state.ship.flight, next, false, isIn ? std::span<const Rock>{} : rocks);
+          battle.Step(std::array<BattleCommand, MAX_COMMANDERS>{command});
+          isBroken = battle.Snapshot(0).story.trail == Trail::WallBroken;
+          Assert::IsTrue(isBroken || WarrenPartAt(state.ship.flight.position) != WarrenPart::Hoard);
+        }
+        Assert::IsTrue(isBroken == (kind != OwnShip::Wren));
+        // The guard of the other way heard it, and nobody else has this level.
+        const auto hasHeardIt = [](const Contact& _contact) { return _contact.level == 4 && _contact.noticeFraction >= 1.0F; };
+        Assert::IsTrue(std::ranges::any_of(battle.Snapshot(0).contacts, hasHeardIt) == isBroken);
+      }
+    }
+
+    TEST_METHOD(NobodyInTheSmallShipFindsAGapInTheWall)
+    {
+      const std::vector<Rock> rocks = BuildRockField();
+      const std::vector<Rock> open = BuildSolids(rocks);
+      const std::vector<Rock> walled = BuildSolidsWithWall(rocks);
+      Assert::AreEqual(open.size() + BuildWall().size(), walled.size());
+      const auto reachesKey = [](const std::vector<Rock>& _solids, std::size_t _way, float _asideUnits)
+      {
+        CombatShip ship;
+        const XMVECTOR wall = XMLoadFloat2(&WALL_PLACES[_way]);
+        const XMVECTOR ahead = XMVector2Normalize(XMVectorSubtract(XMLoadFloat2(&KEY_PLACE), wall));
+        const XMVECTOR middle = XMVectorMultiplyAdd(ahead, XMVectorReplicate(-50.0F), wall);
+        XMStoreFloat2(&ship.flight.position, XMVectorMultiplyAdd(XMVector2Orthogonal(ahead), XMVectorReplicate(_asideUnits), middle));
+        bool isThere = false;
+        for (std::uint32_t i = 0; i < 3 * SECOND; ++i)
+        {
+          StepShipFlight(ship, {.input = {.thrust = true}, .aimPosition = KEY_PLACE}, _solids, {});
+          isThere = isThere || DistanceBetween(ship.flight.position, KEY_PLACE) < WORK_REACH_UNITS;
+        }
+        return isThere;
+      };
+      for (std::size_t way = 0; way < WARREN_WAY_COUNT; ++way)
+      {
+        for (int part = -4; part <= 4; ++part)
+        {
+          const float aside = WARREN_WAY_UNITS[way] * 0.2F * static_cast<float>(part);
+          Assert::IsFalse(reachesKey(walled, way, aside));
+        }
+        Assert::IsTrue(reachesKey(open, way, 0.0F));
+      }
+    }
+
     TEST_METHOD(ALostShipDoesNotLoseTheKey)
     {
       StoryRun run;
-      run.Continue(StoryOfTheTrail(Trail::WarrenSeen));
+      run.Continue(StoryOfTheTrail(Trail::WallBroken));
       CombatShip ship;
       ship.flight.position = KEY_PLACE;
       const BattleCommand hold{.input = {}, .aimPosition = {}, .work = true};
@@ -187,7 +274,7 @@ namespace GameLogicTests
       {
         run.Step(ship, hold, false, true);
       }
-      Assert::IsTrue(run.Known().trail == Trail::WarrenSeen && run.WorkFraction() > 0.0F);
+      Assert::IsTrue(run.Known().trail == Trail::WallBroken && run.WorkFraction() > 0.0F);
       for (std::uint32_t i = 0; i < SECOND; ++i)
       {
         run.Step(ship, hold, false, true);

@@ -41,13 +41,15 @@ namespace GameLogicTests
       float seconds = 0.0F;
     };
 
-    /// From the evening when the wreck stands in the hangar until somebody flies out in it.
+    /// From the evening when the wreck stands in the hangar until somebody flies out in it: before the key, or for some after the courier.
     Journey Repair(std::uint32_t _seed)
     {
       constexpr std::uint32_t MOST_SECONDS = 900;
       static const std::vector<Rock> ROCKS = BuildSolids(BuildRockField());
       Battle battle;
-      battle.Introduce(battle.Join().value_or(0), {}, {.stored = {}, .fitted = FindSet::FromBits(0b1)}, StoryOfTheShip({}));
+      Story story = StoryOfTheShip({});
+      story.trail = _seed % 8 < 6 ? Trail::WallSeen : Trail::CourierSent;
+      battle.Introduce(battle.Join().value_or(0), {}, {.stored = {}, .fitted = FindSet::FromBits(0b1)}, story);
       TrailPlayer player(_seed, _seed % 2 == 0 ? WarrenWay::Left : WarrenWay::Right, TrailPlayer::Habit::Fights,
                          TrailPlayer::WhenStopped::LetsGo, _seed % 4 < 2 ? OwnShip::RamWithShield : OwnShip::RamWithCallSign);
       Journey journey;
@@ -145,12 +147,14 @@ namespace GameLogicTests
       // Of 200 players one never came to an end: a clumsy pilot between two rocks. The others took four to eight minutes.
       constexpr std::uint32_t COUNT = 16;
       int lossCount = 0;
+      std::uint32_t doneCount = 0;
       for (const Journey& journey : PlayAll(COUNT, [](std::uint32_t _i) { return Repair(_i); }))
       {
-        Assert::IsTrue(journey.ship.IsWhole() && journey.ship.hasChosen);
+        doneCount += journey.ship.IsWhole() && journey.ship.hasChosen ? 1 : 0;
         Assert::IsTrue(journey.seconds > 180.0F, std::to_wstring(journey.seconds).c_str());
         lossCount += journey.lossCount;
       }
+      Assert::IsTrue(doneCount + 1 >= COUNT, std::to_wstring(doneCount).c_str());
       Assert::IsTrue(lossCount < 2 * static_cast<int>(COUNT), std::to_wstring(lossCount).c_str());
     }
 

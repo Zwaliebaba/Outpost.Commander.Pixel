@@ -5,6 +5,7 @@
 #include "Courier.h"
 #include "Obstacles.h"
 #include "Salvage.h"
+#include "Warren.h"
 
 using namespace DirectX;
 
@@ -79,6 +80,19 @@ namespace Game
     AddHull(solids, DRIFTING_WRECK_PLACES[static_cast<std::size_t>(DriftingWreck::Wren)], WREN_WRECK);
     AddHull(solids, DRIFTING_WRECK_PLACES[static_cast<std::size_t>(DriftingWreck::Ram)], RAM_WRECK);
     return solids;
+  }
+
+  std::vector<Rock> BuildSolidsWithWall(std::span<const Rock> _rocks)
+  {
+    std::vector<Rock> rocks(_rocks.begin(), _rocks.end());
+    const std::vector<Rock> wall = BuildWall();
+    rocks.insert(rocks.end(), wall.begin(), wall.end());
+    return BuildSolids(rocks); // The hulls stay the last ones.
+  }
+
+  bool IsStoppedByWall(const Story& _story, const CombatShip& _ship) noexcept
+  {
+    return HasWall(_story) && (_ship.isPod || _ship.kind == OwnShip::Wren);
   }
 
   XMFLOAT2 NextAroundHulls(const XMFLOAT2& _here, const XMFLOAT2& _goal) noexcept

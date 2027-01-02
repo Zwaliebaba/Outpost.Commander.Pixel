@@ -6,6 +6,7 @@
 #include "Raider.h"
 #include "RockField.h"
 #include "SalvageRun.h"
+#include "Solids.h"
 #include "StoryRun.h"
 #include "Warren.h"
 
@@ -137,6 +138,8 @@ namespace Game
     void StepTrail();
     /// Both are gone. Others come flying from where nobody can see it.
     void SendPatrol();
+    /// The same for somebody who needs what they carry.
+    void StepPrey();
     void PostGuard(WarrenWay _way);
     /// In this place there is another Raider from now on, and nobody knows anything about it yet.
     void Replace(std::size_t _index, const Raider& _raider);
@@ -146,6 +149,15 @@ namespace Game
     [[nodiscard]] std::optional<std::size_t> FreeRaider() const noexcept;
     /// It was let go. Nobody has to have kept up with it.
     void ArriveInWarren(std::size_t _raiderIndex) noexcept;
+    /// For this commander alone. Somebody in the Warren hears it, and comes.
+    void BreakWall(std::size_t _index);
+    /// What stops this commander's ship in the region.
+    [[nodiscard]] const std::vector<Rock>& SolidsFor(const Commander& _commander) const noexcept
+    {
+      return IsStoppedByWall(_commander.story.Known(), _commander.ship) ? m_solidsWithWall : m_solids;
+    }
+    /// The wall stops them as long as it stands for anybody here.
+    [[nodiscard]] const std::vector<Rock>& SolidsForRaiders() const noexcept;
     /// Two Raiders on the way to the wreck, who hear each other. Only what is taken calls the third.
     void PlaceCamp();
     /// Where those two wait: near home as long as somebody needs them for the story, and further away after it.
@@ -225,7 +237,8 @@ namespace Game
 
     Sector m_sector;
     std::vector<Rock> m_rocks;
-    std::vector<Rock> m_solids; // What stops a ship: the rocks, and in the story the station and the wrecks.
+    std::vector<Rock> m_solids;         // What stops a ship: the rocks, and in the story the station and the wrecks.
+    std::vector<Rock> m_solidsWithWall; // For whoever has not broken the wall around the key.
     Scenario m_scenario;
     std::optional<std::size_t> m_onlyRaider;
     LevelsAbove m_levelsAbove;

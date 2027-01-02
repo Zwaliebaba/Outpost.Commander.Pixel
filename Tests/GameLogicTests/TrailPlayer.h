@@ -57,7 +57,7 @@ namespace GameLogicTests
           const Game::StoryStep step = Game::StepOf(_state.story);
           const Game::SecondShip& ram = _state.story.secondShip;
           const bool reads = step == Game::StoryStep::ReadList || step == Game::StoryStep::SendCourier ||
-                             (step == Game::StoryStep::FindForty && !ram.isLookedAt);
+                             (Game::HasWreckAtHome(_state.story) && !ram.isLookedAt);
           const bool chooses = ram.IsWhole() && ram.flown != m_ship;
           command.story = {.action = reads     ? Game::StoryAction::GoOn
                                      : chooses ? Game::StoryAction::Fly
@@ -74,6 +74,7 @@ namespace GameLogicTests
         return Track(_state, _rocks);
       case Game::StoryStep::FindWarren:
         return GoTo(_state, Game::WARREN_PLACE, 1.0F, _rocks);
+      case Game::StoryStep::FindWall:
       case Game::StoryStep::TakeKey:
         return TakeKey(_state, _rocks);
       case Game::StoryStep::FindCourier:
@@ -82,6 +83,8 @@ namespace GameLogicTests
         return BringCourier(_state, _rocks);
       case Game::StoryStep::FindForty:
         return CollectFor(_state, _rocks);
+      case Game::StoryStep::BreakWall:
+        return _state.ship.kind == Game::OwnShip::Wren ? CollectFor(_state, _rocks) : TakeKey(_state, _rocks);
       default:
         return IsAfterMe(_state) && m_habit == Habit::Fights ? m_newcomer.Decide(_state, _rocks)
                                                              : GoTo(_state, Game::DOCK_PLACE, Game::DOCK_RADIUS_UNITS, _rocks);
@@ -146,7 +149,7 @@ namespace GameLogicTests
       {
         if (std::ranges::contains(_state.contacts, Game::ContactState::Seen, &Game::Contact::state))
         {
-          return m_newcomer.Decide(_state, _rocks);
+          return m_newcomer.Decide(Around(_state, 450.0F), _rocks);
         }
         // Where the nearest of them was last, and where they fly their rounds, in turn.
         constexpr float EACH_SECONDS = 20.0F;
@@ -169,11 +172,7 @@ namespace GameLogicTests
       {
         return Hold(GoTo(_state, Game::ICE_PLACE, Game::ICE_REACH_UNITS * 0.9F, _rocks));
       }
-      // A guard that is far away is often seen over rocks, and the way to it leads around them.
-      constexpr float NEAR_UNITS = 150.0F;
-      const auto guard = std::ranges::find(_state.contacts, Game::ContactState::Seen, &Game::Contact::state);
-      const bool isFar = guard != _state.contacts.end() && DistanceBetween(guard->position, _state.ship.flight.position) > NEAR_UNITS;
-      return isFar ? GoTo(_state, guard->position, NEAR_UNITS, _rocks) : TakeKey(_state, _rocks);
+      return TakeKey(_state, _rocks);
     }
 
     /// Each thing wants the key pressed again.
@@ -185,13 +184,14 @@ namespace GameLogicTests
       return _command;
     }
 
-    /// Only whoever is here. The one that stayed near home does not matter now.
+    /// Only whoever is in sight here. A trace, or the one that stayed near home, does not matter now.
     [[nodiscard]] static Game::BattleSnapshot Around(const Game::BattleSnapshot& _state, float _units)
     {
       Game::BattleSnapshot here = _state;
       for (Game::Contact& contact : here.contacts)
       {
-        contact = DistanceBetween(contact.position, _state.ship.flight.position) < _units ? contact : Game::Contact{};
+        const bool isHere = contact.state == Game::ContactState::Seen || contact.state == Game::ContactState::Destroyed;
+        contact = isHere && DistanceBetween(contact.position, _state.ship.flight.position) < _units ? contact : Game::Contact{};
       }
       return here;
     }
@@ -202,6 +202,12 @@ namespace GameLogicTests
         std::ranges::find_if(_state.contacts, [](const Game::Contact& _contact) { return _contact.state == Game::ContactState::Seen; });
       if (m_habit == Habit::Fights && target != _state.contacts.end())
       {
+        // A guard that is far away is often seen over rocks, and the way to it leads around them.
+        constexpr float NEAR_UNITS = 150.0F;
+        if (!IsAfterMe(_state) && DistanceBetween(target->position, _state.ship.flight.position) > NEAR_UNITS)
+        {
+          return GoTo(_state, target->position, NEAR_UNITS, _rocks);
+        }
         return m_newcomer.Decide(Around(_state, 450.0F), _rocks);
       }
       const std::array<DirectX::XMFLOAT2, 4>& way = Game::WARREN_WAYS[static_cast<std::size_t>(m_way)];

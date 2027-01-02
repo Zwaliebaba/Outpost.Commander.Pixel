@@ -16,7 +16,8 @@ namespace Game
   namespace
   {
 
-    constexpr std::uint8_t TEXT_VERSION = 8;            // With the second ship.
+    constexpr std::uint8_t TEXT_VERSION = 9;            // With the wall around the key.
+    constexpr std::uint8_t VERSION_WITHOUT_WALL = 8;    // Nothing was between the Warren and the key.
     constexpr std::uint8_t VERSION_WITHOUT_SHIP = 7;    // Nothing stood in the hangar yet.
     constexpr std::uint8_t VERSION_WITHOUT_TRAIL = 5;   // The story ended with the first evening.
     constexpr std::uint8_t VERSION_WITHOUT_LOG = 4;     // Nobody could read what Commander Halden wrote.
@@ -25,6 +26,14 @@ namespace Game
     constexpr std::uint8_t VERSION_WITHOUT_BREAKER = 1; // The generator was all it took, so whoever started it keeps the light.
     constexpr std::array<std::string_view, PERSON_COUNT> ASKED_NAMES{"askedInes", "askedRenn", "askedSuri", "askedMarrow"};
     constexpr std::array<std::string_view, RAM_SECTION_COUNT> SECTION_NAMES{"hasRamFuel", "hasRamEngine", "hasRamCooling", "hasRamEyes"};
+
+    /// Whoever had the key before there was a wall is past it.
+    Trail TrailWithWall(std::uint8_t _number, std::uint8_t _version) noexcept
+    {
+      constexpr int NEW_COUNT = static_cast<int>(Trail::WallBroken) - static_cast<int>(Trail::WarrenSeen);
+      const bool isPast = _version <= VERSION_WITHOUT_WALL && _number > static_cast<std::uint8_t>(Trail::WarrenSeen);
+      return static_cast<Trail>(std::min(_number + (isPast ? NEW_COUNT : 0), static_cast<int>(std::numeric_limits<std::uint8_t>::max())));
+    }
 
     /// Throws when it is not there, or when it is not a whole number from 0 to 255.
     std::uint8_t NumberOf(const JsonValue& _object, std::string_view _name)
@@ -95,7 +104,7 @@ namespace Game
         story.raiderCount = story.caller >= CallerState::Aboard ? MOST_RAIDERS : std::uint8_t{0};
       }
       story.hasReadLog = version > VERSION_WITHOUT_LOG ? NumberOf(_whole, "hasReadLog") != 0 : story.IsGiven();
-      story.trail = version > VERSION_WITHOUT_TRAIL ? static_cast<Trail>(NumberOf(_whole, "trail")) : Trail::None;
+      story.trail = version > VERSION_WITHOUT_TRAIL ? TrailWithWall(NumberOf(_whole, "trail"), version) : Trail::None;
       story.lineCount = NumberOf(_whole, "lineCount");
       story.words = NumberOf(_whole, "words");
       for (std::size_t i = 0; i < PERSON_COUNT; ++i)

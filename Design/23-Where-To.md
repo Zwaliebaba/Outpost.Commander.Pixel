@@ -1,6 +1,6 @@
 # Where to?
 
-Status: 1 January 2027. **Decided by Stefan: built as drawn, all eight screens together.** He rejected building only the chase first. It continues the story after [the simple start](22-Simple-Start.md) and replaces question 2 in [12-Part-1.md](12-Part-1.md#2-who-had-our-card) as the next thing to build. Spoilers for part 1.
+Status: 1 January 2027. **Decided by Stefan: built as drawn, all eight screens together.** He rejected building only the chase first. It continues the story after [the simple start](22-Simple-Start.md) and replaces question 2 in [12-Part-1.md](12-Part-1.md#2-who-had-our-card) as the next thing to build. Since 2 January a [wall](29-Five-Hours.md#the-wall-as-built) stands between both ways and the key, and only the second ship breaks it. The numbers below are from before that. Spoilers for part 1.
 
 **In short:** you hurt a Raider, let it run, and follow it to where the Raiders hide. There you choose one of two ways in, and bring the key of Commander Halden home. It opens a door, and behind it stands the next question. Only Ines talks, in the same box, with one action at a time.
 

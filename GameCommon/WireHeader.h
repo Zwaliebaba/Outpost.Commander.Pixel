@@ -8,7 +8,7 @@ namespace Game
 {
 
   // A change in any message needs a new version. Two versions understand of each other only the first two bytes, and the answer.
-  inline constexpr std::uint8_t WIRE_VERSION = 27;
+  inline constexpr std::uint8_t WIRE_VERSION = 28;
 
   /// The second byte of every message.
   enum class MessageKind : std::uint8_t

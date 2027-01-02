@@ -21,9 +21,9 @@ namespace GameLogicTests
     class SoloSalvage
     {
     public:
-      SoloSalvage()
+      explicit SoloSalvage(const Story& _story = StoryAfterTheEvening()) // Before that the finds stay out of sight.
       {
-        m_battle.Introduce(m_battle.Join().value_or(0), {}, {}, StoryAfterTheEvening()); // Before that the finds stay out of sight.
+        m_battle.Introduce(m_battle.Join().value_or(0), {}, {}, _story);
       }
 
       void Step(const BattleCommand& _command)
@@ -53,6 +53,14 @@ namespace GameLogicTests
       Battle m_battle;
       std::vector<Rock> m_rocks = BuildSolids(BuildRockField());
     };
+
+    /// No Raider runs for the Warren any more, where the wall keeps them apart.
+    Story StoryAfterTheCourier()
+    {
+      Story story = StoryAfterTheEvening();
+      story.trail = Trail::CourierSent;
+      return story;
+    }
 
     bool IsLoaded(const BattleSnapshot& _state)
     {
@@ -127,7 +135,7 @@ namespace GameLogicTests
   public:
     TEST_METHOD(SomeFindsCanBeBroughtHomeInOneFlightAndTheRestCanBeWon)
     {
-      SoloSalvage game;
+      SoloSalvage game(StoryAfterTheCourier());
       SalvagePilot pilot{FindKind::Scanner, FindKind::Radiator, FindKind::Afterburner}; // Each brings one Raider, and all three have to go.
       Assert::IsTrue(game.PlayUntil(pilot, 60, [](const BattleSnapshot& _s) { return _s.ship.holdCount == 3; }));
       Assert::IsTrue(game.PlayUntil(pilot, 420, [](const BattleSnapshot& _s) { return _s.outcome == Outcome::Won; }));
@@ -176,7 +184,7 @@ namespace GameLogicTests
     {
       Battle battle;
       Belongings all{.stored = FindSet::FromBits(0xFF), .fitted = {}};
-      battle.Introduce(battle.Join().value_or(0), {}, all, StoryAfterTheEvening());
+      battle.Introduce(battle.Join().value_or(0), {}, all, StoryAfterTheCourier());
       const std::vector<Rock> rocks = BuildSolids(BuildRockField());
       Pilot pilot;
       for (std::uint32_t i = 0; i < 300 * SECOND && battle.Snapshot(0).outcome <= Outcome::Fighting; ++i)

@@ -126,10 +126,10 @@ namespace Game
     AbilityState abilities;
     Progress progress; // Of its commander. It is here because it changes what the ship can do.
 
-    /// Raiders take it for one of theirs, until it shoots at them.
+    /// Raiders take it for one of theirs, until it shoots at them. Theirs never tow anything to our station.
     [[nodiscard]] bool IsDisguised() const noexcept
     {
-      return kind == OwnShip::RamWithCallSign;
+      return kind == OwnShip::RamWithCallSign && !isTowing;
     }
 
     [[nodiscard]] float FullHull() const noexcept;
