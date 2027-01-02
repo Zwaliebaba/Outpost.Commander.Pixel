@@ -35,6 +35,7 @@ What it means in play is in [03-Flying-and-Fighting.md](03-Flying-and-Fighting.m
 | **The crew talks in a fight and takes no orders,** and the officer on duty decides what E does and what is called out. You choose that officer before the fight. *Not built* | No extra key. Four crew orders were too much | 30 |
 | **Everything is solid, also other players.** You fly around the station and the wrecks, Raiders push each other apart, and players bump into each other. Docking stays as easy as it was | Until then a ship only stopped at rocks and at Raiders. Against Claude's advice, which was to keep flying through other players, because somebody can block a dock. That touching does no damage, that nobody can push somebody else, and that a parked ship makes room at the dock are choices by Claude | 2 Jan |
 | **The station repairs only after the fight,** and the strong Raiders wait further from the dock | Stefan came home five times in the middle of his fights, and went back whole some seconds later. The seconds, the distance and what was measured are in [11](11-Station.md) | 2 Jan |
+| **Raiders recover slowly when you break off the fight** | Otherwise somebody who flies home and back wears every Raider down for nothing. The speed was chosen by measuring ([11](11-Station.md)) | 2 Jan |
 | **Fewer asteroids:** less than half are left. That those near the Raiders' posts stay is our choice | After playing | 31 |
 | **A log of the fight** | To find out why something does not work, instead of trial and error | 31 |
 

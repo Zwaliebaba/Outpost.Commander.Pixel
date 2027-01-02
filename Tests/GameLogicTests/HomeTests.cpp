@@ -7,6 +7,7 @@
 
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
 using namespace Game;
+using namespace DirectX;
 
 namespace GameLogicTests
 {
@@ -38,7 +39,7 @@ namespace GameLogicTests
       {
         constexpr float BADLY_DAMAGED = 0.35F;
         constexpr float WHOLE = 0.97F;
-        constexpr std::array<DirectX::XMFLOAT2, 3> PLACES{{FAR_PATROL_PLACE, {-528.0F, -360.0F}, {100.0F, 300.0F}}};
+        constexpr std::array<XMFLOAT2, 3> PLACES{{FAR_PATROL_PLACE, {-528.0F, -360.0F}, {100.0F, 300.0F}}};
         const float hull = _state.ship.HullFraction();
         m_isRepairing = m_goesHome && (hull < BADLY_DAMAGED || (m_isRepairing && hull < WHOLE));
         BattleCommand command;
@@ -54,7 +55,7 @@ namespace GameLogicTests
         }
         else
         {
-          const DirectX::XMFLOAT2& place = PLACES[m_placeIndex];
+          const XMFLOAT2& place = PLACES[m_placeIndex];
           m_placeIndex = DistanceBetween(place, _state.ship.flight.position) < 70.0F ? (m_placeIndex + 1) % PLACES.size() : m_placeIndex;
           command = GoTo(_state, place, 1.0F, _rocks);
         }
@@ -63,7 +64,7 @@ namespace GameLogicTests
       }
 
     private:
-      BattleCommand GoTo(const BattleSnapshot& _state, const DirectX::XMFLOAT2& _place, float _nearUnits, std::span<const Rock> _rocks)
+      BattleCommand GoTo(const BattleSnapshot& _state, const XMFLOAT2& _place, float _nearUnits, std::span<const Rock> _rocks)
       {
         BattleCommand command;
         const bool isNear = DistanceBetween(_place, _state.ship.flight.position) < _nearUnits;
@@ -119,7 +120,7 @@ namespace GameLogicTests
     }
 
     /// How far from the dock the nearest Raider is when somebody who flies to a place first sees one.
-    float FirstSeenFromHome(Trail _trail, const DirectX::XMFLOAT2& _place)
+    float FirstSeenFromHome(Trail _trail, const XMFLOAT2& _place)
     {
       constexpr std::uint32_t MOST_SECONDS = 30;
       const std::vector<Rock> rocks = BuildSolids(BuildRockField());
@@ -139,6 +140,18 @@ namespace GameLogicTests
         battle.Step(std::array<BattleCommand, MAX_COMMANDERS>{command});
       }
       return 0.0F;
+    }
+
+    /// What a Ram gains of its hull in so many seconds, after it was shot down to half of it.
+    float RecoveredAfter(std::uint32_t _seconds, const RaiderSenses& _senses, float _hullFraction = 0.5F)
+    {
+      Raider raider(RaiderKind::Ram, {});
+      raider.Hurt(raider.Hull() * (1.0F - _hullFraction), {-300.0F, 0.0F});
+      for (std::uint32_t i = 0; i < _seconds * SECOND; ++i)
+      {
+        (void)raider.Step(_senses, {}, false);
+      }
+      return raider.HullFraction() - _hullFraction;
     }
 
   } // namespace
@@ -171,6 +184,22 @@ namespace GameLogicTests
       const auto lost = std::ranges::count_if(evenings, &Evening::isLost);
       Assert::IsTrue(won >= 30, std::format(L"{} won", won).c_str());
       Assert::IsTrue(lost <= 5, std::format(L"{} lost", lost).c_str());
+    }
+
+    TEST_METHOD(ARaiderRecoversSlowlyOnceItHasForgottenYou)
+    {
+      constexpr float CLOSE = 0.01F;
+      Assert::AreEqual(0.0F, RecoveredAfter(9, {}), CLOSE);
+      Assert::AreEqual(0.3F, RecoveredAfter(20, {}), CLOSE); // Ten seconds to forget, and then three in a hundred each second.
+      Assert::AreEqual(0.5F, RecoveredAfter(60, {}), CLOSE); // Never more than it had.
+      Assert::AreEqual(0.0F, RecoveredAfter(20, {.isTargetSeen = true, .targetPosition = {-300.0F, 0.0F}}), CLOSE);
+    }
+
+    TEST_METHOD(ARaiderThatRunsHomeDoesNotRecoverOnTheWay)
+    {
+      // Somebody follows it to see where it hides. It must stay as weak as it was when they let it go.
+      const RaiderSenses senses{.hidingPlace = XMFLOAT2{9000.0F, 0.0F}};
+      Assert::AreEqual(0.0F, RecoveredAfter(30, senses, 0.3F), 0.01F);
     }
 
     TEST_METHOD(ABeginnerMostlyWinsWithoutGoingHome)
