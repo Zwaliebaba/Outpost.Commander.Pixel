@@ -4,6 +4,7 @@
 #include "Progress.h"
 #include "RockField.h"
 #include "Salvage.h"
+#include "SecondShip.h"
 #include "Sector.h"
 #include "Story.h"
 
@@ -118,10 +119,17 @@ namespace Game
     std::uint8_t holdCount = 0; // Finds in the hold. Each makes the ship slower and takes a part of the shield.
     FindSet fitted;             // At most one at each place.
     bool isTowing = false;      // Something heavy hangs behind it: slow, and no burst.
-    bool isPod = false;         // The ship is lost, and the crew is in the escape pod. It has an engine, one jump home and nothing else.
-    float jumpSeconds = 0.0F;   // Until the pod jumps.
+    OwnShip kind = OwnShip::Wren;
+    bool isPod = false;       // The ship is lost, and the crew is in the escape pod. It has an engine, one jump home and nothing else.
+    float jumpSeconds = 0.0F; // Until the pod jumps.
     AbilityState abilities;
     Progress progress; // Of its commander. It is here because it changes what the ship can do.
+
+    /// Raiders take it for one of theirs, until it shoots at them.
+    [[nodiscard]] bool IsDisguised() const noexcept
+    {
+      return kind == OwnShip::RamWithCallSign;
+    }
 
     [[nodiscard]] float FullHull() const noexcept;
     /// With what the hold leaves of it.

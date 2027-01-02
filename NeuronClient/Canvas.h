@@ -77,7 +77,7 @@ namespace Neuron
     void AddPicture(std::uint32_t _texture, std::uint32_t _slice, const DirectX::XMINT2& _topLeft, Tint _tint = {});
     /// A part of a picture, each of its pixels as so many on the scene.
     void AddPart(std::uint32_t _texture, std::uint32_t _slice, const SpriteRect& _source, const DirectX::XMINT2& _topLeft,
-                 std::int32_t _scale = 1);
+                 std::int32_t _scale = 1, Tint _tint = {});
     /// A part of the first texture.
     void Add(const SpriteRect& _source, const DirectX::XMINT2& _topLeft, Tint _tint = {});
     void AddCentered(const SpriteRect& _source, const DirectX::XMINT2& _center, Tint _tint = {});

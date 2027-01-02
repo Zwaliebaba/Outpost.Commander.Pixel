@@ -136,6 +136,7 @@
     <ClCompile Include="BattleView.cpp" />
     <ClCompile Include="GameCanvas.cpp" />
     <ClCompile Include="StationView.cpp" />
+    <ClCompile Include="WorkshopView.cpp" />
     <ClCompile Include="PartsTexts.cpp" />
     <ClCompile Include="SalvageTexts.cpp" />
     <ClCompile Include="StoryTexts.cpp" />
@@ -162,6 +163,7 @@
     <ClInclude Include="BattleView.h" />
     <ClInclude Include="GameCanvas.h" />
     <ClInclude Include="StationView.h" />
+    <ClInclude Include="WorkshopView.h" />
     <ClInclude Include="PartsTexts.h" />
     <ClInclude Include="SalvageTexts.h" />
     <ClInclude Include="StoryTexts.h" />

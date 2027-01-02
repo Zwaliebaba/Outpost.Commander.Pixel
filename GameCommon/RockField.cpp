@@ -5,6 +5,7 @@
 #include "Courier.h"
 #include "RandomSequence.h"
 #include "Salvage.h"
+#include "SecondShip.h"
 #include "Warren.h"
 
 using namespace DirectX;
@@ -120,6 +121,7 @@ namespace Game
     ThinOut(rocks);
     AddWarren(rocks);
     ClearWrecks(rocks);
+    AddIce(rocks);
     return rocks;
   }
 

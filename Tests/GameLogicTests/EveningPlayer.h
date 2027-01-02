@@ -1,7 +1,9 @@
 #pragma once
 
 #include "Newcomer.h"
+#include "Obstacles.h"
 #include "Story.h"
+#include "Warren.h"
 
 namespace GameLogicTests
 {
@@ -80,6 +82,12 @@ namespace GameLogicTests
       {
         return GoAndHold(_state, Game::DOCK_PLACE, Game::DOCK_RADIUS_UNITS, _rocks); // New ones come while nobody looks.
       }
+      Game::Parts all = _state.storedParts;
+      all.Add(_state.locker);
+      if (Game::NeedsLenses(_state.story) && all.Of(Game::PartKind::Coil) > 1 && all.Of(Game::PartKind::Lens) == 0)
+      {
+        return GoAndHold(_state, Game::KEY_PLACE, Game::WORK_REACH_UNITS, _rocks); // Only the guards of the Warren have one.
+      }
       for (std::size_t i = 0; i < Game::FIND_COUNT; ++i)
       {
         if (_state.finds[i].state == Game::FindState::Unknown || _state.finds[i].state == Game::FindState::Floating)
@@ -96,7 +104,12 @@ namespace GameLogicTests
     {
       Game::BattleCommand command;
       const bool isNear = DistanceBetween(_place, _state.ship.flight.position) < _reachUnits * 0.8F;
-      m_newcomer.Fly(command, _state.ship.flight, _place, isNear, _rocks);
+      // In a straight line from or to the Warren there is only rock.
+      const DirectX::XMFLOAT2& here = _state.ship.flight.position;
+      const bool isBlocked = Game::FindRockBetween(DirectX::XMLoadFloat2(&here), DirectX::XMLoadFloat2(&_place), _rocks) != nullptr;
+      const bool isInside = Game::WarrenPartAt(here) != Game::WarrenPart::Outside;
+      m_newcomer.Fly(command, _state.ship.flight, isBlocked ? Game::NextOnWay(here, _place) : _place, isNear,
+                     isInside ? std::span<const Game::Rock>{} : _rocks);
       command.work = isNear;
       return command;
     }

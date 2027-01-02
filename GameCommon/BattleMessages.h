@@ -114,6 +114,8 @@ namespace Game
     float noticeFraction = 0.0F;   // One when it attacks. Below that it only watches, and still lets you go.
     bool isUnderstood = false;     // The commander knows how its kind fights.
     Odds odds = Odds::Unknown;
+    Parts cargo;           // What it leaves when it is destroyed. Only for a commander who has a use for that.
+    bool isFooled = false; // It sees the ship, and takes it for one of its own.
   };
 
   // How long a Raider prepares an attack, from the first moment that it can be jammed.
@@ -157,6 +159,7 @@ namespace Game
     float hullFraction = 0.0F;
     bool isThrusting = false;
     bool isPod = false; // Their ship is lost.
+    OwnShip kind = OwnShip::Wren;
     FindSet fitted;
   };
 

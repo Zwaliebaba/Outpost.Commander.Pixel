@@ -43,7 +43,7 @@ namespace Game
   };
 
   /// From the order until the courier flies on, the game leads by the hand (Design/22-Simple-Start.md, Design/23-Where-To.md,
-  /// Design/26-The-Courier.md).
+  /// Design/26-The-Courier.md), and after that until the second ship is repaired (Design/27-A-Ship-From-Scrap.md).
   /// Then one box takes the place of everything else that talks or explains. The same box speaks in the escape pod, on every evening.
   [[nodiscard]] bool IsLedByTheHand(const BattleSnapshot& _state) noexcept;
 
@@ -80,6 +80,11 @@ namespace Game
   [[nodiscard]] std::optional<EveningText> EveningInside(const Story& _story, EveningPage _page);
   /// What there is to read, as large as the screen allows. What to press stands below it, unless somebody talks about it.
   void AddPaper(GameCanvas& _canvas, const Story& _story, bool _isTalkedAbout);
+
+  /// While the Ram is repaired: everywhere that something is to be had for it, because the order is free. Otherwise nothing.
+  [[nodiscard]] std::vector<EveningGoal> RepairGoalsOf(const BattleSnapshot& _state);
+  /// Near the ice, as long as somebody needs it.
+  [[nodiscard]] bool IsAtIce(const BattleSnapshot& _state) noexcept;
 
   /// Nothing while the Raider is what matters, or in the pod.
   [[nodiscard]] std::optional<EveningGoal> EveningGoalOf(const BattleSnapshot& _state, bool _fetchesHeatStore = false) noexcept;

@@ -82,7 +82,7 @@ Whoever did not get it can have it too, once Ines has what she needs for it. Tha
 | **Ines** | 2 coils, 1 lens | A line between Suri and Renn. Both have the caller from then on |
 | **Marrow** | 2 coils, 1 servo | The still behind his crates runs *again*. He knows cargo, so the window of a selected Raider says what it carries |
 
-- **The first Lurker leaves 2 coils, the Ram after it a servo, and the last Ram a servo and a lens.** No dice. So nobody can be served after the first Raider, a whole round is enough for one of the two, and the second round for the other. Whom you help first is up to you.
+- **A Lurker leaves 2 coils, a Ram a servo, and a guard of the Warren 2 lenses.** No dice. So nobody can be served after the first Raider, and Ines needs something from the Warren. Whom you help first is up to you.
 - **The coils are a word like the others.** You can ask all four about them once the caller has been given away and you have one. What the two want stands below those notes, in yellow, and in the locker on I.
 - **The still is the eighth word.** The pipe it hangs on was soldered long before you came. It repeats what the light switch already says about Marrow, and adds nothing new to the plot.
 

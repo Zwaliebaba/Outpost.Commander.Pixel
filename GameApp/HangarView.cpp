@@ -113,6 +113,23 @@ namespace Game
       return ship;
     }
 
+    /// The finds belong to the Wren, and it stands here also when another ship flies.
+    BattleSnapshot WithWren(const BattleSnapshot& _state)
+    {
+      BattleSnapshot state = _state;
+      state.ship.kind = OwnShip::Wren;
+      state.ship.fitted = {};
+      for (std::size_t i = 0; i < FIND_COUNT; ++i)
+      {
+        const auto kind = static_cast<FindKind>(i);
+        if (StateOf(_state, kind) == FindState::Fitted)
+        {
+          state.ship.fitted.Add(kind);
+        }
+      }
+      return state;
+    }
+
   } // namespace
 
   ScreenArea HangarView::AreaOfFitting() noexcept
@@ -187,9 +204,10 @@ namespace Game
     _canvas.AddText(_canvas.Small(), FillText(TextOf(TextId::HangarShip), {{"level", std::to_string(_state.ship.progress.level)}}), {74, 7},
                     QUIET_TEXT_COLOR);
     _canvas.AddTextRight(_canvas.Small(), TextOf(TextId::HangarLeave), {SCREEN_WIDTH - INSET, 7}, QUIET_TEXT_COLOR);
-    DrawList(_canvas, _state);
-    DrawShip(_canvas, _state);
-    DrawDetails(_canvas, _state);
+    const BattleSnapshot state = WithWren(_state);
+    DrawList(_canvas, state);
+    DrawShip(_canvas, state);
+    DrawDetails(_canvas, state);
     _canvas.AddBar({0, FOOT_TOP}, SCREEN_WIDTH, SCREEN_HEIGHT - FOOT_TOP, HEAD_COLOR);
     if (m_selected.has_value())
     {

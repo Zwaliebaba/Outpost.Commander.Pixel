@@ -16,13 +16,15 @@ namespace Game
   namespace
   {
 
-    constexpr std::uint8_t TEXT_VERSION = 7;            // With the courier.
+    constexpr std::uint8_t TEXT_VERSION = 8;            // With the second ship.
+    constexpr std::uint8_t VERSION_WITHOUT_SHIP = 7;    // Nothing stood in the hangar yet.
     constexpr std::uint8_t VERSION_WITHOUT_TRAIL = 5;   // The story ended with the first evening.
     constexpr std::uint8_t VERSION_WITHOUT_LOG = 4;     // Nobody could read what Commander Halden wrote.
     constexpr std::uint8_t VERSION_WITHOUT_COUNT = 3;   // The first Raider left the caller.
     constexpr std::uint8_t VERSION_WITHOUT_PARTS = 2;   // Nobody could have given any yet.
     constexpr std::uint8_t VERSION_WITHOUT_BREAKER = 1; // The generator was all it took, so whoever started it keeps the light.
     constexpr std::array<std::string_view, PERSON_COUNT> ASKED_NAMES{"askedInes", "askedRenn", "askedSuri", "askedMarrow"};
+    constexpr std::array<std::string_view, RAM_SECTION_COUNT> SECTION_NAMES{"hasRamFuel", "hasRamEngine", "hasRamCooling", "hasRamEyes"};
 
     /// Throws when it is not there, or when it is not a whole number from 0 to 255.
     std::uint8_t NumberOf(const JsonValue& _object, std::string_view _name)
@@ -51,6 +53,14 @@ namespace Game
     for (std::size_t i = 0; i < PERSON_COUNT; ++i)
     {
       text += std::format(",\n  \"{}\": {}", ASKED_NAMES[i], _story.asked[i]);
+    }
+    const SecondShip& ship = _story.secondShip;
+    text += std::format(",\n  \"isRamLookedAt\": {},\n  \"isIceAboard\": {},\n  \"hasChosenShip\": {},\n  \"flownShip\": {}",
+                        static_cast<int>(ship.isLookedAt), static_cast<int>(ship.isIceAboard), static_cast<int>(ship.hasChosen),
+                        static_cast<int>(ship.flown));
+    for (std::size_t i = 0; i < RAM_SECTION_COUNT; ++i)
+    {
+      text += std::format(",\n  \"{}\": {}", SECTION_NAMES[i], static_cast<int>(ship.isDone[i]));
     }
     return text + "\n}\n";
   }
@@ -91,6 +101,17 @@ namespace Game
       for (std::size_t i = 0; i < PERSON_COUNT; ++i)
       {
         story.asked[i] = NumberOf(_whole, ASKED_NAMES[i]);
+      }
+      if (version > VERSION_WITHOUT_SHIP)
+      {
+        story.secondShip.isLookedAt = NumberOf(_whole, "isRamLookedAt") != 0;
+        story.secondShip.isIceAboard = NumberOf(_whole, "isIceAboard") != 0;
+        story.secondShip.hasChosen = NumberOf(_whole, "hasChosenShip") != 0;
+        story.secondShip.flown = static_cast<OwnShip>(NumberOf(_whole, "flownShip"));
+        for (std::size_t i = 0; i < RAM_SECTION_COUNT; ++i)
+        {
+          story.secondShip.isDone[i] = NumberOf(_whole, SECTION_NAMES[i]) != 0;
+        }
       }
       return IsPossible(story) ? std::optional{story} : std::nullopt;
     }

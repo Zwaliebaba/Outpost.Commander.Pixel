@@ -10,6 +10,7 @@
 #include "SalvageTexts.h"
 #include "StoryTexts.h"
 #include "Warren.h"
+#include "WorkshopView.h"
 
 #include <ranges>
 
@@ -140,8 +141,8 @@ namespace Game
     {
       const StoryStep step = StepOf(_state.story);
       const bool isReaching = _state.ship.holdCount > 0 || FindInReach(_state.ship.flight, _state.finds) < FIND_COUNT;
-      return IsFirstTrip(_state) ||
-             ((step == StoryStep::Open || step == StoryStep::FindWarren || step == StoryStep::FindCourier) && isReaching);
+      const bool isFreeToGo = step == StoryStep::Open || step == StoryStep::FindWarren || step == StoryStep::FindCourier;
+      return IsFirstTrip(_state) || ((isFreeToGo || HasWreckAtHome(_state.story)) && isReaching);
     }
 
     /// The Raider that is on its way home, and shows where that is.
@@ -371,7 +372,158 @@ namespace Game
                                     : SaidByInes(TextId::CourierWaits, TextId::TrailFollowArrow));
     }
 
+    /// The nearest pile with something that the Ram needs.
+    const PartPile* PileToTake(const BattleSnapshot& _state) noexcept
+    {
+      const PartPile* nearest = nullptr;
+      for (const PartPile& pile : _state.piles)
+      {
+        const bool isNearer = nearest == nullptr || DistanceTo(_state, pile.position) < DistanceTo(_state, nearest->position);
+        nearest = IsAnyOf(pile.parts, PartsToFind(_state)) && isNearer ? &pile : nearest;
+      }
+      return nearest;
+    }
+
+    bool NeedsPart(const BattleSnapshot& _state, PartKind _kind) noexcept
+    {
+      return PartsToFind(_state).Of(_kind) > 0;
+    }
+
+    /// Who keeps watch there is destroyed, and the next ones come while nobody is outside.
+    bool IsWarrenUnguarded(const BattleSnapshot& _state) noexcept
+    {
+      const auto isGuardGone = [&](const Contact& _contact)
+      { return _contact.state == ContactState::Destroyed && PartOfWarren(_state, _contact.position) != WarrenPart::Outside; };
+      const auto isSomebodyThere = [&](const Contact& _contact)
+      { return IsAround(_contact) && PartOfWarren(_state, _contact.position) != WarrenPart::Outside; };
+      return std::ranges::count_if(_state.contacts, isGuardGone) >= static_cast<std::ptrdiff_t>(WARREN_WAY_COUNT) &&
+             std::ranges::none_of(_state.contacts, isSomebodyThere);
+    }
+
+    /// What Ines says about the Raiders that are in sight, and carry what she needs. Nothing when none of them does.
+    std::optional<EveningText> CarriersOf(const BattleSnapshot& _state)
+    {
+      const auto isSeenWith = [&](PartKind _kind)
+      {
+        return NeedsPart(_state, _kind) && std::ranges::any_of(_state.contacts, [&](const Contact& _contact)
+                                                               { return IsSeen(_contact) && _contact.cargo.Of(_kind) > 0; });
+      };
+      if (isSeenWith(PartKind::Lens))
+      {
+        return SaidByInes(TextId::RepairGuard, TextId::RepairChooseGuard);
+      }
+      const bool isQuickOne = isSeenWith(PartKind::Coil);
+      const bool isHeavyOne = isSeenWith(PartKind::Servo);
+      if (!isQuickOne && !isHeavyOne)
+      {
+        return std::nullopt;
+      }
+      const TextId one = isQuickOne ? TextId::RepairQuick : TextId::RepairHeavy;
+      return SaidByInes(isQuickOne && isHeavyOne ? TextId::RepairBoth : one, TextId::RepairChooseOne);
+    }
+
+    /// Everything that the Ram needs is out here, in any order. What is near comes first.
+    EveningText CollectingOf(const BattleSnapshot& _state)
+    {
+      if (const PartPile* pile = PileToTake(_state); pile != nullptr)
+      {
+        return SaidByInes(TextId::RepairPile,
+                          DistanceTo(_state, pile->position) < CALLER_REACH_UNITS ? TextId::RepairTakePile : TextId::RepairFlyToPile);
+      }
+      if (IsAtIce(_state))
+      {
+        return SaidByInes(TextId::RepairPale,
+                          DistanceTo(_state, ICE_PLACE) < ICE_REACH_UNITS ? TextId::RepairCutIce : TextId::RepairStopAtIce);
+      }
+      if (std::optional<EveningText> carriers = CarriersOf(_state); carriers.has_value())
+      {
+        return *std::move(carriers);
+      }
+      const bool isInWarren = PartOfWarren(_state) != WarrenPart::Outside;
+      if (NeedsPart(_state, PartKind::Lens) && (isInWarren || IsBeforeWarren(_state)))
+      {
+        return IsWarrenUnguarded(_state) ? SaidByInes(TextId::RepairNoGuard, TextId::EveningFlyHome)
+                                         : SaidByInes(TextId::RepairGuard, isInWarren ? TextId::RepairFindGuard : TextId::RepairChooseWay);
+      }
+      if (IsRepairAboard(_state))
+      {
+        return SaidByInes(TextId::RepairAboard, AtHome(_state, TextId::EveningGoInside));
+      }
+      const bool needsRaiders = NeedsPart(_state, PartKind::Coil) || NeedsPart(_state, PartKind::Servo);
+      if (needsRaiders && IsPatrolGone(_state))
+      {
+        return SaidByInes(TextId::RepairNoneLeft, AtHome(_state, TextId::EveningGoInside));
+      }
+      const SecondShip& ram = _state.story.secondShip;
+      return SaidByInes(std::ranges::contains(ram.isDone, true) ? TextId::RepairNotYet : TextId::RepairTakeYourPick,
+                        NextFor(ram, TextId::RepairFollowAny));
+    }
+
+    EveningText RepairOf(const BattleSnapshot& _state, const EveningFight& _fight)
+    {
+      const SecondShip& ram = _state.story.secondShip;
+      if (!ram.isLookedAt)
+      {
+        return FightOnTrailOf(_state, _fight, SaidByInes(TextId::RepairComeAndSee, AtHome(_state, TextId::EveningGoInside)));
+      }
+      if (_state.ship.IsDisguised())
+      {
+        const bool isKnown =
+          std::ranges::any_of(_state.contacts, [](const Contact& _contact) { return IsSeen(_contact) && !_contact.isFooled; });
+        const bool isFooling = std::ranges::any_of(_state.contacts, IsSeen);
+        if (!isKnown && _fight.isAttacking)
+        {
+          return FightOnTrailOf(_state, _fight, SaidByInes(TextId::RepairCannonIsOn, TextId::RepairHoldFire));
+        }
+        return isKnown ? FightOnTrailOf(_state, _fight, SaidByInes(TextId::RepairTheyKnow, TextId::EveningAttack))
+                       : FightOnTrailOf(_state, _fight,
+                                        isFooling ? SaidByInes(TextId::RepairNobodyLooks, TextId::RepairThenTheyKnow)
+                                                  : SaidByInes(TextId::RepairQuietRide, TextId::RepairAnywhere));
+      }
+      if (ram.IsWhole())
+      {
+        return FightOnTrailOf(_state, _fight, SaidByInes(TextId::RepairIsWhole, AtHome(_state, TextId::EveningGoInside)));
+      }
+      return IsOnSalvageTrip(_state) ? TripOf(_state, _fight) : FightOnTrailOf(_state, _fight, CollectingOf(_state));
+    }
+
   } // namespace
+
+  bool IsAtIce(const BattleSnapshot& _state) noexcept
+  {
+    constexpr float ICE_SEEN_UNITS = 260.0F;
+    return HasWreckAtHome(_state.story) && _state.story.secondShip.NeedsIce() && DistanceTo(_state, ICE_PLACE) < ICE_SEEN_UNITS;
+  }
+
+  std::vector<EveningGoal> RepairGoalsOf(const BattleSnapshot& _state)
+  {
+    const bool isCollecting = HasWreckAtHome(_state.story) && _state.story.secondShip.IsInWork();
+    if (!HasSalvage(_state.scenario) || _state.ship.isPod || !isCollecting || _state.ship.holdCount > 0)
+    {
+      return {};
+    }
+    if (const PartPile* pile = PileToTake(_state); pile != nullptr)
+    {
+      return {{.place = PlaceFromShip(_state, pile->position), .name = TextOf(TextId::RepairParts)}};
+    }
+    std::vector<EveningGoal> goals;
+    if (_state.story.secondShip.NeedsIce())
+    {
+      goals.push_back({.place = PlaceFromShip(_state, ICE_PLACE), .name = TextOf(TextId::RepairIce)});
+    }
+    // Whoever is known out there has an arrow already.
+    const bool needsRaiders = NeedsPart(_state, PartKind::Coil) || NeedsPart(_state, PartKind::Servo);
+    if (needsRaiders && std::ranges::none_of(_state.contacts, IsAround) && !IsPatrolGone(_state))
+    {
+      goals.push_back({.place = PlaceFromShip(_state, PATROL_PLACE), .name = TextOf(TextId::RepairRaiders)});
+    }
+    if (NeedsPart(_state, PartKind::Lens) && !IsBeforeWarren(_state) && PartOfWarren(_state) == WarrenPart::Outside &&
+        !IsWarrenUnguarded(_state))
+    {
+      goals.push_back({.place = PlaceFromShip(_state, WARREN_PLACE), .name = TextOf(TextId::RepairWarren)});
+    }
+    return goals;
+  }
 
   bool IsAtWrecks(const BattleSnapshot& _state) noexcept
   {
@@ -421,8 +573,9 @@ namespace Game
 
   bool IsLedByTheHand(const BattleSnapshot& _state) noexcept
   {
-    return HasSalvage(_state.scenario) &&
-           (_state.ship.isPod || StepOf(_state.story) <= StoryStep::SendCourier || _state.courier.state == CourierState::Leaving);
+    const bool isAboutRam = HasWreckAtHome(_state.story) && (!_state.story.secondShip.hasChosen || _state.ship.IsDisguised());
+    return HasSalvage(_state.scenario) && (_state.ship.isPod || StepOf(_state.story) <= StoryStep::SendCourier || isAboutRam ||
+                                           _state.courier.state == CourierState::Leaving);
   }
 
   EveningText EveningOutside(const BattleSnapshot& _state, const EveningFight& _fight)
@@ -478,6 +631,8 @@ namespace Game
       return TowingOf(_state, _fight);
     case StoryStep::SendCourier:
       return SaidByInes(TextId::CourierFliesAgain, AtHome(_state, TextId::EveningGoInside));
+    case StoryStep::FindForty:
+      return RepairOf(_state, _fight);
     default:
       return IsOnSalvageTrip(_state) ? TripOf(_state, _fight) : ShowUsOf(_state, _fight);
     }
@@ -506,6 +661,8 @@ namespace Game
       return {{145, 133}, {72, 111}};
     case StoryStep::SendCourier:
       return {{222, 130}, {196, 112}};
+    case StoryStep::FindForty: // The wreck of the Ram.
+      return {{202, 110}, {236, 152}};
     default:
       return {{258, 234}, {94, 22}};
     }
@@ -517,6 +674,10 @@ namespace Game
     if (StepOf(_story) == StoryStep::SendCourier)
     {
       return SaidByInes(TextId::CourierFliesAgain, TextId::CourierSendOff);
+    }
+    if (StepOf(_story) == StoryStep::FindForty)
+    {
+      return SaidByInes(TextId::RepairDontBeAngry, TextId::RepairClickShip);
     }
     if (StepOf(_story) == StoryStep::ReadList)
     {
@@ -662,7 +823,17 @@ namespace Game
       }
       return _state.courier.state == CourierState::Towed ? std::optional{outpost} : std::nullopt;
     case StoryStep::FindForty:
-      return std::nullopt; // Nothing to do while the courier leaves.
+    {
+      if (_state.courier.state == CourierState::Leaving || !IsLedByTheHand(_state) || _state.ship.IsDisguised())
+      {
+        return std::nullopt; // Nothing to do while the courier leaves, and nobody to find when everything is repaired.
+      }
+      // What is still to be found has arrows of its own.
+      const SecondShip& ram = _state.story.secondShip;
+      const bool isNoneLeft = RepairGoalsOf(_state).empty() && std::ranges::none_of(_state.contacts, IsAround);
+      const bool goesHome = !ram.IsInWork() || IsRepairAboard(_state) || _state.ship.holdCount > 0 || isNoneLeft;
+      return goesHome && PileToTake(_state) == nullptr ? std::optional{outpost} : std::nullopt;
+    }
     case StoryStep::Open:
     case StoryStep::FindWarren:
     case StoryStep::FindCourier:
@@ -711,7 +882,9 @@ namespace Game
 
   std::vector<WayToChoose> WaysToChoose(const BattleSnapshot& _state)
   {
-    if (!HasSalvage(_state.scenario) || _state.ship.isPod || StepOf(_state.story) != StoryStep::TakeKey || !IsBeforeWarren(_state))
+    const bool wantsIn = StepOf(_state.story) == StoryStep::TakeKey || (HasWreckAtHome(_state.story) && NeedsPart(_state, PartKind::Lens) &&
+                                                                        !IsWarrenUnguarded(_state) && PileToTake(_state) == nullptr);
+    if (!HasSalvage(_state.scenario) || _state.ship.isPod || !wantsIn || !IsBeforeWarren(_state))
     {
       return {};
     }

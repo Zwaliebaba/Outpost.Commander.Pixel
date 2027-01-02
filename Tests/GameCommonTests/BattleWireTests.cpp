@@ -63,6 +63,9 @@ namespace GameCommonTests
       state.contacts[1].isCalling = true;
       state.contacts[1].wouldBringOthers = true;
       state.contacts[1].odds = Odds::Bad;
+      state.contacts[1].cargo = {{2, 0, 1}};
+      state.contacts[1].isFooled = true;
+      state.ship.kind = OwnShip::RamWithCallSign;
       state.ship.isPod = true;
       state.ship.isTowing = true;
       state.courier = {.state = CourierState::Towed, .position = {-5080.0F, 1250.0F}, .headingRadians = 0.5F};
@@ -74,6 +77,7 @@ namespace GameCommonTests
                                .hullFraction = 0.5F,
                                .isThrusting = true,
                                .isPod = true,
+                               .kind = OwnShip::RamWithShield,
                                .fitted = FindSet::FromBits(0b10010)});
       state.marks.push_back({.from = {1.0F, 2.0F}, .headingRadians = 3.0F, .lengthUnits = 4.0F, .halfWidthUnits = 5.0F, .progress = 0.6F});
       state.shots.push_back({.kind = ShotKind::Lance, .position = {-4700.0F, 1100.0F}, .velocity = {-800.0F, 12.0F}, .ageSeconds = 0.5F});
@@ -120,11 +124,13 @@ namespace GameCommonTests
 
     TEST_METHOD(ADeedSurvivesTheWayAndDoesNotTravelWithTheKeys)
     {
-      const Deed deed{.command = 77, .changedFind = 4, .story = {.action = StoryAction::Ask, .person = Person::Suri, .word = Word::Caller}};
+      const Deed deed{.command = 77,
+                      .changedFind = 4,
+                      .story = {.action = StoryAction::Ask, .person = Person::Suri, .word = Word::Caller, .ship = OwnShip::RamWithShield}};
       Deed read;
       Assert::IsTrue(ReadDeed(WriteDeed(deed), read));
       Assert::IsTrue(read.command == 77 && read.changedFind == 4 && read.story.action == StoryAction::Ask);
-      Assert::IsTrue(read.story.person == Person::Suri && read.story.word == Word::Caller);
+      Assert::IsTrue(read.story.person == Person::Suri && read.story.word == Word::Caller && read.story.ship == OwnShip::RamWithShield);
       BattleCommand command;
       Assert::IsFalse(HasDeed(command));
       const std::size_t emptyBytes = WriteCommands({.firstNumber = 1, .commands = {command}}).size();
@@ -205,6 +211,9 @@ namespace GameCommonTests
       Assert::AreEqual(7.0F, state.ship.abilities.jamSeconds, 0.0F);
       Assert::IsTrue(state.ship.abilities.aimPoints == 2 && state.ship.abilities.last == Ability::Lance);
       Assert::IsTrue(state.friends.size() == 1 && state.friends[0].isThrusting && state.friends[0].isPod);
+      Assert::IsTrue(state.contacts[1].cargo == packet.snapshot.contacts[1].cargo && state.contacts[0].cargo.IsEmpty());
+      Assert::IsTrue(state.contacts[1].isFooled && !state.contacts[0].isFooled);
+      Assert::IsTrue(state.ship.kind == OwnShip::RamWithCallSign && state.friends[0].kind == OwnShip::RamWithShield);
       Assert::IsTrue(state.ship.isPod && state.ship.isTowing && state.courier.state == CourierState::Towed);
       Assert::AreEqual(-5080.0F, state.courier.position.x, 0.0F);
       Assert::AreEqual(0.5F, state.courier.headingRadians, 0.0F);

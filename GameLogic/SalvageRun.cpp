@@ -102,7 +102,7 @@ namespace Game
   void SalvageRun::Load(CombatShip& _ship) const noexcept
   {
     _ship.holdCount = CountIn(m_finds, FindState::Carried);
-    _ship.fitted = BelongingsIn(m_finds).fitted;
+    _ship.fitted = _ship.kind == OwnShip::Wren ? BelongingsIn(m_finds).fitted : FindSet{}; // They were made for the Wren, and stay on it.
   }
 
   bool SalvageRun::OwnsAny() const noexcept
@@ -183,13 +183,13 @@ namespace Game
     Load(_ship);
   }
 
-  void SalvageRun::LoseShip(const XMFLOAT2& _place) noexcept
+  void SalvageRun::LoseShip(const XMFLOAT2& _place, const FindSet& _fitted) noexcept
   {
     // In a ring, or nobody could tell them apart. No rock is so near that the cable cannot reach them all.
     constexpr float ASIDE_UNITS = 24.0F;
     for (std::size_t i = 0; i < FIND_COUNT; ++i)
     {
-      if (m_finds[i].state == FindState::Carried || m_finds[i].state == FindState::Fitted)
+      if (m_finds[i].state == FindState::Carried || _fitted.Has(static_cast<FindKind>(i)))
       {
         const float angle = XM_2PI * static_cast<float>(i) / static_cast<float>(FIND_COUNT);
         m_finds[i] = {.state = FindState::Floating,

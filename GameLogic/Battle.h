@@ -64,7 +64,9 @@ namespace Game
       std::uint8_t traitCount = 0;  // How many traits the commander knows.
       float considerSeconds = 0.0F; // How long the scanner has looked for the next thing to learn.
       bool isSeeingYou = false;
-      bool hasHit = false;                             // So its end teaches this commander something.
+      bool hasHit = false;      // So its end teaches this commander something.
+      bool wasBetrayed = false; // It was hit by a ship with the call sign of the Raiders.
+      bool knowsShip = false;   // That one, and whoever was near enough to hear it. The call sign fools them no more.
       std::array<std::uint8_t, SKILL_COUNT> lessons{}; // How often each skill learned from it.
     };
 
@@ -95,6 +97,12 @@ namespace Game
     void Restart();
     /// As if none had ever come. The next ones follow the level of whoever is here now.
     void ForgetRaiders();
+    /// Somebody collects what Raiders carry. So long the region fills up again whenever that commander is at home.
+    [[nodiscard]] bool IsAnybodyCollecting() const noexcept;
+    /// Somebody is missing out there, or stands guard in the Warren, and nobody would see it when others take their places.
+    [[nodiscard]] bool IsRoundUsed() const noexcept;
+    /// The guards of the Warren have what somebody needs, and that commander comes near.
+    [[nodiscard]] bool IsAnybodyAfterGuards() const noexcept;
     /// Somebody is in the station, and nobody else is near the place where Raiders wait.
     [[nodiscard]] bool IsNobodyLooking() const noexcept;
     /// In the story the region never stays empty. The commanders, and whatever floats, stay where they are.
@@ -176,8 +184,12 @@ namespace Game
     [[nodiscard]] std::uint8_t LevelOfRaider(std::size_t _raiderIndex) const noexcept;
     void StepBursts();
     [[nodiscard]] bool Sees(const Raider& _raider, const CombatShip& _ship) const noexcept;
+    /// Whether this Raider would attack the ship when it sees it.
+    [[nodiscard]] bool KnowsShip(std::size_t _raiderIndex, const Commander& _commander) const noexcept;
+    /// Whoever was hit by a ship that looked like one of theirs tells everybody near. At home the ship gets another number.
+    void SpreadWord(Commander& _commander) const noexcept;
     /// What a Raider notices. Whoever it sees is told so.
-    [[nodiscard]] RaiderSenses LookAround(const Raider& _raider) noexcept;
+    [[nodiscard]] RaiderSenses LookAround(std::size_t _raiderIndex) noexcept;
     [[nodiscard]] bool XM_CALLCONV IsNearAnybody(DirectX::FXMVECTOR _place) const noexcept;
     [[nodiscard]] bool IsFlying(std::size_t _index) const noexcept
     {

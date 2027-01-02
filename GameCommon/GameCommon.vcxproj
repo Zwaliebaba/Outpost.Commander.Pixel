@@ -137,6 +137,7 @@
     <ClCompile Include="RockField.cpp" />
     <ClCompile Include="Warren.cpp" />
     <ClCompile Include="Parts.cpp" />
+    <ClCompile Include="SecondShip.cpp" />
     <ClCompile Include="Salvage.cpp" />
     <ClCompile Include="Sector.cpp" />
     <ClCompile Include="BattleWire.cpp" />
@@ -156,6 +157,7 @@
     <ClInclude Include="RockField.h" />
     <ClInclude Include="Warren.h" />
     <ClInclude Include="Parts.h" />
+    <ClInclude Include="SecondShip.h" />
     <ClInclude Include="Salvage.h" />
     <ClInclude Include="Sector.h" />
     <ClInclude Include="BattleMessages.h" />

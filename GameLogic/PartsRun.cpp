@@ -57,6 +57,20 @@ namespace Game
     }
   }
 
+  void PartsRun::TakeAt(const XMFLOAT2& _door) noexcept
+  {
+    const auto isAtDoor = [&](const PartPile& _pile)
+    {
+      const auto apart = XMVectorSubtract(XMLoadFloat2(&_pile.position), XMLoadFloat2(&_door));
+      return XMVectorGetX(XMVector2Length(apart)) < DOCK_RADIUS_UNITS + CALLER_REACH_UNITS;
+    };
+    for (const PartPile& pile : m_piles)
+    {
+      m_locker.Add(isAtDoor(pile) ? pile.parts : Parts{});
+    }
+    std::erase_if(m_piles, isAtDoor);
+  }
+
   void PartsRun::Unload() noexcept
   {
     m_workFraction = 0.0F;

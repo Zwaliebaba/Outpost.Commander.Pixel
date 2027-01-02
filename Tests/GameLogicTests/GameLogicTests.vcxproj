@@ -171,6 +171,7 @@
     <ClCompile Include="TrailTests.cpp" />
     <ClCompile Include="ConsiderTests.cpp" />
     <ClCompile Include="CourierTests.cpp" />
+    <ClCompile Include="SecondShipTests.cpp" />
     <ClCompile Include="LevelTests.cpp" />
     <ClCompile Include="FightTests.cpp" />
     <ClCompile Include="BattleServerTests.cpp" />

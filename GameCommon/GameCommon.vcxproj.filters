@@ -39,6 +39,9 @@
     <ClInclude Include="Parts.h">
       <Filter>Flight</Filter>
     </ClInclude>
+    <ClInclude Include="SecondShip.h">
+      <Filter>Flight</Filter>
+    </ClInclude>
     <ClCompile Include="RockField.cpp">
       <Filter>Flight</Filter>
     </ClCompile>
@@ -52,6 +55,9 @@
       <Filter>Flight</Filter>
     </ClCompile>
     <ClCompile Include="Parts.cpp">
+      <Filter>Flight</Filter>
+    </ClCompile>
+    <ClCompile Include="SecondShip.cpp">
       <Filter>Flight</Filter>
     </ClCompile>
     <ClInclude Include="Sector.h">

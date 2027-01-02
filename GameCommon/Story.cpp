@@ -102,6 +102,22 @@ namespace Game
     return _person == Person::Ines && _story.IsGiven() && !_story.isCallerShared ? FOR_THE_LINE : Parts{};
   }
 
+  bool HasWreckAtHome(const Story& _story) noexcept
+  {
+    return _story.trail == Trail::CourierSent && StepOf(_story) == StoryStep::FindForty;
+  }
+
+  bool CollectsParts(const Story& _story) noexcept
+  {
+    return StepOf(_story) == StoryStep::WithCaller || (HasWreckAtHome(_story) && _story.secondShip.IsInWork());
+  }
+
+  bool NeedsLenses(const Story& _story) noexcept
+  {
+    const bool isForLine = StepOf(_story) == StoryStep::WithCaller && !_story.isCallerShared;
+    return isForLine || (CollectsParts(_story) && !_story.secondShip.Has(RamSection::Eyes));
+  }
+
   int RaiderSpeech(const Story& _story) noexcept
   {
     constexpr int POINTS_PER_LINE = 2;
@@ -143,6 +159,7 @@ namespace Game
            (_story.trail == Trail::None || _story.hasReadLog) && hasTaken == _story.Knows(Word::Caller) &&
            isGiven == _story.Knows(Word::FirstLine) && isGiven == (_story.lineCount > 0) && (_story.lineCount <= 1 || _story.IsHeard()) &&
            (!_story.isCallerShared || (isGiven && _story.power == Power::Full && _story.HasAsked(Person::Ines, Word::Coils))) &&
+           IsPossible(_story.secondShip) && (_story.secondShip == SecondShip{} || _story.trail == Trail::CourierSent) &&
            (!_story.Knows(Word::Still) || (_story.power == Power::Full && _story.HasAsked(Person::Marrow, Word::Coils)));
   }
 

@@ -86,14 +86,15 @@ namespace Neuron
     }
   }
 
-  void Canvas::AddPart(std::uint32_t _texture, std::uint32_t _slice, const SpriteRect& _source, const XMINT2& _topLeft, std::int32_t _scale)
+  void Canvas::AddPart(std::uint32_t _texture, std::uint32_t _slice, const SpriteRect& _source, const XMINT2& _topLeft, std::int32_t _scale,
+                       Tint _tint)
   {
     Push({.x = _topLeft.x,
           .y = _topLeft.y,
           .width = _source.width * _scale,
           .height = _source.height * _scale,
           .source = _source,
-          .tint = {},
+          .tint = _tint,
           .textureIndex = _texture,
           .slice = _slice,
           .isSurface = m_desc.textures[_texture].isSurface ? 1U : 0U});

@@ -100,6 +100,7 @@ namespace GameAppTests
     {
       _state.story = StoryAfterTheEvening();
       _state.story.trail = Trail::CourierSent;
+      _state.story.secondShip = {.isLookedAt = true, .isDone = {true, true, true, true}, .hasChosen = true};
       _state.finds[FIND_COUNT - 1].state = FindState::Stored;
     }
 

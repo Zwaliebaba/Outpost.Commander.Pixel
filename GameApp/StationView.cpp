@@ -158,7 +158,8 @@ namespace Game
   bool StationView::IsScene(const Story& _story) noexcept
   {
     const StoryStep step = StepOf(_story);
-    return step < StoryStep::Open || step == StoryStep::ReadList || step == StoryStep::SendCourier;
+    const bool isWreckNew = HasWreckAtHome(_story) && !_story.secondShip.isLookedAt;
+    return step < StoryStep::Open || step == StoryStep::ReadList || step == StoryStep::SendCourier || isWreckNew;
   }
 
   bool StationView::CanFit(const Story& _story) noexcept
@@ -185,6 +186,7 @@ namespace Game
   StoryCommand StationView::Step(const BattleSnapshot& _state, const XMINT2& _mousePixel, bool _isClicked, bool _goesOnByKey)
   {
     NoteHaul(_state);
+    const StoryCommand toShip = m_workshop.Step(_state, _mousePixel, _isClicked && m_isInside && !IsHaulShown());
     if (!_state.isDocked)
     {
       m_isInside = false;
@@ -201,6 +203,10 @@ namespace Game
       m_room = Room::Hangar;
       m_person.reset();
       m_scene.clear();
+      if (WorkshopView::IsShown(_state.story))
+      {
+        return {}; // There Ines has something else to say.
+      }
       if (IsHeatStoreAtHome(_state))
       {
         const Spoken putOn{.speaker = Person::Ines, .text = TextOf(TextId::CourierPutOn)};
@@ -233,6 +239,10 @@ namespace Game
     }
     m_brought = IsHeatStoreAtHome(_state) ? std::optional{FindKind::HeatStore} : std::nullopt; // The hangar opens with it.
     m_wantsFitting = _isClicked && m_room == Room::Hangar && CanFit(_state.story) && AreaOfFitting(_state.story).Contains(_mousePixel);
+    if (WorkshopView::IsShown(_state.story))
+    {
+      return toShip;
+    }
     return _isClicked && !m_wantsFitting ? Click(_state, _mousePixel) : StoryCommand{};
   }
 
@@ -257,7 +267,7 @@ namespace Game
     case EveningPage::Look:
     {
       const bool isChosen = _goesOnByKey || (_isClicked && AreaToRead(_state.story).Contains(_mousePixel));
-      if (StepOf(_state.story) == StoryStep::SendCourier) // There is nothing to read about it.
+      if (StepOf(_state.story) >= StoryStep::SendCourier) // There is nothing to read about a ship.
       {
         return {.action = isChosen ? StoryAction::GoOn : StoryAction::None, .person = {}, .word = {}};
       }
@@ -376,7 +386,7 @@ namespace Game
     const ScenePicture beds = page == EveningPage::Silence ? BedsAfter(seconds) : ScenePicture::Beds;
     const StoryStep step = StepOf(_state.story);
     const ScenePicture withPaper = step == StoryStep::ReadList ? ScenePicture::Stores : ScenePicture::HaldensRoom;
-    const ScenePicture other = step == StoryStep::SendCourier ? ScenePicture::Hangar : withPaper;
+    const ScenePicture other = step >= StoryStep::SendCourier ? ScenePicture::Hangar : withPaper;
     AddPicture(TextureId::FirstEvening, static_cast<std::uint32_t>(step == StoryStep::SeeBeds ? beds : other), {0, 0});
     if (step == StoryStep::SendCourier)
     {
@@ -386,6 +396,15 @@ namespace Game
       const XMINT2 middle = AreaToRead(_state.story).Middle();
       AddPart(TextureId::Courier, ShipAnimationSlice(TO_THE_RIGHT, _state.elapsedSeconds, false), {0, 0, size.x, size.y},
               {middle.x - size.x * SCALE / 2, middle.y - size.y * SCALE / 2}, SCALE);
+    }
+    if (step == StoryStep::FindForty)
+    {
+      constexpr std::int32_t SCALE = 3;
+      constexpr Tint WRECK_TINT{150, 150, 168, 255};
+      const XMINT2& size = PictureSize(TextureId::RamWreck);
+      const XMINT2 middle = AreaToRead(_state.story).Middle();
+      AddPart(TextureId::RamWreck, WreckAnimationSlice(TextureId::RamWreck, 0, _state.elapsedSeconds), {0, 0, size.x, size.y},
+              {middle.x - size.x * SCALE / 2, middle.y - size.y * SCALE / 2}, SCALE, WRECK_TINT);
     }
     if (page == EveningPage::Look)
     {
@@ -407,6 +426,15 @@ namespace Game
 
   void StationView::BuildHangar(const BattleSnapshot& _state, const XMINT2& _mousePixel)
   {
+    if (WorkshopView::IsShown(_state.story))
+    {
+      const ScreenArea fitting = AreaOfFitting(_state.story);
+      m_workshop.Draw(*this, _state, _mousePixel);
+      AddButton(*this,
+                {.area = fitting, .text = TextOf(TextId::StationFit), .tint = QUEST_COLOR, .isBelowMouse = fitting.Contains(_mousePixel)},
+                ROWS);
+      return;
+    }
     AddPicture(TextureId::FirstEvening, static_cast<std::uint32_t>(ScenePicture::Hangar), {0, 0});
     const std::optional<Person> speaker = m_scene.empty() ? std::nullopt : m_scene.front().speaker;
     if (!HasMoreToSay())

@@ -33,6 +33,9 @@
     <ClInclude Include="StationView.h">
       <Filter>View</Filter>
     </ClInclude>
+    <ClInclude Include="WorkshopView.h">
+      <Filter>View</Filter>
+    </ClInclude>
     <ClInclude Include="AbilityTexts.h">
       <Filter>View</Filter>
     </ClInclude>
@@ -94,6 +97,9 @@
       <Filter>View</Filter>
     </ClCompile>
     <ClCompile Include="StationView.cpp">
+      <Filter>View</Filter>
+    </ClCompile>
+    <ClCompile Include="WorkshopView.cpp">
       <Filter>View</Filter>
     </ClCompile>
     <ClCompile Include="SalvageTexts.cpp">

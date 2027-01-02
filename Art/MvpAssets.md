@@ -23,7 +23,9 @@ Every model has the object origin at the preview cell center. Ships share +X nos
 | `Scout` | Unarmed Raider scout | 72×54 | 16 × 6 = 96 | Three engine states and two secondary lamp states | Animated, preview |
 | `EscapePod` | Flyable recovery pod | 56×44 | 16 × 6 = 96 | Three engine states and two secondary lamp states | Animated, preview |
 | `ScoutWreck` | Disabled scout and debris | 72×54 | 16 × 8 = 128 | Four debris angles, each with sparks absent or present | Animated, preview |
-| `Courier`, `CourierWreck` | The scout and its wreck in the colors of Farshield | 72×54 | 96 and 128 | As `Scout` and `ScoutWreck` | In the game. `Tools/PaintCourier.py` makes them from those two |
+| `Courier`, `CourierWreck` | The scout and its wreck in the colors of Farshield | 72×54 | 96 and 128 | As `Scout` and `ScoutWreck` | In the game. `Tools/PaintOwnShips.py` makes them from those two |
+| `OwnRam`, `DisguisedRam` | The Ram that the player repairs, in the colors of Farshield and in those of the Raiders with green lamps | 104×80 | 96 each | As `Ram` | In the game. `Tools/PaintOwnShips.py` makes them |
+| `Ice` | The rock of ice | 96×96 | 32 | One full turn of the third large rock | In the game. `Tools/PaintOwnShips.py` makes it |
 | `Beacon` | Farshield distress buoy and beacon | 48×56 | 1 × 5 = 5 | Offline, active, damaged, active dark, active flare | Animated |
 | `CargoCrate` | Floating salvage and debris | 48×48 | 1 × 2 = 2 | Crate, debris | New, loadable and previewed |
 | `AccessCard` | Halden quest object and cache | 40×32 | 1 × 1 = 1 | Card | New, loadable and previewed |

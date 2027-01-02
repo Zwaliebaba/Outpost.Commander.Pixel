@@ -19,6 +19,7 @@ namespace Game
     constexpr float TAKE_SECONDS = 1.5F; // The caller, or the breaker.
     constexpr float LOOK_SECONDS = 1.5F; // Into the courier.
     constexpr float HITCH_SECONDS = 1.0F;
+    constexpr float CUT_SECONDS = 3.0F;      // Once, so it may take a while.
     constexpr float LEAVING_SECONDS = 12.0F; // As long as the courier is in sight, and Ines talks about it.
     constexpr float LISTEN_SECONDS = 3.0F;
     constexpr float HEARD_UNITS = 350.0F;
@@ -94,6 +95,11 @@ namespace Game
       }
       return;
     }
+    if (isWorking && HasWreckAtHome(m_story) && m_story.secondShip.NeedsIce() && distanceTo(ICE_PLACE) < ICE_REACH_UNITS)
+    {
+      m_story.secondShip.isIceAboard = Work(CUT_SECONDS);
+      return;
+    }
     if (!_isCrewBusy && StepCable(_ship, isPressed, isWorking))
     {
       return;
@@ -126,6 +132,11 @@ namespace Game
         {
           m_story.trail = Trail::CourierHome;
           m_courier.state = CourierState::Nowhere;
+        }
+        if (m_story.secondShip.isIceAboard)
+        {
+          m_story.secondShip.isIceAboard = false;
+          Finish(RamSection::Fuel);
         }
         m_isDocked = true;
         _ship.flight.velocity = {};
@@ -223,6 +234,13 @@ namespace Game
     case StoryAction::GoOn:
       GoOn();
       return;
+    case StoryAction::Fly:
+      if (SecondShip& ram = m_story.secondShip; ram.IsWhole())
+      {
+        ram.hasChosen = ram.hasChosen || _command.ship != OwnShip::Wren;
+        ram.flown = _command.ship;
+      }
+      return;
     default:
       return;
     }
@@ -253,6 +271,10 @@ namespace Game
       m_courier = {.state = CourierState::Leaving, .position = DOOR};
       m_leavingSeconds = 0.0F;
       m_isDocked = false;
+    }
+    else if (HasWreckAtHome(m_story))
+    {
+      m_story.secondShip.isLookedAt = true; // And the list of what it needs stays on the screen.
     }
   }
 

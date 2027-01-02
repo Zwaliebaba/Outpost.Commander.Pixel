@@ -17,7 +17,7 @@ namespace Game
   {
 
     // A change in anything below needs a new version. Two versions understand of each other only the first two bytes, and the answer.
-    constexpr std::uint8_t VERSION = 24;
+    constexpr std::uint8_t VERSION = 25;
 
     enum class MessageKind : std::uint8_t
     {
@@ -201,6 +201,15 @@ namespace Game
       {
         _writer.Write(bits);
       }
+      const SecondShip& ship = _story.secondShip;
+      _writer.Write(ship.isLookedAt);
+      _writer.Write(ship.isIceAboard);
+      for (const bool isDone : ship.isDone)
+      {
+        _writer.Write(isDone);
+      }
+      _writer.Write(ship.hasChosen);
+      _writer.Write(ship.flown);
     }
 
     Story ReadStory(ByteReader& _reader) noexcept
@@ -218,6 +227,15 @@ namespace Game
       {
         bits = _reader.Read<std::uint8_t>();
       }
+      SecondShip& ship = story.secondShip;
+      ship.isLookedAt = _reader.Read<bool>();
+      ship.isIceAboard = _reader.Read<bool>();
+      for (bool& isDone : ship.isDone)
+      {
+        isDone = _reader.Read<bool>();
+      }
+      ship.hasChosen = _reader.Read<bool>();
+      ship.flown = _reader.ReadUpTo(OwnShip::RamWithCallSign);
       return story;
     }
 
@@ -236,6 +254,7 @@ namespace Game
       }
       _writer.Write(_ship.flight.isThrusting);
       _writer.Write(_ship.isOverheated);
+      _writer.Write(_ship.kind);
       _writer.Write(_ship.isPod);
       _writer.Write(_ship.jumpSeconds);
       _writer.Write(_ship.isTowing);
@@ -266,6 +285,7 @@ namespace Game
       }
       ship.flight.isThrusting = _reader.Read<bool>();
       ship.isOverheated = _reader.Read<bool>();
+      ship.kind = _reader.ReadUpTo(OwnShip::RamWithCallSign);
       ship.isPod = _reader.Read<bool>();
       ship.jumpSeconds = _reader.Read<float>();
       ship.isTowing = _reader.Read<bool>();
@@ -309,6 +329,8 @@ namespace Game
       _writer.Write(_contact.noticeFraction);
       _writer.Write(_contact.isUnderstood);
       _writer.Write(_contact.odds);
+      WriteParts(_writer, _contact.cargo);
+      _writer.Write(_contact.isFooled);
     }
 
     Contact ReadContact(ByteReader& _reader) noexcept
@@ -339,6 +361,8 @@ namespace Game
       contact.noticeFraction = _reader.Read<float>();
       contact.isUnderstood = _reader.Read<bool>();
       contact.odds = _reader.ReadUpTo(Odds::Easy);
+      contact.cargo = ReadParts(_reader);
+      contact.isFooled = _reader.Read<bool>();
       return contact;
     }
 
@@ -350,6 +374,7 @@ namespace Game
       _writer.Write(_friend.hullFraction);
       _writer.Write(_friend.isThrusting);
       _writer.Write(_friend.isPod);
+      _writer.Write(_friend.kind);
       _writer.Write(_friend.fitted.Bits());
     }
 
@@ -362,6 +387,7 @@ namespace Game
       other.hullFraction = _reader.Read<float>();
       other.isThrusting = _reader.Read<bool>();
       other.isPod = _reader.Read<bool>();
+      other.kind = _reader.ReadUpTo(OwnShip::RamWithCallSign);
       other.fitted = FindSet::FromBits(_reader.Read<std::uint8_t>());
       return other;
     }
@@ -559,6 +585,7 @@ namespace Game
     writer.Write(_deed.story.action);
     writer.Write(_deed.story.person);
     writer.Write(_deed.story.word);
+    writer.Write(_deed.story.ship);
     return {writer.Bytes().begin(), writer.Bytes().end()};
   }
 
@@ -571,9 +598,10 @@ namespace Game
     }
     _deed.command = reader.Read<std::uint32_t>();
     _deed.changedFind = reader.Read<std::uint8_t>();
-    _deed.story.action = reader.ReadUpTo(StoryAction::Pay);
+    _deed.story.action = reader.ReadUpTo(StoryAction::Fly);
     _deed.story.person = reader.ReadUpTo(Person::Marrow);
     _deed.story.word = reader.ReadUpTo(Word::Still);
+    _deed.story.ship = reader.ReadUpTo(OwnShip::RamWithCallSign);
     return reader.IsComplete();
   }
 
