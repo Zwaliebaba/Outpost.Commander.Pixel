@@ -95,10 +95,13 @@ namespace Game
     Rooms,        // Of the station. Tools/BakeRooms.py makes them, and the next.
     FirstEvening, // As large as the screen: the forty beds, and the room of Commander Halden.
     RadarDish,
-    Courier, // The scout in our colors. Tools/PaintCourier.py makes it, and the next.
-    CourierWreck
+    Courier, // The scout in our colors. Tools/PaintOwnShips.py makes it, and all that follow.
+    CourierWreck,
+    OwnRam,
+    DisguisedRam, // In the colors of the Raiders, with green lamps.
+    Ice
   };
-  inline constexpr std::size_t TEXTURE_COUNT = 28;
+  inline constexpr std::size_t TEXTURE_COUNT = 31;
 
   /// The on-disk contract of one game texture (ADR-008).
   struct TextureDescription

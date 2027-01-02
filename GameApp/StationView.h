@@ -8,6 +8,7 @@
 #include "ScreenArea.h"
 #include "Story.h"
 #include "StoryTexts.h"
+#include "WorkshopView.h"
 
 #include <DirectXMath.h>
 
@@ -125,6 +126,7 @@ namespace Game
     std::optional<Person> m_person; // Who the commander talks to.
     std::vector<Spoken> m_scene;    // The first one is on the screen, and the rest follows with each click.
     const HangarView* m_hangar = nullptr;
+    WorkshopView m_workshop;
     bool m_wantsFitting = false;
   };
 

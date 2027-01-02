@@ -170,9 +170,8 @@ namespace Game
     {
     case SelectedKind::Raider:
       text = DescribeRaider(_state.contacts[_selection.Index()], _state.ship.progress.level, _selection.IsConsidering());
-      if (_state.story.Knows(Word::Still) && HasSalvage(_state.scenario) && _state.contacts[_selection.Index()].kind != RaiderKind::Unknown)
+      if (const Parts cargo = _state.contacts[_selection.Index()].cargo; !cargo.IsEmpty())
       {
-        const Parts cargo = PartsLeftBy(_selection.Index());
         text.lines.push_back({FillText(TextOf(TextId::TargetCarries), {{"parts", TextOf(cargo)}}), Tone::Plain});
       }
       if (std::optional<TargetText::Line> call = DescribeCall(_state, _selection.Index()); call.has_value())

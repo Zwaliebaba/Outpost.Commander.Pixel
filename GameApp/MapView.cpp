@@ -232,6 +232,11 @@ namespace Game
       AddPlace(*courier, Mark::Task, TextOf(TextId::CourierName), QUEST_COLOR);
     }
 
+    if (HasWreckAtHome(_state.story) && _state.story.secondShip.NeedsIce())
+    {
+      AddPlace(ICE_PLACE, Mark::Task, TextOf(TextId::RepairIce), QUEST_COLOR);
+    }
+
     // The signal alone is no place yet. It has a name once somebody was there, for the breaker or for a find.
     const bool isSearched = std::ranges::any_of(_state.finds, [](const Find& _find) { return _find.state != FindState::Unknown; });
     if (!isSearched && _state.story.power < Power::BreakerAboard)

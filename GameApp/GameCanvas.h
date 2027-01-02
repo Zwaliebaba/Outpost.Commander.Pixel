@@ -62,9 +62,9 @@ namespace Game
       Canvas::AddPicture(static_cast<std::uint32_t>(_texture), _slice, _topLeft, _tint);
     }
     void AddPart(TextureId _texture, std::uint32_t _slice, const Neuron::SpriteRect& _source, const DirectX::XMINT2& _topLeft,
-                 std::int32_t _scale = 1)
+                 std::int32_t _scale = 1, Neuron::Tint _tint = {})
     {
-      Canvas::AddPart(static_cast<std::uint32_t>(_texture), _slice, _source, _topLeft, _scale);
+      Canvas::AddPart(static_cast<std::uint32_t>(_texture), _slice, _source, _topLeft, _scale, _tint);
     }
     /// Seven by seven pixels.
     void AddMark(const DirectX::XMINT2& _topLeft, Mark _mark, Neuron::Tint _tint);

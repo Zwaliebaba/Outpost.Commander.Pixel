@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Parts.h"
+#include "SecondShip.h"
 
 #include <DirectXMath.h>
 
@@ -74,7 +75,7 @@ namespace Game
     ReadLetter,   // The commander has looked inside, and holds the letter of Commander Halden.
     BringCourier, // On the cable, or where somebody let it go.
     SendCourier,  // It stands in the hangar, and flies again.
-    FindForty,    // The next question. Nothing in the game answers it yet.
+    FindForty,    // The next question. Nothing in the game answers it yet. Until then there is a second ship to repair.
     GiveCaller,   // The caller is on board, and only Suri or Renn can have it. No Raider leaves one yet: it comes with the next question.
     WithCaller
   };
@@ -132,6 +133,7 @@ namespace Game
     std::uint8_t lineCount = 0;                     // How many lines of the Raiders Suri has written down.
     std::uint8_t words = 0;                         // One bit for each Word.
     std::array<std::uint8_t, PERSON_COUNT> asked{}; // For each Person, one bit for each Word.
+    SecondShip secondShip{};
 
     [[nodiscard]] bool Knows(Word _word) const noexcept;
     void Learn(Word _word) noexcept;
@@ -154,6 +156,14 @@ namespace Game
   /// The parts that somebody would like to have, and told you so when you asked about the coils. Empty when they want nothing now.
   [[nodiscard]] Parts WantOf(const Story& _story, Person _person) noexcept;
 
+  /// The courier is gone, and the drone has brought the wreck of a Ram. It waits for whoever wants it.
+  [[nodiscard]] bool HasWreckAtHome(const Story& _story) noexcept;
+
+  /// The commander has a use for what Raiders carry.
+  [[nodiscard]] bool CollectsParts(const Story& _story) noexcept;
+  /// The same for what only the guards of the Warren carry. So long there are guards.
+  [[nodiscard]] bool NeedsLenses(const Story& _story) noexcept;
+
   /// How well Suri understands Raiders. Only a line that she never heard before teaches her something.
   [[nodiscard]] int RaiderSpeech(const Story& _story) noexcept;
 
@@ -173,8 +183,9 @@ namespace Game
     Look,  // At the thing of this word.
     Ask,   // This person about this word.
     Give,  // The caller to this person.
-    GoOn,  // What there was to see on the first evening is seen, and the ship goes out again.
-    Pay    // This person gets the parts that they want.
+    GoOn,  // What there was to see is seen. On the first evening the ship goes out again.
+    Pay,   // This person gets the parts that they want.
+    Fly    // This ship leaves the hangar from now on.
   };
 
   /// What a commander does in the station. It counts only there.
@@ -183,6 +194,7 @@ namespace Game
     StoryAction action = StoryAction::None;
     Person person = Person::Ines;
     Word word = Word::MadeBeds;
+    OwnShip ship = OwnShip::Wren;
   };
 
   /// Beside the wreck, out of reach of the cable from every find. It lies there until somebody has taken it, so it cannot be lost.

@@ -86,6 +86,7 @@ namespace Game
     constexpr float DOCK_REPAIR_PER_SECOND = 30.0F;
     constexpr float DOCK_SHIELD_PER_SECOND = 30.0F; // Also a shield that does not fill by itself.
     constexpr float PLATE_FACTOR = 0.85F;           // On what hits a prow plate.
+    constexpr float RAM_PLATES_FACTOR = 0.75F;      // The same for the plates of a Ram.
     constexpr float PLATE_HALF_ARC_RADIANS = 0.9F;
     constexpr float DOCK_QUIET_SECONDS = 1.5F; // Without a shot. Then nobody sees a ship at the dock.
     constexpr float AWAY_UNITS = 370.0F;       // Nobody ever appears on the screen.
@@ -177,6 +178,7 @@ namespace Game
     const Progress progress = commander.ship.progress; // Nothing that was learned is lost with a ship.
     commander.ship = {};
     commander.ship.progress = progress;
+    commander.ship.kind = commander.story.Known().secondShip.flown;
     commander.salvage.Load(commander.ship);
     commander.ship.hull = commander.ship.FullHull();
     commander.ship.shield = commander.ship.FullShield();
@@ -185,6 +187,7 @@ namespace Game
     commander.ship.flight.headingRadians = START_HEADING_RADIANS;
     commander.isLost = false;
     commander.isSeen = false;
+    SpreadWord(commander);
   }
 
   void Battle::ForgetRaiders()
@@ -215,6 +218,35 @@ namespace Game
   {
     const auto isInside = [](const Commander& _commander) { return _commander.isPresent && _commander.story.IsDocked(); };
     return std::ranges::any_of(m_commanders, isInside) && IsFarFromAll(CAMP_START) && IsFarFromAll(RAM_START);
+  }
+
+  bool Battle::IsAnybodyCollecting() const noexcept
+  {
+    return std::ranges::any_of(m_commanders,
+                               [](const Commander& _commander) { return _commander.isPresent && CollectsParts(_commander.story.Known()); });
+  }
+
+  bool Battle::IsRoundUsed() const noexcept
+  {
+    const auto isAnybodyOutside =
+      std::ranges::any_of(m_commanders, [](const Commander& _commander) { return _commander.isPresent && !_commander.story.IsDocked(); });
+    const auto isInPlay = [&](const Raider& _raider)
+    { return _raider.IsAlive() && (!IsFarFromAll(_raider.Ship().position) || (isAnybodyOutside && !_raider.IsIdle())); };
+    const auto isGuarded = [](const std::optional<std::size_t>& _guard) { return _guard.has_value(); };
+    return std::ranges::none_of(m_raiders, isInPlay) &&
+           (std::ranges::any_of(m_guards, isGuarded) || !std::ranges::all_of(m_raiders, &Raider::IsAlive));
+  }
+
+  bool Battle::IsAnybodyAfterGuards() const noexcept
+  {
+    constexpr float COMING_UNITS = 800.0F; // So far out that the guards are there before anybody can see their places.
+    return std::ranges::any_of(m_commanders,
+                               [&](const Commander& _commander)
+                               {
+                                 return IsHere(_commander) && !_commander.story.IsDocked() && NeedsLenses(_commander.story.Known()) &&
+                                        DistanceBetween(XMLoadFloat2(&_commander.ship.flight.position), XMLoadFloat2(&WARREN_PLACE)) <
+                                          COMING_UNITS;
+                               });
   }
 
   void Battle::SendNewRaiders()
@@ -506,6 +538,11 @@ namespace Game
         m_raiders[i].Mend(MENDS_PER_SECOND * TICK_SECONDS);
       }
     }
+    if (IsAnybodyAfterGuards())
+    {
+      PostGuard(WarrenWay::Left);
+      PostGuard(WarrenWay::Right);
+    }
     if (!IsAnybodyOnTrail())
     {
       return;
@@ -591,6 +628,7 @@ namespace Game
     }
     if (isInside)
     {
+      ship.kind = commander.story.Known().secondShip.flown;
       commander.salvage.StepInHangar(ship, _command);
     }
     else if (commander.salvage.Step(ship, _command, m_rocks, StepOf(commander.story.Known()) >= StoryStep::Open) ==
@@ -614,11 +652,21 @@ namespace Game
     }
     else
     {
+      commander.parts.TakeAt(DOCK_PLACE);
       commander.parts.Unload();
       const StoryCommand& wish = _command.story;
       if (wish.action == StoryAction::Pay && commander.parts.Pay(WantOf(commander.story.Known(), wish.person)))
       {
         commander.story.Fulfil(wish.person);
+      }
+      const SecondShip& ram = commander.story.Known().secondShip;
+      for (std::size_t i = 0; ram.IsInWork() && i < RAM_SECTION_COUNT; ++i)
+      {
+        const auto section = static_cast<RamSection>(i);
+        if (!ram.Has(section) && commander.parts.Pay(PartsFor(section)))
+        {
+          commander.story.Finish(section); // Whatever comes home goes straight in.
+        }
       }
     }
     const bool hasCaller = StepOf(commander.story.Known()) == StoryStep::WithCaller; // Before that nobody has a use for them.
@@ -741,7 +789,8 @@ namespace Game
       }
     }
     StepBursts();
-    if (m_outcome == Outcome::Won && HasSalvage(m_scenario) && IsNobodyLooking() && !IsAnybodyOnTrail())
+    const bool isOver = m_outcome == Outcome::Won || (m_outcome == Outcome::Fighting && IsAnybodyCollecting() && IsRoundUsed());
+    if (HasSalvage(m_scenario) && isOver && IsNobodyLooking() && !IsAnybodyOnTrail())
     {
       SendNewRaiders();
     }
@@ -783,6 +832,7 @@ namespace Game
     {
       if (m_commanders[i].isPresent)
       {
+        SpreadWord(m_commanders[i]);
         UpdateTracks(m_commanders[i]);
       }
       if (IsFlying(i) && m_commanders[i].ship.isPod)
@@ -804,7 +854,12 @@ namespace Game
     }
     // Nobody else comes on a first evening, also when somebody owns everything from an earlier story.
     const auto hasMore = [](const Commander& _commander)
-    { return _commander.isPresent && (_commander.salvage.HasMoreInWreck() || StepOf(_commander.story.Known()) < StoryStep::Open); };
+    {
+      const Story& story = _commander.story.Known();
+      const bool waitsForFind =
+        _commander.salvage.HasMoreInWreck() && !HasWreckAtHome(story); // After the courier the Raiders are the prey.
+      return _commander.isPresent && (waitsForFind || StepOf(story) < StoryStep::Open);
+    };
     if (m_scenario == Scenario::Salvage)
     {
       StepTrail();
@@ -845,7 +900,7 @@ namespace Game
       commander.isLost = true;
       return;
     }
-    commander.salvage.LoseShip(place);
+    commander.salvage.LoseShip(place, commander.ship.fitted);
     commander.parts.LoseShip(PlaceSeenFrom(m_sector, commander.ship.sector, place));
     commander.story.LetGo();
     commander.isSeen = false;
@@ -980,9 +1035,10 @@ namespace Game
           const float hullBefore = commander.ship.FullHull();
           AddExperience(commander.ship.progress, RAIDER_EXPERIENCE * TeachingFactor(LevelsAboveOf(i, commander)));
           commander.ship.hull += commander.ship.FullHull() - hullBefore; // What a new level adds is whole.
-          if (HasSalvage(m_scenario) && StepOf(commander.story.Known()) == StoryStep::WithCaller)
+          if (HasSalvage(m_scenario) && CollectsParts(commander.story.Known()))
           {
-            commander.parts.Leave(m_raiders[i].Ship().position, PartsLeftBy(i));
+            commander.parts.Leave(m_raiders[i].Ship().position,
+                                  PartsCarriedBy(m_raiders[i].Kind(), std::ranges::contains(m_guards, std::optional{i})));
           }
         }
       }
@@ -996,21 +1052,46 @@ namespace Game
     return DistanceBetween(eye, ship) < _ship.SeenFromUnits() && FindRockBetween(eye, ship, m_rocks) == nullptr;
   }
 
-  RaiderSenses Battle::LookAround(const Raider& _raider) noexcept
+  bool Battle::KnowsShip(std::size_t _raiderIndex, const Commander& _commander) const noexcept
   {
+    return !_commander.ship.IsDisguised() || _commander.tracks[_raiderIndex].knowsShip;
+  }
+
+  void Battle::SpreadWord(Commander& _commander) const noexcept
+  {
+    for (std::size_t i = 0; i < m_raiders.size(); ++i)
+    {
+      Track& track = _commander.tracks[i];
+      if (_commander.story.IsDocked() || _commander.ship.isPod || !_commander.ship.IsDisguised())
+      {
+        track.wasBetrayed = false;
+        track.knowsShip = false;
+      }
+      for (std::size_t other = 0; track.wasBetrayed && m_raiders[i].IsAlive() && other < m_raiders.size(); ++other)
+      {
+        const XMVECTOR here = XMLoadFloat2(&m_raiders[i].Ship().position);
+        const bool isNear = DistanceBetween(here, XMLoadFloat2(&m_raiders[other].Ship().position)) < CALL_UNITS;
+        _commander.tracks[other].knowsShip = _commander.tracks[other].knowsShip || isNear;
+      }
+    }
+  }
+
+  RaiderSenses Battle::LookAround(std::size_t _raiderIndex) noexcept
+  {
+    const Raider& raider = m_raiders[_raiderIndex];
     // It goes for the nearest ship that it sees.
     RaiderSenses senses;
     float bestDistance = std::numeric_limits<float>::max();
     for (std::size_t i = 0; i < MAX_COMMANDERS; ++i)
     {
       const bool isHidden = m_scenario == Scenario::Salvage && IsHiddenAtDock(m_commanders[i].ship) && !IsFirstFight(m_commanders[i]);
-      if (!IsOutside(i) || isHidden || !Sees(_raider, m_commanders[i].ship))
+      if (!IsOutside(i) || isHidden || !KnowsShip(_raiderIndex, m_commanders[i]) || !Sees(raider, m_commanders[i].ship))
       {
         continue;
       }
       m_commanders[i].isSeen = true;
       const ShipState& flight = m_commanders[i].ship.flight;
-      const float distance = DistanceBetween(XMLoadFloat2(&flight.position), XMLoadFloat2(&_raider.Ship().position));
+      const float distance = DistanceBetween(XMLoadFloat2(&flight.position), XMLoadFloat2(&raider.Ship().position));
       if (distance < bestDistance)
       {
         bestDistance = distance;
@@ -1075,7 +1156,7 @@ namespace Game
   void Battle::StepRaider(std::size_t _raiderIndex)
   {
     Raider& raider = m_raiders[_raiderIndex];
-    RaiderSenses senses = LookAround(raider);
+    RaiderSenses senses = LookAround(_raiderIndex);
     senses.helperPosition = HelperOf(raider);
     if (raider.IsRunningHome() || (HasSalvage(m_scenario) && m_hasPatrol && std::ranges::any_of(m_commanders, IsTracking)))
     {
@@ -1143,10 +1224,11 @@ namespace Game
     Commander& commander = m_commanders[_index];
     CombatShip& ship = commander.ship;
     const XMVECTOR side = XMVectorSubtract(XMLoadFloat2(&_from), XMLoadFloat2(&ship.flight.position));
-    const bool isOnPlate =
-      ship.fitted.Has(FindKind::Plate) && std::abs(TurnTowards(ship.flight.headingRadians, side)) < PLATE_HALF_ARC_RADIANS;
+    const bool isInFront = std::abs(TurnTowards(ship.flight.headingRadians, side)) < PLATE_HALF_ARC_RADIANS;
+    const bool hasPlate = ship.fitted.Has(FindKind::Plate);
     const float damage = _damage * LevelFactor(m_raiders[_raiderIndex].Level()) * DifferenceFactor(LevelsAboveOf(_raiderIndex, commander)) *
-                         (isOnPlate ? PLATE_FACTOR : 1.0F);
+                         (isInFront && hasPlate ? PLATE_FACTOR : 1.0F) *
+                         (isInFront && ship.kind != OwnShip::Wren ? RAM_PLATES_FACTOR : 1.0F);
     ship.sinceHurtSeconds = 0.0F;
     const float absorbed = ship.isTowing ? 0.0F : std::min(ship.shield, damage); // The cable takes all of its power.
     ship.shield -= absorbed;
@@ -1191,7 +1273,7 @@ namespace Game
         track.position = raider.Ship().position;
         track.isIdentified = true;
         track.hasPosition = true;
-        track.isSeeingYou = !_commander.ship.isPod && Sees(raider, _commander.ship) &&
+        track.isSeeingYou = !_commander.ship.isPod && KnowsShip(i, _commander) && Sees(raider, _commander.ship) &&
                             !(m_scenario == Scenario::Salvage && IsHiddenAtDock(_commander.ship) && !IsFirstFight(_commander));
         isUnderstood = isUnderstood || raider.IsOpen(); // It has just shown how it attacks.
         continue;
@@ -1317,6 +1399,7 @@ namespace Game
     const bool isHeavy = shot.kind != ShotKind::Cannon;
     m_bursts.push_back({shot.position, HIT_UNITS * (isHeavy ? 2.0F : 1.0F), 0.0F});
     owner.tracks[_raiderIndex].hasHit = true;
+    owner.tracks[_raiderIndex].wasBetrayed = owner.ship.IsDisguised();
     if (shot.kind == ShotKind::Cannon)
     {
       Practice(owner, _raiderIndex, Skill::Cannon, raider.IsOpen() ? OPEN_PRACTICE_FACTOR : 1.0F);
@@ -1416,6 +1499,7 @@ namespace Game
                                     .hullFraction = ship.HullFraction(),
                                     .isThrusting = ship.flight.isThrusting,
                                     .isPod = ship.isPod,
+                                    .kind = ship.kind,
                                     .fitted = ship.fitted});
       }
     }
@@ -1428,6 +1512,10 @@ namespace Game
       {
         contact.kind = m_raiders[i].Kind();
         contact.level = m_raiders[i].Level();
+      }
+      if (track.isIdentified && HasSalvage(m_scenario) && CollectsParts(commander.story.Known()))
+      {
+        contact.cargo = PartsCarriedBy(m_raiders[i].Kind(), std::ranges::contains(m_guards, std::optional{i}));
       }
       if (track.state != ContactState::Unknown)
       {
@@ -1452,6 +1540,7 @@ namespace Game
       if (track.state == ContactState::Seen)
       {
         contact.isSeeingYou = track.isSeeingYou;
+        contact.isFooled = !KnowsShip(i, commander);
         contact.noticeFraction = raider.NoticeFraction();
         contact.odds = contact.isUnderstood ? OddsAgainst(raider, commander.ship) : Odds::Unknown;
         contact.velocity = raider.Ship().velocity;

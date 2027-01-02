@@ -25,11 +25,13 @@ namespace GameLogicTests
       LetsGo // Fights, and comes back for it.
     };
 
-    TrailPlayer(std::uint32_t _seed, Game::WarrenWay _way, Habit _habit, WhenStopped _whenStopped = WhenStopped::LetsGo)
+    TrailPlayer(std::uint32_t _seed, Game::WarrenWay _way, Habit _habit, WhenStopped _whenStopped = WhenStopped::LetsGo,
+                Game::OwnShip _ship = Game::OwnShip::RamWithShield)
       : m_newcomer(_seed + 11, 0.4F + 0.5F * static_cast<float>(_seed * 37 % 101) / 100.0F, true),
         m_way(_way),
         m_habit(_habit),
-        m_whenStopped(_whenStopped)
+        m_whenStopped(_whenStopped),
+        m_ship(_ship)
     {
       constexpr float FASTEST_SECONDS = 1.5F;
       constexpr float SLOWER_SECONDS = 2.5F;
@@ -39,24 +41,7 @@ namespace GameLogicTests
     Game::BattleCommand Decide(const Game::BattleSnapshot& _state, std::span<const Game::Rock> _rocks)
     {
       Game::BattleCommand command = Choose(_state, _rocks);
-      // Whoever is stuck between rocks flies back a little, or aside.
-      constexpr float STUCK_UNITS_PER_SECOND = 12.0F;
-      constexpr float PATIENCE_SECONDS = 1.0F;
-      const bool isStuck =
-        command.input.thrust && std::hypot(_state.ship.flight.velocity.x, _state.ship.flight.velocity.y) < STUCK_UNITS_PER_SECOND;
-      m_stuckSeconds = isStuck || m_stuckSeconds > PATIENCE_SECONDS ? m_stuckSeconds + Game::TICK_SECONDS : 0.0F;
-      if (m_stuckSeconds > PATIENCE_SECONDS)
-      {
-        command.input.thrust = false;
-        command.input.reverse = m_stuckCount % 3 == 0;
-        command.input.slideLeft = m_stuckCount % 3 == 1;
-        command.input.slideRight = m_stuckCount % 3 == 2;
-        if (m_stuckSeconds > 2.0F * PATIENCE_SECONDS)
-        {
-          m_stuckSeconds = 0.0F;
-          ++m_stuckCount;
-        }
-      }
+      m_unsticker.Step(command, _state.ship.flight);
       return command;
     }
 
@@ -70,8 +55,16 @@ namespace GameLogicTests
         if (m_tick++ % CLICK_TICKS == 0)
         {
           const Game::StoryStep step = Game::StepOf(_state.story);
-          const bool reads = step == Game::StoryStep::ReadList || step == Game::StoryStep::SendCourier;
-          command.story = {.action = reads ? Game::StoryAction::GoOn : Game::StoryAction::Leave, .person = {}, .word = {}};
+          const Game::SecondShip& ram = _state.story.secondShip;
+          const bool reads = step == Game::StoryStep::ReadList || step == Game::StoryStep::SendCourier ||
+                             (step == Game::StoryStep::FindForty && !ram.isLookedAt);
+          const bool chooses = ram.IsWhole() && ram.flown != m_ship;
+          command.story = {.action = reads     ? Game::StoryAction::GoOn
+                                     : chooses ? Game::StoryAction::Fly
+                                               : Game::StoryAction::Leave,
+                           .person = {},
+                           .word = {},
+                           .ship = m_ship};
         }
         return command;
       }
@@ -87,6 +80,8 @@ namespace GameLogicTests
       case Game::StoryStep::ReadLetter:
       case Game::StoryStep::BringCourier:
         return BringCourier(_state, _rocks);
+      case Game::StoryStep::FindForty:
+        return CollectFor(_state, _rocks);
       default:
         return IsAfterMe(_state) && m_habit == Habit::Fights ? m_newcomer.Decide(_state, _rocks)
                                                              : GoTo(_state, Game::DOCK_PLACE, Game::DOCK_RADIUS_UNITS, _rocks);
@@ -124,20 +119,90 @@ namespace GameLogicTests
       return GoTo(_state, Game::PATROL_PLACE, 100.0F, _rocks);
     }
 
+    /// What the second ship still needs: whatever floats, then the parts of the two kinds of Raider, then the ice, then the lenses.
+    Game::BattleCommand CollectFor(const Game::BattleSnapshot& _state, std::span<const Game::Rock> _rocks)
+    {
+      const Game::SecondShip& ram = _state.story.secondShip;
+      if (IsAfterMe(_state))
+      {
+        return m_newcomer.Decide(Around(_state, 450.0F), _rocks);
+      }
+      const auto isWanted = [&ram](const Game::Parts& _parts)
+      {
+        Game::Parts rest = Game::PartsMissing(ram);
+        rest.Remove(_parts);
+        return rest != Game::PartsMissing(ram);
+      };
+      const auto pile = std::ranges::find_if(_state.piles, [&](const Game::PartPile& _pile) { return isWanted(_pile.parts); });
+      if (pile != _state.piles.end())
+      {
+        return Hold(GoTo(_state, pile->position, Game::CALLER_REACH_UNITS * 0.8F, _rocks));
+      }
+      if (!ram.IsInWork() || ram.isIceAboard || isWanted(_state.locker))
+      {
+        return GoTo(_state, Game::DOCK_PLACE, Game::DOCK_RADIUS_UNITS, _rocks);
+      }
+      if (!ram.Has(Game::RamSection::Engine) || !ram.Has(Game::RamSection::Cooling))
+      {
+        if (std::ranges::contains(_state.contacts, Game::ContactState::Seen, &Game::Contact::state))
+        {
+          return m_newcomer.Decide(_state, _rocks);
+        }
+        // Where the nearest of them was last, and where they fly their rounds, in turn.
+        constexpr float EACH_SECONDS = 20.0F;
+        m_searchSeconds = std::fmod(m_searchSeconds + Game::TICK_SECONDS, 2.0F * EACH_SECONDS);
+        DirectX::XMFLOAT2 next = Game::PATROL_PLACE;
+        float units = std::numeric_limits<float>::max();
+        for (const Game::Contact& contact : _state.contacts)
+        {
+          const bool isKnown = contact.state == Game::ContactState::Trace || contact.state == Game::ContactState::LastKnown;
+          const float away = DistanceBetween(contact.position, _state.ship.flight.position);
+          if (isKnown && away < units && m_searchSeconds < EACH_SECONDS)
+          {
+            next = contact.position;
+            units = away;
+          }
+        }
+        return GoTo(_state, next, 60.0F, _rocks);
+      }
+      if (ram.NeedsIce())
+      {
+        return Hold(GoTo(_state, Game::ICE_PLACE, Game::ICE_REACH_UNITS * 0.9F, _rocks));
+      }
+      // A guard that is far away is often seen over rocks, and the way to it leads around them.
+      constexpr float NEAR_UNITS = 150.0F;
+      const auto guard = std::ranges::find(_state.contacts, Game::ContactState::Seen, &Game::Contact::state);
+      const bool isFar = guard != _state.contacts.end() && DistanceBetween(guard->position, _state.ship.flight.position) > NEAR_UNITS;
+      return isFar ? GoTo(_state, guard->position, NEAR_UNITS, _rocks) : TakeKey(_state, _rocks);
+    }
+
+    /// Each thing wants the key pressed again.
+    Game::BattleCommand Hold(Game::BattleCommand _command) noexcept
+    {
+      constexpr std::uint32_t HOLD_TICKS = 4 * Game::TICKS_PER_SECOND;
+      constexpr std::uint32_t RELEASE_TICKS = Game::TICKS_PER_SECOND / 4;
+      _command.work = _command.work && m_tick++ % HOLD_TICKS > RELEASE_TICKS;
+      return _command;
+    }
+
+    /// Only whoever is here. The one that stayed near home does not matter now.
+    [[nodiscard]] static Game::BattleSnapshot Around(const Game::BattleSnapshot& _state, float _units)
+    {
+      Game::BattleSnapshot here = _state;
+      for (Game::Contact& contact : here.contacts)
+      {
+        contact = DistanceBetween(contact.position, _state.ship.flight.position) < _units ? contact : Game::Contact{};
+      }
+      return here;
+    }
+
     Game::BattleCommand TakeKey(const Game::BattleSnapshot& _state, std::span<const Game::Rock> _rocks)
     {
       const auto target =
         std::ranges::find_if(_state.contacts, [](const Game::Contact& _contact) { return _contact.state == Game::ContactState::Seen; });
       if (m_habit == Habit::Fights && target != _state.contacts.end())
       {
-        // Only whoever is here. The one that stayed near home does not matter now.
-        Game::BattleSnapshot here = _state;
-        for (Game::Contact& contact : here.contacts)
-        {
-          constexpr float HERE_UNITS = 450.0F;
-          contact = DistanceBetween(contact.position, _state.ship.flight.position) < HERE_UNITS ? contact : Game::Contact{};
-        }
-        return m_newcomer.Decide(here, _rocks);
+        return m_newcomer.Decide(Around(_state, 450.0F), _rocks);
       }
       const std::array<DirectX::XMFLOAT2, 4>& way = Game::WARREN_WAYS[static_cast<std::size_t>(m_way)];
       if (Game::WarrenPartAt(_state.ship.flight.position) == Game::WarrenPart::Outside)
@@ -163,11 +228,7 @@ namespace GameLogicTests
       {
         return m_newcomer.Decide(_state, _rocks);
       }
-      Game::BattleCommand command = GoTo(_state, _state.courier.position, Game::WORK_REACH_UNITS * 0.8F, _rocks);
-      constexpr std::uint32_t HOLD_TICKS = 3 * Game::TICKS_PER_SECOND;
-      constexpr std::uint32_t RELEASE_TICKS = Game::TICKS_PER_SECOND / 4;
-      command.work = command.work && m_tick++ % HOLD_TICKS > RELEASE_TICKS; // Each thing wants the key pressed again.
-      return command;
+      return Hold(GoTo(_state, _state.courier.position, Game::WORK_REACH_UNITS * 0.8F, _rocks));
     }
 
     Game::BattleCommand GoTo(const Game::BattleSnapshot& _state, const DirectX::XMFLOAT2& _place, float _nearUnits,
@@ -190,12 +251,13 @@ namespace GameLogicTests
     Game::WarrenWay m_way;
     Habit m_habit;
     WhenStopped m_whenStopped;
+    Game::OwnShip m_ship;
     float m_attackedSeconds = 0.0F;
     float m_readSeconds = 0.0F;
     float m_runSeconds = 0.0F;
+    float m_searchSeconds = 0.0F;
     DirectX::XMFLOAT2 m_lastSeen{};
-    float m_stuckSeconds = 0.0F;
-    std::uint32_t m_stuckCount = 0;
+    Unsticker m_unsticker;
     std::uint32_t m_tick = 0;
   };
 

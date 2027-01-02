@@ -23,6 +23,8 @@ namespace Game
     void Leave(const DirectX::XMFLOAT2& _place, const Parts& _parts);
     /// Plays one tick outside. One pull of the cable takes everything in reach. While the crew is busy with a find, it waits.
     void Step(const CombatShip& _ship, const BattleCommand& _command, bool _isCrewBusy) noexcept;
+    /// What floats at the door comes inside with the ship. The dock uses the same key, so nobody could take it there.
+    void TakeAt(const DirectX::XMFLOAT2& _door) noexcept;
     /// In the station the locker empties by itself.
     void Unload() noexcept;
     /// The ship is gone, and everything in the locker floats there.

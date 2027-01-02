@@ -1,6 +1,6 @@
 # Items and trade
 
-Status: 1 January 2027. **Decided:** items work in the full EverQuest style, with containers, mass, selling and trading between players, mass only slows the ship, a find can be traded until you have fitted it, and everything has a name that fits a spaceship. What was decided before stays: you carry four finds and use three, each find in the hold takes a quarter of the shield, and small parts have a locker of their own. **Built:** [step 1](#what-is-built), the locker with small parts. **Everything else here is proposed,** and not simulated or played. Stefan has said yes to nothing after step 1 yet. **Step 1 is asleep:** Raiders leave parts only when you have the caller, and the caller is out of the game for now. [27](27-A-Ship-From-Scrap.md) proposes another use for parts, before steps 2 and 3. The finds themselves are in [06-Finds-and-Fitting.md](06-Finds-and-Fitting.md).
+Status: 1 January 2027. **Decided:** items work in the full EverQuest style, with containers, mass, selling and trading between players, mass only slows the ship, a find can be traded until you have fitted it, and everything has a name that fits a spaceship. What was decided before stays: you carry four finds and use three, each find in the hold takes a quarter of the shield, and small parts have a locker of their own. **Built:** [step 1](#what-is-built), the locker with small parts. **Everything else here is proposed,** and not simulated or played. Stefan has said yes to nothing after step 1 yet. The errand of step 1 is asleep with the caller. What parts are for now is the [second ship](27-A-Ship-From-Scrap.md). The finds themselves are in [06-Finds-and-Fitting.md](06-Finds-and-Fitting.md).
 
 ## The short version
 
@@ -14,7 +14,7 @@ Status: 1 January 2027. **Decided:** items work in the full EverQuest style, wit
 
 **Step 1, in which nothing costs you anything yet.** The errand that uses it is in [11](11-Station.md#the-first-errand), and how it is made in [ADR-021](ADR/ADR-021-small-parts.md).
 
-- **Each Raider leaves the same every time:** the first Lurker 2 coils, the Ram after it a servo, the last Ram a servo and a lens. Only for whoever hit it, and everybody gets their own.
+- **Each kind of Raider leaves the same every time:** a Lurker 2 coils, a Ram a servo, and a guard of the Warren 2 lenses beside that. Only for whoever hit it, and everybody gets their own. They leave something only while somebody has a use for it.
 - **One pull with F takes everything within 60 units,** and the caller with it. It takes 1.5 seconds and starts over when you are hit.
 - **The locker shows itself for 4 seconds** when something goes in. I keeps it open and adds what is at home and who wants what.
 - **At home it empties by itself.** When you lose the ship, it floats there as one canister. Up to four places with parts wait for you, also in the next round. With a fifth, the oldest is gone.
@@ -71,7 +71,7 @@ Few on purpose. **Each has at least two uses besides selling.**
 | **Cells** | 1 | Wrecks that still have power | Beacons, the lamps in new rooms |
 | **Coil** | 1 | Lurkers, which have to stay cold | Field crates, probes, Marrow's still ([12](12-Part-1.md)) |
 | **Servo** | 2 | Rams, which carry heavy plates | Ore bins, shut doors |
-| **Lens** | 1 | The last and strongest Ram of a round | Beacons, probes |
+| **Lens** | 1 | The guards of the Warren, who have to see far | Beacons, probes |
 
 Which Raider you fight decides what you get. So you can choose whom to attack for what it carries, and the window of a selected Raider can say so.
 

@@ -234,6 +234,14 @@ Two goals that were set beforehand were not met, and Stefan settled the fight wi
 3. Did you read the line about who would hear it, or did you look at where they flew?
 4. Was drawing one away clever, or only waiting?
 
+**The second ship** ([27](27-A-Ship-From-Scrap.md), after the courier)
+
+1. What did you fetch first, and why?
+2. Did you attack a Raider because of what it carried?
+3. Did you look at the ship in the hangar each time you came home, or did you fly out at once?
+4. Did you try both ways, and which ship do you fly now?
+5. Did you ever lose sight of which of the red ships was yours?
+
 The questions about the first evening are in [11-Station.md](11-Station.md), those about the network above.
 
 ## Questions for the whole game, in order of risk

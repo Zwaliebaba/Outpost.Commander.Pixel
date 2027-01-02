@@ -25,6 +25,14 @@ namespace GameCommonTests
       Assert::AreEqual(first.back().position.y, second.back().position.y);
     }
 
+    TEST_METHOD(OneRockIsIceAndAShipCanReachIt)
+    {
+      const std::vector<Rock> rocks = BuildRockField();
+      Assert::IsTrue(std::ranges::count(rocks, true, &Rock::isIce) == 1);
+      const Rock& ice = *std::ranges::find(rocks, true, &Rock::isIce);
+      Assert::IsTrue(ice.position.x == ICE_PLACE.x && ice.radiusUnits + CombatShip::RADIUS_UNITS < ICE_REACH_UNITS);
+    }
+
     TEST_METHOD(RocksToHideBehindStayWhereRaidersKeepTo)
     {
       const std::vector<Rock> rocks = BuildRockField();

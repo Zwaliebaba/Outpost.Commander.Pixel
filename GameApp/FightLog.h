@@ -44,6 +44,7 @@ namespace Game
     void StepFinds(const BattleSnapshot& _state);
     void StepParts(const BattleSnapshot& _state);
     void StepStory(const BattleSnapshot& _state);
+    void StepSecondShip(const SecondShip& _now, const SecondShip& _before);
     void StepShip(const BattleSnapshot& _state);
     void StepSilence(const BattleSnapshot& _state, const LogFrame& _frame);
     void AddState(const BattleSnapshot& _state, const LogFrame& _frame);

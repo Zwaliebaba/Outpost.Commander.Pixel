@@ -34,8 +34,8 @@ namespace Game
     void StepInHangar(CombatShip& _ship, const BattleCommand& _command) noexcept;
     /// What the Raiders left in the stores at home goes into storage. Only the first time.
     void FindInStores() noexcept;
-    /// The ship is gone. Everything that was in it and on it floats where it was.
-    void LoseShip(const DirectX::XMFLOAT2& _place) noexcept;
+    /// The ship is gone. Everything that was in it and on it floats where it was. What another ship in the hangar wears stays there.
+    void LoseShip(const DirectX::XMFLOAT2& _place, const FindSet& _fitted) noexcept;
     /// What was in the hold is in storage, and whatever still floats lies in the wreck again.
     void BeginRound() noexcept;
     /// Tells the ship what is in its hold and what is fitted to it.

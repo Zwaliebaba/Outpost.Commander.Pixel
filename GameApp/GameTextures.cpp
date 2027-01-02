@@ -50,6 +50,9 @@ namespace Game
       {"RadarDish", RADAR_DISH_FRAME_COUNT, true},
       {"Courier", SHIP_SLICE_COUNT, true},
       {"CourierWreck", SHIP_WRECK_DEBRIS_FRAME_COUNT* WRECK_SPARK_COUNT* FACINGS, true},
+      {"OwnRam", SHIP_SLICE_COUNT, true},
+      {"DisguisedRam", SHIP_SLICE_COUNT, true},
+      {"Ice", ROCK_ROTATION_FRAME_COUNT, true},
     }};
 
     float CycleSeconds(float _elapsedSeconds, float _periodSeconds) noexcept

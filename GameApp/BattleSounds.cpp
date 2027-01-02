@@ -100,7 +100,7 @@ namespace Game
     {
       if (ship.flight.isThrusting)
       {
-        Add(SoundId::Engine, ship.flight.position, 1.0F, 1.0F, OWN_ENGINE_KEY);
+        Add(SoundId::Engine, ship.flight.position, 1.0F, ship.kind == OwnShip::Wren || ship.isPod ? 1.0F : RAM_PITCH, OWN_ENGINE_KEY);
       }
     }
     for (std::uint32_t i = 0; i < RAIDER_COUNT; ++i)
@@ -254,6 +254,23 @@ namespace Game
     else if (_state.isDocked && !_before.isDocked)
     {
       Add(SoundId::HomeSafe, here);
+    }
+    const SecondShip& ram = _state.story.secondShip;
+    const SecondShip& ramBefore = _before.story.secondShip;
+    if (ram.isIceAboard && !ramBefore.isIceAboard && isWorkDone)
+    {
+      AddRecovered(here);
+    }
+    if (_state.isDocked && _before.isDocked)
+    {
+      if (ram.Has(RamSection::Fuel) && !ramBefore.Has(RamSection::Fuel))
+      {
+        Add(SoundId::Generator, here); // The workshop runs again.
+      }
+      if (ram.isDone != ramBefore.isDone || ram.flown != ramBefore.flown)
+      {
+        Add(SoundId::Fitted, here);
+      }
     }
   }
 

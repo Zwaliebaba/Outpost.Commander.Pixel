@@ -16,7 +16,7 @@ The story needs a thing that a commander finds, tows home, leaves behind in a fi
 - **The two Raiders on the way are ordinary ones with a patrol.** `Raider::Patrol` gives a place to fly to and back, also to a Lurker, and nothing tells them where the commander is.
 - **Which page is read and who was sent home for the Heat store stays in the client.** It is advice, and the server lets everybody tow at any time. After a restart the letter opens again.
 - **The three wrecks are not things on the server.** They are fixed places that only the client draws. `ClearWrecks` keeps rocks away from them, in the same field that both sides build.
-- **The place of the courier is not stored.** `story.json` is at version 7 and has only the step, so after a restart it lies where it was found. The messages are at version 24.
+- **The place of the courier is not stored.** `story.json` has only the step, so after a restart it lies where it was found.
 
 ## Consequences
 

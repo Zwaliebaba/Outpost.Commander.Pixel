@@ -101,6 +101,10 @@ namespace Game
     void AddLight(const DirectX::XMFLOAT2& _place, float _reachPixels, float _strength, Neuron::Tint _color);
     /// Points at a place outside the picture, with its name. Returns true, and draws nothing, when the place is inside.
     void AddWaysToChoose(const BattleSnapshot& _state);
+    /// The name of the ice, and the cable while it cuts.
+    void AddIceCut(const BattleSnapshot& _state);
+    /// What the Ram still needs, at the upper left.
+    void AddRepairList(const BattleSnapshot& _state);
     void AddHoard(const BattleSnapshot& _state);
     /// From the ship to the courier. It hangs a little, because it is heavy.
     [[nodiscard]] bool FetchesHeatStore(const BattleSnapshot& _state) const noexcept;

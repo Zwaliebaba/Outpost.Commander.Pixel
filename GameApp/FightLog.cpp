@@ -281,6 +281,7 @@ namespace Game
     {
       Note(std::format("STORY    lines heard: {}", now.lineCount));
     }
+    StepSecondShip(now.secondShip, before.secondShip);
     constexpr std::array<std::string_view, WORD_COUNT> WORDS{"The made beds", "The fire",       "The duty list", "The light switch",
                                                              "The caller",    "The first line", "The coils",     "The still"};
     constexpr std::array<std::string_view, PERSON_COUNT> PEOPLE{"Ines", "Renn", "Suri", "Marrow"};
@@ -298,6 +299,31 @@ namespace Game
           Note(std::format("STORY    asks {} about: {}", PEOPLE[person], WORDS[word]));
         }
       }
+    }
+  }
+
+  void FightLog::StepSecondShip(const SecondShip& _now, const SecondShip& _before)
+  {
+    if (_now.isLookedAt && !_before.isLookedAt)
+    {
+      Note("RAM      knows what it needs");
+    }
+    if (_now.isIceAboard && !_before.isIceAboard)
+    {
+      Note("RAM      ice on board");
+    }
+    constexpr std::array<std::string_view, RAM_SECTION_COUNT> SECTIONS{"fuel", "engine", "cooling", "eyes"};
+    for (std::size_t i = 0; i < RAM_SECTION_COUNT; ++i)
+    {
+      if (_now.isDone[i] && !_before.isDone[i])
+      {
+        Note(std::format("RAM      has its {}", SECTIONS[i]));
+      }
+    }
+    if (_now.flown != _before.flown || _now.hasChosen != _before.hasChosen)
+    {
+      constexpr std::array<std::string_view, OWN_SHIP_COUNT> SHIPS{"the Wren", "the Ram with our shield", "the Ram with their call sign"};
+      Note(std::format("RAM      flies now: {}", SHIPS[static_cast<std::size_t>(_now.flown)]));
     }
   }
 

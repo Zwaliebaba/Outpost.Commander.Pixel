@@ -50,6 +50,11 @@ namespace Game
     void Listen(std::span<const float> _distancesUnits, bool _isSilent) noexcept;
     /// Somebody has the parts that they wanted, and does with them what they said.
     void Fulfil(Person _person) noexcept;
+    /// What the second ship needs for it is at home.
+    void Finish(RamSection _section) noexcept
+    {
+      m_story.secondShip.isDone[static_cast<std::size_t>(_section)] = true;
+    }
     /// There is a coil to ask about.
     void ShowCoils() noexcept
     {

@@ -32,6 +32,11 @@ namespace Game
     constexpr float TOWING_SPEED = 0.34F;   // Slower than every Raider.
     constexpr float TOWING_TURNING = 0.45F; // Nobody steps aside with this behind them.
 
+    // The Ram is heavy. Together with its plates and half a shield it loses about as many fights as the Wren (Design/27-A-Ship-From-Scrap.md).
+    constexpr float RAM_SPEED = 0.8F;
+    constexpr float RAM_TURNING = 0.75F;
+    constexpr std::array<float, OWN_SHIP_COUNT> SHIELD_OF_SHIP{1.0F, 0.5F, 0.0F};
+
     constexpr float PLATE_TURNING = 0.75F;
     constexpr float AFTERBURNER_SPEED = 1.25F;
     constexpr float TOWING_HEAT = 55.0F; // Warm and not hot, so the Heat store still hides it.
@@ -63,7 +68,8 @@ namespace Game
   FlightTuning TuningOf(const CombatShip& _ship) noexcept
   {
     FlightTuning tuning;
-    const float speed = HOLD_SPEED[std::min(_ship.holdCount, HOLD_SIZE)] * (_ship.isTowing ? TOWING_SPEED : 1.0F);
+    const float speed = HOLD_SPEED[std::min(_ship.holdCount, HOLD_SIZE)] * (_ship.isTowing ? TOWING_SPEED : 1.0F) *
+                        (_ship.kind == OwnShip::Wren ? 1.0F : RAM_SPEED);
     tuning.maxSpeedUnitsPerSecond *= speed * (_ship.fitted.Has(FindKind::Afterburner) ? AFTERBURNER_SPEED : 1.0F);
     tuning.reverseUnitsPerSecond *= speed;
     tuning.slideUnitsPerSecond *= speed;
@@ -71,6 +77,7 @@ namespace Game
     tuning.slideUnitsPerSecondSquared *= speed;
     tuning.turnRadiansPerSecond *= _ship.fitted.Has(FindKind::Plate) ? PLATE_TURNING : 1.0F;
     tuning.turnRadiansPerSecond *= _ship.isTowing ? TOWING_TURNING : 1.0F;
+    tuning.turnRadiansPerSecond *= _ship.kind == OwnShip::Wren ? 1.0F : RAM_TURNING;
     return tuning;
   }
 
@@ -187,7 +194,9 @@ namespace Game
 
   float CombatShip::WholeShield() const noexcept
   {
-    return FIRST_SHIELD * SkillFactor(progress, Skill::Shields) + (fitted.Has(FindKind::DeepShield) ? DEEP_SHIELD : 0.0F);
+    const float shieldOfWren =
+      FIRST_SHIELD * SkillFactor(progress, Skill::Shields) + (fitted.Has(FindKind::DeepShield) ? DEEP_SHIELD : 0.0F);
+    return shieldOfWren * SHIELD_OF_SHIP[static_cast<std::size_t>(kind)];
   }
 
   float CombatShip::HullFraction() const noexcept
@@ -197,7 +206,8 @@ namespace Game
 
   float CombatShip::ShieldFraction() const noexcept
   {
-    return shield / WholeShield();
+    const float whole = WholeShield();
+    return whole > 0.0F ? shield / whole : 0.0F;
   }
 
   float CombatShip::HeatFraction() const noexcept

@@ -65,14 +65,15 @@ namespace GameLogicTests
       both.Add(marrow);
       Parts round;
       const auto isEnoughForSomebody = [&] { return round.Has(ines) || round.Has(marrow); };
-      round.Add(PartsLeftBy(0));
-      Assert::IsFalse(isEnoughForSomebody()); // The first Raider of the first evening makes nobody happy yet.
-      round.Add(PartsLeftBy(1));
-      round.Add(PartsLeftBy(2));
-      Assert::IsTrue(round.Has(ines) && round.Has(marrow) && !round.Has(both));
-      round.Add(round);
-      Assert::IsTrue(round.Has(both));
-      Assert::IsTrue(PartsLeftBy(3).IsEmpty());
+      round.Add(PartsCarriedBy(RaiderKind::Lurker, false));
+      Assert::IsFalse(isEnoughForSomebody()); // One Raider makes nobody happy yet.
+      round.Add(PartsCarriedBy(RaiderKind::Ram, false));
+      round.Add(PartsCarriedBy(RaiderKind::Lurker, false));
+      Assert::IsFalse(round.Has(ines)); // For the lens somebody has to go to the Warren.
+      round.Add(PartsCarriedBy(RaiderKind::Ram, true));
+      Assert::IsTrue(round.Has(ines) && round.Has(marrow));
+      Assert::IsTrue(PartsCarriedBy(RaiderKind::Lurker, true) == PartsCarriedBy(RaiderKind::Ram, true));
+      Assert::IsTrue(PartsCarriedBy(RaiderKind::Unknown, false).IsEmpty());
     }
 
     TEST_METHOD(OnePullTakesEverythingInReach)

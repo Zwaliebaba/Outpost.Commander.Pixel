@@ -35,7 +35,7 @@ A space RPG in pixel art. You command for Farshield, bring an abandoned outpost 
 | [24-Client-and-Server.md](24-Client-and-Server.md) | Who decides what now, what a player could cheat with, and the steps to a server of its own. The plan is proposed |
 | [25-Universe-Map.md](25-Universe-Map.md) | The map on M: what it shows, what it keeps to itself, and how it grows |
 | [26-The-Courier.md](26-The-Courier.md) | The part after that, in eight screens: the ship that never came back *(spoilers for part 1)* |
-| [27-A-Ship-From-Scrap.md](27-A-Ship-From-Scrap.md) | A use for loot: repair the wreck of a Ram with parts of Raiders, in eight screens. Proposed *(spoilers for part 1)* |
+| [27-A-Ship-From-Scrap.md](27-A-Ship-From-Scrap.md) | A use for loot: repair the wreck of a Ram with parts of Raiders, in eight screens *(spoilers for part 1)* |
 | [ADR/](ADR/README.md) | Engineering decisions, one file each |
 
 ## Three words for where you are
