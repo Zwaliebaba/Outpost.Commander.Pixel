@@ -529,7 +529,7 @@ namespace Game
     const bool needsRaiders = NeedsPart(_state, PartKind::Coil) || NeedsPart(_state, PartKind::Servo);
     if (needsRaiders && std::ranges::none_of(_state.contacts, IsAround) && !IsPatrolGone(_state))
     {
-      goals.push_back({.place = PlaceFromShip(_state, PATROL_PLACE), .name = TextOf(TextId::RepairRaiders)});
+      goals.push_back({.place = PlaceFromShip(_state, FAR_PATROL_PLACE), .name = TextOf(TextId::RepairRaiders)});
     }
     if (NeedsPart(_state, PartKind::Lens) && !IsBeforeWarren(_state) && PartOfWarren(_state) == WarrenPart::Outside &&
         !IsWarrenUnguarded(_state))

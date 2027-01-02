@@ -96,7 +96,7 @@ namespace GameLogicTests
         {
           const auto raider = std::ranges::find(state.contacts, ContactState::Seen, &Contact::state);
           const bool isThere = raider != state.contacts.end();
-          const XMFLOAT2 place = isThere ? raider->position : PATROL_PLACE;
+          const XMFLOAT2 place = isThere ? raider->position : FAR_PATROL_PLACE;
           BattleCommand command;
           hand.Fly(command, state.ship.flight, place, DistanceBetween(place, state.ship.flight.position) < 110.0F, rocks);
           command.aimPosition = place;

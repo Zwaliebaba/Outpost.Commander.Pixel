@@ -94,6 +94,11 @@ namespace Game
     _ship.shield = _ship.FullShield();
   }
 
+  float RepairWaitSeconds(const CombatShip& _ship) noexcept
+  {
+    return std::max(0.0F, REPAIR_QUIET_SECONDS - std::min(_ship.sinceShotSeconds, _ship.sinceHurtSeconds));
+  }
+
   void AddHeat(CombatShip& _ship, float _heat) noexcept
   {
     _ship.heat = std::min(FULL_HEAT, _ship.heat + _heat);

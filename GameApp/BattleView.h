@@ -182,6 +182,8 @@ namespace Game
     /// On the hangar: they say from afar what the ring around the dock says from near by.
     void AddArmLamps(const BattleSnapshot& _state, const DirectX::XMINT2& _outpostCenter);
     void AddDockLights(const BattleSnapshot& _state);
+    /// Below the ship: why the station does not repair it yet, or that it does.
+    void AddRepair(const BattleSnapshot& _state);
     /// What is in the hold, below the task.
     void AddHold(const BattleSnapshot& _state);
     /// Decides what the panel of the locker says, and where it ends. Before anything that has to stay clear of it.

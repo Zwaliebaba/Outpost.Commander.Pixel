@@ -42,6 +42,8 @@ namespace Game
       "prompt.stop",
       "prompt.recover",
       "prompt.working",
+      "prompt.repairWait",
+      "prompt.repairing",
       "callout.volleyHide",
       "callout.volleyJam",
       "callout.volleyOther",

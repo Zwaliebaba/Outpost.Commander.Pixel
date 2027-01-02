@@ -50,6 +50,8 @@ namespace Game
     PromptStop,
     PromptRecover,
     PromptWorking,
+    PromptRepairWait,
+    PromptRepairing,
 
     CalloutVolleyHide,
     CalloutVolleyJam,
@@ -691,7 +693,7 @@ namespace Game
     NoteAdded,
     NoteAddedNoPrediction
   };
-  inline constexpr std::size_t TEXT_COUNT = 632;
+  inline constexpr std::size_t TEXT_COUNT = 634;
 
   /// What is said one after the other. The file says who speaks, and how many lines there are.
   enum class SceneId : std::uint8_t

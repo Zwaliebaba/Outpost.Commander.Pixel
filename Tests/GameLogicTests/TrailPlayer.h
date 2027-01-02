@@ -151,7 +151,7 @@ namespace GameLogicTests
         // Where the nearest of them was last, and where they fly their rounds, in turn.
         constexpr float EACH_SECONDS = 20.0F;
         m_searchSeconds = std::fmod(m_searchSeconds + Game::TICK_SECONDS, 2.0F * EACH_SECONDS);
-        DirectX::XMFLOAT2 next = Game::PATROL_PLACE;
+        DirectX::XMFLOAT2 next = Game::FAR_PATROL_PLACE;
         float units = std::numeric_limits<float>::max();
         for (const Game::Contact& contact : _state.contacts)
         {

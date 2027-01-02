@@ -1395,6 +1395,21 @@ namespace GameAppTests
       }
     }
 
+    TEST_METHOD(AtTheDockTheShipSaysWhyItIsNotRepairedYet)
+    {
+      BattleSnapshot state;
+      state.story = StoryAfterTheEvening();
+      state.outcome = Outcome::Fighting;
+      Assert::IsTrue(RepairText(state).empty()); // It is whole.
+      state.ship.hull = 40.0F;
+      Assert::IsTrue(RepairText(state) == TextOf(TextId::PromptRepairing));
+      state.ship.sinceHurtSeconds = 100.0F;
+      state.ship.sinceShotSeconds = REPAIR_QUIET_SECONDS - 3.5F;
+      Assert::IsTrue(RepairText(state) == "Still in a fight: repairs in 4 s");
+      state.ship.flight.position = {DOCK_RADIUS_UNITS + 1.0F, 0.0F};
+      Assert::IsTrue(RepairText(state).empty());
+    }
+
     TEST_METHOD(ThePromptFollowsWhatTheKeyWouldDo)
     {
       BattleSnapshot state;

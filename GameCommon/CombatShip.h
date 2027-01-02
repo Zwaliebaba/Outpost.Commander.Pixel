@@ -184,6 +184,12 @@ namespace Game
   /// The crew leaves a ship that is lost. The pod shoots out where the ship was, and keeps what the crew has learned.
   void EjectPod(CombatShip& _ship) noexcept;
 
+  /// The crew of the station repairs a ship only after the fight: so many seconds after the last shot and the last hit. A Raider forgets
+  /// whom it lost in the same time.
+  inline constexpr float REPAIR_QUIET_SECONDS = 10.0F;
+  /// How long the station still waits. 0 when it repairs.
+  [[nodiscard]] float RepairWaitSeconds(const CombatShip& _ship) noexcept;
+
   /// Everything that fights heats the ship. At the limit it overheats, until it has cooled down again.
   void AddHeat(CombatShip& _ship, float _heat) noexcept;
   void Cool(CombatShip& _ship, float _heatPerSecond) noexcept;
