@@ -73,6 +73,8 @@ namespace Neuron
       m_clip.reset();
     }
 
+    /// What another canvas with the same textures has drawn. For something that lies over a whole screen.
+    void AddSprites(std::span<const Sprite> _sprites);
     /// One picture of a texture other than the first. A surface takes its colors from the palette with this number, counted from 0.
     void AddPicture(std::uint32_t _texture, std::uint32_t _slice, const DirectX::XMINT2& _topLeft, Tint _tint = {},
                     std::uint32_t _palette = 0);

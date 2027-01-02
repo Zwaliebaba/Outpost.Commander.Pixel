@@ -187,6 +187,13 @@ namespace GameAppTests
       Deed deed;
       Assert::IsTrue(server->Receive(message) && ReadCommands(message, commands) && commands.firstNumber == 1);
       Assert::IsTrue(server->ReceiveSure(message) && ReadDeed(message, deed) && deed.command == 1 && deed.changedFind == 2);
+
+      // Two ticks without a picture. The next one ends the silence.
+      Assert::AreEqual(2.0F * TICK_SECONDS, client.SilentSeconds(), 0.0001F);
+      packet.tick = 2;
+      server->Send(WriteSnapshot(packet));
+      client.Listen(*here);
+      Assert::AreEqual(0.0F, client.SilentSeconds());
     }
 
     TEST_METHOD(APictureIsShownWithItsOwnRecord)

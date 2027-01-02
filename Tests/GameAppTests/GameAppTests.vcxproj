@@ -175,6 +175,7 @@
     <ClCompile Include="BattleSoundsTests.cpp" />
     <ClCompile Include="KeyRingTests.cpp" />
     <ClCompile Include="AccountViewTests.cpp" />
+    <ClCompile Include="ConnectionViewTests.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="pch.h" />

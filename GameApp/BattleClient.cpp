@@ -35,6 +35,7 @@ namespace Game
     {
       return; // Nobody plays yet. What was sent now would only stand in the way later.
     }
+    ++m_silentTicks;
     ++m_lastNumber;
     if (HasDeed(_command))
     {
@@ -129,6 +130,7 @@ namespace Game
 
   void BattleClient::Show(SnapshotPacket& _packet, const RecordPacket& _record)
   {
+    m_silentTicks = 0;
     PutInto(_packet.snapshot, _record);
     std::erase_if(m_records, [number = _record.number](const RecordPacket& _older) { return _older.number < number; });
     const BattleSnapshot predicted = Predict();

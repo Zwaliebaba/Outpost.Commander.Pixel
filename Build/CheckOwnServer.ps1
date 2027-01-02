@@ -27,6 +27,17 @@ function Wait-Until([string]$What, [int]$Seconds, [scriptblock]$Test) {
   }
   Write-Output "Yes: $What"
 }
+# What is on the screen, to look at after the run. A runner without a screen is no mistake of the game.
+function Save-Picture([string]$Name) {
+  try {
+    Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+    $bounds = [Windows.Forms.Screen]::PrimaryScreen.Bounds
+    $picture = [Drawing.Bitmap]::new($bounds.Width, $bounds.Height)
+    [Drawing.Graphics]::FromImage($picture).CopyFromScreen($bounds.Location, [Drawing.Point]::Empty, $bounds.Size)
+    New-Item -ItemType Directory pictures -Force | Out-Null
+    $picture.Save((Join-Path $PWD "pictures\$Name.png"))
+  } catch { Write-Output "No picture of ${Name}: $_" }
+}
 function Get-Servers { @(Get-Process OutpostServer -ErrorAction SilentlyContinue) }
 function Test-Log([string]$Text) { (Test-Path $log) -and (Select-String -Path $log -Pattern $Text -SimpleMatch -Quiet) }
 function Get-Accounts {
@@ -96,7 +107,12 @@ try {
   if ($second.HasExited -or $servers.Count -ne 1 -or $servers[0].Id -ne $firstServer) { throw 'The second game does not play on the server of the first.' }
   Write-Output 'Yes: on the server of the first game'
 
+  Save-Picture 'playing'
   Stop-Process -Id $first.Id -Force # As when it crashes.
+  foreach ($number in 1..4) {
+    Start-Sleep -Milliseconds 700
+    Save-Picture "connection-lost-$number"
+  }
   Wait-Until 'the server of a game that was killed stops by itself' 10 { -not (Get-Process -Id $firstServer -ErrorAction SilentlyContinue) }
   Wait-Until 'the game that is left starts a server, and plays there without a passkey' 40 { (Get-Servers).Count -eq 1 -and (Test-Log 'this game has started') }
   Start-Sleep -Seconds 5
