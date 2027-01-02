@@ -472,7 +472,7 @@
     "friend": "Friend",
     "label": "{name} {range}",
     "distance": "{distance} u",
-    "approximate": "~{distance} u",
+    "approximate": "about {distance} u",
     "far": "far"
   },
   "vitals": {

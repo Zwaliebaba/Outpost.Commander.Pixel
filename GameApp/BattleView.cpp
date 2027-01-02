@@ -330,7 +330,8 @@ namespace Game
     bool IsFindInReach(const BattleSnapshot& _state) noexcept
     {
       return HasSalvage(_state.scenario) && IsInRegion(_state) && IsPlaying(_state) && !_state.isDocked && !_state.ship.isPod &&
-             StepOf(_state.story) >= StoryStep::Open && FindInReach(_state.ship.flight, _state.finds) < FIND_COUNT;
+             StepOf(_state.story) >= StoryStep::Open && !IsAtDock(_state.ship.flight) &&
+             FindInReach(_state.ship.flight, _state.finds) < FIND_COUNT;
     }
 
     /// Only what is immediately dangerous can interrupt the action the commander is already taking.
@@ -657,13 +658,13 @@ namespace Game
     m_arrowBottom = isLed ? EVENING_BOX.topLeft.y - EDGE : SCREEN_HEIGHT - 40; // Above the box, or above what the crew says.
     m_actionBarTop = isLed ? EVENING_BOX.topLeft.y - ACTION_BAR_HEIGHT : ACTION_BAR_TOP;
     PrepareLocker(_state);
-    const FlightHints hints = isLed ? FlightHints{} : HintsOf(_state, _mousePixel);
+    const FlightHints hints = isLed ? EveningHintsOf(_state, _mousePixel) : HintsOf(_state, _mousePixel);
     const CrewRibbon crew = isLed ? CrewRibbon{} : CrewOf(_state, hints);
     m_newKeyVisible = crew.hasNewKey;
     m_heardLineVisible = crew.hasHeardLine;
     if (!isLed)
     {
-      ReserveInterface(_state, hints, crew);
+      ReserveInterface(_state, crew);
       if (!crew.lines.empty())
       {
         m_arrowTop = std::max(m_arrowTop, crew.area.Bottom() + 4);
@@ -673,21 +674,13 @@ namespace Game
     {
       // The guide stays at the bottom, and the few actions there must still be readable when an arrow points down.
       m_arrowObstacles.push_back(EVENING_BOX);
-      const auto isSeen = [](const Contact& _contact) { return _contact.state == ContactState::Seen; };
-      const bool showsBar = !_state.ship.isPod && (m_isAttacking || std::ranges::any_of(_state.contacts, isSeen));
-      if (showsBar)
+      if (hints.showsBar)
       {
-        constexpr std::int32_t WIDTH = 170;
-        m_arrowObstacles.push_back({{CENTER_X - WIDTH / 2, m_actionBarTop - 5}, {WIDTH, ACTION_BAR_HEIGHT + 5}});
-      }
-      if (StepOf(_state.story) == StoryStep::Open && !_state.ship.isPod && FindToExplain(_state).has_value() &&
-          (!showsBar || IsFindInReach(_state)))
-      {
-        const std::int32_t height = showsBar ? COMPACT_FIND_PANEL_HEIGHT : FIND_PANEL_HEIGHT;
-        const std::int32_t bottom = DetailBottom(_state, showsBar ? m_actionBarTop - 10 : EVENING_BOX.topLeft.y - 6, height);
-        m_arrowObstacles.push_back({{CENTER_X - DETAIL_WIDTH / 2, bottom - height}, {DETAIL_WIDTH, height}});
+        const AbilityBarLayout bar = KnownAbilityBar(_state, m_actionBarTop);
+        m_arrowObstacles.push_back({{bar.left - PANEL_MARGIN, m_actionBarTop - 5}, {bar.width + 2 * PANEL_MARGIN, ACTION_BAR_HEIGHT + 5}});
       }
     }
+    ReserveDetails(hints);
     AddBackground();
     AddGrid(_state.ship.flight.position);
     AddDockLights(_state);
@@ -708,7 +701,7 @@ namespace Game
     AddHitNumbers();
     if (isLed)
     {
-      AddEvening(_state);
+      AddEvening(_state, hints);
     }
     else
     {
@@ -728,7 +721,7 @@ namespace Game
     return Sprites();
   }
 
-  void BattleView::AddEvening(const BattleSnapshot& _state)
+  void BattleView::AddEvening(const BattleSnapshot& _state, const FlightHints& _hints)
   {
     if (_state.outcome == Outcome::Lost)
     {
@@ -770,28 +763,26 @@ namespace Game
 
     const std::uint8_t targetIndex = m_selection.ContactIndex();
     const bool isAttacking = m_isAttacking && targetIndex < RAIDER_COUNT;
-    bool isAnybodySeen = false;
     for (const Contact& contact : _state.contacts)
     {
       if (contact.state == ContactState::Seen && !ship.isPod)
       {
         constexpr XMINT2 HALF{27, 27};
         AddCorners(OnScreen(contact.position), HALF, ENEMY_COLOR);
-        isAnybodySeen = true;
       }
     }
-    if (isAnybodySeen || isAttacking)
+    if (_hints.showsBar)
     {
       AddPreparations(_state); // When it takes aim is what the key E is about.
       AddKnownAbilities(_state);
     }
-    const bool isBarShown = isAnybodySeen || isAttacking;
-    if (StepOf(_state.story) == StoryStep::Open && !ship.isPod && (!isBarShown || IsFindInReach(_state)))
+    if (_hints.showsFind)
     {
-      const bool isCompact = isBarShown;
-      const std::int32_t bottom = isBarShown ? m_actionBarTop - 10 : EVENING_BOX.topLeft.y - 6;
-      const std::int32_t height = isCompact ? COMPACT_FIND_PANEL_HEIGHT : FIND_PANEL_HEIGHT;
-      AddFindPanel(_state, DetailBottom(_state, bottom, height), isCompact);
+      AddFindPanel(_state, _hints.findBottom, _hints.isFindCompact);
+    }
+    if (_hints.hoveredAbility.has_value())
+    {
+      AddAbilityDetail(_state, *_hints.hoveredAbility, _hints.abilityBottom);
     }
     AddEveningBox(
       *this, EveningOutside(_state, {.isAttacking = isAttacking,
@@ -826,7 +817,7 @@ namespace Game
     {
       hints.prompt = LocalPrompt::Work;
     }
-    if (!isWorking && !isImmediate && !isListening)
+    if (!isWorking && !isListening)
     {
       hints.hoveredAbility = HoveredAbility(_state, _mousePixel);
     }
@@ -836,17 +827,42 @@ namespace Game
     const bool hasFind = HasSalvage(_state.scenario) && IsInRegion(_state) && FindToExplain(_state).has_value();
     hints.showsFind = hasFind && (isInReach || (!isDanger && !m_isAttacking && !isListening && !hints.hoveredAbility.has_value()));
     hints.isFindCompact = hints.showsFind && (isDanger || m_isAttacking || isListening || hints.hoveredAbility.has_value());
-    constexpr std::int32_t DETAIL_GAP = 4;
-    const std::int32_t findHeight = hints.isFindCompact ? COMPACT_FIND_PANEL_HEIGHT : FIND_PANEL_HEIGHT;
-    const std::int32_t abilityHeight = hints.hoveredAbility.has_value() ? ABILITY_DETAIL_HEIGHT : 0;
-    const std::int32_t listeningHeight = isListening ? LISTENING_PANEL_HEIGHT : 0;
-    const std::int32_t otherHeight = abilityHeight + listeningHeight;
-    const std::int32_t stackHeight = otherHeight + (hints.showsFind ? findHeight + (otherHeight > 0 ? DETAIL_GAP : 0) : 0);
-    const std::int32_t bottom = DetailBottom(_state, m_actionBarTop - 10, stackHeight);
-    hints.abilityBottom = bottom;
-    hints.listeningBottom = bottom;
-    hints.findBottom = bottom - (otherHeight > 0 ? otherHeight + DETAIL_GAP : 0);
+    PositionDetails(_state, hints, m_actionBarTop - 10);
     return hints;
+  }
+
+  BattleView::FlightHints BattleView::EveningHintsOf(const BattleSnapshot& _state, const XMINT2& _mousePixel) const
+  {
+    FlightHints hints;
+    if (!IsPlaying(_state) || _state.ship.isPod || m_victorySeconds > 0.0F)
+    {
+      return hints;
+    }
+    const auto isSeen = [](const Contact& _contact) { return _contact.state == ContactState::Seen; };
+    hints.showsBar = (m_isAttacking && m_selection.ContactIndex() < RAIDER_COUNT) || std::ranges::any_of(_state.contacts, isSeen);
+    if (hints.showsBar && _state.workFraction <= 0.0F)
+    {
+      hints.hoveredAbility = HoveredAbility(_state, _mousePixel);
+    }
+    hints.showsFind =
+      StepOf(_state.story) == StoryStep::Open && FindToExplain(_state).has_value() && (!hints.showsBar || IsFindInReach(_state));
+    hints.isFindCompact = hints.showsBar;
+    PositionDetails(_state, hints, hints.showsBar ? m_actionBarTop - 10 : EVENING_BOX.topLeft.y - 6);
+    return hints;
+  }
+
+  void BattleView::PositionDetails(const BattleSnapshot& _state, FlightHints& _hints, std::int32_t _preferredBottom) const noexcept
+  {
+    constexpr std::int32_t DETAIL_GAP = 4;
+    const std::int32_t findHeight = _hints.isFindCompact ? COMPACT_FIND_PANEL_HEIGHT : FIND_PANEL_HEIGHT;
+    const std::int32_t abilityHeight = _hints.hoveredAbility.has_value() ? ABILITY_DETAIL_HEIGHT : 0;
+    const std::int32_t listeningHeight = _hints.prompt == LocalPrompt::Listening ? LISTENING_PANEL_HEIGHT : 0;
+    const std::int32_t otherHeight = abilityHeight + listeningHeight;
+    const std::int32_t stackHeight = otherHeight + (_hints.showsFind ? findHeight + (otherHeight > 0 ? DETAIL_GAP : 0) : 0);
+    const std::int32_t bottom = DetailBottom(_state, _preferredBottom, stackHeight);
+    _hints.abilityBottom = bottom;
+    _hints.listeningBottom = bottom;
+    _hints.findBottom = bottom - (otherHeight > 0 ? otherHeight + DETAIL_GAP : 0);
   }
 
   std::int32_t BattleView::DetailBottom(const BattleSnapshot& _state, std::int32_t _preferredBottom, std::int32_t _height) const noexcept
@@ -1402,17 +1418,12 @@ namespace Game
     {
       bottom = std::min(bottom, GrowthTop() - HALF_HEIGHT);
     }
-    const auto overlaps = [](const ScreenArea& _left, const ScreenArea& _right)
-    {
-      return _left.topLeft.x < _right.Right() && _left.Right() > _right.topLeft.x && _left.topLeft.y < _right.Bottom() &&
-             _left.Bottom() > _right.topLeft.y;
-    };
     std::optional<std::int32_t> nearest;
     for (std::int32_t y = top; y <= bottom; ++y)
     {
       const ScreenArea area = areaAt({edge.x, y});
-      const bool isFree = std::ranges::none_of(m_arrows, [&](const EdgeArrow& _other) { return overlaps(area, _other.area); }) &&
-                          std::ranges::none_of(m_arrowObstacles, [&](const ScreenArea& _other) { return overlaps(area, _other); });
+      const bool isFree = std::ranges::none_of(m_arrows, [&](const EdgeArrow& _other) { return Overlaps(area, _other.area); }) &&
+                          std::ranges::none_of(m_arrowObstacles, [&](const ScreenArea& _other) { return Overlaps(area, _other); });
       if (isFree && (!nearest.has_value() || std::abs(y - edge.y) < std::abs(*nearest - edge.y)))
       {
         nearest = y;
@@ -1842,21 +1853,6 @@ namespace Game
         nameAt(name, place, BELOW_CRATE, QUEST_COLOR);
       }
     }
-    for (const PartPile& pile : _state.piles)
-    {
-      constexpr float TOGETHER_UNITS = 1.0F;
-      const auto apart = XMVectorSubtract(XMLoadFloat2(&pile.position), XMLoadFloat2(&_state.callerPlace));
-      const bool isWithCaller =
-        _state.story.caller == CallerState::Floating && XMVectorGetX(XMVector2Length(apart)) < TOGETHER_UNITS; // It has an arrow already.
-      const std::string name = TextOf(pile.parts);
-      const XMFLOAT2 there = PlaceFromShip(_state, pile.position);
-      const XMINT2 place = OnScreen(there);
-      if (isWithCaller || AddEdgeArrow(_state, there, name, Mark::Place, QUIET_TEXT_COLOR))
-      {
-        const std::int32_t below = isWithCaller ? 27 : 18;
-        nameAt(name, place, below, TEXT_COLOR);
-      }
-    }
     // Yellow is where the task is. The rest stays quiet, but it is always there to go back to.
     const bool isTask = !isLoaded && !isStoryOutside;
     const Tint tint = isTask ? QUEST_COLOR : QUIET_TEXT_COLOR;
@@ -1894,6 +1890,21 @@ namespace Game
       if (AddEdgeArrow(_state, there, name, mark, tint) && explained != static_cast<FindKind>(i))
       {
         nameAt(name, place, BELOW, tint);
+      }
+    }
+    for (const PartPile& pile : _state.piles)
+    {
+      constexpr float TOGETHER_UNITS = 1.0F;
+      const auto apart = XMVectorSubtract(XMLoadFloat2(&pile.position), XMLoadFloat2(&_state.callerPlace));
+      const bool isWithCaller =
+        _state.story.caller == CallerState::Floating && XMVectorGetX(XMVector2Length(apart)) < TOGETHER_UNITS; // It has an arrow already.
+      const std::string name = TextOf(pile.parts);
+      const XMFLOAT2 there = PlaceFromShip(_state, pile.position);
+      const XMINT2 place = OnScreen(there);
+      if (isWithCaller || AddEdgeArrow(_state, there, name, Mark::Place, QUIET_TEXT_COLOR))
+      {
+        const std::int32_t below = isWithCaller ? 27 : 18;
+        nameAt(name, place, below, TEXT_COLOR);
       }
     }
   }
@@ -2179,11 +2190,25 @@ namespace Game
     {
       return;
     }
-    constexpr std::int32_t BELOW = 46;
+    constexpr std::int32_t BELOW = 43;
+    constexpr std::int32_t ABOVE = 50;
+    constexpr std::int32_t SIDE = 48;
+    constexpr std::int32_t MARGIN = 6;
+    constexpr std::int32_t HEIGHT = 13;
     const XMINT2 ship = OnScreen(_state.ship.flight.position);
-    const std::int32_t width = TextWidth(Large(), text);
-    AddBar({ship.x - width / 2 - 3, ship.y + BELOW - 3}, width + 6, 13, PANEL_COLOR);
-    AddText(Large(), text, {ship.x - width / 2, ship.y + BELOW}, m_isAttacking ? WARM_COLOR : TEXT_COLOR);
+    const std::int32_t width = TextWidth(Large(), text) + 6;
+    XMINT2 corner{ship.x - width / 2, ship.y + BELOW};
+    if (corner.y + HEIGHT > m_actionBarTop - MARGIN)
+    {
+      const bool fitsRight = ship.x + SIDE + width <= SCREEN_WIDTH - MARGIN;
+      const bool fitsLeft = ship.x - SIDE - width >= MARGIN;
+      corner = fitsRight || fitsLeft ? XMINT2{fitsRight ? ship.x + SIDE : ship.x - SIDE - width, ship.y - HEIGHT / 2}
+                                     : XMINT2{corner.x, ship.y - ABOVE};
+    }
+    corner.x = std::clamp(corner.x, MARGIN, SCREEN_WIDTH - width - MARGIN);
+    corner.y = std::clamp(corner.y, MARGIN, SCREEN_HEIGHT - HEIGHT - MARGIN);
+    AddBar(corner, width, HEIGHT, PANEL_COLOR);
+    AddText(Large(), text, {corner.x + 3, corner.y + 3}, m_isAttacking ? WARM_COLOR : TEXT_COLOR);
   }
 
   void BattleView::AddPreparations(const BattleSnapshot& _state)
@@ -2362,7 +2387,8 @@ namespace Game
     }
     if (readiness.isQueued)
     {
-      AddText(Small(), ">", {_topLeft.x + 1, bottom}, QUEST_COLOR);
+      constexpr std::array<std::uint8_t, 5> QUEUED_SHAPE{0b10000, 0b11000, 0b11100, 0b11000, 0b10000};
+      AddShape({_topLeft.x + 1, bottom + 1}, QUEUED_SHAPE, QUEST_COLOR);
     }
     const AbilityText& text = TextOf(_ability);
     const std::string_view name = AbilityName(_ability, m_isAttacking);
@@ -2384,8 +2410,8 @@ namespace Game
 
   std::optional<Ability> BattleView::HoveredAbility(const BattleSnapshot& _state, const XMINT2& _mousePixel) const noexcept
   {
-    if (IsLedByTheHand(_state) || _state.ship.isPod || _state.isDocked || _state.outcome == Outcome::Lost ||
-        (_state.outcome == Outcome::Won && !IsPlaying(_state)) || m_showsKeys || m_showsSkills || m_isSteering)
+    if (_state.ship.isPod || _state.isDocked || _state.outcome == Outcome::Lost || (_state.outcome == Outcome::Won && !IsPlaying(_state)) ||
+        m_showsKeys || m_showsSkills || m_isSteering)
     {
       return std::nullopt;
     }
@@ -2402,13 +2428,12 @@ namespace Game
 
   void BattleView::AddAbilityDetail(const BattleSnapshot& _state, Ability _ability, std::int32_t _bottom)
   {
-    constexpr std::int32_t HEIGHT = 14;
     const AbilityReadiness readiness = ReadinessOf(_ability, _state, m_selection.ContactIndex(), m_rocks);
     const std::string detail = DescribeAbility(_ability, _state, readiness, m_isAttacking);
     const Alphabet& letters = TextWidth(Large(), detail) <= SCREEN_WIDTH - 2 * PANEL_MARGIN ? Large() : Small();
     const std::int32_t width = TextWidth(letters, detail) + 2 * PANEL_MARGIN;
-    const std::int32_t top = _bottom - HEIGHT;
-    AddBar({(SCREEN_WIDTH - width) / 2, top}, width, HEIGHT, PANEL_COLOR);
+    const std::int32_t top = _bottom - ABILITY_DETAIL_HEIGHT;
+    AddBar({(SCREEN_WIDTH - width) / 2, top}, width, ABILITY_DETAIL_HEIGHT, PANEL_COLOR);
     const Tint tint = readiness.targetBlock != Silence::None ? WARM_COLOR : (readiness.isHeatSlowed ? HOT_COLOR : TEXT_COLOR);
     AddTextCentered(letters, detail, top + 3, tint);
   }
@@ -2607,7 +2632,7 @@ namespace Game
     return ribbon;
   }
 
-  void BattleView::ReserveInterface(const BattleSnapshot& _state, const FlightHints& _hints, const CrewRibbon& _crew)
+  void BattleView::ReserveInterface(const BattleSnapshot& _state, const CrewRibbon& _crew)
   {
     m_arrowObstacles.push_back(QuestArea(*this, QuestOf(_state)));
     if (m_lockerBottom > HOLD_TOP)
@@ -2626,6 +2651,10 @@ namespace Game
     {
       m_arrowObstacles.push_back(_crew.area);
     }
+  }
+
+  void BattleView::ReserveDetails(const FlightHints& _hints)
+  {
     if (_hints.showsFind)
     {
       const std::int32_t height = _hints.isFindCompact ? COMPACT_FIND_PANEL_HEIGHT : FIND_PANEL_HEIGHT;

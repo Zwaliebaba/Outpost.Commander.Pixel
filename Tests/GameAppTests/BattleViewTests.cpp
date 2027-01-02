@@ -74,16 +74,21 @@ namespace GameAppTests
       return _left.red == _right.red && _left.green == _right.green && _left.blue == _right.blue && _left.alpha == _right.alpha;
     }
 
-    bool HasSmallText(const GameTextures& _textures, std::span<const Sprite> _frame, std::string_view _text, Tint _tint)
+    bool HasText(const GameTextures& _textures, std::span<const Sprite> _frame, std::string_view _text, Tint _tint, bool _large = false)
     {
       GameCanvas expected(_textures);
-      expected.AddInk(expected.Small(), _text, {0, 0}, _tint);
+      expected.AddInk(_large ? expected.Large() : expected.Small(), _text, {0, 0}, _tint);
       const auto sameGlyph = [](const Sprite& _a, const Sprite& _b)
       {
         return _a.textureIndex == _b.textureIndex && _a.source.x == _b.source.x && _a.source.y == _b.source.y &&
                _a.source.width == _b.source.width && SameTint(_a.tint, _b.tint);
       };
       return !std::ranges::search(_frame, expected.Sprites(), sameGlyph).empty();
+    }
+
+    bool HasSmallText(const GameTextures& _textures, std::span<const Sprite> _frame, std::string_view _text, Tint _tint)
+    {
+      return HasText(_textures, _frame, _text, _tint);
     }
 
     std::vector<Sprite> DockLamps(std::span<const Sprite> _frame)
@@ -256,8 +261,8 @@ namespace GameAppTests
       view.Follow(state, {320, 180}, 0.0F);
       const auto frame = view.Build(state, {});
       Assert::IsTrue(HasSmallText(textures, frame, "Ram 1410 u", ENEMY_COLOR));
-      Assert::IsTrue(HasSmallText(textures, frame, "Heat ~1270 u", WARM_COLOR));
-      Assert::IsTrue(HasSmallText(textures, frame, "Lurker ~1130 u", WARM_COLOR));
+      Assert::IsTrue(HasSmallText(textures, frame, "Heat about 1270 u", WARM_COLOR));
+      Assert::IsTrue(HasSmallText(textures, frame, "Lurker about 1130 u", WARM_COLOR));
 
       std::vector<XMINT2> arrows;
       for (const Sprite& sprite : frame)
@@ -289,9 +294,9 @@ namespace GameAppTests
       Selection selected;
       selected.Step(state, {.clickPlace = state.contacts[2].position});
       view.SetHelm(false, false, selected);
-      Assert::IsTrue(HasSmallText(textures, view.Build(state, {}), "~1130 u", QUIET_TEXT_COLOR));
+      Assert::IsTrue(HasSmallText(textures, view.Build(state, {}), "about 1130 u", QUIET_TEXT_COLOR));
       state.contacts[1].state = ContactState::Unknown;
-      Assert::IsFalse(HasSmallText(textures, view.Build(state, {}), "Heat ~1270 u", WARM_COLOR));
+      Assert::IsFalse(HasSmallText(textures, view.Build(state, {}), "Heat about 1270 u", WARM_COLOR));
     }
 
     TEST_METHOD(VeryDistantNavigationOnlyShowsDirection)
@@ -1274,6 +1279,66 @@ namespace GameAppTests
       Assert::AreEqual(std::string("Max shield: 20 to 0 (0%)"), PickupShieldPrice(state.ship));
       state.ship.holdCount = HOLD_SIZE;
       Assert::IsTrue(PickupShieldPrice(state.ship) == TextOf(TextId::PromptHoldFull));
+    }
+
+    TEST_METHOD(AWarningLeavesTheCurrentActionAndThePriceReadable)
+    {
+      const GameTextures textures = LoadTextures();
+      BattleView view(textures);
+      BattleSnapshot state;
+      state.outcome = Outcome::Fighting;
+      EndTheLeading(state);
+      state.ship.flight.position = FIND_PLACES[0];
+      state.finds[0] = {.state = FindState::Floating, .position = FIND_PLACES[0]};
+      state.contacts[0] = {.kind = RaiderKind::Lurker,
+                           .state = ContactState::Seen,
+                           .position = {state.ship.flight.position.x + 60.0F, state.ship.flight.position.y},
+                           .castFraction = 0.5F,
+                           .noticeFraction = 1.0F};
+      state.workFraction = 0.5F;
+      const auto hasLarge = [&](std::span<const Sprite> _frame, std::string_view _text, Tint _tint)
+      { return HasText(textures, _frame, _text, _tint, true); };
+      view.Follow(state, {320, 180}, 0.0F);
+      const auto working = view.Build(state, {});
+      Assert::IsTrue(hasLarge(working, TextOf(TextId::PromptWorking), TEXT_COLOR));
+      Assert::IsTrue(hasLarge(working, PickupShieldPrice(state.ship), SHIELD_COLOR));
+      Assert::IsTrue(hasLarge(working, "Suri: The other one", WARM_COLOR));
+      Assert::IsFalse(hasLarge(working, TextOf(TextId::AdviceSelect), TEXT_COLOR));
+      Assert::IsFalse(HasSmallText(textures, working, TextOf(FindKind::Scanner).gain, HULL_COLOR));
+
+      state.workFraction = 0.0F;
+      view.Follow(state, {320, 180}, 0.1F);
+      const auto fighting = view.Build(state, {});
+      Assert::IsTrue(hasLarge(fighting, PickupShieldPrice(state.ship), SHIELD_COLOR));
+      Assert::IsTrue(hasLarge(fighting, TextOf(TextId::AdviceSelect), TEXT_COLOR));
+      Assert::IsFalse(hasLarge(fighting, TextOf(TextId::PromptTake), TEXT_COLOR));
+
+      const auto hovering = view.Build(state, {260, 334});
+      Assert::IsTrue(hasLarge(hovering, PickupShieldPrice(state.ship), SHIELD_COLOR));
+      Assert::IsTrue(hasLarge(hovering, "Attack off - Select a Raider", WARM_COLOR));
+      Assert::IsTrue(hasLarge(hovering, "Suri: The other one", WARM_COLOR));
+
+      state.contacts[0] = {};
+      view.Follow(state, {320, 180}, 2.0F);
+      const auto quiet = view.Build(state, {});
+      Assert::IsTrue(hasLarge(quiet, TextOf(TextId::PromptTake), TEXT_COLOR));
+      Assert::IsTrue(HasSmallText(textures, quiet, TextOf(FindKind::Scanner).gain, HULL_COLOR));
+    }
+
+    TEST_METHOD(TheFirstTripExplainsOnlyTheVisibleAbilities)
+    {
+      const GameTextures textures = LoadTextures();
+      BattleView view(textures);
+      BattleSnapshot state;
+      state.outcome = Outcome::Fighting;
+      state.story = StoryAfterTheEvening();
+      const XMINT2 cannon{260, 270};
+      view.Follow(state, cannon, 0.0F);
+      Assert::IsFalse(HasText(textures, view.Build(state, cannon), "Attack off - Select a Raider", WARM_COLOR, true));
+
+      state.contacts[0] = {.kind = RaiderKind::Lurker, .state = ContactState::Seen, .position = {50.0F, 0.0F}};
+      view.Follow(state, cannon, 0.0F);
+      Assert::IsTrue(HasText(textures, view.Build(state, cannon), "Attack off - Select a Raider", WARM_COLOR, true));
     }
 
     TEST_METHOD(TheHoldShowsFourSlotsAndTheLastFindToDrop)

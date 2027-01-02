@@ -83,11 +83,9 @@ namespace Game
     [[nodiscard]] DirectX::XMFLOAT2 WorldBelow(const DirectX::XMINT2& _scenePixel) const noexcept;
 
   private:
-    /// What leads by the hand on the first evening: the box, one arrow, and one key.
-    void AddEvening(const BattleSnapshot& _state);
     /// The keys that the commander has met, on the action bar.
     void AddKnownAbilities(const BattleSnapshot& _state);
-    /// What is under the pointer in the regular action bar. The first evening already has its own one-action box.
+    /// What is under the pointer in the action bar, when it is shown.
     [[nodiscard]] std::optional<Ability> HoveredAbility(const BattleSnapshot& _state, const DirectX::XMINT2& _mousePixel) const noexcept;
     /// One line about the hovered ability, above the action bar.
     void AddAbilityDetail(const BattleSnapshot& _state, Ability _ability, std::int32_t _bottom);
@@ -102,6 +100,7 @@ namespace Game
     struct FlightHints
     {
       LocalPrompt prompt = LocalPrompt::Attack;
+      bool showsBar = false;
       bool showsFind = false;
       bool isFindCompact = false;
       std::optional<Ability> hoveredAbility;
@@ -119,11 +118,16 @@ namespace Game
     };
     /// Chooses the local action and what can be explained without giving a second order.
     [[nodiscard]] FlightHints HintsOf(const BattleSnapshot& _state, const DirectX::XMINT2& _mousePixel) const;
+    [[nodiscard]] FlightHints EveningHintsOf(const BattleSnapshot& _state, const DirectX::XMINT2& _mousePixel) const;
+    void PositionDetails(const BattleSnapshot& _state, FlightHints& _hints, std::int32_t _preferredBottom) const noexcept;
+    /// What leads by the hand on the first evening: the box, one arrow, and one key.
+    void AddEvening(const BattleSnapshot& _state, const FlightHints& _hints);
     /// Keeps a panel clear of the ship, its bars and its action prompt.
     [[nodiscard]] std::int32_t DetailBottom(const BattleSnapshot& _state, std::int32_t _preferredBottom,
                                             std::int32_t _height) const noexcept;
     [[nodiscard]] CrewRibbon CrewOf(const BattleSnapshot& _state, const FlightHints& _hints) const;
-    void ReserveInterface(const BattleSnapshot& _state, const FlightHints& _hints, const CrewRibbon& _crew);
+    void ReserveInterface(const BattleSnapshot& _state, const CrewRibbon& _crew);
+    void ReserveDetails(const FlightHints& _hints);
     /// Everything that tells and explains after that.
     void AddInterface(const BattleSnapshot& _state, const FlightHints& _hints, const CrewRibbon& _crew);
     [[nodiscard]] DirectX::XMINT2 OnScreen(const DirectX::XMFLOAT2& _world) const noexcept;
