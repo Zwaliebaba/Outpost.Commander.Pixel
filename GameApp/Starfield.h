@@ -21,7 +21,8 @@ namespace Game
 
     Starfield();
 
-    void AddTo(GameCanvas& _canvas, const DirectX::XMINT2& _camera) const;
+    /// With one speed all stars pass as slowly as the furthest ones.
+    void AddTo(GameCanvas& _canvas, const DirectX::XMINT2& _camera, bool _hasOneSpeed) const;
 
   private:
     struct Star

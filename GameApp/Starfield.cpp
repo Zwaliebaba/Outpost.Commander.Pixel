@@ -81,13 +81,13 @@ namespace Game
     }
   }
 
-  void Starfield::AddTo(GameCanvas& _canvas, const XMINT2& _camera) const
+  void Starfield::AddTo(GameCanvas& _canvas, const XMINT2& _camera, bool _hasOneSpeed) const
   {
     constexpr Tint RAY{74, 80, 104, 255};
     for (const Star& star : m_stars)
     {
-      const XMINT2 pixel{Wrap(star.pixel.x - _camera.x / star.slowness, SCREEN_WIDTH),
-                         Wrap(star.pixel.y - _camera.y / star.slowness, SCREEN_HEIGHT)};
+      const std::int32_t slowness = _hasOneSpeed ? static_cast<std::int32_t>(SLOWEST) : star.slowness;
+      const XMINT2 pixel{Wrap(star.pixel.x - _camera.x / slowness, SCREEN_WIDTH), Wrap(star.pixel.y - _camera.y / slowness, SCREEN_HEIGHT)};
       if (star.isCross)
       {
         _canvas.AddBar({pixel.x - 1, pixel.y}, 3, 1, RAY);

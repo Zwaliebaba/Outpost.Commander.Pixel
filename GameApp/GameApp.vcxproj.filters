@@ -162,6 +162,12 @@
     <ClInclude Include="GrowthLines.h">
       <Filter>View</Filter>
     </ClInclude>
+    <ClInclude Include="Effects.h">
+      <Filter>View</Filter>
+    </ClInclude>
+    <ClInclude Include="Scanner.h">
+      <Filter>View</Filter>
+    </ClInclude>
     <ClInclude Include="Starfield.h">
       <Filter>View</Filter>
     </ClInclude>
@@ -172,6 +178,12 @@
       <Filter>View</Filter>
     </ClInclude>
     <ClCompile Include="GrowthLines.cpp">
+      <Filter>View</Filter>
+    </ClCompile>
+    <ClCompile Include="Effects.cpp">
+      <Filter>View</Filter>
+    </ClCompile>
+    <ClCompile Include="Scanner.cpp">
       <Filter>View</Filter>
     </ClCompile>
     <ClCompile Include="Starfield.cpp">

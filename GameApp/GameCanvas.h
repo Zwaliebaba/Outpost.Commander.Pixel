@@ -21,21 +21,21 @@ namespace Game
   inline constexpr std::int32_t CENTER_Y = SCREEN_HEIGHT / 2;
 
   // The colors have a fixed meaning (Design/15-Look-and-Interface.md).
-  inline constexpr Neuron::Tint TEXT_COLOR{232, 236, 248, 255};
-  inline constexpr Neuron::Tint TEXT_SHADOW_COLOR{6, 6, 16, 255}; // Keeps letters apart from what they lie over.
-  inline constexpr Neuron::Tint QUIET_TEXT_COLOR{146, 154, 184, 255};
+  inline constexpr Neuron::Tint TEXT_COLOR{236, 232, 218, 255};
+  inline constexpr Neuron::Tint TEXT_SHADOW_COLOR{6, 8, 18, 255}; // Keeps letters apart from what they lie over.
+  inline constexpr Neuron::Tint QUIET_TEXT_COLOR{146, 152, 172, 255};
   inline constexpr Neuron::Tint QUEST_COLOR{255, 206, 84, 255};
   inline constexpr Neuron::Tint SCANNER_COLOR{96, 210, 236, 255};
-  inline constexpr Neuron::Tint PANEL_COLOR{10, 12, 28, 205};
-  inline constexpr Neuron::Tint EMPTY_BAR_COLOR{34, 38, 60, 255};
+  inline constexpr Neuron::Tint PANEL_COLOR{10, 13, 26, 215};
+  inline constexpr Neuron::Tint EMPTY_BAR_COLOR{34, 38, 56, 255};
   inline constexpr Neuron::Tint ENEMY_COLOR{240, 78, 66, 255};
-  inline constexpr Neuron::Tint HULL_COLOR{94, 214, 120, 255};
-  inline constexpr Neuron::Tint SHIELD_COLOR{92, 170, 255, 255};
+  inline constexpr Neuron::Tint HULL_COLOR{94, 210, 116, 255};
+  inline constexpr Neuron::Tint SHIELD_COLOR{96, 184, 244, 255};
   inline constexpr Neuron::Tint FRIEND_COLOR{140, 190, 255, 255};
-  inline constexpr Neuron::Tint DOCK_UNLIT_COLOR{146, 154, 184, 90};
+  inline constexpr Neuron::Tint DOCK_UNLIT_COLOR{146, 152, 172, 90};
   inline constexpr Neuron::Tint COLD_COLOR{92, 140, 255, 255};
   inline constexpr Neuron::Tint WARM_COLOR{255, 206, 84, 255};
-  inline constexpr Neuron::Tint HOT_COLOR{255, 112, 48, 255};
+  inline constexpr Neuron::Tint HOT_COLOR{250, 126, 52, 255};
 
   /// The palette that gives a surface its colors (ADR-036). In the order of Palette.dds: Normal, and then Art/PaletteLooks.json.
   enum class Look : std::uint8_t

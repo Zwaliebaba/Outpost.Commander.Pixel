@@ -48,6 +48,8 @@ namespace Game
     }
     /// Lines about the connection, in the upper right corner.
     void SetNotes(std::vector<std::string> _notes) noexcept;
+    /// For who has switched off the animation effects of Windows: no shaking, no wide flashes, and a camera that only follows the ship.
+    void SetLessMotion(bool _isLess) noexcept;
     /// Whether the attack is on, whether the mouse turns the ship, and what is selected. Call before Follow.
     void SetHelm(bool _isAttacking, bool _isSteering, const Selection& _selection) noexcept;
     /// What the crew has learned, over everything else. The fight goes on behind it.
@@ -100,6 +102,8 @@ namespace Game
     /// One line about the hovered ability, above the action bar.
     void AddAbilityDetail(const BattleSnapshot& _state, Ability _ability, std::int32_t _bottom);
     /// A Raider that blows up: a ring of fire that grows, and pieces that fly on for a while.
+    void EaseLead(DirectX::FXMVECTOR _wanted, float _frameSeconds);
+    void ShakePicture(const BattleSnapshot& _state);
     void AddWreckage();
     enum class LocalPrompt : std::uint8_t
     {
@@ -239,7 +243,7 @@ namespace Game
     float m_lockerSeconds = 0.0F; // As long as it shows itself after something went in.
     Power m_powerBefore = Power::Dark;
     Starfield m_stars;
-    float m_gridFraction = 0.0F; // How much of the grid is there.
+    float m_gridFraction = 0.0F;     // How much of the grid is there.
     float m_fullPowerSeconds = 0.0F; // Time left for the exterior lights after the breaker is replaced.
     bool m_wasDocked = false;
     float m_jumpSeconds = 0.0F; // How long the flash of a jump still lasts.
@@ -248,6 +252,7 @@ namespace Game
     DirectX::XMINT2 m_starCamera{}; // The same for the stars, which go on from one sector to the next.
     bool m_isInRegion = true;
     DirectX::XMFLOAT2 m_lead{}; // How far the camera looks from the ship towards the mouse, in pixels.
+    DirectX::XMFLOAT2 m_leadPixelsPerSecond{};
     struct HitNumber
     {
       DirectX::XMFLOAT2 position{};
@@ -276,6 +281,7 @@ namespace Game
     bool m_hasReadLetter = false;
     std::optional<std::uint8_t> m_visitsAtCourier; // How often the commander was at home, when Ines said what would help there.
     std::uint8_t m_wrecksLookedAt = 0;             // One bit for each DriftingWreck.
+    bool m_hasLessMotion = false;
     bool m_showsSkills = false;
     bool m_showsLocker = false;
     bool m_showsKeys = false;

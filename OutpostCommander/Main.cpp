@@ -651,6 +651,7 @@ namespace
 
       soundEngine.Play(sounds.Listen(snapshot, frameSeconds), BattleSounds::ListenerOf(snapshot), frameSeconds);
       presenter.Resize(window.WidthPixels(), window.HeightPixels());
+      view.SetLessMotion(!window.HasAnimations());
       view.SetHelm(helm.IsAttacking(), helm.IsSteering(), selection);
       view.ShowSkills(showsSkills);
       view.ShowLocker(showsLocker);
