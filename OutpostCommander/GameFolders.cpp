@@ -59,6 +59,6 @@ namespace
 
 const std::vector<std::filesystem::path>& GameFolders()
 {
-  static const std::vector<std::filesystem::path> g_folders = FindFolders(); // The same for every file, also when OneDrive is busy.
-  return g_folders;
+  static const std::vector<std::filesystem::path> FOLDERS = FindFolders(); // The same for every file, also when OneDrive is busy.
+  return FOLDERS;
 }
