@@ -97,7 +97,10 @@ namespace Game
     static constexpr float RADIUS_UNITS = 13.0F;
     static constexpr float FIRST_HULL = 100.0F; // At level 1, and with nothing learned.
     static constexpr float FIRST_SHIELD = 40.0F;
-    static constexpr float POD_JUMP_SECONDS = 4.0F;   // Long enough to see what happened, and too short to become a chore.
+    static constexpr float POD_JUMP_SECONDS = 4.0F;  // Long enough to see what happened, and too short to become a chore.
+    static constexpr float SEEN_COLD_UNITS = 110.0F; // Seen from how far, by how hot. The same rule holds for both sides.
+    static constexpr float SEEN_WARM_UNITS = 240.0F;
+    static constexpr float SEEN_HOT_UNITS = 420.0F;
     static constexpr float SHOT_REACH_UNITS = 460.0F; // Further away nobody sees a shot.
 
     Sector sector; // Where the position below is in.
@@ -132,6 +135,10 @@ namespace Game
     [[nodiscard]] HeatState Heat() const noexcept;
     /// As a Raider sees it from far away. The Heat store hides what is only warm.
     [[nodiscard]] HeatState ShownHeat() const noexcept;
+    /// From how far away a Raider sees it, without a rock in between.
+    [[nodiscard]] float SeenFromUnits() const noexcept;
+    /// With something heavy behind it the engine makes the ship warm, and never hot.
+    [[nodiscard]] bool IsPulling(const BattleCommand& _command) const noexcept;
     /// Slow enough for Suri to hear something outside.
     [[nodiscard]] bool IsStill() const noexcept;
   };

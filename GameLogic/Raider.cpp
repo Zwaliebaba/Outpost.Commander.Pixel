@@ -128,6 +128,12 @@ namespace Game
     Enter(Mode::Search);
   }
 
+  void Raider::Patrol(const XMFLOAT2& _first, const XMFLOAT2& _second) noexcept
+  {
+    Guard(_first, _second);
+    m_isPatrolling = true;
+  }
+
   FlightInput Raider::Steer(const XMFLOAT2& _goal, std::span<const Rock> _rocks) const noexcept
   {
     const XMVECTOR here = XMLoadFloat2(&m_ship.position);
@@ -514,6 +520,10 @@ namespace Game
 
   FlightInput Raider::StepBehindRock(std::span<const Rock> _rocks) const noexcept
   {
+    if (m_isPatrolling)
+    {
+      return Steer(PatrolPlace(), _rocks);
+    }
     if (m_isGuard)
     {
       // It waits beside its way, and looks along it.
@@ -566,6 +576,10 @@ namespace Game
       return {};
     }
 
+    if (m_isPatrolling && DistanceBetween(here, XMLoadFloat2(&m_round[m_patrolIndex])) < ARRIVED_UNITS)
+    {
+      m_patrolIndex = (m_patrolIndex + 1) % ROUND.size();
+    }
     if (m_mode != Mode::Attack)
     {
       if (_senses.isTargetSeen || m_hasMemory)

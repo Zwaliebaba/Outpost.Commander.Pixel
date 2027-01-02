@@ -1,6 +1,6 @@
 # Decisions
 
-Status: 1 January 2027. **Only what stands here is settled.** Everything else in `Design/` is a proposal, also when it is built. A new decision is added here first, and then worked into the document it is about. When a decision is replaced, it moves to [Replaced](#replaced). Where two documents disagree, this one is right.
+Status: 2 January 2027. **Only what stands here is settled.** Everything else in `Design/` is a proposal, also when it is built. A new decision is added here first, and then worked into the document it is about. When a decision is replaced, it moves to [Replaced](#replaced). Where two documents disagree, this one is right.
 
 All decisions are Stefan's. *Proposed by Claude* means that he agreed with a proposal. The dates are in December 2026, and *1 Jan* is in 2027. What is still open is in [18-Plan.md](18-Plan.md#open-questions).
 
@@ -103,6 +103,7 @@ The whole plot is in [10-Story.md](10-Story.md). **These rows give it away.**
 | **The start looks and reads better in six points:** nothing important behind the box, the station comes alive in steps, clear moments in a fight, the station over the whole screen, shapes besides colors, shorter and more natural lines | Asked for after playing it again. How each of them is done is chosen by Claude, in [22](22-Simple-Start.md#his-second-round) | 1 Jan |
 | **The next part is built as drawn:** follow a hurt Raider to where they hide, choose left or right, and bring a key home ([23](23-Where-To.md)). `R` no longer calls new Raiders in the story | After the last find there was "nothing else to do". Rejected: only the chase first; changing the story | 1 Jan |
 | **The courier part is built as drawn:** find it in the dark part of the map, tow it home, and send it on to Earth ([26](26-The-Courier.md)) | Rejected: keeping the courier as a second ship; changing the story first | 1 Jan |
+| **The tow teaches what the Heat store is for:** towing makes heat, the Heat store hides you, and a ring shows from how far you are seen ([26](26-The-Courier.md#what-the-tow-teaches)) | The story is a tutorial, so every part has to teach something new about playing. He thought of the new finds himself. The numbers are ours | 2 Jan |
 | **The caller is out of the start, and comes later** | "We need to remove the phone, that comes later." Tried before, the same day: the first Raider leaves it, and then the third | 1 Jan |
 | **Fuel for the station comes later,** in question 2: once, from ice, and it starts the workshop. *Not built* | Proposed by Claude. Rejected: mining and making fuel before the first evening can go on, because nobody has learned to fight by then | 1 Jan |
 | **Part 1 is being built** | That it begins with the first evening is ours, because everything after it needs the station, the people and the words | 31 |

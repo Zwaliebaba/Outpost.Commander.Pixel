@@ -62,6 +62,11 @@ namespace Game
     {
       m_hasSeenMap = _hasSeen;
     }
+    /// The commander has put the letter from the courier away.
+    void NoteLetter(bool _hasRead) noexcept
+    {
+      m_hasReadLetter = _hasRead;
+    }
     /// All keys at once. They are also on the screen before a round, except on the first evening.
     void ShowKeys(bool _isShown) noexcept
     {
@@ -98,6 +103,8 @@ namespace Game
     void AddWaysToChoose(const BattleSnapshot& _state);
     void AddHoard(const BattleSnapshot& _state);
     /// From the ship to the courier. It hangs a little, because it is heavy.
+    [[nodiscard]] bool FetchesHeatStore(const BattleSnapshot& _state) const noexcept;
+    void AddSeenRing(const BattleSnapshot& _state);
     void AddCable(const BattleSnapshot& _state);
     /// What can be seen of each of the three wrecks, as soon as the commander has looked at it.
     void AddWreckNames(const BattleSnapshot& _state);
@@ -199,7 +206,9 @@ namespace Game
     DirectX::XMINT2 m_shake{};    // Moves the picture for a moment after a hit, but not the aim.
     GrowthLines m_growth;
     bool m_hasSeenMap = false;
-    std::uint8_t m_wrecksLookedAt = 0; // One bit for each DriftingWreck.
+    bool m_hasReadLetter = false;
+    std::optional<std::uint8_t> m_visitsAtCourier; // How often the commander was at home, when Ines said what would help there.
+    std::uint8_t m_wrecksLookedAt = 0;             // One bit for each DriftingWreck.
     bool m_showsSkills = false;
     bool m_showsLocker = false;
     bool m_showsKeys = false;

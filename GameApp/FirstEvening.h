@@ -31,6 +31,8 @@ namespace Game
     std::string_view advice; // Why the cannon is silent. Empty when it is not.
     bool hasSeenMap = false;
     std::uint8_t wrecksLookedAt = 0; // One bit for each DriftingWreck.
+    bool hasReadLetter = false;
+    bool fetchesHeatStore = false; // Ines has said that it would help, and the commander was not at home since.
   };
   /// Where the action is, for the arrow.
   struct EveningGoal
@@ -49,6 +51,8 @@ namespace Game
   [[nodiscard]] bool IsAtWrecks(const BattleSnapshot& _state) noexcept;
   /// Beside the courier, with the letter of Commander Halden in hand.
   [[nodiscard]] bool IsLetterShown(const BattleSnapshot& _state) noexcept;
+  /// So near to the courier that the key F works on it.
+  [[nodiscard]] bool IsBesideCourier(const BattleSnapshot& _state) noexcept;
   /// Where the courier can be, or nothing when nobody looks for it. In the sector of the region.
   [[nodiscard]] std::optional<DirectX::XMFLOAT2> CourierOnMap(const BattleSnapshot& _state) noexcept;
   /// What Ines says to the map.
@@ -78,7 +82,7 @@ namespace Game
   void AddPaper(GameCanvas& _canvas, const Story& _story, bool _isTalkedAbout);
 
   /// Nothing while the Raider is what matters, or in the pod.
-  [[nodiscard]] std::optional<EveningGoal> EveningGoalOf(const BattleSnapshot& _state) noexcept;
+  [[nodiscard]] std::optional<EveningGoal> EveningGoalOf(const BattleSnapshot& _state, bool _fetchesHeatStore = false) noexcept;
 
   /// The ways into the Warren, while the commander looks at it from outside and can choose. Otherwise nothing.
   struct WayToChoose

@@ -90,7 +90,7 @@ The third Raider keeps the round open: whoever goes home with two finds has met 
 
 ## Three more finds
 
-**The Heat store is built** and lies in the stores of the station ([23](23-Where-To.md#as-built)). With it everything cools 40% slower instead of half as fast, and it wins at most 7 of 100 fights more than an empty ship. **The other two are proposed.** Each place then has three. These numbers come from an earlier simulation at level 5, where differences below 0.2 are noise.
+**The Heat store is built** and lies in the stores of the station ([23](23-Where-To.md#as-built)). With it everything cools 40% slower instead of half as fast, and it wins at most 7 of 100 fights more than an empty ship. **The other two are proposed.** Each place then has three. Since 2 January it has a use outside fights: with it nobody sees how hot [towing](26-The-Courier.md#what-the-tow-teaches) makes the ship. These numbers come from an earlier simulation at level 5, where differences below 0.2 are noise.
 
 | Place | Find | Gives | Costs | Worth |
 |---|---|---|---|---|

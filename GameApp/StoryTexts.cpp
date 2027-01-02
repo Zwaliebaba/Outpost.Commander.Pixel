@@ -143,6 +143,12 @@ namespace Game
     return isIn(FindState::Stored) && !isIn(FindState::Fitted);
   }
 
+  bool IsHeatStoreAtHome(const BattleSnapshot& _state) noexcept
+  {
+    return StepOf(_state.story) == StoryStep::ReadLetter &&
+           _state.finds[static_cast<std::size_t>(FindKind::HeatStore)].state == FindState::Stored;
+  }
+
   std::span<const Spoken> ClueOf(Word _thing) noexcept
   {
     constexpr std::array<SceneId, THING_COUNT> CLUES{SceneId::MadeBeds, SceneId::Fire, SceneId::DutyList, SceneId::LightSwitch};
@@ -200,6 +206,10 @@ namespace Game
     if (step == StoryStep::GiveCaller)
     {
       return std::string(TextOf(TextId::TaskGiveCaller));
+    }
+    if (IsHeatStoreAtHome(_state))
+    {
+      return std::string(TextOf(TextId::TaskFitHeatStore));
     }
     if (step >= StoryStep::Open && step <= StoryStep::FindForty)
     {

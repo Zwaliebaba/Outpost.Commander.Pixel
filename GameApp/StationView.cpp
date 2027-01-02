@@ -201,6 +201,12 @@ namespace Game
       m_room = Room::Hangar;
       m_person.reset();
       m_scene.clear();
+      if (IsHeatStoreAtHome(_state))
+      {
+        const Spoken putOn{.speaker = Person::Ines, .text = TextOf(TextId::CourierPutOn)};
+        SayNext(std::span(&putOn, 1));
+        return {};
+      }
       SayNext(SceneOf(StepOf(_state.story)));
       if (!IsCrewShown(_state.story) && HasOnlyStored(_state) && !IsHaulShown())
       {
@@ -225,7 +231,7 @@ namespace Game
       m_person = IsCrewShown(_state.story) ? m_scene.front().speaker : std::nullopt; // The list of the crew shows who that is.
       return {};
     }
-    m_brought.reset();
+    m_brought = IsHeatStoreAtHome(_state) ? std::optional{FindKind::HeatStore} : std::nullopt; // The hangar opens with it.
     m_wantsFitting = _isClicked && m_room == Room::Hangar && CanFit(_state.story) && AreaOfFitting(_state.story).Contains(_mousePixel);
     return _isClicked && !m_wantsFitting ? Click(_state, _mousePixel) : StoryCommand{};
   }
@@ -416,7 +422,9 @@ namespace Game
     AddEveningBox(*this, {.speaker = speaker.has_value() ? NameOf(*speaker) : std::string_view{},
                           .face = speaker,
                           .line = std::string(Text()),
-                          .action = TextOf(HasMoreToSay() ? TextId::StationGoOn : TextId::StationLeave)});
+                          .action = TextOf(HasMoreToSay()              ? TextId::StationGoOn
+                                           : IsHeatStoreAtHome(_state) ? TextId::TaskFitHeatStore
+                                                                       : TextId::StationLeave)});
   }
 
   StoryCommand StationView::Click(const BattleSnapshot& _state, const XMINT2& _pixel)

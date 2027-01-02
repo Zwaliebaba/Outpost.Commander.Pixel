@@ -399,6 +399,8 @@ namespace
     bool showsLocker = false;
     bool showsKeys = false;
     bool hasSeenMap = false;
+    bool hasReadLetter = false;
+    bool isKeyTaken = false; // By the letter, until somebody lets go of F.
     auto previous = std::chrono::steady_clock::now();
     while (window.ProcessMessages())
     {
@@ -503,6 +505,14 @@ namespace
         }
         held = ReadHeld(window, helm, selection);
         AddPresses(window, helm, held, command);
+        const bool isLetterOpen = IsLetterShown(snapshot) && !hasReadLetter;
+        isKeyTaken = (isKeyTaken && window.IsKeyDown('F')) || (isLetterOpen && window.WasKeyPressed('F'));
+        hasReadLetter = StepOf(snapshot.story) == StoryStep::ReadLetter && (hasReadLetter || isKeyTaken);
+        if (isLetterOpen || isKeyTaken)
+        {
+          held.work = false;
+          command.work = false;
+        }
         isTyping = window.WasKeyPressed(VK_F3);
         mapInput.toggles = window.WasKeyPressed('M');
         // Each of them is on the screen below it.
@@ -603,6 +613,7 @@ namespace
       view.ShowLocker(showsLocker);
       view.ShowKeys(showsKeys);
       view.NoteMap(hasSeenMap);
+      view.NoteLetter(hasReadLetter);
       view.Follow(snapshot, mousePixel, frameSeconds);
       const std::uint32_t slot = graphics.FrameSlot();
       ID3D12GraphicsCommandList* commands = graphics.BeginFrame();
