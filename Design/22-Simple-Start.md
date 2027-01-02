@@ -77,7 +77,7 @@ What it costs: the full interface comes some minutes later, and whoever knows th
 ## What was decided while building
 
 - **The camera makes room for the box.** Near home it looks at the ship and the outpost together, above the box. Your ship never goes behind it.
-- **The Raider comes to you.** It is a Lurker of level 1, it is called to the ship, and staying in the ring is enough to meet it. The dock repairs as always, but it hides nobody in this fight, or the Raider would leave again.
+- **The Raider comes to you.** It is a Lurker of level 1, it is called to the ship, and staying in the ring is enough to meet it. The dock repairs only after the fight, and it hides nobody in this fight, or the Raider would leave again.
 - **It is called a Raider** and nothing else. That there are kinds of them comes with the second one.
 - **The action follows the fight:** press 1, turn to it, fly closer, keep the nose on it, press E when it takes aim.
 - **In red light nobody goes in,** because there is nothing to see. The breaker goes in at once when you come home with it.

@@ -24,6 +24,11 @@ namespace Game
     constexpr float ARRIVAL_HEADING_RADIANS = -3.0F * XM_PIDIV4; // Up the screen, towards the dock.
     constexpr XMFLOAT2 RAM_START{360.0F, -240.0F};
     constexpr XMFLOAT2 CAMP_START{300.0F, -150.0F}; // Beside the Ram, on the way to the wreck. These two hear each other.
+    // After the story the strong ones keep away from the station, so that nobody fights them from the dock.
+    constexpr XMFLOAT2 FAR_CAMP_START{480.0F, -290.0F};
+    constexpr XMFLOAT2 FAR_RAM_START{540.0F, -380.0F};
+    constexpr XMFLOAT2 FAR_THIRD_START{-588.0F, -420.0F};
+    constexpr XMFLOAT2 OTHER_START{-80.0F, 640.0F}; // For whoever would appear on the screen elsewhere.
     constexpr XMFLOAT2 LURKER_START{-190.0F, 330.0F};
     constexpr XMFLOAT2 SECOND_LURKER_START{-420.0F, -300.0F};
 
@@ -84,7 +89,7 @@ namespace Game
     }
 
     constexpr float SCANNER_UNITS = 620.0F;
-    constexpr float DOCK_REPAIR_PER_SECOND = 30.0F;
+    constexpr float DOCK_REPAIR_PER_SECOND = 30.0F; // After the fight (RepairWaitSeconds).
     constexpr float DOCK_SHIELD_PER_SECOND = 30.0F; // Also a shield that does not fill by itself.
     constexpr float PLATE_FACTOR = 0.85F;           // On what hits a prow plate.
     constexpr float RAM_PLATES_FACTOR = 0.75F;      // The same for the plates of a Ram.
@@ -219,7 +224,8 @@ namespace Game
   bool Battle::IsNobodyLooking() const noexcept
   {
     const auto isInside = [](const Commander& _commander) { return _commander.isPresent && _commander.story.IsDocked(); };
-    return std::ranges::any_of(m_commanders, isInside) && IsFarFromAll(CAMP_START) && IsFarFromAll(RAM_START);
+    return std::ranges::any_of(m_commanders, isInside) &&
+           std::ranges::all_of(CampPlaces(), [&](const XMFLOAT2& _place) { return IsFarFromAll(_place); });
   }
 
   bool Battle::IsAnybodyCollecting() const noexcept
@@ -347,7 +353,7 @@ namespace Game
     {
       return;
     }
-    constexpr std::array<XMFLOAT2, 4> POSTS{{LURKER_START, RAM_START, SECOND_LURKER_START, {-60.0F, 430.0F}}};
+    constexpr std::array<XMFLOAT2, 4> POSTS{LURKER_START, FAR_RAM_START, FAR_THIRD_START, OTHER_START};
     XMFLOAT2 start = POSTS[index];
     if (_place != nullptr)
     {
@@ -469,8 +475,9 @@ namespace Game
   void Battle::SendPatrol()
   {
     ForgetRaiders();
-    const bool isAnybodyNear = !IsFarFromAll(CAMP_START) || !IsFarFromAll(RAM_START);
-    const XMFLOAT2 entrance = EntranceTo(CAMP_START);
+    const std::array<XMFLOAT2, 2> places = CampPlaces();
+    const bool isAnybodyNear = std::ranges::any_of(places, [&](const XMFLOAT2& _place) { return !IsFarFromAll(_place); });
+    const XMFLOAT2 entrance = EntranceTo(places.front());
     PlaceCamp();
     for (std::size_t i = 0; isAnybodyNear && i < m_raiders.size(); ++i)
     {
@@ -596,8 +603,17 @@ namespace Game
   void Battle::PlaceCamp()
   {
     m_hasPatrol = true;
-    AddRaider(CAMP_START);
-    AddRaider(RAM_START);
+    for (const XMFLOAT2& place : CampPlaces())
+    {
+      AddRaider(place);
+    }
+  }
+
+  std::array<XMFLOAT2, 2> Battle::CampPlaces() const noexcept
+  {
+    const auto isInStory = [](const Commander& _commander)
+    { return _commander.isPresent && StepOf(_commander.story.Known()) != StoryStep::FindForty; };
+    return std::ranges::any_of(m_commanders, isInStory) ? std::array{CAMP_START, RAM_START} : std::array{FAR_CAMP_START, FAR_RAM_START};
   }
 
   void Battle::PlaceFighters()
@@ -649,7 +665,7 @@ namespace Game
     }
     CombatShip& ship = commander.ship;
     const bool isInside = commander.story.IsDocked();
-    if (IsHiddenAtDock(ship) || isInside)
+    if ((IsAtDock(ship.flight) || isInside) && RepairWaitSeconds(ship) <= 0.0F)
     {
       ship.hull = std::min(ship.FullHull(), ship.hull + DOCK_REPAIR_PER_SECOND * LevelFactor(ship.progress.level) * TICK_SECONDS);
       ship.shield = std::min(ship.FullShield(), ship.shield + DOCK_SHIELD_PER_SECOND * TICK_SECONDS);

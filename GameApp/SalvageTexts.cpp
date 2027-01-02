@@ -134,6 +134,19 @@ namespace Game
     return {};
   }
 
+  std::string RepairText(const BattleSnapshot& _state)
+  {
+    const CombatShip& ship = _state.ship;
+    const bool isWhole = ship.hull >= ship.FullHull() && ship.shield >= ship.FullShield();
+    if (!CanShowWork(_state) || !IsAtDock(ship.flight) || isWhole)
+    {
+      return {};
+    }
+    const float seconds = RepairWaitSeconds(ship);
+    return seconds > 0.0F ? FillText(TextOf(TextId::PromptRepairWait), {{"seconds", std::format("{:.0f}", std::ceil(seconds))}})
+                          : std::string(TextOf(TextId::PromptRepairing));
+  }
+
   std::string_view InteractionPrompt(const BattleSnapshot& _state) noexcept
   {
     if (!CanShowWork(_state))

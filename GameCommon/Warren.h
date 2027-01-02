@@ -36,6 +36,8 @@ namespace Game
 
   /// Near here two Raiders fly their rounds, on the way from home to the wreck. One of them can show the way.
   inline constexpr DirectX::XMFLOAT2 PATROL_PLACE{330.0F, -195.0F};
+  /// When nobody looks for the Warren or the courier any more, they keep so far from home that nobody can fight them from the dock.
+  inline constexpr DirectX::XMFLOAT2 FAR_PATROL_PLACE{510.0F, -335.0F};
 
   /// The key of Commander Halden. Nothing else floats there.
   inline constexpr DirectX::XMFLOAT2 KEY_PLACE = WarrenPlace(0.0F, 130.0F);
