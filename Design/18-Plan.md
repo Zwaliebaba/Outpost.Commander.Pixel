@@ -35,7 +35,7 @@ Every step is one playtest. What to look for is in [17-Playing-and-Testing.md](1
 | **2. The Warren** *(question 2 of [part 1](12-Part-1.md#2-who-had-our-card))* | The place itself is built, in a simpler story ([23](23-Where-To.md)). Still to come: its own levels, and Raiders that come back. That they [call each other](04-Raiders-and-Tactics.md#choosing-your-fight) is built already. The supply ship that follows you, Captain Vos and Pim, Halden's card, and the ice for the workshop | Do you wait and plan before you press 1? Do you go deeper than you had to? |
 | **3. More ways** | What levels open, the scanner and salvage skills, the far wreck with three more finds, signals that tell what is there | Do you fit the ship for what you expect? |
 | **4. Together** | Threat by heat, selecting what a friend selected, shield for a friend, short calls, and the lowered veteran ([09](09-Shared-Universe.md#doing-something-for-each-other)) | Does somebody do something for somebody else? |
-| **5. The workshop** | Two or three kinds of parts, and two recipes that want the same one | Do you save a part instead of using it? |
+| **5. The workshop** | A second ship, repaired with parts of Raiders ([27](27-A-Ship-From-Scrap.md)). It replaces the older idea of two recipes that want the same part | Do you attack a Raider for what it carries? |
 | **Then** | Questions 3 to 5 of part 1, and the Lantern | |
 | **Later** | Parts 2 and 3, a server that remembers, and accounts ([24](24-Client-and-Server.md#in-which-order)), the frontier | |
 
