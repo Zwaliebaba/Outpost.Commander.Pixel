@@ -7,10 +7,10 @@ namespace Game
 
   // What the two programs have agreed on, apart from their messages (Design/ADR/ADR-031-own-server.md).
 
-  /// The one server that everybody plays on, for now. The game goes there by itself, and nobody chooses.
-  inline constexpr std::string_view SERVER_ADDRESS = "10.0.0.127";
+  /// This computer itself, for now. The game goes there by itself, and nobody chooses.
+  inline constexpr std::string_view SERVER_ADDRESS = "127.0.0.1";
 
-  /// Before another IPv4 address, for the command line of the game. For tests, which have no such computer.
+  /// Before another IPv4 address, for the command line of the game: the server of somebody else.
   inline constexpr std::string_view SERVER_OPTION = "--server";
 
   /// Tells the server that it belongs to a game. It then stops as soon as its standard input ends, and that also happens when the game
