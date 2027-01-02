@@ -37,7 +37,8 @@ Every step is one playtest. What to look for is in [17-Playing-and-Testing.md](1
 | **3. More ways** | What levels open, the scanner and salvage skills, the far wreck with three more finds, signals that tell what is there | Do you fit the ship for what you expect? |
 | **4. Together** | Threat by heat, selecting what a friend selected, shield for a friend, short calls, and the lowered veteran ([09](09-Shared-Universe.md#doing-something-for-each-other)) | Does somebody do something for somebody else? |
 | **5. The workshop** | *Built, ahead of the others:* a second ship, repaired with parts of Raiders ([27](27-A-Ship-From-Scrap.md)). It replaces the older idea of two recipes that want the same part | Do you attack a Raider for what it carries? |
-| **6. Find our forty** | *Drawn, not decided:* slip between the guards of a Raider cargo ship with the call sign, or fight them, and let a beacon show where the crew is ([28](28-Find-Our-Forty.md)) | Do you wait for a guard to pass, and back off in time? |
+| **Before 6: five hours** | The story until the courier leaves should take about five hours *(decided)*. How is *proposed* in [29](29-Five-Hours.md): first a wall before the key that only the second ship breaks, then a larger region, mining, bots and new kinds of Raider. It replaces step 2 and much of step 5 | Does a key that you see and cannot reach make you want the ship? |
+| **6. Find our forty** | *Drawn, not decided, and waits for the five hours:* slip between the guards of a Raider cargo ship with the call sign, or fight them, and let a beacon show where the crew is ([28](28-Find-Our-Forty.md)) | Do you wait for a guard to pass, and back off in time? |
 | **Then** | Questions 3 to 5 of part 1, and the Lantern | |
 | **Later** | Parts 2 and 3, a server that remembers, and accounts ([24](24-Client-and-Server.md#in-which-order)), the frontier | |
 

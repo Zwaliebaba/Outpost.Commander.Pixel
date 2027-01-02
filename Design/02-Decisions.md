@@ -111,6 +111,7 @@ The whole plot is in [10-Story.md](10-Story.md). **These rows give it away.**
 | **Loot gets a use: a second ship from scrap, built as drawn** ([27](27-A-Ship-From-Scrap.md)). The call sign that fools Raiders gets its real use later, in the search for the crew | There was nothing to do between the parts of the story. Rejected: without the call sign; playing first; another use for loot. The details and numbers are ours | 2 Jan |
 | **The caller is out of the start, and comes later** | "We need to remove the phone, that comes later." Tried before, the same day: the first Raider leaves it, and then the third | 1 Jan |
 | **Fuel for the station comes later,** in question 2: once, from ice, and it starts the workshop. Built with the [second ship](27-A-Ship-From-Scrap.md) | Proposed by Claude. Rejected: mining and making fuel before the first evening can go on, because nobody has learned to fight by then | 1 Jan |
+| **The story until the courier leaves takes about five hours,** and a player may get stuck until they are stronger. The search for the crew waits for it ([29](29-Five-Hours.md)) | He was through it in 9 minutes: "maybe we are going too fast". How it gets there is proposed, from his ideas: a larger area, a bigger ship before the key, more mining, and bots after research | 2 Jan |
 | **Part 1 is being built** | That it begins with the first evening is ours, because everything after it needs the station, the people and the words | 31 |
 
 ## Look and interface
