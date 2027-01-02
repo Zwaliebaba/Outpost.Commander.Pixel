@@ -2489,8 +2489,9 @@ namespace Game
         if (m_pickupSeconds > 0.0F && left > 0.0F)
         {
           const XMINT2 ship = OnScreen(_state.ship.flight.position);
-          place = {end.x + WholePixel(static_cast<float>(ship.x - ICON_PIXELS / 2 - end.x) * left * left),
-                   end.y + WholePixel(static_cast<float>(ship.y - ICON_PIXELS / 2 - end.y) * left * left)};
+          const XMINT2 away{ship.x - ICON_PIXELS / 2 - end.x, ship.y - ICON_PIXELS / 2 - end.y};
+          place = {end.x + WholePixel(static_cast<float>(away.x) * left * left),
+                   end.y + WholePixel(static_cast<float>(away.y) * left * left)};
         }
         AddPart(TextureId::MvpUi, 0, FIND_ICONS[carried[index]], place);
       }
