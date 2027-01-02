@@ -2453,11 +2453,9 @@ namespace Game
     const TextId title = m_pickupSeconds > 0.0F ? TextId::HoldPicked : TextId::HoldTitle;
     AddText(Small(), FillText(TextOf(title), {{"count", std::to_string(_state.ship.holdCount)}, {"size", std::to_string(HOLD_SIZE)}}),
             {HOLD_LEFT, HOLD_TOP + 4}, QUEST_COLOR);
-    const std::string capacity =
-      _state.ship.WholeShield() <= 0.0F
-        ? std::string(TextOf(TextId::HoldNoShield))
-        : FillText(TextOf(TextId::HoldShield), {{"percent", std::format("{:.0f}", ShieldLeft(_state.ship.holdCount) * 100.0F)}});
-    AddTextRight(Small(), capacity, {HOLD_WIDTH - HOLD_LEFT, HOLD_TOP + 4}, SHIELD_COLOR);
+    const float speed = HOLD_SPEED[std::min(_state.ship.holdCount, HOLD_SIZE)];
+    AddTextRight(Small(), FillText(TextOf(TextId::HoldSpeed), {{"percent", std::format("{:.0f}", speed * 100.0F)}}),
+                 {HOLD_WIDTH - HOLD_LEFT, HOLD_TOP + 4}, TEXT_COLOR);
 
     // In the order they went in. The framed last one is what G drops.
     std::vector<std::size_t> carried;
@@ -2545,7 +2543,7 @@ namespace Game
     }
     const FindText& text = TextOf(*kind);
     const std::string title = FindPanelTitle(*kind);
-    const std::string price = PickupShieldPrice(_state.ship);
+    const std::string price = PickupPrice(_state.ship);
     const std::int32_t height = _compact ? COMPACT_FIND_PANEL_HEIGHT : FIND_PANEL_HEIGHT;
     const std::int32_t top = _bottom - height;
     std::int32_t width = std::max(TextWidth(Large(), title), TextWidth(Large(), price));
@@ -2561,7 +2559,7 @@ namespace Game
       AddTextCentered(Small(), text.gain, top + 17, HULL_COLOR);
       AddTextCentered(Small(), text.cost, top + 26, HOT_COLOR);
     }
-    AddTextCentered(Large(), price, top + (_compact ? 14 : 37), SHIELD_COLOR); // The next capacity, not how much is charged.
+    AddTextCentered(Large(), price, top + (_compact ? 14 : 37), WARM_COLOR);
   }
 
   bool BattleView::AreBarsAtShip() const noexcept
@@ -2598,32 +2596,12 @@ namespace Game
     const XMINT2 heat{shield.x, hull.y + spacing};
     const auto across = [width](float _fraction) { return WholePixel(std::clamp(_fraction, 0.0F, 1.0F) * static_cast<float>(width)); };
 
-    const bool hasShield = player.WholeShield() > 0.0F;
-    const std::int32_t capacityWidth = hasShield ? across(player.FullShield() / player.WholeShield()) : 0;
+    const bool hasShield = player.FullShield() > 0.0F;
     if (hasShield)
     {
       AddBar(shield, width, 3, EMPTY_BAR_COLOR);
       constexpr Tint OFF_COLOR{58, 74, 104, 255}; // The towing cable takes its power.
-      AddBar(shield, std::min(across(player.ShieldFraction()), capacityWidth), 3, player.isTowing ? OFF_COLOR : SHIELD_COLOR);
-      // Capacity occupied by cargo has its own hatching. Empty shield that can come back stays plainly dark.
-      constexpr Tint TAKEN_COLOR{92, 58, 66, 255};
-      constexpr Tint HATCH_COLOR{146, 114, 132, 255};
-      const std::int32_t takenWidth = width - capacityWidth;
-      AddBar({shield.x + capacityWidth, shield.y}, takenWidth, 3, TAKEN_COLOR);
-      for (std::int32_t y = 0; y < 3; ++y)
-      {
-        for (std::int32_t x = 2 - y; x < takenWidth; x += 3)
-        {
-          AddBar({shield.x + capacityWidth + x, shield.y + y}, 1, 1, HATCH_COLOR);
-        }
-      }
-      if (player.holdCount < HOLD_SIZE && IsFindInReach(_state) && IsBlinkOn(_state.elapsedSeconds, 2.0F))
-      {
-        // Outline the next quarter that the cargo takes, without hiding how much shield is there right now.
-        const std::int32_t then = across(ShieldLeft(player.holdCount + 1));
-        AddBar({shield.x + then, shield.y}, capacityWidth - then, 1, WARM_COLOR);
-        AddBar({shield.x + then, shield.y + 2}, capacityWidth - then, 1, WARM_COLOR);
-      }
+      AddBar(shield, across(player.ShieldFraction()), 3, player.isTowing ? OFF_COLOR : SHIELD_COLOR);
     }
     else
     {
@@ -2646,7 +2624,7 @@ namespace Game
       AddText(Small(), TextOf(TextId::VitalsHullName), {CORNER_LEFT, hull.y - 1}, TEXT_COLOR);
       AddText(Small(), TextOf(TextId::VitalsHeatName), {CORNER_LEFT, heat.y - 1}, TEXT_COLOR);
     }
-    if (hasShield && (player.isTowing || (player.shield <= 0.0F && capacityWidth > 0)))
+    if (hasShield && (player.isTowing || player.shield <= 0.0F))
     {
       AddShape({shield.x + width + 2, shield.y - 1}, WARNING_SHAPE, player.isTowing ? WARM_COLOR : SHIELD_COLOR);
     }
@@ -2676,11 +2654,8 @@ namespace Game
       }
       else
       {
-        const TextId label =
-          player.isTowing ? TextId::VitalsShieldTowing : (player.holdCount > 0 ? TextId::VitalsShieldCargo : TextId::VitalsShield);
-        text = FillText(TextOf(label), {{"now", number(std::clamp(player.shield, 0.0F, player.FullShield()))},
-                                        {"capacity", number(player.FullShield())},
-                                        {"whole", number(player.WholeShield())}});
+        text = FillText(TextOf(player.isTowing ? TextId::VitalsShieldTowing : TextId::VitalsShield),
+                        {{"now", number(std::clamp(player.shield, 0.0F, player.FullShield()))}, {"capacity", number(player.FullShield())}});
       }
     }
     else if (row == 1)

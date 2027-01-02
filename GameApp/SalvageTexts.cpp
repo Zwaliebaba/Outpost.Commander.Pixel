@@ -244,20 +244,14 @@ namespace Game
                     {{"name", std::string(TextOf(_kind).name)}, {"slot", std::string(TextOf(FitPlaceOf(_kind)).name)}});
   }
 
-  std::string PickupShieldPrice(const CombatShip& _ship)
+  std::string PickupPrice(const CombatShip& _ship)
   {
     if (_ship.holdCount >= HOLD_SIZE)
     {
       return std::string(TextOf(TextId::PromptHoldFull));
     }
-    if (_ship.WholeShield() <= 0.0F)
-    {
-      return std::string(TextOf(TextId::HoldCostNoShield));
-    }
-    const float next = ShieldLeft(_ship.holdCount + 1);
-    return FillText(TextOf(TextId::HoldCost), {{"now", std::format("{:.0f}", _ship.FullShield())},
-                                               {"then", std::format("{:.0f}", _ship.WholeShield() * next)},
-                                               {"percent", std::format("{:.0f}", next * 100.0F)}});
+    const auto percent = [](std::size_t _holdCount) { return std::format("{:.0f}", HOLD_SPEED[_holdCount] * 100.0F); };
+    return FillText(TextOf(TextId::HoldCost), {{"now", percent(_ship.holdCount)}, {"then", percent(_ship.holdCount + 1U)}});
   }
 
   std::string_view SalvageCallout(const BattleSnapshot& _state) noexcept

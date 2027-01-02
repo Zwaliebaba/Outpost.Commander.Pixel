@@ -36,7 +36,7 @@ On 1 January Stefan played the eight screens, recorded it and asked for four thi
 | **A calm change to flying freely.** "I would establish a clear priority for contextual messages and introduce the additional combat abilities progressively." "Before collecting another item, the player should understand that their maximum shield capacity will decrease" | After the evening the whole interface appeared at once: six finds, five abilities and four texts together | The first trip, one voice at a time, abilities one by one, and the price of a find before you take it |
 | **A first fight with one tactical action, and a stronger victory** | Both ships stood still and shot. The camera left the explosion at once | The Raider takes aim and E stops it. Then it lies open for 3 seconds, and hits do more. The victory has 5 seconds for itself |
 | **The mystery by looking,** and "Allowing the player to examine his actual message would make the revelation feel like their discovery" | Ines said what was to be seen, and told what Halden wrote | A silent moment among the beds, the duty list on the wall with forty names, and Halden's page to read yourself |
-| **A reward for coming home with finds** | The hangar opened at once | First a screen with what you brought home, that it is safe, and the shield that is whole again. One click later the hangar, which he called good and which stays as it was |
+| **A reward for coming home with finds** | The hangar opened at once | First a screen with what you brought home, and that it is safe. One click later the hangar, which he called good and which stays as it was |
 
 ![The new moments, photographed in the game](Images/first-trip.png)
 
@@ -44,7 +44,7 @@ On 1 January Stefan played the eight screens, recorded it and asked for four thi
 
 The box keeps leading until the first find is at home. It asks for one thing at a time: fly to the wreck, take one find, go home. Nobody is stopped from taking more.
 
-- **Only the find in front of you has a name.** Below it stand what it gives, what it costs and what it does to your shield: *On board: shield from 100% to 75%*. The part of the bar that you would lose blinks.
+- **Only the find in front of you has a name.** Below it stand what it gives, what it costs and what it does to your speed: *Speed: 100% to 91%*. Until 2 January it was the shield that went down, which Stefan removed.
 - **One voice at a time.** Danger comes before the task, and the task before an explanation. What is less important waits, it is not shown smaller. This also holds after the first trip.
 - **The abilities come one by one.** Attack and Jam in the first fight, the Lance after the first Raider, Vent after the second and the Burner after the third. A new one is named once, with its key. Until then it is not on the bar and nobody mentions it; whoever knows the key can already use it. Whoever fits the Deep shield gets Vent with it. Fights outside the story, such as F10, have all five.
 - **The first Raider at the wreck is a Ram of your own level,** and the one after it is two levels above you. It was two and four, and the Lance is new at that moment.

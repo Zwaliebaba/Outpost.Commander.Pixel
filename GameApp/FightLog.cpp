@@ -199,8 +199,8 @@ namespace Game
       const FindState now = _state.finds[i].state;
       if (now != m_before.finds[i].state)
       {
-        Note(std::format("FIND     {}: {}. {} in the hold, shield up to {:.0f}", RecordNameOf(static_cast<FindKind>(i)),
-                         NAMES[static_cast<std::size_t>(now)], _state.ship.holdCount, _state.ship.FullShield()));
+        Note(std::format("FIND     {}: {}. {} in the hold", RecordNameOf(static_cast<FindKind>(i)), NAMES[static_cast<std::size_t>(now)],
+                         _state.ship.holdCount));
       }
     }
   }

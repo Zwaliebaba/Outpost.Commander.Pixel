@@ -51,9 +51,9 @@ namespace Game
   /// The find the cable reaches, or the next loose one nearby. Nothing when none can be approached.
   [[nodiscard]] std::optional<FindKind> FindToExplain(const BattleSnapshot& _state) noexcept;
 
-  /// The name and its place on the ship, and what one more find would do to the current ship's maximum shield.
+  /// The name and its place on the ship, and what one more find would do to the top speed.
   [[nodiscard]] std::string FindPanelTitle(FindKind _kind);
-  [[nodiscard]] std::string PickupShieldPrice(const CombatShip& _ship);
+  [[nodiscard]] std::string PickupPrice(const CombatShip& _ship);
 
   /// What the crew says about the wreck and the way home. Empty when there is nothing to say.
   [[nodiscard]] std::string_view SalvageCallout(const BattleSnapshot& _state) noexcept;

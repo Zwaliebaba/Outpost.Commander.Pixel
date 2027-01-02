@@ -49,13 +49,6 @@ namespace Game
       return SaidByInes(TextOf(_line), _action);
     }
 
-    /// A line with what is left of the shield now, and with one more thing in the hold.
-    std::string WithShield(TextId _line, int _holdCount)
-    {
-      const auto percent = [](int _count) { return std::format("{:.0f}", ShieldLeft(_count) * 100.0F); };
-      return FillText(TextOf(_line), {{"now", percent(_holdCount)}, {"then", percent(std::min<int>(_holdCount + 1, HOLD_SIZE))}});
-    }
-
     /// Keep the spoken line, and make its action reflect whether the crew can work.
     EveningText WorkingHere(const BattleSnapshot& _state, EveningText _text)
     {
@@ -152,7 +145,7 @@ namespace Game
       return StepOf(_state.story) == StoryStep::Open && !IsAnyAtHome(_state);
     }
 
-    /// Before the Warren is found, what somebody takes from the wreck still goes home first. It costs too much shield to fly there with it.
+    /// Before the Warren is found, what somebody takes from the wreck still goes home first. A loaded ship is too slow to run from there.
     bool IsOnSalvageTrip(const BattleSnapshot& _state) noexcept
     {
       const StoryStep step = StepOf(_state.story);
@@ -300,19 +293,18 @@ namespace Game
       if (holdCount > 0 && isNearHome)
       {
         const bool isInRing = DistanceTo(_state, DOCK_PLACE) < DOCK_RADIUS_UNITS;
-        EveningText text =
-          SaidByInes(WithShield(TextId::EveningCarrying, holdCount), isInRing ? TextId::EveningUnload : TextId::EveningStopInRing);
+        EveningText text = SaidByInes(TextId::EveningCarrying, isInRing ? TextId::EveningUnload : TextId::EveningStopInRing);
         return isInRing ? WorkingHere(_state, std::move(text)) : text;
       }
       if (holdCount < HOLD_SIZE && FindToExplain(_state).has_value() && FindInReach(_state.ship.flight, _state.finds) < FIND_COUNT)
       {
         return WorkingHere(_state, holdCount == 0 ? SaidByInes(TextId::EveningTakeFirst, TextId::EveningTake)
-                                                  : SaidByInes(WithShield(TextId::EveningTakeMore, holdCount), TextId::EveningTakeOrHome));
+                                                  : SaidByInes(TextId::EveningTakeMore, TextId::EveningTakeOrHome));
       }
       if (holdCount > 0)
       {
         const bool isHeard = std::ranges::any_of(_state.contacts, IsAround);
-        return SaidByInes(WithShield(isHeard ? TextId::EveningHeard : TextId::EveningCarrying, holdCount), TextId::EveningFlyHome);
+        return SaidByInes(isHeard ? TextId::EveningHeard : TextId::EveningCarrying, TextId::EveningFlyHome);
       }
       if (PlaceOfLost(_state).has_value())
       {

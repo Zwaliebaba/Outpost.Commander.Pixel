@@ -1,29 +1,38 @@
 # Finds and fitting
 
-Status: 31 December 2026. **Decided:** you carry four finds and use three, one each on the nose, the spine and the stern, changed only at home. Each find in the hold takes a quarter of the shield. Ordinary Raiders leave small parts, which go into a locker of their own. **Built:** the hold, storage, the hangar and six finds in one wreck. **Proposed:** which finds there are, the other numbers, three more finds, and where finds come from later.
+Status: 31 December 2026. **Decided:** you carry four finds and use three, one each on the nose, the spine and the stern, changed only at home. What is in the hold only makes the ship slower, and never touches the shield (2 January). Ordinary Raiders leave small parts, which go into a locker of their own. **Built:** the hold, storage, the hangar and six finds in one wreck. **Proposed:** which finds there are, the other numbers, three more finds, and where finds come from later.
 
 ## The short version
 
-**You carry up to four finds, keep all of them at the outpost, and use three.** Every place on the ship asks for a choice. What stops you from taking everything is your shield, and what makes it dangerous is staying: every find that you take is heard. A level makes you stronger, a find makes you different.
+**You carry up to four finds, keep all of them at the outpost, and use three.** Every place on the ship asks for a choice. A full hold is slow, and what makes it dangerous is staying: every find that you take is heard. A level makes you stronger, a find makes you different.
 
 ## The hold
 
-| Finds on board | Top speed | Shield | Faster than | Fights as if you were, at level 5 |
-|---|---|---|---|---|
-| 0 | 170 | All of it | Everything | Your own level |
-| 1 | 155 | Three quarters | Everything | 0.6 level lower |
-| 2 | 140 | Half | Everything, a Lurker only just | 1.2 lower |
-| 3 | 120 | A quarter | A Ram, not a Lurker | 2.0 lower |
-| 4 | 100 | None | Nothing | 2.9 lower |
+| Finds on board | Top speed | Faster than |
+|---|---|---|
+| 0 | 170 | Everything |
+| 1 | 155 | Everything |
+| 2 | 140 | Everything, a Lurker only just |
+| 3 | 120 | A Ram, not a Lurker |
+| 4 | 100 | Nothing |
 
 - **Every find takes one space.** Things that belong to the story take none.
 - **To take one,** stop beside it and hold F for 2.5 seconds. A hit makes the crew start over.
-- **G drops the last one you took**, at once, and that part of the shield can fill again. It floats there until you fetch it.
+- **G drops the last one you took**, at once, and the ship is faster again. It floats there until you fetch it.
+- **The shield stays whole,** and you fight as well as with an empty hold: the lower speed costs at most 0.3 level.
 - **The burst stays as strong as ever**, so a marked attack can always be avoided.
 
 ![Two finds on board, and the Lurker that heard the first](Images/hold-test.png)
 
-**Why the shield and not only the speed.** A simulated ship flew from the wreck to the dock 60 times with each load, without shooting or bursting, with up to all three Raiders beside it. It was home at least 98% of the time, also with four finds. A Ram charges at the place where you were, so whoever keeps flying is not hit, and in a fight the lower speed cost only 0.1 level. The shield is always on the screen, and it matters when you have to fight.
+**Why not the shield (decided).** Until 2 January each find took a quarter of it, so a full hold had none. Stefan: loot that lowers the shield does not make sense. **The price of that:** carrying hardly costs anything any more. Simulated newcomers who fight whatever comes, 80 trips each at level 2:
+
+| They want | Home before, with the shield as the price | Home now |
+|---|---|---|
+| Two finds | 75% | 100% |
+| Three finds | 2% | 40% |
+| Four finds | 10% | 46% |
+
+Whoever only runs got home at least 96% of the time, before and now. So the third Raider is what is left of the danger, and not the load.
 
 ## Every find is heard
 
@@ -32,13 +41,13 @@ Status: 31 December 2026. **Decided:** you carry four finds and use three, one e
 | You take | What comes | To take the next one you must beat it. The newcomer wins, loaded |
 |---|---|---|
 | The first | A Lurker of your own level | Every time |
-| The second | A Ram, two levels above you | Every time, with a third of the hull left |
-| The third | A Ram, four levels above you | 2% |
+| The second | A Ram, two levels above you | Every time |
+| The third | A Ram, four levels above you | About 4 in 10 |
 | The fourth | Nothing new. If you got this far, you earned it | |
 
 **Only right after the first evening the Raiders are weaker:** the Lurker came to the outpost already, so the first find brings a Ram of your own level and the second a Ram two levels above you. You have only just learned to fight ([22-Simple-Start.md](22-Simple-Start.md#the-first-trip)).
 
-**That makes G a decision.** Drop the load, let your shield fill, fight the third Raider at full strength and fetch everything again: then the newcomer wins 52%. Or go home with three. Nobody has to explain that choice.
+**G is now a way to run.** With three or four finds on board a Lurker catches you, and dropping one or two makes you faster than it again. In a fight it changes nothing.
 
 The next find is on board 4.2 and 8.2 seconds after the first, for somebody who hurries. The Raider that heard it is within 250 units after 2.4 and about 6 seconds. Whoever hurries and never fights brings home one, two or three finds every time. With four, half of the ships are lost.
 
@@ -84,7 +93,7 @@ The third Raider keeps the round open: whoever goes home with two finds has met 
 | Deep shield | +0.4 | +0.3 | +0.5 | 0 to 2% |
 | Afterburner | 0 | −0.2 | +0.2 | 18 to 30% |
 | Best set of three | +1.0 | +0.9 | +1.5 | |
-| One, two, three, four in the hold | −0.3, −1.0, −1.6, −2.1 | −0.6, −1.2, −2.0, −2.9 | −0.6, −1.1, −1.5, −2.9 | |
+| One, two, three, four in the hold | −0.1, −0.1, −0.4, −0.2 | 0, +0.2, −0.3, +0.2 | Not measured | |
 
 **The Deep shield is a trap for whoever never presses 4.** The screen says so before you put it on. It adds 40 and does not double the shield, because together with a high Shields skill that was worth 1.2 levels alone.
 
@@ -96,7 +105,7 @@ The third Raider keeps the round open: whoever goes home with two finds has met 
 |---|---|---|---|---|
 | **Spine** | **Heat store** | Raiders see you as cold until you are hot | You cool half as fast | +0.2 |
 | **Stern** | **Decoy** | A burst leaves a hot spot behind that Raiders aim at | The burst costs twice as much heat | Not measured |
-| | **Side racks** | Room for two more finds, which take no shield | The speed of four finds, and the stern is full | Nothing in a fight |
+| | **Side racks** | Room for two more finds | The speed of four finds, and the stern is full | Nothing in a fight |
 
 The Heat store does nothing for whoever only lets the cannon fire: that wins 14 of 100 fights one level up, against 16 without it. Some combinations will matter without being explained. The Heat store keeps you hot enough for a large Vent, and only Vent fills the Deep shield, but both want the spine. Side racks and an empty nose make a freighter that has to run.
 
@@ -111,12 +120,12 @@ The Heat store does nothing for whoever only lets the cannon fire: that wins 14 
 
 1. **One find is worth at most one level, and the best three together at most two.** Taking a find off the shelf must never cost more than half a level.
 2. **A find changes the ship, never a skill or its limit,** so it does not speed up practice.
-3. **The odds in the window count your finds and your hold.** A Raider that is an *Even fight* with an empty hold can be *Leave now* with a full one, and you see that before you take the next find. They still use values that were measured before the finds were built. Those are within 0.5 level of the table above.
+3. **The odds in the window count your finds, and not your hold,** because a loaded ship fights as well as an empty one. They still use values that were measured before the finds were built. Those are within 0.5 level of the table above.
 4. **Whatever happens to the ship, every find is in storage, on the ship, in the hold or in space.** Never gone, and never twice.
 
 ## Small parts
 
-**Decided and built.** Ordinary Raiders leave small parts. They go into a separate locker, take nothing from your shield, and cannot be put on the ship. They repair the [second ship](27-A-Ship-From-Scrap.md), and the [first errand](11-Station.md#the-first-errand) wants them too when the caller is back.
+**Decided and built.** Ordinary Raiders leave small parts. They go into a separate locker, and cannot be put on the ship. They repair the [second ship](27-A-Ship-From-Scrap.md), and the [first errand](11-Station.md#the-first-errand) wants them too when the caller is back.
 
 There are three: coils, servos and lenses. Proposed for later: few kinds, and each wanted by a person or a recipe. Nothing exists only to be sold. The locker, the kinds and everything else that is not a find are in [20-Items-and-Trade.md](20-Items-and-Trade.md).
 
@@ -134,7 +143,7 @@ There are three: coils, servos and lenses. Proposed for later: few kinds, and ea
 
 | | EverQuest | Here |
 |---|---|---|
-| Carrying | Bags of [up to 10 items each](https://wiki.project1999.com/Bags). Weight is the brake | A hold for four finds. Your shield is the brake |
+| Carrying | Bags of [up to 10 items each](https://wiki.project1999.com/Bags). Weight is the brake | A hold for four finds. It only makes you slower |
 | Keeping | A bank | Storage at the outpost, without a limit |
 | Using | One item for each place on your body | One find for each place on the ship |
 | Changing | Spells: [8 ready out of a whole book](https://almarsguides.com/eq/general/spells.php) | Three, changed at home |
@@ -145,9 +154,9 @@ There are three: coils, servos and lenses. Proposed for later: few kinds, and ea
 - **After the last find, collecting stops.** Six or nine finds are about one evening. More hulls and more regions have to bring more, and each find is made by hand.
 - **There is a best set for a hard fight:** Prow plate and Deep shield. Whoever only fights will settle on it. The others need reasons outside the fight, such as cold Raiders that lie waiting, long ways home and more to carry. If those are missing, the choice is a false one.
 - **The Focused scanner is the weakest find,** also in the hangar, where the numbers only show what it costs. What it gives is a cold Raider seen in time. If nobody ever puts it on, it needs more than a sentence.
-- **A shield that carries your cargo needs an explanation.** The proposed one is that the hold is a field and not a room, and takes its power from the same place. If players do not believe that, the rule feels arbitrary.
+- **Nothing stops you from taking everything but the third Raider.** If nobody ever flies home with room in the hold, staying longer has to become more dangerous, and not carrying more expensive.
 - **Fleeing is always safe.** Whoever goes home after two finds never feels the danger. That is allowed, but if everybody does it, the third one has to be worth more, or a Raider has to learn to cut off your way. The second changes the fight, so it is not the first thing to try.
-- **Three checks are not met.** When a find is added or changed: no find is worth more than one level or less than minus half a level, and no set more than two. Each find in the hold costs 0.3 to 0.9 levels, and a full hold 2 to 3. With only the automatic attack no find but the Deep shield, the Heat store and the Focused scanner wins fewer than 30% at the same level. The Raider that a find brings is at the wreck before the next find is on board. The cannon can fire 75% of the time with every set. All of that holds, except: the Afterburner makes the automatic attack alone win 18 to 30% instead of at least 30%, because its heat slows the cannon. A few odd sets, such as Short cannon with Deep shield and Afterburner, cost 0.4 to 0.6 levels. And at level 20 the fourth find in the hold costs 1.4 levels where at most 0.9 was planned. They punish a choice that nobody has to make.
+- **Three checks are not met.** When a find is added or changed: no find is worth more than one level or less than minus half a level, and no set more than two. With only the automatic attack no find but the Deep shield, the Heat store and the Focused scanner wins fewer than 30% at the same level. The Raider that a find brings is at the wreck before the next find is on board. The cannon can fire 75% of the time with every set. All of that holds, except: the Afterburner makes the automatic attack alone win 18 to 30% instead of at least 30%, because its heat slows the cannon. A few odd sets, such as Short cannon with Deep shield and Afterburner, cost 0.4 to 0.6 levels. They punish a choice that nobody has to make.
 - **Not measured:** being seen or not, the network delay, and whether a person ever hesitates. The simulation says that a find is fair, not that it is fun.
 
 **What would prove it wrong:** you always take everything, or you put on three finds once and never open the hangar again.
@@ -157,6 +166,6 @@ There are three: coils, servos and lenses. Proposed for later: few kinds, and ea
 | Idea | Why not |
 |---|---|
 | Room for one find, and swapping it for another | You could not collect. Stefan asked to carry many and use a few |
-| A ship that only gets slower with every find | Hardly matters, see the measurement above |
+| A quarter of the shield for each find | Built on 31 December and removed on 2 January: Stefan played it, and it made no sense to him that loot lowers a shield |
 | Finds with levels, such as Prow plate II | A second ladder beside the levels |
 | Only wrecks hold something, and Raiders leave nothing | Stefan chose small parts |
