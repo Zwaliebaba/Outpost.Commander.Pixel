@@ -57,7 +57,8 @@ namespace Game
     Welcome,
     Full,
     OtherVersion,
-    Elsewhere // Later, after a welcome: the same commander plays on another computer now.
+    Elsewhere,   // Later, after a welcome: the same commander plays on another computer now.
+    NeedsPasskey // This computer is signed in to no account. It can make one or sign in now, and has to say hello again after that.
   };
 
   /// Enough to notice that client and server fly between different rocks. Not every last bit, because x64 and ARM64 round differently.

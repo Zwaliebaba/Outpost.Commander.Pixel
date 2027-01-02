@@ -14,25 +14,25 @@
 #include <filesystem>
 #include <memory>
 #include <optional>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
 
-/// One player and the server they play on: the one that the game starts for itself, or one on another computer.
+/// One player and the server they play on. There is one server, at one address, and the game goes there by itself. Only on the computer that
+/// has this address, the game also starts the server when it does not run yet, and stops it again (Design/ADR/ADR-031-own-server.md).
 class Session
 {
 public:
-  /// For a commander who has come this far, and with the server program to play on.
-  Session(std::filesystem::path _serverProgram, const Game::CommanderRecord& _record, const Game::Story& _story);
+  /// For a commander who has come this far.
+  Session(std::filesystem::path _serverProgram, std::string _address, const Game::CommanderRecord& _record, const Game::Story& _story);
 
-  /// On the own server, from the start of a round. It is started when it does not run yet. If that fails, the game goes on without it.
-  void PlayAtHome();
+  /// Goes to the server, also when the game is there already. The server decides anew who this computer is.
+  void Connect();
   /// Only the fight, inside this program, to test it.
   void PlayFightOnly();
-  /// At home, as somebody who has never played: no level, no skill, no find, no part and no story. The delay and the loss stay.
+  /// As somebody who has never played: no level, no skill, no find, no part and no story. The account, the delay and the loss stay.
   void StartOver();
-  /// On a server of somebody else. The own one goes on, because a friend can be there.
-  void Join(const std::string& _address);
 
   void ChangeDelay(int _steps) noexcept;
   void ChangeLoss() noexcept;
@@ -44,17 +44,28 @@ public:
   {
     return m_client->TakeAccountReplies();
   }
-  /// To the same server, which decides anew who this computer is.
-  void ConnectAgain();
+  /// False when it plays inside this program.
+  [[nodiscard]] bool IsOnServer() const noexcept
+  {
+    return m_place == Place::Server;
+  }
+  /// The server lets nobody play from here before they have made a passkey or signed in.
+  [[nodiscard]] bool NeedsPasskey() const noexcept;
+  /// Whether this computer knows a commander who has done anything yet.
+  [[nodiscard]] bool HasCommander() const noexcept
+  {
+    return Record() != Game::CommanderRecord{} || Known() != Game::Story{};
+  }
+  /// How it stands as long as nobody can play. Nothing when somebody can, or has to sign in first.
+  [[nodiscard]] std::optional<Game::TextId> Trouble() const noexcept;
+  [[nodiscard]] const std::string& Address() const noexcept
+  {
+    return m_address;
+  }
   /// Who the server is that answers. Nothing when there is none, or only the one inside the game.
   [[nodiscard]] std::optional<Neuron::Digest> ServerMark() const
   {
     return m_quic != nullptr ? m_quic->ServerMark() : std::nullopt;
-  }
-  /// Empty at home.
-  [[nodiscard]] std::string GuestAddress() const
-  {
-    return m_place == Place::Guest ? m_guestAddress : std::string{};
   }
 
   /// Lets time pass, for the server as well. What was pressed is taken out of the command once a tick has heard it.
@@ -65,11 +76,10 @@ public:
   {
     return m_client->HasPicture();
   }
-  /// How far the commander of this computer has come by now, and what they own. On a server of somebody else they are another one, and what
-  /// they do there changes nothing here.
+  /// How far the commander has come by now, and what they own.
   [[nodiscard]] Game::CommanderRecord Record() const noexcept
   {
-    return m_place == Place::Guest ? m_record : Game::CommanderRecord{.progress = m_client->Learned(), .belongings = m_client->Owned()};
+    return {.progress = m_client->Learned(), .belongings = m_client->Owned()};
   }
   /// Only the first game on this computer writes its commander to the files.
   [[nodiscard]] bool OwnsFiles() const noexcept
@@ -79,9 +89,9 @@ public:
   /// How far that commander is in the story by now.
   [[nodiscard]] const Game::Story& Known() const noexcept
   {
-    return m_place == Place::Guest ? m_story : m_client->Known();
+    return m_client->Known();
   }
-  /// What there is to tell about the connection. Empty when playing alone with nothing changed.
+  /// What there is to tell about the connection while somebody plays.
   [[nodiscard]] std::vector<std::string> Notes() const;
   void AddNews(std::string _news)
   {
@@ -96,41 +106,42 @@ public:
 private:
   enum class Place : std::uint8_t
   {
-    Home,   // On the own server.
-    Inside, // On a server in this program, without a network.
-    Guest   // On a server of somebody else.
+    Server,
+    Inside // On a server in this program, without a network.
   };
 
   /// Ends the game that goes on, and begins one without a server yet.
   void Begin(Place _place);
   void Use(std::unique_ptr<Neuron::Link> _link);
-  /// Connects to a server, and throws when that is impossible.
-  void Connect(const std::string& _address, const std::optional<Neuron::Digest>& _mark);
   /// Says who the player is, once it is clear who the server is. Returns false as long as it is not.
   [[nodiscard]] bool IsIntroduced();
-  void PlayInside(Game::Scenario _scenario);
-  void StartAtHome();
-  /// Goes to the own server as soon as it is ready, and starts it again when it is gone.
-  void TendHome(float _frameSeconds);
-  void GiveUpHome(const std::string& _reason);
+  /// Connects as soon as it is time and the server is ready.
+  void GoToServer(float _frameSeconds);
+  /// Notices when the server answers, says no or is gone.
+  void WatchServer();
+  /// Whether the server on this computer runs. Starts it when it does not.
+  [[nodiscard]] bool IsServerReady(float _frameSeconds);
+  /// It did not work, for this reason. Tries again after a while, or only when the player wants it.
+  void GiveUp(Game::TextId _trouble, std::string _news, bool _triesAgain);
   void ApplyTrouble() noexcept;
-  /// How it stands with the server of somebody else.
-  [[nodiscard]] Game::TextId GuestNote() const;
 
   Game::CommanderRecord m_record; // When the last game began.
   Game::Story m_story;            // This too.
-  Place m_place = Place::Home;
-  std::uint32_t m_homeTries = 0; // Since the last picture from there.
-  bool m_isAtHome = false;       // The own server has sent a picture.
-  float m_homeSeconds = 0.0F;    // Of waiting until the own server is ready.
+  Place m_place = Place::Server;
+  std::string m_address;
+  bool m_isHere = false;                 // The address is one of this computer.
+  std::optional<Game::TextId> m_refusal; // Why it did not work the last time.
+  bool m_triesAgain = true;
+  float m_pauseSeconds = 0.0F; // Until the next try.
+  float m_startSeconds = 0.0F; // Of waiting until the server on this computer is ready.
+  bool m_isPlaying = false;    // The server has sent a picture.
   Neuron::TickClock m_clock;
   Neuron::LinkTrouble m_trouble;
   bool m_isPredicting = true;
   KeyFile m_keys;
   bool m_startsOver = false; // The next server has to forget this commander first.
   bool m_isIntroduced = false;
-  std::string m_guestAddress;
-  std::string m_problem;
+  std::string m_lastNews; // About the server. The same again is no news.
   std::vector<std::string> m_news;
   std::filesystem::path m_serverProgram;
   std::unique_ptr<ServerProcess> m_process;     // Before the link, so that the game says goodbye before its server stops.

@@ -1,0 +1,9 @@
+LIBRARY webauthn
+EXPORTS
+  WebAuthNGetCancellationId
+  WebAuthNCancelCurrentOperation
+  WebAuthNGetErrorName
+  WebAuthNAuthenticatorMakeCredential
+  WebAuthNAuthenticatorGetAssertion
+  WebAuthNFreeCredentialAttestation
+  WebAuthNFreeAssertion

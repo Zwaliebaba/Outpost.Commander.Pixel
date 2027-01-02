@@ -12,7 +12,7 @@
 class AccountFlow
 {
 public:
-  /// Call once per frame, after the session. The screen may be closed while Windows still asks.
+  /// Call once per frame, after the session. Opens the screen when the server wants an account first. The screen may be closed while Windows still asks.
   void Step(Game::AccountView& _view, Session& _session, HWND _window, float _frameSeconds);
   /// What was chosen on the screen in this frame.
   void Start(const Game::AccountWish& _wish, Game::AccountView& _view, Session& _session);
@@ -25,7 +25,7 @@ private:
 
   Neuron::PasskeyPrompt m_prompt;
   Neuron::PasskeyUse m_use = Neuron::PasskeyUse::SignIn;
-  std::string m_name;           // For the new passkey.
+  std::string m_name; // For the new passkey.
+  bool m_wasAtGate = false;
   float m_silentSeconds = 0.0F; // Since the server was asked.
-  bool m_isReturning = false;   // The game connects again as another commander, and wants to know how it stands then.
 };

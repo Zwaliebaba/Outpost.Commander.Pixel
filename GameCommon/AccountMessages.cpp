@@ -80,7 +80,7 @@ namespace Game
     {
       return false;
     }
-    _request.action = reader.ReadUpTo(AccountAction::SignOutOthers);
+    _request.action = reader.ReadUpTo(AccountAction::Invite);
     _request.text = ReadRow<std::string>(reader, MAX_TEXT_BYTES);
     _request.signature.id = ReadRow<std::vector<std::byte>>(reader, MAX_PASSKEY_ID_BYTES);
     _request.signature.authenticatorData = ReadRow<std::vector<std::byte>>(reader, MAX_ANSWER_BYTES);
@@ -97,6 +97,9 @@ namespace Game
     writer.Write(_reply.passkeyCount);
     writer.Write(_reply.computerCount);
     writer.Write(_reply.hasCode);
+    writer.Write(_reply.isOwner);
+    writer.Write(_reply.needsInvitation);
+    writer.Write(_reply.invitationCount);
     WriteRow(writer, _reply.code);
     for (const std::byte byte : _reply.random)
     {
@@ -122,6 +125,9 @@ namespace Game
     _reply.passkeyCount = reader.Read<std::uint8_t>();
     _reply.computerCount = reader.Read<std::uint8_t>();
     _reply.hasCode = reader.Read<bool>();
+    _reply.isOwner = reader.Read<bool>();
+    _reply.needsInvitation = reader.Read<bool>();
+    _reply.invitationCount = reader.Read<std::uint8_t>();
     _reply.code = ReadRow<std::string>(reader, MAX_TEXT_BYTES);
     for (std::byte& byte : _reply.random)
     {

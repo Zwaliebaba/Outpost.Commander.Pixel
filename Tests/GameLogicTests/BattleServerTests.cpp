@@ -30,6 +30,16 @@ namespace GameLogicTests
       bool startsOver = false;
     };
 
+    /// As if they had made a passkey here before. How that goes is in AccountTests.
+    void Register(CommanderArchive& _archive, const Introduction& _who)
+    {
+      const Digest id = HashOf(_who.key);
+      const std::vector<std::byte> passkeyId(id.begin(), id.end());
+      _archive.Keep(id, {.record = {.progress = _who.progress, .belongings = _who.belongings}, .story = _who.story, .account = {}});
+      _archive.KeepAccount(id,
+                           {.name = "Test", .passkeys = {{.id = passkeyId, .publicKey = passkeyId}}, .computers = {id}, .codeHash = {}});
+    }
+
     /// The bare minimum of a client: it says hello, sends commands and keeps the newest snapshot.
     class TestClient
     {
@@ -360,7 +370,7 @@ namespace GameLogicTests
       Assert::IsTrue(collector.Latest().snapshot.ship.fitted.IsEmpty());
     }
 
-    TEST_METHOD(AServerBelievesACommanderOnceAndThenItself)
+    TEST_METHOD(AServerBelievesItselfAndNotTheClient)
     {
       const TestFolder folder("BelievesOnce");
       const Digest key = RandomSecret();
@@ -370,7 +380,8 @@ namespace GameLogicTests
       {
         CommanderArchive archive(folder.Path());
         BattleServer server(Scenario::Salvage, {}, &archive);
-        TestClient client(server, {}, {.progress = brought, .belongings = find, .key = key});
+        Register(archive, {.progress = brought, .belongings = find, .key = key});
+        TestClient client(server, {}, {.key = key});
         PlayOneSecond(server, {&client}, {});
         Assert::IsTrue(client.Latest().snapshot.ship.progress == brought);
         TestClient nobody(server); // Without a key.
@@ -382,7 +393,9 @@ namespace GameLogicTests
       Progress invented = brought;
       invented.level = 5;
       TestClient client(server, {}, {.progress = invented, .belongings = {.stored = FindSet::FromBits(0b111), .fitted = {}}, .key = key});
-      TestClient stranger(server, {}, {.key = RandomSecret()});
+      const Introduction other{.key = RandomSecret()};
+      Register(archive, other);
+      TestClient stranger(server, {}, other);
       PlayOneSecond(server, {&client, &stranger}, {});
       Assert::IsTrue(client.Latest().snapshot.ship.progress == brought && BelongingsIn(client.Latest().snapshot.finds) == find);
       Assert::IsTrue(stranger.Latest().snapshot.ship.progress == Progress{});
@@ -392,7 +405,8 @@ namespace GameLogicTests
       PlayOneSecond(server, {&client, &again, &stranger}, {});
       Assert::IsTrue(again.Latest().snapshot.ship.progress == Progress{} && !client.Link().IsOpen());
       Assert::AreEqual(std::size_t{2}, server.CommanderCount());
-      Assert::IsTrue(archive.Find(HashOf(key)) == StoredCommander{});
+      const StoredCommander stored = archive.Find(HashOf(key)).value_or(StoredCommander{});
+      Assert::IsTrue(stored.record == CommanderRecord{} && stored.story == Story{} && stored.account.name == "Test");
     }
 
     TEST_METHOD(WhoLeavesInAFightStaysInIt)
@@ -401,6 +415,7 @@ namespace GameLogicTests
       CommanderArchive archive(folder.Path());
       BattleServer server(Scenario::FightOnly, {}, &archive);
       const Introduction who{.belongings = {.stored = {}, .fitted = FindSet::FromBits(0b1)}, .key = RandomSecret()};
+      Register(archive, who);
       auto client = std::make_unique<TestClient>(server, LinkTrouble{}, who);
       PlayOneSecond(server, {client.get()}, {});
       client.reset(); // Nobody is after them yet.
@@ -511,6 +526,7 @@ namespace GameLogicTests
       const Digest key = RandomSecret();
       auto archive = std::make_unique<CommanderArchive>(folder.Path());
       BattleServer server(Scenario::Salvage, {}, archive.get());
+      Register(*archive, {.key = key});
       TestClient client(server, {.roundTripSeconds = 0.1F, .lostFraction = 0.1F}, {.key = key});
       EveningPlayer player(4);
       StoryStep last = StoryStep::Arrive;
@@ -543,8 +559,9 @@ namespace GameLogicTests
       const Digest key = RandomSecret();
       CommanderArchive archive(folder.Path());
       BattleServer server(Scenario::Salvage, {}, &archive);
-      TestClient client(server, {.roundTripSeconds = 0.1F, .lostFraction = 0.1F},
-                        {.belongings = {.stored = {}, .fitted = FindSet::FromBits(0b1)}, .story = story, .key = key});
+      const Introduction who{.belongings = {.stored = {}, .fitted = FindSet::FromBits(0b1)}, .story = story, .key = key};
+      Register(archive, who);
+      TestClient client(server, {.roundTripSeconds = 0.1F, .lostFraction = 0.1F}, who);
       TrailPlayer player(3, WarrenWay::Right, TrailPlayer::Habit::Slips); // The narrow way is the hard one.
       BattleSnapshot seen;
       Trail last = Trail::None;
@@ -580,8 +597,9 @@ namespace GameLogicTests
       const Digest key = RandomSecret();
       CommanderArchive archive(folder.Path());
       BattleServer server(Scenario::Salvage, {}, &archive);
-      TestClient client(server, {.roundTripSeconds = 0.1F, .lostFraction = 0.1F},
-                        {.belongings = {.stored = {}, .fitted = FindSet::FromBits(0b1)}, .story = story, .key = key});
+      const Introduction who{.belongings = {.stored = {}, .fitted = FindSet::FromBits(0b1)}, .story = story, .key = key};
+      Register(archive, who);
+      TestClient client(server, {.roundTripSeconds = 0.1F, .lostFraction = 0.1F}, who);
       TrailPlayer player(3, WarrenWay::Left, TrailPlayer::Habit::Fights, TrailPlayer::WhenStopped::PullsOn);
       BattleSnapshot seen;
       Trail last = Trail::ListRead;

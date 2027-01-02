@@ -70,9 +70,10 @@ namespace Game
       m_hasReadLetter = _hasRead;
     }
     /// All keys at once. They are also on the screen before a round, except on the first evening.
-    void ShowKeys(bool _isShown) noexcept
+    void ShowKeys(bool _isShown, bool _hasTestKeys = false) noexcept
     {
       m_showsKeys = _isShown;
+      m_hasTestKeys = _hasTestKeys;
     }
     /// Somebody wants to attack, and no Raider is known. That needs an answer too.
     void SayNobodyIsThere() noexcept;
@@ -263,6 +264,7 @@ namespace Game
     bool m_showsSkills = false;
     bool m_showsLocker = false;
     bool m_showsKeys = false;
+    bool m_hasTestKeys = false;
     bool m_isAttacking = false;
     bool m_isSteering = false;
     Selection m_selection;

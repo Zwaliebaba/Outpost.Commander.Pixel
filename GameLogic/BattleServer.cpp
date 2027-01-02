@@ -10,8 +10,18 @@ namespace Game
   namespace
   {
 
-    constexpr std::size_t MAX_WAITING_COMMANDS = 240; // Two seconds. Nobody who plays along gets there.
-    constexpr std::size_t SPARE_COMMANDS = 3;         // Kept for the packet that comes a little late.
+    constexpr std::size_t MAX_WAITING_COMMANDS = 240;                      // Two seconds. Nobody who plays along gets there.
+    constexpr std::size_t SPARE_COMMANDS = 3;                              // Kept for the packet that comes a little late.
+    constexpr std::size_t MAX_WAITING_REQUESTS = 4;                        // About the account. Everybody waits for the answer.
+    constexpr std::uint32_t TICKS_BETWEEN_REQUESTS = TICKS_PER_SECOND / 4; // Checking a signature costs a part of a tick.
+
+    /// What somebody has who is new here. If that is not possible, they have nothing.
+    StoredCommander BroughtBy(const Hello& _hello)
+    {
+      const bool isPossible = IsPossible(_hello.progress) && IsPossible(_hello.belongings) && IsPossible(_hello.story);
+      return isPossible ? StoredCommander{.record = {.progress = _hello.progress, .belongings = _hello.belongings}, .story = _hello.story}
+                        : StoredCommander{};
+    }
 
     /// What was pressed once must not be done twice when a command is played again.
     void ForgetPresses(BattleCommand& _command) noexcept
@@ -46,7 +56,8 @@ namespace Game
 
   bool BattleServer::HasRoom() const noexcept
   {
-    const auto comingCount = std::ranges::count(m_visitors, false, &Visitor::isRefused);
+    const auto comingCount =
+      std::ranges::count_if(m_visitors, [](const Visitor& _visitor) { return !_visitor.isRefused && !_visitor.isAtDesk; });
     return m_seats.size() + static_cast<std::size_t>(comingCount) < MAX_COMMANDERS;
   }
 
@@ -59,16 +70,9 @@ namespace Game
     seat.index = _index;
     seat.id = _id;
     seat.account.computer = _computer;
-    // Whoever is in the archive is what the archive says. Others bring what they have, once. If that is not possible, they are new.
-    const std::optional<StoredCommander> stored = m_archive != nullptr ? m_archive->Find(_id) : std::nullopt;
-    if (stored.has_value())
-    {
-      m_battle.Introduce(_index, stored->record.progress, stored->record.belongings, stored->story);
-    }
-    else if (IsPossible(_hello.progress) && IsPossible(_hello.belongings) && IsPossible(_hello.story))
-    {
-      m_battle.Introduce(_index, _hello.progress, _hello.belongings, _hello.story);
-    }
+    // Whoever is in the archive is what the archive says. What others bring counted once, when they made their passkey.
+    const StoredCommander commander = m_archive != nullptr ? m_archive->Find(_id).value_or(StoredCommander{}) : BroughtBy(_hello);
+    m_battle.Introduce(_index, commander.record.progress, commander.record.belongings, commander.story);
     Keep(seat);
     m_seats.push_back(std::move(seat));
   }
@@ -133,14 +137,41 @@ namespace Game
     }
   }
 
+  void BattleServer::ServeAtDesk(Visitor& _visitor)
+  {
+    std::vector<std::byte> message;
+    AccountRequest request;
+    while (_visitor.link->ReceiveSure(message))
+    {
+      if (ReadAccountRequest(message, request) && _visitor.requests.size() < MAX_WAITING_REQUESTS)
+      {
+        _visitor.requests.push_back(std::move(request));
+        request = {};
+        _visitor.waitedTicks = 0;
+      }
+    }
+    if (m_tick % TICKS_BETWEEN_REQUESTS == 0)
+    {
+      // Who they are can change with every answer.
+      AnswerNextRequest(*_visitor.link, m_archive->CommanderOf(_visitor.account.computer), _visitor.account, _visitor.requests);
+    }
+  }
+
   bool BattleServer::IsStillVisiting(Visitor& _visitor)
   {
+    constexpr std::uint32_t LONGEST_DESK_TICKS = 600 * TICKS_PER_SECOND; // To read, to think of a name, and to find the phone.
     constexpr std::uint32_t LONGEST_SILENCE_TICKS = 10 * TICKS_PER_SECOND;
     constexpr std::uint32_t GOODBYE_TICKS = 3 * TICKS_PER_SECOND; // Closing at once would throw the answer away.
     ++_visitor.waitedTicks;
-    if (!_visitor.link->IsOpen() || _visitor.waitedTicks > (_visitor.isRefused ? GOODBYE_TICKS : LONGEST_SILENCE_TICKS))
+    const std::uint32_t patienceTicks = _visitor.isAtDesk ? LONGEST_DESK_TICKS : LONGEST_SILENCE_TICKS;
+    if (!_visitor.link->IsOpen() || _visitor.waitedTicks > (_visitor.isRefused ? GOODBYE_TICKS : patienceTicks))
     {
       return false;
+    }
+    if (_visitor.isAtDesk)
+    {
+      ServeAtDesk(_visitor);
+      return true;
     }
     std::vector<std::byte> message;
     if (_visitor.isRefused || !_visitor.link->ReceiveSure(message))
@@ -162,6 +193,15 @@ namespace Game
       }
       computer = HashOf(hello.key);
       id = m_archive->CommanderOf(computer);
+      if (!m_desk.IsSignedIn(id, computer))
+      {
+        _visitor.link->SendSurely(WriteAnswer({.answer = Answer::NeedsPasskey, .rocks = m_rocks}));
+        _visitor.account = {.computer = computer, .brought = BroughtBy(hello)};
+        _visitor.isAtDesk = true;
+        _visitor.waitedTicks = 0;
+        return true;
+      }
+      m_desk.NoteArrival(id);
       const auto seat = std::ranges::find(m_seats, id, &Seat::id);
       if (hello.startsOver)
       {
@@ -195,8 +235,7 @@ namespace Game
 
   void BattleServer::Listen(Seat& _seat)
   {
-    constexpr std::size_t MAX_WAITING_DEEDS = 64;   // Nobody presses that much ahead.
-    constexpr std::size_t MAX_WAITING_REQUESTS = 4; // And here they wait for the answer.
+    constexpr std::size_t MAX_WAITING_DEEDS = 64; // Nobody presses that much ahead.
     std::vector<std::byte> message;
     while (_seat.link->ReceiveSure(message))
     {
@@ -231,12 +270,13 @@ namespace Game
     }
   }
 
-  void BattleServer::AnswerNextRequest(Seat& _seat)
+  void BattleServer::AnswerNextRequest(Link& _link, const Digest& _commander, AccountVisit& _visit,
+                                       std::vector<AccountRequest>& _requests) const
   {
-    if (!_seat.requests.empty())
+    if (!_requests.empty())
     {
-      _seat.link->SendSurely(WriteAccountReply(m_desk.Answer(_seat.id, _seat.account, _seat.requests.front(), m_tick)));
-      _seat.requests.erase(_seat.requests.begin());
+      _link.SendSurely(WriteAccountReply(m_desk.Answer(_commander, _visit, _requests.front(), m_tick)));
+      _requests.erase(_requests.begin());
     }
   }
 
@@ -323,7 +363,10 @@ namespace Game
       if (m_tick % TICKS_BETWEEN_LOOKS == 0)
       {
         ShortenQueue(seat);
-        AnswerNextRequest(seat); // No faster, because checking a signature costs a part of a tick.
+      }
+      if (m_tick % TICKS_BETWEEN_REQUESTS == 0)
+      {
+        AnswerNextRequest(*seat.link, seat.id, seat.account, seat.requests);
       }
       if (!seat.link->IsOpen())
       {
