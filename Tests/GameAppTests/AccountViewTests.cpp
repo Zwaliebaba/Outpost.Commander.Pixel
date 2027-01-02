@@ -160,7 +160,8 @@ namespace GameAppTests
           ConnectionView connection(LoadTextures());
           for (auto text = static_cast<std::size_t>(TextId::LinkConnecting); text < static_cast<std::size_t>(TextId::LinkHelp); ++text)
           {
-            IsOnTheScreen(connection.Build(static_cast<TextId>(text), "255.255.255.255"));
+            IsOnTheScreen(
+              connection.Build(static_cast<TextId>(text), "255.255.255.255", "192.168.100.100, 172.16.100.100, 169.254.100.100"));
           }
         });
     }

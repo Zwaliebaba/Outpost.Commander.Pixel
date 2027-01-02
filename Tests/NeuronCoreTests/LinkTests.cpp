@@ -2,6 +2,7 @@
 
 #include "DelayedLink.h"
 #include "LocalLink.h"
+#include "OwnAddress.h"
 #include "QuicLink.h"
 
 #include <chrono>
@@ -201,6 +202,18 @@ namespace NeuronCoreTests
       client.reset();
       Assert::IsTrue(WaitUntil([&] { return !server->IsOpen(); }), L"The server did not notice that the client left.");
       Assert::IsTrue(std::chrono::steady_clock::now() - left < SOON, L"The client left without a word.");
+    }
+
+    TEST_METHOD(QuicReachesTheAddressesOfThisComputer)
+    {
+      constexpr std::uint16_t PORT = 27440;
+      QuicListener listener(PORT);
+      for (const std::string& address : OwnAddresses())
+      {
+        const std::unique_ptr<QuicLink> client = QuicLink::Connect(address, PORT);
+        Assert::IsTrue(WaitUntil([&] { return client->IsConnected(); }), std::wstring(address.begin(), address.end()).c_str());
+        Assert::IsTrue(client->EndCode() == 0);
+      }
     }
 
     TEST_METHOD(QuicRefusesAServerThatIsNotTheRightOne)

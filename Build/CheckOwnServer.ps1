@@ -47,7 +47,12 @@ function Send-Keys([Diagnostics.Process]$To, [int[]]$Keys) {
     Start-Sleep -Milliseconds 300
   }
 }
-function Start-Game { Start-Process (Join-Path $copy 'OutpostCommander.exe') -ArgumentList '--server', '127.0.0.1' -PassThru }
+function Start-Game { Start-Process (Join-Path $copy 'OutpostCommander.exe') -ArgumentList '--server', $address -PassThru }
+
+# An address of this computer in its network, as 10.0.0.127 is on the real one. 127.0.0.1 would hide mistakes.
+$address = @(Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.IPAddress -notlike '127.*' -and $_.IPAddress -notlike '169.254.*' -and $_.AddressState -eq 'Preferred' })[0].IPAddress
+if (-not $address) { throw 'This computer has no address in a network.' }
+Write-Output "The server is at $address"
 
 # A webauthn.dll beside a program goes before the one of Windows.
 New-Item -ItemType Directory $copy | Out-Null
@@ -77,7 +82,7 @@ try {
   }
   Start-Sleep -Seconds 2
   Send-Keys $first $ENTER
-  Wait-Until 'the game plays on the server that it has started' 30 { (Test-Log 'The game plays on the server at 127.0.0.1') -and (Test-Log 'this game has started') }
+  Wait-Until 'the game plays on the server that it has started' 30 { (Test-Log "The game plays on the server at $address") -and (Test-Log 'this game has started') }
 
   # Another player as far as the server knows, until the passkey says otherwise. Its own server finds the other one and ends at once.
   $second = Start-Game
@@ -86,7 +91,7 @@ try {
   }
   Send-Keys $second ([int][char]'2')
   Wait-Until 'the second game signs in with the same passkey' 30 { $accounts = @(Get-Accounts); $accounts.Count -eq 1 -and $accounts[0].computers.Count -eq 2 }
-  Wait-Until 'the second game plays' 30 { Test-Log 'The game plays on the server at 127.0.0.1' }
+  Wait-Until 'the second game plays' 30 { Test-Log "The game plays on the server at $address" }
   $servers = Get-Servers
   if ($second.HasExited -or $servers.Count -ne 1 -or $servers[0].Id -ne $firstServer) { throw 'The second game does not play on the server of the first.' }
   Write-Output 'Yes: on the server of the first game'

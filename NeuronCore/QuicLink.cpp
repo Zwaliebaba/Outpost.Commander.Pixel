@@ -266,6 +266,7 @@ namespace Neuron
     std::atomic<bool> isOther = false; // It was not the one that is wanted.
     std::atomic<bool> isConnected = false;
     std::atomic<bool> isClosed = false;
+    std::atomic<std::uint32_t> endCode = 0;
     std::binary_semaphore shutDown{0}; // Free once MsQuic is completely done with the connection.
 
     /// Tells the other side that this one leaves. Closing at once would throw that message away, and the other side would only notice when
@@ -441,6 +442,9 @@ namespace Neuron
         Use(_event.PEER_STREAM_STARTED.Stream); // There is never a second one: the settings allow one, and it ends with the connection.
         break;
       case QUIC_CONNECTION_EVENT_SHUTDOWN_INITIATED_BY_TRANSPORT:
+        endCode = static_cast<std::uint32_t>(_event.SHUTDOWN_INITIATED_BY_TRANSPORT.Status);
+        isClosed = true;
+        break;
       case QUIC_CONNECTION_EVENT_SHUTDOWN_INITIATED_BY_PEER:
         isClosed = true;
         break;
@@ -568,6 +572,11 @@ namespace Neuron
   bool QuicLink::IsConnected() const
   {
     return m_state->isConnected;
+  }
+
+  std::uint32_t QuicLink::EndCode() const
+  {
+    return m_state->endCode;
   }
 
   std::optional<Digest> QuicLink::ServerMark() const

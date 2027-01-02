@@ -739,12 +739,14 @@
   "link": {
     "connecting": "Connecting to the server at {address}",
     "noAnswer": "The server at {address} does not answer. The game goes on trying.",
+    "ended": "The server at {address} answered, and then the connection ended. The game goes on trying. The log in Documents, OutpostCommander, says why.",
     "notStarted": "The server on this computer does not start. The game goes on trying. The log in Documents, OutpostCommander, says why.",
     "full": "The server is full. The game goes on trying.",
     "otherVersion": "The server has another version of the game.",
     "wrongServer": "Another server than before answers at {address}, and the game told it nothing. If it was moved, take the old one out of servers.json.",
     "elsewhere": "You play on another computer now. Enter brings your commander back here.",
-    "help": "Enter: try now   Esc: close the game"
+    "help": "Enter: try now   Esc: close the game",
+    "check": "This computer has the address {own}. Look on the computer with the server if it has {address}, and if Windows lets UDP port {port} through its firewall."
   },
   "note": {
     "startOver": "F4 again: wipes your level, finds and story, and starts as new",

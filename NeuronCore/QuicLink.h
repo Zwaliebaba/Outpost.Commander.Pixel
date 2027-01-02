@@ -40,6 +40,8 @@ namespace Neuron
     [[nodiscard]] bool IsOpen() const override;
     /// True once the other side has answered.
     [[nodiscard]] bool IsConnected() const;
+    /// Why the connection ended, as MsQuic says it. 0 as long as it goes on, and when the other side ended it.
+    [[nodiscard]] std::uint32_t EndCode() const;
     /// Who the server is: the hash of the public key that its certificate proves. Nothing until it has answered, and on the side of the
     /// server.
     [[nodiscard]] std::optional<Digest> ServerMark() const;
